@@ -24,7 +24,7 @@ const measure = (page) =>
 		const measure75 = character.getBoundingClientRect().width
 		character.remove()
 		const visible = (selector) => [...globalThis.document.querySelectorAll(selector)].find((element) => element.getBoundingClientRect().width > 0)
-		const link = visible('#docs-navigation nav a')
+		const link = visible('nav[aria-label="Páginas"] a')
 		return {
 			root,
 			// Without the gutter that the base keeps for a classic scrollbar, which is not page.
@@ -37,7 +37,6 @@ const measure = (page) =>
 			textWidth: text.getBoundingClientRect().width,
 			measure75,
 			navigation: link ? size(link) : undefined,
-			control: visible('input[type="search"]')?.getBoundingClientRect().height,
 		}
 	})
 

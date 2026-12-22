@@ -1,0 +1,27 @@
+<script lang="ts"></script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Link"
+		/>
+
+		<Preview>
+			<UILink
+				id="link-route"
+				to="/installation"
+			>
+				Instalación
+			</UILink>
+			<UILink
+				id="link-anchor"
+				variant="outline"
+				color="neutral"
+				href="/theming"
+			>
+				Personalización
+			</UILink>
+		</Preview>
+	</UIProse>
+</template>

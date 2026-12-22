@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 import { firefox, webkit } from 'playwright-core'
 
 import { contrast, toOklch } from '../dist/color/index.js'
-import { meekoCli } from '../scripts/meeko-package.mjs'
-import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchChromium } from './helpers/browser.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
 
@@ -901,76 +898,6 @@ function stateMatrix() {
 		return { id: button.parentElement.dataset.matrixProbe, ratio: (a + 0.05) / (b + 0.05) }
 	})
 }
-
-test('the /colors guide renders the same classes on the server and after hydrating, and its samples reach their contrast', { timeout: 240_000 }, async (t) => {
-	const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-	const cli = meekoCli
-	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/colors', startupTimeout: 120_000 })
-	t.after(stop)
-	const browser = await engines.chromium()
-	t.after(() => browser.close())
-	const server = await browser.newPage({ javaScriptEnabled: false })
-	await server.goto(`${origin}/colors`)
-	// The surfaces and the samples: the rest of the guide enhances itself after hydrating (the ratios, measured in the
-	// browser, and the copy buttons of the code are hidden without JavaScript).
-	const samples = 'section[class~="group/card"], .colors-island, [data-contrast]'
-	const before = await classMap(server, samples)
-	await server.close()
-	for (const theme of ['light', 'dark']) {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: theme })
-		const errors = []
-		page.on('pageerror', (error) => errors.push(error.message))
-		page.on('console', (message) => {
-			if ((message.type() === 'error' && !message.text().includes('404')) || /hydrat/i.test(message.text())) errors.push(message.text())
-		})
-		await page.goto(`${origin}/colors`, { waitUntil: 'networkidle' })
-		await page.waitForFunction(() => performance.getEntriesByName('meeko-hydration').length > 0)
-		if (theme === 'light') assert.deepEqual(await classMap(page, samples), before, 'no mismatch after hydrating')
-		await page.addStyleTag({ content: still })
-		await page.evaluate((value) => (globalThis.document.documentElement.dataset.theme = value), theme)
-		await settle(page)
-		const ratios = await page.evaluate(() =>
-			[...globalThis.document.querySelectorAll('[data-contrast]')].map((element) => {
-				const canvas = globalThis.document.createElement('canvas')
-				canvas.width = 1
-				canvas.height = 1
-				const context = canvas.getContext('2d', { willReadFrequently: true })
-				const resolve = (color, backdrop) => {
-					context.fillStyle = `rgb(${backdrop.join(' ')})`
-					context.fillRect(0, 0, 1, 1)
-					context.fillStyle = color
-					context.fillRect(0, 0, 1, 1)
-					const [red, green, blue] = context.getImageData(0, 0, 1, 1).data
-					return [red, green, blue]
-				}
-				const luminance = (rgb) => {
-					const [r, g, b] = rgb.map((channel) => {
-						const value = channel / 255
-						return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-					})
-					return 0.2126 * r + 0.7152 * g + 0.0722 * b
-				}
-				const chain = []
-				for (let node = element; node; node = node.parentElement) chain.unshift(node)
-				let backdrop = [255, 255, 255]
-				for (const node of chain) backdrop = resolve(globalThis.getComputedStyle(node).backgroundColor, backdrop)
-				const [a, b] = [luminance(resolve(globalThis.getComputedStyle(element).color, backdrop)), luminance(backdrop)].sort((x, y) => y - x)
-				return { id: element.dataset.contrast, disabled: element.matches(':disabled'), ratio: (a + 0.05) / (b + 0.05) }
-			}),
-		)
-		assert.ok(ratios.length > 100, 'the guide measures its samples')
-		if (theme === 'light') assert.equal(before.length, ratios.length + (await page.locator('section[class~="group/card"], .colors-island').count()))
-		const min = (id) => (id.endsWith('-subtle') ? 3 : 4.5)
-		// The text, `auto`, the row with an explicit color (the context of the surface inside a colored one) and the states.
-		assert.deepEqual(
-			ratios.filter((entry) => !entry.disabled && entry.ratio < min(entry.id)).map((entry) => `${entry.id}: ${entry.ratio.toFixed(2)}`),
-			[],
-			theme,
-		)
-		assert.deepEqual(errors, [])
-		await page.close()
-	}
-})
 
 /**
  * Runs in the page: what every `[data-explicit]` block paints, as sRGB channels over its backdrop. For each color, the

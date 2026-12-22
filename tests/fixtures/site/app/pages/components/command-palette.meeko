@@ -1,0 +1,30 @@
+<script lang="ts">
+	const query = signal('')
+	const pages = [
+		{ title: 'UIDrawer', url: '/components/drawer' },
+		{ title: 'UITooltip', url: '/components/tooltip' },
+		{ title: 'UIHint', url: '/components/hint' },
+		{ title: 'UICommandPalette', url: '/components/command-palette' },
+	]
+	const results = computed(() => pages.filter((page) => page.title.toLowerCase().includes(query.value.trim().toLowerCase())))
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="CommandPalette"
+		/>
+
+		<Preview>
+			<UICommandPalette
+				hrefBy="url"
+				labelBy="title"
+				label="Buscar en esta página"
+				model:query="query"
+				bind:results="results.value"
+				bind:status="results.value.length ? 'ready' : 'empty'"
+			/>
+		</Preview>
+	</UIProse>
+</template>

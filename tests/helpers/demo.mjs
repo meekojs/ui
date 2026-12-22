@@ -1,28 +1,13 @@
-import { execFile } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { cp, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
 
-import { meekoCli } from '../../scripts/meeko-package.mjs'
+import { i18nRoot, meekoCli, meekoRoot, viteRoot } from '../../scripts/meeko-package.mjs'
 import { startDevServer } from '../../scripts/test-support/dev-server.ts'
+import { createFixture } from '../../scripts/test-support/fixture.ts'
 import { launchBrowser } from './browser.mjs'
 
-const run = promisify(execFile)
-let prepared
-
-/**
- * What the `dev` script of apps/ui does before `meeko dev`, for the tests that start it by themselves: the props
- * tables that its pages import (app/utils/ui-props.generated.ts, ignored by git) and the shared logo in public/.
- * Without them a clean checkout answers 500 on every component page and logs a 404 for the logo. Once per process.
- */
-export function prepareDemo() {
-	const options = { timeout: 120_000, windowsHide: true }
-	prepared ??= Promise.all([
-		run(process.execPath, ['--import', 'tsx', 'scripts/ui-props.ts'], { ...options, cwd: fileURLToPath(new URL('../../../docs-content/', import.meta.url)) }),
-		run(process.execPath, [fileURLToPath(new URL('../../../docs/scripts/assets.mjs', import.meta.url))], { ...options, cwd: fileURLToPath(new URL('../../../../apps/ui/', import.meta.url)) }),
-	])
-	return prepared
-}
+const packageRoot = fileURLToPath(new URL('../../', import.meta.url))
+const output = fileURLToPath(new URL('../../.meeko/', import.meta.url))
 
 /** Chooses an option of a <UISelect> by its text, with the keyboard of the select: Home opens its list, the arrows reach the option and Enter picks it. */
 export async function chooseOption(page, select, name) {
@@ -41,13 +26,15 @@ export async function chooseOption(page, select, name) {
 	await option.waitFor({ state: 'hidden' })
 }
 
+/**
+ * Starts tests/fixtures/site, a site in two languages with a page of examples for each component, and a browser. Each
+ * call works on a copy of its own, so that two test files never share the output or the cache of a server.
+ */
 export async function startDemo(context) {
-	const demo = fileURLToPath(new URL('../../../../apps/ui/', import.meta.url))
-	const output = fileURLToPath(new URL('../../.meeko/', import.meta.url))
-	const cli = meekoCli
-	await prepareDemo()
-	const { origin, stop } = await startDevServer({ root: demo, cli, startupTimeout: 75_000 })
-	context.after(stop)
+	const fixture = await createFixture(context, output, 'site-', { links: { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot, '@meekojs/i18n': i18nRoot, vite: viteRoot } })
+	await cp(fileURLToPath(new URL('../fixtures/site/', import.meta.url)), fixture.root, { recursive: true })
+	const { origin, stop } = await startDevServer({ root: fixture.root, cli: meekoCli, path: '/installation', startupTimeout: 75_000 })
+	fixture.setStop(stop)
 	const browser = await launchBrowser()
 	context.after(() => browser.close())
 	await mkdir(output, { recursive: true })

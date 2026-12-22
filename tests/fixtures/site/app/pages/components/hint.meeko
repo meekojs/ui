@@ -1,0 +1,32 @@
+<script lang="ts">
+	const i18n = useI18n()
+	const { t } = i18n
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Hint"
+		/>
+
+		<Preview id="hint-preview">
+			<div>
+				<h3 id="hint-revenue">
+					{t('hint.revenue')}
+					<UIHint bind:text="t('hint.revenueText')" />
+				</h3>
+				<p>
+					{t('hint.margin')}
+					<UIHint
+						id="hint-margin"
+						placement="bottom"
+						bind:label="t('hint.marginLabel')"
+					>
+						{t('hint.marginText') + ' '}<em>{t('hint.marginCosts')}</em>
+					</UIHint>
+				</p>
+			</div>
+		</Preview>
+	</UIProse>
+</template>

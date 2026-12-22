@@ -1,12 +1,11 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { meekoCli, viteRoot } from '../../scripts/meeko-package.mjs'
+import { i18nRoot, meekoCli, viteRoot } from '../../scripts/meeko-package.mjs'
 import { startDevServer } from '../../scripts/test-support/dev-server.ts'
 import { createFixture } from '../../scripts/test-support/fixture.ts'
 
 const packageRoot = fileURLToPath(new URL('../..', import.meta.url))
-const i18nRoot = fileURLToPath(new URL('..', import.meta.resolve('@meekojs/i18n')))
 export const cli = meekoCli
 
 /** What must stop before an application can be removed: Windows does not delete a folder in use. */

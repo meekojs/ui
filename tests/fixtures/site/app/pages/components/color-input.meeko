@@ -1,0 +1,78 @@
+<script lang="ts">
+	const moss = '#5b7553'
+
+	const swatches = [
+		{ value: '#ede6cf', label: 'Crema' },
+		{ value: '#1b3a4b', label: 'Tinta' },
+		{ value: moss, label: 'Musgo' },
+		{ value: '#b5532f', label: 'Arcilla' },
+	]
+
+	const brand = signal('#ede6cf')
+	const accent = signal('#b5532f')
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="ColorInput"
+		/>
+
+		<Preview layout="stack">
+			<UIField
+				id="color-brand"
+				label="Color de la marca"
+				description="Elige una muestra o abre el selector para otro color."
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UIColorInput
+						name="brand"
+						swatchesLabel="Colores de la marca"
+						model="brand"
+						bind:swatches="swatches"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+			<p
+				id="color-model"
+				class="site-status"
+				role="status"
+			>
+				{`Modelo: ${brand.value || 'sin color'}`}
+			</p>
+			<div class="flex flex-wrap gap-2">
+				<UIButton
+					size="sm"
+					on:click="() => (brand.value = moss)"
+				>
+					Poner el verde
+				</UIButton>
+			</div>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIField
+				id="color-accent"
+				label="Color del acento"
+			>
+				<snippet
+					name="default"
+					params="id"
+				>
+					<UIColorInput
+						name="accent"
+						clearable
+						model="accent"
+						bind:id="id"
+					/>
+				</snippet>
+			</UIField>
+		</Preview>
+	</UIProse>
+</template>

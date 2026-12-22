@@ -1,0 +1,34 @@
+<template>
+	<UIApp>
+		<UILayoutDocs>
+			<snippet name="header">
+				<UIHeader
+					label="Sitio"
+					bind:brand="{ name: 'Meeko', product: 'UI', href: '/', ariaLabel: 'Meeko UI, inicio' }"
+					bind:items="[{ label: 'Instalación', href: '/installation' }]"
+				>
+					<snippet name="actions">
+						<UIThemeToggle
+							icons
+							variant="ghost"
+						/>
+					</snippet>
+				</UIHeader>
+			</snippet>
+			<snippet name="bar">
+				<UIDrawer
+					title="Contenido"
+					triggerLabel="Contenido"
+				>
+					<SiteNavigation />
+				</UIDrawer>
+			</snippet>
+			<snippet name="sidebar">
+				<SiteNavigation />
+			</snippet>
+			<UIPage>
+				<MeekoOutlet />
+			</UIPage>
+		</UILayoutDocs>
+	</UIApp>
+</template>

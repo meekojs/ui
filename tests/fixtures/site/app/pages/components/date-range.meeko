@@ -1,0 +1,63 @@
+<script lang="ts">
+	const from = signal('')
+	const to = signal('')
+	const applied = signal('')
+	const changes = signal(0)
+	const salesFrom = signal('')
+	const salesTo = signal('')
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="DateRange"
+		/>
+
+		<Preview layout="stack">
+			<UIDateRange
+				id="date-range-demo"
+				min="2020-01-01"
+				label="Periodo"
+				fromName="desde"
+				toName="hasta"
+				model:from="from"
+				model:to="to"
+				bind:maxDays="31"
+				on:change="(range) => {
+					applied.value = range.from + ' → ' + range.to
+					changes.value++
+				}"
+			/>
+			<p
+				id="date-range-status"
+				class="site-status"
+				role="status"
+			>
+				{applied.value ? `Rango aplicado: ${applied.value} (${changes.value})` : 'Sin rango aplicado.'}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIField
+				id="sales-period"
+				label="Periodo de ventas"
+				hint="Hasta 366 días"
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UIDateRange
+						model:from="salesFrom"
+						model:to="salesTo"
+						bind:id="id"
+						bind:describedBy="describedBy"
+						bind:maxDays="366"
+						bind:presets="[]"
+					/>
+				</snippet>
+			</UIField>
+		</Preview>
+	</UIProse>
+</template>

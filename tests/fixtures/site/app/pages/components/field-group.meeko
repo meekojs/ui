@@ -1,0 +1,267 @@
+<script lang="ts">
+	const name = signal('')
+	const email = signal('')
+	const emailError = computed(() => (email.value && !email.value.includes('@') ? 'Escribe un correo válido.' : undefined))
+	const topic = signal<null | string>(null)
+	const topics = ['one', 'two', 'three']
+	const message = signal('')
+	const notifications = signal(true)
+	const digest = signal(false)
+	const locked = signal(true)
+
+	function send(event: SubmitEvent) {
+		event.preventDefault()
+	}
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="FieldGroup"
+		/>
+
+		<Preview>
+			<form on:submit="send">
+				<UIFieldGroup
+					columns="2"
+					legend="Datos de contacto"
+					description="Los campos marcados con asterisco son obligatorios."
+				>
+					<UIField
+						id="group-name"
+						required
+						label="Nombre"
+					>
+						<snippet
+							name="default"
+							params="id, describedBy"
+						>
+							<UIInput
+								name="name"
+								autocomplete="name"
+								required
+								model="name"
+								bind:id="id"
+								bind:describedBy="describedBy"
+							/>
+						</snippet>
+					</UIField>
+					<UIField
+						id="group-email"
+						required
+						label="Correo"
+						bind:error="emailError.value"
+					>
+						<snippet
+							name="default"
+							params="id, describedBy"
+						>
+							<UIInput
+								type="email"
+								name="email"
+								autocomplete="email"
+								required
+								model="email"
+								bind:id="id"
+								bind:describedBy="describedBy"
+								bind:invalid="Boolean(emailError.value)"
+							/>
+						</snippet>
+					</UIField>
+					<UIField
+						id="group-topic"
+						class="sm:col-span-2"
+						label="Tema"
+					>
+						<snippet
+							name="default"
+							params="id, describedBy"
+						>
+							<UISelect
+								name="topic"
+								placeholder="Elige una opción"
+								model="topic"
+								bind:options="topics"
+								bind:labelBy="(value) => `Opción ${topics.indexOf(value) + 1}`"
+								bind:id="id"
+								bind:describedBy="describedBy"
+							/>
+						</snippet>
+					</UIField>
+					<UIField
+						id="group-message"
+						class="sm:col-span-2"
+						label="Mensaje"
+					>
+						<snippet
+							name="default"
+							params="id, describedBy"
+						>
+							<UITextarea
+								name="message"
+								model="message"
+								bind:rows="3"
+								bind:id="id"
+								bind:describedBy="describedBy"
+							/>
+						</snippet>
+					</UIField>
+					<snippet name="footer">
+						<p class="me-auto text-sm text-ui-muted">Responderemos en un día laborable.</p>
+						<UIButton
+							type="submit"
+							color="primary"
+						>
+							Enviar
+						</UIButton>
+					</snippet>
+				</UIFieldGroup>
+			</form>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIFieldGroup hideLegend>
+				<snippet name="legend">Datos de acceso</snippet>
+				<UIField
+					id="group-hidden"
+					label="Nombre"
+				>
+					<snippet
+						name="default"
+						params="id"
+					>
+						<UIInput
+							name="hidden"
+							bind:id="id"
+						/>
+					</snippet>
+				</UIField>
+			</UIFieldGroup>
+			<UIFieldGroup gap="sm">
+				<snippet name="legend">
+					Datos del equipo
+					<UIBadge
+						variant="soft"
+						color="primary"
+					>
+						Nuevo
+					</UIBadge>
+				</snippet>
+				<UIField
+					id="group-rich"
+					label="Nombre"
+				>
+					<snippet
+						name="default"
+						params="id"
+					>
+						<UIInput
+							name="rich"
+							bind:id="id"
+						/>
+					</snippet>
+				</UIField>
+			</UIFieldGroup>
+		</Preview>
+
+		<Preview>
+			<UICard>
+				<UIFieldGroup divided>
+					<UISwitch
+						label="Notificaciones"
+						description="Un aviso en cada comentario nuevo."
+						model="notifications"
+					/>
+					<UISwitch
+						label="Resumen semanal"
+						description="Un correo con la actividad de la semana."
+						model="digest"
+					/>
+				</UIFieldGroup>
+			</UICard>
+		</Preview>
+
+		<Preview>
+			<UICard class="w-full">
+				<UIFieldGroup
+					divided
+					layout="horizontal"
+				>
+					<UIField
+						id="settings-name"
+						label="Nombre público"
+						hint="Se ve en tu perfil y en tus comentarios."
+					>
+						<snippet
+							name="default"
+							params="id, describedBy"
+						>
+							<UIInput
+								name="settings-name"
+								bind:id="id"
+								bind:describedBy="describedBy"
+							/>
+						</snippet>
+					</UIField>
+					<UIField
+						id="settings-email"
+						label="Correo de contacto"
+					>
+						<snippet
+							name="default"
+							params="id, describedBy"
+						>
+							<UIInput
+								name="settings-email"
+								type="email"
+								bind:id="id"
+								bind:describedBy="describedBy"
+							/>
+						</snippet>
+					</UIField>
+				</UIFieldGroup>
+			</UICard>
+		</Preview>
+
+		<Preview layout="stack">
+			<UISwitch
+				label="Bloquear el grupo"
+				model="locked"
+			/>
+			<UIFieldGroup
+				legend="Datos de envío"
+				bind:disabled="locked.value"
+			>
+				<UIField
+					id="group-locked-a"
+					label="Primer campo"
+				>
+					<snippet
+						name="default"
+						params="id"
+					>
+						<UIInput
+							name="first"
+							bind:id="id"
+						/>
+					</snippet>
+				</UIField>
+				<UIField
+					id="group-locked-b"
+					label="Segundo campo"
+				>
+					<snippet
+						name="default"
+						params="id"
+					>
+						<UIInput
+							name="second"
+							bind:id="id"
+						/>
+					</snippet>
+				</UIField>
+			</UIFieldGroup>
+		</Preview>
+	</UIProse>
+</template>

@@ -1,0 +1,105 @@
+<script lang="ts">
+	import type { MenubarChecked, MenubarRadio, UIMenubarMenu } from '@meekojs/ui/runtime'
+
+	const i18n = useI18n()
+	const { t } = i18n
+
+	const last = signal(t('menubar.basic.none'))
+	const editor: UIMenubarMenu[] = [
+		{
+			label: t('menubar.basic.file'),
+			items: [
+				{ label: t('menubar.basic.new'), shortcut: ['Ctrl', 'N'] },
+				{ label: t('menubar.basic.open'), shortcut: ['Ctrl', 'O'] },
+				{ label: t('menubar.basic.save'), shortcut: ['Ctrl', 'S'] },
+				{ separator: true },
+				{ label: t('menubar.basic.export'), items: [{ label: t('menubar.basic.exportPdf') }, { label: t('menubar.basic.exportPng') }, { separator: true }, { label: t('menubar.basic.exportLink') }] },
+				{ separator: true },
+				{ label: t('menubar.basic.quit'), color: 'danger' },
+			],
+		},
+		{
+			label: t('menubar.basic.edit'),
+			items: [{ label: t('menubar.basic.undo'), shortcut: ['Ctrl', 'Z'] }, { label: t('menubar.basic.redo'), shortcut: ['Ctrl', 'Shift', 'Z'] }, { separator: true }, { label: t('menubar.basic.cut'), shortcut: ['Ctrl', 'X'], disabled: true }, { label: t('menubar.basic.copy'), shortcut: ['Ctrl', 'C'] }, { label: t('menubar.basic.paste'), shortcut: ['Ctrl', 'V'] }],
+		},
+		{
+			label: t('menubar.basic.help'),
+			items: [{ label: t('menubar.basic.docs'), to: '/components/menu' }, { separator: true }, { label: t('menubar.basic.about') }],
+		},
+	]
+
+	const checked = signal<MenubarChecked>({ grid: true, ruler: false })
+	const radio = signal<MenubarRadio>({ zoom: '100', align: 'left' })
+	const view: UIMenubarMenu[] = [
+		{
+			label: t('menubar.models.view'),
+			items: [
+				{ type: 'checkbox', name: 'grid', label: t('menubar.models.grid'), shortcut: ['Ctrl', 'G'] },
+				{ type: 'checkbox', name: 'ruler', label: t('menubar.models.ruler') },
+				{ separator: true },
+				{
+					group: t('menubar.models.zoom'),
+					items: [
+						{ type: 'radio', name: 'zoom', value: '100', label: '100 %' },
+						{ type: 'radio', name: 'zoom', value: '150', label: '150 %' },
+						{ type: 'radio', name: 'zoom', value: '200', label: '200 %' },
+					],
+				},
+			],
+		},
+		{
+			label: t('menubar.models.text'),
+			items: [
+				{
+					group: t('menubar.models.align'),
+					items: [
+						{ type: 'radio', name: 'align', value: 'left', label: t('menubar.models.left') },
+						{ type: 'radio', name: 'align', value: 'center', label: t('menubar.models.center') },
+						{ type: 'radio', name: 'align', value: 'right', label: t('menubar.models.right') },
+					],
+				},
+			],
+		},
+	]
+	const yesNo = (on: boolean | undefined): string => (on ? t('menubar.models.yes') : t('menubar.models.no'))
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Menubar"
+		/>
+
+		<Preview layout="stack">
+			<UIMenubar
+				bind:label="t('menubar.basic.label')"
+				bind:menus="editor"
+				on:select="(item) => (last.value = t('menubar.basic.chosen', { label: item.label }))"
+			/>
+			<p
+				id="menubar-status"
+				class="site-status"
+				role="status"
+			>
+				{last.value}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIMenubar
+				model:checked="checked"
+				model:radio="radio"
+				bind:label="t('menubar.models.label')"
+				bind:menus="view"
+			/>
+			<p
+				id="menubar-models-status"
+				class="site-status"
+				role="status"
+			>
+				{t('menubar.models.status', { grid: yesNo(checked.value.grid), ruler: yesNo(checked.value.ruler), zoom: radio.value.zoom ?? '' })}
+			</p>
+		</Preview>
+	</UIProse>
+</template>

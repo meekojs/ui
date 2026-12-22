@@ -1,0 +1,8 @@
+<template>
+	<UIPageHeader
+		layout="landing"
+		title="Tu interfaz. Con el lenguaje de Meeko."
+		description="Una portada con la cabecera de su clase."
+	/>
+	<MeekoLink to="/components/modal">Interacciones completas</MeekoLink>
+</template>

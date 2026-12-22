@@ -1,0 +1,160 @@
+<script lang="ts">
+	interface Member {
+		id: number
+		name: string
+		team: string
+		role: string
+		disabled?: boolean
+	}
+
+	const plans = ['Personal', 'Equipo', 'Empresa', 'Educación']
+	const topics = ['Accesibilidad', 'Diseño', 'Documentación', 'Rendimiento', 'Pruebas', 'Seguridad']
+	const members: Member[] = [
+		{ id: 1, name: 'Lucía Martín', team: 'Diseño', role: 'Directora de arte' },
+		{ id: 2, name: 'Andrés Pérez', team: 'Diseño', role: 'Diseñador de producto' },
+		{ id: 3, name: 'Sofía Ramos', team: 'Ingeniería', role: 'Desarrolladora' },
+		{ id: 4, name: 'Mateo Gil', team: 'Ingeniería', role: 'De vacaciones', disabled: true },
+		{ id: 5, name: 'Valeria Ortiz', team: 'Ingeniería', role: 'Responsable de calidad' },
+	]
+
+	const plan = signal<string | null>(null)
+	const chosen = signal<string[]>([])
+	const owner = signal<Member | null>(null)
+	const planError = signal<string | undefined>(undefined)
+	const sent = signal('Elige un plan y hasta dos temas.')
+
+	function validate() {
+		planError.value = plan.value === null ? 'Elige un plan para continuar.' : undefined
+	}
+	function send(event: SubmitEvent) {
+		event.preventDefault()
+		const data = new FormData(event.currentTarget as HTMLFormElement)
+		const entries = [...data.entries()].map(([name, value]) => name + '=' + String(value))
+		sent.value = 'Enviado en este ejemplo:' + ' ' + entries.join(' · ')
+	}
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Select"
+		/>
+
+		<Preview>
+			<form
+				id="select-form"
+				class="site-stack"
+				on:submit="send"
+			>
+				<UIField
+					id="plan"
+					required
+					label="Plan"
+					bind:error="planError.value"
+				>
+					<snippet
+						name="default"
+						params="id, describedBy"
+					>
+						<UISelect
+							name="plan"
+							required
+							placeholder="Elige un plan"
+							model="plan"
+							bind:options="plans"
+							bind:id="id"
+							bind:describedBy="describedBy"
+							bind:invalid="Boolean(planError.value)"
+							on:change="validate"
+						/>
+					</snippet>
+				</UIField>
+				<UIField
+					id="topics"
+					label="Temas"
+					description="Hasta dos temas. La búsqueda ignora acentos y mayúsculas."
+				>
+					<snippet
+						name="default"
+						params="id, describedBy"
+					>
+						<UICombobox
+							name="topics"
+							multiple
+							searchable
+							placeholder="Busca un tema"
+							model="chosen"
+							bind:options="topics"
+							bind:max="2"
+							bind:id="id"
+							bind:describedBy="describedBy"
+						/>
+					</snippet>
+				</UIField>
+				<div class="site-actions">
+					<UIButton
+						type="submit"
+						on:click="validate"
+					>
+						Enviar selección
+					</UIButton>
+				</div>
+				<p
+					id="select-sent"
+					class="site-status"
+					role="status"
+				>
+					{sent.value}
+				</p>
+			</form>
+		</Preview>
+
+		<Preview>
+			<div class="site-stack">
+				<UIField
+					id="owner"
+					label="Responsable"
+				>
+					<snippet
+						name="default"
+						params="id, describedBy"
+					>
+						<UISelect
+							by="id"
+							labelBy="name"
+							groupBy="team"
+							clearable
+							placeholder="Asigna una persona"
+							model="owner"
+							bind:options="members"
+							bind:id="id"
+							bind:describedBy="describedBy"
+						>
+							<snippet
+								name="option"
+								params="member"
+							>
+								{member.name}
+								<UIBadge>{member.role}</UIBadge>
+							</snippet>
+							<snippet
+								name="value"
+								params="member"
+							>
+								{member.name} · {member.team}
+							</snippet>
+						</UISelect>
+					</snippet>
+				</UIField>
+				<p
+					id="owner-status"
+					class="site-status"
+					role="status"
+				>
+					{owner.value ? `${owner.value.name} es responsable de ${owner.value.team.toLowerCase()}.` : 'Sin responsable asignado.'}
+				</p>
+			</div>
+		</Preview>
+	</UIProse>
+</template>

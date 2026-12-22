@@ -1,0 +1,67 @@
+<script lang="ts">
+	// The status line of this page; the toggles bring their own texts in the language of the document.
+	const labels: Record<string, string> = { light: 'claro', dark: 'oscuro', system: 'sistema' }
+	const { theme, resolved } = useTheme()
+	const summary = computed(() => {
+		const choice = labels[theme.value] ?? theme.value
+		const applied = labels[resolved.value] ?? resolved.value
+		return theme.value === 'system' ? `Elección: sistema. Se aplica el tema ${applied}.` : `Elección: ${choice}.`
+	})
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="ThemeToggle"
+		/>
+
+		<Preview>
+			<UIThemeToggle id="theme-cycle" />
+			<p
+				class="site-status"
+				role="status"
+			>
+				{summary.value}
+			</p>
+		</Preview>
+
+		<Preview>
+			<UIThemeToggle
+				id="theme-select"
+				mode="select"
+			/>
+		</Preview>
+
+		<Preview>
+			<UIThemeToggle
+				id="theme-ghost"
+				icons
+				variant="ghost"
+			/>
+			<UIThemeToggle
+				icons
+				variant="soft"
+				color="primary"
+				radius="full"
+			/>
+			<UIThemeToggle
+				id="theme-icons"
+				mode="select"
+				icons
+				size="sm"
+			/>
+			<UIThemeToggle
+				mode="select"
+				icons
+				variant="soft"
+				radius="full"
+			/>
+			<UIThemeToggle
+				mode="select"
+				variant="solid"
+				color="primary"
+			/>
+		</Preview>
+	</UIProse>
+</template>

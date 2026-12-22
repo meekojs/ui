@@ -9,7 +9,7 @@ node_modules/
 pnpm-lock.yaml
 **/*.generated.ts
 **/*.d.meeko.ts
-tests/fixtures/
+tests/fixtures/markdown/
 api.json
 since.json
 catalog.json

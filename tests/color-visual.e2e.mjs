@@ -4,16 +4,14 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { meekoCli } from '../scripts/meeko-package.mjs'
-import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchBrowser } from './helpers/browser.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
 import { baselineSkipReason } from './helpers/visual-environment.mjs'
 
 /*
  * Visual regression of the contextual color system, in Chromium only: stable screenshots of the surfaces (every family
- * x every color, custom surfaces, nested and `color="auto"` ones, explicit treatments) and of the static sections of
- * the /colors guide, in light and dark, compared with the baselines of `__screenshots__/color-visual/`.
+ * x every color, custom surfaces, nested and `color="auto"` ones, explicit treatments), in light
+ * and dark, compared with the baselines of `__screenshots__/color-visual/`.
  *
  *   node --test tests/color-visual.e2e.mjs                      compares (fails on a visible difference)
  *   MEEKO_UPDATE_SCREENSHOTS=1 node --test tests/color-visual.e2e.mjs   rewrites the baselines
@@ -21,10 +19,9 @@ import { baselineSkipReason } from './helpers/visual-environment.mjs'
  * A failure writes the received image and a diff (changed pixels in red) to `.meeko/color-visual/` and prints the paths.
  *
  * Why only Linux outside WSL: text rasterization (fonts, hinting, subpixel positioning) differs per OS, so the baselines
- * are the ones of Linux Chromium on a CI host and the test skips elsewhere, WSL included (`pnpm ci:local` there would
- * fail on a difference that says nothing about the code); MEEKO_VISUAL_BASELINES=1 compares anyway. The UI browser job of CI runs on Windows, where it is skipped; the
- * contrast numbers of color-context.e2e.mjs are the cross-platform guard and this one catches what the numbers cannot
- * (a changed hue, a lost border, a shifted layout). The live contrast numbers of /colors are replaced by a fixed box.
+ * are the ones of the Linux runner of CI and the test skips elsewhere, WSL included (a difference there says nothing
+ * about the code); MEEKO_VISUAL_BASELINES=1 compares anyway. The contrast numbers of color-context.e2e.mjs are the
+ * cross-platform guard and this one catches what the numbers cannot (a changed hue, a lost border, a shifted layout).
  */
 
 const baselines = fileURLToPath(new URL('./__screenshots__/color-visual/', import.meta.url))
@@ -148,10 +145,8 @@ const page = `<script lang="ts">
 const route = "import { definePage } from '@meekojs/meeko/framework'\nexport const route = definePage({ render: 'prerender' })\n"
 const files = { 'app/components/ColorProbes.meeko': probes, 'app/pages/visual.meeko': page, 'app/pages/visual.route.ts': route }
 
-/** Animations and carets off, and the live contrast numbers of /colors swapped for a box that cannot move the layout. */
-const still = `*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; scroll-behavior: auto !important; }
-.colors-ratio { display: inline-block !important; width: 6ch; height: 1em; background: currentColor; opacity: .15; }
-.colors-ratio > * { display: none !important; }`
+/** Animations and carets off. */
+const still = `*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; scroll-behavior: auto !important; }`
 
 const launch = () => launchBrowser()
 
@@ -236,31 +231,6 @@ test('contextual color: surfaces look as their baselines, in light and dark', { 
 	for (const theme of ['light', 'dark']) {
 		const page = await open(browser, `${origin}/visual`, theme)
 		for (const shot of ['solid', 'soft', 'subtle', 'surface', 'custom', 'nested', 'auto', 'explicit']) await check(helper, page.locator(`[data-shot="${shot}"]`), `surfaces-${shot}-${theme}`, problems)
-		await page.close()
-	}
-	assert.deepEqual(problems, [])
-})
-
-test('contextual color: the static sections of /colors look as their baselines, in light and dark', { skip, timeout: 300_000 }, async (t) => {
-	const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-	const cli = meekoCli
-	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/colors', startupTimeout: 120_000 })
-	t.after(stop)
-	const browser = await launch()
-	t.after(() => browser.close())
-	const helper = await browser.newPage()
-	const problems = []
-	const sections = {
-		'solid-matrix': '.colors-matrix >> nth=0',
-		'soft-matrix': '.colors-matrix >> nth=1',
-		nested: 'h2#nested ~ section >> nth=0',
-		islands: '.colors-islands',
-		states: 'h2#states ~ section >> nth=0',
-		custom: '.colors-matrix >> nth=2',
-	}
-	for (const theme of ['light', 'dark']) {
-		const page = await open(browser, `${origin}/colors`, theme)
-		for (const [name, selector] of Object.entries(sections)) await check(helper, page.locator(selector), `colors-${name}-${theme}`, problems)
 		await page.close()
 	}
 	assert.deepEqual(problems, [])

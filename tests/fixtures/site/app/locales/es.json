@@ -1,0 +1,111 @@
+{
+	"calendar": {
+		"label": "Fecha de entrega",
+		"chosen": "Fecha elegida: {date}",
+		"none": "Ninguna fecha elegida.",
+		"rangeLabel": "Periodo de la reserva",
+		"applied": "Rango aplicado: {range}",
+		"noRange": "Sin rango aplicado.",
+		"multipleLabel": "Días de entrega",
+		"count": "Fechas elegidas: {count}",
+		"monthLabel": "Calendario con límites",
+		"visible": "Mes visible: {month}",
+		"january": "Ir a enero de 2027"
+	},
+	"hint": {
+		"revenue": "Ingresos",
+		"revenueText": "Importe cobrado, sin impuestos ni devoluciones.",
+		"margin": "Margen bruto",
+		"marginLabel": "Qué es el margen",
+		"marginText": "Ingresos menos los",
+		"marginCosts": "costes directos"
+	},
+	"menubar": {
+		"basic": {
+			"none": "Ningún comando todavía.",
+			"file": "Archivo",
+			"new": "Nuevo",
+			"open": "Abrir…",
+			"save": "Guardar",
+			"export": "Exportar",
+			"exportPdf": "Como PDF",
+			"exportPng": "Como imagen PNG",
+			"exportLink": "Copiar enlace",
+			"quit": "Salir sin guardar",
+			"edit": "Editar",
+			"undo": "Deshacer",
+			"redo": "Rehacer",
+			"cut": "Cortar",
+			"copy": "Copiar",
+			"paste": "Pegar",
+			"help": "Ayuda",
+			"docs": "Documentación de Menu",
+			"about": "Acerca de",
+			"label": "Menú del editor",
+			"chosen": "Elegido: {label}."
+		},
+		"models": {
+			"view": "Ver",
+			"grid": "Cuadrícula",
+			"ruler": "Reglas",
+			"zoom": "Zoom",
+			"text": "Texto",
+			"align": "Alineación",
+			"left": "Izquierda",
+			"center": "Centro",
+			"right": "Derecha",
+			"yes": "sí",
+			"no": "no",
+			"label": "Menú de vista",
+			"status": "Cuadrícula: {grid}. Reglas: {ruler}. Zoom: {zoom} %."
+		}
+	},
+	"navigationMenu": {
+		"demo": {
+			"home": "Inicio",
+			"components": "Componentes",
+			"button": "Acciones con variantes, tamaños y carga.",
+			"menu": "Menú de acciones con teclado completo.",
+			"menubar": "Barra de menús de una aplicación.",
+			"navigationMenu": "Esta navegación, con paneles.",
+			"guides": "Guías",
+			"installation": "Instalación",
+			"installationText": "Añade UI a una aplicación Meeko.",
+			"theming": "Temas",
+			"themingText": "Tokens, colores y modo oscuro.",
+			"label": "Navegación de demostración"
+		},
+		"hover": {
+			"label": "Navegación que se abre al señalar"
+		},
+		"header": {
+			"label": "Encabezado de demostración",
+			"menuLabel": "Menú del encabezado",
+			"nav": "Navegación del encabezado"
+		}
+	},
+	"stat": {
+		"demo": {
+			"views": "Visitas",
+			"last7": "Últimos 7 días",
+			"searches": "Búsquedas",
+			"helpful": "Respuestas útiles",
+			"revenue": "Ingresos",
+			"revenueValue": "12 400 €",
+			"revenuePeriod": "frente a los 30 días anteriores",
+			"response": "Tiempo de respuesta",
+			"responsePeriod": "frente a la semana anterior",
+			"errorRate": "Tasa de error",
+			"errorValue": "0,4 %",
+			"errorPeriod": "frente a ayer",
+			"orders": "Pedidos",
+			"ordersChange": "−8 pedidos",
+			"ordersPeriod": "este mes",
+			"conversion": "Conversión",
+			"conversionValue": "3,1 %",
+			"conversionPeriod": "puntos",
+			"signups": "Altas",
+			"signupsLink": "Ver las altas"
+		}
+	}
+}
