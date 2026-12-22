@@ -52,7 +52,8 @@ if (result.status !== 0) {
 	process.exit(result.status ?? 1)
 }
 
-const sources = (await filesIn(sourceRoot)).filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'))
+// `meeko dev` writes a `.d.meeko.ts` beside each linked component: like any declaration, it is no module.
+const sources = (await filesIn(sourceRoot)).filter((file) => file.endsWith('.ts') && !/\.d\.(?:meeko\.)?ts$/.test(file))
 // esbuild resolves extensionless local imports; marking each resolved module external
 // preserves module boundaries while writing explicit ESM extensions for Node consumers.
 await build({
