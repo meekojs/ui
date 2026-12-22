@@ -33,7 +33,11 @@
 		}, "members": {
 			"1.8.0": ["on:dismiss","snippet:actions","snippet:default","snippet:icon"]
 		} },
-		"UIApp": { "since": "1.8.0", "props": {} },
+		"UIApp": { "since": "1.8.0", "props": {
+			"1.16.0": ["toastMax"]
+		}, "members": {
+			"1.8.0": ["snippet:default"]
+		} },
 		"UIAspectRatio": { "since": "1.15.0", "props": {
 			"1.15.0": ["radius","ratio"]
 		}, "members": {

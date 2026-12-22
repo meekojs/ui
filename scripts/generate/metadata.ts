@@ -1,0 +1,52 @@
+/*
+ * What the sources cannot say, written by hand: the group and the one-line purpose of each component
+ * (components.json) and the description of each entry of `exports` (below). A component or an entry without its
+ * line fails the generation.
+ */
+
+/** The groups of the components, in reading order. */
+export const groups = ['structure', 'actions', 'forms', 'navigation', 'data', 'feedback', 'conversation'] as const
+
+export interface ComponentMetadata {
+	readonly group: (typeof groups)[number]
+	/** One line, in English, for an agent: what it is for. */
+	readonly summary: string
+}
+
+export interface ModuleMetadata {
+	readonly summary: string
+	/** The guide of the public MCP server that covers it, with `#section`. */
+	readonly guide?: string
+}
+
+/** The entries of `exports`, in reading order. */
+export const modules: Readonly<Record<string, ModuleMetadata>> = {
+	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and the Tailwind styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
+	'./runtime': { summary: 'Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `copyText` and `withViewTransition`.' },
+	'./theme': { summary: 'The style recipe of each component (`<name>Theme`), to extend or replace per slot.' },
+	'./theme/hues': { summary: 'The names and palettes of the Radix Colors hues that a prop takes as a raw color.' },
+	'./editor': { summary: 'The light half of the Markdown editor: the splicer of the source and the types of `UIMarkdownEditor`.' },
+	'./editor/module': { summary: 'The Meeko module that registers `UIMarkdownEditor` and its lazy editor chunk.' },
+	'./hues': { summary: 'Optional CSS with the raw Radix hues and their tones, which the main entry leaves out.' },
+	'./styles/code.css': { summary: 'The code blocks of rendered Markdown, with the look of `UICodeBlock`.' },
+	'./styles/fonts.css': { summary: 'The Geist and Geist Mono variable fonts, self-hosted.' },
+	'./styles/prose.css': { summary: 'The `meeko-ui-prose` class: long-form text rendered from Markdown, with a reading measure.' },
+}
+
+/** The entries of `exports` that no application imports: data about the package. */
+const dataEntries = new Set(['./api.json', './package.json'])
+
+/** The entries of `exports` that need a description. */
+export const publicEntries = (exports: Readonly<Record<string, unknown>>): string[] => Object.keys(exports).filter((entry) => !dataEntries.has(entry))
+
+/** The disagreements between a list of names and what is written by hand about them, one sentence each. */
+export function metadataProblems(names: readonly string[], metadata: Readonly<Record<string, { readonly summary: string; readonly group?: string }>>, file: string): string[] {
+	const known = new Set(names)
+	return [
+		...names.filter((name) => !metadata[name]).map((name) => `${name} has no entry in ${file}`),
+		...Object.keys(metadata)
+			.filter((name) => !known.has(name))
+			.map((name) => `${file} describes ${name}, which no longer exists`),
+		...Object.entries(metadata).flatMap(([name, { summary, group }]) => [...(summary.trim() ? [] : [`${name} has an empty summary in ${file}`]), ...(group === undefined || (groups as readonly string[]).includes(group) ? [] : [`${name} has the unknown group "${group}" in ${file} (use ${groups.join(', ')})`])]),
+	]
+}

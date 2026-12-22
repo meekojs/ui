@@ -1,9 +1,6 @@
 // Genera src/app/theme/base/treatments.ts, las clases de cada variante, y hues.ts, los nombres de los tonos crudos.
 // Cada clase se escribe completa para que Tailwind la encuentre al escanear. Los archivos generados se versionan.
-// Uso: pnpm -F @meekojs/ui run generate:appearance [carpeta de destino]
-import { writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+// Los escribe `pnpm generate`.
 
 // `{c}` es la escala con la que pinta la variante: el tono del elemento (`tone-*`, styles/tones.css), que declara
 // `--ui-tone-1…12`, `--ui-tone-contrast` y `--ui-tone-contrast-hover`. Pasos de Radix: 1–2 fondos, 3–5 fondo de
@@ -61,10 +58,3 @@ ${hueNames.map((hue) => `\t'${hue}',`).join('\n')}
  */
 export const hues: HuePalette = { names: hueNames }
 `
-
-if (import.meta.main) {
-	const out = resolve(process.argv[2] ?? fileURLToPath(new URL('../src/app/theme/base/', import.meta.url)))
-	writeFileSync(resolve(out, 'treatments.ts'), treatmentsSource())
-	writeFileSync(resolve(out, 'hues.ts'), huesSource())
-	console.log(`Generados treatments.ts y hues.ts en ${out}`)
-}

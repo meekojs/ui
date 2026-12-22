@@ -1,5 +1,10 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`api.json`: la API de cada componente en un archivo.** El paquete publica, junto a `since.json` y `catalog.json`, el archivo `@meekojs/ui/api.json` con las props, los modelos, los snippets, los eventos y los slots de cada componente: su tipo, su descripción, su valor por defecto, la versión que los añadió y el control con el que se editan. Una herramienta ya no tiene que analizar las fuentes para saberlo.
+- **`since.json` incluye `toastMax` y el snippet por defecto de `UIApp`.** Faltaban, así que `meeko check` (MEEK153) no avisaba de `<UIApp bind:toastMax>` en una app que declara una versión anterior a la 1.16.
+
 ## 2.7.0 — 2026-12-22
 
 - **`UIAutoField` acepta `autocomplete`.** `<UIAutoField bind:field="form.field('email')" autocomplete="email" />` escribe el atributo en el `<input>`, el `<textarea>` o el campo numérico que monta, para el autorrelleno del navegador y el criterio 1.3.5 de WCAG. Un formulario público ya no tiene que dejar `UIAutoField` por `UIField` y `UIInput` para eso. Sin la prop no se escribe el atributo, así que lo existente no cambia, y no se deduce del schema ([#705](https://github.com/meekojs/meeko/issues/705)).
