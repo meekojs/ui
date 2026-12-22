@@ -31,7 +31,10 @@
 </script>
 
 <template>
-	<UILayoutDashboard sidebarId="playground-menu">
+	<UILayoutDashboard
+		sidebarId="playground-menu"
+		bind:ui="{ content: 'pt-2 pb-6' }"
+	>
 		<snippet name="sidebar">
 			<UISidebar
 				id="playground-menu"

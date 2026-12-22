@@ -221,6 +221,25 @@ test('a control changes the component and the address, and reloading keeps it', 
 	await page.close()
 })
 
+test('an untouched control shows what the component does without it', { timeout: 60_000 }, async () => {
+	const { page, problems } = await openPage()
+	const control = (name) => page.locator(`[data-control="${name}"]`)
+	await page.goto(`${origin}/button`, { waitUntil: 'networkidle' })
+	await stageOf(page)
+	assert.match(await control('variant').getByRole('combobox').textContent(), /Por defecto \(solid\)/)
+
+	await page.goto(`${origin}/modal`, { waitUntil: 'networkidle' })
+	await stageOf(page)
+	for (const name of ['closeOnEscape', 'closeOnBackdrop', 'closeButton']) assert.ok(await control(name).getByRole('switch').isChecked(), `${name} is true by default`)
+	assert.ok(!(await control('lazy').getByRole('switch').isChecked()))
+
+	await page.goto(`${origin}/chart`, { waitUntil: 'networkidle' })
+	await stageOf(page)
+	assert.match(await control('legend').getByRole('combobox').textContent(), /Automático/, 'a switch cannot show what the chart decides by itself')
+	assert.deepEqual(problems, [])
+	await page.close()
+})
+
 test('the toolbar forces the theme, the width and the direction of the stage', { timeout: 60_000 }, async () => {
 	const { page, problems } = await openPage({ colorScheme: 'light' })
 	await page.goto(`${origin}/button?_theme=dark&_width=mobile&_dir=rtl`, { waitUntil: 'networkidle' })

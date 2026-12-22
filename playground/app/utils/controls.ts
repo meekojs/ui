@@ -13,6 +13,7 @@ export interface Control {
 	readonly options: readonly PresetValue[]
 	/** What the component does without the prop, as its API writes it. */
 	readonly componentDefault: string | undefined
+	readonly automatic: boolean
 	/** What the demo starts with; `undefined` leaves the prop out. */
 	readonly initial: PresetValue | undefined
 }
@@ -21,8 +22,6 @@ export type Values = Readonly<Record<string, PresetValue | undefined>>
 
 /** The name a demo asks a model by: `model` for the unnamed one, `open` for `model:open`. */
 const modelName = (member: ApiMember): string => member.name.replace(/^model:/, '')
-
-const trueByDefault = /`true` por defecto|por defecto,? `true`/i
 
 /** The props that change the look go first and the classes last; the rest keep the order of the API. */
 const first = ['variant', 'color', 'size', 'radius']
@@ -41,8 +40,9 @@ export function controlsOf(component: CatalogEntry, preset: Preset): readonly Co
 			type: member.type ?? '',
 			description: member.description ?? '',
 			options: member.options ?? [],
-			// api.json leaves out the default of some booleans that their description states.
-			componentDefault: member.default ?? (trueByDefault.test(member.description ?? '') ? 'true' : undefined),
+			componentDefault: member.default,
+			// A boolean that the component decides by itself, such as the legend of a chart: a switch cannot show it.
+			automatic: member.control === 'boolean' && member.default === undefined && /por defecto/i.test(member.description ?? ''),
 			initial: (model ? preset.models : preset.values)?.[name],
 		}
 	}

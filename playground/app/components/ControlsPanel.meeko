@@ -15,12 +15,12 @@
 		return end === -1 ? text : text.slice(0, end + 1)
 	}
 
-	/** What the component does without the prop, as text; `null` and `undefined` say nothing. */
-	const defaultText = (control: Control): string => (['null', 'undefined', undefined].includes(control.componentDefault) ? '' : control.componentDefault!.replace(/^"|"$/g, ''))
+	/** What the component does without the prop, as text; `null` says nothing. */
+	const defaultText = (control: Control): string => (control.componentDefault === 'null' ? '' : (control.componentDefault ?? ''))
 
-	const fallbackLabel = (control: Control): string => (defaultText(control) ? `Por defecto (${defaultText(control)})` : 'Sin definir')
+	const fallbackLabel = (control: Control): string => (control.automatic ? 'Automático' : defaultText(control) ? `Por defecto (${defaultText(control)})` : 'Sin definir')
 
-	const choices = (control: Control) => [{ value: '', label: fallbackLabel(control) }, ...control.options.map((option) => ({ value: String(option), label: String(option) }))]
+	const choices = (control: Control) => [{ value: '', label: fallbackLabel(control) }, ...(control.automatic ? [true, false] : control.options).map((option) => ({ value: String(option), label: String(option) }))]
 
 	function pick(control: Control, raw: string | null): void {
 		emit(
@@ -63,7 +63,7 @@
 				class="flex min-w-0 flex-col gap-1"
 				bind:data-control="control.key"
 			>
-				<template if="control.kind === 'boolean'">
+				<template if="control.kind === 'boolean' && !control.automatic">
 					<UISwitch
 						bind:label="control.name"
 						bind:modelValue="valueOf(control) === undefined ? control.componentDefault === 'true' : valueOf(control) === true"
@@ -88,7 +88,7 @@
 						params="id, describedBy"
 					>
 						<UISelect
-							if="control.kind === 'select'"
+							if="control.kind === 'select' || control.automatic"
 							size="sm"
 							by="value"
 							labelBy="label"
@@ -114,7 +114,7 @@
 							bind:id="id"
 							bind:describedBy="describedBy"
 							bind:modelValue="String(valueOf(control) ?? '')"
-							bind:placeholder="defaultText(control).replaceAll('&quot;', '')"
+							bind:placeholder="defaultText(control)"
 							on:update:modelValue="(next) => emit('change', control, next)"
 						/>
 					</snippet>

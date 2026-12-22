@@ -68,24 +68,39 @@
 </script>
 
 <template>
-	<UIPage class="flex flex-col gap-4 py-4">
-		<UIPageHeader
-			bind:title="entry.name"
-			bind:description="entry.summary"
-		>
-			<snippet name="actions">
-				<UIButton
-					variant="surface"
-					color="neutral"
-					size="sm"
-					target="_blank"
-					rel="noreferrer"
-					bind:href="docs"
+	<UIPage class="flex flex-col gap-3 py-3">
+		<header class="flex items-center gap-3">
+			<div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+				<UIText
+					as="h1"
+					size="xl"
+					weight="semibold"
+					class="m-0"
 				>
-					Documentación
-				</UIButton>
-			</snippet>
-		</UIPageHeader>
+					{entry.name}
+				</UIText>
+				<UIText
+					as="p"
+					size="sm"
+					color="muted"
+					truncate
+					class="m-0 min-w-0 flex-1 basis-48"
+					bind:title="entry.summary"
+				>
+					{entry.summary}
+				</UIText>
+			</div>
+			<UIButton
+				variant="surface"
+				color="neutral"
+				size="sm"
+				target="_blank"
+				rel="noreferrer"
+				bind:href="docs"
+			>
+				Documentación
+			</UIButton>
+		</header>
 		<div class="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
 			<div class="flex min-w-0 flex-col gap-4">
 				<div
@@ -145,24 +160,20 @@
 					>
 						RTL
 					</UIToggle>
-					<div class="ms-auto flex gap-2">
-						<UIButton
+					<div class="ms-auto flex gap-1">
+						<UIIconButton
 							size="sm"
-							variant="ghost"
-							color="neutral"
+							label="Recargar la demo"
+							icon="M13 8a5 5 0 1 1-1.5-3.55M12.75 2v3h-3"
 							on:click="() => load.value++"
-						>
-							Recargar
-						</UIButton>
-						<UIButton
+						/>
+						<UIIconButton
 							size="sm"
-							variant="ghost"
-							color="neutral"
+							label="Abrir el escenario solo"
+							icon="external"
 							target="_blank"
 							bind:href="`/stage/${entry.slug}${search.value}`"
-						>
-							Abrir solo
-						</UIButton>
+						/>
 					</div>
 				</div>
 				<StageFrame

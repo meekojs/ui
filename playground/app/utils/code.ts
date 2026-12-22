@@ -29,7 +29,7 @@ export function demoCode(source: string, controls: readonly Control[], values: V
 	const attributes = controls.flatMap((control) => {
 		if (joinsClass && control.name === 'class') return []
 		const value = control.model ? undefined : values[control.name]
-		if (value === undefined || String(value) === control.componentDefault?.replace(/^"|"$/g, '')) return []
+		if (value === undefined || String(value) === control.componentDefault) return []
 		return [attribute(control.name, value)]
 	})
 

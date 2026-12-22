@@ -36,7 +36,7 @@
 		<iframe
 			ref:frame
 			data-stage-frame
-			class="mx-auto block h-[min(70dvh,36rem)] min-h-80 resize-y border-0 bg-ui-surface"
+			class="mx-auto block h-[min(calc(100dvh-15rem),40rem)] min-h-80 resize-y border-0 bg-ui-surface"
 			bind:style="{ width: props.width ? `${props.width}px` : '100%' }"
 			bind:title="props.title"
 			bind:src="source"
