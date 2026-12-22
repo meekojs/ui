@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIComposerProps>>()
+
+	const demo = useDemo()
+
+	const draft = demo.model('model', '')
+</script>
+
+<template>
+	<UIComposer
+		model="draft"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+		on:submit="(text) => demo.log('submit', text)"
+		on:stop="() => demo.log('stop')"
+	/>
+</template>

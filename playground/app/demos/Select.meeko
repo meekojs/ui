@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISelectProps<string>>>()
+
+	const demo = useDemo()
+
+	const plan = demo.model<string | null>('model', null)
+	const plans = ['Personal', 'Equipo', 'Empresa', 'Educación']
+</script>
+
+<template>
+	<UISelect
+		model="plan"
+		bind:options="plans"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+	/>
+</template>

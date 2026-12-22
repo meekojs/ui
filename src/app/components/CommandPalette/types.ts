@@ -97,9 +97,9 @@ export interface UICommandPaletteProps<T> extends UIVariantSlots<typeof commandP
 	readonly inputId?: string
 	/** `name` del campo. */
 	readonly inputName?: string
-	/** Con `false`, no pinta el botón que abre la paleta: se abre con el modelo o con el teclado. */
+	/** Con `false`, no pinta el botón que abre la paleta: se abre con el modelo o con el teclado. `true` por defecto. */
 	readonly trigger?: boolean
-	/** Con `false`, ni `Ctrl` o `⌘` + `K` ni `/` abren la paleta. */
+	/** Con `false`, ni `Ctrl` o `⌘` + `K` ni `/` abren la paleta. `true` por defecto. */
 	readonly shortcut?: boolean
 	/**
 	 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el diálogo es un

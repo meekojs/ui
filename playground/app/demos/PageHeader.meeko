@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIPageHeaderProps>>()
+</script>
+
+<template>
+	<UIPageHeader
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<snippet name="breadcrumb">
+			<UIBreadcrumb bind:items="[{ label: 'Inicio', href: '#inicio' }, { label: 'Guías' }]" />
+		</snippet>
+		<snippet name="actions">
+			<UIButton size="sm">Editar</UIButton>
+		</snippet>
+	</UIPageHeader>
+</template>

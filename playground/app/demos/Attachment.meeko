@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAttachmentProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UIAttachment
+		bind="props.values"
+		on:open="() => demo.log('open')"
+		on:remove="() => demo.log('remove')"
+		on:retry="() => demo.log('retry')"
+	/>
+</template>

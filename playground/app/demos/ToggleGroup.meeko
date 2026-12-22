@@ -1,0 +1,21 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIToggleGroupProps<string>>>()
+
+	const demo = useDemo()
+
+	const align = demo.model<string | undefined>('value', 'left')
+	const items = [
+		{ value: 'left', label: 'Izquierda', icon: 'M2.5 4.5h11M2.5 8h7M2.5 11.5h9' },
+		{ value: 'center', label: 'Centro', icon: 'M2.5 4.5h11M4.5 8h7M3.5 11.5h9' },
+		{ value: 'right', label: 'Derecha', icon: 'M2.5 4.5h11M6.5 8h7M4.5 11.5h9' },
+	]
+</script>
+
+<template>
+	<UIToggleGroup
+		model:value="align"
+		bind:items="items"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+	/>
+</template>

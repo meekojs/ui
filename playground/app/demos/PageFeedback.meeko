@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIPageFeedbackProps>>()
+</script>
+
+<template>
+	<UIPageFeedback bind="props.values" />
+</template>

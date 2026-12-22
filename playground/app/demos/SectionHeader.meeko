@@ -1,0 +1,20 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISectionHeaderProps>>()
+</script>
+
+<template>
+	<UISectionHeader
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<snippet name="actions">
+			<UIButton size="sm">Ver planes</UIButton>
+			<UIButton
+				size="sm"
+				variant="outline"
+			>
+				Hablar con ventas
+			</UIButton>
+		</snippet>
+	</UISectionHeader>
+</template>

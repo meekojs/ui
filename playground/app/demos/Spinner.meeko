@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISpinnerProps>>()
+</script>
+
+<template>
+	<UISpinner bind="props.values" />
+</template>

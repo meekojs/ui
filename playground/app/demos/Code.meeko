@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICodeProps>>()
+</script>
+
+<template>
+	<p>Edita <UICode bind="props.values">meeko.config.ts</UICode> y reinicia el servidor.</p>
+</template>

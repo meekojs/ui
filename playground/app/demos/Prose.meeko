@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIProseProps>>()
+</script>
+
+<template>
+	<UIProse bind="props.values">
+		<h2>Instalación</h2>
+		<p>
+			Añade el paquete con <code>pnpm add @meekojs/ui</code> y lee la <a href="#guia">guía</a>.
+		</p>
+		<ul>
+			<li>Componentes tipados.</li>
+			<li>Temas con variables CSS.</li>
+		</ul>
+		<blockquote>El texto largo se compone solo.</blockquote>
+	</UIProse>
+</template>

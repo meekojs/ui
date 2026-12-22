@@ -1,0 +1,19 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIFileInputProps>>()
+
+	const demo = useDemo()
+
+	const chosen = signal<readonly string[]>([])
+</script>
+
+<template>
+	<UIFileInput
+		bind="props.values"
+		on:select="(files) => {
+			chosen.value = files.map((file) => file.name)
+			demo.log('select', files)
+		}"
+		on:reject="(files) => demo.log('reject', files)"
+	/>
+	<p>{chosen.value.join(', ') || 'Aún no has elegido ningún archivo.'}</p>
+</template>

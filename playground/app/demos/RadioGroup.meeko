@@ -1,0 +1,22 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIRadioGroupProps>>()
+
+	const demo = useDemo()
+
+	const name = useId()
+	const period = demo.model('model', 'week')
+	const periods = [
+		{ value: 'day', label: 'Día', description: 'Las últimas 24 horas' },
+		{ value: 'week', label: 'Semana', description: 'Los últimos 7 días' },
+		{ value: 'year', label: 'Año', description: 'Aún sin datos', disabled: true },
+	]
+</script>
+
+<template>
+	<UIRadioGroup
+		model="period"
+		bind:name="name"
+		bind:options="periods"
+		bind="props.values"
+	/>
+</template>

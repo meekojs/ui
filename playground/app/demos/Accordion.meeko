@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAccordionProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model<string | null>('open', 'shipping')
+	const items = [
+		{ value: 'shipping', title: 'Envíos' },
+		{ value: 'returns', title: 'Devoluciones' },
+		{ value: 'gifts', title: 'Regalos', disabled: true },
+	]
+</script>
+
+<template>
+	<UIAccordion
+		model:open="open"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="items"
+		bind="props.values"
+	>
+		<snippet
+			name="item"
+			params="item"
+		>
+			<p>Contenido de {item.title.toLowerCase()}: plazos, costes y condiciones.</p>
+		</snippet>
+	</UIAccordion>
+</template>

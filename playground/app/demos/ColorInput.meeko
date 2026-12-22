@@ -1,0 +1,35 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIColorInputProps>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const color = demo.model('model', '#5b7553')
+	const swatches = [
+		{ value: '#ede6cf', label: 'Crema' },
+		{ value: '#1b3a4b', label: 'Tinta' },
+		{ value: '#5b7553', label: 'Musgo' },
+		{ value: '#b5532f', label: 'Arcilla' },
+	]
+</script>
+
+<template>
+	<UIField
+		label="Color de la marca"
+		class="w-full"
+		bind:id="id"
+	>
+		<snippet
+			name="default"
+			params="fieldId, describedBy"
+		>
+			<UIColorInput
+				model="color"
+				bind:swatches="swatches"
+				bind:id="fieldId"
+				bind:describedBy="describedBy"
+				bind="props.values"
+			/>
+		</snippet>
+	</UIField>
+</template>

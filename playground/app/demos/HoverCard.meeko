@@ -1,0 +1,36 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIHoverCardProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+</script>
+
+<template>
+	<UIHoverCard
+		model="open"
+		bind="props.values"
+		on:toggle="(value) => demo.log('toggle', value)"
+		on:close="() => demo.log('close')"
+	>
+		<snippet
+			name="anchor"
+			params="trigger"
+		>
+			<UIButton
+				variant="link"
+				data-demo-hover
+				bind:id="trigger.id"
+			>
+				Ana Pérez
+			</UIButton>
+		</snippet>
+		<div class="flex gap-3">
+			<UIAvatar name="Ana Pérez" />
+			<div class="flex flex-col gap-1">
+				<strong>Ana Pérez</strong>
+				<span class="text-sm text-ui-muted">Diseño de producto en Madrid.</span>
+			</div>
+		</div>
+	</UIHoverCard>
+</template>

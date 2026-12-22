@@ -1,0 +1,44 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISettingsModalProps<string>>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+	const section = signal<string>('profile')
+	const groups = [
+		{
+			title: 'Tu cuenta',
+			sections: [
+				{ value: 'profile', label: 'Perfil' },
+				{ value: 'security', label: 'Seguridad' },
+			],
+		},
+		{ title: 'Espacio de trabajo', sections: [{ value: 'billing', label: 'Facturación', description: 'Tu plan y tus facturas.' }] },
+	]
+</script>
+
+<template>
+	<UIButton
+		data-demo-open
+		on:click="() => (open.value = true)"
+	>
+		Configuración
+	</UIButton>
+	<UISettingsModal
+		model="open"
+		model:section="section"
+		bind:groups="groups"
+		bind="props.values"
+		on:close="() => demo.log('close')"
+	>
+		<snippet name="section-profile">
+			<p>Tu nombre y tu foto, como los ven los demás.</p>
+		</snippet>
+		<snippet name="section-security">
+			<p>Contraseña, sesiones y verificación en dos pasos.</p>
+		</snippet>
+		<snippet name="section-billing">
+			<p>Plan Pro, facturado cada año.</p>
+		</snippet>
+	</UISettingsModal>
+</template>

@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISwitchProps>>()
+
+	const demo = useDemo()
+
+	const enabled = demo.model('model', true)
+</script>
+
+<template>
+	<UISwitch
+		model="enabled"
+		bind="props.values"
+	/>
+</template>

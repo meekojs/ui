@@ -1,0 +1,29 @@
+<script lang="ts">
+	const _props = defineProps<DemoProps<UIAppProps>>()
+
+	const demo = useDemo()
+
+	const toast = useToast()
+	const modal = useModal()
+	async function ask(): Promise<void> {
+		demo.log('confirm', await modal.confirm({ title: '¿Publicar los cambios?', confirmLabel: 'Publicar' }))
+	}
+</script>
+
+<template>
+	<p class="m-0 text-center text-sm text-ui-muted">UIApp envuelve la aplicación una vez, en app/app.meeko, y da sitio a los avisos y los diálogos.</p>
+	<div class="flex flex-wrap justify-center gap-2">
+		<UIButton
+			data-demo-open
+			on:click="() => toast.add({ text: 'Cambios guardados', color: 'success' })"
+		>
+			Mostrar aviso
+		</UIButton>
+		<UIButton
+			variant="outline"
+			on:click="ask"
+		>
+			Pedir confirmación
+		</UIButton>
+	</div>
+</template>

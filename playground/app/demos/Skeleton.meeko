@@ -1,0 +1,10 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISkeletonProps>>()
+</script>
+
+<template>
+	<UISkeleton
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	/>
+</template>

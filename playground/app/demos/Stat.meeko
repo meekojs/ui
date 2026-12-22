@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIStatProps>>()
+</script>
+
+<template>
+	<UIStat bind="props.values" />
+</template>

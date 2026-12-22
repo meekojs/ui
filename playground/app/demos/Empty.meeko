@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIEmptyProps>>()
+</script>
+
+<template>
+	<UIEmpty
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<snippet name="actions">
+			<UIButton>Crear proyecto</UIButton>
+		</snippet>
+	</UIEmpty>
+</template>

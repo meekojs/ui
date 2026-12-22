@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UINavigationTreeProps>>()
+
+	const groups = [
+		{
+			title: 'Primeros pasos',
+			items: [
+				{ label: 'Instalación', href: '#instalacion' },
+				{ label: 'UIButton', href: '#button', code: true, featured: true },
+			],
+		},
+		{
+			title: 'Guías',
+			items: [
+				{ label: 'Temas', href: '#temas' },
+				{ label: 'Formularios', href: '#formularios' },
+			],
+		},
+	]
+</script>
+
+<template>
+	<UINavigationTree
+		bind:class="`w-64 ${props.values.class ?? ''}`"
+		bind:groups="groups"
+		bind="props.values"
+	/>
+</template>

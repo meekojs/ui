@@ -1,0 +1,26 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutDefaultProps>>()
+</script>
+
+<template>
+	<UILayoutDefault bind="props.values">
+		<snippet name="header">
+			<UIHeader
+				bind:brand="{ name: 'Acme', href: '#inicio' }"
+				bind:items="[
+					{ label: 'Guía', href: '#guia' },
+					{ label: 'API', href: '#api' },
+				]"
+			/>
+		</snippet>
+		<UIPage class="p-6">
+			<UIPageHeader
+				title="Bienvenida"
+				description="El armazón de un sitio: cabecera, contenido y pie."
+			/>
+		</UIPage>
+		<snippet name="footer">
+			<UIFooter description="Acme, 2026." />
+		</snippet>
+	</UILayoutDefault>
+</template>

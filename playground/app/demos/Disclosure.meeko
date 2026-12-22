@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIDisclosureProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('open', false)
+</script>
+
+<template>
+	<UIDisclosure
+		model:open="open"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<p>El contenido ya está en el HTML, así que el buscador del navegador lo encuentra.</p>
+	</UIDisclosure>
+</template>

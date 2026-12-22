@@ -1,0 +1,26 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIButtonGroupProps>>()
+
+	const page = signal(1)
+</script>
+
+<template>
+	<UIButtonGroup bind="props.values">
+		<UIButton
+			variant="outline"
+			color="neutral"
+			bind:disabled="page.value <= 1"
+			on:click="() => page.value--"
+		>
+			Anterior
+		</UIButton>
+		<UIButton
+			variant="outline"
+			color="neutral"
+			on:click="() => page.value++"
+		>
+			Siguiente
+		</UIButton>
+	</UIButtonGroup>
+	<p>Página {page.value}</p>
+</template>

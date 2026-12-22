@@ -1,0 +1,25 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIInputGroupProps>>()
+
+	const id = useId()
+	const site = signal('meekojs')
+</script>
+
+<template>
+	<UIInputGroup
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<snippet name="start">
+			<span bind:id="`${id}-prefix`">https://</span>
+		</snippet>
+		<UIInput
+			aria-label="Sitio web"
+			model="site"
+			bind:describedBy="`${id}-prefix`"
+		/>
+		<snippet name="end">
+			<span>.com</span>
+		</snippet>
+	</UIInputGroup>
+</template>

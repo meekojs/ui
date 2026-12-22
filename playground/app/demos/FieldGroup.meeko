@@ -1,0 +1,48 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIFieldGroupProps>>()
+
+	const id = useId()
+</script>
+
+<template>
+	<UIFieldGroup bind="props.values">
+		<UIField
+			label="Nombre"
+			required
+			bind:id="`${id}-name`"
+		>
+			<snippet
+				name="default"
+				params="fieldId, describedBy"
+			>
+				<UIInput
+					name="name"
+					autocomplete="name"
+					bind:id="fieldId"
+					bind:describedBy="describedBy"
+				/>
+			</snippet>
+		</UIField>
+		<UIField
+			label="Correo"
+			required
+			bind:id="`${id}-email`"
+		>
+			<snippet
+				name="default"
+				params="fieldId, describedBy"
+			>
+				<UIInput
+					type="email"
+					name="email"
+					autocomplete="email"
+					bind:id="fieldId"
+					bind:describedBy="describedBy"
+				/>
+			</snippet>
+		</UIField>
+		<snippet name="footer">
+			<UIButton type="button">Enviar</UIButton>
+		</snippet>
+	</UIFieldGroup>
+</template>

@@ -1,0 +1,31 @@
+<script lang="ts">
+	import type { UIMenuEntry } from '@meekojs/ui/runtime'
+
+	const props = defineProps<DemoProps<UIContextMenuProps>>()
+
+	const demo = useDemo()
+
+	const items: UIMenuEntry[] = [
+		{ label: 'Renombrar', shortcut: 'F2' },
+		{ label: 'Duplicar', shortcut: 'Ctrl+D' },
+		{ label: 'Archivar', disabled: true },
+		{ separator: true },
+		{ label: 'Eliminar', color: 'danger' },
+	]
+</script>
+
+<template>
+	<UIContextMenu
+		bind:items="items"
+		bind="props.values"
+		on:select="(item) => demo.log('select', item)"
+		on:close="() => demo.log('close')"
+	>
+		<div
+			data-demo-context
+			class="grid min-h-32 w-72 place-items-center rounded-md border border-dashed border-ui-border p-4 text-center text-sm text-ui-muted"
+		>
+			Haz clic derecho aquí, o enfoca la zona y pulsa Mayús+F10.
+		</div>
+	</UIContextMenu>
+</template>

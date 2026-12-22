@@ -1,0 +1,57 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISplitViewProps>>()
+
+	const demo = useDemo()
+
+	const conversations = [
+		{ id: 1, name: 'Ana Pérez', text: '¿Has visto el informe?' },
+		{ id: 2, name: 'Luis Gómez', text: 'Perfecto, gracias.' },
+		{ id: 3, name: 'Marta Ruiz', text: 'Mañana lo publicamos.' },
+	]
+	const chosen = signal(conversations[0])
+	const detail = demo.model('detail', false)
+</script>
+
+<template>
+	<UISplitView
+		model:detail="detail"
+		bind:class="`h-80 w-full ${props.values.class ?? ''}`"
+		bind:selected="chosen.value !== undefined"
+		bind="props.values"
+	>
+		<snippet name="listHeader">
+			<strong>Bandeja</strong>
+		</snippet>
+		<snippet name="list">
+			<ul class="m-0 flex list-none flex-col gap-1 p-0">
+				<li
+					each:of="conversations"
+					each:as="conversation"
+					each:key="conversation.id"
+				>
+					<UIButton
+						variant="ghost"
+						color="neutral"
+						width="full"
+						bind:pressed="conversation.id === chosen.value?.id"
+						on:click="() => {
+							chosen.value = conversation
+							detail.value = true
+						}"
+					>
+						{conversation.name}
+					</UIButton>
+				</li>
+			</ul>
+		</snippet>
+		<snippet name="detailHeader">
+			<strong>{chosen.value?.name}</strong>
+		</snippet>
+		<snippet name="detail">
+			<p>{chosen.value?.text}</p>
+		</snippet>
+		<snippet name="empty">
+			<UIEmpty title="Elige una conversación" />
+		</snippet>
+	</UISplitView>
+</template>

@@ -1,0 +1,16 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILocaleSwitcherProps>>()
+
+	const items = [
+		{ code: 'es', label: 'Español', href: '#es', current: true },
+		{ code: 'en', label: 'English', href: '#en' },
+		{ code: 'pt', label: 'Português', href: '#pt' },
+	]
+</script>
+
+<template>
+	<UILocaleSwitcher
+		bind:items="items"
+		bind="props.values"
+	/>
+</template>

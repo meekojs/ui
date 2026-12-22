@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIBubbleProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UIBubble
+		bind="props.values"
+		on:toggle="(value) => demo.log('toggle', value)"
+	>
+		¿Has visto el informe de este trimestre?
+	</UIBubble>
+</template>

@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIToggleProps>>()
+
+	const demo = useDemo()
+
+	const pressed = demo.model('pressed', false)
+</script>
+
+<template>
+	<UIToggle
+		model:pressed="pressed"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+		on:click="(event) => demo.log('click', event)"
+	>
+		Negrita
+	</UIToggle>
+</template>

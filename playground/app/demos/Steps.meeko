@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIStepsProps>>()
+
+	const steps = [
+		{ title: 'Cuenta', description: 'Datos básicos' },
+		{ title: 'Equipo', description: 'Invita a tus compañeros' },
+		{ title: 'Facturación', description: 'Plan y pago' },
+	]
+</script>
+
+<template>
+	<UISteps
+		aria-label="Alta"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="steps"
+		bind="props.values"
+	/>
+</template>

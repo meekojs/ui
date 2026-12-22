@@ -1,0 +1,33 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISidebarProps>>()
+
+	const demo = useDemo()
+
+	const collapsed = demo.model('collapsed', false)
+	const open = demo.model('open', false)
+	const groups = [
+		{
+			title: 'Espacio de trabajo',
+			items: [
+				{ label: 'Inicio', current: true, icon: 'menu' },
+				{ label: 'Proyectos', badge: 12, icon: 'check' },
+				{ label: 'Archivo', icon: 'arrowEnd' },
+			],
+		},
+		{ items: [{ label: 'Cerrar sesión', icon: 'close' }] },
+	]
+</script>
+
+<template>
+	<div class="flex h-dvh">
+		<UISidebar
+			model:collapsed="collapsed"
+			model:open="open"
+			bind:groups="groups"
+			bind:brand="{ name: 'Acme', href: '#inicio' }"
+			bind:user="{ name: 'Ana Pérez' }"
+			bind="props.values"
+		/>
+		<p class="p-6 text-ui-muted">El contenido de la aplicación.</p>
+	</div>
+</template>

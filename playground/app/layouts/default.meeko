@@ -1,0 +1,97 @@
+<script lang="ts">
+	const search = useState('search', () => '')
+
+	const results = computed(() => searchCatalog(search.value))
+	const groups = computed(() =>
+		groupCatalog(results.value).map((group) => ({
+			title: `${group.label} (${group.entries.length})`,
+			items: group.entries.map((entry) => ({ label: entry.demo, to: '/[component]' as const, params: { component: entry.slug } })),
+		})),
+	)
+
+	/** Enter opens the first match. */
+	function openFirst(event: KeyboardEvent): void {
+		const first = results.value[0]
+		if (event.key === 'Enter' && first) void navigate({ to: '/[component]', params: { component: first.slug } })
+	}
+
+	// «/» goes to the search from anywhere that is not a field.
+	onMounted(() => {
+		const onKey = (event: KeyboardEvent) => {
+			const target = event.target
+			if (event.key !== '/' || event.ctrlKey || event.metaKey || (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select')))) return
+			const field = [...document.querySelectorAll<HTMLInputElement>('input[type=search]')].find((input) => input.checkVisibility())
+			if (!field) return
+			event.preventDefault()
+			field.focus()
+		}
+		window.addEventListener('keydown', onKey)
+		return () => window.removeEventListener('keydown', onKey)
+	})
+</script>
+
+<template>
+	<UILayoutDashboard
+		sidebarId="playground-menu"
+		bind:ui="{ content: 'pt-2 pb-6' }"
+	>
+		<snippet name="sidebar">
+			<UISidebar
+				id="playground-menu"
+				label="Componentes"
+				collapsible="none"
+				bind:bar="false"
+				bind:groups="groups.value"
+			>
+				<snippet name="header">
+					<div class="flex w-full min-w-0 flex-col gap-2 py-2">
+						<UITextLink
+							to="/"
+							color="default"
+							weight="semibold"
+						>
+							@meekojs/ui
+						</UITextLink>
+						<div
+							data-search
+							on:keydown="openFirst"
+						>
+							<UIInput
+								type="search"
+								aria-label="Buscar componente"
+								placeholder="Buscar ( / )"
+								model="search"
+							/>
+						</div>
+					</div>
+				</snippet>
+				<snippet name="default">
+					<UIEmpty
+						if="results.value.length === 0"
+						class="px-3"
+						layout="inline"
+						title="Sin resultados"
+						description="Ningún componente coincide."
+					/>
+				</snippet>
+			</UISidebar>
+		</snippet>
+		<snippet name="header">
+			<UIText
+				as="span"
+				weight="semibold"
+			>
+				Playground
+			</UIText>
+			<div class="ms-auto">
+				<UIThemeToggle
+					mode="cycle"
+					variant="ghost"
+					color="neutral"
+					size="sm"
+				/>
+			</div>
+		</snippet>
+		<MeekoOutlet />
+	</UILayoutDashboard>
+</template>

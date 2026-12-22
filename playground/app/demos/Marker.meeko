@@ -1,0 +1,10 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIMarkerProps>>()
+</script>
+
+<template>
+	<UIMarker
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	/>
+</template>

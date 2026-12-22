@@ -1,0 +1,32 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITabsProps<string>>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const tab = demo.model<string | undefined>('model', 'account')
+	const items = [
+		{ value: 'account', label: 'Cuenta' },
+		{ value: 'team', label: 'Equipo' },
+		{ value: 'billing', label: 'Facturación', disabled: true },
+	]
+</script>
+
+<template>
+	<UITabs
+		model="tab"
+		bind:id="id"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="items"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+		on:shown="(value) => demo.log('shown', value)"
+	>
+		<snippet name="panel-account">
+			<p>Tu nombre, tu correo y tu contraseña.</p>
+		</snippet>
+		<snippet name="panel-team">
+			<p>Las personas que comparten este espacio.</p>
+		</snippet>
+	</UITabs>
+</template>

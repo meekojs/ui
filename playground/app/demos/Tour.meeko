@@ -1,0 +1,40 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITourProps>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const open = demo.model('model', false)
+	const step = demo.model('step', 0)
+	const items = [
+		{ title: 'Te damos la bienvenida', description: 'Dos paradas y empiezas.' },
+		{ target: `#${id}-new`, title: 'Crea tu primer proyecto', description: 'Todo empieza aquí.' },
+		{ target: `#${id}-search`, title: 'Busca lo que sea', description: 'Proyectos, personas y archivos.' },
+	]
+</script>
+
+<template>
+	<div class="flex flex-wrap justify-center gap-2">
+		<UIButton bind:id="`${id}-new`">Nuevo proyecto</UIButton>
+		<UIButton
+			variant="outline"
+			bind:id="`${id}-search`"
+		>
+			Buscar
+		</UIButton>
+		<UIButton
+			variant="ghost"
+			data-demo-open
+			on:click="() => (open.value = true)"
+		>
+			Ver el recorrido
+		</UIButton>
+	</div>
+	<UITour
+		model="open"
+		model:step="step"
+		bind:items="items"
+		bind="props.values"
+		on:close="(reason) => demo.log('close', reason)"
+	/>
+</template>

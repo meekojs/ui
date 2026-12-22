@@ -1,0 +1,29 @@
+<script lang="ts">
+	import type { UIMenuEntry } from '@meekojs/ui/runtime'
+
+	const props = defineProps<DemoProps<UIMenuProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+	const items: UIMenuEntry[] = [
+		{ label: 'Renombrar', shortcut: 'F2' },
+		{ label: 'Duplicar' },
+		{ label: 'Ver actividad', href: '#actividad' },
+		{ label: 'Archivar', disabled: true },
+		{ separator: true },
+		{ label: 'Eliminar', color: 'danger' },
+	]
+</script>
+
+<template>
+	<div data-demo-open>
+		<UIMenu
+			model="open"
+			bind:items="items"
+			bind="props.values"
+			on:select="(item) => demo.log('select', item)"
+			on:close="() => demo.log('close')"
+		/>
+	</div>
+</template>

@@ -1,0 +1,13 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISparklineProps>>()
+
+	const visits = [1200, 1350, 1280, 1500, 1720, 1610, 1890]
+</script>
+
+<template>
+	<UISparkline
+		bind:class="`h-16 w-64 ${props.values.class ?? ''}`"
+		bind:values="visits"
+		bind="props.values"
+	/>
+</template>

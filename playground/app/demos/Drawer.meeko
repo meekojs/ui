@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIDrawerProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+</script>
+
+<template>
+	<UIButton
+		data-demo-open
+		on:click="() => (open.value = true)"
+	>
+		Abrir filtros
+	</UIButton>
+	<UIDrawer
+		model="open"
+		bind="props.values"
+		on:close="() => demo.log('close')"
+		on:ready="() => demo.log('ready')"
+	>
+		<UICheckbox label="Incluir borradores" />
+		<UICheckbox label="Sólo los míos" />
+		<snippet name="footer">
+			<UIButton on:click="() => (open.value = false)">Aplicar</UIButton>
+		</snippet>
+	</UIDrawer>
+</template>

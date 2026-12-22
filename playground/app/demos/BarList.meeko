@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIBarListProps>>()
+
+	const items = [
+		{ key: 'web', label: 'Web', value: 4200 },
+		{ key: 'store', label: 'Tienda', value: 1800, note: 'Madrid y Valencia' },
+		{ key: 'market', label: 'Marketplace', value: 950 },
+	]
+</script>
+
+<template>
+	<UIBarList
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="items"
+		bind="props.values"
+	/>
+</template>

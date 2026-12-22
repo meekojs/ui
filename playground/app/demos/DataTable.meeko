@@ -1,0 +1,45 @@
+<script lang="ts">
+	interface Person {
+		id: number
+		name: string
+		role: string
+		city: string
+		age: number
+	}
+
+	const props = defineProps<DemoProps<UIDataTableProps<Person>>>()
+
+	const demo = useDemo()
+
+	const people = [
+		{ id: 1, name: 'Ana Pérez', role: 'Diseño', city: 'Madrid', age: 31 },
+		{ id: 2, name: 'Luis Gómez', role: 'Ingeniería', city: 'Lima', age: 28 },
+		{ id: 3, name: 'Marta Ruiz', role: 'Producto', city: 'Bogotá', age: 42 },
+		{ id: 4, name: 'Carlos Díaz', role: 'Ingeniería', city: 'Quito', age: 36 },
+		{ id: 5, name: 'Elena Soto', role: 'Soporte', city: 'Sevilla', age: 25 },
+		{ id: 6, name: 'Pablo León', role: 'Diseño', city: 'Santiago', age: 39 },
+	]
+	const columns = [
+		{ key: 'name', header: 'Nombre', sortable: true, rowHeader: true },
+		{ key: 'role', header: 'Puesto', sortable: true },
+		{ key: 'city', header: 'Ciudad', sortable: true, hideable: true },
+		{ key: 'age', header: 'Edad', sortable: true, numeric: true, hideable: true },
+	] as const
+	const selected = signal<number[]>([])
+	const page = demo.model('page', 1)
+	const filter = demo.model('filter', '')
+</script>
+
+<template>
+	<UIDataTable
+		rowKey="id"
+		model:selected="selected"
+		model:page="page"
+		model:filter="filter"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:rows="people"
+		bind:columns="columns"
+		bind="props.values"
+		on:rowClick="(row) => demo.log('rowClick', row)"
+	/>
+</template>

@@ -1,0 +1,20 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIScrollAreaProps>>()
+
+	const entries = Array.from({ length: 30 }, (_, index) => `2026-03-${String(30 - index).padStart(2, '0')}: despliegue número ${30 - index}`)
+</script>
+
+<template>
+	<UIScrollArea
+		bind:class="`w-full rounded-md border border-ui-border p-3 ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<p
+			each:of="entries"
+			each:as="entry"
+			each:key="entry"
+		>
+			{entry}
+		</p>
+	</UIScrollArea>
+</template>

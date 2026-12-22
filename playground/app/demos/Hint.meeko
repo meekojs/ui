@@ -1,0 +1,10 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIHintProps>>()
+</script>
+
+<template>
+	<p class="flex items-center gap-1">
+		Ingresos netos
+		<UIHint bind="props.values">Importe cobrado, sin impuestos ni devoluciones.</UIHint>
+	</p>
+</template>

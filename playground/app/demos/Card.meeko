@@ -1,0 +1,15 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICardProps>>()
+</script>
+
+<template>
+	<UICard
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<p>Tres personas y doce proyectos comparten este espacio.</p>
+		<snippet name="footer">
+			<UIButton size="sm">Administrar</UIButton>
+		</snippet>
+	</UICard>
+</template>

@@ -36,6 +36,7 @@ jobs:
       - run: pnpm run generate:check
       - run: pnpm run build
       - run: pnpm run check
+      - run: pnpm run playground:check
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: node --test tests/*.test.mjs

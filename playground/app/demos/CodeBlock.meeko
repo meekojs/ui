@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICodeBlockProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UICodeBlock
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+		on:copy="(value) => demo.log('copy', value)"
+		on:copyError="(error) => demo.log('copyError', error)"
+	/>
+</template>

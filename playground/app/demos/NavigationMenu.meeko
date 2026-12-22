@@ -1,0 +1,25 @@
+<script lang="ts">
+	import type { UINavigationMenuItem } from '@meekojs/ui/runtime'
+
+	const props = defineProps<DemoProps<UINavigationMenuProps>>()
+
+	const items: UINavigationMenuItem[] = [
+		{ label: 'Inicio', href: '#inicio' },
+		{
+			label: 'Componentes',
+			columns: 2,
+			items: [
+				{ label: 'Button', description: 'Acciones con variantes, tamaños y carga.', href: '#button' },
+				{ label: 'Menu', description: 'Menú de acciones con teclado completo.', href: '#menu' },
+			],
+		},
+		{ label: 'Blog', href: '#blog' },
+	]
+</script>
+
+<template>
+	<UINavigationMenu
+		bind:items="items"
+		bind="props.values"
+	/>
+</template>

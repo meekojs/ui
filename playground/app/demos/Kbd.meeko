@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIKbdProps>>()
+</script>
+
+<template>
+	<p
+		>Abre la búsqueda con
+		<UIKbd
+			bind:keys="['Ctrl', 'K']"
+			bind="props.values"
+		/>
+		desde cualquier página.</p
+	>
+</template>

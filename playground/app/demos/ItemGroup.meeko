@@ -1,0 +1,38 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIItemGroupProps>>()
+</script>
+
+<template>
+	<UIItemGroup
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<UIItem
+			as="li"
+			title="Ana Pérez"
+			description="Diseño"
+		>
+			<snippet name="media">
+				<UIAvatar name="Ana Pérez" />
+			</snippet>
+		</UIItem>
+		<UIItem
+			as="li"
+			title="Luis Gómez"
+			description="Ingeniería"
+		>
+			<snippet name="media">
+				<UIAvatar name="Luis Gómez" />
+			</snippet>
+		</UIItem>
+		<UIItem
+			as="li"
+			title="Marta Ruiz"
+			description="Producto"
+		>
+			<snippet name="media">
+				<UIAvatar name="Marta Ruiz" />
+			</snippet>
+		</UIItem>
+	</UIItemGroup>
+</template>

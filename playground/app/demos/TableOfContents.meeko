@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITableOfContentsProps>>()
+
+	const entries = [
+		{ id: 'usage', text: 'Uso', level: 2 },
+		{ id: 'props', text: 'Propiedades', level: 3 },
+		{ id: 'events', text: 'Eventos', level: 3 },
+		{ id: 'api', text: 'API', level: 2 },
+	]
+</script>
+
+<template>
+	<UITableOfContents
+		bind:class="`w-56 ${props.values.class ?? ''}`"
+		bind:entries="entries"
+		bind="props.values"
+	/>
+</template>

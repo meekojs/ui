@@ -1,0 +1,54 @@
+<script lang="ts">
+	// The demo repeated with each option of its look: `variant` by `color` as a table, and `size` on its own.
+	import type { Component } from '@meekojs/meeko'
+
+	const props = defineProps<{ demo: Component<DemoProps<Record<string, unknown>>>; axes: readonly Axis[]; values: Values }>()
+
+	const sections = computed(() => {
+		const matrix = props.axes.filter((axis) => axis.name !== 'size')
+		const size = props.axes.find((axis) => axis.name === 'size')
+		const [rows, columns] = matrix.length === 2 ? [matrix[0], matrix[1]] : [undefined, matrix[0]]
+		return [...(columns ? [{ rows, columns }] : []), ...(size ? [{ rows: undefined, columns: size }] : [])].map(({ rows, columns }) => ({
+			title: [rows?.name, columns.name].filter(Boolean).join(' × '),
+			columns,
+			rows: (rows?.options ?? ['']).map((row) => ({
+				label: String(row),
+				cells: columns.options.map((column) => ({ label: [row, column].filter((part) => part !== '').join(' · '), values: { ...props.values, ...(rows ? { [rows.name]: row } : {}), [columns.name]: column } })),
+			})),
+		}))
+	})
+</script>
+
+<template>
+	<section
+		each:of="sections.value"
+		each:as="section"
+		each:key="section.title"
+		class="flex w-full flex-col gap-3"
+		bind:aria-label="section.title"
+	>
+		<h2 class="m-0 font-mono text-sm font-semibold">{section.title}</h2>
+		<div class="flex flex-col gap-3">
+			<div
+				each:of="section.rows"
+				each:as="row"
+				each:key="row.label"
+				class="flex flex-wrap items-end gap-3"
+			>
+				<figure
+					each:of="row.cells"
+					each:as="cell"
+					each:key="cell.label"
+					data-cell
+					class="m-0 flex max-w-full min-w-32 flex-col items-start gap-1"
+				>
+					<figcaption class="font-mono text-xs text-ui-muted">{cell.label}</figcaption>
+					<component
+						is="props.demo"
+						bind:values="cell.values"
+					/>
+				</figure>
+			</div>
+		</div>
+	</section>
+</template>

@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIComboboxProps<string>>>()
+
+	const demo = useDemo()
+
+	const chosen = demo.model<string | null>('model', null)
+	const topics = ['Accesibilidad', 'Diseño', 'Documentación', 'Rendimiento', 'Seguridad']
+</script>
+
+<template>
+	<UICombobox
+		model="chosen"
+		bind:options="topics"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+		on:create="(text) => demo.log('create', text)"
+	/>
+</template>

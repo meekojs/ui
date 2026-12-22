@@ -1,0 +1,45 @@
+<script lang="ts">
+	// The stage of a component: an iframe, so that media queries see its width. The address is that of the first
+	// combination and does not follow the controls, which would reload it on each change: they travel as messages.
+	const props = defineProps<{ slug: string; search: string; width: number | undefined; title: string }>()
+
+	const emit = defineEmits<{ event: [name: string, detail: string]; model: [name: string, value: PresetValue] }>()
+
+	const frame = useElementRef('frame')
+
+	const source = untrack(() => `/stage/${props.slug}${props.search}`)
+
+	function send(): void {
+		const message: StageMessage = { type: 'playground:state', search: props.search }
+		frame.value?.contentWindow?.postMessage(message, window.location.origin)
+	}
+
+	onMounted(() => {
+		effect(() => {
+			void props.search
+			send()
+		})
+		const onMessage = (event: MessageEvent<StageMessage>) => {
+			if (event.origin !== window.location.origin || !frame.value || event.source !== frame.value.contentWindow) return
+			const message = event.data
+			if (message.type === 'playground:ready') send()
+			else if (message.type === 'playground:event') emit('event', message.name, message.detail)
+			else if (message.type === 'playground:model') emit('model', message.name, message.value)
+		}
+		window.addEventListener('message', onMessage)
+		return () => window.removeEventListener('message', onMessage)
+	})
+</script>
+
+<template>
+	<div class="overflow-x-auto rounded-lg border border-ui-border bg-ui-control">
+		<iframe
+			ref:frame
+			data-stage-frame
+			class="mx-auto block h-[min(calc(100dvh-15rem),40rem)] min-h-80 resize-y border-0 bg-ui-surface"
+			bind:style="{ width: props.width ? `${props.width}px` : '100%' }"
+			bind:title="props.title"
+			bind:src="source"
+		/>
+	</div>
+</template>

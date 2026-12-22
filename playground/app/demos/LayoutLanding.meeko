@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutLandingProps>>()
+</script>
+
+<template>
+	<UILayoutLanding bind="props.values">
+		<UIPage>
+			<UISection padding="xl">
+				<UISectionHeader
+					align="center"
+					size="display"
+					title="Vende lo que sabes"
+					description="Una página de venta sin navegación que distraiga."
+					bind:headingLevel="1"
+				/>
+			</UISection>
+			<UISection variant="muted">
+				<p class="text-center">Acceso de por vida y actualizaciones incluidas.</p>
+			</UISection>
+		</UIPage>
+		<snippet name="action">
+			<UIButton size="lg">Comprar ahora</UIButton>
+		</snippet>
+		<snippet name="footer">
+			<UIFooter description="Acme, 2026." />
+		</snippet>
+	</UILayoutLanding>
+</template>

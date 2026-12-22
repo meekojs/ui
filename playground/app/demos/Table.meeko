@@ -1,0 +1,34 @@
+<script lang="ts">
+	interface Project {
+		id: number
+		name: string
+		status: string
+		visits: number
+	}
+
+	const props = defineProps<DemoProps<UITableProps<Project>>>()
+
+	const demo = useDemo()
+
+	const columns = [
+		{ key: 'name', label: 'Proyecto' },
+		{ key: 'status', label: 'Estado' },
+		{ key: 'visits', label: 'Visitas', numeric: true },
+	] as const
+	const rows = [
+		{ id: 1, name: 'Sitio principal', status: 'Publicado', visits: 1280 },
+		{ id: 2, name: 'Tienda', status: 'Borrador', visits: 310 },
+		{ id: 3, name: 'Blog', status: 'Publicado', visits: 860 },
+	]
+</script>
+
+<template>
+	<UITable
+		rowKey="id"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:columns="columns"
+		bind:rows="rows"
+		bind="props.values"
+		on:rowClick="(row) => demo.log('rowClick', row)"
+	/>
+</template>

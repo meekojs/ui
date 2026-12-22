@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIResizableProps>>()
+
+	const demo = useDemo()
+
+	const sizes = signal<readonly number[]>([35, 65])
+	const panels = [
+		{ id: 'files', defaultSize: 35, minSize: 20, maxSize: 60, collapsible: true, label: 'Archivos' },
+		{ id: 'editor', defaultSize: 65, label: 'Editor' },
+	]
+</script>
+
+<template>
+	<UIResizable
+		model:sizes="sizes"
+		bind:class="`h-56 w-full rounded-md border border-ui-border ${props.values.class ?? ''}`"
+		bind:panels="panels"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+	>
+		<snippet
+			name="panel"
+			params="panel, size"
+		>
+			<p class="p-3">{panel.label}: {Math.round(size)} %</p>
+		</snippet>
+	</UIResizable>
+</template>

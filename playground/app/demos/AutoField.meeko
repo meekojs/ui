@@ -1,0 +1,24 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAutoFieldProps>>()
+
+	const demo = useDemo()
+
+	const form = useForm({ initial: { email: '', age: 30 }, submit: (values) => demo.log('submit', values) })
+</script>
+
+<template>
+	<form
+		class="flex w-full flex-col gap-3"
+		novalidate
+		on:submit="form.submit"
+	>
+		<UIAutoField
+			bind:field="form.field('email')"
+			bind="props.values"
+		/>
+		<UIAutoField
+			label="Edad"
+			bind:field="form.field('age')"
+		/>
+	</form>
+</template>

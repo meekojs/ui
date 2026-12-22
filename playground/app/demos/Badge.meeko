@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIBadgeProps>>()
+</script>
+
+<template>
+	<UIBadge bind="props.values">Publicado</UIBadge>
+</template>

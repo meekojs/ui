@@ -1,0 +1,29 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIInputProps>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const email = demo.model('model', '')
+</script>
+
+<template>
+	<UIField
+		label="Correo de trabajo"
+		description="Te escribiremos aquí."
+		class="w-full"
+		bind:id="id"
+	>
+		<snippet
+			name="default"
+			params="fieldId, describedBy"
+		>
+			<UIInput
+				model="email"
+				bind:id="fieldId"
+				bind:describedBy="describedBy"
+				bind="props.values"
+			/>
+		</snippet>
+	</UIField>
+</template>

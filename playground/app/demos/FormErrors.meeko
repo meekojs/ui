@@ -1,0 +1,53 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIFormErrorsProps>>()
+
+	const demo = useDemo()
+
+	interface Values {
+		name: string
+		email: string
+	}
+
+	// A Standard Schema written by hand, so that the demo needs no validation library.
+	const schema = {
+		'~standard': {
+			version: 1 as const,
+			vendor: 'playground',
+			types: undefined as { input: Values; output: Values } | undefined,
+			validate: (value: unknown) => {
+				const { name, email } = value as Values
+				const issues = [...(name ? [] : [{ message: 'Escribe tu nombre.', path: ['name'] }]), ...(email.includes('@') ? [] : [{ message: 'El correo necesita una arroba.', path: ['email'] }])]
+				return issues.length > 0 ? { issues } : { value: value as Values }
+			},
+		},
+	}
+	const form = useForm({ schema, initial: { name: '', email: 'sin-arroba' }, submit: (values) => demo.log('submit', values) })
+</script>
+
+<template>
+	<form
+		class="flex w-full flex-col gap-3"
+		novalidate
+		on:submit="form.submit"
+	>
+		<UIFormErrors
+			bind:form="form"
+			bind:labels="{ name: 'Nombre', email: 'Correo' }"
+			bind="props.values"
+		/>
+		<UIAutoField
+			label="Nombre"
+			bind:field="form.field('name')"
+		/>
+		<UIAutoField
+			label="Correo"
+			bind:field="form.field('email')"
+		/>
+		<UIButton
+			type="submit"
+			data-demo-open
+		>
+			Enviar con errores
+		</UIButton>
+	</form>
+</template>
