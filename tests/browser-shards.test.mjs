@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { assignShards, browserTestFiles, parseShard, pendingFiles, readWeights, updatedWeights } from '../scripts/browser-tests.mjs'
+import { assignShards, browserTestFiles, parseShard, readWeights, updatedWeights } from '../scripts/browser-tests.mjs'
 
 const script = fileURLToPath(new URL('../scripts/browser-tests.mjs', import.meta.url))
 
@@ -42,6 +42,23 @@ test('a file without a weight counts as the median and the order of the files do
 	assert.deepEqual(assignShards(['a', 'b', 'c', 'new'], weights, 2), shards)
 })
 
+test('the files that stay together land in one shard, and the rest balance around them', () => {
+	const weights = { a: 60, b: 40, c: 40, d: 20, e: 20 }
+	assert.deepEqual(assignShards(Object.keys(weights), weights, 2, ['d', 'e', 'c']), [
+		['c', 'd', 'e'],
+		['a', 'b'],
+	])
+})
+
+test('a single shard needs Firefox and WebKit', () => {
+	const needed = [1, 2, 3, 4].map((index) => {
+		const result = spawnSync(process.execPath, [script, `${index}/4`, '--browsers'], { encoding: 'utf8', timeout: 30_000 })
+		assert.equal(result.status, 0, result.stderr)
+		return result.stdout.trim()
+	})
+	assert.deepEqual(needed.sort(), ['chromium', 'chromium', 'chromium', 'chromium firefox webkit'])
+})
+
 test('more shards than files leaves the extra shards empty', () => {
 	assert.deepEqual(assignShards(['a'], { a: 1 }, 3), [['a'], [], []])
 })
@@ -52,8 +69,8 @@ for (const value of ['0/3', '4/3', '1/0', 'bad', undefined]) {
 	})
 }
 
-test('every weight and every pending file is a test that exists', () => {
-	const gone = [...Object.keys(readWeights()), ...pendingFiles].filter((file) => !existsSync(new URL(file, import.meta.url)))
+test('every weight is that of a test that exists', () => {
+	const gone = Object.keys(readWeights()).filter((file) => !existsSync(new URL(file, import.meta.url)))
 	assert.deepEqual(gone, [])
 })
 

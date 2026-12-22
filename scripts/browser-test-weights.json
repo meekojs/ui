@@ -1,7 +1,6 @@
 {
 	"accordion.e2e.mjs": 21,
 	"account-switcher.e2e.mjs": 22,
-	"appearance.e2e.mjs": 36,
 	"attachment-trace.e2e.mjs": 17,
 	"avatar-reveal.e2e.mjs": 9,
 	"button.e2e.mjs": 34,
@@ -27,7 +26,6 @@
 	"dialog-loading.e2e.mjs": 27,
 	"diff-wrap.e2e.mjs": 10,
 	"disclosure.e2e.mjs": 14,
-	"documentation.e2e.mjs": 133,
 	"early-input.e2e.mjs": 14,
 	"field-controls.e2e.mjs": 11,
 	"field-group.e2e.mjs": 30,
@@ -75,6 +73,5 @@
 	"toast.e2e.mjs": 131,
 	"toggle-group.e2e.mjs": 31,
 	"tooltip-interest.e2e.mjs": 102,
-	"tour.e2e.mjs": 14,
-	"view-transitions.e2e.mjs": 57
+	"tour.e2e.mjs": 14
 }
