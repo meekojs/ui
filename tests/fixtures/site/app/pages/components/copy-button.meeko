@@ -1,0 +1,39 @@
+<script lang="ts">
+	const copies = signal(0)
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="CopyButton"
+		/>
+
+		<Preview id="copy-buttons">
+			<UICopyButton
+				id="copy-button-text"
+				value="pnpm add @meekojs/ui"
+				on:copy="() => copies.value++"
+			/>
+			<UICopyButton
+				value="https://ui.meekojs.com"
+				variant="outline"
+				size="sm"
+				label="Copiar enlace"
+			/>
+			<UICopyButton
+				id="copy-button-icon"
+				value="sk_test_4f8a"
+				iconOnly
+				label="Copiar el token"
+				on:copy="() => copies.value++"
+			/>
+		</Preview>
+		<p
+			id="copy-button-status"
+			role="status"
+		>
+			{`Copias en este ejemplo: ${copies.value}`}
+		</p>
+	</UIProse>
+</template>

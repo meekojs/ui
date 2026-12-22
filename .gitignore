@@ -1,0 +1,15 @@
+.env
+.dist-building/
+.meeko/
+.pnpm-store/
+.serena/
+*.d.meeko.ts
+*.generated.ts
+*.tsbuildinfo
+dist/
+node_modules/
+
+# Agent worktrees and local tooling state
+/.claude/worktrees/
+/.codex/worktrees/
+/.worktrees/

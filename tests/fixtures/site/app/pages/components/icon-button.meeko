@@ -1,0 +1,102 @@
+<script lang="ts">
+	const iconClicks = signal(0)
+	const pinned = signal(false)
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="IconButton"
+		/>
+
+		<Preview id="icon-buttons">
+			<UIIconButton
+				id="icon-button-menu"
+				icon="menu"
+				label="Abrir el menú"
+			/>
+			<UIIconButton
+				icon="close"
+				variant="outline"
+				label="Cerrar"
+			/>
+			<UIIconButton
+				icon="check"
+				variant="solid"
+				color="primary"
+				label="Confirmar"
+				on:click="() => iconClicks.value++"
+			/>
+			<UIIconButton
+				icon="globe"
+				variant="surface"
+				radius="full"
+				label="Idiomas"
+			/>
+			<UIIconButton
+				icon="arrowEnd"
+				to="/components/link"
+				label="Ver enlaces"
+			/>
+			<UIIconButton label="Eliminar">
+				<Icon />
+			</UIIconButton>
+		</Preview>
+		<p
+			id="icon-button-status"
+			role="status"
+		>
+			{`Confirmaciones: ${iconClicks.value}`}
+		</p>
+
+		<Preview id="icon-button-states-preview">
+			<UIIconButton
+				id="icon-button-pin"
+				icon="check"
+				variant="outline"
+				label="Fijar el panel"
+				bind:pressed="pinned.value"
+				on:click="() => (pinned.value = !pinned.value)"
+			/>
+			<UIIconButton
+				icon="close"
+				color="danger"
+				label="Borrar"
+			/>
+			<UIIconButton
+				icon="close"
+				color="danger"
+				variant="solid"
+				label="Borrar todo"
+			/>
+			<UIIconButton
+				icon="check"
+				variant="surface"
+				label="Guardando"
+				bind:loading="true"
+			/>
+			<UIIconButton
+				icon="check"
+				variant="surface"
+				disabled
+				label="Archivar (no disponible)"
+			/>
+			<UIIconButton
+				icon="menu"
+				size="sm"
+				label="Pequeño"
+			/>
+			<UIIconButton
+				icon="menu"
+				size="lg"
+				label="Grande"
+			/>
+			<UIIconButton
+				icon="menu"
+				label="Sin tooltip"
+				bind:tooltip="false"
+			/>
+		</Preview>
+	</UIProse>
+</template>

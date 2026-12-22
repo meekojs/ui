@@ -1,0 +1,97 @@
+# @meekojs/ui
+
+Componentes, temas y tokens de Meeko. Repositorio de un solo paquete, sin workspace; antes vivía en el [monorepo de Meeko](https://github.com/meekojs/meeko), que sigue teniendo su documentación pública ([ui.meekojs.com](https://ui.meekojs.com)). Es la única fuente de diseño de las webs de Meeko: lo que les falte se añade aquí. El contrato visual está en [DESIGN.md](DESIGN.md); léelo antes de tocar estilos.
+
+## Estructura
+
+- `src/app/components/<Nombre>/`: cada componente en su carpeta, con su `.meeko`, `theme.ts` y `types.ts`.
+- `src/app/theme/base/`: recetas compartidas por varios componentes.
+- `src/app/styles/`: hojas CSS y tokens.
+- `src/app/composables/`, `plugins/`, `utils/`: lógica compartida. Busca ahí antes de escribir otra.
+- `src/editor/`: editor de Markdown, como módulo aparte.
+- `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
+- `tests/`: pruebas `node:test`; auxiliares en `tests/helpers/` y contratos de tipos en `tests/types/`.
+
+## Comandos
+
+Requiere Node.js 24+ y pnpm 12.14.0.
+
+- `pnpm install`, `pnpm build`, `pnpm check`, `pnpm lint`, `pnpm format:check`.
+- `pnpm generate` escribe todo lo generado; `pnpm generate:check` falla si algo no está al día.
+- `pnpm test` construye y ejecuta `tests/*.test.mjs`; `pnpm test:e2e`, las de navegador.
+
+## Reglas
+
+- Lee el token `--ui-*` de uso y contextual (`--ui-foreground`, `--ui-border`), no un paso de la escala ni un valor suelto. Un color o un tamaño literal sólo entra en `tokens.css` y `palette.css`.
+- El tema se resuelve con `data-theme` y los tokens: no escribas reglas por tema.
+- Plataforma antes que JavaScript. Cada componente funciona con teclado, tiene nombre accesible y respeta `prefers-reduced-motion`.
+- TypeScript, identificadores en inglés y JSDoc público en español. Los imports relativos en `src/` no llevan `.js`. No edites `dist/`.
+- Versiones literales en `package.json`, sin catálogo. `@meekojs/meeko` es peer y devDependency: si usas algo nuevo del núcleo, sube el mínimo del peer. `core-main.yml` prueba cada día contra su `main`.
+- Lo que cambie para quien instala el paquete lleva su entrada en `CHANGELOG.md`, bajo `## Sin publicar`.
+
+## Archivos generados
+
+Se versionan y los escribe `pnpm generate`; no los edites a mano. Ejecútalo al añadir, quitar o cambiar props, snippets, eventos, modelos, exportaciones o la versión.
+
+| Archivo                                                          | Qué es                                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `src/app/theme/base/treatments.ts`, `src/app/theme/base/hues.ts` | Clases de cada variante y nombres de los tonos crudos.             |
+| `src/app/styles/hues.css` y el gris alfa de `styles/palette.css` | Escalas de `@radix-ui/colors`.                                     |
+| `since.json`                                                     | Versión que añadió cada símbolo; la lee `meeko check` (MEEK153).   |
+| `catalog.json`                                                   | Una línea por entrada de `exports` y por componente, para agentes. |
+| `api.json`                                                       | API de cada componente, para el playground y la documentación.     |
+
+Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada componente en `scripts/generate/components.json`, y la descripción de cada entrada de `exports` en `scripts/generate/metadata.ts`. Un componente o una entrada sin su línea, o una prop sin JSDoc, hacen fallar la generación.
+
+`since.json` y `catalog.json` son su propia historia: cada símbolo conserva su versión y uno nuevo queda como `unreleased` hasta que sube la `version` de `package.json`, que se la pone. Por eso la subida de versión es lo último que entra antes de la etiqueta: lo que se añada después se marcaría como de la siguiente.
+
+### Forma de `api.json`
+
+`{ version, components: { UIButton: { … } } }`. Cada componente tiene:
+
+- `group` y `summary` (en inglés), `since` y, si no lo registra el módulo principal, `module` (`"@meekojs/ui/editor"`).
+- `props`: `{ name, type, description, default?, since?, required?, control, options?, shape? }`. `description` es el JSDoc, en español. `shape` es la forma corta de un array de objetos (`{value, label, disabled?}[]`).
+- `models`: `{ name, type, default?, since?, control, options? }`. `name` es como se enlaza: `model` o `model:open`.
+- `snippets` y `events`: `{ name, params, since? }`. Un nombre con `<…>` (`panel-<id>`, `<key>`) es uno por clave.
+- `slots`: las partes que admite `ui`, que no sale en `props`. `attributes`: si los demás atributos llegan a la raíz.
+
+`since` sólo aparece en un miembro posterior a su componente. `control` es con qué se edita el valor: `select` (con todos sus literales en `options`, que pueden ser textos, números o booleanos), `boolean`, `number`, `text` o `none`. Un tipo que admite texto, número o booleano además de otra cosa (`string | Date`) toma ese control, porque lo que escribe siempre vale; un parámetro de tipo, el de su restricción; y un único literal, `none`.
+
+## Pruebas
+
+- Leen `dist/`: ejecuta antes `pnpm build`. Después, `node --test tests/<archivo>.test.mjs`. Ejecuta sólo las afectadas por el cambio.
+- Al tocar un `theme.ts` o una hoja, incluye `tests/tokens.test.mjs`: recorre todos los componentes.
+- Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
+- La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
+- Las que abren también Firefox y WebKit van juntas en un fragmento, el único que los instala en la CI; en local se omiten los que falten.
+- Las que recorren páginas de ejemplo usan `tests/fixtures/site/`, una web propia con una página por componente. `startDemo` (`tests/helpers/demo.mjs`) arranca una copia por prueba. Añade ahí sólo lo que la prueba necesite; sus textos van en español y sólo pasan por `app/locales/` si la prueba compara idiomas.
+- Las capturas de `color-visual.e2e.mjs` sólo se comparan en el Linux de la CI (`tests/helpers/visual-environment.mjs`). Si un cambio de aspecto es intencionado, descarga el artefacto `color-visual-*` de la ejecución fallida, revisa cada diferencia y sustituye la referencia por su `.actual.png`.
+
+## Probar un cambio en la documentación antes de publicar
+
+La documentación vive en [meekojs/meeko](https://github.com/meekojs/meeko) e instala `@meekojs/ui` desde npm. Para verla con tu copia, añade allí un `overrides` en `pnpm-workspace.yaml` (con rutas absolutas), ejecuta `pnpm install` y arranca la app con `meeko dev`. No subas ese cambio: deshazlo al terminar, junto con el del lockfile.
+
+**Enlace, para editar y ver.** `meeko dev` sirve `src/` directamente, sin construir; `meeko build` usa `dist/`, así que necesita `pnpm build`.
+
+```yaml
+overrides:
+  '@meekojs/ui': link:/ruta/a/ui
+  '@meekojs/meeko': link:/ruta/a/ui/node_modules/@meekojs/meeko
+```
+
+La segunda línea es obligatoria: sin ella hay dos copias del núcleo y la página falla con `Missing Meeko context`. A cambio, la web usa el `@meekojs/meeko` instalado aquí, no el de su repositorio.
+
+**Tarball, para la comprobación final.** Es lo que publicaría npm, con el núcleo de aquel repositorio. Tras cada cambio, repite `pnpm pack` y el `pnpm install` de allí.
+
+```sh
+pnpm pack --pack-destination /ruta/temporal
+```
+
+```yaml
+overrides:
+  '@meekojs/ui': file:/ruta/temporal/meekojs-ui-<versión>.tgz
+```
+
+## Git
+
+Conventional Commits en español e imperativo (`fix(select): corrige el foco`). Cada tarea termina con su PR en verde hacia `main`; no crees etiquetas de publicación ni apruebes la publicación en npm sin autorización de Diego. Las incidencias viven en [meekojs/meeko](https://github.com/meekojs/meeko/issues).

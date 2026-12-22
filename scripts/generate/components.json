@@ -1,0 +1,486 @@
+{
+	"UIAccordion": {
+		"group": "data",
+		"summary": "`<details>` sections"
+	},
+	"UIAlert": {
+		"group": "feedback",
+		"summary": "Inline notice"
+	},
+	"UIApp": {
+		"group": "structure",
+		"summary": "Host of `useModal()`/`useToast()`; mount once as `<UIApp><MeekoOutlet /></UIApp>`"
+	},
+	"UIAspectRatio": {
+		"group": "structure",
+		"summary": "Fixed aspect-ratio box"
+	},
+	"UIAttachment": {
+		"group": "conversation",
+		"summary": "File or image with upload state"
+	},
+	"UIAttachmentGroup": {
+		"group": "conversation",
+		"summary": "List of attachments"
+	},
+	"UIAvatar": {
+		"group": "actions",
+		"summary": "Avatar with fallback"
+	},
+	"UIBadge": {
+		"group": "actions",
+		"summary": "Badge / chip"
+	},
+	"UIBreadcrumb": {
+		"group": "navigation",
+		"summary": "Breadcrumb"
+	},
+	"UIBubble": {
+		"group": "conversation",
+		"summary": "Message bubble"
+	},
+	"UIBubbleGroup": {
+		"group": "conversation",
+		"summary": "Bubbles from one author"
+	},
+	"UIButton": {
+		"group": "actions",
+		"summary": "Button; renders `<MeekoLink>` with `to`, `<a>` with `href`, else `<button>`"
+	},
+	"UIButtonGroup": {
+		"group": "actions",
+		"summary": "Joins buttons, inputs and menu triggers"
+	},
+	"UICalendar": {
+		"group": "data",
+		"summary": "Inline month calendar"
+	},
+	"UICard": {
+		"group": "structure",
+		"summary": "Card / colored surface"
+	},
+	"UICarousel": {
+		"group": "data",
+		"summary": "Scroll-snap carousel"
+	},
+	"UIChart": {
+		"group": "data",
+		"summary": "SVG bar/line/area/pie, no library"
+	},
+	"UICheckbox": {
+		"group": "forms",
+		"summary": "Checkbox with label and description; `model` is a boolean"
+	},
+	"UICode": {
+		"group": "actions",
+		"summary": "Inline `<code>`"
+	},
+	"UICodeBlock": {
+		"group": "data",
+		"summary": "Code with copy button"
+	},
+	"UICombobox": {
+		"group": "forms",
+		"summary": "Search / multiple choice; like `UISelect` plus `filter`, `max`"
+	},
+	"UICommandPalette": {
+		"group": "feedback",
+		"summary": "Command palette"
+	},
+	"UIComposer": {
+		"group": "conversation",
+		"summary": "Chat message box: grows with its text, actions, attachments, send/stop"
+	},
+	"UIContainer": {
+		"group": "structure",
+		"summary": "Width-limited wrapper"
+	},
+	"UIContextMenu": {
+		"group": "feedback",
+		"summary": "`UIMenu` on right click; `ref:` exposes `openAt(x, y)`"
+	},
+	"UICopyButton": {
+		"group": "actions",
+		"summary": "Copy to clipboard"
+	},
+	"UIDataTable": {
+		"group": "data",
+		"summary": "Sort, filter, select, page and hide columns"
+	},
+	"UIDateField": {
+		"group": "forms",
+		"summary": "Segmented date field (day, month, year), the same in every browser"
+	},
+	"UIDatePicker": {
+		"group": "forms",
+		"summary": "`UIDateField` plus a calendar popover"
+	},
+	"UIDateRange": {
+		"group": "forms",
+		"summary": "Two `UIDateField` dates plus a range calendar and presets in a popover"
+	},
+	"UIDescriptionList": {
+		"group": "data",
+		"summary": "Label/value pairs"
+	},
+	"UIDiff": {
+		"group": "data",
+		"summary": "Diff view"
+	},
+	"UIDisclosure": {
+		"group": "data",
+		"summary": "One `<details>`; the same `name` makes an exclusive group"
+	},
+	"UIDrawer": {
+		"group": "feedback",
+		"summary": "Side drawer"
+	},
+	"UIEmpty": {
+		"group": "structure",
+		"summary": "Empty state"
+	},
+	"UIField": {
+		"group": "forms",
+		"summary": "Label, help and error around a control; passes `id`/`describedBy` to its default snippet"
+	},
+	"UIFieldGroup": {
+		"group": "forms",
+		"summary": "Group of `UIField`s, a `<fieldset>` when it has `legend` or `disabled`"
+	},
+	"UIFileInput": {
+		"group": "forms",
+		"summary": "Zone to choose or drop files, over a native file input"
+	},
+	"UIFooter": {
+		"group": "structure",
+		"summary": "Site footer"
+	},
+	"UIHeader": {
+		"group": "structure",
+		"summary": "Site header"
+	},
+	"UIHint": {
+		"group": "feedback",
+		"summary": "Small help hint"
+	},
+	"UIHoverCard": {
+		"group": "feedback",
+		"summary": "Interactive card on hover or focus"
+	},
+	"UIIconButton": {
+		"group": "actions",
+		"summary": "Icon-only button"
+	},
+	"UIInput": {
+		"group": "forms",
+		"summary": "Text input"
+	},
+	"UIInputGroup": {
+		"group": "forms",
+		"summary": "Field with text, icons or buttons around it; wraps `UIInput`, `UITextarea` or `<select>`"
+	},
+	"UIInputOTP": {
+		"group": "forms",
+		"summary": "One-time code boxes over one `<input>`"
+	},
+	"UIItem": {
+		"group": "structure",
+		"summary": "Row with media, title, description, actions"
+	},
+	"UIItemGroup": {
+		"group": "structure",
+		"summary": "List of `<UIItem as=\"li\">`"
+	},
+	"UIKbd": {
+		"group": "actions",
+		"summary": "Key or key combination"
+	},
+	"UILayoutAuth": {
+		"group": "structure",
+		"summary": "Access screen shell: centered form, optional card and split aside"
+	},
+	"UILayoutBlog": {
+		"group": "structure",
+		"summary": "Blog or article shell: header, reading column, optional aside, footer"
+	},
+	"UILayoutChat": {
+		"group": "structure",
+		"summary": "Chat app shell: `sidebar` (nav, accounts, user), list of conversations, top bar, messages, composer; one pane on phones (`model:detail`)"
+	},
+	"UILayoutDashboard": {
+		"group": "structure",
+		"summary": "Admin panel shell: sidebar, top bar, content"
+	},
+	"UILayoutDefault": {
+		"group": "structure",
+		"summary": "Site shell: sticky or overlaid header, optional sidebar, content, footer"
+	},
+	"UILayoutDocs": {
+		"group": "structure",
+		"summary": "Documentation shell: navigation, article, table of contents"
+	},
+	"UILayoutLanding": {
+		"group": "structure",
+		"summary": "Sales page shell without navigation: full-bleed content, sticky action bar, footer"
+	},
+	"UILink": {
+		"group": "actions",
+		"summary": "Link; needs `to` or `href`"
+	},
+	"UILinkCard": {
+		"group": "actions",
+		"summary": "Whole-card link"
+	},
+	"UILocaleSuggestion": {
+		"group": "navigation",
+		"summary": "Suggests another language"
+	},
+	"UILocaleSwitcher": {
+		"group": "navigation",
+		"summary": "Language switcher"
+	},
+	"UIMarkdownEditor": {
+		"group": "forms",
+		"summary": "Markdown editor, module `@meekojs/ui/editor`"
+	},
+	"UIMarker": {
+		"group": "conversation",
+		"summary": "System note or live status line"
+	},
+	"UIMenu": {
+		"group": "feedback",
+		"summary": "Dropdown menu"
+	},
+	"UIMenubar": {
+		"group": "navigation",
+		"summary": "App menu bar"
+	},
+	"UIMessage": {
+		"group": "conversation",
+		"summary": "Message layout"
+	},
+	"UIConversations": {
+		"group": "conversation",
+		"summary": "Chat list: picture, name, time, last message, unread count, search"
+	},
+	"UIMessageScroller": {
+		"group": "conversation",
+		"summary": "Conversation box (`role=\"log\"`)"
+	},
+	"UIModal": {
+		"group": "feedback",
+		"summary": "Dialog, via `useModal().open(name, props)` / `.confirm()`"
+	},
+	"UISettingsModal": {
+		"group": "feedback",
+		"summary": "Settings dialog: grouped section navigation beside the chosen section, a scrolling row on phones"
+	},
+	"UITour": {
+		"group": "feedback",
+		"summary": "Guided tour for onboarding: highlights elements of the page one by one with an anchored panel, skips the hidden ones, `storageKey` shows it once"
+	},
+	"UINavigationMenu": {
+		"group": "navigation",
+		"summary": "Site nav with dropdown panels"
+	},
+	"UIAccountSwitcher": {
+		"group": "navigation",
+		"summary": "Account or workspace picker: the one in use, a panel with search, loading and a create action"
+	},
+	"UINavigationTabs": {
+		"group": "navigation",
+		"summary": "Tabs that are links"
+	},
+	"UINavigationTree": {
+		"group": "navigation",
+		"summary": "Grouped side navigation"
+	},
+	"UIColorInput": {
+		"group": "forms",
+		"summary": "Native color picker with its hex value, optional swatches and a clear button; `model` is `#rrggbb` or `\"\"`"
+	},
+	"UINumberInput": {
+		"group": "forms",
+		"summary": "Native number input with decrease/increase buttons; `model` is `number | null` (`string` with `modelAs=\"string\"`)"
+	},
+	"UIPage": {
+		"group": "structure",
+		"summary": "Root of each page in `app/pages`: the only `<main>`, target of the skip link of the layouts"
+	},
+	"UIPageHeader": {
+		"group": "structure",
+		"summary": "Page title block"
+	},
+	"UIPageNavigation": {
+		"group": "navigation",
+		"summary": "Previous / next links"
+	},
+	"UIPagination": {
+		"group": "navigation",
+		"summary": "Pages or load-more"
+	},
+	"UIPopover": {
+		"group": "feedback",
+		"summary": "Anchored popover"
+	},
+	"UIProgress": {
+		"group": "data",
+		"summary": "Progress bar, indeterminate without `value`"
+	},
+	"UIProse": {
+		"group": "data",
+		"summary": "Content typography"
+	},
+	"UIQuestionnaire": {
+		"group": "forms",
+		"summary": "Multi-step form, native without JS"
+	},
+	"UIRadioGroup": {
+		"group": "forms",
+		"summary": "Radio group"
+	},
+	"UIResizable": {
+		"group": "structure",
+		"summary": "Resizable split panels"
+	},
+	"UIScrollArea": {
+		"group": "structure",
+		"summary": "Scroll box with thin scrollbar"
+	},
+	"UISection": {
+		"group": "structure",
+		"summary": "Full-bleed page band with vertical rhythm and a centered container"
+	},
+	"UISectionHeader": {
+		"group": "structure",
+		"summary": "Heading of a page block (`UIPageHeader` stays the single page heading)"
+	},
+	"UISegmentedControl": {
+		"group": "forms",
+		"summary": "Segmented single choice"
+	},
+	"UISelect": {
+		"group": "forms",
+		"summary": "Custom listbox that fills its container; options are not in the DOM until first opened"
+	},
+	"UISeparator": {
+		"group": "structure",
+		"summary": "Divider with optional text"
+	},
+	"UISidebar": {
+		"group": "structure",
+		"summary": "App sidebar"
+	},
+	"UISkeleton": {
+		"group": "structure",
+		"summary": "Loading placeholder"
+	},
+	"UISlider": {
+		"group": "forms",
+		"summary": "Range slider; `model` is a number"
+	},
+	"UISparkline": {
+		"group": "data",
+		"summary": "Inline mini chart"
+	},
+	"UISpinner": {
+		"group": "structure",
+		"summary": "Loading ring"
+	},
+	"UISplitView": {
+		"group": "structure",
+		"summary": "List and detail of the chosen row over a `UICard`"
+	},
+	"UIStat": {
+		"group": "data",
+		"summary": "Key figure"
+	},
+	"UIStatusDot": {
+		"group": "data",
+		"summary": "Status dot, decorative unless it has `label`"
+	},
+	"UISteps": {
+		"group": "data",
+		"summary": "Steps of a process as an `<ol>`"
+	},
+	"UISwitch": {
+		"group": "forms",
+		"summary": "On/off switch with label and description; `model` is a boolean"
+	},
+	"UITable": {
+		"group": "data",
+		"summary": "Data table"
+	},
+	"UITableOfContents": {
+		"group": "navigation",
+		"summary": "In-page contents"
+	},
+	"UITabs": {
+		"group": "navigation",
+		"summary": "In-page tabs"
+	},
+	"UIText": {
+		"group": "actions",
+		"summary": "Text with its element and the type scale"
+	},
+	"UITextarea": {
+		"group": "forms",
+		"summary": "Multiline input"
+	},
+	"UITextLink": {
+		"group": "actions",
+		"summary": "Text link inside a paragraph (`UILink` is the button-looking one)"
+	},
+	"UIThemeToggle": {
+		"group": "actions",
+		"summary": "Light/dark/system switch (needs `theme: true`)"
+	},
+	"UIToast": {
+		"group": "feedback",
+		"summary": "Notice, via `useToast().add({ text, color, duration })`"
+	},
+	"UIToggle": {
+		"group": "actions",
+		"summary": "Two-state button"
+	},
+	"UIToggleGroup": {
+		"group": "actions",
+		"summary": "Single/multiple toggle bar"
+	},
+	"UITooltip": {
+		"group": "feedback",
+		"summary": "Tooltip"
+	},
+	"UITrace": {
+		"group": "conversation",
+		"summary": "Process steps as a timeline (agent/tool steps)"
+	},
+	"UIBlogPosts": {
+		"group": "structure",
+		"summary": "List of blog entries in rows or cards, with date, author, tags, empty state"
+	},
+	"UIBlogArticle": {
+		"group": "structure",
+		"summary": "Whole blog entry: title, author, date, cover, body, tags"
+	},
+	"UIAutoField": {
+		"group": "forms",
+		"summary": "Field with the control chosen from its useForm field"
+	},
+	"UIFormErrors": {
+		"group": "forms",
+		"summary": "Summary of the errors of a useForm after a failed submit, with a link to each field"
+	},
+	"UIPostMeta": {
+		"group": "structure",
+		"summary": "Line with the author, date and reading time of a blog entry"
+	},
+	"UIPageFeedback": {
+		"group": "feedback",
+		"summary": "'Was this helpful?' with yes, no and an optional comment"
+	},
+	"UIBarList": {
+		"group": "data",
+		"summary": "Total shared out in rows: label, value as text and a bar proportional to the largest"
+	}
+}

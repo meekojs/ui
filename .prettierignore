@@ -1,0 +1,15 @@
+node_modules/
+**/dist/
+**/.meeko/
+.claude/
+.codex/
+.worktrees/
+.serena/
+.pnpm-store/
+pnpm-lock.yaml
+**/*.generated.ts
+**/*.d.meeko.ts
+tests/fixtures/markdown/
+api.json
+since.json
+catalog.json

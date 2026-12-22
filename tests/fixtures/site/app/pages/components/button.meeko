@@ -1,0 +1,61 @@
+<script lang="ts">
+	const count = signal(0)
+	const actions = signal(0)
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Button"
+		/>
+
+		<p role="status">{`Cambios en este ejemplo: ${count.value}`}</p>
+
+		<Preview id="button-kinds">
+			<UIButton
+				id="button-kind-route"
+				to="/components/link"
+				on:click="() => actions.value++"
+			>
+				Ver enlaces
+			</UIButton>
+			<UIButton
+				id="button-kind-anchor"
+				href="https://github.com/meekojs/meeko"
+				target="_blank"
+				on:click="() => actions.value++"
+			>
+				GitHub
+			</UIButton>
+			<UIButton
+				id="button-kind-button"
+				on:click="() => actions.value++"
+			>
+				Acción
+			</UIButton>
+		</Preview>
+		<p
+			id="button-kinds-status"
+			role="status"
+		>
+			{`Clics en estos tres: ${actions.value}`}
+		</p>
+
+		<Preview>
+			<UIButton size="xs">Mínimo</UIButton>
+			<UIButton size="sm">Pequeño</UIButton>
+			<UIButton size="md">Mediano</UIButton>
+			<UIButton size="lg">Grande</UIButton>
+			<UIButton size="xl">Enorme</UIButton>
+			<UIButton
+				radius="full"
+				variant="outline"
+				color="neutral"
+			>
+				Redondo
+			</UIButton>
+			<UIButton disabled>No disponible</UIButton>
+		</Preview>
+	</UIProse>
+</template>

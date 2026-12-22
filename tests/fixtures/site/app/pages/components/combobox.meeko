@@ -1,0 +1,45 @@
+<script lang="ts">
+	const topics = ['Accesibilidad', 'Diseño', 'Documentación', 'Rendimiento', 'Pruebas', 'Seguridad']
+	const chosen = signal<string[]>([])
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Combobox"
+		/>
+
+		<Preview layout="stack">
+			<UIField
+				id="combobox-topics"
+				label="Temas"
+				description="Hasta dos temas. La búsqueda ignora acentos y mayúsculas."
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UICombobox
+						name="topics"
+						multiple
+						searchable
+						placeholder="Busca un tema"
+						model="chosen"
+						bind:options="topics"
+						bind:max="2"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+			<p
+				id="combobox-status"
+				class="site-status"
+				role="status"
+			>
+				{chosen.value.length ? `Temas elegidos: ${chosen.value.join(', ')}.` : 'Sin temas elegidos.'}
+			</p>
+		</Preview>
+	</UIProse>
+</template>

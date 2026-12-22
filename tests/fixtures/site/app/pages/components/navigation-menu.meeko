@@ -1,0 +1,90 @@
+<script lang="ts">
+	import type { UINavigationLink, UINavigationMenuItem } from '@meekojs/ui/runtime'
+
+	const i18n = useI18n()
+	const { t } = i18n
+
+	const box = 'M3 3.5h10v9H3zM3 6.5h10'
+	const book = 'M3 3.5h3.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 0-1.5-1.5H3zM13 3.5H9.5A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5H13z'
+	const menu: UINavigationMenuItem[] = [
+		{ label: t('navigationMenu.demo.home'), to: '/' },
+		{
+			label: t('navigationMenu.demo.components'),
+			columns: 2,
+			items: [
+				{ label: 'Button', description: t('navigationMenu.demo.button'), to: '/components/button', icon: box },
+				{ label: 'Menu', description: t('navigationMenu.demo.menu'), to: '/components/menu', icon: box },
+				{ label: 'Menubar', description: t('navigationMenu.demo.menubar'), to: '/components/menubar', icon: box },
+				{ label: 'NavigationMenu', description: t('navigationMenu.demo.navigationMenu'), to: '/components/navigation-menu', icon: box },
+			],
+		},
+		{
+			label: t('navigationMenu.demo.guides'),
+			items: [
+				{ label: t('navigationMenu.demo.installation'), description: t('navigationMenu.demo.installationText'), to: '/installation', icon: book },
+				{ label: t('navigationMenu.demo.theming'), description: t('navigationMenu.demo.themingText'), to: '/theming', icon: book },
+			],
+		},
+		{ label: 'GitHub', href: 'https://github.com/meekojs/meeko', target: '_blank' },
+	]
+	const hover: UINavigationMenuItem[] = [
+		{
+			label: t('navigationMenu.demo.guides'),
+			items: [
+				{ label: t('navigationMenu.demo.installation'), description: t('navigationMenu.demo.installationText'), to: '/installation' },
+				{ label: t('navigationMenu.demo.theming'), description: t('navigationMenu.demo.themingText'), to: '/theming' },
+			],
+		},
+		{
+			label: t('navigationMenu.demo.components'),
+			items: [
+				{ label: 'Menu', to: '/components/menu' },
+				{ label: 'Menubar', to: '/components/menubar' },
+			],
+		},
+	]
+	// The menu of a narrow header has no panels: its links, one level.
+	const flat: UINavigationLink[] = menu.flatMap((item) => ('items' in item && item.items ? item.items : [item as UINavigationLink]))
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="NavigationMenu"
+		/>
+
+		<Preview layout="stack">
+			<UINavigationMenu
+				bind:label="t('navigationMenu.demo.label')"
+				bind:items="menu"
+			/>
+		</Preview>
+
+		<Preview layout="stack">
+			<UINavigationMenu
+				openOnHover
+				bind:label="t('navigationMenu.hover.label')"
+				bind:items="hover"
+			/>
+		</Preview>
+
+		<div class="site-grid">
+			<UIHeader
+				bind:sticky="false"
+				bind:label="t('navigationMenu.header.label')"
+				bind:menuLabel="t('navigationMenu.header.menuLabel')"
+				bind:brand="{ name: 'Meeko', to: '/' }"
+				bind:items="flat"
+			>
+				<snippet name="nav">
+					<UINavigationMenu
+						class="max-tablet:hidden"
+						bind:label="t('navigationMenu.header.nav')"
+						bind:items="menu"
+					/>
+				</snippet>
+			</UIHeader>
+		</div>
+	</UIProse>
+</template>

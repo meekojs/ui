@@ -1,0 +1,38 @@
+<script lang="ts">
+	const bold = signal(false)
+	const starred = signal(true)
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Toggle"
+		/>
+
+		<Preview id="toggle-usage">
+			<UIToggle
+				id="toggle-bold"
+				model:pressed="bold"
+			>
+				Negrita
+			</UIToggle>
+			<UIToggle
+				id="toggle-starred"
+				variant="outline"
+				iconOnly
+				label="Favorito"
+				model:pressed="starred"
+			>
+				<Icon />
+			</UIToggle>
+		</Preview>
+		<p
+			id="toggle-status"
+			class="site-status"
+			role="status"
+		>
+			{`Negrita: ${bold.value ? 'sí' : 'no'}. Favorito: ${starred.value ? 'sí' : 'no'}.`}
+		</p>
+	</UIProse>
+</template>

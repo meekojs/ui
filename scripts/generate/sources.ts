@@ -1,0 +1,364 @@
+import ts from '@typescript/typescript6'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+/*
+ * The public API of the components, read from their sources with the TypeScript checker: the type and the
+ * description of a prop come from the JSDoc of `UI<Name>Props` (the same text the editor shows), the default from
+ * `defineProps`, and the models, snippets and events from their macros in the `<script>` of the component.
+ */
+
+/** The root of the repository with `/`, as TypeScript names the files it asks the host for, also on Windows. */
+export const root = fileURLToPath(new URL('../../', import.meta.url))
+	.replaceAll('\\', '/')
+	.replace(/\/$/, '')
+
+/** What edits a value by hand: a list of literals, a check box, a number, a text or nothing simple. */
+export type Control = 'boolean' | 'none' | 'number' | 'select' | 'text'
+
+/** How a playground edits a value. */
+export interface Editing {
+	readonly control: Control
+	/** Every value the type takes, only for `select`. */
+	readonly options?: ReadonlyArray<boolean | number | string>
+}
+
+export interface SourceProp extends Editing {
+	readonly name: string
+	readonly type: string
+	readonly description: string
+	readonly default?: string
+	/** Whether every alternative of the type of the props requires it. */
+	readonly required: boolean
+	/** The short shape of an array of objects: `{title, description?, …}[]`. */
+	readonly shape?: string
+}
+
+export interface SourceModel extends Editing {
+	/** `model` for the unnamed one, `model:name` for the others, as a template binds them. */
+	readonly name: string
+	readonly type: string
+	readonly default?: string
+}
+
+/** A snippet or an event with the names of its parameters: `item(item, current)`, `close`. */
+export interface SourceMember {
+	readonly name: string
+	readonly params: readonly string[]
+}
+
+export interface SourceComponent {
+	/** The entry that registers it, when it is not the main one. */
+	readonly module?: string
+	readonly props: readonly SourceProp[]
+	/** The names of the parts that `ui` takes classes for. */
+	readonly slots: readonly string[]
+	/** Whether the other attributes reach the root element. */
+	readonly attributes: boolean
+	readonly models: readonly SourceModel[]
+	readonly snippets: readonly SourceMember[]
+	readonly events: readonly SourceMember[]
+	/** The fields of the objects that the props take: `items.badge`. */
+	readonly fields: readonly string[]
+	/** The variants of its recipe without a declaration of their own, so without JSDoc. */
+	readonly undeclared: readonly string[]
+}
+
+/** The folders of components of each entry of the package that registers them; the main one has no name. */
+const componentFolders: ReadonlyArray<{ readonly folder: string; readonly module?: string }> = [{ folder: 'src/app/components' }, { folder: 'src/editor/components', module: '@meekojs/ui/editor' }]
+
+interface ComponentFile {
+	readonly name: string
+	readonly path: string
+	readonly module?: string
+}
+
+/**
+ * The file of each public component, by name, as the module of UI names them: `Page/Index.meeko` is `UIPage` and
+ * `Layout/Default/Index.meeko` is `UILayoutDefault` (see src/component-names.ts).
+ */
+export function componentFiles(): ComponentFile[] {
+	return componentFolders
+		.flatMap(({ folder, module }) =>
+			(readdirSync(`${root}/${folder}`, { recursive: true }) as string[])
+				.map((entry) => entry.replaceAll('\\', '/').split('/'))
+				.filter((parts) => parts.at(-1) === 'Index.meeko' && parts.length > 1 && !parts.includes('internal'))
+				.map((parts) => ({ name: `UI${parts.slice(0, -1).join('')}`, path: `${root}/${folder}/${parts.join('/')}`, ...(module ? { module } : {}) })),
+		)
+		.sort((left, right) => (left.name < right.name ? -1 : 1))
+}
+
+/** The `<script lang="ts">` of a component, which the program loads as `Index.meeko.ts` beside it. */
+const componentScript = (path: string): string => /<script\b[^>]*lang="ts"[^>]*>([\s\S]*?)<\/script>/.exec(readFileSync(path, 'utf8'))?.[1] ?? ''
+
+/** The calls of a macro in the script of a component. */
+function macroCalls(source: ts.SourceFile, macro: string): ts.CallExpression[] {
+	const calls: ts.CallExpression[] = []
+	const visit = (node: ts.Node): void => {
+		if (ts.isCallExpression(node) && node.expression.getText() === macro) calls.push(node)
+		ts.forEachChild(node, visit)
+	}
+	visit(source)
+	return calls
+}
+
+/** A default as the reader writes it: a string without quotes and without `as`. */
+const literalText = (node: ts.Expression): string => (ts.isStringLiteral(node) ? node.text : node.getText().replace(/\s+as\s+.*$/, ''))
+
+/**
+ * The defaults that a component gives its props: in the destructuring, `const { a = 'x' } = defineProps<…>()`, or in the
+ * argument, `defineProps<…>({ a: 'x' })`. A default that is a constant is left out: its name says nothing to the
+ * reader, and the JSDoc of the prop gives the value.
+ */
+function propDefaults(source: ts.SourceFile): Map<string, string> {
+	const defaults = new Map<string, string>()
+	const add = (name: string, value: ts.Expression): void => {
+		if (!ts.isIdentifier(value)) defaults.set(name, ts.isStringLiteral(value) ? value.text : value.getText())
+	}
+	for (const {
+		arguments: [argument],
+		parent,
+	} of macroCalls(source, 'defineProps')) {
+		if (argument && ts.isObjectLiteralExpression(argument)) for (const property of argument.properties) if (ts.isPropertyAssignment(property)) add(property.name.getText(), property.initializer)
+		if (ts.isVariableDeclaration(parent) && ts.isObjectBindingPattern(parent.name)) for (const element of parent.name.elements) if (element.initializer) add((element.propertyName ?? element.name).getText(), element.initializer)
+	}
+	return defaults
+}
+
+/** The models of a component, `defineModel<T>(name?, { default })`. */
+function componentModels(checker: ts.TypeChecker, source: ts.SourceFile): SourceModel[] {
+	return macroCalls(source, 'defineModel').map(({ arguments: args, typeArguments }) => {
+		const name = args.find(ts.isStringLiteral)?.text
+		const initial = args
+			.find(ts.isObjectLiteralExpression)
+			?.properties.filter(ts.isPropertyAssignment)
+			.find((property) => property.name.getText() === 'default')?.initializer
+		const type = typeArguments?.[0]
+		return {
+			name: name === undefined ? 'model' : `model:${name}`,
+			type: type?.getText() ?? 'unknown',
+			...(initial ? { default: literalText(initial) } : {}),
+			...(type ? editing(checker, checker.getTypeFromTypeNode(type)) : { control: 'none' as const }),
+		}
+	})
+}
+
+/** The name an index signature gives its members: `panel-<id>` for `[id: \`panel-${string}\`]`, `<key>` for any other key. */
+function indexName(index: ts.IndexInfo): string {
+	if (!(index.keyType.flags & ts.TypeFlags.TemplateLiteral)) return '<key>'
+	const parameter = index.declaration?.parameters[0]?.name.getText() ?? 'key'
+	return (index.keyType as ts.TemplateLiteralType).texts.join(`<${parameter}>`)
+}
+
+/** The parameters of a member written as a tuple: `[item: Item, current: boolean]`. */
+const writtenParams = (node: ts.TypeNode | undefined): string[] => (node && ts.isTupleTypeNode(node) ? node.elements.map((element) => (ts.isNamedTupleMember(element) ? element.name.text : element.getText())) : [])
+
+/** The members of a type written in place, also as an intersection or one per key (`cell-<key>`); `undefined` for a named type. */
+function writtenMembers(node: ts.TypeNode): SourceMember[] | undefined {
+	if (ts.isTypeLiteralNode(node)) return node.members.filter(ts.isPropertySignature).map((member) => ({ name: member.name.getText(), params: writtenParams(member.type) }))
+	if (ts.isIntersectionTypeNode(node)) {
+		const parts = node.types.map(writtenMembers)
+		return parts.every((part) => part !== undefined) ? parts.flat() : undefined
+	}
+	if (ts.isMappedTypeNode(node)) {
+		const pattern = node.nameType
+			?.getText()
+			.replace(/^`|`$/g, '')
+			.replace(/\$\{\w+\}/g, '<key>')
+		return [{ name: pattern ?? '<key>', params: writtenParams(node.type) }]
+	}
+	return undefined
+}
+
+/** The members of the type that `defineSnippets<…>()` or `defineEmits<…>()` receives, written in place or resolved by the checker (`TooltipSnippets`). */
+function componentMembers(checker: ts.TypeChecker, source: ts.SourceFile, macro: string): SourceMember[] {
+	const argument = macroCalls(source, macro)[0]?.typeArguments?.[0]
+	if (!argument) return []
+	const written = writtenMembers(argument)
+	if (written) return written
+	const tupleParams = (type: ts.Type): string[] => {
+		const tuple = checker.getNonNullableType(type)
+		const labels = checker.isTupleType(tuple) ? (tuple as ts.TupleTypeReference).target.labeledElementDeclarations : undefined
+		return (labels ?? []).flatMap((label) => (label ? [label.name.getText()] : []))
+	}
+	const type = checker.getTypeFromTypeNode(argument)
+	return [
+		...checker.getPropertiesOfType(type).map((property) => ({ name: property.name, params: tupleParams(checker.getTypeOfSymbol(property)) })),
+		...checker.getIndexInfosOfType(type).map((index) => ({ name: indexName(index), params: tupleParams(index.type) })),
+	]
+}
+
+/** The most keys of an object that {@link arrayShape} names before it cuts with `…`. */
+const maxShapeKeys = 6
+
+const isCallable = (checker: ts.TypeChecker, type: ts.Type): boolean => checker.getSignaturesOfType(type, ts.SignatureKind.Call).length > 0
+
+/** The short shape of an array of objects; `undefined` for a union or generic element, an array of primitives or a function. */
+function arrayShape(checker: ts.TypeChecker, type: ts.Type): string | undefined {
+	const array = checker.getNonNullableType(type)
+	if (!checker.isArrayType(array)) return undefined
+	const element = checker.getTypeArguments(array as ts.TypeReference)[0]
+	if (!element || element.isUnion() || !(element.flags & ts.TypeFlags.Object) || isCallable(checker, element)) return undefined
+	const keys = checker.getPropertiesOfType(element)
+	if (!keys.length) return undefined
+	const named = keys.slice(0, maxShapeKeys).map((key) => (key.flags & ts.SymbolFlags.Optional ? `${key.name}?` : key.name))
+	return `{${named.join(', ')}${keys.length > maxShapeKeys ? ', …' : ''}}[]`
+}
+
+/** Whether a declaration is in the sources of this package. */
+const isOwn = (declaration: ts.Declaration): boolean => declaration.getSourceFile().fileName.startsWith(`${root}/src/`)
+
+/** The most objects inside objects that {@link propFields} follows from a prop: `groups.items.badge`. */
+const maxFieldDepth = 3
+
+/**
+ * The fields that the sources declare for the object, or the array of objects, that a prop takes, also those of only
+ * some of the alternatives of a union. A type inside itself, such as a tree of items, is followed once.
+ */
+function propFields(checker: ts.TypeChecker, type: ts.Type, path: string, outer: readonly ts.Symbol[] = []): string[] {
+	const alternatives = (value: ts.Type): ts.Type[] => {
+		const present = checker.getNonNullableType(value)
+		if (present.isUnion()) return present.types.flatMap(alternatives)
+		return checker.isArrayType(present) ? alternatives(checker.getTypeArguments(present as ts.TypeReference)[0]!) : [present]
+	}
+	const fields = alternatives(type)
+		.filter((object) => object.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection) && !isCallable(checker, object))
+		.flatMap((object) => checker.getPropertiesOfType(object))
+		.filter((property) => !outer.includes(property) && property.getDeclarations()?.some((declaration) => isOwn(declaration) && ts.isPropertySignature(declaration)))
+		.flatMap((property) => {
+			const name = `${path}.${property.name}`
+			return [name, ...(outer.length + 1 < maxFieldDepth ? propFields(checker, checker.getTypeOfSymbol(property), name, [...outer, property]) : [])]
+		})
+	return [...new Set(fields)]
+}
+
+/** The alternatives of a type, without the `undefined` of an optional one. */
+const definedTypes = (type: ts.Type): ts.Type[] => (type.isUnion() ? type.types : [type]).filter((member) => !(member.flags & ts.TypeFlags.Undefined))
+
+/**
+ * A type as a table writes it: a union of literals spelled out (`docs | dashboard | landing`), and any other type as
+ * its declaration writes it (`UIBrand`, `readonly UINavigationLink[]`), without the `undefined` of an optional prop.
+ */
+function typeText(checker: ts.TypeChecker, type: ts.Type, declaration: ts.Declaration): string {
+	const members = definedTypes(type)
+	if (members.length && members.every((member) => member.isStringLiteral())) return members.map(({ value }) => value).join(' | ')
+	if (members.length && members.every((member) => member.flags & ts.TypeFlags.BooleanLiteral)) return 'boolean'
+	const written = ts.isPropertySignature(declaration) ? declaration.type?.getText().replace(/\s*\|\s*undefined$/, '') : undefined
+	return written ?? members.map((member) => checker.typeToString(member, undefined, ts.TypeFormatFlags.NoTruncation)).join(' | ')
+}
+
+/** Whether a declaration only says that the prop cannot be given: `size?: never`. */
+const forbidsProp = (declaration: ts.Declaration): boolean => ts.isPropertySignature(declaration) && /^(?:never|undefined)$/.test(declaration.type?.getText() ?? '')
+
+/** The value of a literal type; `undefined` for any other type. */
+function literalValue(checker: ts.TypeChecker, type: ts.Type): boolean | number | string | undefined {
+	if (type.isStringLiteral() || type.isNumberLiteral()) return type.value
+	return type.flags & ts.TypeFlags.BooleanLiteral ? checker.typeToString(type) === 'true' : undefined
+}
+
+/** `string`, or the `string & {}` that keeps the literals of a union in the suggestions of the editor. */
+const isText = (type: ts.Type): boolean => Boolean(type.flags & ts.TypeFlags.String) || (type.isIntersection() && type.types.some(isText))
+
+/**
+ * The control of a type. One that takes any text, number or boolean gets that control even if it also takes something
+ * else (`string | UIBrand`): what the control writes is always valid. A single literal has nothing to choose, and a
+ * literal among types with no control would hide the rest: both are `none`.
+ */
+export function editing(checker: ts.TypeChecker, type: ts.Type): Editing {
+	// A type parameter takes what its constraint does: `Multiple extends boolean` is a check box.
+	const members = definedTypes(type)
+		.flatMap((member) => (member.isTypeParameter() ? definedTypes(checker.getBaseConstraintOfType(member) ?? member) : [member]))
+		.filter((member) => !(member.flags & ts.TypeFlags.Null))
+	const values = members.map((member) => literalValue(checker, member))
+	const options = values.filter((value) => value !== undefined)
+	const isBoolean = options.includes(true) && options.includes(false)
+	if (options.length > 1 && options.length === members.length) return isBoolean && options.length === 2 ? { control: 'boolean' } : { control: 'select', options }
+	if (members.some(isText)) return { control: 'text' }
+	if (members.some((member) => member.flags & ts.TypeFlags.Number)) return { control: 'number' }
+	return { control: isBoolean ? 'boolean' : 'none' }
+}
+
+/** The TypeScript program of the sources, with the script of each component as a file beside it: its imports resolve as in the editor. */
+function createSourceProgram(files: readonly ComponentFile[]): ts.Program {
+	const { options } = ts.parseJsonConfigFileContent(ts.readConfigFile(`${root}/tsconfig.json`, ts.sys.readFile).config, ts.sys, root)
+	const scripts = new Map(files.map(({ path }) => [`${path}.ts`, componentScript(path)]))
+	const host = ts.createCompilerHost({ ...options, noEmit: true })
+	const { fileExists, getSourceFile, readFile } = host
+	host.fileExists = (name) => scripts.has(name) || fileExists.call(host, name)
+	host.readFile = (name) => scripts.get(name) ?? readFile.call(host, name)
+	host.getSourceFile = (name, language, ...rest) => (scripts.has(name) ? ts.createSourceFile(name, scripts.get(name)!, language, true, ts.ScriptKind.TS) : getSourceFile.call(host, name, language, ...rest))
+	const typeFiles = files.flatMap(({ path }) => ['types.ts', 'theme.ts'].map((name) => path.replace(/Index\.meeko$/, name))).filter((file) => existsSync(file))
+	return ts.createProgram([`${root}/src/runtime.ts`, ...typeFiles, ...scripts.keys()], { ...options, noEmit: true }, host)
+}
+
+/** The API of every public component, by name. */
+export function readComponents(): Record<string, SourceComponent> {
+	const files = componentFiles()
+	const program = createSourceProgram(files)
+	const checker = program.getTypeChecker()
+	const exportsOf = (file: string): Map<string, ts.Symbol> => {
+		const source = program.getSourceFile(file)
+		const module = source && checker.getSymbolAtLocation(source)
+		return new Map(module ? checker.getExportsOfModule(module).map((symbol) => [symbol.name, symbol]) : [])
+	}
+	const runtime = exportsOf(`${root}/src/runtime.ts`)
+	const components = files.map(({ name, path, module }) => {
+		const beside = (file: string): Map<string, ts.Symbol> => exportsOf(path.replace(/Index\.meeko$/, file))
+		// The props type lives in the types.ts beside the component, even if the runtime entry does not export it, or comes from that entry.
+		const symbol = beside('types.ts').get(`${name}Props`) ?? runtime.get(`${name}Props`)
+		if (!symbol) throw new Error(`${name}: neither its types.ts nor @meekojs/ui/runtime export ${name}Props`)
+		const type = checker.getDeclaredTypeOfSymbol(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
+		const script = program.getSourceFile(`${path}.ts`)!
+		const defaults = propDefaults(script)
+		const variants = new Set([...beside('theme.ts').values()].filter((exported) => exported.name.endsWith('ThemeProps')).flatMap((exported) => checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(exported)).map((variant) => variant.name)))
+		const props: SourceProp[] = []
+		const undeclared: string[] = []
+		const objects: Array<{ readonly name: string; readonly type: ts.Type }> = []
+		let slots: string[] = []
+		let attributes = false
+		for (const property of checker.getPropertiesOfType(type)) {
+			const declarations = property.getDeclarations()?.filter(isOwn) ?? []
+			// The alternatives of a union that forbid a prop declare it as `never`: the one that takes it says its type.
+			const declaration = declarations.find((own) => !forbidsProp(own)) ?? declarations[0]
+			if (!declaration) {
+				if (variants.has(property.name)) undeclared.push(property.name)
+				else attributes = true
+				continue
+			}
+			const propertyType = checker.getTypeOfSymbol(property)
+			if (property.name === 'ui') {
+				slots = checker.getPropertiesOfType(checker.getNonNullableType(propertyType)).map((slot) => slot.name)
+				continue
+			}
+			const value = defaults.get(property.name)
+			const shape = arrayShape(checker, propertyType)
+			objects.push({ name: property.name, type: propertyType })
+			props.push({
+				name: property.name,
+				type: typeText(checker, propertyType, declaration),
+				description: ts.displayPartsToString(property.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim(),
+				...(value === undefined ? {} : { default: value }),
+				// Only if every alternative of a union asks for it: `aria-label` of <UIButton> is required in an icon button alone.
+				required: (type.isUnion() ? type.types : [type]).every((member) => {
+					const own = checker.getPropertyOfType(member, property.name)
+					return own !== undefined && !(own.flags & ts.SymbolFlags.Optional)
+				}),
+				...editing(checker, propertyType),
+				...(shape ? { shape } : {}),
+			})
+		}
+		const component = {
+			...(module ? { module } : {}),
+			props,
+			slots,
+			attributes,
+			models: componentModels(checker, script),
+			snippets: componentMembers(checker, script, 'defineSnippets'),
+			events: componentMembers(checker, script, 'defineEmits'),
+			undeclared,
+		}
+		return { name, objects, component }
+	})
+	// After every component: resolving the types of the fields would change the order in which TypeScript lists some props.
+	return Object.fromEntries(components.map(({ name, objects, component }) => [name, { ...component, fields: objects.flatMap((object) => propFields(checker, object.type, object.name)) }]))
+}

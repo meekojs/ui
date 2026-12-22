@@ -1,0 +1,59 @@
+<script lang="ts">
+	const visits = [1200, 1350, 1280, 1500, 1720, 1610, 1890]
+	/** The days of `visits`, from Monday, in the language of the page. */
+	const days = visits.map((_, index) => new Intl.DateTimeFormat('es', { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, index + 1))))
+	const colors = ['neutral', 'primary', 'success', 'warning', 'danger'] as const
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Sparkline"
+		/>
+
+		<Preview layout="stack">
+			<div
+				id="sparkline-visits"
+				style="inline-size: 100%; max-inline-size: 20rem"
+			>
+				<p>Visitas de la semana</p>
+				<UISparkline
+					area
+					color="primary"
+					bind:values="visits"
+				/>
+			</div>
+		</Preview>
+
+		<Preview layout="stack">
+			<div
+				each:of="colors"
+				each:as="color"
+				each:key="color"
+				style="inline-size: 100%; max-inline-size: 20rem"
+			>
+				<UISparkline
+					bind:color="color"
+					bind:values="visits"
+				/>
+			</div>
+		</Preview>
+
+		<Preview layout="stack">
+			<div
+				id="sparkline-interactive"
+				style="inline-size: 100%; max-inline-size: 20rem"
+			>
+				<p>Visitas de la semana</p>
+				<UISparkline
+					area
+					interactive
+					color="primary"
+					bind:values="visits"
+					bind:pointLabels="days"
+				/>
+			</div>
+		</Preview>
+	</UIProse>
+</template>

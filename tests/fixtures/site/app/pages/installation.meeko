@@ -1,0 +1,12 @@
+<template>
+	<UIPageHeader
+		layout="docs"
+		title="Instalación"
+		description="Una página de lectura."
+	/>
+	<UIProse as="article">
+		<p>
+			Un párrafo largo, para medir el texto de lectura y su ancho máximo en cada pantalla: el tamaño de la raíz crece con la ventana, y con él todo lo que se mide en rem, desde la letra hasta los márgenes, los controles y el ancho de la página, sin que nada llegue a desbordar.
+		</p>
+	</UIProse>
+</template>

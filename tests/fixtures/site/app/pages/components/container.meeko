@@ -1,0 +1,55 @@
+<script lang="ts">
+	import type { UIContainerSize } from '@meekojs/ui'
+
+	const sizes = ['xs', 'sm', 'md', 'lg', '6xl', 'xl', '2xl', '3xl', '4k', 'full'] as const
+	const size = signal<UIContainerSize | null>('xl')
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Container"
+		/>
+
+		<p>Container ocupa el ancho disponible de su padre hasta el límite elegido. No aumenta la tipografía ni estira las columnas: controla el espacio de la composición.</p>
+		<div class="site-actions">
+			<UIField
+				id="container-size"
+				label="Ancho máximo"
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UISelect
+						class="min-w-36"
+						model="size"
+						bind:options="sizes"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+		</div>
+		<div class="site-grid">
+			<UIContainer
+				as="section"
+				class="container-example"
+				label="Vista previa del contenedor"
+				bind:width="size.value ?? 'xl'"
+			>
+				<UICard
+					variant="soft"
+					title="Un espacio para tu interfaz"
+				>
+					<p>{`El contenedor usa width=${size.value ?? 'xl'} y gutter=md.`}</p>
+				</UICard>
+			</UIContainer>
+		</div>
+
+		<p>Las equivalencias en píxeles usan una raíz de 16px. El comportamiento depende del viewport CSS, no de la resolución física del monitor. En pantallas mayores que el máximo, el contenido sigue centrado.</p>
+
+		<UIAlert color="info">Un contenedor 4K no obliga a que todo el texto mida 3840px. Combina una superficie amplia con contenedores menores para lectura, formularios y detalles.</UIAlert>
+	</UIProse>
+</template>

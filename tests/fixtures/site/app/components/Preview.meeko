@@ -1,0 +1,18 @@
+<script lang="ts">
+	// The frame of an example: a <UICard> with its content laid out in a row or a stack.
+	const props = defineProps<{ id?: string; layout?: 'row' | 'stack' }>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<UICard padding="lg">
+		<div
+			class="site-preview"
+			bind:id="props.id"
+			bind:data-layout="props.layout ?? 'row'"
+		>
+			<render snippet="snippets.default" />
+		</div>
+	</UICard>
+</template>
