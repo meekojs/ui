@@ -10,11 +10,25 @@ function dedent(text: string): string {
 	return lines.map((line) => line.slice(shared)).join('\n')
 }
 
+/** A value as a literal of TypeScript that fits in a template attribute between double quotes. */
+const literal = (value: PresetValue): string => (typeof value === 'string' ? `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n').replaceAll('"', '&quot;')}'` : String(value))
+
 /** A prop written the way a `.meeko` template takes it. */
 function attribute(name: string, value: PresetValue): string {
 	if (value === true) return name
 	if (typeof value !== 'string') return `bind:${name}="${value}"`
-	return value.includes('"') ? `bind:${name}="'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('"', '&quot;')}'"` : `${name}="${value}"`
+	return value.includes('"') ? `bind:${name}="${literal(value)}"` : `${name}="${value}"`
+}
+
+/** What a demo reads of its values by hand: `props.values.diff ?? patch` or the whole `props.values`. */
+function inlineValues(text: string, attributes: ReadonlyArray<readonly [string, PresetValue]>): string {
+	const values = new Map(attributes)
+	return text
+		.replace(/props\.values\.(\w+) \?\? (\w+)/g, (_, name: string, fallback: string) => {
+			const value = values.get(name)
+			return value === undefined ? fallback : literal(value)
+		})
+		.replace(/(?<!bind=")props\.values\b(?!\.)/g, `{ ${attributes.map(([name, value]) => `${name}: ${literal(value)}`).join(', ')} }`)
 }
 
 /**
@@ -30,8 +44,9 @@ export function demoCode(source: string, controls: readonly Control[], values: V
 		if (joinsClass && control.name === 'class') return []
 		const value = control.model ? undefined : values[control.name]
 		if (value === undefined || String(value) === control.componentDefault) return []
-		return [attribute(control.name, value)]
+		return [[control.name, value] as const]
 	})
+	const written = attributes.map(([name, value]) => attribute(name, value))
 
 	const script = block(source, 'script')
 		.split('\n')
@@ -47,16 +62,17 @@ export function demoCode(source: string, controls: readonly Control[], values: V
 	const template = block(source, 'template')
 		.replace(/\s+on:[\w:-]+="[^"]*demo\.log[^"]*"/g, '')
 		.replace(/(\n?)([ \t]*)bind="props\.values"/g, (match: string, newline: string, indent: string) => {
-			if (attributes.length === 0) return ''
-			return newline ? attributes.map((text) => `\n${indent}${text}`).join('') : `${indent}${attributes.join(' ')}`
+			if (written.length === 0) return ''
+			return newline ? written.map((text) => `\n${indent}${text}`).join('') : `${indent}${written.join(' ')}`
 		})
-		.replace(ownClass, (_, own: string) => `class="${[own, values.class].filter(Boolean).join(' ')}"`)
+		.replace(ownClass, (_, own: string) => attribute('class', [own, values.class].filter(Boolean).join(' ')))
 		// A tag left without attributes goes back to one line.
 		.replace(/<(\w+)\n[ \t]*>/g, '<$1>')
 
 	const sections = [script.trim() ? `<script lang="ts">\n\t${dedent(script).trim().replaceAll('\n', '\n\t')}\n</script>` : '', `<template>\n\t${dedent(template).trim().replaceAll('\n', '\n\t')}\n</template>`]
-	return sections
+	const code = sections
 		.filter(Boolean)
 		.join('\n\n')
 		.replace(/\n[ \t]+\n/g, '\n\n')
+	return inlineValues(code, attributes)
 }

@@ -122,6 +122,7 @@ export const presets: Readonly<Record<string, Preset>> = {
 	Table: { ...wide, values: { caption: 'Proyectos del equipo' } },
 	TableOfContents: { values: { label: 'En esta página' } },
 	Tabs: { ...wide, wired: ['id'], values: { label: 'Ajustes' } },
+	TextLink: { values: { href: '#guia' } },
 	Textarea: { wired: ['describedBy'] },
 	Toast: { ...overlay, values: { title: 'Cambios guardados', text: 'Ya están publicados.', color: 'success', duration: 0 } },
 	ToggleGroup: { values: { label: 'Alineación' } },
