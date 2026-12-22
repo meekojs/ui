@@ -1,0 +1,16 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIPaginationProps>>()
+
+	const demo = useDemo()
+
+	const page = demo.model('page', 3)
+</script>
+
+<template>
+	<UIPagination
+		model:page="page"
+		bind="props.values"
+		on:change="(value) => demo.log('change', value)"
+		on:loadMore="() => demo.log('loadMore')"
+	/>
+</template>

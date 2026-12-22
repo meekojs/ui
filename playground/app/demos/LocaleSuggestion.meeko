@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILocaleSuggestionProps>>()
+
+	const demo = useDemo()
+
+	const items = [
+		{ code: 'es', label: 'Español', href: '#es', current: true },
+		{ code: 'en', label: 'English', href: '#en' },
+	]
+</script>
+
+<template>
+	<UILocaleSuggestion
+		bind:items="items"
+		bind="props.values"
+		on:stay="() => demo.log('stay')"
+	/>
+</template>

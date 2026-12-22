@@ -1,0 +1,33 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAccountSwitcherProps>>()
+
+	const demo = useDemo()
+
+	const current = signal({ value: 'acme', label: 'Acme', description: 'Plan Pro' })
+	const open = demo.model('open', false)
+	const workspaces = [
+		{ value: 'acme', label: 'Acme', description: 'Plan Pro' },
+		{ value: 'globex', label: 'Globex', description: 'Plan gratuito' },
+		{ value: 'initech', label: 'Initech', description: 'Plan Equipo' },
+	]
+</script>
+
+<template>
+	<div
+		class="w-64"
+		data-demo-open
+	>
+		<UIAccountSwitcher
+			model:open="open"
+			bind:current="current.value"
+			bind:items="workspaces"
+			bind="props.values"
+			on:choose="(account) => {
+				current.value = workspaces.find((item) => item.value === account.value) ?? current.value
+				demo.log('choose', account)
+			}"
+			on:create="() => demo.log('create')"
+			on:load="() => demo.log('load')"
+		/>
+	</div>
+</template>

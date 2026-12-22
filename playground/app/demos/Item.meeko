@@ -1,0 +1,26 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIItemProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UIItem
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+		on:click="(event) => demo.log('click', event)"
+	>
+		<snippet name="media">
+			<UIAvatar name="Ana Pérez" />
+		</snippet>
+		<snippet name="actions">
+			<UIButton
+				size="sm"
+				variant="outline"
+				color="neutral"
+			>
+				Invitar
+			</UIButton>
+		</snippet>
+	</UIItem>
+</template>

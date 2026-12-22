@@ -1,0 +1,162 @@
+<script server lang="ts">
+	export const route = definePage({ layout: false, headers: { frameAncestors: 'self' } })
+	const { params, url } = usePage()
+	const name = String(params.component)
+	if (!findComponent(name)) notFound()
+	export const slug = name
+	export const search = url.search
+</script>
+
+<script lang="ts">
+	const entry = findComponent(slug)!
+	const preset = presets[entry.demo] ?? {}
+	const controls = controlsOf(entry, preset)
+	const demo = demos[entry.demo]
+	const frame = preset.frame ?? 'center'
+
+	const query = signal<string>(search)
+	const settings = computed(() => new URLSearchParams(query.value))
+	const state = computed(() => readState(controls, settings.value))
+	const theme = computed(() => settings.value.get(settingKeys.theme))
+	const direction = computed(() => (settings.value.get(settingKeys.direction) === 'rtl' ? 'rtl' : 'ltr'))
+	const grid = computed(() => settings.value.get(settingKeys.view) === 'grid' && preset.grid !== false)
+
+	/** A new number mounts the demo again, with its state from scratch. */
+	const generation = signal(0)
+	const failure = signal('')
+	/** Set once hydrated, for the tests to know that the demo answers. */
+	const ready = signal(false)
+
+	function post(message: StageMessage): void {
+		if (window.parent !== window) window.parent.postMessage(message, window.location.origin)
+	}
+
+	const host: DemoHost = {
+		log: (name, detail) => post({ type: 'playground:event', name, detail: describe(detail) }),
+		model: <T,>(name: string, initial: T) => {
+			let asked = untrack(() => state.value.models[name])
+			const value = signal((asked ?? initial) as T)
+			let last = untrack(() => value.value)
+			effect(() => {
+				const next = state.value.models[name]
+				if (next === asked) return
+				asked = next
+				value.value = (next ?? initial) as T
+			})
+			effect(() => {
+				const next = value.value
+				if (Object.is(next, last)) return
+				last = next
+				untrack(() => {
+					post({ type: 'playground:event', name: `model:${name}`, detail: describe(next) })
+					if (controls.some((control) => control.model && control.name === name) && ['string', 'number', 'boolean'].includes(typeof next)) post({ type: 'playground:model', name, value: next as string | number | boolean })
+				})
+			})
+			return value
+		},
+	}
+
+	provideDemo(host)
+
+	useHead(() => ({ title: `${entry.name} · escenario`, htmlAttrs: { dir: direction.value } }))
+
+	const { resolved } = useTheme()
+
+	provideErrorHandler((error) => {
+		failure.value = error instanceof Error ? error.message : String(error)
+	})
+
+	function restart(): void {
+		failure.value = ''
+		generation.value++
+	}
+
+	onMounted(() => {
+		const onMessage = (event: MessageEvent<StageMessage>) => {
+			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'playground:state') return
+			query.value = event.data.search
+		}
+		// A link of a demo would leave the stage showing another page inside the frame: it is only logged.
+		const onClick = (event: MouseEvent) => {
+			const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+			const target = link?.getAttribute('href')
+			if (!target || target.startsWith('#')) return
+			event.preventDefault()
+			host.log('navigate', target)
+		}
+		// Meeko writes the theme the user chose, also after hydration: the one of the toolbar is written over it.
+		const root = document.documentElement
+		const paint = () => {
+			const wanted = untrack(() => theme.value ?? resolved.value)
+			if (root.dataset.theme !== wanted) root.dataset.theme = wanted
+		}
+		const painter = new MutationObserver(paint)
+		painter.observe(root, { attributeFilter: ['data-theme'] })
+		const stopPainting = effect(() => {
+			void (theme.value ?? resolved.value)
+			paint()
+		})
+		window.addEventListener('message', onMessage)
+		window.addEventListener('click', onClick, true)
+		post({ type: 'playground:ready' })
+		ready.value = true
+		return () => {
+			window.removeEventListener('message', onMessage)
+			window.removeEventListener('click', onClick, true)
+			painter.disconnect()
+			stopPainting()
+		}
+	})
+</script>
+
+<template>
+	<div
+		data-stage
+		bind:data-ready="ready.value ? '' : undefined"
+		bind:data-frame="frame"
+		bind:class="['flex min-h-dvh flex-col gap-4 bg-ui-surface text-ui-foreground', frame === 'full' ? undefined : 'p-6', frame === 'center' && !grid.value ? 'items-center justify-center' : undefined]"
+	>
+		<UIAlert
+			if="failure.value"
+			color="danger"
+			title="La demo falló"
+			bind:description="failure.value"
+		>
+			<snippet name="actions">
+				<UIButton
+					size="sm"
+					on:click="restart"
+				>
+					Reiniciar
+				</UIButton>
+			</snippet>
+		</UIAlert>
+		<div
+			if="!demo"
+			data-stage-missing
+		>
+			<UIEmpty
+				title="Falta la demo"
+				bind:description="`No existe playground/app/demos/${entry.demo}.meeko.`"
+			/>
+		</div>
+		<VariantGrid
+			else-if="grid.value"
+			bind:demo="demo"
+			bind:axes="gridAxes(controls)"
+			bind:values="state.value.values"
+		/>
+		<div
+			else
+			bind:class="frame === 'center' ? 'flex w-full max-w-xl flex-col items-center gap-4' : 'flex w-full flex-col gap-4'"
+		>
+			<component
+				each:of="[generation.value]"
+				each:as="round"
+				each:key="round"
+				is="demo!"
+				bind:values="state.value.values"
+			/>
+		</div>
+	</div>
+</template>

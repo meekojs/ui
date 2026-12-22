@@ -1,0 +1,10 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIPostMetaProps>>()
+</script>
+
+<template>
+	<UIPostMeta
+		bind:author="{ name: 'Ana Pérez' }"
+		bind="props.values"
+	/>
+</template>

@@ -1,0 +1,12 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIContainerProps>>()
+</script>
+
+<template>
+	<UIContainer
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<div class="rounded-md border border-dashed border-ui-border bg-ui-control p-4 text-center">Contenido centrado, con espacio lateral adaptable.</div>
+	</UIContainer>
+</template>

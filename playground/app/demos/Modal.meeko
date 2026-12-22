@@ -1,0 +1,27 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIModalProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+</script>
+
+<template>
+	<UIButton
+		data-demo-open
+		on:click="() => (open.value = true)"
+	>
+		Editar proyecto
+	</UIButton>
+	<UIModal
+		model="open"
+		bind="props.values"
+		on:close="() => demo.log('close')"
+		on:ready="() => demo.log('ready')"
+	>
+		<p>Cambia el nombre antes de publicarlo.</p>
+		<snippet name="footer">
+			<UIButton on:click="() => (open.value = false)">Listo</UIButton>
+		</snippet>
+	</UIModal>
+</template>

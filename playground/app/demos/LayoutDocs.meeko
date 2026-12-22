@@ -1,0 +1,40 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutDocsProps>>()
+
+	const groups = [
+		{
+			title: 'Empezar',
+			items: [
+				{ label: 'Instalación', href: '#instalacion' },
+				{ label: 'Temas', href: '#temas' },
+			],
+		},
+	]
+	const entries = [
+		{ id: 'uso', text: 'Uso', level: 2 },
+		{ id: 'api', text: 'API', level: 2 },
+	]
+</script>
+
+<template>
+	<UILayoutDocs bind="props.values">
+		<snippet name="header">
+			<UIHeader bind:brand="{ name: 'Acme Docs', href: '#inicio' }" />
+		</snippet>
+		<snippet name="sidebar">
+			<UINavigationTree bind:groups="groups" />
+		</snippet>
+		<snippet name="aside">
+			<UITableOfContents bind:entries="entries" />
+		</snippet>
+		<UIPage class="py-6">
+			<UIProse as="article">
+				<h1>Instalación</h1>
+				<h2 id="uso">Uso</h2>
+				<p>Añade el módulo a meeko.config.ts.</p>
+				<h2 id="api">API</h2>
+				<p>Los componentes se registran solos.</p>
+			</UIProse>
+		</UIPage>
+	</UILayoutDocs>
+</template>

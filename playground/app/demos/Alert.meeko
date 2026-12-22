@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAlertProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UIAlert
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+		on:dismiss="() => demo.log('dismiss')"
+	>
+		<snippet name="actions">
+			<UIButton size="sm">Revisar</UIButton>
+		</snippet>
+	</UIAlert>
+</template>

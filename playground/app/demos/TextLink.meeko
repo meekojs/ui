@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITextLinkProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<p>
+		Empieza por la
+		<UITextLink
+			bind="props.values"
+			on:click="(event) => demo.log('click', event)"
+		>
+			guía de instalación
+		</UITextLink>
+		y vuelve aquí.
+	</p>
+</template>

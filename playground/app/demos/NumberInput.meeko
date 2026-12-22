@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UINumberInputProps>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const quantity = demo.model<number | null>('model', 2)
+</script>
+
+<template>
+	<UIField
+		label="Cantidad"
+		class="w-full"
+		bind:id="id"
+	>
+		<snippet
+			name="default"
+			params="fieldId, describedBy"
+		>
+			<UINumberInput
+				model="quantity"
+				bind:id="fieldId"
+				bind:describedBy="describedBy"
+				bind="props.values"
+			/>
+		</snippet>
+	</UIField>
+</template>

@@ -70,12 +70,15 @@
 	"scripts": {
 		"build": "node scripts/build-package.mjs && node scripts/copy-components.mjs",
 		"check": "tsc -p tsconfig.json --noEmit && tsc -p scripts/tsconfig.json",
+		"dev": "pnpm build && meeko dev playground",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"generate": "node scripts/generate/index.ts",
 		"generate:check": "node scripts/generate/index.ts --check",
 		"lint": "eslint .",
 		"prepack": "pnpm run build",
+		"playground:build": "pnpm build && meeko build playground",
+		"playground:check": "pnpm build && meeko check playground",
 		"test": "pnpm run build && node --test tests/*.test.mjs",
 		"test:e2e": "pnpm run build && node scripts/browser-tests.mjs 1/1"
 	},

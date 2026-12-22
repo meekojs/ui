@@ -1,0 +1,131 @@
+export type PresetValue = string | number | boolean
+
+export interface Preset {
+	/** Initial values of props, shown in their controls. */
+	readonly values?: Readonly<Record<string, PresetValue>>
+	/** Initial values of models, by model name (`open`, `value`, `model`). */
+	readonly models?: Readonly<Record<string, PresetValue>>
+	/** How the stage places the demo: centered (default), a block of the width of the page, or the whole window. */
+	readonly frame?: 'center' | 'block' | 'full'
+	/** Props that the demo connects by itself, so they have no control. */
+	readonly wired?: readonly string[]
+	/** `false` for demos that are meaningless repeated: overlays and whole pages. */
+	readonly grid?: boolean
+}
+
+/** Props that a demo takes from the `UIField` around the component. */
+const fieldWired = ['id', 'describedBy']
+
+const overlay = { grid: false } as const
+const wide = { frame: 'block' } as const
+const page = { frame: 'full', grid: false } as const
+
+/** What each demo starts with, by the name of its component without `UI`. A demo with nothing to set is not listed. */
+export const presets: Readonly<Record<string, Preset>> = {
+	Accordion: { ...wide },
+	AccountSwitcher: { values: { label: 'Espacio de trabajo', createLabel: 'Crear espacio' } },
+	Alert: { ...wide, values: { title: 'No se pudo publicar', description: 'La base de datos no responde.', color: 'warning', dismiss: true } },
+	App: { ...overlay, wired: ['toastMax'] },
+	AspectRatio: { ...wide },
+	Attachment: { values: { name: 'informe-trimestral.pdf', type: 'application/pdf', bytes: 2400000, removable: true } },
+	AttachmentGroup: { ...wide },
+	AutoField: { values: { label: 'Correo', description: 'Sólo para avisarte.' } },
+	Avatar: { values: { name: 'Ana Pérez' } },
+	BarList: { ...wide, values: { label: 'Ventas por canal' } },
+	BlogArticle: { ...wide, grid: false, values: { title: 'Temas sin dolor', description: 'Un color y toda la escala sale sola.', date: '2026-03-12', readingMinutes: 4 } },
+	BlogPosts: { ...wide, values: { label: 'Entradas' } },
+	BubbleGroup: { ...wide },
+	Card: { ...wide, values: { title: 'Tu espacio de trabajo', description: 'Plan Pro' } },
+	Calendar: { values: { today: '2026-03-20' } },
+	Carousel: { ...wide, values: { label: 'Fotos', indicators: true } },
+	Chart: { ...wide, values: { label: 'Ingresos y gastos' } },
+	Checkbox: { values: { label: 'Acepto las condiciones', description: 'Puedes retirarlo más tarde.' } },
+	CodeBlock: { ...wide, values: { label: 'Terminal', code: 'pnpm add @meekojs/ui' } },
+	CommandPalette: { ...overlay, wired: ['status'], values: { trigger: false } },
+	ColorInput: { wired: fieldWired },
+	Combobox: { values: { label: 'Temas', placeholder: 'Busca un tema' } },
+	Composer: { ...wide, values: { placeholder: 'Escribe un mensaje…' } },
+	Container: { ...wide, values: { size: 'sm' } },
+	ContextMenu: { ...overlay, values: { label: 'Acciones del archivo', focusable: true } },
+	Conversations: { ...wide, values: { label: 'Conversaciones', filterable: true, timeZone: 'UTC' } },
+	CopyButton: { values: { value: 'pnpm add @meekojs/ui' } },
+	DataTable: { ...wide, values: { caption: 'Equipo', filterable: true, selectable: true, pageSize: 4 } },
+	DateField: { wired: fieldWired },
+	DatePicker: { wired: fieldWired },
+	DateRange: { values: { label: 'Periodo', today: '2026-03-20' } },
+	DescriptionList: { ...wide, values: { columns: 2 } },
+	Diff: { ...wide, wired: ['diff'], values: { label: 'Cambios en app.meeko' } },
+	Disclosure: { ...wide, values: { summary: 'Detalles técnicos' } },
+	Drawer: { ...overlay, values: { title: 'Filtros' } },
+	Empty: { ...wide, values: { title: 'Sin proyectos', description: 'Crea el primero para empezar.' } },
+	Field: { wired: ['id'], values: { label: 'Nombre', description: 'Como aparece en tu perfil.' } },
+	FieldGroup: { ...wide, values: { legend: 'Datos de contacto' } },
+	FileInput: { ...wide, values: { label: 'Subir fotos', description: 'PNG o JPG, hasta 3 a la vez', accept: 'image/*', multiple: true, max: 3 } },
+	Footer: { ...page, values: { description: 'Componentes tipados.' } },
+	FormErrors: { ...wide, values: { title: 'Revisa estos campos' } },
+	Header: { ...page, values: { sticky: false, current: '#guia' } },
+	Hint: { ...overlay },
+	HoverCard: { ...overlay },
+	IconButton: { values: { label: 'Abrir el menú', icon: 'menu' } },
+	Input: { wired: ['describedBy'] },
+	Item: { ...wide, values: { title: 'Ana Pérez', description: 'Diseño', variant: 'outline' } },
+	ItemGroup: { ...wide, values: { label: 'Equipo', bordered: true } },
+	LayoutAuth: { ...page },
+	LayoutBlog: { ...page },
+	LayoutChat: { ...page, values: { selected: true } },
+	LayoutDashboard: { ...page },
+	LayoutDefault: { ...page },
+	LayoutDocs: { ...page },
+	LayoutLanding: { ...page },
+	Link: { values: { href: '#guia' } },
+	LinkCard: { values: { href: '#temas', title: 'Personaliza tu interfaz', description: 'Conecta tus colores, radios y tipografía.' } },
+	LocaleSuggestion: { ...wide, values: { message: 'This page is also in English.', goLabel: 'Read in English', stayLabel: 'Seguir en español', suggested: 'en' } },
+	LocaleSwitcher: { values: { label: 'Idioma' } },
+	NumberInput: { wired: ['describedBy'] },
+	MarkdownEditor: { ...wide, grid: false, values: { label: 'Contenido' } },
+	Marker: { ...wide, values: { icon: 'info', label: 'Luis Gómez se unió a la conversación' } },
+	Menu: { ...overlay, values: { triggerLabel: 'Acciones del proyecto' } },
+	Menubar: { ...wide, values: { label: 'Menú del editor' } },
+	Message: { ...wide, values: { author: 'Ana Pérez', time: '2026-03-20T09:41:00Z', timeZone: 'UTC' } },
+	MessageScroller: { ...wide, values: { label: 'Conversación' } },
+	Modal: { ...overlay, values: { title: 'Editar proyecto' } },
+	NavigationMenu: { ...wide, values: { label: 'Navegación principal' } },
+	NavigationTabs: { ...wide, values: { label: 'Secciones', current: '#metricas' } },
+	NavigationTree: { values: { label: 'Guía', current: '#instalacion' } },
+	Page: { frame: 'block' },
+	PageHeader: { ...wide, values: { title: 'Instalación', description: 'Añade el paquete a tu aplicación.' } },
+	PageFeedback: { ...wide },
+	PageNavigation: { ...wide },
+	Pagination: { ...wide, values: { pageCount: 12 } },
+	Popover: { ...overlay },
+	PostMeta: { values: { date: '2026-03-12', readingMinutes: 4 } },
+	Progress: { ...wide, values: { label: 'Archivos subidos', value: 30 } },
+	Prose: { ...wide },
+	Questionnaire: { ...wide, values: { label: 'Alta' } },
+	RadioGroup: { wired: ['name'], values: { legend: 'Periodo' } },
+	Resizable: { ...wide, values: { grip: true } },
+	ScrollArea: { ...wide, values: { label: 'Registro de despliegues', maxHeight: 'md' } },
+	Section: { ...page },
+	SectionHeader: { ...wide, values: { eyebrow: 'Precios', title: 'Un plan para cada equipo', description: 'Empieza gratis y cambia cuando quieras.' } },
+	SegmentedControl: { wired: ['name'], values: { legend: 'Periodo del gráfico' } },
+	Select: { values: { placeholder: 'Elige un plan', label: 'Plan' } },
+	Separator: { ...wide },
+	SettingsModal: { ...overlay, values: { title: 'Configuración' } },
+	Sidebar: { ...page, values: { label: 'Principal' } },
+	Skeleton: { ...wide, values: { lines: 3 } },
+	Slider: { values: { label: 'Volumen', showValue: true } },
+	Sparkline: { values: { label: 'Visitas de la semana' } },
+	SplitView: { frame: 'block', grid: false, wired: ['selected'], values: { listLabel: 'Conversaciones', detailLabel: 'Conversación elegida', backLabel: 'Volver a las conversaciones' } },
+	Stat: { values: { label: 'Visitas', value: '1 280', detail: 'Últimos 7 días' } },
+	Steps: { ...wide, values: { current: 1 } },
+	Switch: { values: { label: 'Notificaciones', description: 'Un correo cuando alguien te menciona.' } },
+	Table: { ...wide, values: { caption: 'Proyectos del equipo' } },
+	TableOfContents: { values: { label: 'En esta página' } },
+	Tabs: { ...wide, wired: ['id'], values: { label: 'Ajustes' } },
+	Textarea: { wired: ['describedBy'] },
+	Toast: { ...overlay, values: { title: 'Cambios guardados', text: 'Ya están publicados.', color: 'success', duration: 0 } },
+	ToggleGroup: { values: { label: 'Alineación' } },
+	Tooltip: { ...overlay, values: { text: 'Se publica al guardar' } },
+	Tour: { ...overlay },
+	Trace: { ...wide, values: { label: 'Razonamiento' } },
+}

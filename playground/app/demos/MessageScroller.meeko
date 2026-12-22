@@ -1,0 +1,37 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIMessageScrollerProps>>()
+
+	const demo = useDemo()
+
+	const atEnd = demo.model('atEnd', true)
+	const messages = signal(Array.from({ length: 14 }, (_, index) => ({ id: `m${index + 1}`, own: index % 2 === 1, text: index % 2 ? 'Recibido, lo miro.' : `Aviso número ${index / 2 + 1} del despliegue.` })))
+</script>
+
+<template>
+	<UIMessageScroller
+		model:atEnd="atEnd"
+		bind:class="`h-72 w-full ${props.values.class ?? ''}`"
+		bind:items="messages.value"
+		bind="props.values"
+		on:top="() => demo.log('top')"
+	>
+		<snippet
+			name="item"
+			params="message"
+		>
+			<UIBubble
+				bind:variant="message.own ? 'primary' : 'default'"
+				bind:align="message.own ? 'end' : 'start'"
+			>
+				{message.text}
+			</UIBubble>
+		</snippet>
+	</UIMessageScroller>
+	<UIButton
+		size="sm"
+		variant="surface"
+		on:click="() => (messages.value = [...messages.value, { id: `m${messages.value.length + 1}`, own: true, text: 'Un mensaje nuevo.' }])"
+	>
+		Añadir mensaje
+	</UIButton>
+</template>

@@ -1,0 +1,8 @@
+{
+	"name": "@meekojs/ui-playground",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@meekojs/ui": "workspace:*"
+	}
+}

@@ -1,0 +1,26 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIFieldProps>>()
+
+	const id = useId()
+	const name = signal('')
+</script>
+
+<template>
+	<UIField
+		bind:id="id"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<snippet
+			name="default"
+			params="fieldId, describedBy, invalid"
+		>
+			<UIInput
+				model="name"
+				bind:id="fieldId"
+				bind:describedBy="describedBy"
+				bind:invalid="invalid"
+			/>
+		</snippet>
+	</UIField>
+</template>

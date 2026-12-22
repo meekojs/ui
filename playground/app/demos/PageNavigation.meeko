@@ -1,0 +1,12 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIPageNavigationProps>>()
+</script>
+
+<template>
+	<UIPageNavigation
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:previous="{ label: 'Modal', href: '#modal' }"
+		bind:next="{ label: 'Popover', href: '#popover' }"
+		bind="props.values"
+	/>
+</template>

@@ -1,0 +1,13 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICopyButtonProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UICopyButton
+		bind="props.values"
+		on:copy="(value) => demo.log('copy', value)"
+		on:copyError="(error) => demo.log('copyError', error)"
+	/>
+</template>

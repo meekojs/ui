@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIButtonProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UIButton
+		bind="props.values"
+		on:click="(event) => demo.log('click', event)"
+	>
+		Guardar cambios
+	</UIButton>
+</template>

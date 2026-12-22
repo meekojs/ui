@@ -1,0 +1,21 @@
+<script lang="ts">
+	const props = defineProps<{ status: number; message: string }>()
+</script>
+
+<template>
+	<UIPage class="p-6">
+		<UIEmpty
+			bind:title="props.status === 404 ? 'No existe' : 'Algo ha fallado'"
+			bind:description="props.status === 404 ? 'No hay ningún componente en esta dirección.' : `Error ${props.status}: ${props.message}. El detalle está en la consola de meeko dev.`"
+		>
+			<snippet name="actions">
+				<UIButton
+					href="/"
+					target="_top"
+				>
+					Ir a la portada
+				</UIButton>
+			</snippet>
+		</UIEmpty>
+	</UIPage>
+</template>

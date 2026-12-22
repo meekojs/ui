@@ -1,0 +1,15 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAspectRatioProps>>()
+</script>
+
+<template>
+	<UIAspectRatio
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<img
+			src="/photo-coast.svg"
+			alt="Costa al amanecer"
+		/>
+	</UIAspectRatio>
+</template>

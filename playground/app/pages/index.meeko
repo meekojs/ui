@@ -1,0 +1,91 @@
+<script lang="ts">
+	const search = useState('search', () => '')
+	const groups = computed(() => groupCatalog(searchCatalog(search.value)))
+	const favorites = ['button', 'input', 'select', 'modal', 'data-table', 'toast'].map((slug) => findComponent(slug)!)
+</script>
+
+<template>
+	<UIPage class="flex flex-col gap-8 py-6">
+		<UIPageHeader
+			title="Playground de @meekojs/ui"
+			bind:description="`${catalog.length} componentes, uno por uno: búscalo, cambia sus props y copia el código.`"
+		/>
+		<UIInput
+			type="search"
+			size="lg"
+			class="max-w-xl"
+			aria-label="Buscar en todos los componentes"
+			placeholder="Buscar: button, table, chat…"
+			model="search"
+		/>
+		<section
+			if="!search.value.trim()"
+			class="flex flex-col gap-3"
+			aria-label="Acceso rápido"
+		>
+			<UISectionHeader
+				size="sm"
+				title="Acceso rápido"
+			/>
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+				<UILinkCard
+					each:of="favorites"
+					each:as="entry"
+					each:key="entry.slug"
+					to="/[component]"
+					variant="surface"
+					color="neutral"
+					lang="en"
+					bind:params="{ component: entry.slug }"
+					bind:title="entry.name"
+					bind:description="entry.summary"
+				/>
+			</div>
+		</section>
+		<UIEmpty
+			if="groups.value.length === 0"
+			title="Sin resultados"
+			bind:description="`Ningún componente coincide con «${search.value}».`"
+		>
+			<snippet name="actions">
+				<UIButton
+					variant="surface"
+					color="neutral"
+					on:click="() => (search.value = '')"
+				>
+					Borrar la búsqueda
+				</UIButton>
+			</snippet>
+		</UIEmpty>
+		<section
+			each:of="groups.value"
+			each:as="group"
+			each:key="group.id"
+			data-group
+			class="flex flex-col gap-3"
+			bind:aria-label="group.label"
+		>
+			<UISectionHeader
+				size="sm"
+				bind:title="group.label"
+			/>
+			<ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+				<li
+					each:of="group.entries"
+					each:as="entry"
+					each:key="entry.slug"
+				>
+					<UILink
+						to="/[component]"
+						variant="surface"
+						color="neutral"
+						size="sm"
+						bind:params="{ component: entry.slug }"
+					>
+						{entry.demo}
+					</UILink>
+				</li>
+			</ul>
+		</section>
+	</UIPage>
+</template>

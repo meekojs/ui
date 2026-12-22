@@ -1,0 +1,12 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIMessageProps>>()
+</script>
+
+<template>
+	<UIMessage
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<UIBubble>Buenos días, ¿has visto el informe?</UIBubble>
+	</UIMessage>
+</template>

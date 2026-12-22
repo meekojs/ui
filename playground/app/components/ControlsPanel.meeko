@@ -1,0 +1,146 @@
+<script lang="ts">
+	// The controls of a component, generated from its API: what has no control is listed below as information.
+	const props = defineProps<{ entry: CatalogEntry; controls: readonly Control[]; values: Values; models: Values; wired: readonly string[]; dirty: boolean }>()
+
+	const emit = defineEmits<{ change: [control: Control, value: PresetValue | undefined]; reset: [] }>()
+
+	const informative = computed(() => [...props.entry.props, ...props.entry.models].filter((member) => member.control === 'none' || props.wired.includes(member.name)))
+
+	const valueOf = (control: Control): PresetValue | undefined => (control.model ? props.models : props.values)[control.name]
+
+	/** The first sentence of the description, without the marks of Markdown. */
+	const hint = (description: string): string => {
+		const text = description.replaceAll('`', '')
+		const end = text.search(/\.(\s|$)/)
+		return end === -1 ? text : text.slice(0, end + 1)
+	}
+
+	/** What the component does without the prop, as text; `null` and `undefined` say nothing. */
+	const defaultText = (control: Control): string => (['null', 'undefined', undefined].includes(control.componentDefault) ? '' : control.componentDefault!.replace(/^"|"$/g, ''))
+
+	const fallbackLabel = (control: Control): string => (defaultText(control) ? `Por defecto (${defaultText(control)})` : 'Sin definir')
+
+	const choices = (control: Control) => [{ value: '', label: fallbackLabel(control) }, ...control.options.map((option) => ({ value: String(option), label: String(option) }))]
+
+	function pick(control: Control, raw: string | null): void {
+		emit(
+			'change',
+			control,
+			control.options.find((option) => String(option) === raw),
+		)
+	}
+</script>
+
+<template>
+	<UICard
+		title="Controles"
+		density="compact"
+		headingId="controls-title"
+		bind:headingLevel="2"
+	>
+		<snippet name="actions">
+			<UIButton
+				size="sm"
+				variant="ghost"
+				color="neutral"
+				bind:disabled="!props.dirty"
+				on:click="() => emit('reset')"
+			>
+				Restablecer
+			</UIButton>
+		</snippet>
+		<UIEmpty
+			if="props.controls.length === 0"
+			layout="inline"
+			title="Sin controles"
+			description="Este componente no tiene props que se puedan cambiar aquí."
+		/>
+		<ul class="m-0 flex list-none flex-col gap-4 p-0">
+			<li
+				each:of="props.controls"
+				each:as="control"
+				each:key="control.key"
+				class="flex min-w-0 flex-col gap-1"
+				bind:data-control="control.key"
+			>
+				<template if="control.kind === 'boolean'">
+					<UISwitch
+						bind:label="control.name"
+						bind:modelValue="valueOf(control) === undefined ? control.componentDefault === 'true' : valueOf(control) === true"
+						on:update:modelValue="(next) => emit('change', control, next)"
+					/>
+					<UIText
+						as="span"
+						size="xs"
+						color="muted"
+					>
+						{hint(control.description)}
+					</UIText>
+				</template>
+				<UIField
+					else
+					bind:id="`control-${control.key}`"
+					bind:label="control.model ? `${control.name} (modelo)` : control.name"
+					bind:description="hint(control.description) || control.type"
+				>
+					<snippet
+						name="default"
+						params="id, describedBy"
+					>
+						<UISelect
+							if="control.kind === 'select'"
+							size="sm"
+							by="value"
+							labelBy="label"
+							bind:id="id"
+							bind:describedBy="describedBy"
+							bind:options="choices(control)"
+							bind:modelValue="choices(control).find((choice) => choice.value === String(valueOf(control) ?? '')) ?? null"
+							on:update:modelValue="(next) => pick(control, (next as { value: string } | null)?.value ?? null)"
+						/>
+						<UIInput
+							else-if="control.kind === 'number'"
+							type="number"
+							size="sm"
+							bind:id="id"
+							bind:describedBy="describedBy"
+							bind:modelValue="String(valueOf(control) ?? '')"
+							bind:placeholder="defaultText(control)"
+							on:update:modelValue="(next) => emit('change', control, next === '' || Number.isNaN(Number(next)) ? undefined : Number(next))"
+						/>
+						<UIInput
+							else
+							size="sm"
+							bind:id="id"
+							bind:describedBy="describedBy"
+							bind:modelValue="String(valueOf(control) ?? '')"
+							bind:placeholder="defaultText(control).replaceAll('&quot;', '')"
+							on:update:modelValue="(next) => emit('change', control, next)"
+						/>
+					</snippet>
+				</UIField>
+			</li>
+		</ul>
+		<UIDisclosure
+			if="informative.value.length > 0"
+			bind:summary="`Sin control (${informative.value.length})`"
+		>
+			<dl class="m-0 flex flex-col gap-2">
+				<div
+					each:of="informative.value"
+					each:as="member"
+					each:key="member.name"
+				>
+					<dt class="font-mono text-xs font-semibold">{member.name}{member.required ? ' *' : ''}</dt>
+					<dd class="m-0 text-xs text-ui-muted break-words">{member.shape ?? member.type ?? ''} · {hint(member.description ?? '')}</dd>
+				</div>
+			</dl>
+		</UIDisclosure>
+		<UIDisclosure
+			if="props.entry.snippets.length > 0"
+			bind:summary="`Snippets (${props.entry.snippets.length})`"
+		>
+			<p class="m-0 font-mono text-xs break-words">{props.entry.snippets.map((snippet) => (snippet.params?.length ? `${snippet.name}(${snippet.params.join(', ')})` : snippet.name)).join(' · ')}</p>
+		</UIDisclosure>
+	</UICard>
+</template>

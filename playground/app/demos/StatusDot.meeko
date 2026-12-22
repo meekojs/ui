@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIStatusDotProps>>()
+</script>
+
+<template>
+	<p class="flex items-center gap-2"><UIStatusDot bind="props.values" /> Servicio de pagos</p>
+</template>

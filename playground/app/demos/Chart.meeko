@@ -1,0 +1,31 @@
+<script lang="ts">
+	interface Sale {
+		month: string
+		revenue: number
+		costs: number
+	}
+
+	const props = defineProps<DemoProps<UIChartProps<Sale>>>()
+
+	const sales = [
+		{ month: 'Ene', revenue: 12400, costs: 8100 },
+		{ month: 'Feb', revenue: 13900, costs: 8600 },
+		{ month: 'Mar', revenue: 15200, costs: 9900 },
+		{ month: 'Abr', revenue: 14100, costs: 9300 },
+		{ month: 'May', revenue: 17800, costs: 10400 },
+		{ month: 'Jun', revenue: 19300, costs: 11200 },
+	]
+</script>
+
+<template>
+	<UIChart
+		x="month"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:data="sales"
+		bind:series="[
+			{ key: 'revenue', label: 'Ingresos' },
+			{ key: 'costs', label: 'Gastos' },
+		]"
+		bind="props.values"
+	/>
+</template>

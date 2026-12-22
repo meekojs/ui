@@ -1,0 +1,21 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIHeaderProps>>()
+
+	const items = [
+		{ label: 'Guía', href: '#guia' },
+		{ label: 'API', href: '#api' },
+		{ label: 'Blog', href: '#blog' },
+	]
+</script>
+
+<template>
+	<UIHeader
+		bind:brand="{ name: 'Acme', href: '#inicio' }"
+		bind:items="items"
+		bind="props.values"
+	>
+		<snippet name="actions">
+			<UIButton size="sm">Entrar</UIButton>
+		</snippet>
+	</UIHeader>
+</template>

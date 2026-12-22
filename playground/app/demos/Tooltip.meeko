@@ -1,0 +1,19 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITooltipProps>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+</script>
+
+<template>
+	<UITooltip
+		model="open"
+		bind="props.values"
+		on:close="() => demo.log('close')"
+	>
+		<snippet name="trigger">
+			<span data-demo-hover>¿Cuándo se publica?</span>
+		</snippet>
+	</UITooltip>
+</template>

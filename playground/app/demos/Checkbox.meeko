@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICheckboxProps>>()
+
+	const demo = useDemo()
+
+	const accepted = demo.model('model', false)
+</script>
+
+<template>
+	<UICheckbox
+		model="accepted"
+		bind="props.values"
+	/>
+</template>

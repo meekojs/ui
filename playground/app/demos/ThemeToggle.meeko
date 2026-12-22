@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIThemeToggleProps>>()
+</script>
+
+<template>
+	<UIThemeToggle bind="props.values" />
+</template>

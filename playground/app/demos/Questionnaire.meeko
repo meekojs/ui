@@ -1,0 +1,23 @@
+<script lang="ts">
+	import type { UIQuestionnaireAnswers, UIQuestionnaireItem } from '@meekojs/ui/runtime'
+
+	const props = defineProps<DemoProps<UIQuestionnaireProps>>()
+
+	const demo = useDemo()
+
+	const answers = signal<UIQuestionnaireAnswers>({})
+	const questions: UIQuestionnaireItem[] = [
+		{ name: 'role', title: '¿Cuál es tu rol?', type: 'single', options: ['Diseño', 'Ingeniería', 'Producto'], required: true },
+		{ name: 'tools', title: '¿Qué herramientas usas?', type: 'multiple', options: ['Figma', 'Git', 'Linear'], skippable: true },
+		{ name: 'email', title: '¿A qué correo te respondemos?', type: 'text', inputType: 'email', required: true },
+	]
+</script>
+
+<template>
+	<UIQuestionnaire
+		model:answers="answers"
+		bind:items="questions"
+		bind="props.values"
+		on:submit="(value) => demo.log('submit', value)"
+	/>
+</template>

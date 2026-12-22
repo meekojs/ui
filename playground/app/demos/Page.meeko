@@ -1,0 +1,16 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIPageProps>>()
+</script>
+
+<template>
+	<UIPage
+		bind:class="`flex w-full flex-col gap-3 ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<UIPageHeader
+			title="Pedidos"
+			description="UIPage es el único main de cada página."
+		/>
+		<p>El contenido de la página va aquí.</p>
+	</UIPage>
+</template>

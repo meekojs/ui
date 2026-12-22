@@ -1,0 +1,29 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITextareaProps>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const comment = demo.model('model', '')
+</script>
+
+<template>
+	<UIField
+		label="Comentario"
+		description="Cuéntanos qué cambiarías."
+		class="w-full"
+		bind:id="id"
+	>
+		<snippet
+			name="default"
+			params="fieldId, describedBy"
+		>
+			<UITextarea
+				model="comment"
+				bind:id="fieldId"
+				bind:describedBy="describedBy"
+				bind="props.values"
+			/>
+		</snippet>
+	</UIField>
+</template>

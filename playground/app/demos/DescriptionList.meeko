@@ -1,0 +1,18 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIDescriptionListProps>>()
+
+	const items = [
+		{ label: 'Estado', value: 'Publicado', detail: 'Hoy' },
+		{ label: 'Autora', value: 'Ana Pérez' },
+		{ label: 'Idiomas', value: 2, detail: 'es, en' },
+		{ label: 'Commit', value: '91d497a', code: true },
+	]
+</script>
+
+<template>
+	<UIDescriptionList
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="items"
+		bind="props.values"
+	/>
+</template>

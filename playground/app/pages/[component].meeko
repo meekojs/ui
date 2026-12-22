@@ -1,0 +1,252 @@
+<script server lang="ts">
+	const { params } = usePage()
+	const name = String(params.component)
+	if (!findComponent(name)) notFound()
+	export const slug = name
+</script>
+
+<script lang="ts">
+	const entry = findComponent(slug)!
+	const preset = presets[entry.demo] ?? {}
+	const controls = controlsOf(entry, preset)
+	const demoSource = demoSources[entry.demo] ?? ''
+
+	const route = useRoute()
+	// `url` is the path with its query and fragment.
+	const search = computed(() => new URL(route.url.value, 'http://playground').search)
+	const params = computed(() => new URLSearchParams(search.value))
+	const state = computed(() => readState(controls, params.value))
+	const setting = (key: string): string => params.value.get(key) ?? ''
+
+	const view = computed(() => (setting(settingKeys.view) === 'grid' ? 'grid' : 'single'))
+	const theme = computed(() => setting(settingKeys.theme) || 'auto')
+	const direction = computed(() => (setting(settingKeys.direction) === 'rtl' ? 'rtl' : 'ltr'))
+	const width = computed<keyof typeof stageWidths>(() => (setting(settingKeys.width) === 'mobile' ? 'mobile' : setting(settingKeys.width) === 'tablet' ? 'tablet' : 'full'))
+	const hasGrid = preset.grid !== false && gridAxes(controls).length > 0
+
+	const events = signal<readonly { id: number; name: string; detail: string }[]>([])
+	let eventCount = 0
+
+	/** A new number loads the frame again. */
+	const load = signal(0)
+
+	function log(name: string, detail: string): void {
+		events.value = [{ id: ++eventCount, name, detail }, ...events.value].slice(0, 50)
+	}
+
+	function setModel(name: string, value: PresetValue): void {
+		const control = controls.find((item) => item.model && item.name === name)
+		if (control) change(control, value)
+	}
+
+	/** Writes a parameter of the URL, or removes it: the page stays, and the address shares the combination. */
+	function setParam(key: string, value: string | undefined): void {
+		const next = new URLSearchParams(search.value)
+		if (value === undefined) next.delete(key)
+		else next.set(key, value)
+		const query = next.toString()
+		void navigate(query ? `?${query}` : window.location.pathname, { shallow: true, replace: true })
+	}
+
+	function change(control: Control, value: PresetValue | undefined): void {
+		// The value the demo starts with needs no parameter.
+		setParam(control.key, value === undefined || value === control.initial ? undefined : serializeValue(value))
+	}
+
+	function reset(): void {
+		const next = new URLSearchParams(search.value)
+		for (const control of controls) next.delete(control.key)
+		const query = next.toString()
+		void navigate(query ? `?${query}` : window.location.pathname, { shallow: true, replace: true })
+		load.value++
+		events.value = []
+	}
+
+	const docs = `https://ui.meekojs.com/components/${entry.slug}`
+
+	useHead({ title: `${entry.name} · Playground` })
+</script>
+
+<template>
+	<UIPage class="flex flex-col gap-4 py-4">
+		<UIPageHeader
+			bind:title="entry.name"
+			bind:description="entry.summary"
+		>
+			<snippet name="actions">
+				<UIButton
+					variant="surface"
+					color="neutral"
+					size="sm"
+					target="_blank"
+					rel="noreferrer"
+					bind:href="docs"
+				>
+					Documentación
+				</UIButton>
+			</snippet>
+		</UIPageHeader>
+		<div class="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+			<div class="flex min-w-0 flex-col gap-4">
+				<div
+					class="flex flex-wrap items-center gap-2"
+					role="toolbar"
+					aria-label="Escenario"
+				>
+					<UIToggleGroup
+						if="hasGrid"
+						label="Vista"
+						size="sm"
+						variant="outline"
+						color="neutral"
+						required
+						bind:items="[
+							{ value: 'single', label: 'Uno' },
+							{ value: 'grid', label: 'Variantes' },
+						]"
+						bind:value="view.value"
+						on:update:value="(next) => setParam(settingKeys.view, next === 'grid' ? 'grid' : undefined)"
+					/>
+					<UIToggleGroup
+						label="Ancho"
+						size="sm"
+						variant="outline"
+						color="neutral"
+						required
+						bind:items="[
+							{ value: 'mobile', label: 'Móvil' },
+							{ value: 'tablet', label: 'Tablet' },
+							{ value: 'full', label: 'Completo' },
+						]"
+						bind:value="width.value"
+						on:update:value="(next) => setParam(settingKeys.width, next === 'full' ? undefined : String(next))"
+					/>
+					<UIToggleGroup
+						label="Tema del escenario"
+						size="sm"
+						variant="outline"
+						color="neutral"
+						required
+						bind:items="[
+							{ value: 'auto', label: 'Auto' },
+							{ value: 'light', label: 'Claro' },
+							{ value: 'dark', label: 'Oscuro' },
+						]"
+						bind:value="theme.value"
+						on:update:value="(next) => setParam(settingKeys.theme, next === 'auto' ? undefined : String(next))"
+					/>
+					<UIToggle
+						size="sm"
+						variant="outline"
+						color="neutral"
+						label="RTL: texto de derecha a izquierda"
+						bind:pressed="direction.value === 'rtl'"
+						on:update:pressed="(next) => setParam(settingKeys.direction, next ? 'rtl' : undefined)"
+					>
+						RTL
+					</UIToggle>
+					<div class="ms-auto flex gap-2">
+						<UIButton
+							size="sm"
+							variant="ghost"
+							color="neutral"
+							on:click="() => load.value++"
+						>
+							Recargar
+						</UIButton>
+						<UIButton
+							size="sm"
+							variant="ghost"
+							color="neutral"
+							target="_blank"
+							bind:href="`/stage/${entry.slug}${search.value}`"
+						>
+							Abrir solo
+						</UIButton>
+					</div>
+				</div>
+				<StageFrame
+					each:of="[load.value]"
+					each:as="round"
+					each:key="round"
+					bind:slug="entry.slug"
+					bind:search="search.value"
+					bind:width="stageWidths[width.value]"
+					bind:title="`Escenario de ${entry.name}`"
+					on:event="log"
+					on:model="setModel"
+				/>
+				<div data-code>
+					<UICodeBlock
+						label="Código"
+						lang="meeko"
+						copyLabel="Copiar"
+						copyAriaLabel="Copiar el código"
+						bind:code="demoCode(demoSource, controls, state.value.values, state.value.models)"
+					/>
+				</div>
+				<UICard
+					title="Eventos y modelos"
+					density="compact"
+					bind:headingLevel="2"
+				>
+					<snippet name="actions">
+						<UIButton
+							size="sm"
+							variant="ghost"
+							color="neutral"
+							bind:disabled="events.value.length === 0"
+							on:click="() => (events.value = [])"
+						>
+							Limpiar
+						</UIButton>
+					</snippet>
+					<UIEmpty
+						if="events.value.length === 0"
+						layout="inline"
+						title="Sin actividad"
+						bind:description="entry.events.length + entry.models.length > 0 ? 'Interactúa con el componente y aquí aparecerá lo que emite.' : 'Este componente no emite eventos ni modelos.'"
+					/>
+					<ol
+						else
+						data-events
+						class="m-0 flex max-h-48 list-none flex-col gap-1 overflow-y-auto p-0 font-mono text-xs"
+						aria-live="polite"
+						tabindex="0"
+					>
+						<li
+							each:of="events.value"
+							each:as="item"
+							each:key="item.id"
+							class="flex flex-wrap gap-2"
+						>
+							<UIBadge>{item.name}</UIBadge>
+							<span class="min-w-0 text-ui-muted break-all">{item.detail}</span>
+						</li>
+					</ol>
+					<UIText
+						if="entry.events.length + entry.models.length > 0"
+						as="p"
+						size="xs"
+						color="muted"
+					>
+						Emite: {[...entry.events.map((item) => item.name), ...entry.models.map((item) => item.name)].join(', ')}
+					</UIText>
+				</UICard>
+			</div>
+			<!-- Beside the stage, the controls scroll by themselves so that the component stays in view. -->
+			<div class="min-w-0 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-5rem)] xl:overflow-y-auto">
+				<ControlsPanel
+					bind:wired="preset.wired ?? []"
+					bind:entry="entry"
+					bind:controls="controls"
+					bind:values="state.value.values"
+					bind:models="state.value.models"
+					bind:dirty="controls.some((control) => params.value.has(control.key))"
+					on:change="change"
+					on:reset="reset"
+				/>
+			</div>
+		</div>
+	</UIPage>
+</template>

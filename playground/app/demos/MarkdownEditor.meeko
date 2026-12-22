@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIMarkdownEditorProps>>()
+
+	const demo = useDemo()
+
+	const text = demo.model('model', '## Notas\n\nUn editor de **Markdown** con vista visual y de código.')
+</script>
+
+<template>
+	<UIMarkdownEditor
+		model="text"
+		bind="props.values"
+	/>
+</template>

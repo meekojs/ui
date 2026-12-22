@@ -1,0 +1,12 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILinkCardProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UILinkCard
+		bind="props.values"
+		on:click="(event) => demo.log('click', event)"
+	/>
+</template>

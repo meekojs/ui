@@ -1,0 +1,11 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISeparatorProps>>()
+</script>
+
+<template>
+	<div class="flex w-full flex-col gap-3">
+		<p>Un párrafo antes del separador.</p>
+		<UISeparator bind="props.values" />
+		<p>Otro párrafo después.</p>
+	</div>
+</template>

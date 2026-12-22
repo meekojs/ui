@@ -1,0 +1,21 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIToastProps>>()
+
+	const demo = useDemo()
+
+	const toast = useToast()
+</script>
+
+<template>
+	<UIButton
+		data-demo-open
+		on:click="() => toast.add(props.values)"
+	>
+		Mostrar aviso
+	</UIButton>
+	<p class="m-0 text-sm text-ui-muted">Y así queda dentro de la página:</p>
+	<UIToast
+		bind="props.values"
+		on:dismiss="() => demo.log('dismiss')"
+	/>
+</template>

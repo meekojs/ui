@@ -1,0 +1,65 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutChatProps>>()
+
+	const demo = useDemo()
+
+	const current = signal('ana')
+	const detail = demo.model('detail', false)
+	const collapsed = demo.model('collapsed', false)
+	const draft = signal('')
+	const items = [
+		{ value: 'ana', label: 'Ana Pérez', preview: '¿Has visto el informe?' },
+		{ value: 'luis', label: 'Luis Gómez', preview: 'Perfecto, gracias.' },
+	]
+	const sidebar = {
+		groups: [
+			{
+				items: [
+					{ label: 'Chats', current: true, icon: 'menu' },
+					{ label: 'Archivo', icon: 'check' },
+				],
+			},
+		],
+	}
+</script>
+
+<template>
+	<UILayoutChat
+		model:detail="detail"
+		model:collapsed="collapsed"
+		bind:sidebar="sidebar"
+		bind="props.values"
+	>
+		<snippet name="listHeader">
+			<strong>Chats</strong>
+		</snippet>
+		<snippet name="list">
+			<UIConversations
+				model="current"
+				bind:items="items"
+				on:select="() => (detail.value = true)"
+			/>
+		</snippet>
+		<snippet name="header">
+			<strong>{items.find((item) => item.value === current.value)?.label}</strong>
+		</snippet>
+		<UIPage
+			fill
+			class="flex flex-col gap-3 p-4"
+		>
+			<UIBubble>Buenos días, ¿has visto el informe?</UIBubble>
+			<UIBubble
+				variant="primary"
+				align="end"
+			>
+				Lo reviso ahora.
+			</UIBubble>
+		</UIPage>
+		<snippet name="composer">
+			<UIComposer
+				model="draft"
+				on:submit="(text) => demo.log('submit', text)"
+			/>
+		</snippet>
+	</UILayoutChat>
+</template>

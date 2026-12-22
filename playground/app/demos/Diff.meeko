@@ -1,0 +1,21 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIDiffProps>>()
+
+	const patch = [
+		'--- a/app.meeko',
+		'+++ b/app.meeko',
+		'@@ -1,3 +1,3 @@',
+		' <UIApp>',
+		'-	<main><MeekoOutlet /></main>',
+		'+	<MeekoOutlet />',
+		' </UIApp>',
+	].join('\n')
+</script>
+
+<template>
+	<UIDiff
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:diff="props.values.diff ?? patch"
+		bind="props.values"
+	/>
+</template>

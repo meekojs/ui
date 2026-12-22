@@ -1,0 +1,35 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIAttachmentGroupProps>>()
+</script>
+
+<template>
+	<UIAttachmentGroup
+		aria-label="Archivos adjuntos"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<UIAttachment
+			as="li"
+			name="informe-trimestral.pdf"
+			type="application/pdf"
+			removable
+			bind:bytes="2400000"
+		/>
+		<UIAttachment
+			as="li"
+			name="portada.svg"
+			type="image/svg+xml"
+			src="/photo-coast.svg"
+			removable
+			bind:bytes="84000"
+		/>
+		<UIAttachment
+			as="li"
+			name="reunion.mp4"
+			type="video/mp4"
+			state="uploading"
+			bind:progress="0.6"
+			bind:bytes="18000000"
+		/>
+	</UIAttachmentGroup>
+</template>

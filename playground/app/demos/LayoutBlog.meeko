@@ -1,0 +1,27 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutBlogProps>>()
+</script>
+
+<template>
+	<UILayoutBlog bind="props.values">
+		<snippet name="header">
+			<UIHeader
+				bind:brand="{ name: 'Acme', href: '#inicio' }"
+				bind:items="[{ label: 'Blog', href: '#blog' }]"
+			/>
+		</snippet>
+		<UIPage class="py-6">
+			<UIProse as="article">
+				<h1>Temas sin dolor</h1>
+				<p>La columna de lectura tiene el ancho justo para leer sin cansarse.</p>
+				<p>A un lado queda lo que acompaña: autor, índice o entradas relacionadas.</p>
+			</UIProse>
+		</UIPage>
+		<snippet name="aside">
+			<p class="text-sm text-ui-muted">Más entradas de la autora.</p>
+		</snippet>
+		<snippet name="footer">
+			<UIFooter description="Acme, 2026." />
+		</snippet>
+	</UILayoutBlog>
+</template>

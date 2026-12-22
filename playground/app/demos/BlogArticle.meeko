@@ -1,0 +1,19 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIBlogArticleProps>>()
+
+	const tags = [{ label: 'Diseño' }, { label: 'Accesibilidad' }]
+</script>
+
+<template>
+	<UIBlogArticle
+		bind:author="{ name: 'Ana Pérez' }"
+		bind:tags="tags"
+		bind="props.values"
+	>
+		<UIProse>
+			<p>Un tema bien hecho cambia de color sin tocar los componentes.</p>
+			<h2>Variables primero</h2>
+			<p>Cada color sale de una escala, y la escala de un solo valor.</p>
+		</UIProse>
+	</UIBlogArticle>
+</template>

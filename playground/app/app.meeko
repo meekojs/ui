@@ -1,0 +1,5 @@
+<template>
+	<UIApp>
+		<MeekoOutlet />
+	</UIApp>
+</template>

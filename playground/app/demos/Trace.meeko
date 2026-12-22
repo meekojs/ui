@@ -1,0 +1,28 @@
+<script lang="ts">
+	import type { UITraceItem } from '@meekojs/ui/runtime'
+
+	const props = defineProps<DemoProps<UITraceProps>>()
+
+	const demo = useDemo()
+
+	const items: UITraceItem[] = [
+		{ id: 'plan', title: 'Entender la pregunta', status: 'done' },
+		{ id: 'search', title: 'Buscar en la documentación', description: '3 fuentes', status: 'done', detail: true },
+		{ id: 'write', title: 'Redactar la respuesta', status: 'running' },
+		{ id: 'review', title: 'Revisar las citas', status: 'pending' },
+	]
+</script>
+
+<template>
+	<UITrace
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="items"
+		bind="props.values"
+		on:open="(item) => demo.log('open', item)"
+		on:toggle="(item) => demo.log('toggle', item)"
+	>
+		<snippet name="detail">
+			<p class="m-0">Guía de instalación, guía de temas y la referencia de UIButton.</p>
+		</snippet>
+	</UITrace>
+</template>

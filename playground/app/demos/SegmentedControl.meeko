@@ -1,0 +1,22 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISegmentedControlProps>>()
+
+	const demo = useDemo()
+
+	const name = useId()
+	const days = demo.model('model', '30')
+	const options = [
+		{ value: '7', label: '7 días' },
+		{ value: '30', label: '30 días' },
+		{ value: '90', label: '90 días' },
+	]
+</script>
+
+<template>
+	<UISegmentedControl
+		model="days"
+		bind:name="name"
+		bind:options="options"
+		bind="props.values"
+	/>
+</template>

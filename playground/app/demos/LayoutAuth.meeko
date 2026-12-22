@@ -1,0 +1,42 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutAuthProps>>()
+</script>
+
+<template>
+	<UILayoutAuth bind="props.values">
+		<snippet name="brand">
+			<strong>Acme</strong>
+		</snippet>
+		<snippet name="aside">
+			<p class="p-8 text-lg">Todo tu equipo en un solo sitio.</p>
+		</snippet>
+		<UIPage class="flex flex-col gap-6">
+			<UISectionHeader
+				align="center"
+				size="sm"
+				title="Iniciar sesión"
+				description="Entra con tu cuenta."
+				bind:headingLevel="1"
+			/>
+			<form class="flex flex-col gap-4">
+				<UIInput
+					type="email"
+					aria-label="Correo"
+					placeholder="Correo"
+				/>
+				<UIInput
+					type="password"
+					aria-label="Contraseña"
+					placeholder="Contraseña"
+					reveal
+				/>
+				<UIButton
+					type="button"
+					width="full"
+				>
+					Entrar
+				</UIButton>
+			</form>
+		</UIPage>
+	</UILayoutAuth>
+</template>

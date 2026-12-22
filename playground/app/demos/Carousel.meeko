@@ -1,0 +1,32 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICarouselProps>>()
+
+	const demo = useDemo()
+
+	const index = demo.model('index', 0)
+	const photos = [
+		{ src: '/photo-coast.svg', alt: 'Costa al amanecer' },
+		{ src: '/photo-forest.svg', alt: 'Bosque de pinos' },
+		{ src: '/photo-night.svg', alt: 'Ciudad de noche' },
+	]
+</script>
+
+<template>
+	<UICarousel
+		model:index="index"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="photos"
+		bind="props.values"
+	>
+		<snippet
+			name="item"
+			params="photo"
+		>
+			<img
+				class="block aspect-video w-full rounded-md object-cover"
+				bind:src="photo.src"
+				bind:alt="photo.alt"
+			/>
+		</snippet>
+	</UICarousel>
+</template>

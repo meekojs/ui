@@ -1,0 +1,14 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILinkProps>>()
+
+	const demo = useDemo()
+</script>
+
+<template>
+	<UILink
+		bind="props.values"
+		on:click="(event) => demo.log('click', event)"
+	>
+		Guía de instalación
+	</UILink>
+</template>

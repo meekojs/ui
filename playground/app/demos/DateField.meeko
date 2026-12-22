@@ -1,0 +1,29 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIDateFieldProps>>()
+
+	const demo = useDemo()
+
+	const id = useId()
+	const date = demo.model('model', '2026-03-14')
+</script>
+
+<template>
+	<UIField
+		label="Fecha de nacimiento"
+		class="w-full"
+		bind:id="id"
+	>
+		<snippet
+			name="default"
+			params="fieldId, describedBy"
+		>
+			<UIDateField
+				model="date"
+				bind:id="fieldId"
+				bind:describedBy="describedBy"
+				bind="props.values"
+				on:change="(value) => demo.log('change', value)"
+			/>
+		</snippet>
+	</UIField>
+</template>

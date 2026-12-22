@@ -1,0 +1,36 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UICommandPaletteProps<{ title: string; url: string }>>>()
+
+	const demo = useDemo()
+
+	const open = demo.model('model', false)
+	const query = signal('')
+	const pages = [
+		{ title: 'Instalación', url: '#instalacion' },
+		{ title: 'Temas', url: '#temas' },
+		{ title: 'Formularios', url: '#formularios' },
+		{ title: 'Rutas', url: '#rutas' },
+	]
+	const results = computed(() => pages.filter((page) => page.title.toLowerCase().includes(query.value.toLowerCase())))
+</script>
+
+<template>
+	<UIButton
+		data-demo-open
+		on:click="() => (open.value = true)"
+	>
+		Buscar en la documentación
+	</UIButton>
+	<UICommandPalette
+		hrefBy="url"
+		labelBy="title"
+		model="open"
+		model:query="query"
+		bind:results="results.value"
+		bind:status="results.value.length ? 'ready' : 'empty'"
+		bind="props.values"
+		on:open="() => demo.log('open')"
+		on:close="() => demo.log('close')"
+		on:choose="(item) => demo.log('choose', item)"
+	/>
+</template>

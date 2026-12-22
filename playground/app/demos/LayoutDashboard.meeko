@@ -1,0 +1,57 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UILayoutDashboardProps>>()
+
+	const demo = useDemo()
+
+	const collapsed = demo.model('collapsed', false)
+	const sidebar = {
+		brand: { name: 'Acme', href: '#inicio' },
+		groups: [
+			{
+				items: [
+					{ label: 'Inicio', current: true, icon: 'menu' },
+					{ label: 'Proyectos', badge: 12, icon: 'check' },
+				],
+			},
+		],
+		user: { name: 'Ana Pérez', description: 'ana@acme.test' },
+	}
+</script>
+
+<template>
+	<UILayoutDashboard
+		model:collapsed="collapsed"
+		bind:sidebar="sidebar"
+		bind="props.values"
+	>
+		<snippet name="header">
+			<strong>Panel</strong>
+			<UIButton
+				class="ms-auto"
+				size="sm"
+			>
+				Nuevo
+			</UIButton>
+		</snippet>
+		<UIPage class="flex flex-col gap-4 py-4">
+			<UIPageHeader
+				title="Inicio"
+				description="Lo que ha pasado esta semana."
+			/>
+			<div class="grid gap-3 sm:grid-cols-3">
+				<UIStat
+					label="Visitas"
+					value="1 280"
+				/>
+				<UIStat
+					label="Ventas"
+					value="312"
+				/>
+				<UIStat
+					label="Incidencias"
+					value="4"
+				/>
+			</div>
+		</UIPage>
+	</UILayoutDashboard>
+</template>

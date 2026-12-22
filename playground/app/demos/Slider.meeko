@@ -1,0 +1,15 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UISliderProps>>()
+
+	const demo = useDemo()
+
+	const volume = demo.model('model', 40)
+</script>
+
+<template>
+	<UISlider
+		model="volume"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	/>
+</template>

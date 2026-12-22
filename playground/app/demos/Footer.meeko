@@ -1,0 +1,28 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIFooterProps>>()
+
+	const groups = [
+		{
+			title: 'Producto',
+			items: [
+				{ label: 'Guía', href: '#guia' },
+				{ label: 'Cambios', href: '#cambios' },
+			],
+		},
+		{
+			title: 'Comunidad',
+			items: [
+				{ label: 'GitHub', href: '#github' },
+				{ label: 'Blog', href: '#blog' },
+			],
+		},
+	]
+</script>
+
+<template>
+	<UIFooter
+		bind:brand="{ name: 'Acme', href: '#inicio' }"
+		bind:groups="groups"
+		bind="props.values"
+	/>
+</template>

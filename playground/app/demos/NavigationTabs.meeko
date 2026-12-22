@@ -1,0 +1,22 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UINavigationTabsProps>>()
+
+	const demo = useDemo()
+
+	const items = [
+		{ label: 'Métricas', href: '#metricas' },
+		{ label: 'Moderación', href: '#moderacion' },
+		{ label: 'Ajustes', href: '#ajustes' },
+	]
+</script>
+
+<template>
+	<UINavigationTabs
+		bind:items="items"
+		bind="props.values"
+		on:select="(event, item) => {
+			event.preventDefault()
+			demo.log('select', item)
+		}"
+	/>
+</template>

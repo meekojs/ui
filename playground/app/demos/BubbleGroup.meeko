@@ -1,0 +1,19 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIBubbleGroupProps>>()
+</script>
+
+<template>
+	<UIBubbleGroup
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind="props.values"
+	>
+		<UIBubble>Buenos días.</UIBubble>
+		<UIBubble>¿Has visto el informe?</UIBubble>
+		<UIBubble
+			variant="primary"
+			align="end"
+		>
+			Sí, lo reviso ahora.
+		</UIBubble>
+	</UIBubbleGroup>
+</template>

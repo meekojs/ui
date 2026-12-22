@@ -1,0 +1,7 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UITextProps>>()
+</script>
+
+<template>
+	<UIText bind="props.values">Los pedidos se actualizan cada minuto con los de todas las sucursales.</UIText>
+</template>

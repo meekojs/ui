@@ -1,0 +1,16 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIInputOTPProps>>()
+
+	const demo = useDemo()
+
+	const code = demo.model('value', '12')
+</script>
+
+<template>
+	<UIInputOTP
+		aria-label="Código de verificación"
+		model:value="code"
+		bind="props.values"
+		on:complete="(value) => demo.log('complete', value)"
+	/>
+</template>

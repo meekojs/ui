@@ -1,0 +1,22 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIConversationsProps>>()
+
+	const demo = useDemo()
+
+	const current = demo.model('model', 'ana')
+	const items = [
+		{ value: 'ana', label: 'Ana Pérez', preview: '¿Has visto el informe?', time: '2026-03-20T09:41:00Z', unread: 2, online: true },
+		{ value: 'design', label: 'Equipo de diseño', preview: 'Subo los bocetos esta tarde.', time: '2026-03-19T17:05:00Z', pinned: true },
+		{ value: 'luis', label: 'Luis Gómez', preview: 'Perfecto, gracias.', time: '2026-03-18T12:00:00Z', muted: true },
+	]
+</script>
+
+<template>
+	<UIConversations
+		model="current"
+		bind:class="`w-full ${props.values.class ?? ''}`"
+		bind:items="items"
+		bind="props.values"
+		on:select="(conversation) => demo.log('select', conversation)"
+	/>
+</template>

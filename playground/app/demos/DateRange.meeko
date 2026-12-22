@@ -1,0 +1,17 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIDateRangeProps>>()
+
+	const demo = useDemo()
+
+	const from = demo.model('from', '2026-03-01')
+	const to = demo.model('to', '2026-03-14')
+</script>
+
+<template>
+	<UIDateRange
+		model:from="from"
+		model:to="to"
+		bind="props.values"
+		on:change="(range) => demo.log('change', range)"
+	/>
+</template>

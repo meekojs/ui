@@ -1,0 +1,16 @@
+<script lang="ts">
+	const props = defineProps<DemoProps<UIBlogPostsProps>>()
+
+	const posts = [
+		{ title: 'Temas sin dolor', description: 'Un color y toda la escala sale sola.', date: '2026-03-12', author: { name: 'Ana Pérez' }, readingMinutes: 4, tags: [{ label: 'Diseño' }], href: '#temas' },
+		{ title: 'Formularios que aguantan', description: 'Funcionan antes de que llegue el JavaScript.', date: '2026-02-27', author: { name: 'Luis Gómez' }, readingMinutes: 6, href: '#formularios' },
+		{ title: 'Novedades de la 2.7', description: 'Lo que trae la última versión.', date: '2026-02-10', author: { name: 'Marta Ruiz' }, readingMinutes: 3, href: '#novedades' },
+	]
+</script>
+
+<template>
+	<UIBlogPosts
+		bind:posts="posts"
+		bind="props.values"
+	/>
+</template>
