@@ -17,7 +17,7 @@ export default defineEslint(
 			'perfectionist/sort-named-imports': 'error',
 			'@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports', fixStyle: 'separate-type-imports' }],
 		},
-		ignores: ['**/dist/**', '**/node_modules/**', '**/.meeko/**', '.claude/**', '.codex/**', '.worktrees/**', '.serena/**', '.pnpm-store/**', '**/*.generated.ts', '**/*.d.meeko.ts', 'tests/fixtures/**'],
+		ignores: ['**/dist/**', '**/node_modules/**', '**/.meeko/**', '.claude/**', '.codex/**', '.worktrees/**', '.serena/**', '.pnpm-store/**', '**/*.generated.ts', '**/*.d.meeko.ts', 'tests/fixtures/markdown/**'],
 	},
 	{
 		// No `files`: these rules hold for every linted file, TypeScript, .meeko and plain JavaScript alike.

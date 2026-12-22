@@ -1,0 +1,59 @@
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Elementos nativos"
+		/>
+
+		<Preview id="native-elements">
+			<div class="site-stack">
+				<progress
+					value="0.6"
+					aria-label="Subida"
+				/>
+				<progress aria-label="Cargando" />
+				<meter
+					min="0"
+					max="100"
+					low="25"
+					high="75"
+					optimum="100"
+					value="90"
+					aria-label="Óptimo"
+					>{`${90} %`}</meter
+				>
+				<meter
+					min="0"
+					max="100"
+					low="25"
+					high="75"
+					optimum="100"
+					value="50"
+					aria-label="Intermedio"
+					>{`${50} %`}</meter
+				>
+				<meter
+					min="0"
+					max="100"
+					low="25"
+					high="75"
+					optimum="100"
+					value="10"
+					aria-label="El peor"
+					>{`${10} %`}</meter
+				>
+				<input
+					type="file"
+					multiple
+					aria-label="Fotos"
+				/>
+			</div>
+		</Preview>
+
+		<h2 id="progress">progress</h2>
+
+		<h2 id="meter">meter</h2>
+
+		<h2 id="file">input type="file"</h2>
+	</UIProse>
+</template>

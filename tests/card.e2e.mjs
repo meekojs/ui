@@ -3,21 +3,12 @@ import { mkdir } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { meekoCli } from '../scripts/meeko-package.mjs'
-import { startDevServer } from '../scripts/test-support/dev-server.ts'
-import { launchBrowser } from './helpers/browser.mjs'
-import { chooseOption, prepareDemo } from './helpers/demo.mjs'
+import { chooseOption, startDemo } from './helpers/demo.mjs'
 
-const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
 const output = fileURLToPath(new URL('../.meeko/', import.meta.url))
 
 test('UICard hydrates snippets, changes variant and color and supports both themes and mobile', { timeout: 150_000 }, async (context) => {
-	const cli = meekoCli
-	await prepareDemo()
-	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/components/card', startupTimeout: 75_000 })
-	context.after(stop)
-	const browser = await launchBrowser()
-	context.after(() => browser.close())
+	const { browser, origin } = await startDemo(context)
 	const ssr = await browser.newPage({ javaScriptEnabled: false })
 	await ssr.goto(`${origin}/components/card`)
 	// A card is the <section> that groups its parts for the table in its body: the demo, the four of the grid, the
@@ -108,12 +99,7 @@ const actionsLayout = (card) =>
 	})
 
 test('UICard actionsWrap="auto" moves the actions under the title in a narrow card, not by the window', { timeout: 150_000 }, async (context) => {
-	const cli = meekoCli
-	await prepareDemo()
-	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/components/card', startupTimeout: 75_000 })
-	context.after(stop)
-	const browser = await launchBrowser()
-	context.after(() => browser.close())
+	const { browser, origin } = await startDemo(context)
 	const beside = (layout) => layout.actions.left >= layout.title.right && layout.actions.top < layout.title.bottom
 	const below = (layout) => layout.actions.top >= layout.description.bottom && Math.abs(layout.actions.left - layout.title.left) < 1
 	for (const javaScriptEnabled of [false, true]) {

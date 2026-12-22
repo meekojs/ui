@@ -29,7 +29,8 @@ test('hot-replacing UIApp with a modal open keeps the modal and a single host', 
 			async ({ url, round }) => {
 				const source = await (await fetch(url)).text()
 				const hotId = JSON.parse(/__hotId\s*=\s*("[^"]*")/.exec(source)[1])
-				const runtime = await import(/* @vite-ignore */ new URL(/from "([^"]*internal\.js)"/.exec(source)[1], url).href)
+				// With its version when Vite prepared it as a dependency: another URL would be another runtime.
+				const runtime = await import(/* @vite-ignore */ new URL(/from "([^"]*internal\.js(?:\?[^"]*)?)"/.exec(source)[1], url).href)
 				const next = await import(/* @vite-ignore */ `${url}${url.includes('?') ? '&' : '?'}t=${Date.now() + round}`)
 				try {
 					runtime.replaceHotModule(hotId, next)

@@ -1,0 +1,30 @@
+<script lang="ts">
+	const drawer = signal(false)
+	const drafts = signal(false)
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Drawer"
+		/>
+
+		<Preview>
+			<UIDrawer
+				side="end"
+				title="Filtros"
+				triggerLabel="Abrir filtros"
+				model="drawer"
+			>
+				<UICheckbox
+					label="Incluir borradores"
+					model="drafts"
+				/>
+				<snippet name="footer">
+					<UIButton on:click="() => (drawer.value = false)">Aplicar</UIButton>
+				</snippet>
+			</UIDrawer>
+		</Preview>
+	</UIProse>
+</template>

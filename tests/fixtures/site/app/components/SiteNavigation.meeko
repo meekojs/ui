@@ -1,0 +1,15 @@
+<template>
+	<UINavigationTree
+		label="Páginas"
+		bind:groups="[
+			{
+				title: 'Empezar',
+				open: true,
+				items: [
+					{ label: 'Portada', to: '/' },
+					{ label: 'Instalación', to: '/installation' },
+				],
+			},
+		]"
+	/>
+</template>

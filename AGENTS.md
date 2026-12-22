@@ -71,8 +71,9 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 - Al tocar un `theme.ts` o una hoja, incluye `tests/tokens.test.mjs`: recorre todos los componentes.
 - Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
-- `pendingFiles`, en `scripts/browser-tests.mjs`, enumera las que aún no se ejecutan porque abren páginas de la web de la documentación.
-- Las capturas de `color-visual.e2e.mjs` sólo se comparan en el Linux de la CI (`tests/helpers/visual-environment.mjs`).
+- Las que abren también Firefox y WebKit van juntas en un fragmento, el único que los instala en la CI; en local se omiten los que falten.
+- Las que recorren páginas de ejemplo usan `tests/fixtures/site/`, una web propia con una página por componente. `startDemo` (`tests/helpers/demo.mjs`) arranca una copia por prueba. Añade ahí sólo lo que la prueba necesite; sus textos van en español y sólo pasan por `app/locales/` si la prueba compara idiomas.
+- Las capturas de `color-visual.e2e.mjs` sólo se comparan en el Linux de la CI (`tests/helpers/visual-environment.mjs`). Si un cambio de aspecto es intencionado, descarga el artefacto `color-visual-*` de la ejecución fallida, revisa cada diferencia y sustituye la referencia por su `.actual.png`.
 
 ## Probar un cambio en la documentación antes de publicar
 

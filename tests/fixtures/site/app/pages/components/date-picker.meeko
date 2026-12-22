@@ -1,0 +1,110 @@
+<script lang="ts">
+	const birthday = signal('')
+	const delivery = signal('')
+	const trip = signal('')
+	const sent = signal('Aún no se ha enviado.')
+	const weekend = (day: string): boolean => [0, 6].includes(new Date(day + 'T00:00:00Z').getUTCDay())
+
+	function send(event: SubmitEvent) {
+		event.preventDefault()
+		const data = new FormData(event.currentTarget as HTMLFormElement)
+		sent.value = `Enviado: trip=${String(data.get('trip') ?? '')}`
+	}
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="DatePicker"
+		/>
+
+		<Preview layout="stack">
+			<UIField
+				id="birthday"
+				label="Fecha de nacimiento"
+				hint="Escríbela o elígela en el calendario."
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UIDatePicker
+						name="birthday"
+						max="2026-12-31"
+						model="birthday"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+			<p
+				id="date-picker-status"
+				class="site-status"
+				role="status"
+			>
+				{birthday.value ? `Fecha elegida: ${birthday.value}` : 'Ninguna fecha elegida.'}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIField
+				id="delivery"
+				label="Entrega"
+				hint="De lunes a viernes, hasta febrero"
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UIDatePicker
+						name="delivery"
+						today="2026-12-04"
+						min="2026-12-04"
+						max="2027-02-28"
+						model="delivery"
+						bind:id="id"
+						bind:describedBy="describedBy"
+						bind:isDisabled="weekend"
+						bind:numberOfMonths="2"
+					/>
+				</snippet>
+			</UIField>
+		</Preview>
+
+		<Preview>
+			<form
+				id="date-picker-form"
+				class="site-stack"
+				on:submit="send"
+			>
+				<UIField
+					id="trip"
+					required
+					label="Fecha del viaje"
+				>
+					<snippet
+						name="default"
+						params="id, describedBy"
+					>
+						<UIDatePicker
+							name="trip"
+							required
+							model="trip"
+							bind:id="id"
+							bind:describedBy="describedBy"
+						/>
+					</snippet>
+				</UIField>
+				<UIButton type="submit">Enviar</UIButton>
+				<p
+					id="date-picker-sent"
+					class="site-status"
+					role="status"
+				>
+					{sent.value}
+				</p>
+			</form>
+		</Preview>
+	</UIProse>
+</template>

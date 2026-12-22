@@ -1,0 +1,109 @@
+<script lang="ts">
+	const action = signal('Ninguna acción todavía.')
+	const filtersOpen = signal(false)
+	const published = signal(true)
+	const drafts = signal(false)
+	const filters = signal('Mostrando proyectos publicados.')
+	function applyFilters() {
+		filters.value = published.value ? (drafts.value ? 'Mostrando proyectos publicados y borradores.' : 'Mostrando proyectos publicados.') : drafts.value ? 'Mostrando proyectos borradores.' : 'Sin filtros: no se muestra ningún proyecto.'
+		filtersOpen.value = false
+	}
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Popover"
+		/>
+
+		<Preview>
+			<UIPopover
+				role="menu"
+				placement="bottom-start"
+				bind:offset="6"
+			>
+				<snippet name="trigger">Acciones del proyecto</snippet>
+				<UIButton
+					variant="ghost"
+					color="neutral"
+					role="menuitem"
+					on:click="() => (action.value = 'Proyecto renombrado.')"
+				>
+					Renombrar
+				</UIButton>
+				<UIButton
+					variant="ghost"
+					color="neutral"
+					role="menuitem"
+					on:click="() => (action.value = 'Proyecto duplicado.')"
+				>
+					Duplicar
+				</UIButton>
+				<UIButton
+					variant="ghost"
+					color="neutral"
+					role="menuitem"
+					on:click="() => (action.value = 'Proyecto archivado.')"
+				>
+					Archivar
+				</UIButton>
+			</UIPopover>
+			<p
+				id="menu-status"
+				class="site-status"
+				role="status"
+			>
+				{action.value}
+			</p>
+		</Preview>
+
+		<Preview>
+			<UIPopover
+				role="dialog"
+				label="Filtrar proyectos"
+				model="filtersOpen"
+				bind:offset="6"
+			>
+				<snippet name="trigger">Filtrar</snippet>
+				<div class="site-stack">
+					<div
+						class="site-stack"
+						data-dense
+						role="group"
+						aria-label="Estado"
+					>
+						<UICheckbox
+							label="Publicados"
+							model="published"
+						/>
+						<UICheckbox
+							label="Borradores"
+							model="drafts"
+						/>
+					</div>
+					<UIButton
+						size="sm"
+						on:click="applyFilters"
+					>
+						Aplicar filtros
+					</UIButton>
+				</div>
+			</UIPopover>
+			<p
+				id="filters-status"
+				class="site-status"
+				role="status"
+			>
+				{filters.value}
+			</p>
+		</Preview>
+
+		<Preview>
+			<UITooltip bind:offset="6">
+				<snippet name="trigger">Estado: borrador</snippet>
+				Sólo tu equipo puede verlo hasta que lo publiques.
+			</UITooltip>
+		</Preview>
+	</UIProse>
+</template>

@@ -1,0 +1,193 @@
+<script lang="ts">
+	const count = signal(0)
+	const variants = ['surface', 'outline', 'soft', 'subtle', 'solid', 'glass', 'plain'] as const
+	const colors = ['neutral', 'primary', 'secondary', 'success', 'info', 'warning', 'danger'] as const
+	const variant = signal<(typeof variants)[number] | null>('surface')
+	const color = signal<(typeof colors)[number] | null>('neutral')
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Card"
+		/>
+
+		<div class="site-actions">
+			<UIField
+				id="card-variant"
+				label="Variante"
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UISelect
+						class="min-w-36"
+						model="variant"
+						bind:options="variants"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+			<UIField
+				id="card-color"
+				label="Color"
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UISelect
+						class="min-w-36"
+						model="color"
+						bind:options="colors"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+		</div>
+		<UICard
+			title="Tu espacio de trabajo"
+			description="Una card controlada por props, con contenido reactivo."
+			bind:variant="variant.value ?? 'surface'"
+			bind:color="color.value ?? 'neutral'"
+		>
+			<p role="status">{`Cambios guardados: ${count.value}`}</p>
+			<snippet name="footer">
+				<UIButton
+					variant="surface"
+					color="neutral"
+					on:click="() => count.value++"
+				>
+					Guardar cambio
+				</UIButton>
+			</snippet>
+		</UICard>
+		<div class="site-grid">
+			<UICard
+				title="Surface"
+				description="La superficie por defecto, con borde."
+			>
+				<p>Detalles del proyecto y contenido relacionado.</p>
+			</UICard>
+			<UICard
+				title="Soft"
+				variant="soft"
+				description="Un fondo tenue, sin borde visible."
+			>
+				<p>Información complementaria dentro de una vista.</p>
+			</UICard>
+			<UICard
+				title="Solid"
+				variant="solid"
+				color="primary"
+				description="El color de acento para destacar contenido."
+			>
+				<p>Un mensaje relevante para el equipo.</p>
+			</UICard>
+			<UICard
+				title="Elevation"
+				elevation="md"
+				description="Una superficie elevada mediante sombra."
+			>
+				<p>Contenido que necesita distinguirse del fondo.</p>
+			</UICard>
+		</div>
+		<div class="site-grid">
+			<UICard class="card-demo-custom">
+				<snippet name="header"><h2>Cabecera personalizada</h2></snippet>
+				<p>Los snippets conservan el contenido y las acciones de tu aplicación.</p>
+			</UICard>
+			<UICard class="card-demo-minimal"><p>También puedes utilizar sólo el cuerpo, sin cabecera ni pie.</p></UICard>
+		</div>
+
+		<Preview>
+			<UICard
+				color="primary"
+				radius="xl"
+				elevation="md"
+				title="Resumen semanal"
+			>
+				3 proyectos actualizados
+			</UICard>
+			<UICard
+				title="outline"
+				variant="outline"
+				color="primary"
+			>
+				3 proyectos actualizados
+			</UICard>
+			<UICard
+				title="glass"
+				variant="glass"
+				color="primary"
+			>
+				3 proyectos actualizados
+			</UICard>
+			<UICard
+				title="plain"
+				variant="plain"
+				color="primary"
+			>
+				3 proyectos actualizados
+			</UICard>
+		</Preview>
+
+		<UICard
+			actionsWrap="auto"
+			title="Pedidos"
+			description="Los últimos 30 días."
+		>
+			<snippet name="actions">
+				<UIButton
+					variant="surface"
+					color="neutral"
+					size="sm"
+				>
+					Exportar
+				</UIButton>
+				<UIButton size="sm">Nuevo pedido</UIButton>
+			</snippet>
+			<p>Con espacio, las acciones quedan junto al título.</p>
+		</UICard>
+		<div class="site-grid">
+			<UICard
+				actionsWrap="auto"
+				title="Facturas"
+				description="Pendientes de cobro."
+			>
+				<snippet name="actions">
+					<UIButton
+						variant="surface"
+						color="neutral"
+						size="sm"
+					>
+						Exportar
+					</UIButton>
+					<UIButton size="sm">Nuevo pedido</UIButton>
+				</snippet>
+				<p>Con auto, bajan bajo el título si la card se estrecha.</p>
+			</UICard>
+			<UICard
+				actionsWrap="below"
+				title="Clientes"
+				description="Altas de esta semana."
+			>
+				<snippet name="actions">
+					<UIButton
+						variant="surface"
+						color="neutral"
+						size="sm"
+					>
+						Exportar
+					</UIButton>
+					<UIButton size="sm">Nuevo pedido</UIButton>
+				</snippet>
+				<p>Con below, siempre bajo el título.</p>
+			</UICard>
+		</div>
+	</UIProse>
+</template>

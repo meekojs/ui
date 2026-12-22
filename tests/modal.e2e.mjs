@@ -3,14 +3,11 @@ import { mkdir } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { meekoCli } from '../scripts/meeko-package.mjs'
-import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchBrowser, skipUnlessChromium } from './helpers/browser.mjs'
-import { prepareDemo } from './helpers/demo.mjs'
+import { startDemo } from './helpers/demo.mjs'
 import { finger } from './helpers/finger.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
 
-const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
 const output = fileURLToPath(new URL('../.meeko/', import.meta.url))
 
 async function until(check, message) {
@@ -22,12 +19,7 @@ async function until(check, message) {
 }
 
 test('modals hydrate, stack, settle, restore focus and work on mobile', { timeout: 120_000 }, async (context) => {
-	const cli = meekoCli
-	await prepareDemo()
-	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/components/modal', startupTimeout: 75_000 })
-	context.after(stop)
-	const browser = await launchBrowser()
-	context.after(() => browser.close())
+	const { browser, origin } = await startDemo(context)
 	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
 	const failures = []
 	page.on('pageerror', (error) => failures.push(error.message))

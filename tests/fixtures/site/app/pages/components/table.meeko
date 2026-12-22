@@ -1,0 +1,131 @@
+<script lang="ts">
+	import type { TableColumn } from '@meekojs/ui/runtime'
+
+	interface Project {
+		id: number
+		name: string
+		category: string
+		status: string
+	}
+	const published = 'Publicado'
+	const columns = [
+		{ key: 'name', label: 'Proyecto', footer: 'Total de proyectos' },
+		{ key: 'category', label: 'Tipo', footer: (rows) => rows.length },
+		{ key: 'status', label: 'Estado', footer: 'Equipo Meeko', format: (value) => value.toUpperCase() },
+	] satisfies TableColumn<Project>[]
+	const environmentColumns = [
+		{ key: 'name', label: 'Entorno' },
+		{ key: 'value', label: 'Valor' },
+	] satisfies TableColumn<{ name: string; value: string }>[]
+	const environment = [{ name: 'Entorno', value: 'Desarrollo' }]
+	const layouts = ['native', 'grid'] as const
+	const layout = signal<(typeof layouts)[number] | null>('native')
+	const opened = signal('')
+	const projects = signal<Project[]>([
+		{ id: 1, name: 'Sitio principal', category: 'Sitio web', status: published },
+		{ id: 2, name: 'Panel de clientes', category: 'Aplicación', status: 'En desarrollo' },
+		{ id: 3, name: 'Guía de componentes', category: 'Documentación', status: published },
+	])
+	function addProject() {
+		const id = Math.max(0, ...projects.value.map((project) => project.id)) + 1
+		projects.value = [...projects.value, { id, name: `Proyecto ${id}`, category: 'Aplicación', status: 'Borrador' }]
+	}
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Table"
+		/>
+
+		<div class="site-actions">
+			<UIField
+				id="table-layout"
+				label="Distribución"
+			>
+				<snippet
+					name="default"
+					params="id, describedBy"
+				>
+					<UISelect
+						class="min-w-36"
+						model="layout"
+						bind:options="layouts"
+						bind:id="id"
+						bind:describedBy="describedBy"
+					/>
+				</snippet>
+			</UIField>
+			<UIButton on:click="addProject">Añadir proyecto</UIButton>
+		</div>
+		<UITable
+			rowKey="id"
+			gridColumns="minmax(180px, 2fr) minmax(180px, 3fr) 160px"
+			caption="Proyectos del equipo"
+			bind:columns="columns"
+			bind:rows="projects.value"
+			bind:layout="layout.value ?? 'native'"
+		/>
+		<UITable
+			rowKey="name"
+			hideHeader
+			caption="Tabla sin cabecera ni pie"
+			bind:columns="environmentColumns"
+			bind:rows="environment"
+		>
+			<snippet
+				name="cell"
+				params="row, column, value"
+			>
+				<strong if:when="column.key === 'name'">{row.name}</strong>
+				<span if:when="column.key !== 'name'">{String(value)}</span>
+			</snippet>
+		</UITable>
+		<UITable
+			rowKey="name"
+			layout="grid"
+			caption="Tabla vacía"
+			bind:columns="environmentColumns"
+			bind:rows="[]"
+		/>
+
+		<UITable
+			rowKey="id"
+			caption="Estado por proyecto"
+			bind:columns="columns"
+			bind:rows="projects.value"
+		>
+			<snippet
+				name="cell-status"
+				params="_row, value"
+			>
+				<UIBadge bind:color="value === published ? 'primary' : 'neutral'">{value}</UIBadge>
+			</snippet>
+			<snippet
+				name="header-name"
+				params="column"
+			>
+				<abbr title="Nombre del proyecto">{column.label}</abbr>
+			</snippet>
+		</UITable>
+
+		<Preview layout="stack">
+			<UITable
+				rowKey="id"
+				caption="Fila que se abre"
+				bind:columns="columns"
+				bind:rows="projects.value"
+				bind:rowLabel="(row) => `Ver ${row.name}`"
+				on:rowClick="(row) => (opened.value = row.name)"
+			/>
+			<p
+				class="site-status"
+				role="status"
+			>
+				{`Abierto: ${opened.value || 'ninguno'}`}
+			</p>
+		</Preview>
+		<pre><code>rows =&gt; rows.length</code></pre>
+	</UIProse>
+</template>

@@ -23,6 +23,9 @@ export const meekoCli = fileURLToPath(meekoUrl('cli.js'))
 /** The folder of the Vite it works with, to link it in a fixture. */
 export const viteRoot = fileURLToPath(new URL('.', import.meta.resolve('vite/package.json')))
 
+/** The folder of `@meekojs/i18n`, to link it in a fixture. */
+export const i18nRoot = fileURLToPath(new URL('..', import.meta.resolve('@meekojs/i18n')))
+
 /** The TypeScript compiler of this package, to run it with `process.execPath`. */
 export const tsc = fileURLToPath(new URL('bin/tsc', import.meta.resolve('typescript/package.json')))
 

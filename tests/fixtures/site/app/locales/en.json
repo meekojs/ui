@@ -1,0 +1,111 @@
+{
+	"calendar": {
+		"label": "Delivery date",
+		"chosen": "Chosen date: {date}",
+		"none": "No date chosen.",
+		"rangeLabel": "Booking period",
+		"applied": "Applied range: {range}",
+		"noRange": "No range applied.",
+		"multipleLabel": "Delivery days",
+		"count": "Chosen dates: {count}",
+		"monthLabel": "Calendar with limits",
+		"visible": "Visible month: {month}",
+		"january": "Go to January 2027"
+	},
+	"hint": {
+		"revenue": "Revenue",
+		"revenueText": "Amount collected, excluding taxes and refunds.",
+		"margin": "Gross margin",
+		"marginLabel": "What the margin is",
+		"marginText": "Revenue minus",
+		"marginCosts": "direct costs"
+	},
+	"menubar": {
+		"basic": {
+			"none": "No command yet.",
+			"file": "File",
+			"new": "New",
+			"open": "Open…",
+			"save": "Save",
+			"export": "Export",
+			"exportPdf": "As PDF",
+			"exportPng": "As PNG image",
+			"exportLink": "Copy link",
+			"quit": "Quit without saving",
+			"edit": "Edit",
+			"undo": "Undo",
+			"redo": "Redo",
+			"cut": "Cut",
+			"copy": "Copy",
+			"paste": "Paste",
+			"help": "Help",
+			"docs": "Menu documentation",
+			"about": "About",
+			"label": "Editor menu",
+			"chosen": "Chosen: {label}."
+		},
+		"models": {
+			"view": "View",
+			"grid": "Grid",
+			"ruler": "Rulers",
+			"zoom": "Zoom",
+			"text": "Text",
+			"align": "Alignment",
+			"left": "Left",
+			"center": "Center",
+			"right": "Right",
+			"yes": "yes",
+			"no": "no",
+			"label": "View menu",
+			"status": "Grid: {grid}. Rulers: {ruler}. Zoom: {zoom} %."
+		}
+	},
+	"navigationMenu": {
+		"demo": {
+			"home": "Home",
+			"components": "Components",
+			"button": "Actions with variants, sizes and loading.",
+			"menu": "Action menu with full keyboard support.",
+			"menubar": "The menubar of an application.",
+			"navigationMenu": "This navigation, with panels.",
+			"guides": "Guides",
+			"installation": "Installation",
+			"installationText": "Add UI to a Meeko application.",
+			"theming": "Theming",
+			"themingText": "Tokens, colors and dark mode.",
+			"label": "Demo navigation"
+		},
+		"hover": {
+			"label": "Navigation that opens on hover"
+		},
+		"header": {
+			"label": "Demo header",
+			"menuLabel": "Header menu",
+			"nav": "Header navigation"
+		}
+	},
+	"stat": {
+		"demo": {
+			"views": "Views",
+			"last7": "Last 7 days",
+			"searches": "Searches",
+			"helpful": "Helpful answers",
+			"revenue": "Revenue",
+			"revenueValue": "€12,400",
+			"revenuePeriod": "vs. the previous 30 days",
+			"response": "Response time",
+			"responsePeriod": "vs. last week",
+			"errorRate": "Error rate",
+			"errorValue": "0.4%",
+			"errorPeriod": "vs. yesterday",
+			"orders": "Orders",
+			"ordersChange": "−8 orders",
+			"ordersPeriod": "this month",
+			"conversion": "Conversion",
+			"conversionValue": "3.1%",
+			"conversionPeriod": "points",
+			"signups": "Sign-ups",
+			"signupsLink": "See the sign-ups"
+		}
+	}
+}

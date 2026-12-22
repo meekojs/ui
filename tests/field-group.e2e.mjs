@@ -1,25 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 
-import { meekoCli } from '../scripts/meeko-package.mjs'
-import { startDevServer } from '../scripts/test-support/dev-server.ts'
-import { launchBrowser } from './helpers/browser.mjs'
-import { prepareDemo } from './helpers/demo.mjs'
-
-const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-const cli = meekoCli
+import { startDemo } from './helpers/demo.mjs'
 
 /** The space between two boxes of the page, one above the other. */
 const space = (above, below) => below.y - (above.y + above.height)
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) <= 1, `${message}: ${actual}, expected ${expected}`)
 
 test('UIFieldGroup aligns the controls of a row, separates its legend and reaches the edges of its card', { timeout: 150_000 }, async (context) => {
-	await prepareDemo()
-	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/components/field-group', startupTimeout: 75_000 })
-	context.after(stop)
-	const browser = await launchBrowser()
-	context.after(() => browser.close())
+	const { browser, origin } = await startDemo(context)
 	const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } })
 	await page.goto(`${origin}/components/field-group`, { waitUntil: 'networkidle' })
 	const box = (selector) => page.locator(selector).boundingBox()

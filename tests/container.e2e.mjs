@@ -22,7 +22,7 @@ test('Container preserves semantics and fits mobile, 4K, wider and nested layout
 	// The sheet of the demo, which compiles the entry of UI with Tailwind: its tokens and the * classes of the variants.
 	const stylesheet = await page.evaluate(() =>
 		[...globalThis.document.styleSheets]
-			.filter((sheet) => sheet.href && new URL(sheet.href).pathname.endsWith('/apps/ui/app/styles/main.css'))
+			.filter((sheet) => sheet.href && new URL(sheet.href).pathname.endsWith('/app/styles/main.css'))
 			.flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
 			.join('\n'),
 	)

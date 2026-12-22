@@ -1,0 +1,175 @@
+<script lang="ts">
+	interface Upload {
+		id: number
+		name: string
+	}
+
+	// Usage: what was sent.
+	const sent = signal<string[]>([])
+	const send = (text: string): void => {
+		sent.value = [...sent.value, text]
+	}
+
+	// A reply that comes in three seconds and can be stopped.
+	const replying = signal(false)
+	const replyStatus = signal('')
+	let timer: ReturnType<typeof setTimeout> | undefined
+	function ask(): void {
+		clearTimeout(timer)
+		replying.value = true
+		replyStatus.value = 'Respondiendo…'
+		timer = setTimeout(() => {
+			replying.value = false
+			replyStatus.value = 'Respuesta recibida.'
+		}, 3000)
+	}
+	function stopReply(): void {
+		clearTimeout(timer)
+		replying.value = false
+		replyStatus.value = 'Respuesta detenida.'
+	}
+	onMounted(() => () => clearTimeout(timer))
+
+	// The two ways to send.
+	const lastEnter = signal('')
+	const lastModEnter = signal('')
+
+	// Attachments: a message with only files can be sent.
+	let nextFile = 3
+	const files = signal<Upload[]>([
+		{ id: 1, name: 'informe.pdf' },
+		{ id: 2, name: 'foto.jpg' },
+	])
+	const extrasStatus = signal('')
+	function attach(): void {
+		files.value = [...files.value, { id: nextFile, name: `Archivo ${String(nextFile)}` }]
+		nextFile += 1
+	}
+	const removeFile = (id: number): void => {
+		files.value = files.value.filter((file) => file.id !== id)
+	}
+	function sendWithFiles(text: string): void {
+		extrasStatus.value = `Enviado con ${String(files.value.length)} adjuntos` + (text ? ': ' + text : '')
+		files.value = []
+	}
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Composer"
+		/>
+
+		<Preview layout="stack">
+			<UIComposer
+				id="composer-usage"
+				placeholder="Escribe un mensaje…"
+				on:submit="send"
+			>
+				<snippet name="footer">Enter envía, Mayús + Enter salta de línea.</snippet>
+			</UIComposer>
+			<p
+				id="composer-usage-status"
+				class="site-status"
+				role="status"
+			>
+				{sent.value.length === 0 ? 'Todavía no has enviado nada.' : 'Enviados' + ' (' + sent.value.length + '): ' + sent.value[sent.value.length - 1]}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIComposer
+				id="composer-loading"
+				label="Escribe un mensaje…"
+				placeholder="Escribe un mensaje…"
+				bind:loading="replying.value"
+				on:submit="ask"
+				on:stop="stopReply"
+			/>
+			<p
+				id="composer-loading-status"
+				class="site-status"
+				role="status"
+			>
+				{replyStatus.value}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIComposer
+				id="composer-enter"
+				label="Enter envía"
+				placeholder="Enter envía"
+				on:submit="(text) => (lastEnter.value = text)"
+			/>
+			<UIComposer
+				id="composer-mod-enter"
+				submitOn="mod-enter"
+				label="Ctrl/Cmd + Enter envía"
+				placeholder="Ctrl/Cmd + Enter envía"
+				on:submit="(text) => (lastModEnter.value = text)"
+			/>
+			<p
+				id="composer-submit-on-status"
+				class="site-status"
+				role="status"
+			>
+				{`Último mensaje: ${lastEnter.value || '–'}`} · {`Último mensaje: ${lastModEnter.value || '–'}`}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIComposer
+				id="composer-rows"
+				label="Escribe un mensaje…"
+				placeholder="Escribe un mensaje…"
+				bind:rows="2"
+				bind:maxRows="4"
+			/>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIComposer
+				id="composer-extras"
+				allowEmpty
+				label="Escribe un mensaje…"
+				placeholder="Escribe un mensaje…"
+				on:submit="sendWithFiles"
+			>
+				<snippet name="attachments">
+					<UIAttachmentGroup
+						if:when="files.value.length > 0"
+						layout="scroll"
+						aria-label="Archivos adjuntos"
+					>
+						<UIAttachment
+							each:of="files.value"
+							each:as="file"
+							each:key="file.id"
+							as="li"
+							removable
+							bind:name="file.name"
+							on:remove="() => removeFile(file.id)"
+						/>
+					</UIAttachmentGroup>
+				</snippet>
+				<snippet name="actions">
+					<UIIconButton
+						icon="plus"
+						size="sm"
+						label="Adjuntar un archivo"
+						on:click="attach"
+					/>
+				</snippet>
+			</UIComposer>
+			<p
+				id="composer-extras-status"
+				class="site-status"
+				role="status"
+			>
+				{extrasStatus.value || 'Todavía no has enviado nada.'}
+			</p>
+		</Preview>
+	</UIProse>
+</template>

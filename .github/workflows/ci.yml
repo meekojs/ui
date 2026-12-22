@@ -82,12 +82,22 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Instalar Chromium
+      # Firefox y WebKit, sólo en el fragmento que reúne las pruebas que los abren.
+      - name: Instalar los navegadores
         run: |
-          pnpm exec playwright-core install --with-deps chromium
+          pnpm exec playwright-core install --with-deps $(node scripts/browser-tests.mjs ${{ matrix.shard }}/4 --browsers)
           echo "MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
       - run: pnpm run build
       - run: node scripts/browser-tests.mjs ${{ matrix.shard }}/4 --durations "$RUNNER_TEMP/durations-${{ matrix.shard }}.json"
+      - name: Capturas que no coinciden con su referencia
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: color-visual-${{ matrix.shard }}
+          path: .meeko/color-visual/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       # Para `node scripts/browser-tests.mjs --update-weights`.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: success()

@@ -1,0 +1,58 @@
+<script lang="ts">
+	const align = signal<string | undefined>('left')
+	const alignItems = [
+		{ value: 'left', label: 'Izquierda', icon: 'M2.5 4.5h11M2.5 8h7M2.5 11.5h9' },
+		{ value: 'center', label: 'Centro', icon: 'M2.5 4.5h11M4.5 8h7M3.5 11.5h9' },
+		{ value: 'right', label: 'Derecha', icon: 'M2.5 4.5h11M6.5 8h7M4.5 11.5h9' },
+	]
+	const formats = signal<string[]>(['bold'])
+	const formatItems = [
+		{ value: 'bold', label: 'Negrita' },
+		{ value: 'italic', label: 'Cursiva' },
+		{ value: 'underline', label: 'Subrayado' },
+		{ value: 'strike', label: 'Tachado', disabled: true },
+	]
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="ToggleGroup"
+		/>
+
+		<Preview layout="stack">
+			<UIToggleGroup
+				id="toggle-group-align"
+				iconOnly
+				label="Alineación"
+				model:value="align"
+				bind:items="alignItems"
+			/>
+			<p
+				id="toggle-group-align-status"
+				class="site-status"
+				role="status"
+			>
+				{`Alineación: ${align.value ?? 'ninguna'}.`}
+			</p>
+		</Preview>
+
+		<Preview layout="stack">
+			<UIToggleGroup
+				id="toggle-group-formats"
+				type="multiple"
+				label="Formato del texto"
+				model:value="formats"
+				bind:items="formatItems"
+			/>
+			<p
+				id="toggle-group-formats-status"
+				class="site-status"
+				role="status"
+			>
+				{`Formatos activos: ${formats.value.length}.`}
+			</p>
+		</Preview>
+	</UIProse>
+</template>
