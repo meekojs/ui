@@ -1,10 +1,11 @@
+import { createRoot } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { compile } from '../../meeko/dist/compiler.js'
-import { createRoot } from '../../meeko/dist/index.js'
+import { meekoUrl } from '../scripts/meeko-package.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 // The compiler condenses the whitespace of a template, except inside <pre>: there each character renders. The
@@ -14,7 +15,7 @@ test('UIDiff paints each line of its <pre> without the whitespace of the templat
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'diff-whitespace-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)

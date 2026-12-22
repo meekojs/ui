@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../scripts/test-support/dev-server.ts'
+import { meekoCli } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchBrowser } from './helpers/browser.mjs'
 import { prepareDemo } from './helpers/demo.mjs'
 
 test('the appearance playground hydrates, copies its recipe and follows the theme', { timeout: 90_000 }, async (context) => {
 	const root = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-	const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	await prepareDemo()
 	const { origin, stop } = await startDevServer({ root, cli, path: '/theming', startupTimeout: 45_000 })
 	context.after(stop)

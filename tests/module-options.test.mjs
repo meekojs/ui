@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 import configPlugin from '../dist/app/plugins/config.js'
 import { uiDefaults } from '../dist/app/utils/defaults.js'
@@ -13,6 +13,7 @@ import { normalizeDefaults } from '../dist/defaults.js'
 import ui from '../dist/index.js'
 import { tokenStyles, validateOptions } from '../dist/options.js'
 import { detectThemeNames, guardTailwind, importsEntry, insertTokens, mergedNames } from '../dist/styles.js'
+import { importVite, tsc } from '../scripts/meeko-package.mjs'
 
 test('UI validates finite token and default options and keeps CSS values within declarations', () => {
 	assert.doesNotThrow(() => validateOptions({ tokens: { primary: 'var(--pill)', font: 'Inter, sans-serif', fontMono: 'ui-monospace, monospace' }, defaults: { link: { radius: 'full', variant: 'outline', color: 'neutral' } } }))
@@ -329,7 +330,7 @@ test('with ui.merge.textSizes the recipes and mergeClasses keep a size of the pr
 	const vite = []
 	ui.setup({ merge: { textSizes: ['body', 'lead'] } }, { rootDir: '/consumer', addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {} })
 	const merge = vite.find((plugin) => plugin.name === 'meeko-ui:merge')
-	const { createServer } = await import(pathToFileURL(fileURLToPath(new URL('../../meeko/node_modules/vite/dist/node/index.js', import.meta.url))).href)
+	const { createServer } = await importVite()
 	const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, plugins: [merge], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent' })
 	context.after(() => server.close())
 	const { mergeClasses, textTheme } = await server.ssrLoadModule(fileURLToPath(new URL('../dist/app/theme/index.js', import.meta.url)))
@@ -376,7 +377,7 @@ test('with the names of the project the recipes keep a tracking, a weight and a 
 	const vite = []
 	ui.setup({}, { rootDir: root, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {} })
 	const merge = vite.find((plugin) => plugin.name === 'meeko-ui:merge')
-	const { createServer } = await import(pathToFileURL(fileURLToPath(new URL('../../meeko/node_modules/vite/dist/node/index.js', import.meta.url))).href)
+	const { createServer } = await importVite()
 	const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, plugins: [merge], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent' })
 	context.after(() => server.close())
 	const { mergeClasses } = await server.ssrLoadModule(fileURLToPath(new URL('../dist/app/theme/index.js', import.meta.url)))
@@ -409,6 +410,5 @@ test('UI defaults remain isolated between providers and fall back outside a conf
 })
 
 test('UI module configuration and action variants have checked public types', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/ui-options.ts', import.meta.url))], { stdio: 'pipe' })
 })

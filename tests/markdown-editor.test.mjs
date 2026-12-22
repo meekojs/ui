@@ -11,12 +11,15 @@ import remarkParse from 'remark-parse'
 import remarkStringify from 'remark-stringify'
 import { unified } from 'unified'
 
-import { discoverComponents } from '../../meeko/dist/autoimports/registry.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { createMarkdownSplicer, splitMarkdownSource } from '../dist/editor/index.js'
 import editorModule from '../dist/editor/module.js'
 import ui from '../dist/index.js'
+import { importMeeko } from '../scripts/meeko-package.mjs'
 import { assertOneBlockChanged, documents, parse } from './helpers/markdown-docs.mjs'
+import { createUIApp } from './helpers/ui-app.mjs'
+
+const { discoverComponents } = await importMeeko('autoimports/registry.js')
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
@@ -102,10 +105,8 @@ test('undoing an edit gives the original back, and a document without blocks in 
 	assert.throws(() => createMarkdownSplicer(() => ({ children: [{}] }), 'a', 'a'), /offsets/)
 })
 
-test('UIMarkdownEditor belongs to its own module: the main one does not register it', async () => {
-	// apps/i18n uses UI without the editor; apps/ui adds the module for its guide.
-	const site = fileURLToPath(new URL('../../../apps/i18n', import.meta.url))
-	const components = await discoverComponents(site)
+test('UIMarkdownEditor belongs to its own module: the main one does not register it', async (context) => {
+	const components = await discoverComponents(await createUIApp(context))
 	assert.ok(components.some(({ name }) => name === 'UIButton'))
 	assert.ok(!components.some(({ name }) => name === 'UIMarkdownEditor'), 'the registry generates an import() for each component')
 	const directories = []
@@ -121,7 +122,7 @@ test('UIMarkdownEditor belongs to its own module: the main one does not register
 				addVitePlugin: (plugin) => plugins.push(plugin),
 			},
 		)
-	// A build registers the compiled components; `meeko dev` in the workspace, the sources, with their declarations.
+	// A build registers the compiled components; `meeko dev` with the package linked, the sources, with their declarations.
 	setup(true)
 	assert.match(directories[0][0], /\/src\/editor\/components\/?$/)
 	assert.deepEqual(directories[0][1], { prefix: 'UI', exclude: ['**/internal/**'], rename: { 'MarkdownEditor/Index': 'UIMarkdownEditor' }, generateTypesInDev: true })

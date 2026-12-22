@@ -5,11 +5,12 @@ import { dirname, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { checkSource } from '../../meeko/dist/check.js'
+import { importMeeko, meekoUrl, tsc } from '../scripts/meeko-package.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
+const { checkSource } = await importMeeko('check.js')
+
 test('table public types correlate row keys, column keys and formatter values', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/table.ts', import.meta.url))], { stdio: 'pipe' })
 })
 
@@ -54,12 +55,12 @@ const columns = [{ key: 'name' as const, label: 'Name' }];
 
 /** Compiles Table.meeko and a page that uses it, and renders the page in SSR. */
 async function renderTablePage(context, pageSource) {
-	const { compile } = await import('../../meeko/dist/compiler.js')
+	const { compile } = await import('@meekojs/meeko/compiler')
 	const parent = fileURLToPath(new URL('../.meeko/', import.meta.url))
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'table-render-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(pathToFileURL(fileURLToPath(new URL(`../../meeko/dist/${path}`, import.meta.url))).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (name, source) => {
 		const code = compile(source, `${directory}/${name}.meeko`)
 			.code.replace(`from "@meekojs/meeko/internal"`, `from ${runtime('internal.js')}`)

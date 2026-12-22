@@ -5,7 +5,8 @@ import { dirname, join, relative, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { rebaseComponentDeclaration } from '../../../scripts/rebase-component-declaration.mjs'
+import { tsc } from '../scripts/meeko-package.mjs'
+import { rebaseComponentDeclaration } from '../scripts/rebase-component-declaration.mjs'
 
 test('relocating component declarations rewrites only relative module specifiers and emits NodeNext extensions', async (context) => {
 	const root = fileURLToPath(new URL('../.meeko/', import.meta.url))
@@ -43,6 +44,5 @@ test('all shipped component declarations resolve in strict NodeNext without skip
 	assert.ok(declarations.length > 0)
 	const imports = declarations.map((file, index) => `import type * as Component${index} from '${relative(directory, file).replaceAll('\\', '/')}';`)
 	await writeFile(inventory, imports.join('\n') + '\nexport type AllComponents = [' + declarations.map((_file, index) => `typeof Component${index}`).join(', ') + '];\n')
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--allowImportingTsExtensions', '--allowArbitraryExtensions', '--target', 'es2022', '--module', 'nodenext', '--moduleResolution', 'nodenext', inventory, resolve(fileURLToPath(new URL('./types/declarations.ts', import.meta.url)))], { stdio: 'pipe' })
 })

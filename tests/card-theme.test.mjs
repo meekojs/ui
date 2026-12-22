@@ -1,17 +1,19 @@
+import { createRoot, provide } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { routeKey } from '../../meeko/dist/app/runtime/navigation.js'
-import { compile } from '../../meeko/dist/compiler.js'
-import { createRoot, provide } from '../../meeko/dist/index.js'
 import { cardTheme } from '../dist/app/components/Card/theme.js'
 import { linkCardTheme } from '../dist/app/components/LinkCard/theme.js'
 import { variants as catalog } from '../dist/app/theme/base/variants.js'
 import { cardTheme as exported, linkCardTheme as exportedLink } from '../dist/app/theme/index.js'
 import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
+import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
+
+const { routeKey } = await importMeeko('app/runtime/navigation.js')
 
 const components = ['Card', 'LinkCard']
 
@@ -21,7 +23,7 @@ async function render(context, template, defaults) {
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'card-theme-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)

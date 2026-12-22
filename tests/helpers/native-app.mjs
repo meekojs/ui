@@ -1,11 +1,11 @@
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../../scripts/test-support/dev-server.ts'
-import { createFixture } from '../../../../scripts/test-support/fixture.ts'
+import { meekoCli, viteRoot } from '../../scripts/meeko-package.mjs'
+import { startDevServer } from '../../scripts/test-support/dev-server.ts'
+import { createFixture } from '../../scripts/test-support/fixture.ts'
 
 const packageRoot = fileURLToPath(new URL('../..', import.meta.url))
-const viteRoot = fileURLToPath(new URL('../../../meeko/node_modules/vite', import.meta.url))
-const cli = fileURLToPath(new URL('../../../meeko/dist/cli.js', import.meta.url))
+const cli = meekoCli
 
 /** The page with what `apps/ui` does not document yet: every test and the visual review read it. */
 const showcase = `<script lang="ts">

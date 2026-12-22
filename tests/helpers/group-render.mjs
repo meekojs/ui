@@ -1,14 +1,16 @@
+import { createRoot, provide } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
+import { Window } from 'happy-dom'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { routeKey } from '../../../meeko/dist/app/runtime/navigation.js'
-import { reactiveProps } from '../../../meeko/dist/app/runtime/props.js'
-import { compile } from '../../../meeko/dist/compiler.js'
-import { createRoot, provide } from '../../../meeko/dist/index.js'
-import { Window } from '../../../meeko/node_modules/happy-dom/lib/index.js'
 import { uiDefaultsKey } from '../../dist/app/utils/defaults.js'
 import { uiMessagesKey } from '../../dist/app/utils/messages.js'
+import { importMeeko, meekoUrl } from '../../scripts/meeko-package.mjs'
 import { importedCopies, readComponent, relink } from './ui-source.mjs'
+
+const { routeKey } = await importMeeko('app/runtime/navigation.js')
+const { reactiveProps } = await importMeeko('app/runtime/props.js')
 
 /** The key under which `@meekojs/i18n` gives the locale of the document. */
 const i18nKey = Symbol.for('meeko.i18n')
@@ -28,7 +30,7 @@ let autoImportsChecked
 function checkAutoImports() {
 	autoImportsChecked ??= Promise.all(
 		Object.entries(autoImports).map(async ([specifier, names]) => {
-			const exports = await import(new URL(`../../../meeko/dist/${specifier === '@meekojs/meeko' ? 'index' : 'framework'}.js`, import.meta.url).href)
+			const exports = await import(specifier)
 			for (const name of names) if (!(name in exports)) throw new Error(`${specifier} does not export the autoimport ${name}`)
 		}),
 	)
@@ -57,7 +59,7 @@ async function compileGroup(context, components, template, script) {
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'group-render-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)

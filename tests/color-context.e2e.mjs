@@ -3,8 +3,9 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { firefox, webkit } from 'playwright-core'
 
-import { startDevServer } from '../../../scripts/test-support/dev-server.ts'
 import { contrast, toOklch } from '../dist/color/index.js'
+import { meekoCli } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchChromium } from './helpers/browser.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
 
@@ -903,7 +904,7 @@ function stateMatrix() {
 
 test('the /colors guide renders the same classes on the server and after hydrating, and its samples reach their contrast', { timeout: 240_000 }, async (t) => {
 	const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-	const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/colors', startupTimeout: 120_000 })
 	t.after(stop)
 	const browser = await engines.chromium()

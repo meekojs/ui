@@ -1,7 +1,7 @@
+import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createRoot, signal } from '../../meeko/dist/index.js'
 import { createPopover, cssTime } from '../dist/app/utils/popover.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'

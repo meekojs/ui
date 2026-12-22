@@ -1,3 +1,4 @@
+import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
@@ -6,12 +7,14 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-import { discoverComponents } from '../../meeko/dist/autoimports/registry.js'
-import { createRoot, signal } from '../../meeko/dist/index.js'
 import { builtinMessages, fillMessage, resolveUIMessages } from '../dist/app/utils/messages.js'
 import { isCurrentItem, isCurrentLink, itemKey, revealCurrentOnChange } from '../dist/app/utils/navigation.js'
 import { validateOptions } from '../dist/options.js'
+import { importMeeko, tsc } from '../scripts/meeko-package.mjs'
 import { cli, createNavigationApp } from './helpers/navigation-app.mjs'
+import { createUIApp } from './helpers/ui-app.mjs'
+
+const { discoverComponents } = await importMeeko('autoimports/registry.js')
 
 const components = ['Header', 'Footer', 'Page', 'PageHeader', 'NavigationTree', 'Drawer', 'NavigationTabs', 'Breadcrumb', 'PageNavigation', 'Pagination', 'TableOfContents', 'LocaleSwitcher', 'LocaleSuggestion', 'CodeBlock', 'Prose', 'Diff']
 
@@ -357,8 +360,8 @@ test('the navigation components render on the server with their semantics', { ti
 	})
 })
 
-test('the module registers the new components and the internal ones stay private', async () => {
-	const root = fileURLToPath(new URL('../../../apps/ui', import.meta.url))
+test('the module registers the new components and the internal ones stay private', async (context) => {
+	const root = await createUIApp(context)
 	const found = (await discoverComponents(root)).map(({ name }) => name)
 	for (const name of components) assert.ok(found.includes(`UI${name}`), `UI${name}`)
 	for (const name of found) assert.doesNotMatch(name, /^UI(Internal|ItemLink|Brand$)/)
@@ -473,6 +476,5 @@ test('fillMessage replaces its placeholders and leaves the unknown ones', () => 
 })
 
 test('the public types of the navigation correlate links, routes and props', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--allowImportingTsExtensions', '--allowArbitraryExtensions', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/navigation.ts', import.meta.url))], { stdio: 'pipe' })
 })

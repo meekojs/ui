@@ -5,11 +5,13 @@ import { dirname, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { checkSource } from '../../meeko/dist/check.js'
 import { commandKeyTarget, commandRows, commandShortcut } from '../dist/app/utils/command-palette.js'
 import { builtinMessages, commandPaletteCountText, commandPaletteStatusText } from '../dist/app/utils/messages.js'
 import { createTabs, selectedTab, tabsKeyTarget } from '../dist/app/utils/tabs.js'
 import { withViewTransition } from '../dist/app/utils/view-transition.js'
+import { importMeeko } from '../scripts/meeko-package.mjs'
+
+const { checkSource } = await importMeeko('check.js')
 
 /** A browser with what withViewTransition reads; `prototype` is the one of ViewTransition. */
 function fakeBrowser(t, { start, prototype = { types: null }, hidden = false, reduced = false, elements = 100 } = {}) {

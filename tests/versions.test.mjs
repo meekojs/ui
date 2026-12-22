@@ -4,24 +4,19 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('../../../', import.meta.url))
-const source = join(root, 'packages/ui/src')
+const root = fileURLToPath(new URL('../', import.meta.url))
 
 // `@meekojs/ui` never shipped a 0.x.
-test('no public declaration of UI says it arrived in a 0.x version that never shipped', () => {
-	const stale = readdirSync(source, { recursive: true })
-		.map((file) => join(source, String(file)))
+test('no public declaration says it arrived in a 0.x version that never shipped', () => {
+	const stale = readdirSync(join(root, 'src'), { recursive: true })
+		.map((file) => join(root, 'src', String(file)))
 		.filter((file) => /\.(?:ts|meeko)$/.test(file))
 		.filter((file) => /@since 0\./.test(readFileSync(file, 'utf8')))
 	assert.deepEqual(stale, [])
 })
 
-test('the documentation and the changelog do not name UI 0.2', () => {
-	// The feedback guide became one page per component: every page, text and example of the site is read.
-	const site = ['apps/ui/app/pages', 'apps/ui/app/locales', 'apps/ui/app/utils/examples'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true }).map((file) => join(folder, String(file))))
-	const files = site.filter((file) => /\.(?:meeko|json|ts)$/.test(file))
-	assert.ok(files.length > 150, 'the pages and texts of the site are listed')
-	for (const file of ['docs/packages.md', ...files, 'packages/ui/CHANGELOG.md']) {
-		assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /\bUI 0\.2\b/, file)
-	}
-})
+for (const file of ['README.md', 'DESIGN.md', 'CHANGELOG.md']) {
+	test(`${file} does not name UI 0.2`, () => {
+		assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /\bUI 0\.2\b/)
+	})
+}

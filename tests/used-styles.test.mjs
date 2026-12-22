@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { createFixture } from '../../../scripts/test-support/fixture.ts'
 import { unusedStyles } from '../dist/used-styles.js'
+import { meekoRoot } from '../scripts/meeko-package.mjs'
+import { createFixture } from '../scripts/test-support/fixture.ts'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
-const meekoRoot = fileURLToPath(new URL('../../meeko', import.meta.url))
 
 /** A class that only the recipe of each component has. */
 const ownClass = {

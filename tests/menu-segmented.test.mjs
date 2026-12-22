@@ -4,12 +4,14 @@ import { dirname, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { checkSource } from '../../meeko/dist/check.js'
 import { radioGroupTheme as radioGroup } from '../dist/app/components/RadioGroup/theme.js'
 import { segmentedControlTheme as segmentedControl } from '../dist/app/components/SegmentedControl/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
+import { importMeeko } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+
+const { checkSource } = await importMeeko('check.js')
 
 const components = ['Popover', 'Menu', 'SegmentedControl', 'RadioGroup']
 

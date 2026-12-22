@@ -1,7 +1,7 @@
+import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createRoot, signal } from '../../meeko/dist/index.js'
 import { imageFailure } from '../dist/app/utils/image-failure.js'
 
 test('an image that fails is hidden until its source changes', () => {

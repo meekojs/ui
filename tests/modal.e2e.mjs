@@ -3,7 +3,8 @@ import { mkdir } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../scripts/test-support/dev-server.ts'
+import { meekoCli } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchBrowser, skipUnlessChromium } from './helpers/browser.mjs'
 import { prepareDemo } from './helpers/demo.mjs'
 import { finger } from './helpers/finger.mjs'
@@ -21,7 +22,7 @@ async function until(check, message) {
 }
 
 test('modals hydrate, stack, settle, restore focus and work on mobile', { timeout: 120_000 }, async (context) => {
-	const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	await prepareDemo()
 	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/components/modal', startupTimeout: 75_000 })
 	context.after(stop)

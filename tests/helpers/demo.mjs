@@ -3,7 +3,8 @@ import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-import { startDevServer } from '../../../../scripts/test-support/dev-server.ts'
+import { meekoCli } from '../../scripts/meeko-package.mjs'
+import { startDevServer } from '../../scripts/test-support/dev-server.ts'
 import { launchBrowser } from './browser.mjs'
 
 const run = promisify(execFile)
@@ -43,7 +44,7 @@ export async function chooseOption(page, select, name) {
 export async function startDemo(context) {
 	const demo = fileURLToPath(new URL('../../../../apps/ui/', import.meta.url))
 	const output = fileURLToPath(new URL('../../.meeko/', import.meta.url))
-	const cli = fileURLToPath(new URL('../../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	await prepareDemo()
 	const { origin, stop } = await startDevServer({ root: demo, cli, startupTimeout: 75_000 })
 	context.after(stop)

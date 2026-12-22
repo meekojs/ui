@@ -1,7 +1,7 @@
+import { effect } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 
-import { effect } from '../../meeko/dist/index.js'
 import { bubbleGroupTheme } from '../dist/app/components/Bubble/Group/theme.js'
 import { bubbleTheme } from '../dist/app/components/Bubble/theme.js'
 import { markerTheme } from '../dist/app/components/Marker/theme.js'

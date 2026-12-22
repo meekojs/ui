@@ -1,3 +1,5 @@
+import { createRoot, provide } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
 // `bind:field` in the form components: the field of useForm (`form.field('x')`) gives the control its value, its id,
 // its name, aria-invalid and aria-describedby, and <UIField> its id and its message. The form here is a real useForm
 // whose errors and values come from the flash of a native submission, as the server publishes it while it renders.
@@ -8,12 +10,12 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { formFlashKey } from '../../meeko/dist/app/runtime/form-flash.js'
-import { compile } from '../../meeko/dist/compiler.js'
-import { checkApp } from '../../meeko/dist/framework/check-app.js'
-import { prepareFrameworkTypes } from '../../meeko/dist/framework/check-project.js'
-import { createRoot, provide } from '../../meeko/dist/index.js'
+import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
+
+const { formFlashKey } = await importMeeko('app/runtime/form-flash.js')
+const { checkApp } = await importMeeko('framework/check-app.js')
+const { prepareFrameworkTypes } = await importMeeko('framework/check-project.js')
 
 const components = ['Field', 'Input', 'Textarea', 'Checkbox', 'Switch', 'RadioGroup', 'SegmentedControl', 'Slider', 'InputOTP', 'Alert', 'FormErrors']
 
@@ -44,7 +46,7 @@ async function render(context, template) {
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'form-field-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)

@@ -4,15 +4,15 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../scripts/test-support/dev-server.ts'
-import { createFixture } from '../../../scripts/test-support/fixture.ts'
+import { meekoCli, viteRoot } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
+import { createFixture } from '../scripts/test-support/fixture.ts'
 import { launchBrowser } from './helpers/browser.mjs'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 /** How development links a stylesheet of the package: `/@fs/` and its real path, with a final `/`. */
 const packageHref = `/@fs/${packageRoot.replaceAll('\\', '/').replace(/^\/+/, '')}`
-const viteRoot = fileURLToPath(new URL('../../meeko/node_modules/vite', import.meta.url))
-const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+const cli = meekoCli
 
 const page = `<template>
 	<main>

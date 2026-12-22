@@ -5,14 +5,15 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { checkApp } from '../../meeko/dist/framework/check-app.js'
-import { prepareFrameworkTypes } from '../../meeko/dist/framework/check-project.js'
+import { importMeeko, tsc } from '../scripts/meeko-package.mjs'
 import { hydrateGroup } from './helpers/group-render.mjs'
+
+const { checkApp } = await importMeeko('framework/check-app.js')
+const { prepareFrameworkTypes } = await importMeeko('framework/check-project.js')
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 
 test('UIButton and UILink public types correlate routes and params and exclude the props of other branches', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/button.ts', import.meta.url))], { stdio: 'pipe' })
 })
 

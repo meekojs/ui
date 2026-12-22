@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { tsc } from '../scripts/meeko-package.mjs'
 import { classes, hydrateGroup, renderGroup, tag } from './helpers/group-render.mjs'
 
 test('UITextarea autoGrow sizes the area to its text and stops it from being resized by hand; without it, nothing changes', async (context) => {
@@ -57,6 +58,5 @@ test('UITextarea without autoGrow never writes a height', async (context) => {
 })
 
 test('the public types of UITextarea accept maxRows as a number of lines', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--allowImportingTsExtensions', '--allowArbitraryExtensions', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/textarea.ts', import.meta.url))], { stdio: 'pipe' })
 })

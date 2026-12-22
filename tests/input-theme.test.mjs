@@ -1,10 +1,10 @@
+import { createRoot, provide } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { compile } from '../../meeko/dist/compiler.js'
-import { createRoot, provide } from '../../meeko/dist/index.js'
 import { checkboxTheme } from '../dist/app/components/Checkbox/theme.js'
 import { comboboxTheme } from '../dist/app/components/Combobox/theme.js'
 import { dateRangeTheme } from '../dist/app/components/DateRange/theme.js'
@@ -23,6 +23,7 @@ import { variants as catalog } from '../dist/app/theme/base/variants.js'
 import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { markdownEditorTheme } from '../dist/editor/components/MarkdownEditor/theme.js'
+import { meekoUrl } from '../scripts/meeko-package.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const components = ['Input', 'Textarea']
@@ -33,7 +34,7 @@ async function render(context, template, defaults) {
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'input-theme-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)

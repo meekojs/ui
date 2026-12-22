@@ -2,12 +2,12 @@
 // byte without an edit, and a real key in the hard blocks (a table with `\|`, a code block with its
 // meta, a GitHub note) changes only that block. A production build of the chunk, with no framework
 // around it: the bytes of the documents are its whole subject. The component is in the dashboard's
-// e2e. Also: what the apps without the editor have in their bundles.
+// e2e, and what the apps without the editor have in their bundles in markdown-editor-bundles.e2e.mjs.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join } from 'node:path'
@@ -15,11 +15,11 @@ import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
+import { importVite, meekoCli, meekoRoot, viteRoot } from '../scripts/meeko-package.mjs'
 import { launchBrowser } from './helpers/browser.mjs'
 import { assertOneBlockChanged, documents, readDocument } from './helpers/markdown-docs.mjs'
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url))
-const viteEntry = fileURLToPath(new URL('../../meeko/node_modules/vite/dist/node/index.js', import.meta.url))
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
 
 const harness = `
@@ -52,7 +52,7 @@ window.ready = true
 
 /** Builds the chunk as an app would and serves it, for a browser. */
 async function serveChunk(context) {
-	const { build } = await import(pathToFileURL(viteEntry).href)
+	const { build } = await importVite()
 	const directory = await mkdtemp(join(tmpdir(), 'meeko-ui-editor-'))
 	context.after(() => rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }))
 	await writeFile(join(directory, 'main.js'), harness)
@@ -313,7 +313,7 @@ async function startConsumer(context) {
 	const parent = join(packageRoot, '.meeko')
 	await mkdir(parent, { recursive: true })
 	const root = await mkdtemp(join(parent, 'markdown-editor-'))
-	const links = { '@meekojs/meeko': join(packageRoot, '../meeko'), '@meekojs/ui': packageRoot, vite: join(packageRoot, '../meeko/node_modules/vite') }
+	const links = { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot, vite: viteRoot }
 	const linked = Object.keys(links).map((name) => join(root, 'node_modules', name))
 	const files = {
 		'package.json': JSON.stringify({ name: 'markdown-editor-consumer', private: true, type: 'module', dependencies: { '@meekojs/meeko': '*', '@meekojs/ui': '*' } }),
@@ -339,7 +339,7 @@ async function startConsumer(context) {
 	await new Promise((resolve) => hmr.once('listening', resolve))
 	const hmrPort = hmr.address().port
 	await new Promise((resolve) => hmr.close(resolve))
-	const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	const server = spawn(process.execPath, [cli, 'dev', root], { cwd: root, env: { ...process.env, PORT: String(port), MEEKO_HMR_PORT: String(hmrPort), MEEKO_EDITOR_BRIDGE: '0', NODE_OPTIONS: '--max-old-space-size=8192' }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 	let logs = ''
 	server.stdout.on('data', (chunk) => (logs += chunk))
@@ -459,29 +459,4 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 	await offline.locator('#code').fill('# Sigue\n')
 	assert.equal(await offline.evaluate(() => globalThis.controls.text.value), '# Sigue\n')
 	await offline.close()
-})
-
-/** Every file of a folder, recursively. */
-async function filesIn(directory) {
-	const entries = await readdir(directory, { withFileTypes: true })
-	return (await Promise.all(entries.map((entry) => (entry.isDirectory() ? filesIn(join(directory, entry.name)) : [join(directory, entry.name)])))).flat()
-}
-
-async function builtFiles(directory) {
-	const output = fileURLToPath(new URL(directory, import.meta.url))
-	assert.ok((await stat(output)).isDirectory(), directory + ' was built')
-	const files = (await filesIn(output)).filter((file) => /\.(?:m?js|css)$/.test(file))
-	assert.ok(files.length > 3, 'the files of a build')
-	return files
-}
-
-// `pnpm test:e2e` builds apps/i18n and apps/ui first.
-test('an app with UI but without the editor module has no Crepe, CodeMirror or Vue, on the client or on the server', async () => {
-	for (const file of await builtFiles('../../../apps/i18n/.meeko/output/')) assert.doesNotMatch(await readFile(file, 'utf8'), /milkdown|ProseMirror|cm-editor|__VUE_|markdown-editor/, file)
-})
-
-test('the server bundle of an app with the editor module has no Crepe, CodeMirror or Vue', async () => {
-	// node/client is a copy of the assets for the browser. The guide names @milkdown/crepe in its install command.
-	const server = (await builtFiles('../../../apps/ui/.meeko/output/node/')).filter((file) => !file.replaceAll('\\', '/').includes('/node/client/'))
-	for (const file of server) assert.doesNotMatch(await readFile(file, 'utf8'), /ProseMirror|cm-editor|__VUE_/, file)
 })

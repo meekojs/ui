@@ -12,13 +12,13 @@ import { resolveUIMessages, uiMessages, uiMessagesKey } from '../dist/app/utils/
 import { themeToggleGroupLabel, themeToggleItems, themeToggleStatus } from '../dist/app/utils/theme-toggle.js'
 import ui from '../dist/index.js'
 import { validateOptions } from '../dist/options.js'
+import { meekoCli, tsc, viteRoot } from '../scripts/meeko-package.mjs'
 
 const i18nKey = Symbol.for('meeko.i18n')
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 const i18nRoot = fileURLToPath(new URL('../../i18n', import.meta.url))
-const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+const cli = meekoCli
 // `meeko build` checks the types of the application, which name vite/client.
-const viteRoot = fileURLToPath(new URL('../../meeko/node_modules/vite', import.meta.url))
 
 const inRoot = (values, read) =>
 	createRoot((dispose) => {
@@ -184,7 +184,6 @@ test('the module options are validated and only installed when they are given', 
 })
 
 test('the public types of ui.messages and of UILinkCard are checked', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/messages.ts', import.meta.url))], { stdio: 'pipe' })
 })
 

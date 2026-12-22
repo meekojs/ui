@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../scripts/test-support/dev-server.ts'
+import { meekoCli } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchBrowser } from './helpers/browser.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
 import { baselineSkipReason } from './helpers/visual-environment.mjs'
@@ -14,8 +15,8 @@ import { baselineSkipReason } from './helpers/visual-environment.mjs'
  * x every color, custom surfaces, nested and `color="auto"` ones, explicit treatments) and of the static sections of
  * the /colors guide, in light and dark, compared with the baselines of `__screenshots__/color-visual/`.
  *
- *   node --test packages/ui/tests/color-visual.e2e.mjs                      compares (fails on a visible difference)
- *   MEEKO_UPDATE_SCREENSHOTS=1 node --test packages/ui/tests/color-visual.e2e.mjs   rewrites the baselines
+ *   node --test tests/color-visual.e2e.mjs                      compares (fails on a visible difference)
+ *   MEEKO_UPDATE_SCREENSHOTS=1 node --test tests/color-visual.e2e.mjs   rewrites the baselines
  *
  * A failure writes the received image and a diff (changed pixels in red) to `.meeko/color-visual/` and prints the paths.
  *
@@ -27,7 +28,7 @@ import { baselineSkipReason } from './helpers/visual-environment.mjs'
  */
 
 const baselines = fileURLToPath(new URL('./__screenshots__/color-visual/', import.meta.url))
-const received = fileURLToPath(new URL('../../../.meeko/color-visual/', import.meta.url))
+const received = fileURLToPath(new URL('../.meeko/color-visual/', import.meta.url))
 const update = process.env.MEEKO_UPDATE_SCREENSHOTS === '1'
 /** A pixel differs when any channel moves more than this; the test fails above `maxRatio` of differing pixels. */
 const channelTolerance = 10
@@ -242,7 +243,7 @@ test('contextual color: surfaces look as their baselines, in light and dark', { 
 
 test('contextual color: the static sections of /colors look as their baselines, in light and dark', { skip, timeout: 300_000 }, async (t) => {
 	const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-	const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	const { origin, stop } = await startDevServer({ root: demo, cli, path: '/colors', startupTimeout: 120_000 })
 	t.after(stop)
 	const browser = await launch()
