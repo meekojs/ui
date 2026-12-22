@@ -1,8 +1,14 @@
 {
-	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
+		"target": "esnext",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"lib": ["ESNext", "DOM"],
 		"types": ["node"],
-		"noEmit": false,
+		"strict": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true,
 		"declaration": true,
 		"rootDir": "src",
 		"outDir": "dist"

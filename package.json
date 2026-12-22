@@ -8,12 +8,11 @@
 	],
 	"homepage": "https://ui.meekojs.com",
 	"bugs": {
-		"url": "https://github.com/meekojs/meeko/issues"
+		"url": "https://github.com/meekojs/ui/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/meekojs/meeko.git",
-		"directory": "packages/ui"
+		"url": "git+https://github.com/meekojs/ui.git"
 	},
 	"license": "MIT",
 	"sideEffects": [
@@ -52,12 +51,14 @@
 		"./styles/code.css": "./src/app/styles/code.css",
 		"./styles/fonts.css": "./src/app/styles/fonts.css",
 		"./styles/prose.css": "./src/app/styles/prose.css",
+		"./api.json": "./api.json",
 		"./package.json": "./package.json"
 	},
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist/",
 		"src/app/styles/",
+		"api.json",
 		"since.json",
 		"catalog.json",
 		"DESIGN.md",
@@ -67,46 +68,53 @@
 		"THIRD_PARTY_NOTICES.md"
 	],
 	"scripts": {
-		"build": "node ../../scripts/build-package.mjs && node scripts/copy-components.mjs",
-		"check": "node ../../scripts/typecheck.mjs -p tsconfig.json",
-		"generate:appearance": "node scripts/build-appearance.mjs",
-		"generate:hues": "node scripts/build-hues.mjs",
+		"build": "node scripts/build-package.mjs && node scripts/copy-components.mjs",
+		"check": "tsc -p tsconfig.json --noEmit && tsc -p scripts/tsconfig.json",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"generate": "node scripts/generate/index.ts",
+		"generate:check": "node scripts/generate/index.ts --check",
 		"lint": "eslint .",
 		"prepack": "pnpm run build",
 		"test": "pnpm run build && node --test tests/*.test.mjs",
-		"test:e2e": "pnpm run build && pnpm -F meeko-docs run build && pnpm -F meeko-ui-site build && pnpm -F meeko-i18n-site build && node --test --test-concurrency=1 tests/*.e2e.mjs"
+		"test:e2e": "pnpm run build && node scripts/browser-tests.mjs 1/1"
 	},
 	"dependencies": {
-		"@tailwindcss/vite": "catalog:",
-		"tailwind-variants": "catalog:"
+		"@tailwindcss/vite": "^4.3.5",
+		"tailwind-variants": "^4.0.2"
 	},
 	"devDependencies": {
-		"@codemirror/lang-css": "catalog:",
-		"@codemirror/lang-html": "catalog:",
-		"@codemirror/lang-javascript": "catalog:",
-		"@codemirror/lang-json": "catalog:",
-		"@codemirror/language": "catalog:",
-		"@codemirror/view": "catalog:",
-		"@lezer/highlight": "catalog:",
-		"@meekojs/eslint-plugin": "catalog:",
-		"@meekojs/meeko": "workspace:*",
-		"@meekojs/prettier-plugin": "catalog:",
-		"@milkdown/crepe": "catalog:",
-		"@milkdown/kit": "catalog:",
-		"@radix-ui/colors": "catalog:",
-		"@types/node": "catalog:",
-		"eslint": "catalog:",
-		"jiti": "catalog:",
-		"playwright-core": "catalog:",
-		"prettier": "catalog:",
-		"prettier-plugin-css-order": "catalog:",
-		"prettier-plugin-packagejson": "catalog:",
-		"remark-gfm": "catalog:",
-		"remark-parse": "catalog:",
-		"remark-stringify": "catalog:",
-		"tailwindcss": "catalog:",
-		"typescript": "catalog:",
-		"unified": "catalog:"
+		"@codemirror/lang-css": "^6.3.1",
+		"@codemirror/lang-html": "^6.4.12",
+		"@codemirror/lang-javascript": "^6.2.5",
+		"@codemirror/lang-json": "^6.0.2",
+		"@codemirror/language": "^6.13.1",
+		"@codemirror/view": "^6.43.15",
+		"@lezer/highlight": "^1.2.5",
+		"@meekojs/eslint-plugin": "^1.16.0",
+		"@meekojs/meeko": "^2.7.0",
+		"@meekojs/prettier-plugin": "^1.16.0",
+		"@milkdown/crepe": "7.23.0",
+		"@milkdown/kit": "7.23.0",
+		"@radix-ui/colors": "3.0.0",
+		"@types/node": "^24.19.2",
+		"@typescript/typescript6": "6.0.2",
+		"esbuild": "0.28.2",
+		"eslint": "10.15.0",
+		"globals": "17.14.0",
+		"happy-dom": "^21.0.4",
+		"jiti": "2.7.0",
+		"playwright-core": "1.65.1",
+		"prettier": "^3.10.1",
+		"prettier-plugin-css-order": "2.2.0",
+		"prettier-plugin-packagejson": "3.1.0",
+		"remark-gfm": "^4.0.1",
+		"remark-parse": "^11.0.0",
+		"remark-stringify": "^11.0.0",
+		"tailwindcss": "4.3.5",
+		"typescript": "7.0.2",
+		"unified": "^11.0.5",
+		"vite": "8.3.8"
 	},
 	"peerDependencies": {
 		"@codemirror/lang-css": "^6.3.1",
@@ -150,6 +158,7 @@
 			"optional": true
 		}
 	},
+	"packageManager": "pnpm@12.14.0",
 	"engines": {
 		"node": ">=24"
 	},
