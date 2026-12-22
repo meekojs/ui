@@ -57,6 +57,25 @@ interface DevServerOptions {
 	startupTimeout?: number
 }
 
+/**
+ * Meeko 2.7.0 no incluye el módulo de MeekoLink entre las dependencias que Vite prepara al arrancar: lo descubre con la
+ * primera página y la recarga, y con ella se pierde lo que la prueba ya hizo. Pedirlo antes espera a que esté listo; el
+ * aviso de recarga se lo lleva esta conexión, porque Vite lo guardaría para la primera que se abra.
+ */
+async function optimizeLink(origin: string, hmrPort: number) {
+	const socket = new WebSocket(`ws://127.0.0.1:${hmrPort}`, 'vite-hmr')
+	try {
+		// Sin servidor de HMR no hay quien recargue la página.
+		const connected = await new Promise<boolean>((done) => {
+			socket.addEventListener('open', () => done(true))
+			socket.addEventListener('error', () => done(false))
+		})
+		if (connected) await fetch(new URL('/@id/@meekojs/meeko/builtins/link', origin), { signal: AbortSignal.timeout(30_000) })
+	} finally {
+		socket.close()
+	}
+}
+
 /** Inicia meeko dev y confirma su puerto. Los wrappers pueden fijar timeout según su prueba. */
 export async function startDevServer({ root, cli, path = '/', port, timeout = 360_000, startupTimeout = 60_000 }: DevServerOptions) {
 	for (let attempt = 0; attempt < (port ? 1 : 3); attempt++) {
@@ -97,7 +116,10 @@ export async function startDevServer({ root, cli, path = '/', port, timeout = 36
 				const output = stripVTControlCharacters(logs).replace(/\r\n/g, '\n')
 				if (output.includes(`http://localhost:${httpPort}\n`) || output.includes(`${origin}\n`)) {
 					try {
-						if ((await fetch(new URL(path, origin), { signal: AbortSignal.timeout(2_000) })).ok) return { origin, child, logs: () => logs, stop }
+						if ((await fetch(new URL(path, origin), { signal: AbortSignal.timeout(2_000) })).ok) {
+							await optimizeLink(origin, hmrPort)
+							return { origin, child, logs: () => logs, stop }
+						}
 					} catch {
 						/* Listening precedes route readiness. */
 					}

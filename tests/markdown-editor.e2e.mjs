@@ -4,18 +4,18 @@
 // around it: the bytes of the documents are its whole subject. The component is in the dashboard's
 // e2e, and what the apps without the editor have in their bundles in markdown-editor-bundles.e2e.mjs.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
-import { dirname, extname, join } from 'node:path'
+import { extname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 import { importVite, meekoCli, meekoRoot, viteRoot } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
+import { createFixture } from '../scripts/test-support/fixture.ts'
 import { launchBrowser } from './helpers/browser.mjs'
 import { assertOneBlockChanged, documents, readDocument } from './helpers/markdown-docs.mjs'
 
@@ -310,11 +310,6 @@ const page = `<script lang="ts">
 
 /** An app that registers the module by its name, without declaring Crepe: the workspace gives it. */
 async function startConsumer(context) {
-	const parent = join(packageRoot, '.meeko')
-	await mkdir(parent, { recursive: true })
-	const root = await mkdtemp(join(parent, 'markdown-editor-'))
-	const links = { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot, vite: viteRoot }
-	const linked = Object.keys(links).map((name) => join(root, 'node_modules', name))
 	const files = {
 		'package.json': JSON.stringify({ name: 'markdown-editor-consumer', private: true, type: 'module', dependencies: { '@meekojs/meeko': '*', '@meekojs/ui': '*' } }),
 		'meeko.config.mjs': `export default { modules: ['@meekojs/ui', '@meekojs/ui/editor'], server: { adapter: 'node' } }\n`,
@@ -323,44 +318,10 @@ async function startConsumer(context) {
 		'app/styles/main.css': "@import 'tailwindcss';\n@import '@meekojs/ui';\n",
 		'app/pages/index.meeko': page,
 	}
-	for (const [file, source] of Object.entries(files)) {
-		await mkdir(dirname(join(root, file)), { recursive: true })
-		await writeFile(join(root, file), source)
-	}
-	for (const [name, source] of Object.entries(links)) {
-		await mkdir(dirname(join(root, 'node_modules', name)), { recursive: true })
-		await symlink(source, join(root, 'node_modules', name), 'junction')
-	}
-	const listener = createServer().listen(0, '127.0.0.1')
-	await new Promise((resolve) => listener.once('listening', resolve))
-	const port = listener.address().port
-	await new Promise((resolve) => listener.close(resolve))
-	const hmr = createServer().listen(0, '127.0.0.1')
-	await new Promise((resolve) => hmr.once('listening', resolve))
-	const hmrPort = hmr.address().port
-	await new Promise((resolve) => hmr.close(resolve))
-	const cli = meekoCli
-	const server = spawn(process.execPath, [cli, 'dev', root], { cwd: root, env: { ...process.env, PORT: String(port), MEEKO_HMR_PORT: String(hmrPort), MEEKO_EDITOR_BRIDGE: '0', NODE_OPTIONS: '--max-old-space-size=8192' }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-	let logs = ''
-	server.stdout.on('data', (chunk) => (logs += chunk))
-	server.stderr.on('data', (chunk) => (logs += chunk))
-	context.after(async () => {
-		server.kill()
-		if (server.exitCode === null) await once(server, 'exit')
-		for (const link of linked) await unlink(link).catch(() => undefined)
-		await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
-	})
-	const origin = `http://127.0.0.1:${port}`
-	const started = Date.now()
-	while (true) {
-		if (server.exitCode !== null || Date.now() - started > 90_000) throw new Error(logs)
-		try {
-			if ((await fetch(origin)).ok) return { origin, html: await (await fetch(origin)).text(), logs: () => logs }
-		} catch {
-			/* Server is starting. */
-		}
-		await new Promise((resolve) => setTimeout(resolve, 100))
-	}
+	const fixture = await createFixture(context, join(packageRoot, '.meeko'), 'markdown-editor-', { files, links: { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot, vite: viteRoot } })
+	const { origin, stop } = await startDevServer({ root: fixture.root, cli: meekoCli, startupTimeout: 90_000 })
+	fixture.setStop(stop)
+	return { origin, html: await (await fetch(origin)).text() }
 }
 
 test('the component: SSR marker, one load, readonly, disabled, a text from outside, a failed chunk and its release', { timeout: 240_000 }, async (context) => {
