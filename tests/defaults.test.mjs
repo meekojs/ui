@@ -1,7 +1,7 @@
+import { createRoot, provide } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createRoot, provide } from '../../meeko/dist/index.js'
 import { uiDefaultsKey, uiTheme } from '../dist/app/utils/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
 

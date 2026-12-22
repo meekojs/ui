@@ -5,12 +5,15 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { discoverAutoImports, discoverComponents } from '../../meeko/dist/autoimports/registry.js'
 import ui from '../dist/index.js'
 import * as runtime from '../dist/runtime.js'
+import { importMeeko } from '../scripts/meeko-package.mjs'
+import { createUIApp } from './helpers/ui-app.mjs'
 
-test('UI registers public components and composables without leaking private globals', async () => {
-	const root = fileURLToPath(new URL('../../../apps/ui', import.meta.url))
+const { discoverAutoImports, discoverComponents } = await importMeeko('autoimports/registry.js')
+
+test('UI registers public components and composables without leaking private globals', async (context) => {
+	const root = await createUIApp(context)
 	const components = await discoverComponents(root)
 	assert.ok(components.some(({ name }) => name === 'UIApp'))
 	assert.ok(components.some(({ name }) => name === 'UIModal'))

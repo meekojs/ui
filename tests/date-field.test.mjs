@@ -1,12 +1,13 @@
+import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { createRoot, signal } from '../../meeko/dist/index.js'
 import { createDateField, dateFieldIssue, dateFieldLayout, dateFieldMessage, dateOfSegments, eraseDigit, parseDateText, segmentOrder, segmentRange, segmentsOf, stepSegment, typeDigit } from '../dist/app/utils/date-field.js'
 import { builtinMessages, resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
+import { tsc } from '../scripts/meeko-package.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
@@ -178,6 +179,5 @@ test('SSR: <UIDateField> empty shows the placeholders, takes the field of useFor
 })
 
 test('the public types of UIDateField compile', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--allowImportingTsExtensions', '--allowArbitraryExtensions', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/date-field.ts', import.meta.url))], { stdio: 'pipe' })
 })

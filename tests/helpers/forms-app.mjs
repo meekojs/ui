@@ -1,8 +1,9 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../../scripts/test-support/dev-server.ts'
-import { createFixture } from '../../../../scripts/test-support/fixture.ts'
+import { meekoCli } from '../../scripts/meeko-package.mjs'
+import { startDevServer } from '../../scripts/test-support/dev-server.ts'
+import { createFixture } from '../../scripts/test-support/fixture.ts'
 
 export const formsPage = `<script lang="ts">
 import { signal } from '@meekojs/meeko'
@@ -98,7 +99,7 @@ export async function startForms(context, { port = 4568, timeout = 120_000, page
 	}
 	const fixture = await createFixture(context, parent, 'd1-forms-', { files, links: { '@meekojs/ui': packageRoot } })
 	const { root } = fixture
-	const cli = fileURLToPath(new URL('../../../meeko/dist/cli.js', import.meta.url))
+	const cli = meekoCli
 	const { origin, child, stop } = await startDevServer({ root, cli, port, timeout, startupTimeout: 40_000 })
 	fixture.setStop(stop)
 	return { origin, root, server: child }

@@ -1,17 +1,19 @@
+import { createRoot, provide, signal } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { routeKey } from '../../meeko/dist/app/runtime/navigation.js'
-import { compile } from '../../meeko/dist/compiler.js'
-import { createRoot, provide, signal } from '../../meeko/dist/index.js'
 import { addDays, createDateRange, dateRangeMessage, dayNumber, defaultDateRangePresets, endOfMonth, isCompleteDateRange, localToday, rangeDays, validateDateRange } from '../dist/app/utils/date-range.js'
 import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { builtinMessages, resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
+import { importMeeko, meekoUrl, tsc } from '../scripts/meeko-package.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
+
+const { routeKey } = await importMeeko('app/runtime/navigation.js')
 
 const components = ['DateRange', 'Field']
 
@@ -21,7 +23,7 @@ async function render(context, template, { defaults, script = '' } = {}) {
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'date-range-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)
@@ -344,6 +346,5 @@ test('UIDateRange takes class, ui and ui.defaults.dateRange, and its texts have 
 })
 
 test('the public types of UIDateRange compile', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--allowImportingTsExtensions', '--allowArbitraryExtensions', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/date-range.ts', import.meta.url))], { stdio: 'pipe' })
 })

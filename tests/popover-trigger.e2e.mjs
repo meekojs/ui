@@ -230,7 +230,8 @@ for (const [engine, launch] of Object.entries(engines)) {
 				[tab.getByRole('button', { name: 'Acciones', exact: true }), tab.locator('.menu-content'), 'Más acciones'],
 				[tab.getByRole('button', { name: 'Filtrar', exact: true }), tab.locator('.popover-content'), 'Filtros'],
 			]) {
-				const tip = tab.getByRole('tooltip').filter({ hasText: text })
+				// Also while hidden: closed, a role alone finds nothing, and `isOpen` would wait for it instead of answering.
+				const tip = tab.getByRole('tooltip', { includeHidden: true }).filter({ hasText: text })
 				await until(tip, true, () => hover(tab, trigger))
 				assert.equal(await trigger.getAttribute('aria-describedby'), await tip.getAttribute('id'))
 				await until(tip, false, () => away(tab))

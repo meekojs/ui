@@ -1,11 +1,13 @@
+import { createRoot, provide } from '@meekojs/meeko'
+import { compile } from '@meekojs/meeko/compiler'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { routeKey } from '../../../meeko/dist/app/runtime/navigation.js'
-import { compile } from '../../../meeko/dist/compiler.js'
-import { createRoot, provide } from '../../../meeko/dist/index.js'
+import { importMeeko, meekoUrl } from '../../scripts/meeko-package.mjs'
 import { importedCopies, readComponent, relink } from './ui-source.mjs'
+
+const { routeKey } = await importMeeko('app/runtime/navigation.js')
 
 /** The functions of the runtime that an app imports by itself, and that a component of the package may use without importing. */
 const autoImports = ['useId', 'onMounted', 'onUnmounted']
@@ -32,7 +34,7 @@ export async function renderComponent(context, name, template, { also = [], scri
 	await mkdir(parent, { recursive: true })
 	const directory = await mkdtemp(parent + 'render-ssr-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
-	const runtime = (path) => JSON.stringify(new URL(`../../../meeko/dist/${path}`, import.meta.url).href)
+	const runtime = (path) => JSON.stringify(meekoUrl(path))
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)

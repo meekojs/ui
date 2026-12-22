@@ -5,6 +5,7 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
+import { meekoCli } from './meeko-package.mjs'
 import { rebaseComponentDeclaration } from './rebase-component-declaration.mjs'
 
 const run = promisify(execFile)
@@ -123,5 +124,5 @@ if (import.meta.main) {
 		['app', 'components'],
 		['editor', 'components'],
 	]
-	await copyComponents(fileURLToPath(new URL('../', import.meta.url)), folders, fileURLToPath(new URL('cli.js', import.meta.resolve('@meekojs/meeko'))))
+	await copyComponents(fileURLToPath(new URL('../', import.meta.url)), folders, meekoCli)
 }

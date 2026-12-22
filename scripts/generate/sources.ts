@@ -1,7 +1,6 @@
+import ts from '@typescript/typescript6'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-
-import ts from '@typescript/typescript6'
 
 /*
  * The public API of the components, read from their sources with the TypeScript checker: the type and the
@@ -10,7 +9,9 @@ import ts from '@typescript/typescript6'
  */
 
 /** The root of the repository with `/`, as TypeScript names the files it asks the host for, also on Windows. */
-export const root = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/').replace(/\/$/, '')
+export const root = fileURLToPath(new URL('../../', import.meta.url))
+	.replaceAll('\\', '/')
+	.replace(/\/$/, '')
 
 /** What edits a value by hand: a list of literals, a check box, a number, a text or nothing simple. */
 export type Control = 'boolean' | 'none' | 'number' | 'select' | 'text'
@@ -114,7 +115,10 @@ function propDefaults(source: ts.SourceFile): Map<string, string> {
 	const add = (name: string, value: ts.Expression): void => {
 		if (!ts.isIdentifier(value)) defaults.set(name, ts.isStringLiteral(value) ? value.text : value.getText())
 	}
-	for (const { arguments: [argument], parent } of macroCalls(source, 'defineProps')) {
+	for (const {
+		arguments: [argument],
+		parent,
+	} of macroCalls(source, 'defineProps')) {
 		if (argument && ts.isObjectLiteralExpression(argument)) for (const property of argument.properties) if (ts.isPropertyAssignment(property)) add(property.name.getText(), property.initializer)
 		if (ts.isVariableDeclaration(parent) && ts.isObjectBindingPattern(parent.name)) for (const element of parent.name.elements) if (element.initializer) add((element.propertyName ?? element.name).getText(), element.initializer)
 	}

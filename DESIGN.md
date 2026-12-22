@@ -1,6 +1,6 @@
 # Contrato visual de Meeko
 
-`packages/ui` es la única fuente de diseño. `apps/meeko`, `apps/ui`, `apps/i18n`, `apps/dashboard` y `packages/docs` usan estos tokens: mismos colores, tamaños y fuentes. Una app sólo puede diferir en imágenes y efectos. Si falta algo, se añade aquí, nunca en la app.
+`@meekojs/ui` es la única fuente de diseño. Las webs de Meeko, de UI y de i18n y su panel de administración, que viven en [meekojs/meeko](https://github.com/meekojs/meeko), usan estos tokens: mismos colores, tamaños y fuentes. Una app sólo puede diferir en imágenes y efectos. Si falta algo, se añade aquí, nunca en la app.
 
 **La dirección:** neutros limpios, bordes finos, un violeta eléctrico usado con moderación y tipografía compacta y precisa.
 
@@ -12,7 +12,7 @@
 4. El violeta es para la acción principal, el foco, la selección y lo que está activo. Si todo es violeta, nada destaca.
 5. Plataforma antes que JavaScript. Los navegadores antiguos funcionan, sin animación.
 
-Las portadas comparten `UIPage` y `UIPageHeader layout="landing"`. Sus acciones y escaparates son las clases `docs-actions` y `docs-showcase` de la base documental (`packages/docs`), que comparten las webs de UI e i18n; la portada del framework define sus propias secciones. Cada producto aporta sólo su texto y su demo.
+Las portadas comparten `UIPage` y `UIPageHeader layout="landing"`. Sus acciones y escaparates son las clases `docs-actions` y `docs-showcase` de la base documental de ese repositorio, que comparten las webs de UI e i18n; la portada del framework define sus propias secciones. Cada producto aporta sólo su texto y su demo.
 
 ## Color
 

@@ -1,13 +1,13 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../../scripts/test-support/dev-server.ts'
-import { createFixture } from '../../../../scripts/test-support/fixture.ts'
+import { meekoCli, viteRoot } from '../../scripts/meeko-package.mjs'
+import { startDevServer } from '../../scripts/test-support/dev-server.ts'
+import { createFixture } from '../../scripts/test-support/fixture.ts'
 
 const packageRoot = fileURLToPath(new URL('../..', import.meta.url))
-const i18nRoot = fileURLToPath(new URL('../../../i18n', import.meta.url))
-const viteRoot = fileURLToPath(new URL('../../../meeko/node_modules/vite', import.meta.url))
-export const cli = fileURLToPath(new URL('../../../meeko/dist/cli.js', import.meta.url))
+const i18nRoot = fileURLToPath(new URL('..', import.meta.resolve('@meekojs/i18n')))
+export const cli = meekoCli
 
 /** What must stop before an application can be removed: Windows does not delete a folder in use. */
 const fixtures = new Map()
@@ -222,7 +222,7 @@ const scrollPage = (layout, attributes) => `<template>
 </template>
 `
 
-/** Writes the application under packages/ui/.meeko and links the packages it needs; everything goes away with the test. */
+/** Writes the application under .meeko and links the packages it needs; everything goes away with the test. */
 export async function createNavigationApp(context) {
 	const parent = join(packageRoot, '.meeko')
 	const links = { '@meekojs/ui': packageRoot, '@meekojs/i18n': i18nRoot, vite: viteRoot }

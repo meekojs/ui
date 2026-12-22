@@ -1,7 +1,7 @@
+import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createRoot, signal } from '../../meeko/dist/index.js'
 import { numberAsText, useFormControl } from '../dist/app/utils/form-control.js'
 
 /** A `useForm` field, as much of it as a control reads. */

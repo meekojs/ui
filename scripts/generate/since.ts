@@ -57,7 +57,15 @@ export function entryExports(source: string): string[] {
 
 /** The named exports of the entries of the package: each `index.ts` and `runtime.ts` of its `exports`. */
 export function exportNames(exports: Readonly<Record<string, unknown>>): string[] {
-	const entries = Object.values(exports).flatMap((target) => (target && typeof target === 'object' && 'types' in target ? [String(target.types).replace(/^\.\/dist\//, 'src/').replace(/\.d\.ts$/, '.ts')] : []))
+	const entries = Object.values(exports).flatMap((target) =>
+		target && typeof target === 'object' && 'types' in target
+			? [
+					String(target.types)
+						.replace(/^\.\/dist\//, 'src/')
+						.replace(/\.d\.ts$/, '.ts'),
+				]
+			: [],
+	)
 	return [...new Set(entries.filter((entry) => /(?:^|\/)(?:index|runtime)\.ts$/.test(entry)).flatMap((entry) => entryExports(readText(entry) ?? '')))]
 }
 

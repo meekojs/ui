@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { startDevServer } from '../../../scripts/test-support/dev-server.ts'
+import { meekoCli } from '../scripts/meeko-package.mjs'
+import { startDevServer } from '../scripts/test-support/dev-server.ts'
 import { launchBrowser } from './helpers/browser.mjs'
 import { prepareDemo } from './helpers/demo.mjs'
 
 const demo = fileURLToPath(new URL('../../../apps/ui/', import.meta.url))
-const cli = fileURLToPath(new URL('../../meeko/dist/cli.js', import.meta.url))
+const cli = meekoCli
 
 /** The space between two boxes of the page, one above the other. */
 const space = (above, below) => below.y - (above.y + above.height)

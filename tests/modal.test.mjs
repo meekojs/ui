@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import { createModalManager, installModalPlugin, modalExitRegistration, provideModal, useModalConfirms, useModalHost } from '../dist/app/composables/useModal.js'
 import { useModal, useModalInstance } from '../dist/runtime.js'
+import { tsc } from '../scripts/meeko-package.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 
 const component = { renderToString: () => '' }
@@ -239,7 +240,6 @@ test('SSR rejects programmatic opening without sharing state between requests', 
 })
 
 test('consumer types correlate names and props and include cancellation in results', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/consumer.ts', import.meta.url))], { stdio: 'pipe' })
 })
 

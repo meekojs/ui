@@ -222,6 +222,9 @@ importers:
       '@meekojs/eslint-plugin':
         specifier: ^1.16.0
         version: 1.18.0(@meekojs/meeko@2.7.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@meekojs/i18n':
+        specifier: ^2.7.0
+        version: 2.7.0(@meekojs/meeko@2.7.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
       '@meekojs/meeko':
         specifier: ^2.7.0
         version: 2.7.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -740,6 +743,12 @@ packages:
     peerDependencies:
       '@meekojs/meeko': '>=1.17 <3'
       eslint: ^10.0.0
+
+  '@meekojs/i18n@2.7.0':
+    resolution: {integrity: sha512-lXS6/mTLecUm7N14cPoVo4X9/uCaEoXhfedNRDVPTnvJIbyc5ixOxF0/lhBZP0SVttS+18nZyHtKQ24rpTYZaQ==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@meekojs/meeko': '>=2 <3'
 
   '@meekojs/meeko@2.7.0':
     resolution: {integrity: sha512-UGHg1tC105Dp7W8kEahXSlYFkXCKaRKVObOfSDwAgeL6Le+YIYk1LAVBX+4f37d4+nNlOg4aVL43Cm95eoMRJw==}
@@ -2848,6 +2857,10 @@ snapshots:
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
       - supports-color
+
+  '@meekojs/i18n@2.7.0(@meekojs/meeko@2.7.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))':
+    dependencies:
+      '@meekojs/meeko': 2.7.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   '@meekojs/meeko@2.7.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:

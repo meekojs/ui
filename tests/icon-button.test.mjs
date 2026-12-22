@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { icons } from '../dist/app/utils/icons.js'
 import { validateDefaults } from '../dist/defaults.js'
+import { tsc } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
 
 const components = ['Popover', 'Tooltip', 'IconButton', 'Hint', 'Button', 'Badge', 'StatusDot']
@@ -172,7 +173,6 @@ test('UIHint takes a label, a placement, a snippet, its id, the texts of the loc
 })
 
 test('UIIconButton and UIHint public types', () => {
-	const tsc = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
 	execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--allowImportingTsExtensions', '--allowArbitraryExtensions', '--module', 'nodenext', '--target', 'es2022', fileURLToPath(new URL('./types/icon-button.ts', import.meta.url))], { stdio: 'pipe' })
 })
 

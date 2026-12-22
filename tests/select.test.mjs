@@ -1,3 +1,4 @@
+import { createRoot, signal } from '@meekojs/meeko'
 // <UISelect>: a button and a list of its own on <UIPopover>. Its HTML from the server, and the controller that
 // the template reads: the keyboard of a combobox that only selects, the form and the reset. The browser part
 // (hydration, the popover, the focus) is in popover-select.e2e.mjs and native-components.e2e.mjs.
@@ -5,7 +6,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { createRoot, signal } from '../../meeko/dist/index.js'
 import { comboboxTheme } from '../dist/app/components/Combobox/theme.js'
 import { inputControlTheme, inputTheme } from '../dist/app/components/Input/theme.js'
 import { selectTheme } from '../dist/app/components/Select/theme.js'

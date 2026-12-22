@@ -8,7 +8,7 @@
 	],
 	"homepage": "https://ui.meekojs.com",
 	"bugs": {
-		"url": "https://github.com/meekojs/ui/issues"
+		"url": "https://github.com/meekojs/meeko/issues"
 	},
 	"repository": {
 		"type": "git",
@@ -95,6 +95,7 @@
 		"@codemirror/view": "^6.43.15",
 		"@lezer/highlight": "^1.2.5",
 		"@meekojs/eslint-plugin": "^1.16.0",
+		"@meekojs/i18n": "^2.7.0",
 		"@meekojs/meeko": "^2.7.0",
 		"@meekojs/prettier-plugin": "^1.16.0",
 		"@milkdown/crepe": "7.23.0",
