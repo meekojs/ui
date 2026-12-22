@@ -59,15 +59,13 @@
 		bind:aria-label="label ?? ariaLabel ?? rest['aria-label']"
 		bind:class="classes.value"
 		bind="rest"
-		on:click="
-			(event) => {
-				if (loading) {
-					event.preventDefault()
-					return
-				}
-				emit('click', event)
+		on:click="(event) => {
+			if (loading) {
+				event.preventDefault()
+				return
 			}
-		"
+			emit('click', event)
+		}"
 	>
 		<render snippet="snippets.default" />
 	</component>

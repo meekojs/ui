@@ -142,7 +142,13 @@ const metadata = { UITabs: { group: 'navigation', summary: 'Tabs' }, UINew: { gr
 const since = sinceIndex(symbols, stored, '2.0.0')
 
 test('the catalog has a line per entry and per component, and its entries keep their stored version', () => {
-	const catalog = packageCatalog(manifest, metadata, since, { version: '2.0.0', pieces: [{ id: '@meekojs/ui', since: '1.8.0' }, { id: '@meekojs/ui/runtime', since: 'unreleased' }] })
+	const catalog = packageCatalog(manifest, metadata, since, {
+		version: '2.0.0',
+		pieces: [
+			{ id: '@meekojs/ui', since: '1.8.0' },
+			{ id: '@meekojs/ui/runtime', since: 'unreleased' },
+		],
+	})
 	assert.deepEqual(
 		catalog.pieces.map(({ id, kind, since: version }) => [id, kind, version]),
 		[
@@ -172,8 +178,18 @@ test('each generated text is JSON that reads back the same, with a line per item
 	assert.deepEqual(JSON.parse(sinceText(since)), since)
 	assert.deepEqual(JSON.parse(catalogText(catalog)), catalog)
 	assert.deepEqual(JSON.parse(apiText(api)), api)
-	assert.equal(catalogText(catalog).match(/"id"/g).length, catalogText(catalog).split('\n').filter((line) => line.includes('"id"')).length)
-	assert.equal(apiText(api).split('\n').filter((line) => line.includes('"name"')).length, tabs.props.length + tabs.models.length + tabs.snippets.length + tabs.events.length)
+	assert.equal(
+		catalogText(catalog).match(/"id"/g).length,
+		catalogText(catalog)
+			.split('\n')
+			.filter((line) => line.includes('"id"')).length,
+	)
+	assert.equal(
+		apiText(api)
+			.split('\n')
+			.filter((line) => line.includes('"name"')).length,
+		tabs.props.length + tabs.models.length + tabs.snippets.length + tabs.events.length,
+	)
 })
 
 const problemCases = [
