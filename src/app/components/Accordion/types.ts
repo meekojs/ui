@@ -94,7 +94,7 @@ export type UIAccordionProps<Multiple extends boolean = false> = Omit<ElementAtt
 		{
 			/** Las secciones, en orden. */
 			readonly items: readonly UIAccordionItem[]
-			/** Varias secciones abiertas a la vez; el modelo `open` pasa a ser la lista de las abiertas. Exclusivo por defecto. */
+			/** Varias secciones abiertas a la vez; el modelo `open` pasa a ser la lista de las abiertas. `false` por defecto: sólo se abre una. */
 			readonly multiple?: Multiple
 			/**
 			 * Disposición: `divided`, filas separadas por líneas, o `card`, dentro de una caja con borde; `"divided"`

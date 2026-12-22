@@ -5,7 +5,7 @@ import { apiText, packageApi } from '../scripts/generate/api.ts'
 import { catalogText, packageCatalog } from '../scripts/generate/catalog.ts'
 import { metadataProblems } from '../scripts/generate/metadata.ts'
 import { componentSymbols, entryExports, sinceIndex, sinceText } from '../scripts/generate/since.ts'
-import { readComponents } from '../scripts/generate/sources.ts'
+import { describedDefault, readComponents } from '../scripts/generate/sources.ts'
 
 const components = readComponents()
 const prop = (component, name) => components[component].props.find((entry) => entry.name === name)
@@ -13,11 +13,47 @@ const prop = (component, name) => components[component].props.find((entry) => en
 test('a prop has the type, the default and the description that the sources declare', () => {
 	assert.equal(prop('UIPage', 'as').type, 'div | main', 'a union of literals is written out, not by the name of its alias')
 	assert.equal(prop('UIPage', 'as').default, 'main', 'the default of a destructuring in defineProps')
-	assert.equal(prop('UIPage', 'id').default, undefined, 'the name of a constant is not shown')
+	assert.equal(prop('UIPage', 'id').default, 'contenido', 'a constant gives its value, not its name')
 	assert.equal(prop('UIHeader', 'sticky').default, 'true', 'the default of the argument of defineProps')
 	assert.equal(prop('UIHeader', 'brand').type, 'UIBrand', 'a type that is no union of literals keeps the name its declaration writes')
 	assert.match(prop('UIApp', 'toastMax').description, /^Cuántos avisos/)
 })
+
+const defaultSources = [
+	['the JSDoc of a boolean that is true', 'UIModal', 'closeOnEscape', 'true'],
+	['the JSDoc of a variant', 'UIButton', 'variant', 'solid'],
+	['the JSDoc of a text that two components share', 'UICombobox', 'offset', '0'],
+	['the defaultVariants of the recipe', 'UICard', 'padding', 'md'],
+	['the defaultVariants spread from another recipe', 'UICombobox', 'searchable', 'false'],
+	['nothing when the recipe value is not one the prop takes', 'UIPopover', 'role', undefined],
+]
+
+for (const [source, component, propName, expected] of defaultSources) {
+	test(`the default of a prop comes from ${source}`, () => {
+		assert.equal(prop(component, propName).default, expected)
+	})
+}
+
+const size = { control: 'select', options: ['sm', 'md', 'lg'] }
+const statements = [
+	['a quoted literal', '`"md"` por defecto.', size, 'md'],
+	['a literal with a gloss', '`"md"` (48rem) por defecto.', size, 'md'],
+	['a literal before the parenthesis', '`sm`, `md` (por defecto) o `lg`.', size, 'md'],
+	['a literal inside the parenthesis', 'Pequeño (`sm`, por defecto) o grande.', size, 'sm'],
+	['the first of two', '`0` por defecto y `300` con `manual`.', { control: 'number' }, '0'],
+	['a bare number', 'Espera antes de abrir; 0 por defecto.', { control: 'number' }, '0'],
+	['a boolean after the words', 'Por defecto, `true`.', { control: 'boolean' }, 'true'],
+	['a condition of another prop', 'Con `mode="hint"`, `"md"` por defecto.', size, undefined],
+	['a boolean that depends on the data', 'Por defecto, `true` si `href` empieza por `https://`.', { control: 'boolean' }, undefined],
+	['a value the control does not take', '`"xl"` por defecto.', size, undefined],
+	['a message key', 'Por defecto, `popover.label`.', { control: 'text' }, undefined],
+]
+
+for (const [name, description, editing, expected] of statements) {
+	test(`the default that a JSDoc states: ${name}`, () => {
+		assert.equal(describedDefault(description, editing, 'UIBox'), expected)
+	})
+}
 
 test('a prop is required only when every alternative of the type of the props asks for it', () => {
 	assert.equal(prop('UICopyButton', 'value').required, true)

@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **`api.json`: la API de cada componente en un archivo.** El paquete publica, junto a `since.json` y `catalog.json`, el archivo `@meekojs/ui/api.json` con las props, los modelos, los snippets, los eventos y los slots de cada componente: su tipo, su descripción, su valor por defecto, la versión que los añadió y el control con el que se editan. Una herramienta ya no tiene que analizar las fuentes para saberlo.
+- **`api.json`: la API de cada componente en un archivo.** El paquete publica, junto a `since.json` y `catalog.json`, el archivo `@meekojs/ui/api.json` con las props, los modelos, los snippets, los eventos y los slots de cada componente: su tipo, su descripción, su valor por defecto (el de `defineProps`, el que dice su JSDoc o el de `defaultVariants` de su receta), la versión que los añadió y el control con el que se editan. Una herramienta ya no tiene que analizar las fuentes para saberlo.
 - **`since.json` incluye `toastMax` y el snippet por defecto de `UIApp`.** Faltaban, así que `meeko check` (MEEK153) no avisaba de `<UIApp bind:toastMax>` en una app que declara una versión anterior a la 1.16.
 
 ## 2.7.0 — 2026-12-22

@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 /*
  * The public API of the components, read from their sources with the TypeScript checker: the type and the
- * description of a prop come from the JSDoc of `UI<Name>Props` (the same text the editor shows), the default from
- * `defineProps`, and the models, snippets and events from their macros in the `<script>` of the component.
+ * description of a prop come from the JSDoc of `UI<Name>Props` (the same text the editor shows), and the models,
+ * snippets and events from their macros in the `<script>` of the component. The default of a prop is the one of
+ * `defineProps` and, without it, the one its JSDoc states or else the `defaultVariants` of its recipe.
  */
 
 /** The root of the repository with `/`, as TypeScript names the files it asks the host for, also on Windows. */
@@ -107,13 +108,14 @@ const literalText = (node: ts.Expression): string => (ts.isStringLiteral(node) ?
 
 /**
  * The defaults that a component gives its props: in the destructuring, `const { a = 'x' } = defineProps<…>()`, or in the
- * argument, `defineProps<…>({ a: 'x' })`. A default that is a constant is left out: its name says nothing to the
- * reader, and the JSDoc of the prop gives the value.
+ * argument, `defineProps<…>({ a: 'x' })`. A constant gives its literal value, and is left out if it has none.
  */
-function propDefaults(source: ts.SourceFile): Map<string, string> {
+function propDefaults(checker: ts.TypeChecker, source: ts.SourceFile): Map<string, string> {
 	const defaults = new Map<string, string>()
 	const add = (name: string, value: ts.Expression): void => {
-		if (!ts.isIdentifier(value)) defaults.set(name, ts.isStringLiteral(value) ? value.text : value.getText())
+		if (!ts.isIdentifier(value)) return void defaults.set(name, ts.isStringLiteral(value) ? value.text : value.getText())
+		const literal = literalValue(checker, checker.getTypeAtLocation(value))
+		if (literal !== undefined) defaults.set(name, String(literal))
 	}
 	for (const {
 		arguments: [argument],
@@ -123,6 +125,78 @@ function propDefaults(source: ts.SourceFile): Map<string, string> {
 		if (ts.isVariableDeclaration(parent) && ts.isObjectBindingPattern(parent.name)) for (const element of parent.name.elements) if (element.initializer) add((element.propertyName ?? element.name).getText(), element.initializer)
 	}
 	return defaults
+}
+
+/**
+ * The ways a JSDoc states a default, each capturing the value: `` `"md"` por defecto ``, `` `"full"` (un círculo) por
+ * defecto ``, `` `md` (por defecto) ``, `` (`inline`, por defecto) ``, `0 por defecto` and `` Por defecto, `1`. ``
+ */
+const statedDefaults: readonly RegExp[] = [
+	/`("[^"`]*"|[\w-]+)`(?:\s*\([^()]*\))?\s+por defecto\b/i,
+	/`("[^"`]*"|[\w-]+)`\s*\((?:[^()]*,\s*)?por defecto\b/i,
+	/`("[^"`]*"|[\w-]+)`,\s+por defecto\)/i,
+	/(?:^|\s)(\d+) por defecto\b/i,
+	/por defecto, `(\d+|true|false)`(?=\.|$)/i,
+]
+
+/** A default that only holds with another prop, `` con `mode="hint"`, `"tooltip"` por defecto ``, is not the default. */
+const conditional = /\bcon `[\w-]+="[^"`]*"`,\s*$/i
+
+/** A value as a default, if the control of the prop can take it. */
+function fitting(value: string | undefined, { control, options }: Editing): string | undefined {
+	if (value === undefined) return undefined
+	if (control === 'select') return options?.some((option) => String(option) === value) ? value : undefined
+	if (control === 'boolean') return value === 'true' || value === 'false' ? value : undefined
+	return value
+}
+
+/**
+ * The default that the JSDoc of a prop states for a component: an option of a `select`, `true` or `false` for a
+ * boolean, a number or a quoted text otherwise. The earliest statement wins: `0 por defecto y 300 con…` is `0`. A text
+ * that two components share may give one to each: `` 4 en `<UISelect>` y 0 en `<UICombobox>` ``.
+ */
+export function describedDefault(description: string, editing: Editing, component: string): string | undefined {
+	const own = new RegExp(`(\\d+) en \`<${component}>\``).exec(description)?.[1]
+	if (own !== undefined) return fitting(own, editing)
+	const stated = statedDefaults
+		.map((pattern) => pattern.exec(description))
+		.filter((match) => match !== null)
+		.filter((match) => !conditional.test(description.slice(0, match.index)))
+		.sort((left, right) => left.index - right.index)[0]?.[1]
+	if (stated === undefined) return undefined
+	if (stated.startsWith('"')) return fitting(stated.slice(1, -1), editing)
+	// Without quotes, a word is a value only where the control lists its values: elsewhere it names something else.
+	return editing.control === 'select' || editing.control === 'boolean' || /^\d+$/.test(stated) ? fitting(stated, editing) : undefined
+}
+
+/** The `defaultVariants` of a recipe, `const x = defineTheme({ … })`, with those of the recipes it extends or spreads. */
+function variantDefaults(checker: ts.TypeChecker, recipe: ts.Node): Map<string, string> {
+	let symbol = checker.getSymbolAtLocation(recipe)
+	if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
+	const declaration = symbol?.valueDeclaration
+	const initializer = declaration && ts.isVariableDeclaration(declaration) ? declaration.initializer : undefined
+	const argument = initializer && ts.isCallExpression(initializer) ? initializer.arguments[0] : undefined
+	if (!argument || !ts.isObjectLiteralExpression(argument)) return new Map()
+	const property = (name: string): ts.Expression | undefined => argument.properties.filter(ts.isPropertyAssignment).find((entry) => entry.name.getText() === name)?.initializer
+	const extended = property('extend')
+	const defaults = extended ? variantDefaults(checker, extended) : new Map<string, string>()
+	const own = property('defaultVariants')
+	if (!own || !ts.isObjectLiteralExpression(own)) return defaults
+	for (const entry of own.properties) {
+		if (ts.isSpreadAssignment(entry) && ts.isPropertyAccessExpression(entry.expression)) for (const [name, value] of variantDefaults(checker, entry.expression.expression)) defaults.set(name, value)
+		else if (ts.isPropertyAssignment(entry)) defaults.set(entry.name.getText(), literalText(entry.initializer))
+	}
+	return defaults
+}
+
+/** The defaults of the recipes whose variants `theme.ts` publishes as `…ThemeProps = ThemeVariants<typeof x>`. */
+function recipeDefaults(checker: ts.TypeChecker, themeProps: readonly ts.Symbol[]): Map<string, string> {
+	return new Map(
+		themeProps
+			.flatMap((symbol) => symbol.getDeclarations() ?? [])
+			.flatMap((declaration) => (ts.isTypeAliasDeclaration(declaration) && ts.isTypeReferenceNode(declaration.type) ? (declaration.type.typeArguments ?? []) : []))
+			.flatMap((argument) => (ts.isTypeQueryNode(argument) ? [...variantDefaults(checker, argument.exprName)] : [])),
+	)
 }
 
 /** The models of a component, `defineModel<T>(name?, { default })`. */
@@ -309,8 +383,10 @@ export function readComponents(): Record<string, SourceComponent> {
 		if (!symbol) throw new Error(`${name}: neither its types.ts nor @meekojs/ui/runtime export ${name}Props`)
 		const type = checker.getDeclaredTypeOfSymbol(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
 		const script = program.getSourceFile(`${path}.ts`)!
-		const defaults = propDefaults(script)
-		const variants = new Set([...beside('theme.ts').values()].filter((exported) => exported.name.endsWith('ThemeProps')).flatMap((exported) => checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(exported)).map((variant) => variant.name)))
+		const defaults = propDefaults(checker, script)
+		const themeProps = [...beside('theme.ts').values()].filter((exported) => exported.name.endsWith('ThemeProps'))
+		const variants = new Set(themeProps.flatMap((exported) => checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(exported)).map((variant) => variant.name)))
+		const recipe = recipeDefaults(checker, themeProps)
 		const props: SourceProp[] = []
 		const undeclared: string[] = []
 		const objects: Array<{ readonly name: string; readonly type: ts.Type }> = []
@@ -330,20 +406,22 @@ export function readComponents(): Record<string, SourceComponent> {
 				slots = checker.getPropertiesOfType(checker.getNonNullableType(propertyType)).map((slot) => slot.name)
 				continue
 			}
-			const value = defaults.get(property.name)
+			const description = ts.displayPartsToString(property.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim()
+			const edited = editing(checker, propertyType)
+			const value = defaults.get(property.name) ?? describedDefault(description, edited, name) ?? fitting(recipe.get(property.name), edited)
 			const shape = arrayShape(checker, propertyType)
 			objects.push({ name: property.name, type: propertyType })
 			props.push({
 				name: property.name,
 				type: typeText(checker, propertyType, declaration),
-				description: ts.displayPartsToString(property.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim(),
+				description,
 				...(value === undefined ? {} : { default: value }),
 				// Only if every alternative of a union asks for it: `aria-label` of <UIButton> is required in an icon button alone.
 				required: (type.isUnion() ? type.types : [type]).every((member) => {
 					const own = checker.getPropertyOfType(member, property.name)
 					return own !== undefined && !(own.flags & ts.SymbolFlags.Optional)
 				}),
-				...editing(checker, propertyType),
+				...edited,
 				...(shape ? { shape } : {}),
 			})
 		}

@@ -50,7 +50,7 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 `{ version, components: { UIButton: { … } } }`. Cada componente tiene:
 
 - `group` y `summary` (en inglés), `since` y, si no lo registra el módulo principal, `module` (`"@meekojs/ui/editor"`).
-- `props`: `{ name, type, description, default?, since?, required?, control, options?, shape? }`. `description` es el JSDoc, en español. `shape` es la forma corta de un array de objetos (`{value, label, disabled?}[]`).
+- `props`: `{ name, type, description, default?, since?, required?, control, options?, shape? }`. `description` es el JSDoc, en español. `default` sale de `defineProps`; sin él, de lo que afirme el JSDoc (`` `"md"` por defecto ``) y, si no, de `defaultVariants` de la receta; lo que depende de otra prop no tiene `default`. `shape` es la forma corta de un array de objetos (`{value, label, disabled?}[]`).
 - `models`: `{ name, type, default?, since?, control, options? }`. `name` es como se enlaza: `model` o `model:open`.
 - `snippets` y `events`: `{ name, params, since? }`. Un nombre con `<…>` (`panel-<id>`, `<key>`) es uno por clave.
 - `slots`: las partes que admite `ui`, que no sale en `props`. `attributes`: si los demás atributos llegan a la raíz.
