@@ -1,6 +1,6 @@
 # @meekojs/ui
 
-Componentes, temas y tokens de Meeko. Repositorio de un solo paquete, sin workspace; antes vivía en el [monorepo de Meeko](https://github.com/meekojs/meeko), que sigue teniendo su documentación pública ([ui.meekojs.com](https://ui.meekojs.com)). Es la única fuente de diseño de las webs de Meeko: lo que les falte se añade aquí. El contrato visual está en [DESIGN.md](DESIGN.md); léelo antes de tocar estilos.
+Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (el workspace sólo añade `playground/`, privado); antes vivía en el [monorepo de Meeko](https://github.com/meekojs/meeko), que sigue teniendo su documentación pública ([ui.meekojs.com](https://ui.meekojs.com)). Es la única fuente de diseño de las webs de Meeko: lo que les falte se añade aquí. El contrato visual está en [DESIGN.md](DESIGN.md); léelo antes de tocar estilos.
 
 ## Estructura
 
@@ -9,6 +9,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete, sin worksp
 - `src/app/styles/`: hojas CSS y tokens.
 - `src/app/composables/`, `plugins/`, `utils/`: lógica compartida. Busca ahí antes de escribir otra.
 - `src/editor/`: editor de Markdown, como módulo aparte.
+- `playground/`: app Meeko local para probar los componentes uno por uno; no se publica ni se despliega (ver [Playground](#playground)).
 - `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: pruebas `node:test`; auxiliares en `tests/helpers/` y contratos de tipos en `tests/types/`.
 
@@ -18,6 +19,7 @@ Requiere Node.js 24+ y pnpm 12.14.0.
 
 - `pnpm install`, `pnpm build`, `pnpm check`, `pnpm lint`, `pnpm format:check`.
 - `pnpm generate` escribe todo lo generado; `pnpm generate:check` falla si algo no está al día.
+- `pnpm dev` abre el playground en `http://localhost:4180`; `pnpm playground:check` comprueba sus tipos y `pnpm playground:build` lo construye.
 - `pnpm test` construye y ejecuta `tests/*.test.mjs`; `pnpm test:e2e`, las de navegador.
 
 ## Reglas
@@ -56,6 +58,12 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 - `slots`: las partes que admite `ui`, que no sale en `props`. `attributes`: si los demás atributos llegan a la raíz.
 
 `since` sólo aparece en un miembro posterior a su componente. `control` es con qué se edita el valor: `select` (con todos sus literales en `options`, que pueden ser textos, números o booleanos), `boolean`, `number`, `text` o `none`. Un tipo que admite texto, número o booleano además de otra cosa (`string | Date`) toma ese control, porque lo que escribe siempre vale; un parámetro de tipo, el de su restricción; y un único literal, `none`.
+
+## Playground
+
+- Cada componente tiene su página, con controles generados desde `api.json`, el estado en la URL y el código para copiar. `pnpm dev` compila los componentes desde `src/`, así que un cambio se ve sin reiniciar.
+- **Un componente nuevo necesita su demo**: `playground/app/demos/<Nombre>.meeko`, que reparte `props.values` sobre el componente y anota sus eventos con `useDemo()`. Los valores de partida y la forma del escenario van en `playground/app/utils/presets.ts`.
+- El código que se copia sale de la demo (`playground/app/utils/code.ts`): `tests/playground-code.test.mjs` compila el de todos los componentes, y `tests/playground.e2e.mjs` los abre todos en el navegador.
 
 ## Pruebas
 
