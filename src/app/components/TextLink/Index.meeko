@@ -16,7 +16,7 @@
 
 	const theme = uiTheme('textLink', () => ({ class: ownClass, ui }))
 
-	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{ /** Al pulsar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación. */ click: [event: MouseEvent] }>()
 
 	const snippets = defineSnippets<TextLinkSnippets>()
 

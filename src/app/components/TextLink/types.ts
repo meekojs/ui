@@ -72,14 +72,16 @@ export interface TextLinkSnippets {
 }
 
 /**
- * Props de `<UITextLink>`, un enlace de texto: dentro de un párrafo o suelto, sin la caja de un control. Es el enlace de
- * `UIProse` (el acento de la superficie, subrayado), y `color`, `underline`, `size` y `weight` lo ajustan; para un enlace
- * con aspecto de botón está `UILink`. Recibe `href` (cualquier URL) o `to` (una ruta de la aplicación con `params`,
- * `search`, `resolve` y `match` tipados, que navega con `<MeekoLink>`); los dos a la vez son un error de tipos. Un `href`
- * que empieza por `http://` o `https://` se abre en una pestaña nueva, con un icono y un aviso para lectores de
- * pantalla, salvo con `bind:external="false"`. Reenvía `target`, `rel`, `download`, `hreflang`, `lang`, `id`, `aria-*` y
- * `data-*`, y emite `click`. `ui` añade clases a sus
- * partes: `base`, `start`, `end` e `icon`.
+ * Un enlace de texto, dentro de un párrafo o suelto, sin la caja de un control. Para un enlace con aspecto de botón,
+ * `UILink`.
+ *
+ * Recibe `href` (cualquier URL) o `to` (una ruta de la aplicación, con `params`, `search`, `resolve` y `match` tipados,
+ * que navega con `<MeekoLink>`); los dos a la vez son un error de tipos. Un `href` que empieza por `http://` o
+ * `https://` se abre en una pestaña nueva salvo con `bind:external="false"`. Reenvía `target`, `rel`, `download`,
+ * `hreflang`, `lang`, `id`, `aria-*` y `data-*`.
+ *
+ * **Accesibilidad.** Es un `<a>` subrayado por defecto: si quitas el subrayado dentro de un párrafo, no dejes que sólo
+ * el color lo distinga. El que abre otra pestaña lo dice con un icono y un aviso para lectores de pantalla.
  *
  * @since 1.16.0
  * @example

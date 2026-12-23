@@ -15,7 +15,18 @@
 
 	const theme = uiTheme('tabs', () => props)
 
-	const emit = defineEmits<{ change: [value: Value]; shown: [value: Value] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando el lector elige otra pestaña, con clic o teclado; lleva su `value`. No se emite si el modelo cambia
+		 * desde código.
+		 */
+		change: [value: Value]
+		/**
+		 * Cuando el panel nuevo ya es visible y puede recibir el foco, también si el modelo cambió desde código; lleva su
+		 * `value`. No se emite en el primer render.
+		 */
+		shown: [value: Value]
+	}>()
 
 	const model = defineModel<Value | undefined>({ default: undefined })
 

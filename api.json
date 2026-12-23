@@ -4125,13 +4125,13 @@
 			"group": "navigation",
 			"summary": "In-page contents",
 			"since": "1.8.0",
-			"notes": "Props de `<UITableOfContents>`: el índice de la página. Los enlaces funcionan sin JavaScript. La entrada activa la marca `aria-current=\"location\"`, que mantiene en todos los navegadores un `IntersectionObserver` mínimo tras hidratar. `active` lo sustituye. `ui` añade clases a sus slots: `base` (el `<nav>`), `title`, `list`, `link`, y en la vista `collapsible`, `collapsible` (el `<details>`, que recibe `class`), `summary`, `chevron` y `panel`.",
+			"notes": "El índice de la página, con enlaces a sus encabezados y la entrada que se está leyendo marcada. En una columna lateral, como la de `<UILayoutDocs>`, usa `aside`; en la columna de contenido, `layout=\"collapsible\"`, un `<details>` que se cierra al elegir.\n\nLos enlaces funcionan sin JavaScript; el seguimiento de la entrada activa llega al hidratar, y `active` lo sustituye. Sin entradas no pinta nada. Los niveles 3 y 4 se sangran.\n\n**Accesibilidad.** Es un `<nav>` llamado `label` y la entrada activa lleva `aria-current=\"location\"`.",
 			"attributes": false,
 			"props": [
-				{"name":"entries","type":"readonly UITableOfContentsEntry[]","description":"Entradas, en el orden de la página.","required":true,"control":"none","shape":"{id, text, level}[]"},
+				{"name":"entries","type":"readonly UITableOfContentsEntry[]","description":"Las entradas, en el orden de la página: el `id` de cada encabezado, su `text` y su `level`.","required":true,"control":"none","shape":"{id, text, level}[]"},
 				{"name":"active","type":"string","description":"`id` de la entrada activa, si la controla la aplicación; desactiva el seguimiento del scroll.","control":"text"},
 				{"name":"layout","type":"aside | collapsible","description":"Vista; `\"aside\"` por defecto.","default":"aside","since":"1.12.0","control":"select","options":["aside","collapsible"]},
-				{"name":"label","type":"string","description":"Título y `aria-label`.","control":"text"},
+				{"name":"label","type":"string","description":"Título visible del índice y nombre de su `<nav>`; por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz: el `<nav>` (`ui.base`) o, en la vista `collapsible`, el `<details>` (`ui.collapsible`).","control":"text"}
 			],
 			"models": [],
@@ -4153,11 +4153,11 @@
 			"group": "navigation",
 			"summary": "In-page tabs",
 			"since": "1.8.0",
-			"notes": "Props de `<UITabs>`, pestañas que cambian un panel de la misma página: `tablist`, `tab` y `tabpanel`, con flechas, `Inicio` y `Fin`. El modelo por defecto es el `value` elegido; sin él, la primera pestaña habilitada. Para pestañas que cambian de ruta, usa `<UINavigationTabs>`, que son enlaces. `on:change(value)` avisa de la pestaña que elige el lector y `on:shown(value)`, cuando el panel nuevo ya es visible (sin `hidden`, y puede recibir el foco), también si el modelo cambió desde código: en un formulario por pasos, ahí se enfoca el campo con error. Si el modelo cambia varias veces seguidas, sólo avisa de la pestaña que queda visible, y no lo hace con la del primer render. Un panel con contenido que carga espera por separado, con los snippets `loading` y `error`, y con `lazy` no lo monta hasta que se visita.",
+			"notes": "Pestañas que cambian un panel de la misma página. Para pestañas que cambian de ruta, `<UINavigationTabs>`, que son enlaces.\n\nEl modelo es el `value` elegido; sin él, la primera pestaña habilitada. El contenido de cada una va en el snippet `panel-<value>`. La elegida ya se ve en el HTML del servidor. Un panel con contenido que carga espera por separado, con `loading` y `error`, y con `lazy` no se monta hasta que se visita. En un formulario por pasos, enfoca el campo con error desde `on:shown`.\n\n**Accesibilidad.** `tablist`, `tab` y `tabpanel`; nombra la lista con `label` o `labelledBy`. Las flechas cambian de pestaña y vuelven al otro extremo, saltando las deshabilitadas (se invierten de derecha a izquierda), e `Inicio` y `Fin` van a la primera y a la última. El tabulador entra en la elegida y sigue en su panel.",
 			"attributes": false,
 			"props": [
-				{"name":"items","type":"readonly UITabsItem<Value>[]","description":"Las pestañas, en orden.","required":true,"control":"none","shape":"{value, label, disabled?}[]"},
-				{"name":"label","type":"string","description":"`aria-label` de la lista de pestañas.","control":"text"},
+				{"name":"items","type":"readonly UITabsItem<Value>[]","description":"Las pestañas, en orden: cada una con su `value`, su `label` y, si no se puede elegir, `disabled`.","required":true,"control":"none","shape":"{value, label, disabled?}[]"},
+				{"name":"label","type":"string","description":"Nombre accesible de la lista de pestañas (`aria-label`).","control":"text"},
 				{"name":"labelledBy","type":"string","description":"`aria-labelledby` de la lista de pestañas, si un título visible ya la nombra.","control":"text"},
 				{"name":"class","type":"string","description":"Clases del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"id","type":"string","description":"`id` del elemento raíz.","control":"text"},
@@ -4175,8 +4175,8 @@
 				{"name":"panel-<value>","description":"El contenido de la pestaña con ese `value`.","params":[]}
 			],
 			"events": [
-				{"name":"change","params":["value"]},
-				{"name":"shown","params":["value"],"since":"2.2.0"}
+				{"name":"change","description":"Cuando el lector elige otra pestaña, con clic o teclado; lleva su `value`. No se emite si el modelo cambia desde código.","params":["value"]},
+				{"name":"shown","description":"Cuando el panel nuevo ya es visible y puede recibir el foco, también si el modelo cambió desde código; lleva su `value`. No se emite en el primer render.","params":["value"],"since":"2.2.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-tabs"},
@@ -4193,7 +4193,7 @@
 			"group": "actions",
 			"summary": "Text with its element and the type scale",
 			"since": "1.16.0",
-			"notes": "Props de `<UIText>`, un texto con el elemento que pide su contenido (`as`: un párrafo, un título, una etiqueta, una fecha…) y la escala tipográfica de UI. Sin props es un `<span>` que hereda el tamaño, el color, el peso y la familia del texto que lo rodea; cada prop fija sólo lo suyo. `size` es un paso de la escala (`xs`… `6xl`, con el interlineado y el interletrado de cada uno) o un papel (`body`, `lead`, `heading-sm`… `heading-xl`, `display`) que lee sus tokens `--ui-text-<papel>-size`, `-line-height` y `-tracking`, así que la aplicación da su escala a todos los textos a la vez. El tamaño no depende de la etiqueta: un `<h2>` puede tener el tamaño de un `heading-sm`. Los demás atributos, como `id`, `for` o `datetime`, llegan al elemento.",
+			"notes": "Un texto con el elemento que pide su contenido (`as`: párrafo, título, etiqueta, fecha…) y la escala tipográfica de UI. Para HTML o Markdown entero, `<UIProse>`; para un enlace, `<UITextLink>`.\n\nSin props es un `<span>` que hereda tamaño, color, peso y familia del texto que lo rodea; cada prop fija sólo lo suyo. El tamaño no depende de la etiqueta: un `<h2>` puede medir como un `heading-sm`. Los papeles (`body`, `lead`, `heading-*`, `display`) leen sus tokens `--ui-text-*`, así la app cambia todos a la vez. Los demás atributos, como `id`, `for` o `datetime`, llegan al elemento.\n\n**Accesibilidad.** La semántica la da `as`: elige el nivel de título por el orden de la página, no por su tamaño.",
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"abbr | blockquote | caption | cite | code | dd | del | div | dt | em | figcaption | h1 | h2 | h3 | h4 | h5 | h6 | ins | label | legend | li | mark | output | p | pre | q | s | small | span | strong | sub | sup | time","description":"Elemento HTML del texto, el que da semántica a su contenido; `\"span\"` por defecto.","default":"span","control":"select","options":["abbr","blockquote","caption","cite","code","dd","del","div","dt","em","figcaption","h1","h2","h3","h4","h5","h6","ins","label","legend","li","mark","output","p","pre","q","s","small","span","strong","sub","sup","time"]},
@@ -4218,7 +4218,7 @@
 			"group": "actions",
 			"summary": "Text link inside a paragraph (`UILink` is the button-looking one)",
 			"since": "1.16.0",
-			"notes": "Props de `<UITextLink>`, un enlace de texto: dentro de un párrafo o suelto, sin la caja de un control. Es el enlace de `UIProse` (el acento de la superficie, subrayado), y `color`, `underline`, `size` y `weight` lo ajustan; para un enlace con aspecto de botón está `UILink`. Recibe `href` (cualquier URL) o `to` (una ruta de la aplicación con `params`, `search`, `resolve` y `match` tipados, que navega con `<MeekoLink>`); los dos a la vez son un error de tipos. Un `href` que empieza por `http://` o `https://` se abre en una pestaña nueva, con un icono y un aviso para lectores de pantalla, salvo con `bind:external=\"false\"`. Reenvía `target`, `rel`, `download`, `hreflang`, `lang`, `id`, `aria-*` y `data-*`, y emite `click`. `ui` añade clases a sus partes: `base`, `start`, `end` e `icon`.",
+			"notes": "Un enlace de texto, dentro de un párrafo o suelto, sin la caja de un control. Para un enlace con aspecto de botón, `UILink`.\n\nRecibe `href` (cualquier URL) o `to` (una ruta de la aplicación, con `params`, `search`, `resolve` y `match` tipados, que navega con `<MeekoLink>`); los dos a la vez son un error de tipos. Un `href` que empieza por `http://` o `https://` se abre en una pestaña nueva salvo con `bind:external=\"false\"`. Reenvía `target`, `rel`, `download`, `hreflang`, `lang`, `id`, `aria-*` y `data-*`.\n\n**Accesibilidad.** Es un `<a>` subrayado por defecto: si quitas el subrayado dentro de un párrafo, no dejes que sólo el color lo distinga. El que abre otra pestaña lo dice con un icono y un aviso para lectores de pantalla.",
 			"attributes": true,
 			"props": [
 				{"name":"href","type":"string","description":"URL de destino: otra web, un ancla de la página, un `mailto:` o un `tel:`.","control":"text"},
