@@ -4,9 +4,8 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 
 ## Estructura
 
-- `src/app/components/<Nombre>/`: cada componente en su carpeta, con su `.meeko`, `theme.ts` y `types.ts`.
-- `src/app/theme/base/`: recetas compartidas por varios componentes.
-- `src/app/styles/`: hojas CSS y tokens.
+- `src/app/components/<Nombre>/`: cada componente en su carpeta, con su `.meeko`, `style.css` y `types.ts`.
+- `src/app/styles/`: tokens, capas y hojas comunes; `shared/` lleva lo que comparten varios componentes.
 - `src/app/composables/`, `plugins/`, `utils/`: lógica compartida. Busca ahí antes de escribir otra.
 - `src/editor/`: editor de Markdown, como módulo aparte.
 - `playground/`: app Meeko local para probar los componentes uno por uno; no se publica ni se despliega (ver [Playground](#playground)).
@@ -26,6 +25,7 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 
 - Lee el token `--ui-*` de uso y contextual (`--ui-foreground`, `--ui-border`), no un paso de la escala ni un valor suelto. Un color o un tamaño literal sólo entra en `tokens.css` y `palette.css`.
 - El tema se resuelve con `data-theme` y los tokens: no escribas reglas por tema.
+- Los componentes son CSS puro: ninguna utilidad de Tailwind en `src/`. Nombres de clase, capas y reglas de una hoja: [«Hojas y clases»](DESIGN.md#hojas-y-clases).
 - Plataforma antes que JavaScript. Cada componente funciona con teclado, tiene nombre accesible y respeta `prefers-reduced-motion`.
 - TypeScript, identificadores en inglés y JSDoc público en español. Los imports relativos en `src/` no llevan `.js`. No edites `dist/`.
 - Versiones literales en `package.json`, sin catálogo. `@meekojs/meeko` es peer y devDependency: si usas algo nuevo del núcleo, sube el mínimo del peer. `core-main.yml` prueba cada día contra su `main`.
@@ -37,15 +37,15 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 
 Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo al añadir, quitar o cambiar props, snippets, eventos, modelos, exportaciones o la versión.
 
-| Archivo                                                          | Qué es                                                             |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/app/theme/base/treatments.ts`, `src/app/theme/base/hues.ts` | Clases de cada variante y nombres de los tonos crudos.             |
-| `src/app/styles/hues.css` y el gris alfa de `styles/palette.css` | Escalas de `@radix-ui/colors`.                                     |
-| `since.json`                                                     | Versión que añadió cada símbolo; la lee `meeko check` (MEEK153).   |
-| `catalog.json`                                                   | Una línea por entrada de `exports` y por componente, para agentes. |
-| `api.json`                                                       | API de cada componente, para el playground y la documentación.     |
+| Archivo                                                                               | Qué es                                                             |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `hues.css`, `tailwind-hues.css` y el gris alfa de `palette.css`, en `src/app/styles/` | Escalas de `@radix-ui/colors`.                                     |
+| `src/app/styles/component-sheets.css`                                                 | Importa la hoja de cada componente.                                |
+| `since.json`                                                                          | Versión que añadió cada símbolo; la lee `meeko check` (MEEK153).   |
+| `catalog.json`                                                                        | Una línea por entrada de `exports` y por componente, para agentes. |
+| `api.json`                                                                            | API de cada componente, para el playground y la documentación.     |
 
-Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada componente en `scripts/generate/components.json`, y la descripción de cada entrada de `exports` en `scripts/generate/metadata.ts`. Un componente o una entrada sin su línea, o una prop sin JSDoc, hacen fallar la generación.
+Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada componente en `scripts/generate/components.json`, y la descripción de cada entrada de `exports` en `scripts/generate/metadata.ts`. Un componente o una entrada sin su línea, una prop, un snippet o un evento sin JSDoc, o una parte sin su clase en la hoja, hacen fallar la generación.
 
 `since.json` y `catalog.json` son su propia historia: cada símbolo conserva su versión y uno nuevo queda como `unreleased` hasta que sube la `version` de `package.json`, que se la pone. Por eso la subida de versión es lo último que entra antes de la etiqueta: lo que se añada después se marcaría como de la siguiente.
 
@@ -54,10 +54,10 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 `{ version, components: { UIButton: { … } } }`. Cada componente tiene:
 
 - `group` y `summary` (en inglés), `since` y, si no lo registra el módulo principal, `module` (`"@meekojs/ui/editor"`).
-- `props`: `{ name, type, description, default?, since?, required?, control, options?, shape? }`. `description` es el JSDoc, en español. `default` sale de `defineProps`; sin él, de lo que afirme el JSDoc (`` `"md"` por defecto ``) y, si no, de `defaultVariants` de la receta; lo que depende de otra prop no tiene `default`. `shape` es la forma corta de un array de objetos (`{value, label, disabled?}[]`).
+- `props`: `{ name, type, description, default?, since?, required?, control, options?, shape? }`. `description` es el JSDoc, en español. `default` sale de `defineProps`; sin él, de lo que afirme el JSDoc (`` `"md"` por defecto ``) y, si no, del valor que la plantilla pasa a `look()`; lo que depende de otra prop no tiene `default`. `shape` es la forma corta de un array de objetos (`{value, label, disabled?}[]`).
 - `models`: `{ name, type, default?, since?, control, options? }`. `name` es como se enlaza: `model` o `model:open`.
-- `snippets` y `events`: `{ name, params, since? }`. Un nombre con `<…>` (`panel-<id>`, `<key>`) es uno por clave.
-- `slots`: las partes que admite `ui`, que no sale en `props`. `attributes`: si los demás atributos llegan a la raíz.
+- `snippets` y `events`: `{ name, description, params, since? }`. Un nombre con `<…>` (`panel-<id>`, `<key>`) es uno por clave.
+- `parts`: `{ name, class? }`, las partes que admite `ui`, que no sale en `props`, con su clase. `variables`: `{ name, default? }`, las `--ui-<componente>-*` que lee su hoja. `notes`: el JSDoc del tipo de sus props, con su apartado de accesibilidad. `attributes`: si los demás atributos llegan a la raíz.
 
 `since` sólo aparece en un miembro posterior a su componente. `control` es con qué se edita el valor: `select` (con todos sus literales en `options`, que pueden ser textos, números o booleanos), `boolean`, `number`, `text` o `none`. Un tipo que admite texto, número o booleano además de otra cosa (`string | Date`) toma ese control, porque lo que escribe siempre vale; un parámetro de tipo, el de su restricción; y un único literal, `none`.
 
@@ -70,7 +70,7 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 ## Pruebas
 
 - Leen `dist/`: ejecuta antes `bun run build`. Después, `bun test tests/<archivo>.test.mjs --timeout 120000` (sin él, Bun corta cada prueba a los 5 s). Se escriben con `node:test` y también pasan con `node --test`, que es como las ejecuta `core-main.yml`. Ejecuta sólo las afectadas por el cambio.
-- Al tocar un `theme.ts` o una hoja, incluye `tests/tokens.test.mjs`: recorre todos los componentes.
+- Al tocar una hoja, incluye `tests/tokens.test.mjs` y `tests/css-architecture.test.mjs`: recorren todos los componentes. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
 - Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
 - Las que abren también Firefox y WebKit van juntas en un fragmento, el único que los instala en la CI; en local se omiten los que falten.
