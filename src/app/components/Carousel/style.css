@@ -117,6 +117,21 @@
 		}
 	}
 
+	/* Forced colors erase the backgrounds and the shadows: the dots and the one in view take system colors. */
+	@media (forced-colors: active) {
+		.ui-carousel__indicator:not(.ui-carousel__indicator--custom) {
+			background-color: ButtonText;
+			forced-color-adjust: none;
+
+			&[aria-current='true'] {
+				background-color: Highlight;
+			}
+		}
+		.ui-carousel__indicator--custom[aria-current='true']:not(:focus-visible) {
+			outline: calc(var(--ui-border-width) * 2) solid Highlight;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-carousel__indicator {
 			transition: none;

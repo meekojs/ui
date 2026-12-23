@@ -218,3 +218,9 @@ test('the snippet indicator replaces the dot of each indicator with the item, it
 test('perView takes a number or a string', { timeout: 30_000 }, async (context) => {
 	for (const attributes of ['bind:perView="3"', 'perView="3"']) assert.match(await render(context, attributes), /class="[^"]*\bui-carousel--per-view-3\b/, attributes)
 })
+
+test('forced colors keep the indicators on screen, and the one in view apart', async () => {
+	const rules = (await sheetRules('components/Carousel/style.css')).filter((rule) => rule.media === '(forced-colors: active)')
+	assert.equal(rules.find((rule) => rule.selector === '.ui-carousel__indicator:not(.ui-carousel__indicator--custom)')?.declarations['background-color'], 'ButtonText')
+	assert.equal(rules.find((rule) => rule.selector === ".ui-carousel__indicator:not(.ui-carousel__indicator--custom)[aria-current='true']")?.declarations['background-color'], 'Highlight')
+})
