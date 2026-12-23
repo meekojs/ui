@@ -1,0 +1,108 @@
+@import '../../styles/shared/data-list.css';
+
+/*
+ * A big value between its label and its context. With a change, a period, a trend or a link it is a key figure
+ * (`--kpi`): a container, so its parts follow its width. A value never widens its column: it breaks anywhere.
+ */
+@layer ui.components {
+	.ui-stat {
+		align-content: flex-start;
+		gap: var(--ui-stat-gap, var(--ui-space-1));
+	}
+	.ui-stat__label {
+		font-size: var(--ui-stat-label-size, var(--ui-font-size-sm));
+	}
+	.ui-stat__value {
+		font-weight: var(--ui-stat-value-weight, var(--ui-font-weight-semibold));
+		font-size: var(--ui-stat-value-size, var(--ui-font-size-2xl));
+		line-height: inherit;
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-stat__detail {
+		font-size: var(--ui-stat-detail-size, var(--ui-font-size-sm));
+	}
+	/* The change and its period, on one line that wraps. */
+	.ui-stat__change {
+		display: flex;
+		column-gap: var(--ui-space-1-5);
+		flex-wrap: wrap;
+		align-items: baseline;
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	/*
+	 * The arrow and the signed change. Good and bad are step 11 of their tone, the text of a colored surface there;
+	 * the arrow, the sign and the sentence for screen readers tell the direction too.
+	 */
+	.ui-stat__delta {
+		display: inline-flex;
+		align-items: center;
+		align-self: center;
+		gap: var(--ui-space-0-5);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-medium);
+		font-variant-numeric: tabular-nums;
+
+		&:is(.tone-success, .tone-danger) {
+			color: var(--ui-tone-11);
+		}
+	}
+	/* The arrow of a flat change points to the end of the line. */
+	.ui-stat__icon--flat:dir(rtl) {
+		scale: -1 1;
+	}
+	.ui-stat__trend {
+		margin: 0;
+		min-width: 0;
+	}
+	.ui-stat__action {
+		margin: 0;
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+
+	/* The intrinsic width stands in for the one of its content, which a container does not give. */
+	.ui-stat--kpi {
+		contain-intrinsic-inline-size: var(--ui-stat-intrinsic-width);
+		container-type: inline-size;
+	}
+	/* With a trend the sparkline goes beside the value; the gap of its column is its margin, so an empty one takes none. */
+	.ui-stat--trend {
+		grid-template-columns: minmax(0, 1fr) auto;
+
+		> :is(.ui-stat__label, .ui-stat__change, .ui-stat__detail, .ui-stat__action) {
+			grid-column: 1 / -1;
+		}
+		> .ui-stat__value {
+			grid-column-start: 1;
+		}
+		> .ui-stat__trend {
+			grid-row-start: 2;
+			grid-column-start: 2;
+			align-self: center;
+			margin-inline-start: var(--ui-space-4);
+			width: var(--ui-stat-trend-width);
+		}
+	}
+	/* --container-stat-narrow: the value shrinks and the sparkline takes a row of its own, under the change. */
+	@container (width < 20rem) {
+		.ui-stat--kpi > .ui-stat__value {
+			font-size: var(--ui-font-size-xl);
+		}
+		.ui-stat--trend > .ui-stat__trend {
+			grid-row: auto;
+			grid-column: 1 / -1;
+			margin-inline-start: 0;
+			width: auto;
+		}
+	}
+}
+
+/* The <UIHint> after the label, a space away from its text. Here because <UIHint> still paints with its recipe. */
+@layer ui.compose {
+	.ui-stat__hint {
+		margin-inline-start: var(--ui-space-1);
+	}
+}

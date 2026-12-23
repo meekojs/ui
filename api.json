@@ -254,7 +254,7 @@
 			"group": "data",
 			"summary": "Total shared out in rows: label, value as text and a bar proportional to the largest",
 			"since": "2.4.0",
-			"slots": ["base","item","label","link","value","note","bar","indicator"],
+			"slots": ["base","label","link","value","item","note","bar","indicator"],
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIBarListItem[]","description":"Filas en orden de lectura; cada una necesita una `key` única.","required":true,"control":"none","shape":"{key, label, value, note?, to?, href?}[]"},
@@ -527,7 +527,7 @@
 			"group": "data",
 			"summary": "SVG bar/line/area/pie, no library",
 			"since": "1.15.0",
-			"slots": ["base","frame","yAxis","xAxis","tick","plot","svg","grid","baseline","band","bar","area","line","marker","cursor","slice","tooltip","tooltipTitle","tooltipRow","swatch","legend","legendItem","empty","loading","table"],
+			"slots": ["area","base","legend","table","line","marker","svg","loading","slice","grid","bar","empty","frame","yAxis","xAxis","tick","plot","baseline","band","cursor","tooltip","tooltipTitle","tooltipRow","swatch","legendItem"],
 			"attributes": false,
 			"props": [
 				{"name":"data","type":"readonly T[]","description":"Filas de datos, una por categoría, en el orden en que se dibujan.","required":true,"control":"none"},
@@ -1063,11 +1063,11 @@
 			"group": "data",
 			"summary": "Label/value pairs",
 			"since": "1.8.0",
-			"slots": ["base","item","label","value","code","detail"],
+			"slots": ["base","code","label","value","item","detail"],
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIDescriptionItem[]","description":"Datos en orden de lectura.","required":true,"control":"none","shape":"{label, value, detail?, code?, title?, labelLang?}[]"},
-				{"name":"columns","type":"1 | 2 | 3 | '1' | '2' | '3'","description":"Columnas en espacios amplios; una en móvil. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]},
+				{"name":"columns","type":"1 | 2 | 3 | '1' | '2' | '3'","description":"Columnas en espacios amplios, una en móvil; `1` por defecto. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
@@ -2714,7 +2714,7 @@
 			"group": "data",
 			"summary": "Inline mini chart",
 			"since": "1.10.0",
-			"slots": ["area","base","line","svg","dot","tooltip","frame"],
+			"slots": ["area","base","line","svg","dot","frame","tooltip"],
 			"attributes": false,
 			"props": [
 				{"name":"values","type":"readonly number[]","description":"Valores en orden, del más antiguo al más reciente; los que no son números finitos se omiten.","required":true,"control":"none"},
@@ -2784,7 +2784,7 @@
 			"group": "data",
 			"summary": "Key figure",
 			"since": "1.8.0",
-			"slots": ["base","label","hint","value","detail","change","delta","icon","period","trend","action","link"],
+			"slots": ["base","label","link","value","action","icon","hint","detail","change","delta","period","trend"],
 			"attributes": false,
 			"props": [
 				{"name":"href","type":"string","description":"URL del detalle; pinta un `<a>` con su texto propio.","since":"1.10.0","control":"text"},
@@ -2796,18 +2796,18 @@
 				{"name":"rel","type":"string","description":"Relación con el destino; gana sobre el valor por defecto de `target=\"_blank\"`.","since":"1.10.0","control":"text"},
 				{"name":"linkLabel","type":"string","description":"Texto del enlace. Sin él, el mensaje `stat.link` («Ver detalle»), y su nombre accesible añade la etiqueta del dato (`stat.linkName`: «Ver detalle: Visitas»), para que se distinga en la lista de enlaces. Un texto propio es el nombre tal cual: hazlo distinguible, como «Ver todas las visitas».","since":"1.10.0","control":"text"},
 				{"name":"label","type":"string","description":"Nombre del dato. El snippet `label` sustituye su texto en pantalla (por ejemplo, con un icono); el nombre sigue sirviendo para el enlace y el sparkline.","required":true,"control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"value","type":"string | number","description":"Valor presentado por la aplicación; el snippet `value` lo sustituye.","control":"text"},
 				{"name":"hint","type":"string","description":"Ayuda junto a la etiqueta: un `UIHint` (ⓘ) con este texto, que se abre con el puntero, el foco o al pulsarlo. Su clase extra va en `ui.hint`.","since":"1.10.0","control":"text"},
-				{"name":"good","type":"up | down","description":"Qué dirección es buena: `\"up\"` (por defecto) o `\"down\"`, como en un tiempo de respuesta. Con la dirección de `change` da el tono: la buena, de éxito; la otra, de peligro; sin cambio, neutro.","default":"up","since":"1.10.0","control":"select","options":["up","down"]},
+				{"name":"value","type":"string | number","description":"Valor presentado por la aplicación; el snippet `value` lo sustituye.","control":"text"},
 				{"name":"detail","type":"string","description":"Contexto del valor; el snippet `detail` lo sustituye.","control":"text"},
 				{"name":"change","type":"number | string | null","description":"Variación del valor. Un número se formatea con `Intl.NumberFormat` en el idioma del documento, con signo y según `changeFormat`: `12.5` es «+12,5 %». Un texto ya formateado se pinta tal cual, y su signo inicial da la dirección (`-` o `−` baja, `+` o cualquier cifra distinta de cero sube); si no basta, usa `changeDirection`. Pinta una flecha y un texto accesible («Sube 12,5 %»). `null` dice que no hay base de comparación (el periodo anterior vale 0): pinta un guion, o `noChangeLabel`, sin flecha ni color, con un texto accesible («Sin base de comparación») y el sparkline en tono neutro; `undefined` no pinta variación.","since":"1.10.0","control":"text"},
-				{"name":"period","type":"string","description":"Periodo de la comparación, tras la variación: «frente a los 30 días anteriores».","since":"1.10.0","control":"text"},
-				{"name":"trend","type":"readonly number[]","description":"Serie para un `<UISparkline>` junto al valor, de la más antigua a la más reciente. Toma el tono de `change` (sin él, el de acento) y su resumen accesible.","since":"1.10.0","control":"none"},
 				{"name":"noChangeLabel","type":"string","description":"Texto que sustituye a la variación cuando `change` es `null`; por defecto, el mensaje `stat.noChange` («—»).","since":"2.0.0","control":"text"},
 				{"name":"changeFormat","type":"number | percent","description":"Cómo se formatea un `change` numérico: `\"percent\"` (por defecto), en puntos porcentuales sobre 100 (`12.5` es «12,5 %»), o `\"number\"`, el número tal cual.","default":"percent","since":"1.10.0","control":"select","options":["number","percent"]},
 				{"name":"changeDirection","type":"flat | up | down","description":"Dirección de la variación cuando su signo no la dice, como en un texto sin signo; gana sobre el signo.","since":"1.10.0","control":"select","options":["flat","up","down"]},
-				{"name":"trendLabel","type":"string","description":"Nombre accesible del sparkline, en lugar del resumen del mensaje `sparkline.label`.","since":"1.10.0","control":"text"}
+				{"name":"good","type":"up | down","description":"Qué dirección es buena: `\"up\"` (por defecto) o `\"down\"`, como en un tiempo de respuesta. Con la dirección de `change` da el tono: la buena, de éxito; la otra, de peligro; sin cambio, neutro.","default":"up","since":"1.10.0","control":"select","options":["up","down"]},
+				{"name":"period","type":"string","description":"Periodo de la comparación, tras la variación: «frente a los 30 días anteriores».","since":"1.10.0","control":"text"},
+				{"name":"trend","type":"readonly number[]","description":"Serie para un `<UISparkline>` junto al valor, de la más antigua a la más reciente. Toma el tono de `change` (sin él, el de acento) y su resumen accesible.","since":"1.10.0","control":"none"},
+				{"name":"trendLabel","type":"string","description":"Nombre accesible del sparkline, en lugar del resumen del mensaje `sparkline.label`.","since":"1.10.0","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [

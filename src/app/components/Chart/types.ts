@@ -1,8 +1,10 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { ChartOrientation, ChartType } from '../../utils/chart'
-import type { chartTheme, UIChartSize } from './theme'
 
-export type { ChartOrientation, ChartType, UIChartSize }
+export type { ChartOrientation, ChartType }
+
+/** Alto del área de un gráfico: `sm`, `md` o `lg`, de los tokens `--ui-chart-height-*`. */
+export type UIChartSize = 'sm' | 'md' | 'lg'
 
 /**
  * Color de una serie: un color de UI de la paleta de gráficos (`--ui-chart-<color>`), el paso 9 de su escala a una
@@ -37,8 +39,7 @@ export interface UIChartSeries<T> {
  * categoría en un tooltip, y la leyenda resalta la serie que señala el puntero. Las líneas se distinguen también
  * por su trazo y sus marcadores. La entrada respeta `prefers-reduced-motion`. Sin valores que dibujar muestra
  * `emptyText` (o el snippet `empty`, `@since 1.16.0`) en lugar de los ejes, y con `loading` un esqueleto de la misma altura. Con
- * un toque, el punto elegido sigue visible al levantar el dedo hasta tocar fuera del área, pulsar Escape o tocar otro punto. `ui` añade clases a sus slots (véase
- * `chartTheme`).
+ * un toque, el punto elegido sigue visible al levantar el dedo hasta tocar fuera del área, pulsar Escape o tocar otro punto. `ui` añade clases a sus partes: `base`, `frame`, `yAxis`, `xAxis`, `tick`, `plot`, `svg`, `grid`, `baseline`, `band`, `bar`, `area`, `line`, `marker`, `cursor`, `slice`, `tooltip`, `tooltipTitle`, `tooltipRow`, `swatch`, `legend`, `legendItem`, `empty`, `loading`, `table`.
  *
  * @since 1.15.0
  * @example
@@ -52,8 +53,8 @@ export interface UIChartSeries<T> {
  * />
  * ```
  */
-export type UIChartProps<T extends object> = UIThemeProps<
-	typeof chartTheme,
+export type UIChartProps<T extends object> = UIPartProps<
+	'base' | 'frame' | 'yAxis' | 'xAxis' | 'tick' | 'plot' | 'svg' | 'grid' | 'baseline' | 'band' | 'bar' | 'area' | 'line' | 'marker' | 'cursor' | 'slice' | 'tooltip' | 'tooltipTitle' | 'tooltipRow' | 'swatch' | 'legend' | 'legendItem' | 'empty' | 'loading' | 'table',
 	{
 		/** Filas de datos, una por categoría, en el orden en que se dibujan. */
 		data: readonly T[]

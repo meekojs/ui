@@ -4,8 +4,10 @@ import test from 'node:test'
 import { areaPath, barGeometry, chartBands, chartBars, chartFormat, chartPoints, chartScale, cursorKey, indexAt, labelHidden, linePath, markerPath, niceStep, pieSlices, scalePercent, sectorPath, sliceAt, stackSeries } from '../dist/app/utils/chart.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => renderGroup(context, ['Chart', 'Disclosure', 'Table'], template, options)
+const sheet = () => sheetRules('components/Chart/style.css')
 
 const sales = "[{ m: 'Ene', a: 10, b: 4 }, { m: 'Feb', a: 30, b: 12 }, { m: 'Mar', a: 20, b: 8 }]"
 const two = "[{ key: 'a', label: 'Ventas' }, { key: 'b', label: 'Gastos', color: 'success' }]"
@@ -185,7 +187,9 @@ test('right to left: the left and right arrows swap and the pointer measures fro
 test('UIChart renders bars on the server: an image with a summary, axes, grid, legend and a table of the data', async (context) => {
 	const html = await page(context, `<UIChart x="m" bind:data="${sales}" bind:series="${two}" />`)
 	const figure = tag(html, /^<figure/)
-	for (const name of ['@container', 'w-full', 'grid']) assert.ok(classes(figure).includes(name), name)
+	assert.ok(classes(figure).includes('ui-chart--orientation-vertical'))
+	const container = styleOf(await sheet(), '.ui-chart:is(.ui-chart--orientation-vertical, .ui-chart--orientation-horizontal)')
+	assert.deepEqual([container['container-type'], container.width], ['inline-size', '100%'], 'as wide as its container, which its labels query')
 	const frame = tag(html, /role="img"/)
 	assert.equal(attribute(frame, 'aria-label'), 'Gráfico de barras de Ventas y Gastos: 3 categorías, de 4 a 30')
 	// Not a stop of Tab before hydration: without JavaScript there is no cursor to move.
@@ -195,17 +199,18 @@ test('UIChart renders bars on the server: an image with a summary, axes, grid, l
 	assert.equal(bars.length, 6)
 	assert.match(attribute(bars[0], 'style'), /^--ui-chart-series: var\(--ui-chart-1\); x: calc\(/)
 	assert.match(attribute(bars[3], 'style'), /^--ui-chart-series: var\(--ui-chart-success\);/)
-	assert.ok(classes(bars[0]).includes('[rx:var(--ui-chart-bar-radius)]'))
+	assert.ok(classes(bars[0]).includes('ui-chart__bar'))
+	assert.equal(styleOf(await sheet(), '.ui-chart__bar').rx, 'var(--ui-chart-bar-radius)')
 	// The value axis from 0 to 30 by 5, with a line of the grid per tick and the baseline at 0.
-	assert.equal(tags(html, /^<line[^>]*stroke-ui-border /).length, 7)
-	assert.match(html, /<line x1="0%" x2="100%" y1="100%" y2="100%" class="[^"]*stroke-ui-border-strong/)
+	assert.equal(tags(html, /^<line[^>]*ui-chart__grid/).length, 7)
+	assert.match(html, /<line x1="0%" x2="100%" y1="100%" y2="100%" class="[^"]*ui-chart__baseline/)
 	assert.match(html, /<span style="top: 0%"[^>]*>30<\/span>/)
 	// The labels of the categories are placed from the start of the axis (the right in RTL) and centered on the point.
-	assert.match(html, /<span style="inset-inline-start: 16\.667%"[^>]*-translate-x-1\/2[^>]*>Ene<\/span>/)
+	assert.match(html, /<span style="inset-inline-start: 16\.667%"[^>]*data-align="center"[^>]*>Ene<\/span>/)
 	// The legend names both series; the tooltip only exists after hydration.
 	assert.match(html, /<li style="--ui-chart-series: var\(--ui-chart-1\)"[^>]*>\s*<span aria-hidden="true"[^>]*><\/span>\s*Ventas<\/li>/)
-	assert.doesNotMatch(html, /pointer-events-none absolute z-10/)
-	assert.match(html, /<p aria-live="polite" class="sr-only"><\/p>/)
+	assert.doesNotMatch(html, /ui-mark-tooltip/)
+	assert.match(html, /<p aria-live="polite" class="ui-sr-only"><\/p>/)
 	// The table in a closed <details>, with a header per series and the values formatted.
 	assert.match(html, /<details[^>]*><summary[^>]*>Ver datos/)
 	assert.doesNotMatch(tag(html, /^<details/), /\sopen/)
@@ -225,68 +230,70 @@ test('the values of a horizontal chart thin out like the categories, so narrow c
 	const horizontal = await page(context, `<UIChart orientation="horizontal" x="m" bind:data="${sales}" bind:series="${two}" />`)
 	const values = tags(horizontal, /^<span style="inset-inline-start: /)
 	assert.ok(values.length > 4)
-	const hides = (markup) => classes(markup).some((name) => name.endsWith('hidden'))
+	const hides = (markup) => attribute(markup, 'data-hidden') !== undefined
 	assert.ok(!hides(values[0]), 'the first value always shows')
-	assert.ok(classes(values[1]).includes('@max-chart-medium:hidden'), 'the next one hides below the medium width')
+	assert.equal(attribute(values[1], 'data-hidden'), 'chart-medium', 'the next one hides below the medium width')
+	const hidden = (await sheet()).find(({ selector }) => selector === ".ui-chart__x-axis > [data-hidden='chart-medium']")
+	assert.equal(hidden.declarations.display, 'none')
 })
 
 test('UIChart serves right to left with the same drawing: the plot is mirrored by CSS and its labels are placed with logical insets', async (context) => {
 	for (const template of [`<UIChart x="m" bind:data="${sales}" bind:series="${two}" />`, `<UIChart type="line" x="m" bind:data="${sales}" bind:series="${two}" />`, `<UIChart orientation="horizontal" x="m" bind:data="${sales}" bind:series="${two}" />`]) {
 		const html = await page(context, template)
 		// One drawing for both directions: only the <svg> of the plot flips, with the individual property of the transform.
-		const plots = tags(html, /^<svg[^>]*absolute inset-0/)
+		const plots = tags(html, /^<svg[^>]*ui-chart__svg/)
 		assert.equal(plots.length, 1)
-		assert.ok(classes(plots[0]).includes('rtl:[scale:-1_1]'), template)
+		const rules = await sheet()
+		assert.equal(styleOf(rules, '.ui-chart:not(.ui-chart--orientation-radial) > .ui-chart__frame > .ui-chart__plot > .ui-chart__svg:dir(rtl)').scale, '-1 1', template)
 		// No physical side in the labels: nothing to rewrite for RTL.
 		assert.doesNotMatch(html, /style="(?:[^"]*; )?(?:left|right):/, template)
 		// Where a label sits on its point depends on the direction: it centers and aligns by itself.
-		assert.ok(
-			tags(html, /-translate-x-1\/2/).every((markup) => classes(markup).includes('rtl:translate-x-1/2')),
-			template,
-		)
+		for (const align of ['center', 'end']) assert.ok(styleOf(rules, `.ui-chart__x-axis > [data-align='${align}']:dir(rtl)`).translate, align)
 		// A negative number keeps its sign at the left: each label takes its own direction.
-		assert.ok(
-			tags(html, /^<span[^>]*tabular-nums/).every((markup) => classes(markup).includes('[unicode-bidi:plaintext]')),
-			template,
-		)
+		assert.equal(styleOf(rules, '.ui-chart__tick')['unicode-bidi'], 'plaintext', template)
 	}
 	const horizontal = await page(context, `<UIChart orientation="horizontal" x="m" bind:data="${sales}" bind:series="${two}" />`)
 	assert.match(horizontal, /<span style="inset-inline-start: 0%"[^>]*>0<\/span>/, 'the values of a horizontal chart start at the start of the axis')
 	assert.match(horizontal, /<span style="top: 16\.667%"/, 'its categories stay at their height')
 	// A pie is a circle, drawn clockwise: nothing of it is mirrored.
 	const pie = await page(context, `<UIChart type="pie" x="m" bind:data="${sales}" bind:series="[{ key: 'a', label: 'Ventas' }]" />`)
-	assert.doesNotMatch(pie, /rtl:\[scale/)
+	assert.ok(classes(tag(pie, /^<figure/)).includes('ui-chart--orientation-radial'), 'the rule that mirrors leaves it out')
 	// The sample of the legend of a line is flipped like the lines, so that its dash starts from the same side.
 	const lines = await page(context, `<UIChart type="line" x="m" bind:data="${sales}" bind:series="${two}" />`)
-	assert.ok(classes(tag(lines, /^<svg[^>]*viewBox="0 0 16 8"/)).includes('rtl:[scale:-1_1]'))
+	assert.ok(classes(tag(lines, /^<svg[^>]*viewBox="0 0 16 8"/)).includes('ui-chart__key'))
+	assert.equal(styleOf(await sheet(), '.ui-chart__key:dir(rtl)').scale, '-1 1')
 })
 
 test('UIChart draws lines with a dash and a marker shape per series, and stacked areas between their ends', async (context) => {
 	const lines = await page(context, `<UIChart type="line" x="m" bind:data="${sales}" bind:series="${two}" />`)
 	const paths = tags(lines, /^<path d="M0,[^"hH]*"/)
 	assert.equal(paths.length, 2)
-	assert.ok(!classes(paths[0]).some((name) => name.includes('dasharray')))
-	assert.ok(classes(paths[1]).includes('[stroke-dasharray:var(--ui-chart-dash-2)]'))
+	assert.ok(!classes(paths[0]).some((name) => name.includes('dash')))
+	assert.ok(classes(paths[1]).includes('ui-chart__line--dash-2'))
+	const rules = await sheet()
+	assert.equal(styleOf(rules, '.ui-chart__line--dash-2')['stroke-dasharray'], 'var(--ui-chart-dash-2)')
 	assert.ok(
-		tags(lines, /h0M/).some((markup) => classes(markup).includes('[stroke-linecap:square]')),
+		tags(lines, /h0M/).some((markup) => classes(markup).includes('ui-chart__marker--square')),
 		'the second series has square markers',
 	)
 	assert.match(tag(lines, /role="img"/), /Gráfico de líneas/)
 	// A line does not start at 0: its axis fits the data.
 	assert.match(lines, />4<\/span>|>5<\/span>/)
-	assert.doesNotMatch(lines, /stroke-ui-border-strong \[stroke-width:var\(--ui-border-width\)\] \[shape-rendering/)
+	assert.doesNotMatch(lines, /ui-chart__baseline/)
 	const areas = await page(context, `<UIChart type="area" stacked x="m" bind:data="${sales}" bind:series="${two}" />`)
 	const fills = tags(areas, /^<path d="M[^"]*Z"/)
 	assert.equal(fills.length, 2)
 	// The second area lies on the first: its bottom is the top of the first one.
-	assert.ok(classes(fills[0]).includes('[fill-opacity:var(--ui-chart-area-opacity)]'))
+	assert.ok(classes(fills[0]).includes('ui-chart__area'))
+	assert.equal(styleOf(rules, '.ui-chart__area')['fill-opacity'], 'var(--ui-chart-area-opacity)')
 	assert.match(areas, /Gráfico de áreas/)
 })
 
 test('UIChart pie and donut: a slice per positive value, a legend per category and the share in the table', async (context) => {
 	const html = await page(context, `<UIChart type="pie" donut x="m" bind:data="${sales}" bind:series="[{ key: 'a', label: 'Ventas' }]" xLabel="Mes" />`)
 	assert.equal(attribute(tag(html, /role="img"/), 'aria-label'), 'Gráfico de anillo de Ventas: 3 partes, total 60')
-	assert.ok(classes(tag(html, /^<figure/)).includes('w-fit'))
+	assert.ok(classes(tag(html, /^<figure/)).includes('ui-chart--orientation-radial'))
+	assert.equal(styleOf(await sheet(), '.ui-chart--orientation-radial').width, 'fit-content')
 	assert.equal(tags(html, /^<path d="M[^"]*A30,30/).length, 3)
 	assert.equal(tags(html, /^<li /).length, 3)
 	assert.match(html, /<span>Mes<\/span>/)
@@ -296,9 +303,13 @@ test('UIChart pie and donut: a slice per positive value, a legend per category a
 test('UIChart horizontal puts the categories beside the plot; label, legend, grid and table can be turned off', async (context) => {
 	const html = await page(context, `<UIChart orientation="horizontal" x="m" label="Ventas por mes" bind:legend="false" bind:grid="false" bind:table="false" bind:data="${sales}" bind:series="${two}" size="lg" bind:ui="{ plot: 'my-plot' }" />`)
 	assert.equal(attribute(tag(html, /role="img"/), 'aria-label'), 'Ventas por mes')
-	assert.match(html, /<span style="top: 16\.667%"[^>]*truncate[^>]*>Ene<\/span>/)
-	assert.ok(classes(tag(html, /my-plot/)).includes('h-(--ui-chart-height-lg)'))
-	assert.doesNotMatch(html, /<ul|<details|stroke-ui-border /)
+	assert.match(html, /<span style="top: 16\.667%"[^>]*>Ene<\/span>/)
+	const rules = await sheet()
+	const category = styleOf(rules, '.ui-chart--orientation-horizontal > .ui-chart__frame > .ui-chart__y-axis > .ui-chart__tick')
+	assert.equal(category['text-overflow'], 'ellipsis', 'a long category is cut')
+	assert.ok(classes(tag(html, /^<figure/)).includes('ui-chart--size-lg') && classes(tag(html, /my-plot/)).includes('ui-chart__plot'))
+	assert.equal(styleOf(rules, '.ui-chart--size-lg > .ui-chart__frame > .ui-chart__plot').height, 'var(--ui-chart-height-lg)')
+	assert.doesNotMatch(html, /<ul|<details|ui-chart__grid/)
 	assert.match(attribute(tags(html, /^<rect[^>]*--ui-chart-series/)[0], 'style'), /; y: calc\(/)
 })
 
@@ -344,23 +355,26 @@ for (const [name, data] of [
 		const html = await page(context, `<UIChart loading x="m" bind:data="${data}" bind:series="${two}" />`)
 		assert.equal(attribute(tag(html, /^<figure/), 'aria-busy'), 'true')
 		assert.equal(attribute(tag(html, /role="img"/), 'aria-label'), 'Cargando')
-		assert.equal(tags(html, /ui-skeleton-pulse/).length, 1, 'one skeleton')
-		assert.match(html, /motion-reduce:animate-none/)
-		assert.match(html, /h-\(--ui-chart-height-md\)/)
+		assert.equal(tags(html, /ui-chart__loading/).length, 1, 'one skeleton')
+		const rules = await sheet()
+		assert.match(styleOf(rules, '.ui-chart__loading').animation, /^ui-skeleton-pulse /)
+		assert.ok(rules.some(({ selector, media, declarations }) => selector === '.ui-chart__loading' && media === '(prefers-reduced-motion: reduce)' && declarations.animation === 'none'))
+		assert.ok(classes(tag(html, /^<figure/)).includes('ui-chart--size-md'))
 		assert.doesNotMatch(html, /Sin datos|<svg|<details|<ul|<line/)
 	})
 }
 
 test('UIChart loading keeps the size of the plot and does not draw the skeleton once loaded', async (context) => {
 	const small = await page(context, `<UIChart loading size="lg" x="m" bind:data="[]" bind:series="${two}" />`)
-	assert.match(small, /h-\(--ui-chart-height-lg\)/)
+	assert.ok(classes(tag(small, /^<figure/)).includes('ui-chart--size-lg'))
 	const loaded = await page(context, `<UIChart x="m" bind:data="${sales}" bind:series="${two}" />`)
-	assert.doesNotMatch(loaded, /ui-skeleton-pulse|aria-busy/)
+	assert.doesNotMatch(loaded, /ui-chart__loading|aria-busy/)
 })
 
 test('UIChart plot lets the page scroll vertically on touch', async (context) => {
 	const html = await page(context, `<UIChart x="m" bind:data="${sales}" bind:series="${two}" />`)
-	assert.ok(classes(tag(html, /class="[^"]*h-\(--ui-chart-height-md\)/)).includes('touch-pan-y'))
+	assert.ok(tags(html, /ui-chart__plot/).length)
+	assert.equal(styleOf(await sheet(), '.ui-chart__plot')['touch-action'], 'pan-y')
 })
 
 test('ui.defaults.chart gives class, ui and size, and is validated', async (context) => {
@@ -369,6 +383,6 @@ test('ui.defaults.chart gives class, ui and size, and is validated', async (cont
 	const html = await page(context, `<UIChart x="m" bind:data="${sales}" bind:series="${two}" />`, { defaults })
 	assert.ok(classes(tag(html, /^<figure/)).includes('app-chart'))
 	assert.ok(classes(tag(html, /^<ul/)).includes('app-legend'))
-	assert.match(html, /h-\(--ui-chart-height-sm\)/)
+	assert.ok(classes(tag(html, /^<figure/)).includes('ui-chart--size-sm'))
 	assert.throws(() => validateDefaults({ chart: { orientation: 'horizontal' } }), /unknown option defaults\.chart\.orientation/)
 })
