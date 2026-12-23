@@ -3989,10 +3989,10 @@
 			"group": "data",
 			"summary": "Steps of a process as an `<ol>`",
 			"since": "1.16.0",
-			"notes": "Props de `<UISteps>`, una lista ordenada de pasos: un proceso, un asistente o una línea de tiempo. Con la receta `stepsTheme` de `@meekojs/ui/theme`: presentación (`variant`), dirección (`orientation`), tamaño (`size`) y color (`color`). Sin ellas, es una lista `numbered` `primary` de tamaño `md`, horizontal desde `md`. `current` es el índice del paso actual: los anteriores quedan completados y los siguientes pendientes; un paso con `status` propio lo ignora. Sin `current`, si algún paso trae su `status`, el actual es el primero que no está completado. Es un `<ol>` (el orden importa): el estado de cada paso es también un texto oculto tras su título (el paso actual lleva además `aria-current=\"step\"`), y los indicadores y conectores son decorativos. Nómbralo con `aria-label` o `aria-labelledby`. Los demás atributos llegan al `<ol>`. `ui` añade clases a sus slots: `base`, `item`, `connector`, `indicator`, `icon`, `dot`, `numeral`, `content`, `date`, `title`, `description` y `aside`.",
+			"notes": "Los pasos de un proceso, de un asistente o una línea de tiempo, con el estado de cada uno. Para el progreso de una tarea sin pasos, `UIProgress`.\n\n`current` es el índice del paso actual: los anteriores quedan completados y los siguientes pendientes; un paso con `status` propio lo ignora. Sin `current`, si algún paso trae `status`, el actual es el primero que no está completado. `orientation=\"horizontal\"` sólo se aplica a `numbered` y `dots` en pantallas anchas. Sin `variant`, `color` ni `size` es `numbered`, `primary` y `md`. No navega: sólo muestra. Los demás atributos llegan al `<ol>`.\n\n**Accesibilidad.** Es un `<ol>`; el estado de cada paso completado o actual es también un texto oculto tras su título, el actual lleva además `aria-current=\"step\"` y los indicadores y conectores son decorativos. Nómbralo con `aria-label` o `aria-labelledby`.",
 			"attributes": true,
 			"props": [
-				{"name":"items","type":"readonly UIStepsItem[]","description":"Pasos, en orden.","required":true,"control":"none","shape":"{title, description?, date?, icon?, status?}[]"},
+				{"name":"items","type":"readonly UIStepsItem[]","description":"Los pasos, en orden: cada uno con su `title` y, si quieres, `description`, `date`, `icon` y `status`.","required":true,"control":"none","shape":"{title, description?, date?, icon?, status?}[]"},
 				{"name":"current","type":"number","description":"Índice (desde 0) del paso actual; los anteriores quedan completados y los siguientes pendientes. Sin él, todos están pendientes, salvo que algún paso traiga su `status`: entonces el primero que no esté completado es el actual.","control":"number"},
 				{"name":"variant","type":"list | dots | numbered | timeline","description":"Presentación: `numbered` (indicador con número), `dots` (indicador con punto), `timeline` (vertical, con fecha) o `list` (lista de proceso con numeral grande, que en un paso completado es el check, filas separadas y el snippet `aside` en una tercera columna); `\"numbered\"` por defecto.","default":"numbered","control":"select","options":["list","dots","numbered","timeline"]},
 				{"name":"orientation","type":"horizontal | vertical","description":"Dirección de `numbered` y `dots`, desde `md`; `timeline` y `list` son siempre verticales, y en pantallas estrechas todas lo son; `\"horizontal\"` por defecto.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
@@ -4026,7 +4026,7 @@
 			"group": "forms",
 			"summary": "On/off switch with label and description; `model` is a boolean",
 			"since": "1.8.0",
-			"notes": "Interruptor con el mismo contrato booleano que Checkbox. `ui` añade clases a sus slots: `base`, `input`, `content` y `description`.",
+			"notes": "Interruptor para un ajuste de sí o no que se aplica al momento, como activar las notificaciones. Para aceptar algo o marcar de una lista, `UICheckbox`.\n\nTiene el mismo contrato que `<UICheckbox>`, sin estado mixto: un modelo booleano, `field` para `useForm` y un mensaje de `error` debajo del texto, que con `hideLabel` o `describedBy` no repite el del campo. Los demás atributos, como `name`, llegan al `<input>`.\n\n**Accesibilidad.** Es un `<input type=\"checkbox\" role=\"switch\">` dentro de su `<label>`. `label` es su nombre y `description` y el error, su descripción; el error se anuncia como `alert`.",
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Etiqueta visible y accesible.","required":true,"control":"text"},
@@ -4062,12 +4062,12 @@
 			"group": "data",
 			"summary": "Data table",
 			"since": "1.8.0",
-			"notes": "Props de una tabla semántica. `ui` añade clases a sus slots: `base` (el contenedor que la desplaza), `table`, `caption`, `section`, `row`, `bodyRow`, `rowButton`, `headerCell`, `cell`, `footerCell` y `empty`.\n\nCon `on:rowClick` cada fila se pulsa: un `<button type=\"button\">` sin texto en la celda del encabezado de fila (`rowHeader`, o la primera) se estira sobre toda la fila y es su único control enfocable; los enlaces y botones de las demás celdas quedan por encima y no la activan. Sin `on:rowClick` el HTML no cambia.",
+			"notes": "Tabla semántica para datos en filas y columnas, con formato por columna, pie y filas que se pulsan. No ordena, filtra ni pagina: para eso, `UIDataTable`; para pares de etiqueta y valor, `UIDescriptionList`.\n\nCada columna muestra la propiedad `key` de la fila, con `format` si lo tiene. Para el contenido propio, `cell-<key>` gana a `cell`, y `header-<key>` a `header`. Si no cabe, se desplaza en horizontal dentro de su caja. Con `on:rowClick` cada fila se pulsa: un botón en la celda del encabezado de fila (`rowHeader`, o la primera) se estira sobre toda la fila, y los enlaces y botones de las demás celdas quedan por encima. Sin `on:rowClick` el HTML no cambia.\n\n**Accesibilidad.** Es una `<table>` con cabeceras de columna y de fila. La caja que la desplaza recibe el foco y, con `caption` o `label`, es una región con ese nombre. El botón de fila se llama como `rowLabel` o como el texto de su celda.",
 			"attributes": false,
 			"props": [
 				{"name":"rows","type":"readonly T[]","description":"Filas de datos.","required":true,"control":"none"},
-				{"name":"columns","type":"readonly TableColumn<T>[]","description":"Columnas correlacionadas con la fila.","required":true,"control":"none"},
-				{"name":"rowKey","type":"TableRowKey<T>","description":"Identidad estable de cada fila.","required":true,"control":"none"},
+				{"name":"columns","type":"readonly TableColumn<T>[]","description":"Las columnas, en orden: cada una con la `key` de una propiedad de la fila y su `label`.","required":true,"control":"none"},
+				{"name":"rowKey","type":"TableRowKey<T>","description":"Identidad estable de cada fila: el nombre de una propiedad de texto o número, o una función que la devuelve.","required":true,"control":"none"},
 				{"name":"density","type":"compact | normal | comfortable","description":"Densidad de celdas; `\"normal\"` por defecto.","default":"normal","control":"select","options":["compact","normal","comfortable"]},
 				{"name":"layout","type":"grid | native","description":"Layout nativo o subgrid progresivo; `\"native\"` por defecto.","default":"native","control":"select","options":["grid","native"]},
 				{"name":"gridColumns","type":"string","description":"Plantilla de columnas para el layout grid.","control":"text"},
@@ -4086,15 +4086,15 @@
 			"snippets": [
 				{"name":"cell-<key>","params":["row","value"]},
 				{"name":"header-<key>","params":["column"]},
-				{"name":"header","params":["column"]},
-				{"name":"cell","params":["row","column","value","index"]},
-				{"name":"footer","params":["column","rows"]},
-				{"name":"empty","params":[]},
-				{"name":"caption","params":[]},
-				{"name":"headerStart","params":[],"since":"1.15.0"},
-				{"name":"headerEnd","params":[],"since":"1.15.0"},
-				{"name":"rowStart","params":["row","index"],"since":"1.15.0"},
-				{"name":"rowEnd","params":["row","index"],"since":"1.15.0"}
+				{"name":"header","description":"La cabecera de las columnas sin `header-<key>`, en lugar de su `label`.","params":["column"]},
+				{"name":"cell","description":"Las celdas de las columnas sin `cell-<key>`, en lugar del texto; recibe la fila, la columna, el valor y la posición de la fila.","params":["row","column","value","index"]},
+				{"name":"footer","description":"Cada celda del pie, en lugar del `footer` de su columna; recibe la columna y las filas.","params":["column","rows"]},
+				{"name":"empty","description":"Lo que ocupa la tabla cuando no hay filas, en lugar de `emptyText`.","params":[]},
+				{"name":"caption","description":"El título de la tabla con marcado, en su `<caption>`, en lugar de `caption`.","params":[]},
+				{"name":"headerStart","description":"La cabecera de una columna extra al principio, la de `rowStart`: pasa los dos juntos.","params":[],"since":"1.15.0"},
+				{"name":"headerEnd","description":"La cabecera de una columna extra al final, la de `rowEnd`: pasa los dos juntos.","params":[],"since":"1.15.0"},
+				{"name":"rowStart","description":"Una celda extra al principio de cada fila, como una casilla; recibe la fila y su posición.","params":["row","index"],"since":"1.15.0"},
+				{"name":"rowEnd","description":"Una celda extra al final de cada fila, como sus acciones; recibe la fila y su posición.","params":["row","index"],"since":"1.15.0"}
 			],
 			"events": [
 				{"name":"rowClick","params":["row"],"since":"2.2.0"}

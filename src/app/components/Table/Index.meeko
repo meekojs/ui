@@ -9,21 +9,33 @@
 
 	const theme = uiTheme('table', () => props)
 
-	const emit = defineEmits<{ rowClick: [row: T] }>()
+	const emit = defineEmits<{ /** Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables. */ rowClick: [row: T] }>()
 
 	// `cell-<clave>` y `header-<clave>` salen de las claves de T: `value` tiene el tipo de esa columna.
 	const snippets = defineSnippets<
-		{ [K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]] } & {
+		/** Las celdas de la columna `<key>`, con la fila y su valor; gana a `cell` y al texto. */
+		{
+			[K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]]
+		} /** La cabecera de la columna `<key>`, con la columna; gana a `header` y a su `label`. */ & {
 			[K in Extract<keyof T, string> as `header-${K}`]?: [column: TableColumn<T>]
 		} & {
+			/** La cabecera de las columnas sin `header-<key>`, en lugar de su `label`. */
 			header?: [column: TableColumn<T>]
+			/** Las celdas de las columnas sin `cell-<key>`, en lugar del texto; recibe la fila, la columna, el valor y la posición de la fila. */
 			cell?: [row: T, column: TableColumn<T>, value: T[keyof T], index: number]
+			/** Cada celda del pie, en lugar del `footer` de su columna; recibe la columna y las filas. */
 			footer?: [column: TableColumn<T>, rows: readonly T[]]
+			/** Lo que ocupa la tabla cuando no hay filas, en lugar de `emptyText`. */
 			empty?: []
+			/** El título de la tabla con marcado, en su `<caption>`, en lugar de `caption`. */
 			caption?: []
+			/** La cabecera de una columna extra al principio, la de `rowStart`: pasa los dos juntos. */
 			headerStart?: []
+			/** La cabecera de una columna extra al final, la de `rowEnd`: pasa los dos juntos. */
 			headerEnd?: []
+			/** Una celda extra al principio de cada fila, como una casilla; recibe la fila y su posición. */
 			rowStart?: [row: T, index: number]
+			/** Una celda extra al final de cada fila, como sus acciones; recibe la fila y su posición. */
 			rowEnd?: [row: T, index: number]
 		}
 	>()

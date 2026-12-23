@@ -67,14 +67,17 @@ export interface StepsSnippets {
 }
 
 /**
- * Props de `<UISteps>`, una lista ordenada de pasos: un proceso, un asistente o una línea de tiempo. Con la receta
- * `stepsTheme` de `@meekojs/ui/theme`: presentación (`variant`), dirección (`orientation`), tamaño (`size`) y color
- * (`color`). Sin ellas, es una lista `numbered` `primary` de tamaño `md`, horizontal desde `md`. `current` es el
- * índice del paso actual: los anteriores quedan completados y los siguientes pendientes; un paso con `status` propio
- * lo ignora. Sin `current`, si algún paso trae su `status`, el actual es el primero que no está completado. Es un `<ol>` (el orden importa): el estado de cada paso es también un texto oculto tras su título (el
- * paso actual lleva además `aria-current="step"`), y los indicadores y conectores son decorativos. Nómbralo con
- * `aria-label` o `aria-labelledby`. Los demás atributos llegan al `<ol>`. `ui` añade clases a sus slots: `base`,
- * `item`, `connector`, `indicator`, `icon`, `dot`, `numeral`, `content`, `date`, `title`, `description` y `aside`.
+ * Los pasos de un proceso, de un asistente o una línea de tiempo, con el estado de cada uno. Para el progreso de una
+ * tarea sin pasos, `UIProgress`.
+ *
+ * `current` es el índice del paso actual: los anteriores quedan completados y los siguientes pendientes; un paso con
+ * `status` propio lo ignora. Sin `current`, si algún paso trae `status`, el actual es el primero que no está
+ * completado. `orientation="horizontal"` sólo se aplica a `numbered` y `dots` en pantallas anchas. Sin `variant`,
+ * `color` ni `size` es `numbered`, `primary` y `md`. No navega: sólo muestra. Los demás atributos llegan al `<ol>`.
+ *
+ * **Accesibilidad.** Es un `<ol>`; el estado de cada paso completado o actual es también un texto oculto tras su
+ * título, el actual lleva además `aria-current="step"` y los indicadores y conectores son decorativos. Nómbralo con
+ * `aria-label` o `aria-labelledby`.
  *
  * @since 1.16.0
  * @example
@@ -86,7 +89,7 @@ export type UIStepsProps = Omit<ElementAttributes<'ol'>, 'class'> &
 	UIPartProps<
 		'base' | 'item' | 'connector' | 'indicator' | 'icon' | 'dot' | 'numeral' | 'content' | 'date' | 'title' | 'description' | 'aside',
 		{
-			/** Pasos, en orden. */
+			/** Los pasos, en orden: cada uno con su `title` y, si quieres, `description`, `date`, `icon` y `status`. */
 			items: readonly UIStepsItem[]
 			/**
 			 * Índice (desde 0) del paso actual; los anteriores quedan completados y los siguientes pendientes. Sin él, todos están
