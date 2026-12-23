@@ -1,8 +1,5 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { buttonGroupTheme } from './theme'
-
 /**
  * Props de `<UIButtonGroup>`, un `role="group"` que une sus hijos como una sola pieza: `<UIButton>`,
  * `<UIIconButton>`, `<UICopyButton>`, el disparador de un `<UIMenu>` o de un `<UIPopover>`, un `<UIInput>` o
@@ -29,19 +26,15 @@ import type { buttonGroupTheme } from './theme'
  * </UIButtonGroup>
  * ```
  */
-export type UIButtonGroupProps = Omit<ElementAttributes<'div'>, 'aria-label' | 'aria-labelledby' | 'class' | 'role'> &
-	UIThemeProps<
-		typeof buttonGroupTheme,
-		{
-			/** Nombre accesible del grupo: su `aria-label`. */
-			readonly label?: string
-			/** `id` de un título visible que nombra al grupo: su `aria-labelledby`. */
-			readonly labelledBy?: string
-			/** Dirección: `horizontal` (por defecto) o `vertical`. */
-			readonly orientation?: 'horizontal' | 'vertical'
-			/** Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`). */
-			readonly divided?: boolean
-			/** Clases adicionales del elemento raíz, fusionadas tras las de la receta: ganan en un conflicto. */
-			readonly class?: string
-		}
-	>
+export type UIButtonGroupProps = Omit<ElementAttributes<'div'>, 'aria-label' | 'aria-labelledby' | 'class' | 'role'> & {
+	/** Nombre accesible del grupo: su `aria-label`. */
+	readonly label?: string
+	/** `id` de un título visible que nombra al grupo: su `aria-labelledby`. */
+	readonly labelledBy?: string
+	/** Dirección: `horizontal` (por defecto) o `vertical`. */
+	readonly orientation?: 'horizontal' | 'vertical'
+	/** Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`); `false` por defecto. */
+	readonly divided?: boolean
+	/** Clases adicionales del elemento raíz, ganan a las del componente. */
+	readonly class?: string
+}

@@ -304,7 +304,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(attribute(english, 'title'), 'English')
 		assert.equal(attribute(tag(switcher, /hreflang="es"/), 'aria-current'), 'page')
 		assert.match(switcher, /<span aria-hidden="true">EN<\/span>/)
-		assert.match(switcher, /<span class="sr-only">English<\/span>/)
+		assert.match(switcher, /<span class="ui-sr-only">English<\/span>/)
 		assert.match(tag(es, /aria-label="Idioma"/), /^<nav\b/)
 		assert.doesNotMatch(dashboard, /aria-label="Idioma"/)
 	})

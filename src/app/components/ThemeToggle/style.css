@@ -1,0 +1,151 @@
+/*
+ * A button that moves to the next theme (`--cycle`) or a group of radios (`--select`). The tone is on the form and
+ * every part paints with its steps: the treatment is of the button in `cycle`, and of the track and the chosen radio in
+ * `select`. `--control`, the default, is the look of a form control.
+ */
+@layer ui.components {
+	.ui-theme-toggle {
+		font-family: var(--ui-font-sans);
+		/* The height of the button, and of a radio: one step shorter, so the group is about as tall as a button. */
+		--_height: var(--ui-control-height-md);
+		--_radio-height: var(--ui-control-height-sm);
+
+		&.ui-theme-toggle--xs {
+			--_height: var(--ui-control-height-xs);
+			--_radio-height: var(--ui-control-height-xs);
+		}
+		/* The smallest radio is also the least a pointer needs, 24 px. */
+		&.ui-theme-toggle--sm {
+			--_height: var(--ui-control-height-sm);
+			--_radio-height: var(--ui-control-height-xs);
+		}
+		&.ui-theme-toggle--lg {
+			--_height: var(--ui-control-height-lg);
+			--_radio-height: var(--ui-control-height-md);
+		}
+		&.ui-theme-toggle--xl {
+			--_height: var(--ui-control-height-xl);
+			--_radio-height: var(--ui-control-height-lg);
+		}
+	}
+	.ui-theme-toggle--cycle {
+		--_box: var(--_height);
+	}
+	.ui-theme-toggle--select {
+		--_box: var(--_radio-height);
+	}
+
+	.ui-theme-toggle__button {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		cursor: pointer;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		padding: var(--ui-space-1) var(--ui-space-2);
+		min-height: var(--_box);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	.ui-theme-toggle--xs .ui-theme-toggle__button,
+	.ui-theme-toggle--sm .ui-theme-toggle__button {
+		padding-block: 0;
+		line-height: var(--ui-line-height-tight);
+	}
+	.ui-theme-toggle--xs .ui-theme-toggle__button {
+		padding-inline: var(--ui-space-1-5);
+		font-size: var(--ui-font-size-xs);
+	}
+	.ui-theme-toggle--lg .ui-theme-toggle__button {
+		padding-inline: var(--ui-space-3);
+		font-size: var(--ui-font-size-md);
+	}
+	.ui-theme-toggle--xl .ui-theme-toggle__button {
+		padding-inline: var(--ui-space-4);
+		font-size: var(--ui-font-size-lg);
+	}
+	/* Every choice is an icon: a square as tall as its size. */
+	.ui-theme-toggle--icon .ui-theme-toggle__button {
+		padding-inline: 0;
+		min-width: var(--_box);
+	}
+
+	/* An icon sits on the middle of the button, not on the baseline of a line of text. */
+	.ui-theme-toggle__icon > svg {
+		display: block;
+	}
+
+	/* cycle: a neutral outline is a form control, with the strong border of the context and the ring on focus. */
+	.ui-theme-toggle--cycle.ui-theme-toggle--control .ui-theme-toggle__button {
+		border-color: var(--ui-tone-6);
+		background-color: var(--ui-tone-3);
+		color: var(--ui-tone-12);
+	}
+	.ui-theme-toggle--cycle.tone-neutral .ui-theme-toggle__button.ui-variant-outline {
+		border-color: var(--ui-border-strong);
+	}
+	.ui-theme-toggle--cycle .ui-theme-toggle__button.ui-variant-outline:focus-visible:not(:disabled) {
+		border-color: var(--ui-focus);
+	}
+
+	/* select: the track, and radios that are flat until the pointer is over them; the chosen one stands out. */
+	.ui-theme-toggle__group {
+		display: inline-flex;
+		gap: var(--ui-space-1);
+		border: var(--ui-border-width) solid transparent;
+		padding: var(--ui-space-0-5);
+	}
+	.ui-theme-toggle--control .ui-theme-toggle__group,
+	.ui-theme-toggle--soft .ui-theme-toggle__group {
+		background-color: var(--ui-tone-3);
+	}
+	.ui-theme-toggle--solid .ui-theme-toggle__group {
+		border-color: var(--ui-tone-6);
+	}
+	.ui-theme-toggle--surface .ui-theme-toggle__group {
+		border-color: var(--ui-tone-6);
+		background-color: var(--ui-tone-2);
+	}
+	.ui-theme-toggle--subtle .ui-theme-toggle__group {
+		background-color: var(--ui-tone-2);
+	}
+	.ui-theme-toggle--outline .ui-theme-toggle__group {
+		border-color: var(--ui-tone-7);
+	}
+
+	.ui-theme-toggle--select .ui-theme-toggle__button {
+		border-color: transparent;
+		color: var(--ui-tone-11);
+
+		&[aria-checked='true'] {
+			border-color: var(--ui-tone-8);
+			background-color: var(--ui-tone-5);
+			color: var(--ui-tone-12);
+		}
+	}
+	.ui-theme-toggle--select:is(.ui-theme-toggle--control, .ui-theme-toggle--solid) .ui-theme-toggle__button[aria-checked='true'] {
+		border-color: transparent;
+		background-color: var(--ui-tone-9);
+		color: var(--ui-tone-contrast);
+	}
+	/* By default a segmented control: the chosen radio takes the accent instead of the gray of its tone. */
+	.ui-theme-toggle--select.ui-theme-toggle--control.tone-neutral .ui-theme-toggle__button[aria-checked='true'] {
+		background-color: var(--ui-accent-9);
+		color: var(--ui-accent-contrast);
+	}
+
+	@media (hover: hover) {
+		.ui-theme-toggle--cycle.ui-theme-toggle--control .ui-theme-toggle__button:hover,
+		.ui-theme-toggle--select .ui-theme-toggle__button:not([aria-checked='true']):hover {
+			background-color: var(--ui-tone-4);
+		}
+		.ui-theme-toggle--select:is(.ui-theme-toggle--control, .ui-theme-toggle--solid) .ui-theme-toggle__button[aria-checked='true']:hover {
+			background-color: var(--ui-tone-10);
+			color: var(--ui-tone-contrast-hover);
+		}
+		.ui-theme-toggle--select.ui-theme-toggle--control.tone-neutral .ui-theme-toggle__button[aria-checked='true']:hover {
+			background-color: var(--ui-accent-10);
+			color: var(--ui-accent-contrast-hover);
+		}
+	}
+}

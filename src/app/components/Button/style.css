@@ -107,6 +107,10 @@
 		.ui-button.ui-variant-link:not(:disabled):hover {
 			text-decoration-line: underline;
 		}
+		/* A pressed link still darkens its text under the pointer. */
+		.ui-button.ui-variant-link[aria-pressed='true']:not(:disabled):hover {
+			color: var(--ui-tone-12);
+		}
 		.ui-button[aria-pressed='true']:not(:disabled, .ui-variant-solid):hover {
 			background-color: var(--ui-tone-4);
 

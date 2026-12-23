@@ -44,6 +44,9 @@ async function render(context, template, defaults) {
 /** The classes of each <button> or <a> of the HTML, in order. */
 const classesOf = (html) => [...html.matchAll(/<(?:button|a)\b[^>]*?class="([^"]*)"/g)].map(([, value]) => value.replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(' '))
 
+/** The classes of a UILink: those of a button, plus its own. */
+const linkLook = (axes) => [...look(axes).slice(0, 4), 'ui-link', ...look(axes).slice(4)]
+
 const treatments = ['solid', 'soft', 'surface', 'outline', 'subtle', 'ghost', 'link']
 const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger']
 
@@ -121,9 +124,8 @@ test('the class of the instance is added to those of the component, and wins by 
 	const [own, link] = classesOf(html)
 	assert.deepEqual(own, [...look(), 'rounded-none', 'bg-red-500', 'px-6', 'my-action'])
 	assert.ok(underApp([...button, ...axes]), 'a utility of the app wins over the sheet')
-	// UILink still paints with its recipe, merged with Tailwind Merge.
-	assert.ok(link.includes('text-control-lg') && !link.includes('text-control-md'))
-	assert.ok(link.includes('text-tone-contrast'), 'a font size does not remove a text color')
+	// UILink has the look of a button, so the same rule holds for it.
+	assert.deepEqual(link, [...linkLook(), 'text-control-lg'])
 })
 
 test('a font size or a line height of the instance wins over the line height of the sheet', async (context) => {
@@ -134,7 +136,7 @@ test('a font size or a line height of the instance wins over the line height of 
 	// Breaking in 3.0: `text-sm` also changes the line height, since that of the button is under the utilities.
 	assert.equal(styleOf(button, '.ui-button')['line-height'], 'var(--ui-line-height-tight)')
 	assert.ok(underApp(button))
-	assert.ok(link.includes('text-lg') && link.includes('leading-tight'))
+	assert.deepEqual(link, [...linkLook(), 'text-lg'])
 })
 
 test('ui.defaults.button and ui.defaults.link give the base values, and the props of the instance win', async (context) => {
@@ -143,8 +145,8 @@ test('ui.defaults.button and ui.defaults.link give the base values, and the prop
 	const [fromDefaults, own, link, ownLink] = classesOf(html)
 	assert.deepEqual(fromDefaults, [...look({ variant: 'outline', color: 'neutral', size: 'sm', radius: 'full' }), 'app-button'])
 	assert.deepEqual(own, [...look({ color: 'success', size: 'sm', radius: 'sm' }), 'app-button', 'mine'], 'the class of ui.defaults goes before that of the instance')
-	assert.ok(link.includes('text-tone-11') && link.includes('tone-danger') && link.includes('bg-transparent'), 'a danger ghost of ui.defaults.link')
-	assert.ok(ownLink.includes('tone-info') && !ownLink.includes('tone-danger'))
+	assert.deepEqual(link, linkLook({ variant: 'ghost', color: 'danger' }))
+	assert.deepEqual(ownLink, linkLook({ variant: 'ghost', color: 'info' }))
 })
 
 test('color="auto" paints with the accent of the surface the button is on: the tone-auto class, no color of its own', async (context) => {

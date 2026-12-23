@@ -422,8 +422,8 @@
 				{"name":"label","type":"string","description":"Nombre accesible del grupo: su `aria-label`.","control":"text"},
 				{"name":"labelledBy","type":"string","description":"`id` de un título visible que nombra al grupo: su `aria-labelledby`.","control":"text"},
 				{"name":"orientation","type":"horizontal | vertical","description":"Dirección: `horizontal` (por defecto) o `vertical`.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
-				{"name":"divided","type":"boolean","description":"Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`).","default":"false","control":"boolean"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"}
+				{"name":"divided","type":"boolean","description":"Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`); `false` por defecto.","default":"false","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, ganan a las del componente.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -3054,7 +3054,7 @@
 			"group": "actions",
 			"summary": "Light/dark/system switch (needs `theme: true`)",
 			"since": "1.8.0",
-			"slots": ["base","button","group","icon"],
+			"slots": ["base","button","icon","group"],
 			"attributes": false,
 			"props": [
 				{"name":"mode","type":"select | cycle","description":"`\"cycle\"` (por defecto), un botón que pasa al tema siguiente; `\"select\"`, un grupo de radios.","default":"cycle","control":"select","options":["select","cycle"]},
@@ -3115,8 +3115,8 @@
 				{"name":"width","type":"auto | full","description":"Ancho: `auto` (el de su contenido) o `full` (el de su contenedor).","control":"select","options":["auto","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"disabled","type":"boolean","description":"Desactiva el botón: no recibe foco ni clics y no cambia.","default":"false","control":"boolean"},
-				{"name":"class","type":"string","description":"Clases adicionales del botón, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"},
-				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`).","default":"false","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del botón, ganan a las del componente.","control":"text"},
+				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`); `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible; obligatorio con `iconOnly`, y sin él, el texto del botón.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
 			],
@@ -3135,7 +3135,7 @@
 			"group": "actions",
 			"summary": "Single/multiple toggle bar",
 			"since": "1.15.0",
-			"slots": ["base","item","icon","count"],
+			"slots": ["base","icon","item","count"],
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIToggleGroupItem<Value>[]","description":"Los conmutadores, en orden.","required":true,"control":"none","shape":"{value, label, icon?, disabled?, count?}[]"},

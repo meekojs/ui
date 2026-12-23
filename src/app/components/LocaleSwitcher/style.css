@@ -1,0 +1,48 @@
+/* The codes of the languages in a frame as tall as a control. It paints no background: it reads the colors of its surface. */
+@layer ui.components {
+	.ui-locale-switcher {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-self: start;
+		gap: var(--ui-space-0-5);
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-md);
+		padding: var(--ui-space-0-5);
+		height: var(--ui-control-height-md);
+		font-family: var(--ui-font-sans);
+	}
+
+	.ui-locale-switcher__link {
+		display: grid;
+		place-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		border-radius: var(--ui-radius-sm);
+		padding-inline: var(--ui-space-1-5);
+		min-width: var(--ui-space-8);
+		height: 100%;
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-md);
+		text-decoration: none currentColor;
+
+		&[aria-current] {
+			background-color: var(--ui-active);
+			color: var(--ui-foreground);
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-locale-switcher__link:hover {
+			color: var(--ui-foreground);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-locale-switcher__link {
+			transition: none;
+		}
+	}
+}
