@@ -54,7 +54,11 @@ test('variant and size choose the recipe, and ui and class add to it', { timeout
 test('reduced motion stops the transition of a linked row, with the selector that starts it', () => {
 	const moving = sheet.filter(({ declarations }) => declarations['transition-property'])
 	assert.ok(moving.length)
-	for (const { selector } of moving) assert.ok(sheet.some((rule) => rule.selector === selector && /reduced-motion/.test(rule.media ?? '') && rule.declarations.transition === 'none'), selector)
+	for (const { selector } of moving)
+		assert.ok(
+			sheet.some((rule) => rule.selector === selector && /reduced-motion/.test(rule.media ?? '') && rule.declarations.transition === 'none'),
+			selector,
+		)
 })
 
 test('a group is a list of rows: a <ul role="list"> whose items are <li>, and rows that touch lose their corners', { timeout: 30_000 }, async (context) => {
