@@ -17,7 +17,7 @@
 	// `triggerClass` is the old name of `ui.trigger`; both apply, the classes of `triggerClass` last.
 	warnDeprecatedProp('UITooltip', 'triggerClass', 'ui.trigger', props.triggerClass)
 
-	const emit = defineEmits<{ close: [] }>()
+	const emit = defineEmits<{ /** Cada vez que el tooltip se cierra. */ close: [] }>()
 
 	const open = defineModel<boolean>({ default: false })
 

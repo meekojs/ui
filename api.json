@@ -4336,7 +4336,7 @@
 				{"name":"actions","params":[]}
 			],
 			"events": [
-				{"name":"dismiss","params":[]}
+				{"name":"dismiss","description":"Cuando el aviso se cierra solo, con su botón o deslizándolo, después de su animación de salida. No se emite con `remove()`, `clear()` ni al superar `toastMax`.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-toast"},
@@ -4355,7 +4355,7 @@
 			"group": "actions",
 			"summary": "Two-state button",
 			"since": "1.15.0",
-			"notes": "Props de `<UIToggle>`, un botón de dos estados: `<button type=\"button\" aria-pressed>`. El estado es el modelo `pressed` (`model:pressed=\"on\"`), un booleano que empieza en `false`, y cada pulsación lo invierte y lanza `change` con el valor nuevo. Antes de hidratar ya pinta `aria-pressed` correcto, y es un botón nativo (foco, `Espacio` e `Intro`, `disabled`), pero sin JavaScript no puede cambiar. Su aspecto es el de `<UIButton>` (receta `toggleTheme`, la de `buttonTheme`): `variant`, `color`, `size` y `radius`, y sin ellos es `ghost` y `neutral`; pulsado toma el acento de su superficie. Con sólo un icono (`iconOnly`) necesita `label`, su nombre accesible. Para varios conmutadores seguidos, `<UIToggleGroup>`.",
+			"notes": "Un botón que se queda pulsado o suelto, como «Negrita» o «Favorito». Para un ajuste que se enciende o se apaga, `<UISwitch>`; para varios conmutadores juntos, `<UIToggleGroup>`.\n\nEl estado es el modelo `pressed`, un booleano que empieza en `false`. Tiene el aspecto de `<UIButton>`; sin `variant` ni `color` es `ghost` y `neutral`, y pulsado toma el acento de su superficie. Antes de hidratar ya pinta su estado, pero sin JavaScript no puede cambiar.\n\n**Accesibilidad.** Es un `<button type=\"button\">` con `aria-pressed`: se pulsa con `Espacio` o `Intro`. Con `iconOnly` necesita `label`. El nombre no debe cambiar al pulsarlo: el estado ya se anuncia.",
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"link | soft | surface | outline | solid | subtle | ghost","description":"Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `\"ghost\"` por defecto.","default":"ghost","control":"select","options":["link","soft","surface","outline","solid","subtle","ghost"]},
@@ -4367,7 +4367,7 @@
 				{"name":"disabled","type":"boolean","description":"Desactiva el botón: no recibe foco ni clics y no cambia.","default":"false","control":"boolean"},
 				{"name":"class","type":"string","description":"Clases adicionales del botón, ganan a las del componente.","control":"text"},
 				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`); `false` por defecto.","default":"false","control":"boolean"},
-				{"name":"label","type":"string","description":"Nombre accesible; obligatorio con `iconOnly`, y sin él, el texto del botón.","control":"text"},
+				{"name":"label","type":"string","description":"Nombre accesible del botón (`aria-label`), obligatorio con `iconOnly`; sin él, lo nombra su texto.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
 			],
 			"models": [
@@ -4377,8 +4377,8 @@
 				{"name":"default","params":[]}
 			],
 			"events": [
-				{"name":"change","params":["pressed"]},
-				{"name":"click","params":["event"]}
+				{"name":"change","description":"Cuando una pulsación invierte el estado; lleva el valor nuevo. No se emite si el modelo cambia desde código.","params":["pressed"]},
+				{"name":"click","description":"En cada pulsación, después de `change`; lleva el `MouseEvent`.","params":["event"]}
 			],
 			"parts": [],
 			"variables": []
@@ -4387,7 +4387,7 @@
 			"group": "actions",
 			"summary": "Single/multiple toggle bar",
 			"since": "1.15.0",
-			"notes": "Props de `<UIToggleGroup>`, un grupo de botones de dos estados (`role=\"group\"`, cada uno un `<button aria-pressed>`) pegados como una sola pieza. Con `type=\"single\"` (por defecto) hay uno pulsado como máximo y el modelo `value` (`model:value`) es su valor o `undefined`; con `type=\"multiple\"` puede haber cualquier número y el modelo es la lista de valores, en el orden de `items`. Pulsar el elegido de un grupo `single` lo suelta, salvo con `required`. Lanza `change` con el modelo nuevo. Es una barra de herramientas (`Tab` entra al grupo, que tiene una sola parada, y las flechas de su `orientation`, `Inicio` y `Fin` mueven el foco; `Espacio` e `Intro` pulsan), no un campo de formulario: no tiene `name` ni se envía. Para elegir una opción en un formulario, `<UISegmentedControl>`. Cada conmutador se pinta con la aspecto de `<UIToggle>` (`variant`, `color`, `size` y `radius`) y sin ellas es `outline` y `neutral`; pulsado toma el acento de su superficie. Necesita un nombre: `label` o `labelledBy`. `ui` añade clases a sus slots: `base`, `item`, `icon` y `count`.",
+			"notes": "Un grupo de botones de dos estados pegados como una sola pieza, como los de formato o alineación de una barra de herramientas. No es un campo de formulario: no tiene `name` ni se envía; para elegir una opción en un formulario, `<UISegmentedControl>`.\n\nCon `type=\"single\"` (por defecto) hay uno pulsado como máximo y el modelo `value` es su valor o `undefined`; con `type=\"multiple\"`, la lista de valores, en el orden de `items`. Pulsar el elegido de un grupo `single` lo suelta, salvo con `required`. Sin `variant` ni `color` los conmutadores son `outline` y `neutral`, y el pulsado toma el acento de su superficie. Sin JavaScript no cambian.\n\n**Accesibilidad.** Es un `role=\"group\"` de `<button aria-pressed>`; dale nombre con `label` o `labelledBy`. Hidratado, el tabulador entra en un solo botón y las flechas de su `orientation` mueven el foco (vuelven al otro extremo y saltan los deshabilitados), igual que `Inicio` y `Fin`; `Espacio` o `Intro` pulsan.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIToggleGroupItem<Value>[]","description":"Los conmutadores, en orden.","required":true,"control":"none","shape":"{value, label, icon?, disabled?, count?}[]"},
@@ -4412,7 +4412,7 @@
 				{"name":"item","description":"El contenido de cada conmutador; sin él, su icono y su `label`.","params":["item","pressed"]}
 			],
 			"events": [
-				{"name":"change","params":["value"]}
+				{"name":"change","description":"Cuando el lector pulsa un conmutador y cambia la elección; lleva el modelo nuevo: el valor o `undefined`, o la lista con `type=\"multiple\"`.","params":["value"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-toggle-group"},
@@ -4428,7 +4428,7 @@
 			"group": "feedback",
 			"summary": "Tooltip",
 			"since": "1.8.0",
-			"notes": "Props de `<UITooltip>`, un texto breve que describe a su disparador: se abre con el puntero y con el foco, `Esc` lo cierra, no roba el foco y se asocia con `aria-describedby`. No pongas en él nada imprescindible ni interactivo: en táctil no es fiable. Según el navegador, aparece al tocar, sólo mientras se mantiene pulsado o no aparece.",
+			"notes": "Un texto breve que describe a su disparador. Para contenido con controles o que haya que leer con calma, `<UIPopover>`.\n\nSe abre con el puntero, tras `openDelay`, y con el foco; `Esc` lo cierra y no roba el foco. El botón disparador lo pinta Meeko con el snippet `trigger`; para usar uno tuyo, `anchor`, extendiendo `bind=\"trigger\"`. No pongas en él nada imprescindible: en táctil no es fiable, y según el navegador aparece al tocar, sólo mientras se mantiene pulsado o no aparece.\n\n**Accesibilidad.** Su contenido tiene el papel `tooltip` y se asocia al disparador con `aria-describedby`: describe, no nombra. Un botón de sólo icono necesita además su propio nombre.",
 			"attributes": false,
 			"props": [
 				{"name":"text","type":"string","description":"El texto; o el snippet `default`, para un contenido con formato.","control":"text"},

@@ -22,10 +22,17 @@ export interface TooltipSnippets {
 }
 
 /**
- * Props de `<UITooltip>`, un texto breve que describe a su disparador: se abre con el puntero y con el
- * foco, `Esc` lo cierra, no roba el foco y se asocia con `aria-describedby`. No pongas en él nada
- * imprescindible ni interactivo: en táctil no es fiable. Según el navegador, aparece al tocar, sólo
- * mientras se mantiene pulsado o no aparece.
+ * Un texto breve que describe a su disparador. Para contenido con controles o que haya que leer con calma,
+ * `<UIPopover>`.
+ *
+ * Se abre con el puntero, tras `openDelay`, y con el foco; `Esc` lo cierra y no roba el foco. El botón disparador lo
+ * pinta Meeko con el snippet `trigger`; para usar uno tuyo, `anchor`, extendiendo `bind="trigger"`. No pongas en él
+ * nada imprescindible: en táctil no es fiable, y según el navegador aparece al tocar, sólo mientras se mantiene pulsado
+ * o no aparece.
+ *
+ * **Accesibilidad.** Su contenido tiene el papel `tooltip` y se asocia al disparador con `aria-describedby`: describe,
+ * no nombra. Un botón de sólo icono necesita además su propio nombre.
+ *
  * @since 1.8.0
  * @example
  * ```html

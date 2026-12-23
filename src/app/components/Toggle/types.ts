@@ -19,13 +19,15 @@ export type UIToggleElevation = UIElevation
 type UIToggleAttributes = Omit<ElementAttributes<'button'>, 'aria-label' | 'aria-pressed' | 'class' | 'disabled' | 'type'>
 
 /**
- * Props de `<UIToggle>`, un botón de dos estados: `<button type="button" aria-pressed>`. El estado es el modelo
- * `pressed` (`model:pressed="on"`), un booleano que empieza en `false`, y cada pulsación lo invierte y lanza
- * `change` con el valor nuevo. Antes de hidratar ya pinta `aria-pressed` correcto, y es un botón nativo (foco,
- * `Espacio` e `Intro`, `disabled`), pero sin JavaScript no puede cambiar. Su aspecto es el de `<UIButton>`
- * (receta `toggleTheme`, la de `buttonTheme`): `variant`, `color`, `size` y `radius`, y sin ellos es `ghost` y
- * `neutral`; pulsado toma el acento de su superficie. Con sólo un icono (`iconOnly`) necesita `label`, su
- * nombre accesible. Para varios conmutadores seguidos, `<UIToggleGroup>`.
+ * Un botón que se queda pulsado o suelto, como «Negrita» o «Favorito». Para un ajuste que se enciende o se apaga,
+ * `<UISwitch>`; para varios conmutadores juntos, `<UIToggleGroup>`.
+ *
+ * El estado es el modelo `pressed`, un booleano que empieza en `false`. Tiene el aspecto de `<UIButton>`; sin `variant`
+ * ni `color` es `ghost` y `neutral`, y pulsado toma el acento de su superficie. Antes de hidratar ya pinta su estado,
+ * pero sin JavaScript no puede cambiar.
+ *
+ * **Accesibilidad.** Es un `<button type="button">` con `aria-pressed`: se pulsa con `Espacio` o `Intro`. Con
+ * `iconOnly` necesita `label`. El nombre no debe cambiar al pulsarlo: el estado ya se anuncia.
  *
  * @since 1.15.0
  * @example
@@ -60,7 +62,7 @@ export type UIToggleProps = UIToggleAttributes & {
 	/** Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`); `false` por defecto. */
 	iconOnly?: boolean
 	/**
-	 * Nombre accesible; obligatorio con `iconOnly`, y sin él, el texto del botón.
+	 * Nombre accesible del botón (`aria-label`), obligatorio con `iconOnly`; sin él, lo nombra su texto.
 	 *
 	 * @since 2.0.0
 	 */
