@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../../app/types/theme'
-import type { markdownEditorTheme } from './theme'
+import type { UIPartProps } from '../../../app/types/theme'
 
 /**
  * Cómo se edita el Markdown en `<UIMarkdownEditor>`: `visual` es Crepe y `code`, el texto tal cual.
@@ -28,8 +27,8 @@ export type UIMarkdownEditorMode = 'code' | 'visual'
  * const props: UIMarkdownEditorProps = { id: 'body', label: 'Contenido', readonly: true }
  * ```
  */
-export type UIMarkdownEditorProps = UIThemeProps<
-	typeof markdownEditorTheme,
+export type UIMarkdownEditorProps = UIPartProps<
+	'base' | 'bar' | 'label' | 'tools' | 'modes' | 'mode' | 'notice' | 'surface' | 'marker' | 'markerText' | 'markerLine' | 'host' | 'code',
 	{
 		/** Nombre accesible y etiqueta visible del editor. */
 		label: string

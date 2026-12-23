@@ -6,7 +6,6 @@
 
 	import { icons } from '../../utils/icons'
 	import * as Menu from '../Menu/Index.meeko'
-	import { sidebarTheme } from '../Sidebar/theme'
 	import * as Spinner from '../Spinner/Index.meeko'
 	import * as Icon from './Icon.meeko'
 	import * as IdentityContent from './IdentityContent.meeko'
@@ -26,8 +25,8 @@
 		ui?: Readonly<Record<string, string | undefined>>
 	}>()
 
-	const classes = (): ReturnType<typeof sidebarTheme> => sidebarTheme({ collapsed: props.rail === true })
-	const row = (): string => classes().identity({ class: props.ui?.identity })
+	const row = (): string => ['ui-sidebar__identity ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__identity--rail', props.ui?.identity].filter(Boolean).join(' ')
+	const iconClass = (): string => ['ui-sidebar__identity-icon', props.rail && 'ui-sidebar__identity-icon--rail', props.ui?.identityIcon].filter(Boolean).join(' ')
 </script>
 
 <template>
@@ -36,7 +35,7 @@
 		bind:label="props.label"
 		bind:items="props.items"
 		bind:placement="props.placement"
-		bind:class="classes().identityMenu({ class: props.ui?.identityMenu })"
+		bind:class="['ui-sidebar__identity-menu', props.ui?.identityMenu].filter(Boolean).join(' ')"
 	>
 		<snippet
 			name="anchor"
@@ -62,12 +61,12 @@
 					if:when="props.busy"
 					size="sm"
 					decorative
-					bind:class="classes().identityIcon({ class: props.ui?.identityIcon })"
+					bind:class="iconClass()"
 				/>
 				<Icon
 					else
 					bind:path="icons.sortBoth"
-					bind:class="classes().identityIcon({ class: props.ui?.identityIcon })"
+					bind:class="iconClass()"
 				/>
 			</button>
 		</snippet>

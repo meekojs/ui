@@ -1,6 +1,5 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { navigationTreeTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Un enlace de `<UINavigationTree>`.
@@ -53,8 +52,8 @@ export interface UINavigationTreeGroup {
  * <UINavigationTree bind:groups="groups" bind:current="route.path.value" label="Documentación" />
  * ```
  */
-export type UINavigationTreeProps = UIThemeProps<
-	typeof navigationTreeTheme,
+export type UINavigationTreeProps = UIPartProps<
+	'base' | 'group' | 'title' | 'titleText' | 'chevron' | 'list' | 'link' | 'label' | 'empty',
 	{
 		/** Grupos de enlaces. */
 		readonly groups: readonly UINavigationTreeGroup[]

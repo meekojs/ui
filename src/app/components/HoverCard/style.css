@@ -1,0 +1,31 @@
+/*
+ * A card in the top layer: a popover, wider than a tooltip and with the padding of a panel, because it holds a profile
+ * or a preview and not a sentence. Its trigger, without one of its own, is a button that looks like a link.
+ */
+@import '../Popover/style.css';
+
+@layer ui.components {
+	/* Over the role of the popover, whatever the order of the two sheets. */
+	.ui-popover.ui-hover-card {
+		padding: var(--ui-space-4);
+		width: min(var(--ui-hover-card-width), calc(100vw - var(--ui-space-8)));
+	}
+
+	.ui-hover-card__trigger {
+		cursor: pointer;
+		border: 0;
+		background-color: transparent;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		text-decoration-line: underline;
+		text-decoration-color: var(--ui-border-strong);
+		text-underline-offset: 4px;
+	}
+
+	@media (hover: hover) {
+		.ui-hover-card__trigger:hover {
+			text-decoration-color: currentColor;
+		}
+	}
+}

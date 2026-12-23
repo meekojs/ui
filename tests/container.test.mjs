@@ -55,7 +55,7 @@ for (const [component, tagName] of [
 	['Footer', 'footer'],
 ]) {
 	test(`UI${component}: width sets the maximum width, and its old name size still does`, async (context) => {
-		const step = (size) => (component === 'Container' ? `ui-container--width-${size}` : `[--ui-container-size:var(--ui-container-max-width,var(--ui-container-${size}))]`)
+		const step = (size) => `ui-container--width-${size}`
 		for (const [attributes, size] of [
 			['width="md"', 'md'],
 			['size="md"', 'md'],

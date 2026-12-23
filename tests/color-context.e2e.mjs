@@ -568,8 +568,8 @@ test('contextual color: contrast, nesting, states, fallbacks and hydration in ev
 			await t.test('the server markup is the hydrated one', async () => {
 				const server = await browser.newPage({ javaScriptEnabled: false })
 				await server.goto(`${origin}/contrast`)
-				// A copy button waits hidden (`invisible`) until it mounts in a browser that can copy: its one expected difference.
-				const mounted = (map) => map.map((entry) => entry.replace(' invisible', ''))
+				// A copy button waits hidden (`ui-copy-button--waiting`) until it mounts in a browser that can copy: its one expected difference.
+				const mounted = (map) => map.map((entry) => entry.replace(' ui-copy-button--waiting', ''))
 				const before = mounted(await classMap(server))
 				await server.close()
 				const { page, errors } = await open(browser, origin)

@@ -1,0 +1,146 @@
+/*
+ * The shell of the access screens: a page as tall as the window that centers the form in a narrow column, and in
+ * `split`, from `desktop`, an aside in the other half. The width and the margin of the column are those of
+ * <UIContainer> (`ui-container--width-*` and `--gutter-*`), and `variant="card"` puts the panel on a <UICard>.
+ */
+@import '../../../styles/shared/skip-link.css';
+@import '../../Container/style.css';
+@import '../../Card/style.css';
+
+@layer ui.components {
+	.ui-layout-auth {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		width: 100%;
+		min-height: var(--ui-viewport-height);
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-layout-auth__body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		width: 100%;
+		min-width: 0;
+	}
+	/* Clear of the edges, and of the safe area of a phone. */
+	.ui-layout-auth__column {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		box-sizing: border-box;
+		padding-inline: var(--ui-container-padding);
+		padding-block: max(var(--ui-space-8), env(safe-area-inset-top)) max(var(--ui-space-8), env(safe-area-inset-bottom));
+		min-width: 0;
+	}
+	.ui-layout-auth__header {
+		display: flex;
+		flex-shrink: 0;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-4);
+		padding-block-end: var(--ui-space-6);
+		width: 100%;
+	}
+	/* It centers the form, vertically too, and grows with it: a short window scrolls instead of cutting it. */
+	.ui-layout-auth__main {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-6);
+		box-sizing: border-box;
+		margin: auto;
+		width: 100%;
+		min-width: 0;
+		max-width: var(--ui-layout-auth-width);
+	}
+	.ui-layout-auth__main--sized {
+		max-width: var(--ui-container-size);
+	}
+	.ui-layout-auth__panel {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-6);
+		min-width: 0;
+	}
+	.ui-layout-auth__brand {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+	.ui-layout-auth__brand--align-start {
+		justify-content: flex-start;
+		text-align: start;
+	}
+	.ui-layout-auth__brand--align-center {
+		justify-content: center;
+		text-align: center;
+	}
+	.ui-layout-auth__heading {
+		min-width: 0;
+	}
+	.ui-layout-auth__footer {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-layout-auth__heading--align-start,
+	.ui-layout-auth__footer--align-start {
+		text-align: start;
+	}
+	.ui-layout-auth__heading--align-center,
+	.ui-layout-auth__footer--align-center {
+		text-align: center;
+	}
+	.ui-layout-auth__content {
+		min-width: 0;
+	}
+	.ui-layout-auth__aside {
+		display: flex;
+		flex-direction: column;
+		align-self: flex-start;
+		min-width: 0;
+		overflow-y: auto;
+	}
+	@media (width < 75rem) {
+		.ui-layout-auth__aside {
+			display: none;
+		}
+	}
+	@media (width >= 75rem) {
+		.ui-layout-auth__aside {
+			position: sticky;
+			inset-block-start: 0;
+			height: var(--ui-viewport-height);
+		}
+		/* The aside comes after the form in the document: `asideSide` only moves its column. */
+		.ui-layout-auth__body--layout-split {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+			> .ui-layout-auth__column,
+			> .ui-layout-auth__aside {
+				grid-row: 1;
+			}
+		}
+		.ui-layout-auth__body--aside-side-end > .ui-layout-auth__column,
+		.ui-layout-auth__body--aside-side-start > .ui-layout-auth__aside {
+			grid-column-start: 1;
+		}
+		.ui-layout-auth__body--aside-side-end > .ui-layout-auth__aside,
+		.ui-layout-auth__body--aside-side-start > .ui-layout-auth__column {
+			grid-column-start: 2;
+		}
+	}
+}
+
+@layer ui.compose {
+	/* The space to the edge of the card. */
+	.ui-layout-auth__panel.ui-card {
+		padding: var(--card-padding);
+	}
+	/* What the aside holds fills its half. */
+	.ui-layout-auth__aside > * {
+		flex: 1;
+	}
+}

@@ -68,21 +68,21 @@
 				{"name":"load","params":[]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"trigger"},
-				{"name":"text"},
-				{"name":"name"},
-				{"name":"description"},
-				{"name":"icon"},
-				{"name":"popover"},
-				{"name":"panel"},
-				{"name":"search"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"option"},
-				{"name":"check"},
-				{"name":"status"},
-				{"name":"action"}
+				{"name":"base","class":"ui-account-switcher"},
+				{"name":"option","class":"ui-account-switcher__option"},
+				{"name":"search","class":"ui-account-switcher__search"},
+				{"name":"text","class":"ui-account-switcher__text"},
+				{"name":"popover","class":"ui-account-switcher__popover"},
+				{"name":"description","class":"ui-account-switcher__description"},
+				{"name":"name","class":"ui-account-switcher__name"},
+				{"name":"action","class":"ui-account-switcher__action"},
+				{"name":"list","class":"ui-account-switcher__list"},
+				{"name":"item","class":"ui-account-switcher__item"},
+				{"name":"icon","class":"ui-account-switcher__icon"},
+				{"name":"trigger","class":"ui-account-switcher__trigger"},
+				{"name":"panel","class":"ui-account-switcher__panel"},
+				{"name":"check","class":"ui-account-switcher__check"},
+				{"name":"status","class":"ui-account-switcher__status"}
 			],
 			"variables": []
 		},
@@ -1255,10 +1255,13 @@
 				{"name":"copyError","params":["error"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"status"}
+				{"name":"base","class":"ui-copy-button"},
+				{"name":"status","class":"ui-copy-button__status"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-copy-button-copied-color","default":"var(--ui-tone-11)"},
+				{"name":"--ui-copy-button-failed-color","default":"var(--ui-tone-11)"}
+			]
 		},
 		"UIDataTable": {
 			"group": "data",
@@ -1757,19 +1760,19 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"inner"},
-				{"name":"about"},
-				{"name":"actions"},
-				{"name":"groups"},
-				{"name":"title"},
-				{"name":"groupDescription"},
-				{"name":"list"},
-				{"name":"link"},
-				{"name":"icon"},
-				{"name":"legal"},
-				{"name":"legalText"},
-				{"name":"legalNav"}
+				{"name":"base","class":"ui-footer"},
+				{"name":"link","class":"ui-footer__link"},
+				{"name":"title","class":"ui-footer__title"},
+				{"name":"list","class":"ui-footer__list"},
+				{"name":"icon","class":"ui-footer__icon"},
+				{"name":"actions","class":"ui-footer__actions"},
+				{"name":"inner","class":"ui-footer__inner"},
+				{"name":"about","class":"ui-footer__about"},
+				{"name":"groups","class":"ui-footer__groups"},
+				{"name":"groupDescription","class":"ui-footer__group-description"},
+				{"name":"legal","class":"ui-footer__legal"},
+				{"name":"legalText","class":"ui-footer__legal-text"},
+				{"name":"legalNav","class":"ui-footer__legal-nav"}
 			],
 			"variables": []
 		},
@@ -1826,20 +1829,22 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"bar"},
-				{"name":"nav"},
-				{"name":"link"},
-				{"name":"actions"},
-				{"name":"toggle"},
-				{"name":"menu"},
-				{"name":"menuNav"},
-				{"name":"menuHeading"},
-				{"name":"menuTitle"},
-				{"name":"menuClose"},
-				{"name":"menuBody"}
+				{"name":"base","class":"ui-header"},
+				{"name":"link","class":"ui-header__link"},
+				{"name":"menu","class":"ui-header__menu"},
+				{"name":"nav","class":"ui-header__nav"},
+				{"name":"actions","class":"ui-header__actions"},
+				{"name":"bar","class":"ui-header__bar"},
+				{"name":"toggle","class":"ui-header__toggle"},
+				{"name":"menuNav","class":"ui-header__menu-nav"},
+				{"name":"menuHeading","class":"ui-header__menu-heading"},
+				{"name":"menuTitle","class":"ui-header__menu-title"},
+				{"name":"menuClose","class":"ui-header__menu-close"},
+				{"name":"menuBody","class":"ui-header__menu-body"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-header-height","default":"3.5rem"}
+			]
 		},
 		"UIHint": {
 			"group": "feedback",
@@ -1860,11 +1865,13 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-hint"},
 				{"name":"icon"},
 				{"name":"tooltip"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-hint-hit-area","default":"0.25em"}
+			]
 		},
 		"UIHoverCard": {
 			"group": "feedback",
@@ -1900,10 +1907,12 @@
 				{"name":"close","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"trigger"}
+				{"name":"base","class":"ui-hover-card"},
+				{"name":"trigger","class":"ui-hover-card__trigger"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-hover-card-width","default":"20rem"}
+			]
 		},
 		"UIIconButton": {
 			"group": "actions",
@@ -2170,15 +2179,15 @@
 			"notes": "Props de `<UILayoutAuth>`, el armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña, verificación y un onboarding de un paso. La página mide al menos la altura de la ventana y tiene el contenido (la `<UIPage>` de cada página, que pinta el único `<main>`, con un enlace para saltar a ella) centrado, en vertical y en horizontal, en una columna estrecha; si el formulario es más alto que la ventana, la columna crece y la página se desplaza.\n\nLos snippets son `brand` (la marca sobre el formulario), `heading` (un texto común a todas las pantallas; el título de cada una va en su `<UIPage>`), el snippet por defecto (la `<UIPage>` con el formulario), `footer` (bajo el formulario: el enlace a registro o a iniciar sesión, los términos), `header` (una franja arriba de la columna, por ejemplo «Volver al sitio» y el selector de idioma o de tema; sin landmark propio) y `aside` (sólo con `layout=\"split\"`). El orden del documento es cabecera, marca, encabezado, formulario, pie y panel, sea cual sea `asideSide`.\n\nCon `layout=\"split\"`, desde el punto de ruptura `desktop` la página son dos mitades a toda la altura: el formulario centrado en la suya y, en la otra, el `<aside>` (una imagen, una cita, las ventajas del producto), que queda fijo a la altura de la ventana si el formulario es más alto. Por debajo de `desktop` el panel se oculta y la pantalla es la de `centered`. `asideSide` elige el lado del panel (`end` por defecto) sin cambiar el orden del documento.\n\n`variant=\"card\"` pone la marca, el encabezado y el formulario sobre la superficie de una `<UICard>` (su receta, `cardTheme`) y el fondo de la página en la superficie tenue de `<UISection variant=\"muted\">`; el pie queda fuera de la tarjeta, debajo. `width` es el ancho máximo de la columna del formulario, con los pasos de `<UIContainer>` (el menor, `sm`, mide 40rem); sin él es la variable `--ui-layout-auth-width`, de 26rem por defecto, que una aplicación puede declarar. `gutter` es el margen lateral mínimo y `align` la alineación de la marca, el encabezado y el pie.\n\n`mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `main`, `column` (la columna del formulario), `panel` (lo que agrupa marca, encabezado y formulario: la tarjeta con `variant=\"card\"`), `brand`, `heading`, `content`, `footer` y `aside`.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"align","type":"start | center","description":"Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `\"center\"` por defecto.","default":"center","control":"select","options":["start","center"]},
-				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"layout","type":"centered | split","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["centered","split"]},
-				{"name":"variant","type":"plain | card","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["plain","card"]},
-				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"asideSide","type":"start | end","description":"Lado del panel `aside` con `layout=\"split\"`: `start` o `end`; `\"end\"` por defecto. Sólo cambia las columnas, no el orden del documento.","default":"end","control":"select","options":["start","end"]},
+				{"name":"variant","type":"plain | card","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["plain","card"]},
+				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
+				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
+				{"name":"align","type":"start | center","description":"Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `\"center\"` por defecto.","default":"center","control":"select","options":["start","center"]},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
-				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"}
+				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -2191,20 +2200,22 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"skip"},
-				{"name":"body"},
-				{"name":"column"},
-				{"name":"header"},
-				{"name":"main"},
-				{"name":"panel"},
-				{"name":"brand"},
-				{"name":"heading"},
-				{"name":"content"},
-				{"name":"footer"},
-				{"name":"aside"}
+				{"name":"aside","class":"ui-layout-auth__aside"},
+				{"name":"base","class":"ui-layout-auth"},
+				{"name":"body","class":"ui-layout-auth__body"},
+				{"name":"footer","class":"ui-layout-auth__footer"},
+				{"name":"header","class":"ui-layout-auth__header"},
+				{"name":"main","class":"ui-layout-auth__main"},
+				{"name":"content","class":"ui-layout-auth__content"},
+				{"name":"panel","class":"ui-layout-auth__panel"},
+				{"name":"column","class":"ui-layout-auth__column"},
+				{"name":"heading","class":"ui-layout-auth__heading"},
+				{"name":"brand","class":"ui-layout-auth__brand"},
+				{"name":"skip","class":"ui-skip-link"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-layout-auth-width","default":"26rem"}
+			]
 		},
 		"UILayoutBlog": {
 			"group": "structure",
@@ -2213,14 +2224,14 @@
 			"notes": "Props de `<UILayoutBlog>`, el armazón de las páginas de un blog o de cualquier contenido editorial: un artículo y también el listado de entradas. Es un `<UILayoutDefault>` (la zona `header`, el contenido, con un enlace para saltar a él, y la zona `footer`, que queda abajo aunque la página sea corta) cuyo contenido lleva una columna de lectura centrada y, si hay snippet `aside`, una columna lateral.\n\nLos snippets son `header` y `footer` (las zonas del sitio, `<div>` sin landmark propio: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`), el snippet por defecto (la `<UIPage>` de cada página, que pinta el único `<main>`: un `<UIBlogArticle>` o la lista de entradas, `<UIBlogPosts>`), `aside` (la columna lateral: un `<UITableOfContents>`, el autor, compartir) y `after` (lo que va tras el contenido: anterior y siguiente, relacionados, comentarios). El orden del documento es cabecera, cuerpo, lateral, `after` y pie, sea cual sea `asideSide`.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de la columna de lectura (`md`, 48rem, por defecto) y su margen lateral. Desde el punto de ruptura `desktop`, `aside` va en una columna de `--ui-page-aside-width` (la de `<UILayoutDocs>`) junto a la de lectura, a su `asideSide` (`end` por defecto), pegada bajo la cabecera con scroll propio si no cabe, y el conjunto queda centrado; por debajo de `desktop` se oculta: para enseñar ahí el índice, un `<UITableOfContents layout=\"collapsible\">` dentro de la página.\n\n`sticky`, `mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `body` (la rejilla), `content`, `aside`, `after` y `collapsible` (el plegable de `asideLabel`), y los de `<UILayoutDefault>`: `base`, `skip`, `header`, `main` y `footer`.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
+				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho de la columna de lectura, el de `<UIContainer>`; `\"md\"` (48rem) por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
-				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"asideSide","type":"start | end","description":"Lado de la columna lateral (snippet `aside`): `start` o `end`; `\"end\"` por defecto. Por debajo del punto de ruptura `desktop` se oculta.","default":"end","control":"select","options":["start","end"]},
+				{"name":"asideLabel","type":"string","description":"Texto del resumen de un plegable con el snippet `aside` que aparece sobre la columna de lectura por debajo de `desktop`, donde la columna lateral se oculta (por ejemplo «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable), solo uno visible.","since":"2.0.0","control":"text"},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
 				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"},
-				{"name":"asideLabel","type":"string","description":"Texto del resumen de un plegable con el snippet `aside` que aparece sobre la columna de lectura por debajo de `desktop`, donde la columna lateral se oculta (por ejemplo «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable), solo uno visible.","since":"2.0.0","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -2232,16 +2243,16 @@
 			],
 			"events": [],
 			"parts": [
+				{"name":"aside","class":"ui-layout-blog__aside"},
 				{"name":"base"},
-				{"name":"skip"},
+				{"name":"body","class":"ui-layout-blog__body"},
+				{"name":"footer"},
 				{"name":"header"},
 				{"name":"main"},
-				{"name":"footer"},
-				{"name":"body"},
-				{"name":"content"},
-				{"name":"aside"},
-				{"name":"after"},
-				{"name":"collapsible"}
+				{"name":"content","class":"ui-layout-blog__content"},
+				{"name":"collapsible","class":"ui-layout-blog__collapsible"},
+				{"name":"skip"},
+				{"name":"after","class":"ui-layout-blog__after"}
 			],
 			"variables": []
 		},
@@ -2281,18 +2292,21 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"skip"},
-				{"name":"list"},
-				{"name":"listHeader"},
-				{"name":"column"},
-				{"name":"header"},
-				{"name":"menu"},
-				{"name":"back"},
-				{"name":"main"},
-				{"name":"composer"}
+				{"name":"base","class":"ui-layout-chat"},
+				{"name":"header","class":"ui-layout-chat__header"},
+				{"name":"main","class":"ui-layout-chat__main"},
+				{"name":"menu","class":"ui-menu-only"},
+				{"name":"list","class":"ui-layout-chat__list"},
+				{"name":"column","class":"ui-layout-chat__column"},
+				{"name":"skip","class":"ui-skip-link"},
+				{"name":"listHeader","class":"ui-layout-chat__list-header"},
+				{"name":"back","class":"ui-layout-chat__back"},
+				{"name":"composer","class":"ui-layout-chat__composer"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-layout-chat-list-width","default":"20rem"},
+				{"name":"--ui-layout-chat-margin"}
+			]
 		},
 		"UILayoutDashboard": {
 			"group": "structure",
@@ -2325,14 +2339,14 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"skip"},
-				{"name":"column"},
-				{"name":"header"},
-				{"name":"subheader"},
-				{"name":"menu"},
-				{"name":"main"},
-				{"name":"content"}
+				{"name":"base","class":"ui-layout-dashboard"},
+				{"name":"header","class":"ui-layout-dashboard__header"},
+				{"name":"main","class":"ui-layout-dashboard__main"},
+				{"name":"menu","class":"ui-menu-only"},
+				{"name":"content","class":"ui-layout-dashboard__content"},
+				{"name":"column","class":"ui-layout-dashboard__column"},
+				{"name":"skip","class":"ui-skip-link"},
+				{"name":"subheader","class":"ui-layout-dashboard__subheader"}
 			],
 			"variables": []
 		},
@@ -2358,12 +2372,12 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"skip"},
-				{"name":"header"},
-				{"name":"body"},
-				{"name":"main"},
-				{"name":"footer"}
+				{"name":"base","class":"ui-layout-default"},
+				{"name":"body","class":"ui-layout-default__body"},
+				{"name":"footer","class":"ui-layout-default__footer"},
+				{"name":"header","class":"ui-layout-default__header"},
+				{"name":"main","class":"ui-layout-default__main"},
+				{"name":"skip","class":"ui-skip-link"}
 			],
 			"variables": []
 		},
@@ -2390,14 +2404,14 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"skip"},
-				{"name":"notices"},
-				{"name":"bar"},
-				{"name":"body"},
-				{"name":"sidebar"},
-				{"name":"main"},
-				{"name":"aside"}
+				{"name":"aside","class":"ui-layout-docs__aside"},
+				{"name":"base","class":"ui-layout-docs"},
+				{"name":"body","class":"ui-layout-docs__body"},
+				{"name":"main","class":"ui-layout-docs__main"},
+				{"name":"bar","class":"ui-layout-docs__bar"},
+				{"name":"skip","class":"ui-skip-link"},
+				{"name":"sidebar","class":"ui-layout-docs__sidebar"},
+				{"name":"notices","class":"ui-layout-docs__notices"}
 			],
 			"variables": []
 		},
@@ -2420,11 +2434,11 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"skip"},
-				{"name":"main"},
-				{"name":"action"},
-				{"name":"footer"}
+				{"name":"base","class":"ui-layout-landing"},
+				{"name":"footer","class":"ui-layout-landing__footer"},
+				{"name":"main","class":"ui-layout-landing__main"},
+				{"name":"action","class":"ui-layout-landing__action"},
+				{"name":"skip","class":"ui-skip-link"}
 			],
 			"variables": []
 		},
@@ -2527,12 +2541,12 @@
 				{"name":"stay","params":[]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"icon"},
-				{"name":"message"},
-				{"name":"actions"},
-				{"name":"go"},
-				{"name":"stay"}
+				{"name":"base","class":"ui-locale-suggestion"},
+				{"name":"icon","class":"ui-locale-suggestion__icon"},
+				{"name":"actions","class":"ui-locale-suggestion__actions"},
+				{"name":"message","class":"ui-locale-suggestion__message"},
+				{"name":"go","class":"ui-locale-suggestion__go"},
+				{"name":"stay","class":"ui-locale-suggestion__stay"}
 			],
 			"variables": []
 		},
@@ -2582,18 +2596,18 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-markdown-editor"},
-				{"name":"bar"},
-				{"name":"label"},
-				{"name":"tools"},
-				{"name":"modes"},
-				{"name":"mode"},
-				{"name":"notice"},
-				{"name":"surface"},
-				{"name":"marker"},
-				{"name":"markerText"},
-				{"name":"markerLine"},
-				{"name":"host"},
-				{"name":"code"}
+				{"name":"code","class":"ui-markdown-editor__code"},
+				{"name":"label","class":"ui-markdown-editor__label"},
+				{"name":"marker","class":"ui-markdown-editor__marker"},
+				{"name":"surface","class":"ui-markdown-editor__surface"},
+				{"name":"bar","class":"ui-markdown-editor__bar"},
+				{"name":"mode","class":"ui-markdown-editor__mode"},
+				{"name":"tools","class":"ui-markdown-editor__tools"},
+				{"name":"modes","class":"ui-markdown-editor__modes"},
+				{"name":"notice","class":"ui-markdown-editor__notice"},
+				{"name":"markerText","class":"ui-markdown-editor__marker-text"},
+				{"name":"markerLine","class":"ui-markdown-editor__marker-line"},
+				{"name":"host","class":"ui-markdown-editor__host"}
 			],
 			"variables": []
 		},
@@ -2931,15 +2945,15 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"group"},
-				{"name":"title"},
-				{"name":"titleText"},
-				{"name":"chevron"},
-				{"name":"list"},
-				{"name":"link"},
-				{"name":"label"},
-				{"name":"empty"}
+				{"name":"base","class":"ui-navigation-tree"},
+				{"name":"label","class":"ui-navigation-tree__label"},
+				{"name":"link","class":"ui-navigation-tree__link"},
+				{"name":"title","class":"ui-navigation-tree__title"},
+				{"name":"list","class":"ui-navigation-tree__list"},
+				{"name":"empty","class":"ui-navigation-tree__empty"},
+				{"name":"chevron","class":"ui-navigation-tree__chevron"},
+				{"name":"group","class":"ui-navigation-tree__group"},
+				{"name":"titleText","class":"ui-navigation-tree__title-text"}
 			],
 			"variables": []
 		},
@@ -3665,24 +3679,24 @@
 			"notes": "Props de `<UISidebar>`, la barra lateral de una aplicación: una cabecera, una zona que se desplaza con los grupos de ítems y un pie. Se pliega a una columna de iconos (`collapsible=\"icon\"`, el tooltip de cada ítem lleva su texto) o se oculta (`\"offcanvas\"`); su estado es el modelo `collapsed` (`model:collapsed`). Bajo el punto de ruptura `sidebar` el panel se sustituye por una barra con el botón de un `<UIDrawer>` que lo lleva (modelo `open`). Con `persist` guarda el estado en una cookie, que el servidor puede leer para pintarlo bien desde el primer byte; con `shortcut`, `Ctrl`/`Cmd` + `B` lo pliega. Colócala en una fila (`flex`, o la zona `sidebar` de `<UILayoutDefault>` o de `<UILayoutDashboard>`): su ancho es lo que cambia. `ui` añade clases a sus slots: `base`, `panel`, `header`, `toggle`, `body`, `nav`, `group`, `groupTitle`, `list`, `item`, `link`, `icon`, `initial`, `label`, `badge`, `action`, `footer` y `bar` y, desde 1.16.0, a los del submenú: `submenu` (el `<details>`), `summary`, `chevron`, `sublist`, `flyout` (el panel flotante de la barra plegada) y `flyoutTitle`; y, desde 2.0.0, a los de `brand`, `accounts` y `user`: `brand`, `accounts` (la fila de la cuenta en la barra plegada), `identity`, `identityText`, `identityName`, `identityDescription`, `identityIcon` e `identityMenu`. Con `bar` en `false` la barra de las pantallas estrechas desaparece y el panel se abre desde fuera.",
 			"attributes": false,
 			"props": [
-				{"name":"label","type":"string","description":"`aria-label` de la navegación; por defecto, el texto `sidebar.label` de los mensajes.","control":"text"},
-				{"name":"title","type":"string","description":"Título del panel de las pantallas estrechas; por defecto, `label`.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"id","type":"string","description":"`id` del panel; por defecto, uno generado. Es el `aria-controls` del botón que la pliega.","control":"text"},
-				{"name":"current","type":"string","description":"Ruta o URL de la página actual, para los ítems con `href` que no llevan `current`; los de `to` siguen a la ruta activa.","control":"text"},
-				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la barra y su panel de las pantallas estrechas son un sólido de ese color. Va en `--ui-surface-source`, con la clase `ui-surface`.","control":"text"},
-				{"name":"bar","type":"boolean","description":"Pinta, en una pantalla estrecha, la barra con el botón que abre el panel; `true` por defecto. Con `false`, por debajo del punto de ruptura `sidebar` la barra lateral no ocupa sitio en la fila y el panel se abre desde fuera: con el modelo `open` (`model:open`) o con un botón `command=\"show-modal\"` cuyo `commandfor` es el `id` de la barra seguido de `-drawer`. Sirve para poner ese botón en la cabecera de la aplicación.","default":"true","control":"boolean"},
-				{"name":"collapsible","type":"icon | offcanvas | none","description":"Cómo se pliega: `\"icon\"` (por defecto), `\"offcanvas\"` o `\"none\"`. Con `\"offcanvas\"` el botón que la pliega está dentro del panel, y plegada ya no hay con qué desplegarla: la aplicación debe dar `shortcut` o un control propio que escriba el modelo `collapsed` (en desarrollo, la consola avisa si falta `shortcut`).","default":"icon","control":"select","options":["icon","offcanvas","none"]},
-				{"name":"openLabel","type":"string","description":"Texto del botón que abre el panel en una pantalla estrecha.","control":"text"},
-				{"name":"side","type":"start | end","description":"Lado en que está la barra: `\"start\"` (por defecto) o `\"end\"`; es también el del panel de las pantallas estrechas.","default":"start","control":"select","options":["start","end"]},
 				{"name":"groups","type":"readonly UISidebarGroup[]","description":"Grupos de ítems, en orden.","control":"none","shape":"{title?, items, only?}[]"},
 				{"name":"brand","type":"UIBrand","description":"La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts` sólo se ve su logotipo, si lo tiene; plegada la barra, no se ve.","since":"2.0.0","control":"none"},
 				{"name":"accounts","type":"UISidebarAccounts","description":"Las cuentas entre las que se puede cambiar, en la cabecera de la barra. Plegada a iconos, la cuenta en uso queda encima de los grupos.","since":"2.0.0","control":"none"},
 				{"name":"user","type":"UISidebarUser","description":"Quien usa la aplicación, al pie de la barra, con su menú.","since":"2.0.0","control":"none"},
+				{"name":"current","type":"string","description":"Ruta o URL de la página actual, para los ítems con `href` que no llevan `current`; los de `to` siguen a la ruta activa.","control":"text"},
+				{"name":"label","type":"string","description":"`aria-label` de la navegación; por defecto, el texto `sidebar.label` de los mensajes.","control":"text"},
+				{"name":"title","type":"string","description":"Título del panel de las pantallas estrechas; por defecto, `label`.","control":"text"},
+				{"name":"side","type":"start | end","description":"Lado en que está la barra: `\"start\"` (por defecto) o `\"end\"`; es también el del panel de las pantallas estrechas.","default":"start","control":"select","options":["start","end"]},
+				{"name":"collapsible","type":"icon | offcanvas | none","description":"Cómo se pliega: `\"icon\"` (por defecto), `\"offcanvas\"` o `\"none\"`. Con `\"offcanvas\"` el botón que la pliega está dentro del panel, y plegada ya no hay con qué desplegarla: la aplicación debe dar `shortcut` o un control propio que escriba el modelo `collapsed` (en desarrollo, la consola avisa si falta `shortcut`).","default":"icon","control":"select","options":["icon","offcanvas","none"]},
 				{"name":"persist","type":"boolean | string","description":"Guarda el estado plegado en una cookie al cambiarlo, con el nombre que se pase o, con `true`, `ui-sidebar`; su valor es `collapsed` o `expanded`. Para que el servidor pinte la barra bien, léela en la petición y pásala al modelo `collapsed`. Si no, la barra la lee al montarse, y se ve un cambio.","control":"text"},
 				{"name":"shortcut","type":"boolean | string","description":"Atajo de teclado que la pliega y despliega (en una pantalla estrecha, abre y cierra el panel): `true` es `Ctrl`/`Cmd` + `B`, y una letra es `Ctrl`/`Cmd` + esa letra. No actúa dentro de un elemento `contenteditable`, que usa esas teclas.","control":"text"},
+				{"name":"id","type":"string","description":"`id` del panel; por defecto, uno generado. Es el `aria-controls` del botón que la pliega.","control":"text"},
+				{"name":"openLabel","type":"string","description":"Texto del botón que abre el panel en una pantalla estrecha.","control":"text"},
 				{"name":"collapseLabel","type":"string","description":"Nombre del botón que pliega la barra.","control":"text"},
-				{"name":"expandLabel","type":"string","description":"Nombre del botón que despliega la barra.","control":"text"}
+				{"name":"expandLabel","type":"string","description":"Nombre del botón que despliega la barra.","control":"text"},
+				{"name":"bar","type":"boolean","description":"Pinta, en una pantalla estrecha, la barra con el botón que abre el panel; `true` por defecto. Con `false`, por debajo del punto de ruptura `sidebar` la barra lateral no ocupa sitio en la fila y el panel se abre desde fuera: con el modelo `open` (`model:open`) o con un botón `command=\"show-modal\"` cuyo `commandfor` es el `id` de la barra seguido de `-drawer`. Sirve para poner ese botón en la cabecera de la aplicación.","default":"true","control":"boolean"},
+				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la barra y su panel de las pantallas estrechas son un sólido de ese color. Va en `--ui-surface-source`, con la clase `ui-surface`.","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [
 				{"name":"model:collapsed","type":"boolean","default":"false","control":"boolean"},
@@ -3699,40 +3713,44 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-sidebar"},
-				{"name":"panel"},
-				{"name":"header"},
-				{"name":"heading"},
-				{"name":"brand"},
-				{"name":"accounts"},
-				{"name":"identity"},
+				{"name":"body","class":"ui-sidebar__body"},
+				{"name":"footer","class":"ui-sidebar__footer"},
+				{"name":"header","class":"ui-sidebar__header"},
+				{"name":"label","class":"ui-sidebar__label"},
+				{"name":"link","class":"ui-sidebar__link"},
+				{"name":"nav","class":"ui-sidebar__nav"},
+				{"name":"summary","class":"ui-sidebar__summary"},
+				{"name":"action","class":"ui-sidebar__action"},
+				{"name":"list","class":"ui-sidebar__list"},
+				{"name":"item","class":"ui-sidebar__item"},
+				{"name":"icon","class":"ui-sidebar__icon"},
+				{"name":"panel","class":"ui-sidebar__panel"},
+				{"name":"bar","class":"ui-sidebar__bar"},
+				{"name":"toggle","class":"ui-sidebar__toggle"},
+				{"name":"chevron","class":"ui-sidebar__chevron"},
+				{"name":"group","class":"ui-sidebar__group"},
+				{"name":"heading","class":"ui-sidebar__heading"},
+				{"name":"brand","class":"ui-sidebar__brand"},
+				{"name":"badge","class":"ui-sidebar__badge"},
+				{"name":"groupTitle","class":"ui-sidebar__group-title"},
+				{"name":"initial","class":"ui-sidebar__initial"},
+				{"name":"submenu","class":"ui-sidebar__submenu"},
+				{"name":"sublist","class":"ui-sidebar__sublist"},
+				{"name":"flyout","class":"ui-sidebar__flyout"},
+				{"name":"flyoutTitle","class":"ui-sidebar__flyout-title"},
+				{"name":"accounts","class":"ui-sidebar__accounts"},
+				{"name":"identity","class":"ui-sidebar__identity"},
 				{"name":"identityText"},
 				{"name":"identityName"},
 				{"name":"identityDescription"},
-				{"name":"identityIcon"},
-				{"name":"identityMenu"},
-				{"name":"toggle"},
-				{"name":"body"},
-				{"name":"nav"},
-				{"name":"group"},
-				{"name":"groupTitle"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"link"},
-				{"name":"icon"},
-				{"name":"initial"},
-				{"name":"label"},
-				{"name":"badge"},
-				{"name":"action"},
-				{"name":"footer"},
-				{"name":"bar"},
-				{"name":"submenu"},
-				{"name":"summary"},
-				{"name":"chevron"},
-				{"name":"sublist"},
-				{"name":"flyout"},
-				{"name":"flyoutTitle"}
+				{"name":"identityIcon","class":"ui-sidebar__identity-icon"},
+				{"name":"identityMenu","class":"ui-sidebar__identity-menu"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-sidebar-top","default":"0px"},
+				{"name":"--ui-sidebar-width","default":"16rem"},
+				{"name":"--ui-sidebar-width-icon","default":"3.5rem"}
+			]
 		},
 		"UISkeleton": {
 			"group": "structure",

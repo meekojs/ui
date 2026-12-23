@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../../Container/types'
-import type { layoutAuthTheme } from './theme'
 
 /** Disposición de `<UILayoutAuth>`: el formulario centrado en la ventana, o en una mitad con un panel en la otra. */
 export type UILayoutAuthLayout = 'centered' | 'split'
@@ -59,29 +58,26 @@ export type UILayoutAuthAlign = 'start' | 'center'
  * ```
  */
 export type UILayoutAuthProps = Omit<ElementAttributes<'div'>, 'class'> &
-	Omit<
-		UIThemeProps<
-			typeof layoutAuthTheme,
-			{
-				/** Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `"centered"` por defecto. */
-				readonly layout?: UILayoutAuthLayout
-				/** Lado del panel `aside` con `layout="split"`: `start` o `end`; `"end"` por defecto. Sólo cambia las columnas, no el orden del documento. */
-				readonly asideSide?: UILayoutAuthAsideSide
-				/** Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `"plain"` por defecto. */
-				readonly variant?: UILayoutAuthVariant
-				/** Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem). */
-				readonly width?: UIContainerSize
-				/** Margen lateral mínimo, el de `<UIContainer>`; `"md"` por defecto. */
-				readonly gutter?: UIContainerGutter
-				/** Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `"center"` por defecto. */
-				readonly align?: UILayoutAuthAlign
-				/** `id` de la `<UIPage>` de cada página, destino del enlace para saltar; `"contenido"` por defecto. */
-				readonly mainId?: string
-				/** Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento. */
-				readonly skipLabel?: string
-				/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-				readonly class?: string
-			}
-		>,
-		'split'
+	UIPartProps<
+		'base' | 'skip' | 'body' | 'column' | 'header' | 'main' | 'panel' | 'brand' | 'heading' | 'content' | 'footer' | 'aside',
+		{
+			/** Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `"centered"` por defecto. */
+			readonly layout?: UILayoutAuthLayout
+			/** Lado del panel `aside` con `layout="split"`: `start` o `end`; `"end"` por defecto. Sólo cambia las columnas, no el orden del documento. */
+			readonly asideSide?: UILayoutAuthAsideSide
+			/** Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `"plain"` por defecto. */
+			readonly variant?: UILayoutAuthVariant
+			/** Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem). */
+			readonly width?: UIContainerSize
+			/** Margen lateral mínimo, el de `<UIContainer>`; `"md"` por defecto. */
+			readonly gutter?: UIContainerGutter
+			/** Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `"center"` por defecto. */
+			readonly align?: UILayoutAuthAlign
+			/** `id` de la `<UIPage>` de cada página, destino del enlace para saltar; `"contenido"` por defecto. */
+			readonly mainId?: string
+			/** Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento. */
+			readonly skipLabel?: string
+			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+			readonly class?: string
+		}
 	>

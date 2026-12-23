@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 
 /** Renders <UILayoutAuth> with `attributes` and the zones of `zones`, in SSR. */
 const render = (context, attributes = '', zones = '', defaults) => renderGroup(context, ['LayoutAuth'], `<UILayoutAuth ${attributes}>${zones}<form>Form</form></UILayoutAuth>`, { defaults })
@@ -9,11 +10,8 @@ const render = (context, attributes = '', zones = '', defaults) => renderGroup(c
 const zone = (name, text) => `<snippet name="${name}">${text}</snippet>`
 const everything = zone('header', '<nav>Top</nav>') + zone('brand', '<b>Brand</b>') + zone('heading', '<h1>Title</h1>') + zone('footer', '<p>Terms</p>') + zone('aside', '<q>Quote</q>')
 
-/** A class as written in the stylesheet: the markup escapes the `&` and `>` of the selectors. */
-const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&gt;', '>')
-
 /** The classes of the opening tag that holds `marker`, decoded. */
-const classesOf = (html, marker) => classes(tag(html, new RegExp(marker))).map(decode)
+const classesOf = (html, marker) => classes(tag(html, new RegExp(marker)))
 
 test('UILayoutAuth: the zones keep the document order', async (context) => {
 	const html = await render(context, 'layout="split" skipLabel="Ir al formulario"', everything)
@@ -33,35 +31,45 @@ test('UILayoutAuth: without its snippets the zones are not painted', async (cont
 })
 
 test('UILayoutAuth: the aside exists only in split with its snippet, on the side asideSide', async (context) => {
-	const halves = 'desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
-	for (const [attributes, zones, present, formColumn, asideColumn] of [
+	for (const [attributes, zones, present, side] of [
 		['', everything, false],
 		['layout="centered" asideSide="start"', everything, false],
 		['layout="split"', zone('brand', '<b>Brand</b>'), false],
-		['layout="split"', everything, true, 'desktop:col-start-1', 'desktop:col-start-2'],
-		['layout="split" asideSide="end"', everything, true, 'desktop:col-start-1', 'desktop:col-start-2'],
-		['layout="split" asideSide="start"', everything, true, 'desktop:col-start-2', 'desktop:col-start-1'],
+		['layout="split"', everything, true, 'end'],
+		['layout="split" asideSide="end"', everything, true, 'end'],
+		['layout="split" asideSide="start"', everything, true, 'start'],
 	]) {
 		const html = await render(context, attributes, zones)
 		assert.equal(tags(html, /^<aside\b/).length, present ? 1 : 0, `${attributes}: aside`)
-		assert.equal(classesOf(html, 'flex-1 flex-col').includes(halves), present, `${attributes}: halves`)
-		const column = classesOf(html, 'pt-\\[max')
-		assert.equal(column.includes(formColumn ?? 'none'), present, `${attributes}: form column`)
-		if (present) {
-			const aside = classesOf(html, '<aside|max-desktop:hidden')
-			for (const name of [asideColumn, 'desktop:sticky', 'desktop:top-0', 'desktop:h-(--ui-viewport-height)', 'max-desktop:hidden']) assert.ok(aside.includes(name), `${attributes}: ${name}`)
-		}
+		const body = classesOf(html, 'class="ui-layout-auth__body\\b')
+		assert.equal(body.includes('ui-layout-auth__body--layout-split'), present, `${attributes}: halves`)
+		if (present) assert.ok(body.includes(`ui-layout-auth__body--aside-side-${side}`), `${attributes}: side`)
 	}
+	const rules = await sheetRules('components/Layout/Auth/style.css')
+	const wide = '(width >= 75rem)'
+	assert.equal(styleAt(rules, wide, '.ui-layout-auth__body--layout-split')['grid-template-columns'], 'minmax(0, 1fr) minmax(0, 1fr)')
+	for (const [side, part, column] of [
+		['end', 'column', '1'],
+		['end', 'aside', '2'],
+		['start', 'column', '2'],
+		['start', 'aside', '1'],
+	])
+		assert.equal(styleAt(rules, wide, `.ui-layout-auth__body--aside-side-${side} > .ui-layout-auth__${part}`)['grid-column-start'], column, `${side} ${part}`)
+	const aside = styleAt(rules, wide, '.ui-layout-auth__aside')
+	assert.deepEqual([aside.position, aside['inset-block-start'], aside.height], ['sticky', '0', 'var(--ui-viewport-height)'])
+	assert.equal(styleAt(rules, '(width < 75rem)', '.ui-layout-auth__aside').display, 'none')
 })
 
-test('UILayoutAuth: variant card puts the panel on the card recipe, the page on the muted surface and the footer outside', async (context) => {
+test('UILayoutAuth: variant card puts the panel on the card, the page on the muted surface and the footer outside', async (context) => {
 	const plain = await render(context, '', everything)
-	assert.ok(!classesOf(plain, 'min-h-\\(--ui-viewport-height\\)').includes('ui-surface-neutral'))
-	assert.ok(!classesOf(plain, 'gap-\\(--ui-space-6\\)').includes('ui-surface-raised'))
+	assert.ok(!classesOf(plain, '^<div\\b').includes('ui-surface-neutral'))
+	assert.ok(!classesOf(plain, 'class="ui-layout-auth__panel\\b').includes('ui-surface-raised'))
 	const html = await render(context, 'variant="card"', everything)
-	assert.ok(classesOf(html, 'min-h-\\(--ui-viewport-height\\)').includes('ui-surface-neutral'))
+	assert.ok(classesOf(html, '^<div\\b').includes('ui-surface-neutral'))
 	const panel = classesOf(html, 'ui-surface-raised')
-	for (const name of ['p-(--card-padding)', '[--card-padding:var(--ui-card-padding,var(--ui-space-6))]', 'border-ui-border', 'bg-ui-surface']) assert.ok(panel.includes(name), name)
+	for (const name of ['ui-layout-auth__panel', 'ui-card', 'ui-card--padding-lg', 'ui-variant-surface', 'tone-neutral']) assert.ok(panel.includes(name), name)
+	const rules = await sheetRules('components/Layout/Auth/style.css')
+	assert.equal(styleOf(rules, '.ui-layout-auth__panel.ui-card').padding, 'var(--card-padding)')
 	// The brand, the heading and the form are inside the panel; the footer is not.
 	const start = html.indexOf('ui-surface-raised')
 	const end = html.indexOf('<p>Terms</p>')
@@ -70,19 +78,25 @@ test('UILayoutAuth: variant card puts the panel on the card recipe, the page on 
 })
 
 test('UILayoutAuth: width, gutter and align set the column, its margin and the alignment of the text', async (context) => {
-	const main = (html) => classesOf(html, 'max-w-\\(--ui-layout-auth-width\\)')
-	assert.ok(!main(await render(context)).some((name) => name.startsWith('[--ui-layout-auth-width')))
 	for (const [attributes, width, gutter, align] of [
 		['', undefined, 'md', 'center'],
 		['width="sm" gutter="none" align="start"', 'sm', 'none', 'start'],
 		['width="lg" gutter="lg"', 'lg', 'lg', 'center'],
 	]) {
 		const html = await render(context, attributes, everything)
-		if (width) assert.ok(classesOf(html, 'max-w-\\(--ui-container-size\\)').includes(`[--ui-container-size:var(--ui-container-max-width,var(--ui-container-${width}))]`), `${attributes}: width`)
-		const padding = gutter === 'none' ? '[--ui-container-padding:var(--ui-container-gutter,calc(var(--ui-space-1)*0))]' : `[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-${gutter}))]`
-		assert.ok(classesOf(html, 'pt-\\[max').includes(padding), `${attributes}: gutter`)
-		for (const marker of ['min-w-0 items-center', 'min-w-0 text-', 'text-sm']) assert.ok(classesOf(html, marker).includes(`text-${align}`), `${attributes}: ${marker} text-${align}`)
+		const main = classesOf(html, 'class="ui-layout-auth__main\\b')
+		assert.deepEqual(
+			main.filter((name) => name !== 'ui-layout-auth__main'),
+			width ? ['ui-layout-auth__main--sized', `ui-container--width-${width}`] : [],
+			`${attributes}: width`,
+		)
+		assert.ok(classesOf(html, 'class="ui-layout-auth__column\\b').includes(`ui-container--gutter-${gutter}`), `${attributes}: gutter`)
+		for (const part of ['brand', 'heading', 'footer']) assert.ok(classesOf(html, `class="ui-layout-auth__${part}\\b`).includes(`ui-layout-auth__${part}--align-${align}`), `${attributes}: ${part} ${align}`)
 	}
+	const rules = await sheetRules('components/Layout/Auth/style.css')
+	assert.equal(styleOf(rules, '.ui-layout-auth__main')['max-width'], 'var(--ui-layout-auth-width)')
+	assert.equal(styleOf(rules, '.ui-layout-auth__main--sized')['max-width'], 'var(--ui-container-size)')
+	for (const align of ['start', 'center']) for (const part of ['brand', 'heading', 'footer']) assert.equal(styleOf(rules, `.ui-layout-auth__${part}--align-${align}`)['text-align'], align)
 })
 
 test('UILayoutAuth: class, ui and ui.defaults reach their slots, the instance last', async (context) => {
@@ -92,19 +106,19 @@ test('UILayoutAuth: class, ui and ui.defaults reach their slots, the instance la
 	const root = tag(html, /^<div\b/)
 	assert.equal(attribute(root, 'data-shell'), 'auth')
 	assert.ok(classes(root).includes('site-shell') && classes(root).includes('mine') && classes(root).indexOf('site-shell') < classes(root).indexOf('mine'))
-	for (const [marker, own] of [
-		['my-body', 'flex-1'],
-		['my-column', 'flex-1'],
-		['my-header', 'shrink-0'],
-		['my-main', 'm-auto'],
-		['my-panel', 'flex-col'],
-		['my-brand', 'items-center'],
-		['my-heading', 'min-w-0'],
-		['my-content', 'min-w-0'],
-		['my-footer', 'text-ui-muted'],
-		['my-aside', 'desktop:sticky'],
+	for (const [marker, part] of [
+		['my-body', 'body'],
+		['my-column', 'column'],
+		['my-header', 'header'],
+		['my-main', 'main'],
+		['my-panel', 'panel'],
+		['my-brand', 'brand'],
+		['my-heading', 'heading'],
+		['my-content', 'content'],
+		['my-footer', 'footer'],
+		['my-aside', 'aside'],
 	]) {
-		assert.ok(classesOf(html, marker).includes(own), marker)
+		assert.ok(classesOf(html, marker).includes(`ui-layout-auth__${part}`), marker)
 	}
 	assert.ok(classesOf(html, 'my-column').includes('site-column') && classesOf(html, 'my-main').includes('site-main'))
 })

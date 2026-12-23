@@ -1,0 +1,29 @@
+/*
+ * A side column of a page: it stays under the header and scrolls on its own, with a scrollbar only while in use. The
+ * thumb is the strong border of the page, not of the context: the column is the chrome of the page, as the scrollbar of
+ * base.css, and both keep the same color.
+ */
+@layer ui.pieces {
+	.ui-side-column {
+		position: sticky;
+		align-self: start;
+		inset-block-start: var(--ui-header-height);
+		padding-block: var(--ui-space-8) var(--ui-space-10);
+		max-height: calc(100dvh - var(--ui-header-height));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-color: transparent transparent;
+		scrollbar-gutter: stable;
+		scrollbar-width: thin;
+
+		&:focus-within {
+			scrollbar-color: var(--ui-color-border-strong) transparent;
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-side-column:hover {
+			scrollbar-color: var(--ui-color-border-strong) transparent;
+		}
+	}
+}

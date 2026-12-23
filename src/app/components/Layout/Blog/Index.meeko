@@ -1,13 +1,13 @@
 <script lang="ts">
 	// <UILayoutBlog>: the shell of a reading page (an article, or the list of entries of a blog). It is a
 	// <UILayoutDefault>, which paints the header, the skip link and the footer; this component forwards its zones and
-	// fills the content with the reading column, where the <UIPage> goes, and, optionally, an aside.
+	// fills the content with the reading column, where the <UIPage> goes, and, optionally, an aside. The look lives in
+	// ./style.css.
 	import type { UILayoutBlogProps } from './types'
 
 	import { uiTheme } from '../../../utils/defaults'
 	import * as Disclosure from '../../Disclosure/Index.meeko'
 	import * as LayoutDefault from '../Default/Index.meeko'
-	import { layoutBlogTheme } from './theme'
 
 	const { sticky = true, width = 'md', gutter = 'md', asideSide = 'end', asideLabel, ui: ownUi, class: ownClass, ...rest } = defineProps<UILayoutBlogProps>()
 
@@ -15,10 +15,8 @@
 
 	const snippets = defineSnippets<{ header?: []; default: []; aside?: []; after?: []; footer?: [] }>()
 
-	const classes = layoutBlogTheme()
-
-	// Each zone reads the variants it depends on: the columns of the grid depend on the aside, which the snippets decide.
-	const zone = () => ({ aside: Boolean(snippets.aside), asideSide })
+	// The columns of the grid depend on the aside, which the snippets decide.
+	const body = () => ['ui-layout-blog__body', `ui-container--width-${width}`, `ui-container--gutter-${gutter}`, snippets.aside && `ui-layout-blog__body--aside-side-${asideSide}`, theme.ui.body]
 	// The slots that <UILayoutDefault> paints, with the classes of this component.
 	const shell = (): Record<string, string> => {
 		const { base, skip, header, main, footer } = theme.ui
@@ -39,12 +37,12 @@
 		>
 			<render snippet="snippets.header" />
 		</snippet>
-		<div bind:class="classes.body({ width, gutter, ...zone(), class: theme.ui.body })">
-			<div bind:class="classes.content({ ...zone(), class: theme.ui.content })">
+		<div bind:class="body()">
+			<div bind:class="['ui-layout-blog__content', theme.ui.content]">
 				<Disclosure
 					if:when="snippets.aside && asideLabel"
 					bind:summary="asideLabel ?? ''"
-					bind:class="classes.collapsible({ class: theme.ui.collapsible })"
+					bind:class="['ui-layout-blog__collapsible', theme.ui.collapsible].filter(Boolean).join(' ')"
 				>
 					<render snippet="snippets.aside" />
 				</Disclosure>
@@ -53,13 +51,13 @@
 			<aside
 				if:when="snippets.aside"
 				data-pagefind-ignore
-				bind:class="classes.aside({ ...zone(), class: theme.ui.aside })"
+				bind:class="['ui-layout-blog__aside ui-side-column', theme.ui.aside]"
 			>
 				<render snippet="snippets.aside" />
 			</aside>
 			<div
 				if:when="snippets.after"
-				bind:class="classes.after({ ...zone(), class: theme.ui.after })"
+				bind:class="['ui-layout-blog__after', theme.ui.after]"
 			>
 				<render snippet="snippets.after" />
 			</div>

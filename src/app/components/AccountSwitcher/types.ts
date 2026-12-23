@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { PopoverPlacement } from '../Popover/types'
-import type { accountSwitcherTheme } from './theme'
 
 /**
  * Una cuenta (empresa, equipo, espacio de trabajo, restaurante) de `<UIAccountSwitcher>`.
@@ -57,8 +56,8 @@ export interface UIAccount {
  * ```
  */
 export type UIAccountSwitcherProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof accountSwitcherTheme,
+	UIPartProps<
+		'base' | 'trigger' | 'text' | 'name' | 'description' | 'icon' | 'popover' | 'panel' | 'search' | 'list' | 'item' | 'option' | 'check' | 'status' | 'action',
 		{
 			/** La cuenta en uso, la que dice la fila; sin ella, la fila pide elegir una. No hace falta que esté en `items`, que puede cargarse al abrir. */
 			readonly current?: UIAccount

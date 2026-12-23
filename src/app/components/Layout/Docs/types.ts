@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { layoutDocsTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
  * Props de `<UILayoutDocs>`, el armazón de una documentación: un enlace para saltar al contenido, la navegación, el
@@ -22,8 +21,8 @@ import type { layoutDocsTheme } from './theme'
  * ```
  */
 export type UILayoutDocsProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutDocsTheme,
+	UIPartProps<
+		'base' | 'skip' | 'notices' | 'bar' | 'body' | 'sidebar' | 'main' | 'aside',
 		{
 			/** `id` de la `<UIPage>` de cada página, destino del enlace para saltar; `"contenido"` por defecto. */
 			readonly mainId?: string

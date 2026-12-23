@@ -1,0 +1,34 @@
+/* The link to the home page, internal <Brand>: logo, name and product. */
+@layer ui.pieces {
+	.ui-brand {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-2);
+		border-radius: var(--ui-radius-md);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+		letter-spacing: var(--ui-tracking-snug);
+		text-decoration: none currentcolor;
+	}
+
+	/* It grows with the text beside it; the width and height attributes keep its proportion. */
+	.ui-brand__image {
+		display: block;
+		width: auto;
+		height: var(--ui-brand-image-height);
+	}
+
+	.ui-brand__product {
+		color: var(--ui-accent-11);
+		font-weight: var(--ui-font-weight-semibold);
+	}
+
+	/* The name hides on a narrow phone, when a product or the logo still say whose site it is. */
+	@media (width < 30rem) {
+		.ui-brand--yields > .ui-brand__name {
+			display: none;
+		}
+	}
+}

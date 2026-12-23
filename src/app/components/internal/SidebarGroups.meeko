@@ -12,7 +12,6 @@
 	import { iconPath, icons } from '../../utils/icons'
 	import { followsLink, isCurrentItem, itemKey } from '../../utils/navigation'
 	import * as Popover from '../Popover/Index.meeko'
-	import { sidebarTheme } from '../Sidebar/theme'
 	import * as Tooltip from '../Tooltip/Index.meeko'
 	import * as Icon from './Icon.meeko'
 	import * as SidebarItem from './SidebarItem.meeko'
@@ -28,7 +27,6 @@
 	const snippets = defineSnippets<{ item?: [item: UISidebarItem, current: boolean]; icon?: [item: UISidebarItem] }>()
 
 	const id = useId()
-	const classes = (): ReturnType<typeof sidebarTheme> => sidebarTheme({ collapsed: props.rail === true })
 	const place = (): 'left' | 'right' => (props.side === 'end' ? 'left' : 'right')
 	const flyoutPlace = (): 'left-start' | 'right-start' => (props.side === 'end' ? 'left-start' : 'right-start')
 	const titleId = (index: number): string => id + '-title-' + index
@@ -62,31 +60,31 @@
 		each:as="group"
 		each:index="index"
 		each:key="group.title ?? index"
-		bind:class="classes().group({ class: props.ui?.group })"
+		bind:class="['ui-sidebar__group', props.rail && 'ui-sidebar__group--rail', props.ui?.group]"
 	>
 		<p
 			if:when="group.title !== undefined"
 			bind:id="titleId(index)"
-			bind:class="classes().groupTitle({ class: props.ui?.groupTitle })"
+			bind:class="['ui-sidebar__group-title', props.rail && 'ui-sr-only', props.ui?.groupTitle]"
 		>
 			{group.title}
 		</p>
 		<ul
 			bind:aria-labelledby="group.title !== undefined ? titleId(index) : undefined"
-			bind:class="classes().list({ class: props.ui?.list })"
+			bind:class="['ui-sidebar__list', props.rail && 'ui-sidebar__list--rail', props.ui?.list]"
 		>
 			<li
 				each:of="group.items"
 				each:as="item"
 				each:index="itemIndex"
 				each:key="itemKey(item, itemIndex)"
-				bind:class="classes().item({ class: props.ui?.item })"
+				bind:class="['ui-sidebar__item', props.ui?.item]"
 			>
 				<Popover
 					if:when="item.children && props.rail"
 					bind:placement="flyoutPlace()"
 					bind:offset="8"
-					bind:class="classes().flyout({ class: props.ui?.flyout })"
+					bind:class="['ui-sidebar__flyout', props.ui?.flyout].filter(Boolean).join(' ')"
 				>
 					<snippet
 						name="anchor"
@@ -99,7 +97,7 @@
 							bind:aria-controls="trigger['aria-controls']"
 							bind:aria-expanded="trigger['aria-expanded']"
 							bind:data-current="holdsCurrent(item) ? '' : undefined"
-							bind:class="classes().link({ class: [classes().summary({ class: props.ui?.summary }), props.ui?.link] })"
+							bind:class="['ui-sidebar__link ui-sidebar__summary ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
 						>
 							<render
 								if:when="snippets.icon && item.icon"
@@ -109,25 +107,25 @@
 							<Icon
 								if:when="!snippets.icon && item.icon"
 								bind:path="iconPath(item.icon, 'UISidebar') ?? ''"
-								bind:class="classes().icon({ class: props.ui?.icon })"
+								bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 							/>
 							<span
 								if:when="!item.icon"
 								aria-hidden="true"
-								bind:class="classes().initial({ class: props.ui?.initial })"
+								bind:class="['ui-sidebar__initial', props.ui?.initial]"
 								>{initial(item)}</span
 							>
-							<span bind:class="classes().label({ class: props.ui?.label })">{item.label}</span>
+							<span bind:class="['ui-sidebar__label', props.rail && 'ui-sr-only', props.ui?.label]">{item.label}</span>
 						</button>
 					</snippet>
 					<p
 						aria-hidden="true"
-						bind:class="classes().flyoutTitle({ class: props.ui?.flyoutTitle })"
+						bind:class="['ui-sidebar__flyout-title', props.ui?.flyoutTitle]"
 					>
 						{item.label}
 					</p>
 					<ul
-						bind:class="sidebarTheme().list({ class: props.ui?.list })"
+						bind:class="['ui-sidebar__list', props.ui?.list]"
 						on:click="leaveFlyout"
 					>
 						<li
@@ -135,7 +133,7 @@
 							each:as="child"
 							each:index="childIndex"
 							each:key="itemKey(child, childIndex)"
-							bind:class="sidebarTheme().item({ class: props.ui?.item })"
+							bind:class="['ui-sidebar__item', props.ui?.item]"
 						>
 							<SidebarItem
 								bind:item="child"
@@ -167,7 +165,7 @@
 								if:when="child.action"
 								type="button"
 								bind:aria-label="child.action!.label"
-								bind:class="sidebarTheme().action({ class: props.ui?.action })"
+								bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
 								on:click="() => act(child)"
 							>
 								<Icon
@@ -181,11 +179,11 @@
 				<details
 					if:when="item.children && !props.rail"
 					bind:open="startsOpen(item)"
-					bind:class="classes().submenu({ class: props.ui?.submenu })"
+					bind:class="['ui-sidebar__submenu ui-fold', props.ui?.submenu]"
 				>
 					<summary
 						bind:data-current="holdsCurrent(item) ? '' : undefined"
-						bind:class="classes().link({ class: [classes().summary({ class: props.ui?.summary }), props.ui?.link] })"
+						bind:class="['ui-sidebar__link ui-sidebar__summary ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
 					>
 						<render
 							if:when="snippets.item"
@@ -200,30 +198,30 @@
 						<Icon
 							if:when="!snippets.item && !snippets.icon && item.icon"
 							bind:path="iconPath(item.icon, 'UISidebar') ?? ''"
-							bind:class="classes().icon({ class: props.ui?.icon })"
+							bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 						/>
 						<span
 							if:when="!snippets.item"
-							bind:class="classes().label({ class: props.ui?.label })"
+							bind:class="['ui-sidebar__label', props.rail && 'ui-sr-only', props.ui?.label]"
 							>{item.label}</span
 						>
 						<span
 							if:when="!snippets.item && item.badge !== undefined"
-							bind:class="classes().badge({ class: props.ui?.badge })"
+							bind:class="['ui-sidebar__badge', props.ui?.badge]"
 							>{item.badge}</span
 						>
 						<Icon
 							bind:path="icons.chevron"
-							bind:class="classes().chevron({ class: props.ui?.chevron })"
+							bind:class="['ui-chevron ui-sidebar__chevron', props.ui?.chevron].filter(Boolean).join(' ')"
 						/>
 					</summary>
-					<ul bind:class="classes().sublist({ class: props.ui?.sublist })">
+					<ul bind:class="['ui-sidebar__sublist', props.ui?.sublist]">
 						<li
 							each:of="item.children ?? []"
 							each:as="child"
 							each:index="childIndex"
 							each:key="itemKey(child, childIndex)"
-							bind:class="classes().item({ class: props.ui?.item })"
+							bind:class="['ui-sidebar__item', props.ui?.item]"
 						>
 							<SidebarItem
 								bind:item="child"
@@ -255,7 +253,7 @@
 								if:when="child.action"
 								type="button"
 								bind:aria-label="child.action!.label"
-								bind:class="classes().action({ class: props.ui?.action })"
+								bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
 								on:click="() => act(child)"
 							>
 								<Icon
@@ -337,7 +335,7 @@
 					if:when="!item.children && item.action && !props.rail"
 					type="button"
 					bind:aria-label="item.action!.label"
-					bind:class="classes().action({ class: props.ui?.action })"
+					bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
 					on:click="() => act(item)"
 				>
 					<Icon

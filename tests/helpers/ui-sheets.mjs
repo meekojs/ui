@@ -29,3 +29,10 @@ export function styleOf(rules, selector) {
 
 /** Whether every rule is in a layer of `ui`, so that a utility or an unlayered rule of the app wins over it. */
 export const underApp = (rules) => rules.length > 0 && rules.every((rule) => rule.layer?.startsWith('ui.'))
+
+/** The declarations of a selector inside the media query `media`, such as `(width < 54rem)`, merged. */
+export function styleAt(rules, media, selector) {
+	const found = rules.filter((rule) => rule.selector === selector && rule.media === media)
+	if (!found.length) throw new Error(`No rule ${selector} in ${media}`)
+	return Object.assign({}, ...found.map((rule) => rule.declarations))
+}

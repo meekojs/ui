@@ -1,9 +1,8 @@
 import type { UIBrand, UILinkTarget } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIDrawerSide } from '../Drawer/types'
 import type { UIItemIcon } from '../IconButton/types'
 import type { UIMenuEntry } from '../Menu/types'
-import type { sidebarTheme } from './theme'
 
 /**
  * Cómo se pliega un `<UISidebar>`: `icon` lo deja en una columna de iconos (con el texto de cada ítem en un
@@ -306,86 +305,82 @@ export interface UISidebarSnippets {
  * />
  * ```
  */
-export type UISidebarProps = Omit<
-	UIThemeProps<
-		typeof sidebarTheme,
-		{
-			/** Grupos de ítems, en orden. */
-			readonly groups?: readonly UISidebarGroup[]
-			/**
-			 * La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts`
-			 * sólo se ve su logotipo, si lo tiene; plegada la barra, no se ve.
-			 *
-			 * @since 2.0.0
-			 */
-			readonly brand?: UIBrand
-			/**
-			 * Las cuentas entre las que se puede cambiar, en la cabecera de la barra. Plegada a iconos, la cuenta en uso queda
-			 * encima de los grupos.
-			 *
-			 * @since 2.0.0
-			 */
-			readonly accounts?: UISidebarAccounts
-			/**
-			 * Quien usa la aplicación, al pie de la barra, con su menú.
-			 *
-			 * @since 2.0.0
-			 */
-			readonly user?: UISidebarUser
-			/** Ruta o URL de la página actual, para los ítems con `href` que no llevan `current`; los de `to` siguen a la ruta activa. */
-			readonly current?: string
-			/** `aria-label` de la navegación; por defecto, el texto `sidebar.label` de los mensajes. */
-			readonly label?: string
-			/** Título del panel de las pantallas estrechas; por defecto, `label`. */
-			readonly title?: string
-			/** Lado en que está la barra: `"start"` (por defecto) o `"end"`; es también el del panel de las pantallas estrechas. */
-			readonly side?: UIDrawerSide
-			/**
-			 * Cómo se pliega: `"icon"` (por defecto), `"offcanvas"` o `"none"`. Con `"offcanvas"` el botón que la pliega está
-			 * dentro del panel, y plegada ya no hay con qué desplegarla: la aplicación debe dar `shortcut` o un control
-			 * propio que escriba el modelo `collapsed` (en desarrollo, la consola avisa si falta `shortcut`).
-			 */
-			readonly collapsible?: UISidebarCollapsible
-			/**
-			 * Guarda el estado plegado en una cookie al cambiarlo, con el nombre que se pase o, con `true`, `ui-sidebar`; su
-			 * valor es `collapsed` o `expanded`. Para que el servidor pinte la barra bien, léela en la petición y pásala al
-			 * modelo `collapsed`. Si no, la barra la lee al montarse, y se ve un cambio.
-			 */
-			readonly persist?: boolean | string
-			/**
-			 * Atajo de teclado que la pliega y despliega (en una pantalla estrecha, abre y cierra el panel): `true` es
-			 * `Ctrl`/`Cmd` + `B`, y una letra es `Ctrl`/`Cmd` + esa letra. No actúa dentro de un elemento `contenteditable`, que usa esas teclas.
-			 */
-			readonly shortcut?: boolean | string
-			/** `id` del panel; por defecto, uno generado. Es el `aria-controls` del botón que la pliega. */
-			readonly id?: string
-			/** Texto del botón que abre el panel en una pantalla estrecha. */
-			readonly openLabel?: string
-			/** Nombre del botón que pliega la barra. */
-			readonly collapseLabel?: string
-			/** Nombre del botón que despliega la barra. */
-			readonly expandLabel?: string
-			/**
-			 * Pinta, en una pantalla estrecha, la barra con el botón que abre el panel; `true` por defecto. Con `false`, por
-			 * debajo del punto de ruptura `sidebar` la barra lateral no ocupa sitio en la fila y el panel se abre desde fuera:
-			 * con el modelo `open` (`model:open`) o con un botón `command="show-modal"` cuyo `commandfor` es el `id` de la
-			 * barra seguido de `-drawer`. Sirve para poner ese botón en la cabecera de la aplicación.
-			 *
-			 * @since 1.16.0
-			 * @example `<UISidebar id="menu" bind:bar="false" model:open="menuOpen" bind:groups="groups" />`
-			 */
-			readonly bar?: boolean
-			/**
-			 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la barra y su panel de
-			 * las pantallas estrechas son un sólido de ese color. Va en `--ui-surface-source`, con la clase `ui-surface`.
-			 *
-			 * @example `<UISidebar surface="#7c3aed" bind:groups="groups" />`
-			 */
-			readonly surface?: string
-			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-			readonly class?: string
-		}
-	>,
-	// The state of the panel is a model, `collapsed`, and not a prop of the recipe.
-	'collapsed'
+export type UISidebarProps = UIPartProps<
+	'base' | 'panel' | 'header' | 'heading' | 'toggle' | 'body' | 'nav' | 'group' | 'groupTitle' | 'list' | 'item' | 'link' | 'icon' | 'initial' | 'label' | 'badge' | 'action' | 'footer' | 'bar' | 'submenu' | 'summary' | 'chevron' | 'sublist' | 'flyout' | 'flyoutTitle' | 'brand' | 'accounts' | 'identity' | 'identityText' | 'identityName' | 'identityDescription' | 'identityIcon' | 'identityMenu',
+	{
+		/** Grupos de ítems, en orden. */
+		readonly groups?: readonly UISidebarGroup[]
+		/**
+		 * La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts`
+		 * sólo se ve su logotipo, si lo tiene; plegada la barra, no se ve.
+		 *
+		 * @since 2.0.0
+		 */
+		readonly brand?: UIBrand
+		/**
+		 * Las cuentas entre las que se puede cambiar, en la cabecera de la barra. Plegada a iconos, la cuenta en uso queda
+		 * encima de los grupos.
+		 *
+		 * @since 2.0.0
+		 */
+		readonly accounts?: UISidebarAccounts
+		/**
+		 * Quien usa la aplicación, al pie de la barra, con su menú.
+		 *
+		 * @since 2.0.0
+		 */
+		readonly user?: UISidebarUser
+		/** Ruta o URL de la página actual, para los ítems con `href` que no llevan `current`; los de `to` siguen a la ruta activa. */
+		readonly current?: string
+		/** `aria-label` de la navegación; por defecto, el texto `sidebar.label` de los mensajes. */
+		readonly label?: string
+		/** Título del panel de las pantallas estrechas; por defecto, `label`. */
+		readonly title?: string
+		/** Lado en que está la barra: `"start"` (por defecto) o `"end"`; es también el del panel de las pantallas estrechas. */
+		readonly side?: UIDrawerSide
+		/**
+		 * Cómo se pliega: `"icon"` (por defecto), `"offcanvas"` o `"none"`. Con `"offcanvas"` el botón que la pliega está
+		 * dentro del panel, y plegada ya no hay con qué desplegarla: la aplicación debe dar `shortcut` o un control
+		 * propio que escriba el modelo `collapsed` (en desarrollo, la consola avisa si falta `shortcut`).
+		 */
+		readonly collapsible?: UISidebarCollapsible
+		/**
+		 * Guarda el estado plegado en una cookie al cambiarlo, con el nombre que se pase o, con `true`, `ui-sidebar`; su
+		 * valor es `collapsed` o `expanded`. Para que el servidor pinte la barra bien, léela en la petición y pásala al
+		 * modelo `collapsed`. Si no, la barra la lee al montarse, y se ve un cambio.
+		 */
+		readonly persist?: boolean | string
+		/**
+		 * Atajo de teclado que la pliega y despliega (en una pantalla estrecha, abre y cierra el panel): `true` es
+		 * `Ctrl`/`Cmd` + `B`, y una letra es `Ctrl`/`Cmd` + esa letra. No actúa dentro de un elemento `contenteditable`, que usa esas teclas.
+		 */
+		readonly shortcut?: boolean | string
+		/** `id` del panel; por defecto, uno generado. Es el `aria-controls` del botón que la pliega. */
+		readonly id?: string
+		/** Texto del botón que abre el panel en una pantalla estrecha. */
+		readonly openLabel?: string
+		/** Nombre del botón que pliega la barra. */
+		readonly collapseLabel?: string
+		/** Nombre del botón que despliega la barra. */
+		readonly expandLabel?: string
+		/**
+		 * Pinta, en una pantalla estrecha, la barra con el botón que abre el panel; `true` por defecto. Con `false`, por
+		 * debajo del punto de ruptura `sidebar` la barra lateral no ocupa sitio en la fila y el panel se abre desde fuera:
+		 * con el modelo `open` (`model:open`) o con un botón `command="show-modal"` cuyo `commandfor` es el `id` de la
+		 * barra seguido de `-drawer`. Sirve para poner ese botón en la cabecera de la aplicación.
+		 *
+		 * @since 1.16.0
+		 * @example `<UISidebar id="menu" bind:bar="false" model:open="menuOpen" bind:groups="groups" />`
+		 */
+		readonly bar?: boolean
+		/**
+		 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la barra y su panel de
+		 * las pantallas estrechas son un sólido de ese color. Va en `--ui-surface-source`, con la clase `ui-surface`.
+		 *
+		 * @example `<UISidebar surface="#7c3aed" bind:groups="groups" />`
+		 */
+		readonly surface?: string
+		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+		readonly class?: string
+	}
 >

@@ -1,0 +1,43 @@
+/*
+ * An ⓘ of the size of the text around it, that sits on its line like a letter. Its hit area reaches a little beyond
+ * the icon without moving the text around it.
+ */
+@layer ui.components {
+	.ui-hint {
+		display: inline-flex;
+		position: relative;
+		justify-content: center;
+		align-items: center;
+		vertical-align: var(--ui-icon-text-align);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: color;
+		transition-timing-function: ease;
+		cursor: help;
+		margin: 0;
+		border: 0;
+		border-radius: var(--ui-radius-full);
+		background-color: transparent;
+		padding: 0;
+		color: var(--ui-foreground-muted);
+		font: inherit;
+
+		&::before {
+			position: absolute;
+			inset: calc(var(--ui-hint-hit-area) * -1);
+			border-radius: var(--ui-radius-full);
+			content: '';
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-hint:hover {
+			color: var(--ui-foreground);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-hint {
+			transition: none;
+		}
+	}
+}

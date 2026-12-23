@@ -2,17 +2,14 @@
 	// <UILayoutDashboard>: the shell of an admin panel. The sidebar is a child of the row and the top bar is a
 	// <header> that this layout paints; the <UIPage> of each page goes inside a container that sets its width.
 	// With `scroll="page"` the document scrolls and both bars stick; with "main" only the zone of the content does,
-	// and `data-meeko-scroll` tells the router so: it goes to the top on navigation and back to its position with the history.
+	// and `data-meeko-scroll` tells the router so: it goes to the top on navigation and back to its position with the history. The look lives in ./style.css.
 	import type { UILayoutDashboardProps, UILayoutDashboardSnippets } from './types'
 
-	import { menuOnly } from '../../../theme/base/shell-bar'
 	import { uiTheme } from '../../../utils/defaults'
 	import { uiMessages } from '../../../utils/messages'
 	import { defaultMainId, warnMissingPage } from '../../../utils/skip-target'
-	import { containerTheme } from '../../Container/theme'
 	import * as MenuButton from '../../internal/MenuButton.meeko'
 	import * as Sidebar from '../../Sidebar/Index.meeko'
-	import { alignStart, layoutDashboardTheme, stackedBar } from './theme'
 
 	const { sidebar, scroll, width = 'full', align, gutter = 'md', flush, sidebarId, menuLabel, mainId = defaultMainId, skipLabel, ui: ownUi, class: ownClass, ...rest } = defineProps<UILayoutDashboardProps>()
 
@@ -25,30 +22,30 @@
 	const generated = useId()
 
 	const text = uiMessages()
-	const classes = layoutDashboardTheme()
 
 	/** The sidebar whose drawer the button of the bar opens: the one of `sidebarId` or the one this layout paints. */
 	const drawerId = (): string | undefined => (sidebar && !snippets.sidebar ? (sidebar.id ?? sidebarId ?? generated) : sidebarId)
 	// The bar exists for its content (`header` or `subheader`) or for the button of the sidebar; with only the button, a wide screen has no use for it.
 	// The `subheader` is a second row of the bar: the bar wraps and the row takes the whole width.
 	const hasHeader = (): boolean => Boolean(snippets.header || snippets.subheader || drawerId())
-	const header = (): string => classes.header({ gutter, class: [snippets.header || snippets.subheader ? undefined : menuOnly, snippets.subheader ? stackedBar : undefined, theme.ui.header] })
+	// The gutter of the bar is the one of the content, except that `none` keeps its controls off the edge.
+	const header = () => ['ui-layout-dashboard__header ui-shell-bar ui-clear-of-header', `ui-container--gutter-${gutter === 'none' ? 'md' : gutter}`, snippets.header || snippets.subheader ? undefined : 'ui-menu-only', snippets.subheader ? 'ui-layout-dashboard__header--stacked' : undefined, theme.ui.header]
 	// The classes of the button of the sidebar: <MenuButton> paints the ghost icon button that <UISidebar> uses for its own drawer.
-	const menu = (): string => classes.menu({ class: theme.ui.menu })
+	const menu = (): string => ['ui-menu-only', theme.ui.menu].filter(Boolean).join(' ')
 	// A flush content has no side margin: the width still applies, so a narrow one is centered.
 	const start = (): boolean => (align ?? theme.defaults?.align) === 'start'
-	const content = (): string => classes.content({ flush, align: start() ? 'start' : 'center', class: [containerTheme({ size: width, gutter: flush ? 'none' : gutter, class: start() ? alignStart : undefined }), theme.ui.content] })
+	const content = () => ['ui-layout-dashboard__content ui-container', `ui-container--width-${width}`, `ui-container--gutter-${flush ? 'none' : gutter}`, start() && 'ui-layout-dashboard__content--align-start', theme.ui.content]
 
 	onMounted(() => warnMissingPage(mainId))
 </script>
 
 <template>
 	<div
-		bind:class="classes.base({ scroll, class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-layout-dashboard', scroll === 'main' ? 'ui-layout-dashboard--scroll-main ui-window-shell' : 'ui-layout-dashboard--scroll-page', flush && 'ui-layout-dashboard--flush', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<a
-			bind:class="classes.skip({ class: theme.ui.skip })"
+			bind:class="['ui-skip-link ui-focus-ring', theme.ui.skip]"
 			bind:href="'#' + mainId"
 		>
 			{skipLabel ?? text.page.skip}
@@ -75,7 +72,7 @@
 				/>
 			</snippet>
 		</Sidebar>
-		<div bind:class="classes.column({ scroll, class: theme.ui.column })">
+		<div bind:class="['ui-layout-dashboard__column', theme.ui.column]">
 			<header
 				if:when="hasHeader()"
 				bind:class="header()"
@@ -92,14 +89,14 @@
 				/>
 				<div
 					if:when="snippets.subheader"
-					bind:class="classes.subheader({ class: theme.ui.subheader })"
+					bind:class="['ui-layout-dashboard__subheader', theme.ui.subheader]"
 				>
 					<render snippet="snippets.subheader" />
 				</div>
 			</header>
 			<div
 				bind:data-meeko-scroll="scroll === 'main' ? '' : undefined"
-				bind:class="classes.main({ scroll, flush, class: theme.ui.main })"
+				bind:class="['ui-layout-dashboard__main', theme.ui.main]"
 			>
 				<div bind:class="content()">
 					<render snippet="snippets.default" />

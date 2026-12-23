@@ -1,8 +1,7 @@
 import type { UIForwardedAttributes } from '../../types/action'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIIconButtonAppearance } from '../IconButton/types'
 import type { PopoverPlacement } from '../Popover/types'
-import type { copyButtonTheme } from './theme'
 
 /**
  * Props de `<UICopyButton>`, un `<button>` que copia `value` al portapapeles. Con texto tiene el aspecto
@@ -25,8 +24,8 @@ export type UICopyButtonProps = Omit<UIForwardedAttributes, 'aria-label' | 'titl
 	Omit<UIIconButtonAppearance, 'variant'> & {
 		/** Tratamiento visual, como el de `<UIIconButton>`; `"surface"` por defecto, `"ghost"` con `iconOnly`. Sin `solid` con `iconOnly`. */
 		readonly variant?: UIIconButtonAppearance['variant']
-	} & UIThemeProps<
-		typeof copyButtonTheme,
+	} & UIPartProps<
+		'base' | 'status',
 		{
 			/** El texto que se copia. */
 			readonly value: string

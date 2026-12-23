@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 
 /** Renders <UILayoutBlog> with `attributes` and the zones of `zones`, in SSR. */
 const render = (context, attributes = '', zones = '', defaults) => renderGroup(context, ['LayoutBlog', 'LayoutDefault', 'Disclosure'], `<UILayoutBlog ${attributes}>${zones}<p>Body</p></UILayoutBlog>`, { defaults })
@@ -9,11 +10,8 @@ const render = (context, attributes = '', zones = '', defaults) => renderGroup(c
 const zone = (name, text) => `<snippet name="${name}">${text}</snippet>`
 const everything = zone('header', '<header>Top</header>') + zone('aside', '<nav>Index</nav>') + zone('after', '<p>Next</p>') + zone('footer', '<footer>End</footer>')
 
-/** A class as written in the stylesheet: the markup escapes the `&` and `>` of the selectors. */
-const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&gt;', '>')
-
 /** The classes of the opening tag that holds `marker`, decoded. */
-const classesOf = (html, marker) => classes(tag(html, new RegExp(marker))).map(decode)
+const classesOf = (html, marker) => classes(tag(html, new RegExp(marker)))
 
 test('UILayoutBlog: the zones keep the reading order', async (context) => {
 	const html = await render(context, 'skipLabel="Ir al texto"', everything)
@@ -33,26 +31,36 @@ test('UILayoutBlog: without the zones their elements are not painted', async (co
 })
 
 test('UILayoutBlog: the columns follow the aside and its side; below desktop there is one', async (context) => {
-	const reading = 'minmax(0,var(--ui-container-size))'
 	const aside = zone('aside', '<nav>Index</nav>')
-	const single = `grid-cols-[${reading}]`
-	for (const [attributes, zones, columns, asideColumn, contentColumn] of [
-		['', '', [single], undefined, undefined],
-		['', aside, [`grid-cols-[${reading}_var(--ui-page-aside-width)]`, `max-desktop:${single}`], 'desktop:col-start-2', undefined],
-		['asideSide="start"', aside, [`grid-cols-[var(--ui-page-aside-width)_${reading}]`, `max-desktop:${single}`], 'desktop:col-start-1', 'desktop:col-start-2'],
+	for (const [attributes, zones, side] of [
+		['', ''],
+		['', aside, 'end'],
+		['asideSide="start"', aside, 'start'],
 		// Without the aside the side has nothing to place.
-		['asideSide="start"', '', [single], undefined, undefined],
+		['asideSide="start"', ''],
 	]) {
-		const html = await render(context, attributes, zones)
-		const body = classesOf(html, 'justify-center')
-		for (const value of columns) assert.ok(body.includes(value), `${attributes} ${zones}: ${value}`)
-		const content = classesOf(html, 'row-start-1 min-w-0')
-		assert.equal(content.includes('desktop:col-start-2'), contentColumn !== undefined, `${attributes} ${zones}: content`)
-		if (asideColumn) {
-			const side = classesOf(html, 'max-desktop:hidden')
-			assert.ok(side.includes(asideColumn) && side.includes('sticky') && side.includes('top-(--ui-header-height)'))
-		}
+		const body = classesOf(await render(context, attributes, zones), 'class="ui-layout-blog__body\\b')
+		assert.deepEqual(
+			body.filter((name) => name.startsWith('ui-layout-blog__body--')),
+			side ? [`ui-layout-blog__body--aside-side-${side}`] : [],
+			`${attributes} ${zones}`,
+		)
+		if (side) assert.ok(classesOf(await render(context, attributes, zones), '^<aside\\b').includes('ui-side-column'))
 	}
+	const rules = await sheetRules('components/Layout/Blog/style.css')
+	const reading = 'minmax(0, var(--ui-container-size))'
+	const wide = '(width >= 75rem)'
+	assert.equal(styleOf(rules, '.ui-layout-blog__body')['grid-template-columns'], reading)
+	assert.equal(styleAt(rules, wide, '.ui-layout-blog__body--aside-side-end')['grid-template-columns'], `${reading} var(--ui-page-aside-width)`)
+	assert.equal(styleAt(rules, wide, '.ui-layout-blog__body--aside-side-start')['grid-template-columns'], `var(--ui-page-aside-width) ${reading}`)
+	for (const [side, part, column] of [
+		['end', 'aside', '2'],
+		['start', 'aside', '1'],
+		['start', 'content', '2'],
+		['start', 'after', '2'],
+	])
+		assert.equal(styleAt(rules, wide, `.ui-layout-blog__body--aside-side-${side} > .ui-layout-blog__${part}`)['grid-column-start'], column, `${side} ${part}`)
+	assert.equal(styleAt(rules, '(width < 75rem)', '.ui-layout-blog__aside').display, 'none')
 })
 
 test('UILayoutBlog: width and gutter set the reading column and its margin', async (context) => {
@@ -61,17 +69,16 @@ test('UILayoutBlog: width and gutter set the reading column and its margin', asy
 		['width="lg" gutter="lg"', 'lg', 'lg'],
 		['width="sm" gutter="none"', 'sm', 'none'],
 	]) {
-		const body = classesOf(await render(context, attributes), 'justify-center')
-		assert.ok(body.includes(`[--ui-container-size:var(--ui-container-max-width,var(--ui-container-${width}))]`), `${attributes}: width`)
-		const padding = gutter === 'none' ? '[--ui-container-padding:var(--ui-container-gutter,calc(var(--ui-space-1)*0))]' : `[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-${gutter}))]`
-		assert.ok(body.includes(padding), `${attributes}: gutter`)
+		const body = classesOf(await render(context, attributes), 'class="ui-layout-blog__body\\b')
+		assert.ok(body.includes(`ui-container--width-${width}`), `${attributes}: width`)
+		assert.ok(body.includes(`ui-container--gutter-${gutter}`), `${attributes}: gutter`)
 	}
 })
 
 test('UILayoutBlog: sticky reaches the header zone of the shell', async (context) => {
 	const header = zone('header', '<header>Top</header>')
-	assert.ok(classesOf(await render(context, '', header), 'z-\\(--ui-z-sticky\\)').includes('sticky'))
-	assert.ok(!classesOf(await render(context, 'bind:sticky="false"', header), 'z-\\(--ui-z-sticky\\)').includes('sticky'))
+	assert.ok(classesOf(await render(context, '', header), '^<div\\b').includes('ui-layout-default--sticky'))
+	assert.ok(!classesOf(await render(context, 'bind:sticky="false"', header), '^<div\\b').includes('ui-layout-default--sticky'))
 })
 
 test('UILayoutBlog: class, ui and ui.defaults reach their slots, the instance last', async (context) => {
@@ -82,13 +89,13 @@ test('UILayoutBlog: class, ui and ui.defaults reach their slots, the instance la
 	assert.equal(attribute(root, 'data-shell'), 'blog')
 	assert.ok(classes(root).includes('site-shell') && classes(root).includes('mine') && classes(root).indexOf('site-shell') < classes(root).indexOf('mine'))
 	for (const [marker, own] of [
-		['my-body', 'grid'],
-		['my-content', 'row-start-1'],
-		['my-aside', 'sticky'],
-		['my-after', 'mt-16'],
-		['my-main', 'flex-1'],
-		['my-header', 'shrink-0'],
-		['site-footer', 'shrink-0'],
+		['my-body', 'ui-layout-blog__body'],
+		['my-content', 'ui-layout-blog__content'],
+		['my-aside', 'ui-layout-blog__aside'],
+		['my-after', 'ui-layout-blog__after'],
+		['my-main', 'ui-layout-default__main'],
+		['my-header', 'ui-layout-default__header'],
+		['site-footer', 'ui-layout-default__footer'],
 	]) {
 		assert.ok(classesOf(html, marker).includes(own), marker)
 	}
@@ -99,7 +106,8 @@ test('UILayoutBlog: asideLabel folds the aside above the content, only where the
 	const aside = zone('aside', '<nav>Index</nav>')
 	const folded = await render(context, 'asideLabel="En esta página"', aside)
 	const details = tag(folded, /^<details\b/)
-	assert.ok(classesOf(folded, '^<details\\b').includes('desktop:hidden'), details)
+	assert.ok(classesOf(folded, '^<details\\b').includes('ui-layout-blog__collapsible'), details)
+	assert.equal(styleAt(await sheetRules('components/Layout/Blog/style.css'), '(width >= 75rem)', '.ui-layout-blog__collapsible').display, 'none')
 	assert.match(folded, /<summary[^>]*>[^<]*En esta página/)
 	assert.equal((folded.match(/<nav>Index<\/nav>/g) ?? []).length, 2, 'the column and the fold')
 	assert.ok(folded.indexOf('<details') < folded.indexOf('<p>Body</p>'), 'the fold comes before the content')

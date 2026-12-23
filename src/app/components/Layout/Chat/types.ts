@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../../Container/types'
 import type { UISidebarItem, UISidebarProps } from '../../Sidebar/types'
-import type { layoutChatTheme } from './theme'
 
 /**
  * Snippets de `<UILayoutChat>`.
@@ -81,8 +80,8 @@ export interface UILayoutChatSnippets {
  * ```
  */
 export type UILayoutChatProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutChatTheme,
+	UIPartProps<
+		'base' | 'skip' | 'list' | 'listHeader' | 'column' | 'header' | 'menu' | 'back' | 'main' | 'composer',
 		{
 			/**
 			 * La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`…

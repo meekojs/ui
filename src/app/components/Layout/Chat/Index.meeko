@@ -3,20 +3,18 @@
 	// the application, the list of conversations and the conversation, whose messages take the height that is left over the
 	// composer. From `lg` the list and the conversation are side by side; below it only one is shown, the one of the `detail`
 	// model, as in <UISplitView>. Nothing here scrolls: each zone holds its own scroll box, and the list of
-	// <UIMessageScroller> takes its side padding from the margin of the column (see ./theme.ts).
+	// <UIMessageScroller> takes its side padding from the margin of the column. The look lives in ./style.css.
 	import type { UILayoutChatProps, UILayoutChatSnippets } from './types'
 
 	import { usePaneFocus } from '../../../composables/usePaneFocus'
-	import { menuOnly } from '../../../theme/base/shell-bar'
 	import { uiTheme } from '../../../utils/defaults'
 	import { icons } from '../../../utils/icons'
+	import { buttonClass, look } from '../../../utils/look'
 	import { uiMessages } from '../../../utils/messages'
 	import { defaultMainId, warnMissingPage } from '../../../utils/skip-target'
-	import { buttonTheme } from '../../Button/theme'
 	import * as Icon from '../../internal/Icon.meeko'
 	import * as MenuButton from '../../internal/MenuButton.meeko'
 	import * as Sidebar from '../../Sidebar/Index.meeko'
-	import { backOnly, layoutChatTheme, otherPane } from './theme'
 
 	const { sidebar, selected = true, embedded = false, width = 'md', gutter = 'md', sidebarId, menuLabel, listLabel, backLabel, label, mainId = defaultMainId, skipLabel, ui: ownUi, class: ownClass, ...rest } = defineProps<UILayoutChatProps>()
 
@@ -34,21 +32,21 @@
 	const conversationId = generated + '-conversation'
 
 	const text = uiMessages()
-	const classes = layoutChatTheme()
+	const backClasses = [buttonClass, look({}, undefined, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md' }), 'ui-button--icon']
 
 	/** What a narrow screen hides: the conversation while it shows the list, and the list while it shows the conversation. */
-	const conversationPane = (): string | undefined => (snippets.list && !detail.value ? otherPane : undefined)
-	const listPane = (): string | undefined => (detail.value ? otherPane : undefined)
+	const conversationPane = (): string | undefined => (snippets.list && !detail.value ? 'ui-layout-chat__other-pane' : undefined)
+	const listPane = (): string | undefined => (detail.value ? 'ui-layout-chat__other-pane' : undefined)
 	/** The sidebar whose drawer the button of the bar opens: the one of `sidebarId` or the one this layout paints. */
 	const drawerId = (): string | undefined => (sidebar && !snippets.sidebar ? (sidebar.id ?? sidebarId ?? generated) : sidebarId)
 	const headed = (): boolean => Boolean(snippets.header) && selected
 	// The bar of the conversation exists for its content, for the button that goes back to the list or, without a list, for the
 	// one of the sidebar; with only a button, a wide screen has no use for it.
 	const hasHeader = (): boolean => headed() || Boolean(snippets.list || drawerId())
-	const header = (): string => classes.header({ class: [headed() ? undefined : snippets.list ? backOnly : menuOnly, theme.ui.header] })
-	const listHeader = (): string => classes.listHeader({ class: [snippets.listHeader ? undefined : menuOnly, theme.ui.listHeader] })
-	const menu = (): string => classes.menu({ class: theme.ui.menu })
-	const back = (): string => buttonTheme({ variant: 'ghost', color: 'neutral', size: 'md', iconOnly: true, class: classes.back({ class: theme.ui.back }) })
+	const header = () => ['ui-layout-chat__header ui-shell-bar', headed() ? undefined : snippets.list ? 'ui-layout-chat__back-only' : 'ui-menu-only', theme.ui.header]
+	const listHeader = () => ['ui-layout-chat__list-header ui-shell-bar', snippets.listHeader ? undefined : 'ui-menu-only', theme.ui.listHeader]
+	const menu = (): string => ['ui-menu-only', theme.ui.menu].filter(Boolean).join(' ')
+	const back = () => [backClasses, 'ui-layout-chat__back ui-layout-chat__back-only', theme.ui.back]
 
 	function showList(): void {
 		detail.value = false
@@ -63,12 +61,12 @@
 
 <template>
 	<div
-		bind:class="classes.base({ embedded, class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-layout-chat', embedded ? 'ui-layout-chat--embedded' : 'ui-window-shell', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<a
 			if:when="!embedded"
-			bind:class="classes.skip({ class: [conversationPane(), theme.ui.skip] })"
+			bind:class="['ui-skip-link ui-focus-ring', conversationPane(), theme.ui.skip]"
 			bind:href="'#' + mainId"
 		>
 			{skipLabel ?? text.page.skip}
@@ -100,7 +98,7 @@
 			tabindex="-1"
 			bind:id="listId"
 			bind:aria-label="listLabel ?? text.conversations.label"
-			bind:class="classes.list({ class: [listPane(), theme.ui.list] })"
+			bind:class="['ui-layout-chat__list', listPane(), theme.ui.list]"
 		>
 			<header
 				if:when="snippets.listHeader || drawerId()"
@@ -122,7 +120,7 @@
 		<div
 			bind:id="conversationId"
 			bind:tabindex="snippets.list ? '-1' : undefined"
-			bind:class="classes.column({ width, gutter, class: [conversationPane(), theme.ui.column] })"
+			bind:class="['ui-layout-chat__column', `ui-container--width-${width}`, `ui-container--gutter-${gutter}`, conversationPane(), theme.ui.column]"
 		>
 			<header
 				if:when="hasHeader()"
@@ -153,13 +151,13 @@
 			<component
 				is="embedded ? 'section' : 'div'"
 				bind:aria-label="embedded ? label : undefined"
-				bind:class="classes.main({ class: theme.ui.main })"
+				bind:class="['ui-layout-chat__main', theme.ui.main]"
 			>
 				<render snippet="snippets.default" />
 			</component>
 			<div
 				if:when="snippets.composer && selected"
-				bind:class="classes.composer({ class: theme.ui.composer })"
+				bind:class="['ui-layout-chat__composer', theme.ui.composer]"
 			>
 				<render
 					if:when="snippets.composer"

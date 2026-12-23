@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { layoutLandingTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
  * Snippets de `<UILayoutLanding>`.
@@ -50,8 +49,8 @@ export interface UILayoutLandingSnippets {
  * ```
  */
 export type UILayoutLandingProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutLandingTheme,
+	UIPartProps<
+		'base' | 'skip' | 'main' | 'action' | 'footer',
 		{
 			/** `id` de la `<UIPage>` de cada página, destino del enlace para saltar; `"contenido"` por defecto. */
 			readonly mainId?: string

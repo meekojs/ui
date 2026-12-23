@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UILocaleItem } from '../LocaleSwitcher/types'
-import type { localeSuggestionTheme } from './theme'
 
 /**
  * Props de `<UILocaleSuggestion>`: un aviso flotante que ofrece otro idioma, escrito en ese idioma, sin
@@ -14,8 +13,8 @@ import type { localeSuggestionTheme } from './theme'
  * <UILocaleSuggestion if:when="suggestion.value" bind:items="items" bind:suggested="suggestion.value" on:stay="stay" />
  * ```
  */
-export type UILocaleSuggestionProps = UIThemeProps<
-	typeof localeSuggestionTheme,
+export type UILocaleSuggestionProps = UIPartProps<
+	'base' | 'icon' | 'message' | 'actions' | 'go' | 'stay',
 	{
 		/** Idiomas. */
 		readonly items: readonly UILocaleItem[]
