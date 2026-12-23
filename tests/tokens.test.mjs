@@ -289,6 +289,7 @@ const rawValues = {
 	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
 	'shared/axes.css': ['text-underline-offset: 4px;'],
 	'Button/style.css': ['border: 2px solid currentColor;'],
+	'Pagination/style.css': ['border: 2px solid currentColor;'],
 }
 /** A sheet without its accepted raw values, nor the empty shadow that stands for no shadow. */
 // The width of a media or container query is literal: it takes no variable.

@@ -289,8 +289,8 @@ test('the navigation components render on the server with their semantics', { ti
 			[...aside.matchAll(/href="([^"]*)"/g)].map((match) => match[1]),
 			['#uno', '#dos', '#dos-a', '#tres'],
 		)
-		assert.match(attribute(tag(aside, /href="#dos-a"/), 'class'), /ps-6/, 'a level 3 entry is indented')
-		assert.match(attribute(asideTag, 'class'), /\[scroll-target-group:auto\]/, 'the browser follows the active entry')
+		assert.match(attribute(tag(aside, /href="#dos-a"/), 'class'), /\bui-table-of-contents__link--nested-1\b/, 'a level 3 entry is indented')
+		assert.match(attribute(asideTag, 'class'), /\bui-table-of-contents--tracking\b/, 'the browser follows the active entry')
 		assert.ok(block(es, '<details data-pagefind-ignore', '</summary>').includes('En esta página'))
 		assert.ok(en.includes('On this page'))
 		assert.doesNotMatch(dashboard, /En esta página/)

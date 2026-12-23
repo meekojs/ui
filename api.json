@@ -322,7 +322,7 @@
 			"group": "navigation",
 			"summary": "Breadcrumb",
 			"since": "1.8.0",
-			"slots": ["base","list","item","link","current"],
+			"slots": ["base","link","current","list","item"],
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIBreadcrumbItem[]","description":"Pasos, del más general al actual.","required":true,"control":"none"},
@@ -2212,7 +2212,7 @@
 			"group": "navigation",
 			"summary": "Previous / next links",
 			"since": "1.8.0",
-			"slots": ["base","link","hint","label","icon"],
+			"slots": ["base","label","link","icon","hint"],
 			"attributes": false,
 			"props": [
 				{"name":"previous","type":"UINavigationLink","description":"Página anterior.","control":"none"},
@@ -2230,7 +2230,7 @@
 			"group": "navigation",
 			"summary": "Pages or load-more",
 			"since": "1.8.0",
-			"slots": ["base","count","action","list","item","page","control","icon","ellipsis"],
+			"slots": ["base","action","list","icon","item","control","page","count","ellipsis"],
 			"attributes": false,
 			"props": [
 				{"name":"shown","type":"number","description":"Elementos visibles.","control":"number"},
@@ -2839,7 +2839,7 @@
 			"group": "data",
 			"summary": "Steps of a process as an `<ol>`",
 			"since": "1.16.0",
-			"slots": ["base","item","connector","indicator","icon","dot","numeral","content","date","title","description","aside"],
+			"slots": ["aside","base","title","description","content","icon","item","date","dot","indicator","connector","numeral"],
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIStepsItem[]","description":"Pasos, en orden.","required":true,"control":"none","shape":"{title, description?, date?, icon?, status?}[]"},
@@ -2926,7 +2926,7 @@
 			"group": "navigation",
 			"summary": "In-page contents",
 			"since": "1.8.0",
-			"slots": ["base","title","list","collapsible","summary","chevron","panel","link"],
+			"slots": ["base","link","summary","title","list","panel","collapsible","chevron"],
 			"attributes": false,
 			"props": [
 				{"name":"entries","type":"readonly UITableOfContentsEntry[]","description":"Entradas, en el orden de la página.","required":true,"control":"none","shape":"{id, text, level}[]"},

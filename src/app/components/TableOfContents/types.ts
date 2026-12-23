@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { tableOfContentsTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Una entrada de `<UITableOfContents>`: el `id` de un encabezado de la página.
@@ -46,8 +45,8 @@ export type UITableOfContentsLayout = 'aside' | 'collapsible'
  * <UITableOfContents bind:entries="toc" layout="collapsible" />
  * ```
  */
-export type UITableOfContentsProps = UIThemeProps<
-	typeof tableOfContentsTheme,
+export type UITableOfContentsProps = UIPartProps<
+	'base' | 'title' | 'list' | 'collapsible' | 'summary' | 'chevron' | 'panel' | 'link',
 	{
 		/** Entradas, en el orden de la página. */
 		readonly entries: readonly UITableOfContentsEntry[]

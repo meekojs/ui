@@ -1,0 +1,53 @@
+/* The way to the current page: an ordered list whose steps a slash divides. */
+@layer ui.components {
+	.ui-breadcrumb {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+		font-family: var(--ui-font-sans);
+	}
+	.ui-breadcrumb__list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1) var(--ui-space-1-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ui-breadcrumb__item {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		min-width: 0;
+
+		/* The empty alternative keeps the slash out of what a screen reader says. */
+		&:not(:first-child)::before {
+			opacity: var(--ui-opacity-subtle);
+			content: '/' / '';
+		}
+	}
+	.ui-breadcrumb__link {
+		transition: color var(--ui-duration-fast) ease;
+		border-radius: var(--ui-radius-xs);
+		color: inherit;
+		text-decoration: none currentColor;
+	}
+	.ui-breadcrumb__current[aria-current='page'] {
+		color: var(--ui-foreground);
+	}
+
+	@media (hover: hover) {
+		.ui-breadcrumb__link:hover {
+			color: var(--ui-foreground);
+			text-decoration-line: underline;
+			text-underline-offset: var(--ui-underline-offset);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-breadcrumb__link {
+			transition: none;
+		}
+	}
+}

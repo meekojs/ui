@@ -1,0 +1,234 @@
+/*
+ * The steps of a process. `numbered`, `dots` and `timeline` draw a round indicator joined by connectors, in a row from
+ * `md` when horizontal; `list` has no indicators: a big numeral, the text and `aside`, in rows that a line divides. The
+ * status of each step (`data-status`) paints its indicator, its connector and, in `list`, its numeral with the tone.
+ */
+@layer ui.components {
+	.ui-steps {
+		/* Half of what the indicator is shorter than a line of the title: the indicator and the first line share their center. */
+		--_offset: max(var(--ui-space-1) * 0, (var(--ui-space-5) - var(--_indicator)) / 2);
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+		list-style: none;
+	}
+	.ui-steps--sm {
+		--_indicator: var(--ui-space-6);
+
+		&.ui-steps--dots {
+			--_indicator: calc(var(--ui-space-1) * 3.5);
+		}
+	}
+	.ui-steps--md {
+		--_indicator: var(--ui-space-8);
+
+		&.ui-steps--dots {
+			--_indicator: var(--ui-space-4);
+		}
+	}
+
+	.ui-steps__item {
+		display: flex;
+		position: relative;
+		flex-wrap: wrap;
+		gap: var(--ui-space-3);
+		padding-block-end: var(--ui-space-6);
+		min-width: 0;
+	}
+	.ui-steps--timeline > .ui-steps__item {
+		padding-block-end: var(--ui-space-8);
+	}
+	.ui-steps > .ui-steps__item:last-child {
+		padding-block-end: 0;
+	}
+
+	.ui-steps__connector {
+		position: absolute;
+		inset-block: calc(var(--_offset) + var(--_indicator) + var(--ui-space-1)) var(--ui-space-1);
+		inset-inline-start: calc(var(--_indicator) / 2 - var(--ui-space-0-5) / 2);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-border);
+		width: var(--ui-space-0-5);
+	}
+	.ui-steps__indicator {
+		display: inline-flex;
+		position: relative;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		margin-block-start: var(--_offset);
+		border: var(--ui-border-width) solid var(--ui-border-strong);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-surface);
+		width: var(--_indicator);
+		height: var(--_indicator);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		line-height: var(--ui-line-height-none);
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-steps--sm > .ui-steps__item > .ui-steps__indicator {
+		font-size: var(--ui-font-size-xs);
+	}
+	.ui-steps--md > .ui-steps__item > .ui-steps__indicator {
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-steps__dot {
+		border-radius: var(--ui-radius-full);
+		background-color: currentColor;
+		width: 40%;
+		height: 40%;
+	}
+	[data-status='complete'] > .ui-steps__connector {
+		background-color: var(--ui-tone-9);
+	}
+	[data-status='complete'] > .ui-steps__indicator {
+		border-color: transparent;
+		background-color: var(--ui-tone-9);
+		color: var(--ui-tone-contrast);
+	}
+	[data-status='current'] > .ui-steps__indicator {
+		border-color: var(--ui-tone-9);
+		background-color: var(--ui-tone-3);
+		color: var(--ui-tone-11);
+	}
+
+	.ui-steps__numeral {
+		color: var(--ui-tone-11);
+		font-weight: var(--ui-font-weight-semibold);
+		line-height: var(--ui-line-height-none);
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-steps--sm > .ui-steps__item > .ui-steps__numeral {
+		font-size: var(--ui-font-size-md);
+	}
+	.ui-steps--md > .ui-steps__item > .ui-steps__numeral {
+		font-size: var(--ui-font-size-lg);
+	}
+
+	.ui-steps__content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-0-5);
+		padding-block-start: max(var(--ui-space-1) * 0, (var(--_indicator) - var(--ui-space-5)) / 2);
+		min-width: 0;
+	}
+	.ui-steps__date {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-space-4);
+	}
+	.ui-steps__title {
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-space-5);
+	}
+	.ui-steps__description {
+		color: var(--ui-foreground-muted);
+	}
+	.ui-steps--sm > .ui-steps__item > .ui-steps__content > .ui-steps__description {
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-space-4);
+	}
+	.ui-steps--md > .ui-steps__item > .ui-steps__content > .ui-steps__description {
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-space-5);
+	}
+	/* What each step carries at its end; in `list`, the third column. It goes to the next line when it does not fit. */
+	.ui-steps__aside {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+		margin-inline-start: auto;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	/* The list of a process: rows that touch, divided by a line, with the numeral in place of the indicator. */
+	.ui-steps--list {
+		border-block-start: var(--ui-border-width) solid var(--ui-border);
+
+		> .ui-steps__item {
+			display: grid;
+			gap: var(--ui-space-3) var(--ui-space-5);
+			border-block-end: var(--ui-border-width) solid var(--ui-border);
+			padding: var(--ui-space-5);
+		}
+		> .ui-steps__item:last-child {
+			padding-block-end: var(--ui-space-5);
+		}
+		> .ui-steps__item > .ui-steps__content {
+			gap: var(--ui-space-2);
+			padding-block-start: 0;
+
+			> .ui-steps__title {
+				font-weight: var(--ui-font-weight-semibold);
+				font-size: var(--ui-font-size-lg);
+				line-height: var(--ui-line-height-tight);
+			}
+			> .ui-steps__description {
+				line-height: var(--ui-space-6);
+			}
+		}
+		&.ui-steps--sm > .ui-steps__item > .ui-steps__content > .ui-steps__title {
+			font-size: var(--ui-font-size-md);
+		}
+		> .ui-steps__item > .ui-steps__aside {
+			margin-inline-start: 0;
+		}
+	}
+
+	@media (width >= 40rem) {
+		.ui-steps--list > .ui-steps__item {
+			grid-template-columns: var(--ui-space-12) minmax(0, 1fr) auto;
+			align-items: flex-start;
+
+			> .ui-steps__aside {
+				align-self: center;
+			}
+		}
+	}
+
+	@media (width >= 48rem) {
+		.ui-steps--horizontal {
+			flex-direction: row;
+
+			> .ui-steps__item {
+				flex: 1;
+				flex-direction: column;
+				gap: var(--ui-space-2);
+				padding-inline-end: var(--ui-space-4);
+				padding-block-end: 0;
+
+				&:last-child {
+					padding-inline-end: 0;
+				}
+				> .ui-steps__connector {
+					inset-block: calc(var(--_indicator) / 2 - var(--ui-space-0-5) / 2) auto;
+					inset-inline: calc(var(--_indicator) + var(--ui-space-2)) var(--ui-space-2);
+					width: auto;
+					height: var(--ui-space-0-5);
+				}
+				> .ui-steps__indicator {
+					margin-block-start: 0;
+				}
+				> .ui-steps__content {
+					padding-block-start: 0;
+				}
+			}
+		}
+	}
+}
+
+@layer ui.compose {
+	.ui-steps__icon {
+		width: calc(var(--_indicator) * 0.5);
+		height: calc(var(--_indicator) * 0.5);
+	}
+}
