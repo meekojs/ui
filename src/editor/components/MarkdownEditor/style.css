@@ -1,0 +1,159 @@
+/*
+ * The frame of <UIMarkdownEditor>: its bar, the notice, the surface and what fills it before Crepe arrives. The theme of
+ * Crepe and the rules for its DOM stay in styles/markdown-editor.css, under the class `ui-markdown-editor` of the root:
+ * that HTML is Milkdown's, and its own sheets, without a layer, arrive later.
+ */
+@import '../../../app/styles/shared/focus-ring.css';
+@import '../../../app/styles/shared/shadow.css';
+
+@layer ui.components {
+	.ui-markdown-editor {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-2);
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	/* It looks disabled, and the surface says it takes nothing. */
+	.ui-markdown-editor--disabled {
+		opacity: var(--ui-opacity-disabled);
+	}
+	.ui-markdown-editor__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2) var(--ui-space-3);
+		min-height: var(--ui-control-height-md);
+	}
+	.ui-markdown-editor__label {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-markdown-editor__tools {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+		line-height: inherit;
+	}
+	.ui-markdown-editor__modes {
+		display: inline-flex;
+		gap: var(--ui-space-0-5);
+		margin-inline-start: auto;
+		border-radius: var(--ui-radius-md);
+		background-color: var(--ui-control);
+		padding: var(--ui-space-0-5);
+	}
+	.ui-markdown-editor__mode {
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background-color: transparent;
+		padding: 0 var(--ui-space-2);
+		min-height: calc(var(--ui-control-height-sm) - var(--ui-space-1));
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: inherit;
+		font-family: inherit;
+
+		&[aria-pressed='true'] {
+			background-color: var(--ui-surface);
+			color: var(--ui-foreground);
+		}
+	}
+	@media (hover: hover) {
+		.ui-markdown-editor__mode:hover {
+			color: var(--ui-foreground);
+		}
+	}
+	.ui-markdown-editor__notice {
+		margin: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: var(--ui-tone-3);
+		padding: var(--ui-space-2) var(--ui-space-3);
+		color: var(--ui-tone-11);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	/*
+	 * The height is set from the first paint: the marker, Crepe and the text area scroll inside it. Its value, with the
+	 * public --ui-markdown-editor-height, is in styles/markdown-editor.css.
+	 */
+	.ui-markdown-editor__surface {
+		position: relative;
+		box-sizing: border-box;
+		border: var(--ui-border-width) solid var(--ui-border-strong);
+		border-radius: var(--ui-radius-lg);
+		background-color: var(--ui-surface);
+		height: var(--ui-editor-surface-height);
+		overflow: hidden;
+
+		&:focus-within {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: var(--ui-focus-ring-offset);
+			box-shadow: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
+		}
+	}
+	.ui-markdown-editor--disabled > .ui-markdown-editor__surface {
+		cursor: not-allowed;
+	}
+	.ui-markdown-editor__marker {
+		display: grid;
+		align-content: flex-start;
+		gap: var(--ui-space-3);
+		padding: var(--ui-space-6);
+	}
+	.ui-markdown-editor__marker-text {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	/* The lines get shorter, as those of a text do; the first child of the marker is its text. */
+	.ui-markdown-editor__marker-line {
+		border-radius: var(--ui-radius-xs);
+		background-color: var(--ui-control);
+		height: var(--ui-space-3);
+
+		&:nth-child(3) {
+			width: 80%;
+		}
+		&:nth-child(4) {
+			width: 60%;
+		}
+	}
+	.ui-markdown-editor__host {
+		height: 100%;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	.ui-markdown-editor__code {
+		display: block;
+		box-sizing: border-box;
+		outline-width: 0;
+		border: 0;
+		background-color: var(--ui-surface);
+		padding: var(--ui-space-4);
+		width: 100%;
+		height: 100%;
+		resize: none;
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-relaxed);
+		font-family: var(--ui-font-mono);
+		font-variant-ligatures: none;
+		tab-size: 2;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-markdown-editor__mode {
+			transition: none;
+		}
+	}
+}

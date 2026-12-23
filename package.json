@@ -58,6 +58,7 @@
 	"files": [
 		"dist/",
 		"src/app/components/**/style.css",
+		"src/editor/components/**/style.css",
 		"src/app/styles/",
 		"api.json",
 		"since.json",

@@ -1866,7 +1866,7 @@
 			"summary": "Markdown editor, module `@meekojs/ui/editor`",
 			"since": "1.8.0",
 			"module": "@meekojs/ui/editor",
-			"slots": ["base","bar","label","tools","modes","mode","notice","surface","marker","markerText","markerLine","host","code"],
+			"slots": ["base","code","label","marker","surface","bar","mode","tools","modes","notice","markerText","markerLine","host"],
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre accesible y etiqueta visible del editor.","required":true,"control":"text"},
