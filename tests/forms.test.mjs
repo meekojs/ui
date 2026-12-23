@@ -15,21 +15,21 @@ const cases = [
 	['Switch', '<Component label="Notifications" name="notifications" model="signal(true)" />', [/type="checkbox"/, /role="switch"/, /checked/, /Notifications/]],
 	['Slider', '<Component label="Volume" name="volume" bind:min="0" bind:max="10" bind:step="2" model="signal(4)" />', [/type="range"/, /min="0"/, /max="10"/, /step="2"/, /value="4"/]],
 	['Alert', '<Component title="Failed" description="Try again" color="danger" bind:dismiss="true"><snippet name="actions"><a href="/retry">Retry</a></snippet></Component>', [/role="alert"/, /Failed/, /Try again/, /href="\/retry"/, /aria-label="Cerrar aviso"/]],
-	['Alert', '<div role="status"><Component description="Sent" color="success" role="none" /></div>', [/class="[^"]*\btone-success\b/, /role="none"/, /class="(?=[^"]*\bbg-tone-3\b)(?=[^"]*\bborder-tone-7\b)(?=[^"]*\btext-tone-11\b)[^"]*"/, /Sent/, /^(?![\s\S]*\s(?:variant|color)=)/]],
-	['Alert', '<Component description="Sent" variant="solid" color="danger" bind:dismiss="true" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<section class="(?=[^"]*\bbg-tone-9\b)(?=[^"]*\btext-tone-contrast\b)(?![^"]*not-disabled:)[^"]*"/, /<button[^>]*class="[^"]*hover:bg-gray-a4[^"]*"/]],
+	['Alert', '<div role="status"><Component description="Sent" color="success" role="none" /></div>', [/class="[^"]*\btone-success\b/, /role="none"/, /class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-paint-soft\b)[^"]*"/, /Sent/, /^(?![\s\S]*\s(?:variant|color)=)/]],
+	['Alert', '<Component description="Sent" variant="solid" color="danger" bind:dismiss="true" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<section class="(?=[^"]*\bui-variant-solid\b)(?=[^"]*\bui-paint-solid\b)[^"]*"/, /<button[^>]*class="[^"]*\bui-notice__dismiss ui-context-solid\b[^"]*"/]],
 	['Disclosure', '<Component summary="More" bind:open="true"><p>Inside</p></Component>', [/<details[^>]*open/, /<summary[^>]*class="[^"]*list-none[^"]*"[^>]*>[\s\S]*More/, /<p>Inside<\/p>/]],
 	['Disclosure', '<Component summary="More"><p>Inside</p></Component>', [/<details(?![^>]*\sopen[\s=>])/, /<p>Inside<\/p>/]],
 	['Table', `<Component rowKey="id" bind:rows="[{ id: 1 }]" bind:columns="[{ key: 'id', label: 'Id' }]"><snippet name="caption"><span lang="es">Título</span></snippet></Component>`, [/role="region"/, /aria-labelledby="[^"]*-caption"/, /<caption[^>]*>\s*<span lang="es">Título<\/span>/]],
 	['Empty', '<Component><snippet name="title">Nothing for <kbd>x</kbd></snippet></Component>', [/<p class="[^"]*font-semibold[^"]*"[^>]*>[\s\S]*Nothing for[\s\S]*<kbd[^>]*>x<\/kbd>/, /^(?![\s\S]*No hay resultados)/]],
 	['Empty', '<Component description="Add an item" layout="panel"><snippet name="actions"><button>Add</button></snippet></Component>', [/No hay resultados\./, /class="[^"]*p-6[^"]*"/, /Add an item/, /<button>Add<\/button>/]],
 	['Skeleton', '<Component bind:lines="2" bind:widths="[\'long\', \'short\']" />', [/role="status"/, /aria-label="Cargando"/, /class="[^"]*w-\(--ui-skeleton-width-long\)/, /class="[^"]*w-\(--ui-skeleton-width-short\)/]],
-	['Alert', '<Component title="Hi" class="my-class" bind:ui="{ base: \'my-base\', title: \'my-title\' }" />', [/<section class="[^"]*rounded-lg[^"]* my-base my-class"/, /<p class="[^"]*font-semibold[^"]* my-title"/]],
+	['Alert', '<Component title="Hi" class="my-class" bind:ui="{ base: \'my-base\', title: \'my-title\' }" />', [/<section class="[^"]*\bui-notice\b[^"]* my-base my-class"/, /<p class="ui-notice__title my-title"/]],
 	['Stat', '<Component label="Visits" bind:value="1200" detail="This week" />', [/<dl/, /<dt[^>]*>Visits<\/dt>/, />1200<\/dd>/, /This week/]],
 	['DescriptionList', "<Component bind:columns=\"2\" bind:items=\"[{ label: 'Status', value: 'Active', detail: 'Today' }]\" />", [/<dl class="[^"]*compact:grid-cols-2/, /<dt[^>]*>Status<\/dt>/, /<dd[^>]*>Active<\/dd>/, /Today/]],
 	['DescriptionList', "<Component bind:items=\"[{ label: 'Fecha', labelLang: 'es', value: '15 يناير' }]\" />", [/<dt lang="es"[^>]*>Fecha<\/dt>/, /<dd[^>]*>15 يناير<\/dd>/]],
-	['Toast', '<Component text="Saved" color="success" bind:duration="0" />', [/class="[^"]*\btone-success\b/, /popover="manual"/, /role="status"/, /Saved/, /aria-label="Cerrar aviso"/, /<div class="(?=[^"]*\bbg-tone-3\b)(?=[^"]*\bborder-tone-7\b)[^"]*"/]],
-	['Toast', '<Component text="Saved" bind:duration="0" />', [/<div class="(?=[^"]*\bui-surface-raised\b)(?=[^"]*\bbg-ui-surface\b)(?=[^"]*\bborder-ui-border\b)(?=[^"]*\btext-ui-foreground\b)[^"]*"/]],
-	['Toast', '<Component text="Failed" color="danger" variant="outline" bind:duration="0" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<div class="(?=[^"]*\bborder-tone-7\b)(?=[^"]*\btext-tone-11\b)(?![^"]*\bbg-tone-3\b)[^"]*"/]],
+	['Toast', '<Component text="Saved" color="success" bind:duration="0" />', [/class="[^"]*\btone-success\b/, /popover="manual"/, /role="status"/, /Saved/, /aria-label="Cerrar aviso"/, /<div class="(?=[^"]*\bui-toast\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-paint-soft\b)[^"]*"/]],
+	['Toast', '<Component text="Saved" bind:duration="0" />', [/<div class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\btone-neutral\b)(?=[^"]*\bui-surface-raised\b)[^"]*"/]],
+	['Toast', '<Component text="Failed" color="danger" variant="outline" bind:duration="0" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<div class="(?=[^"]*\bui-variant-outline\b)(?![^"]*\bui-(?:paint|surface)-)[^"]*"/]],
 	['Input', '<Component type="datetime-local" autocomplete="off" autocapitalize="none" bind:spellcheck="false" min="2026-01-01T00:00" max="2026-12-31T00:00" bind:step="60" />', [/type="datetime-local"/, /autocomplete="off"/, /autocapitalize="none"/, /spellcheck="false"/, /min="2026-01-01T00:00"/, /max="2026-12-31T00:00"/, /step="60"/]],
 	['Input', '<Component type="number" min="0" max="10" step="0.5" inputmode="decimal" model="signal(\'2.5\')" />', [/type="number"/, /min="0"/, /max="10"/, /step="0.5"/, /inputmode="decimal"/, /value="2.5"/, /class="[^"]*\[font-variant-numeric:tabular-nums\]/]],
 	['Input', '<Component type="time" step="900" model="signal(\'09:30\')" />', [/type="time"/, /step="900"/, /value="09:30"/, /class="[^"]*\[&amp;::-webkit-date-and-time-value\]:text-start|class="[^"]*\[&::-webkit-date-and-time-value\]:text-start/]],
@@ -107,11 +107,9 @@ test('the class of the consumer replaces the conflicting classes of a theme reci
 	const dot = badgeHtml.match(/<span[^>]*aria-hidden="true"[^>]*class="([^"]*)"|<span[^>]*class="([^"]*)"[^>]*aria-hidden="true"/)
 	const dotClasses = (dot[1] ?? dot[2]).split(' ')
 	assert.deepEqual(dotClasses, ['ui-badge__dot', 'bg-red-500'])
-	const alert = await render(context, 'Alert', '<Component title="Hi" class="rounded-none p-1" />')
-	const box = classesOf(alert, 'section')
-	assert.ok(box.includes('rounded-none') && !box.includes('rounded-lg') && box.includes('p-1') && !box.includes('p-4'), box.join(' '))
-	const colored = classesOf(await render(context, 'Alert', '<Component title="Hi" color="info" class="border-amber-500 bg-white" />'), 'section')
-	assert.ok(colored.includes('border-amber-500') && !colored.includes('border-tone-7') && colored.includes('bg-white') && !colored.includes('bg-tone-3') && colored.includes('text-tone-11') && colored.includes('tone-info'), colored.join(' '))
+	const box = classesOf(await render(context, 'Alert', '<Component title="Hi" color="info" class="rounded-none p-1" />'), 'section')
+	for (const name of ['ui-notice', 'ui-variant-soft', 'tone-info', 'rounded-none', 'p-1']) assert.ok(box.includes(name), `${name} in ${box.join(' ')}`)
+	assert.ok(underApp(await sheetRules('styles/shared/notice.css')), 'a utility of the consumer wins over the sheet')
 })
 
 test('no native control links its value by hand: model is what takes what was edited before hydration', async () => {

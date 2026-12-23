@@ -1,16 +1,15 @@
 <script lang="ts">
 	import type { Snippet } from '@meekojs/meeko'
 
-	import type { MessageClasses, MessageSlots } from '../../theme/base/message'
-
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
 	import * as Icon from './Icon.meeko'
 
 	/** What goes inside the box of <UIAlert> and <UIToast>, which own the box itself: its place, its role and how it leaves. */
 	const props = defineProps<{
-		classes: MessageClasses
-		ui: MessageSlots
+		/** The class of a colored surface, for the parts that hold its content. */
+		context?: string | undefined
+		ui: { readonly [Part in 'icon' | 'content' | 'message' | 'title' | 'description' | 'actions' | 'dismiss']?: string | undefined }
 		title?: string
 		description?: string
 		/** The role of the text alone, without the actions, where the box has none. */
@@ -27,32 +26,32 @@
 
 	const text = uiMessages().feedback
 
-	const slot = (name: keyof MessageClasses) => props.classes[name]?.({ class: props.ui[name] })
+	const part = (name: keyof typeof props.ui, own: string, painted?: boolean): string => [own, painted && props.context, props.ui[name]].filter(Boolean).join(' ')
 </script>
 
 <template>
 	<span
 		if:when="props.icon"
 		aria-hidden="true"
-		bind:class="slot('icon')"
+		bind:class="part('icon', 'ui-notice__icon', true)"
 	>
 		<render snippet="props.icon" />
 	</span>
-	<div bind:class="slot('content')">
+	<div bind:class="part('content', 'ui-notice__content', true)">
 		<div
 			if:when="props.title || props.description"
-			bind:class="slot('message')"
+			bind:class="part('message', 'ui-notice__message')"
 			bind:role="props.textRole"
 		>
 			<p
 				if:when="props.title"
-				bind:class="slot('title')"
+				bind:class="part('title', 'ui-notice__title')"
 			>
 				{props.title}
 			</p>
 			<p
 				if:when="props.description"
-				bind:class="slot('description')"
+				bind:class="part('description', 'ui-notice__description')"
 			>
 				{props.description}
 			</p>
@@ -63,7 +62,7 @@
 		/>
 		<div
 			if:when="props.actions"
-			bind:class="slot('actions')"
+			bind:class="part('actions', 'ui-notice__actions')"
 		>
 			<render snippet="props.actions" />
 		</div>
@@ -72,7 +71,7 @@
 		if:when="props.dismiss"
 		type="button"
 		data-meeko-ui-message-dismiss
-		bind:class="slot('dismiss')"
+		bind:class="'ui-focus-ring ' + part('dismiss', 'ui-notice__dismiss', true)"
 		bind:aria-label="props.closeLabel ?? text.close"
 		on:click="() => emit('dismiss')"
 	>

@@ -6,12 +6,11 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { nextTabbable, releaseFocus } from '../../utils/dismiss-focus'
+	import { look, surfaceClasses } from '../../utils/look'
 	import { trackSwipe } from '../../utils/swipe'
 	import { createToastStack, createToastTimer, toastDuration } from '../../utils/toast-timer'
 	import { withViewTransition } from '../../utils/view-transition'
-	import { paintedCustomSurface } from '../Card/theme'
 	import * as NoticeBody from '../internal/NoticeBody.meeko'
-	import { toastPlacement, toastTheme } from './theme'
 
 	/** `stack` and `entry` come from the host of <UIApp>: what its toasts share, and the ID of this one. Without them it is alone, as a popover. */
 	const props = defineProps<UIToastProps & { stack?: ToastStack; entry?: number }>()
@@ -25,7 +24,16 @@
 	const element = useElementRef('element')
 
 	const hosted = computed(() => props.stack !== undefined)
-	const classes = computed(() => toastTheme({ variant: props.surface ? 'solid' : props.variant, color: props.color }))
+	// A custom `surface` is a solid of its own color. A neutral soft toast is the raised surface.
+	const paint = computed(() => {
+		const kind = props.surface ? 'solid' : (props.variant ?? 'soft')
+		const neutral = kind === 'soft' && (props.color ?? 'neutral') === 'neutral'
+		const painted = neutral ? { root: 'ui-surface-raised', content: undefined } : surfaceClasses(kind, 'custom')
+		return {
+			content: painted.content,
+			root: [look({ variant: kind, color: props.surface ? undefined : props.color }, undefined, { variant: 'soft', color: props.surface ? undefined : 'neutral' }), props.surface && 'tone-custom', painted.root],
+		}
+	})
 	const visible = signal(true)
 	let stack: ToastStack | undefined
 	let timer: ToastTimer | undefined
@@ -102,7 +110,7 @@
 	<div
 		ref:element
 		if:when="visible.value"
-		bind:class="classes.value.base({ class: [hosted.value ? toastPlacement.hosted : toastPlacement.alone, props.surface ? paintedCustomSurface : undefined, theme.ui.base] })"
+		bind:class="['ui-component ui-toast ui-notice', hosted.value ? 'ui-toast--hosted' : 'ui-toast--alone', paint.value.root, theme.ui.base]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:popover="hosted.value ? undefined : 'manual'"
 		on:pointerenter="enter"
@@ -112,7 +120,7 @@
 	>
 		<NoticeBody
 			dismiss
-			bind:classes="classes.value"
+			bind:context="paint.value.content"
 			bind:ui="theme.ui"
 			bind:title="props.title ?? props.text"
 			bind:description="props.description"

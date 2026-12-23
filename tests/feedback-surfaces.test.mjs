@@ -14,6 +14,7 @@ import { popoverTheme } from '../dist/app/components/Popover/theme.js'
 import { tableTheme } from '../dist/app/components/Table/theme.js'
 import { toastTheme } from '../dist/app/components/Toast/theme.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = ['Alert', 'Empty', 'Popover', 'Tooltip', 'Menu']
 
@@ -61,10 +62,13 @@ test('UIAlert takes color="auto" and surface, which replaces the tone, the surfa
 	const html = await render(context, '<UIAlert color="auto" variant="solid" title="A" /><UIAlert surface="#7c3aed" color="danger" title="B" style="margin: 0" /><UIAlert title="C" />')
 	const [auto, custom, plain] = classesOf(html, 'section')
 	// The root of `auto` reads the accent of its parent and paints with it; its content declares the context.
-	assert.ok(auto.includes('tone-auto') && auto.includes('ui-paint-solid') && auto.includes('bg-tone-9') && !auto.some((name) => name.startsWith('ui-surface')))
-	assert.match(html, /<div class="[^"]*\bui-context-solid\b[^"]*"><div><p class="[^"]*">A<\/p>/, 'the content of the auto alert declares the context')
-	for (const name of ['tone-custom', '[--ui-tone-source:var(--ui-surface-source)]', 'ui-paint-solid', 'bg-tone-9', 'text-tone-contrast']) assert.ok(custom.includes(name), name)
-	for (const name of ['tone-danger', 'ui-surface', 'ui-paint-soft', 'bg-tone-3', 'text-tone-11']) assert.ok(!custom.includes(name), `${name} gives way to the custom surface`)
+	assert.ok(auto.includes('tone-auto') && auto.includes('ui-paint-solid') && auto.includes('ui-variant-solid') && !auto.some((name) => name.startsWith('ui-surface')))
+	assert.match(html, /<div class="[^"]*\bui-context-solid\b[^"]*"><div class="[^"]*"><p class="[^"]*">A<\/p>/, 'the content of the auto alert declares the context')
+	for (const name of ['tone-custom', 'ui-paint-solid', 'ui-variant-solid']) assert.ok(custom.includes(name), name)
+	// The source of the custom tone is the color of the instance.
+	assert.equal(styleOf(await sheetRules('styles/shared/notice.css'), '.ui-notice.tone-custom')['--ui-tone-source'], 'var(--ui-surface-source)')
+	// One tone only: the custom one replaces that of `color`.
+	for (const name of ['tone-danger', 'ui-surface', 'ui-paint-soft', 'ui-variant-soft']) assert.ok(!custom.includes(name), `${name} gives way to the custom surface`)
 	assert.ok(plain.includes('ui-surface-neutral') && plain.includes('tone-neutral'))
 	assert.deepEqual(
 		openings(html, 'section').map((value) => /style="([^"]*)"/.exec(value)?.[1]),
@@ -76,13 +80,18 @@ test('UIAlert takes color="auto" and surface, which replaces the tone, the surfa
 test('UIAlert layout="banner" is a strip with only its bottom border and a container, as wide as the page, around its content; "box" has no container', async (context) => {
 	const html = await render(context, '<UIAlert layout="banner" color="info" title="A" dismiss /><UIAlert title="B" />')
 	const [banner, box] = classesOf(html, 'section')
-	for (const name of ['rounded-none', 'border-x-0', 'border-t-0', 'p-0']) assert.ok(banner.includes(name), name)
-	assert.ok(!box.includes('rounded-none') && box.includes('p-4'), 'the box keeps its corners and padding')
+	assert.ok(banner.includes('ui-alert--banner') && !box.includes('ui-alert--banner'))
+	const sheet = await sheetRules('components/Alert/style.css')
+	const strip = styleOf(sheet, '.ui-alert--banner')
+	assert.deepEqual([strip['border-width'], strip['border-radius'], strip.padding], ['0 0 var(--ui-border-width)', '0', '0'])
+	assert.equal(styleOf(sheet, '.ui-alert__container').display, 'contents', 'a box has no container')
+	const container = styleOf(sheet, '.ui-alert--banner > .ui-alert__container')
+	assert.equal(container['max-width'], 'var(--ui-container-size)')
+	assert.match(container.padding, /var\(--ui-container-padding\)$/)
 	const [first, second] = html.split('</section>')
-	const container = /<section[^>]*>\s*<div class="([^"]*)">/.exec(first)
-	assert.ok(container?.[1].includes('max-w-(--ui-container-size)') && container[1].includes('px-(--ui-container-padding)'), 'the content is inside the container of the page width')
-	assert.ok(first.indexOf('<button') > container.index, 'the close button is in the container too')
-	assert.doesNotMatch(second, /max-w-\(--ui-container-size\)/, 'a box has no container')
+	const content = /<section[^>]*>\s*<div class="ui-alert__container">/.exec(first)
+	assert.ok(content && first.indexOf('<button') > content.index, 'the close button is in the container too')
+	assert.ok(second.includes('ui-alert__container'))
 })
 
 test('UIEmpty is a neutral surface as a panel, paints nothing inline, and takes surface in both', async (context) => {

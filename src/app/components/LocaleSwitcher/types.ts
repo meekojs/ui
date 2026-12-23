@@ -1,5 +1,4 @@
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIPartProps } from '../../types/theme'
 
 /**
  * Un idioma de `<UILocaleSwitcher>` y `<UILocaleSuggestion>`. Es sólo presentación: la aplicación
@@ -33,14 +32,13 @@ export type UILocaleItem = UILinkTarget & {
  * <UILocaleSwitcher bind:items="i18n.pageLocales().map(toItem)" />
  * ```
  */
-export type UILocaleSwitcherProps = UIPartProps<
-	'base' | 'link',
-	{
-		/** Idiomas. */
-		readonly items: readonly UILocaleItem[]
-		/** `aria-label` de la navegación. */
-		readonly label?: string
-		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-		readonly class?: string
-	}
->
+export type UILocaleSwitcherProps = {
+	/** Clases extra de sus partes. */
+	ui?: { base?: string; link?: string }
+	/** Idiomas. */
+	readonly items: readonly UILocaleItem[]
+	/** `aria-label` de la navegación. */
+	readonly label?: string
+	/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+	readonly class?: string
+}

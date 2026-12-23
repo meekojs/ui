@@ -1,6 +1,5 @@
 import type { ThemeChoice, ThemeToggleMessages } from '@meekojs/meeko/framework'
 
-import type { UIParts } from '../../types/theme'
 import type { UIColor, UIRadius, UISize } from '../../utils/look'
 
 /**
@@ -18,7 +17,9 @@ import type { UIColor, UIRadius, UISize } from '../../utils/look'
  * <UIThemeToggle icons variant="ghost" size="sm" />
  * ```
  */
-export interface UIThemeToggleProps extends UIParts<'base' | 'button' | 'group' | 'icon'> {
+export interface UIThemeToggleProps {
+	/** Clases extra de sus partes. */
+	readonly ui?: { base?: string; button?: string; group?: string; icon?: string }
 	/** `"cycle"` (por defecto), un botón que pasa al tema siguiente; `"select"`, un grupo de radios. */
 	readonly mode?: 'cycle' | 'select'
 	/**

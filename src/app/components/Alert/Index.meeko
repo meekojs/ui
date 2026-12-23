@@ -5,9 +5,8 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { nextTabbable, releaseFocus } from '../../utils/dismiss-focus'
-	import { paintedCustomSurface } from '../Card/theme'
+	import { look, surfaceClasses } from '../../utils/look'
 	import * as NoticeBody from '../internal/NoticeBody.meeko'
-	import { alertTheme } from './theme'
 
 	const { variant, color, layout = 'box', surface, title, description, icon, dismiss, closeLabel, role, class: ownClass, ui: ownUi, style, ...rest } = defineProps<UIAlertProps>()
 
@@ -20,7 +19,16 @@
 	const section = useElementRef('section')
 
 	const visible = signal(true)
-	const classes = computed(() => alertTheme({ variant: surface ? 'solid' : variant, color, layout }))
+	// A custom `surface` is a solid of its own color. A neutral soft alert is the neutral surface of the page.
+	const paint = computed(() => {
+		const kind = surface ? 'solid' : (variant ?? 'soft')
+		const neutral = kind === 'soft' && (color ?? 'neutral') === 'neutral'
+		const painted = neutral ? { root: 'ui-surface-neutral', content: undefined } : surfaceClasses(kind, 'custom')
+		return {
+			content: painted.content,
+			root: [look({ variant: kind, color: surface ? undefined : color }, undefined, { variant: 'soft', color: surface ? undefined : 'neutral' }), surface && 'tone-custom', painted.root],
+		}
+	})
 
 	/** The close button: removing the alert would drop the focus on <body>, so it goes to what comes next in the page. */
 	function dismissAlert() {
@@ -37,14 +45,14 @@
 	<section
 		ref:section
 		if:when="visible.value"
-		bind:class="classes.value.base({ class: [surface ? paintedCustomSurface : undefined, theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-alert ui-notice ui-prose-block', { 'ui-alert--banner': layout === 'banner' }, paint.value.root, theme.ui.base, theme.class]"
 		bind:style="surfaceStyle()"
 		bind:role="role ?? (color === 'danger' ? 'alert' : 'note')"
 		bind="rest"
 	>
-		<div bind:class="classes.value.container({ class: theme.ui.container })">
+		<div bind:class="['ui-alert__container', theme.ui.container]">
 			<NoticeBody
-				bind:classes="classes.value"
+				bind:context="paint.value.content"
 				bind:ui="theme.ui"
 				bind:title="title"
 				bind:description="description"

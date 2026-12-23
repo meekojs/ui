@@ -9,7 +9,6 @@
 	import { focusField } from '../../utils/focus-field'
 	import { uiMessages } from '../../utils/messages'
 	import * as Alert from '../Alert/Index.meeko'
-	import { formErrorsTheme } from './theme'
 
 	const { form, title, labels, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFormErrorsProps>()
 
@@ -27,8 +26,6 @@
 		const link = event.currentTarget as HTMLElement
 		if (focusField(link.closest('form') ?? link.ownerDocument, id, name)) event.preventDefault()
 	}
-
-	const classes = formErrorsTheme()
 </script>
 
 <template>
@@ -38,12 +35,12 @@
 		aria-atomic="false"
 		bind:title="entries.value.length > 0 ? (title ?? text.title) : undefined"
 		bind:description="form.error.value ?? undefined"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-form-errors', theme.ui.base, theme.class].filter(Boolean).join(' ')"
 		bind="rest"
 	>
 		<ul
 			if:when="entries.value.length > 0"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-form-errors__list', theme.ui.list]"
 		>
 			<li
 				each:of="entries.value"
@@ -52,7 +49,7 @@
 			>
 				<a
 					bind:href="'#' + entry.id"
-					bind:class="classes.link({ class: theme.ui.link })"
+					bind:class="['ui-form-errors__link ui-focus-ring', theme.ui.link]"
 					on:click="(event) => goTo(event, entry.id, entry.path)"
 					>{entry.text}</a
 				>

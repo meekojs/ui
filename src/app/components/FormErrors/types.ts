@@ -1,7 +1,6 @@
 import type { ElementAttributes, ReadonlySignal } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { formErrorsTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Lo que `<UIFormErrors>` lee de `useForm`: los mensajes, el mensaje general, cuántos envíos hubo y el `id` de cada
@@ -40,8 +39,8 @@ export interface UIErrorsForm {
  * ```
  */
 export type UIFormErrorsProps = Omit<ElementAttributes<'section'>, 'class' | 'form' | 'role' | 'title'> &
-	UIThemeProps<
-		typeof formErrorsTheme,
+	UIPartProps<
+		'base' | 'list' | 'link',
 		{
 			/** El formulario de `useForm`. */
 			form: UIErrorsForm
