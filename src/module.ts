@@ -11,6 +11,7 @@ import type { UIOptions } from './options'
 import { indexComponentNames } from './component-names'
 import { normalizeDefaults } from './defaults'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
+import { hasSource, sourceDir } from './source'
 import { hasTailwind, importsTailwind, sheetPath, tailwindPlugins } from './styles'
 import { type ModuleGraph, type UsedFiles, usedFiles, usedSheets } from './used-styles'
 
@@ -57,9 +58,8 @@ export default defineMeekoModule<UIOptions>({
 	setup(options, meeko) {
 		validateOptions(options)
 
-		const source = new URL('../src/', import.meta.url)
-		const useSource = meeko.dev && existsSync(new URL('app/components', source))
-		const app = new URL('app/', useSource ? source : import.meta.url)
+		const useSource = meeko.dev && hasSource()
+		const app = new URL('app/', useSource ? sourceDir : import.meta.url)
 		const plugin = (name: string) => new URL(`plugins/${name}.${useSource ? 'ts' : 'js'}`, app)
 
 		if (useSource) {
@@ -67,7 +67,7 @@ export default defineMeekoModule<UIOptions>({
 				name: 'meeko-ui:source-runtime',
 				config: () => ({
 					resolve: {
-						alias: [{ find: /^@meekojs\/ui\/runtime$/, replacement: fileURLToPath(new URL('runtime.ts', source)) }],
+						alias: [{ find: /^@meekojs\/ui\/runtime$/, replacement: fileURLToPath(new URL('runtime.ts', sourceDir)) }],
 					},
 				}),
 			})
@@ -122,7 +122,7 @@ export default defineMeekoModule<UIOptions>({
 					async handler(this: ModuleGraph, code: string, id: string) {
 						const file = id.replace(/[?#].*$/, '')
 						if (!entries.length || !isStylesheet(file, 'component-sheets.css')) return
-						const packageFolders = [fileURLToPath(source), fileURLToPath(new URL('.', import.meta.url))]
+						const packageFolders = [fileURLToPath(sourceDir), fileURLToPath(new URL('.', import.meta.url))]
 						used ??= usedFiles(this, { root: meeko.rootDir, entries, registry: components, packageFolders, warn: (message) => meeko.warn(message) })
 						const files = await used
 						if (files) return { code: usedSheets(code, files), map: null }

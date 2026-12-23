@@ -1,7 +1,7 @@
 import { defineMeekoModule } from '@meekojs/meeko/framework'
-import { existsSync } from 'node:fs'
 
 import { indexComponentNames } from '../component-names'
+import { hasSource, sourceDir } from '../source'
 
 /** What the browser imports from the editor chunk: `meeko dev` prebundles them before the first visit. */
 const browserDependencies = [
@@ -52,9 +52,8 @@ export default defineMeekoModule({
 		},
 	},
 	setup(_options, meeko) {
-		const source = new URL('../../src/editor/components', import.meta.url)
-		const useSource = meeko.dev && existsSync(source)
-		const components = useSource ? source : new URL('./components', import.meta.url)
+		const useSource = meeko.dev && hasSource()
+		const components = useSource ? new URL('editor/components', sourceDir) : new URL('./components', import.meta.url)
 		meeko.addComponentsDir(components, { prefix: 'UI', exclude: ['**/internal/**'], rename: indexComponentNames(components, 'UI'), generateTypesInDev: useSource })
 		// The theme and the shell, without Crepe: they keep the marker of the first paint in its place.
 		meeko.addStylesheet(new URL('../../src/app/styles/markdown-editor.css', import.meta.url))
