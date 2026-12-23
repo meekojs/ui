@@ -96,5 +96,6 @@ test('UI registers a static app plugin and only aliases the consumer component r
 	assert.equal(components.resolveId('virtual:meeko-ui-components'), join(root, '.meeko', 'generated', 'components.ts'))
 	assert.equal(components.resolveId('unrelated-module'), undefined)
 	await assert.rejects(access(join(root, '.meeko')), { code: 'ENOENT' })
-	await assert.rejects(import('@meekojs/ui/internal'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
+	// Node.js says that the path is not exported; Bun, that the module is not found.
+	await assert.rejects(import('@meekojs/ui/internal'), { code: /^ERR_(PACKAGE_PATH_NOT_EXPORTED|MODULE_NOT_FOUND)$/ })
 })

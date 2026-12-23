@@ -83,7 +83,8 @@ test('the script is also the reporter that writes the seconds of each file', asy
 	context.after(() => rm(root, { recursive: true, force: true }))
 	await writeFile(join(root, 'one.e2e.mjs'), "import test from 'node:test'\ntest('wait', () => new Promise((done) => setTimeout(done, 250)))\n")
 	const reporter = new URL('../scripts/browser-tests.mjs', import.meta.url).href
-	const result = spawnSync(process.execPath, ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=durations.json', 'one.e2e.mjs'], { cwd: root, encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined }, timeout: 30_000 })
+	// The browser tests run with `node --test`, whatever runs this one.
+	const result = spawnSync('node', ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=durations.json', 'one.e2e.mjs'], { cwd: root, encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined }, timeout: 30_000 })
 	assert.equal(result.status, 0, result.stdout + result.stderr)
 	const durations = JSON.parse(await readFile(join(root, 'durations.json'), 'utf8'))
 	assert.deepEqual(Object.keys(durations), ['one.e2e.mjs'])

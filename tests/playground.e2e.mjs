@@ -1,5 +1,5 @@
-// The playground (`pnpm dev`): every component renders on its stage without errors, a control changes the component
-// and the address, and the search finds components. It serves playground/ with `meeko dev`, so it needs `pnpm build`.
+// The playground (`bun run dev`): every component renders on its stage without errors, a control changes the component
+// and the address, and the search finds components. It serves playground/ with `meeko dev`, so it needs `bun run build`.
 /* global getComputedStyle, innerWidth -- used inside the functions that run in the browser */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'

@@ -1,6 +1,6 @@
 // Genera src/app/theme/base/treatments.ts, las clases de cada variante, y hues.ts, los nombres de los tonos crudos.
 // Cada clase se escribe completa para que Tailwind la encuentre al escanear. Los archivos generados se versionan.
-// Los escribe `pnpm generate`.
+// Los escribe `bun run generate`.
 
 // `{c}` es la escala con la que pinta la variante: el tono del elemento (`tone-*`, styles/tones.css), que declara
 // `--ui-tone-1…12`, `--ui-tone-contrast` y `--ui-tone-contrast-hover`. Pasos de Radix: 1–2 fondos, 3–5 fondo de

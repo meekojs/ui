@@ -1,6 +1,6 @@
 // Genera, con los valores de @radix-ui/colors, las escalas crudas de src/app/styles/hues.css (entrada opcional
 // `@meekojs/ui/hues`) y el gris alfa de palette.css, que la hoja principal da siempre porque lo usa `glass`.
-// Ambos resultados se versionan y los escribe `pnpm generate`.
+// Ambos resultados se versionan y los escribe `bun run generate`.
 import * as radix from '@radix-ui/colors'
 
 import { hueNames } from './build-appearance.mjs'
