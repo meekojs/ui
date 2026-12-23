@@ -18,7 +18,7 @@
 		header?: []
 		/** Avisos bajo la cabecera. */
 		notices?: []
-		/** La barra que se ve por debajo de 54rem, donde `sidebar` se oculta. */
+		/** La barra que se ve en pantallas estrechas, donde `sidebar` se oculta. */
 		bar?: []
 		/** La columna de navegación, normalmente un `<UINavigationTree>`. */
 		sidebar?: []

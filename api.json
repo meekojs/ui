@@ -2397,7 +2397,7 @@
 				{"name":"default","description":"La `<UIPage>` de cada página, con el artículo.","params":[]},
 				{"name":"header","description":"La cabecera del sitio.","params":[]},
 				{"name":"notices","description":"Avisos bajo la cabecera.","params":[]},
-				{"name":"bar","description":"La barra que se ve por debajo de 54rem, donde `sidebar` se oculta.","params":[]},
+				{"name":"bar","description":"La barra que se ve en pantallas estrechas, donde `sidebar` se oculta.","params":[]},
 				{"name":"sidebar","description":"La columna de navegación, normalmente un `<UINavigationTree>`.","params":[]},
 				{"name":"aside","description":"La columna del índice, normalmente un `<UITableOfContents>`.","params":[]},
 				{"name":"footer","description":"El pie, bajo las columnas.","params":[]}
