@@ -230,8 +230,9 @@ test('orientation, size and as choose the recipe, and ui and class add to it', {
 })
 
 test('the actions of a card are surface buttons and the ones of a row ghost buttons', { timeout: 30_000 }, async (context) => {
-	assert.match(await render(context, 'orientation="card" removable'), /<button[^>]*class="[^"]*\bbg-tone-2\b/)
-	assert.doesNotMatch(await render(context, 'removable'), /<button[^>]*class="[^"]*\bbg-tone-2\b/)
+	assert.match(await render(context, 'orientation="card" removable'), /<button[^>]*class="[^"]*\bui-variant-surface\b/)
+	assert.doesNotMatch(await render(context, 'removable'), /<button[^>]*class="[^"]*\bui-variant-surface\b/)
+	assert.match(await render(context, 'removable'), /<button[^>]*class="[^"]*\bui-variant-ghost\b/)
 })
 
 test('a group is a list of attachments: a <ul role="list"> in a column, a grid or a row in a scroll area', { timeout: 30_000 }, async (context) => {
