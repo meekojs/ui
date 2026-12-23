@@ -89,3 +89,23 @@ test('the edge of an index is one line, without gaps between its links', async (
 	assert.equal(first.bottom, second.top)
 	assert.equal(first.radius, '0px')
 })
+
+test('a content at the left or the right of its trigger keeps its distance in both directions', async (context) => {
+	const page = await openSheets(
+		context,
+		['ltr', 'rtl']
+			.flatMap((dir) => ['left', 'right'].map((side) => ({ dir, side, id: `${dir}-${side}` })))
+			.map(({ dir, side, id }) => `<div dir="${dir}" style="padding: 20px 200px"><button popovertarget="${id}">Abrir</button><div id="${id}" popover="manual" class="ui-component ui-popover ui-popover--role-tooltip ui-popover--placement-${side}" style="--popover-offset: 6px">Ayuda</div></div>`)
+			.join(''),
+		{ reducedMotion: 'reduce' },
+	)
+	const gaps = await page.locator('button').evaluateAll((buttons) =>
+		buttons.map((button) => {
+			const content = button.nextElementSibling
+			button.click()
+			const [trigger, box] = [button.getBoundingClientRect(), content.getBoundingClientRect()]
+			return [content.id, Math.round(content.id.endsWith('left') ? trigger.left - box.right : box.left - trigger.right)]
+		}),
+	)
+	assert.deepEqual(Object.fromEntries(gaps), { 'ltr-left': 6, 'ltr-right': 6, 'rtl-left': 6, 'rtl-right': 6 })
+})

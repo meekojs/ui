@@ -94,7 +94,10 @@
 		min-width: anchor-size(width);
 	}
 
-	/* The side gives the margin and where it slides from, the alignment its `position-area`. */
+	/*
+	 * The side gives the margin and where it slides from, the alignment its `position-area`. The left and the right are
+	 * those of the screen, also from right to left, so the margin goes on both.
+	 */
 	.ui-popover--placement-top,
 	.ui-popover--placement-top-start,
 	.ui-popover--placement-top-end {
@@ -111,13 +114,13 @@
 	.ui-popover--placement-left-start,
 	.ui-popover--placement-left-end {
 		--popover-from: var(--ui-space-1) 0;
-		margin-inline-end: var(--popover-offset, 0);
+		margin-inline: var(--popover-offset, 0);
 	}
 	.ui-popover--placement-right,
 	.ui-popover--placement-right-start,
 	.ui-popover--placement-right-end {
 		--popover-from: calc(var(--ui-space-1) * -1) 0;
-		margin-inline-start: var(--popover-offset, 0);
+		margin-inline: var(--popover-offset, 0);
 	}
 	.ui-popover--placement-top {
 		position-area: top;
