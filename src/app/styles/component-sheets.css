@@ -16,6 +16,7 @@
 @import '../components/CodeBlock/style.css';
 @import '../components/ColorInput/style.css';
 @import '../components/Container/style.css';
+@import '../components/CopyButton/style.css';
 @import '../components/DateField/style.css';
 @import '../components/Diff/style.css';
 @import '../components/Disclosure/style.css';
@@ -26,6 +27,8 @@
 @import '../components/Footer/style.css';
 @import '../components/FormErrors/style.css';
 @import '../components/Header/style.css';
+@import '../components/Hint/style.css';
+@import '../components/HoverCard/style.css';
 @import '../components/IconButton/style.css';
 @import '../components/Input/style.css';
 @import '../components/InputGroup/style.css';

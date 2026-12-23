@@ -5,6 +5,7 @@ import test from 'node:test'
 import { createPopover, cssTime } from '../dist/app/utils/popover.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['Popover', 'HoverCard'], template, options)
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
@@ -15,7 +16,10 @@ test('UIHoverCard renders a button trigger and a content in the top layer that d
 	assert.equal(trigger.attributes.type, 'button')
 	assert.ok(trigger.attributes.id)
 	for (const name of ['aria-describedby', 'aria-expanded', 'aria-haspopup', 'aria-controls', 'popovertarget', 'interestfor']) assert.equal(trigger.attributes[name], undefined, name)
-	for (const name of ['underline', 'cursor-pointer', 'own-trigger']) assert.ok(trigger.classes.includes(name), name)
+	for (const name of ['ui-hover-card__trigger', 'ui-focus-ring', 'own-trigger']) assert.ok(trigger.classes.includes(name), name)
+	const sheet = await sheetRules('components/HoverCard/style.css')
+	const link = styleOf(sheet, '.ui-hover-card__trigger')
+	assert.deepEqual([link['text-decoration-line'], link.cursor], ['underline', 'pointer'], 'it looks like a link')
 	const content = element(html, 'span')
 	assert.equal(content.attributes.popover, 'hint')
 	assert.equal(content.attributes.role, undefined, 'the content has no role')
@@ -23,8 +27,9 @@ test('UIHoverCard renders a button trigger and a content in the top layer that d
 	assert.ok(content.attributes.id)
 	assert.match(content.tag, /data-meeko-popover/)
 	// A surface in the top layer, wider than a tooltip, with the padding of a panel; placed below, centered.
-	for (const name of ['ui-surface-raised', 'p-4', 'mine', '[position-area:bottom]', 'w-[min(var(--ui-hover-card-width),calc(100vw-var(--ui-space-8)))]']) assert.ok(content.classes.includes(name), name)
-	for (const name of ['p-1', 'px-2', 'py-1']) assert.ok(!content.classes.includes(name), `no ${name}: it is not a list nor a tooltip`)
+	for (const name of ['ui-popover', 'ui-hover-card', 'ui-surface-raised', 'mine', 'ui-popover--placement-bottom']) assert.ok(content.classes.includes(name), name)
+	const panel = styleOf(sheet, '.ui-popover.ui-hover-card')
+	assert.deepEqual([panel.padding, panel.width], ['var(--ui-space-4)', 'min(var(--ui-hover-card-width), calc(100vw - var(--ui-space-8)))'], 'it is not a list nor a tooltip')
 	assert.match(html, /<a href="\/ana">Perfil<\/a>/)
 })
 
@@ -35,7 +40,7 @@ test('UIHoverCard with the anchor snippet hands over the id and nothing that wou
 	assert.equal(link.attributes.href, '/ana')
 	for (const name of ['aria-describedby', 'aria-expanded', 'aria-haspopup', 'interestfor']) assert.equal(link.attributes[name], undefined, name)
 	assert.ok(!html.includes('<button'), 'no button of its own beside a trigger of the app')
-	assert.ok(element(html, 'span').classes.includes('[position-area:right_span-bottom]'))
+	assert.ok(element(html, 'span').classes.includes('ui-popover--placement-right-start'))
 })
 
 test('UIHoverCard with label is a named group, and with surface a surface of that color', async (context) => {

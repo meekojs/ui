@@ -5,6 +5,7 @@ import { canCopy, copyFeedbackTime } from '../dist/app/utils/clipboard.js'
 import { icons } from '../dist/app/utils/icons.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'IconButton', 'Button', 'CopyButton']
 
@@ -25,12 +26,15 @@ test('UICopyButton waits hidden in SSR, as a neutral surface <button> with the U
 	assert.equal(button.attributes.type, 'button')
 	assert.equal(button.attributes['data-copy-state'], 'idle')
 	// Without the script it cannot copy: hidden, keeping its place, so hydration moves nothing.
-	assert.ok(button.classes.includes('invisible'), button.tag)
+	assert.ok(button.classes.includes('ui-copy-button--waiting'), button.tag)
+	const sheet = await sheetRules('components/CopyButton/style.css')
+	assert.equal(styleOf(sheet, '.ui-copy-button--waiting').visibility, 'hidden')
 	// The look of a neutral surface UIButton, and the colors of the result where the text is not on a solid.
-	for (const name of ['ui-button', 'ui-variant-surface', 'tone-neutral', 'data-[copy-state=copied]:[color:var(--ui-copy-button-copied-color,var(--ui-tone-11))]', 'data-[copy-state=failed]:[color:var(--ui-copy-button-failed-color,var(--ui-tone-11))]']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-button', 'ui-copy-button', 'ui-variant-surface', 'tone-neutral']) assert.ok(button.classes.includes(name), name)
+	for (const state of ['copied', 'failed']) assert.equal(styleOf(sheet, `.ui-copy-button[data-copy-state='${state}']:not(.ui-variant-solid)`).color, `var(--ui-copy-button-${state}-color, var(--ui-tone-11))`)
 	assert.match(html, /<button[^>]*>\s*Copiar\s*<\/button>/)
 	// The live region exists from the first paint, empty: only a result is announced.
-	assert.match(html, /<span role="status" class="sr-only"[^>]*><\/span>/)
+	assert.match(html, /<span role="status" class="ui-copy-button__status ui-sr-only"[^>]*><\/span>/)
 	assert.doesNotMatch(html, /undefined/)
 })
 
@@ -39,11 +43,11 @@ test('UICopyButton with iconOnly is a ghost UIIconButton named by its label, wit
 	const button = element(html, 'button')
 	assert.equal(button.attributes['aria-label'], 'Copiar el token')
 	assert.equal(button.attributes['data-copy-state'], 'idle')
-	for (const name of ['ui-icon-button', 'ui-button--icon', 'ui-variant-ghost', 'tone-neutral', 'invisible']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-icon-button', 'ui-button--icon', 'ui-variant-ghost', 'tone-neutral', 'ui-copy-button--waiting']) assert.ok(button.classes.includes(name), name)
 	assert.match(html, new RegExp(`<path d="${icons.copy}"`))
 	assert.match(html, /role="tooltip"[^>]*>Copiar el token<\/span>/)
-	// The text of the result is the tone of the result unless a token of the app replaces it.
-	assert.ok(button.classes.some((name) => name.includes('--ui-copy-button-copied-color')))
+	// The sheet of the result, the same as with text, reaches it.
+	assert.ok(button.classes.includes('ui-copy-button'))
 })
 
 test('UICopyButton texts come from copyButton messages, and the props win over them', async (context) => {
@@ -61,9 +65,9 @@ test('UICopyButton takes variant, color, size, radius, disabled, attributes, cla
 	assert.equal(button.attributes.id, 'copy')
 	assert.match(button.tag, /\sdisabled(?:=""|\s|>)/)
 	for (const name of ['ui-variant-solid', 'tone-danger', 'ui-size-sm', 'ui-radius-full', 'mine']) assert.ok(button.classes.includes(name), name)
-	// On a solid the result keeps the color of the solid: no state color.
-	assert.ok(!button.classes.some((name) => name.includes('--ui-copy-button-copied-color')))
-	assert.match(html, /<span role="status" class="sr-only my-status"[^>]*>/)
+	// On a solid the result keeps the color of the solid: the rule of the state color leaves it out.
+	assert.ok(button.classes.includes('ui-variant-solid'))
+	assert.match(html, /<span role="status" class="ui-copy-button__status ui-sr-only my-status"[^>]*>/)
 	const defaults = { copyButton: { variant: 'outline', class: 'app-copy' } }
 	validateDefaults(defaults)
 	const themed = await render(context, '<UICopyButton value="x" />', { defaults })

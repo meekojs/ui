@@ -1,0 +1,32 @@
+/*
+ * What <UICopyButton> adds to the button it paints: the result of the last copy, read from `data-copy-state`, and the
+ * wait for the script.
+ */
+@layer ui.components {
+	/* Without the script it cannot copy: it waits hidden, keeping its place. */
+	.ui-copy-button--waiting {
+		visibility: hidden;
+	}
+
+	/* The icon pops in when a copy changes it: a page that loads is `idle` and does not play it. */
+	.ui-copy-button:is([data-copy-state='copied'], [data-copy-state='failed']) > svg {
+		animation: ui-pop var(--ui-duration-base) var(--ui-ease-out);
+	}
+
+	/*
+	 * The button takes the tone of the result, so the text follows it, also where the variant paints none; a token of
+	 * the app replaces it. On a solid the text keeps the color of the solid.
+	 */
+	.ui-copy-button[data-copy-state='copied']:not(.ui-variant-solid) {
+		color: var(--ui-copy-button-copied-color, var(--ui-tone-11));
+	}
+	.ui-copy-button[data-copy-state='failed']:not(.ui-variant-solid) {
+		color: var(--ui-copy-button-failed-color, var(--ui-tone-11));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-copy-button:is([data-copy-state='copied'], [data-copy-state='failed']) > svg {
+			animation: none;
+		}
+	}
+}
