@@ -4,7 +4,7 @@
 	// box without size that this script moves to the coordinates: the native popover layer, the anchor positioning
 	// that flips the list when it does not fit, the keys of a menu, the closing on choosing and the model are the ones of
 	// <UIMenu>, and nothing of it is repeated here. What is here is how it opens and where the focus goes back to.
-	import { computed, effect, onMounted, untrack, useId } from '@meekojs/meeko'
+	import { effect, onMounted, untrack, useId } from '@meekojs/meeko'
 
 	import type { UIMenuItem } from '../Menu/types'
 	import type { ContextMenuSnippets, UIContextMenuProps } from './types'
@@ -318,8 +318,8 @@
 			/><template if:when="!snippets.item"
 				><Icon
 					if:when="item.icon"
-					bind:path="item.icon ?? ''"
-					class="ui-menu__icon" /><span class="ui-menu__label">{item.label}</span
+					class="ui-menu__icon"
+					bind:path="item.icon ?? ''" /><span class="ui-menu__label">{item.label}</span
 				><Kbd
 					if:when="item.shortcut"
 					size="sm"

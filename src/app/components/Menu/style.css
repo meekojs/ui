@@ -15,9 +15,9 @@
 	}
 
 	.ui-menu__item {
-		box-sizing: border-box;
 		align-items: center;
 		gap: var(--ui-menu-gap, var(--ui-space-2));
+		box-sizing: border-box;
 		font-size: var(--ui-menu-font-size, inherit);
 		line-height: var(--ui-line-height-snug);
 
@@ -86,8 +86,8 @@
 	/* Forced colors repaint a background with the one of the page: the line needs a system color of its own. */
 	@media (forced-colors: active) {
 		.ui-menu__separator {
-			forced-color-adjust: none;
 			background-color: CanvasText;
+			forced-color-adjust: none;
 		}
 	}
 
