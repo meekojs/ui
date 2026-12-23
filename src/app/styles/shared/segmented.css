@@ -1,0 +1,96 @@
+/*
+ * A track of segments, where one is chosen: `ui-segments` around them, each `ui-segment` with its radio inside. The
+ * radius of the track is the one of its segments.
+ */
+@layer ui.pieces {
+	.ui-segments {
+		position: relative;
+		anchor-scope: --ui-segment-current;
+		gap: var(--ui-space-0-5);
+		border: var(--ui-border-width) solid transparent;
+		background-color: color-mix(in oklab, var(--ui-control) 90%, var(--ui-surface));
+		padding: var(--ui-space-0-5);
+
+		&:has([aria-invalid='true']) {
+			--ui-focus: var(--ui-invalid);
+			border-color: var(--ui-invalid);
+		}
+
+		/* The fill of the checked segment, which slides where the browser anchors it; elsewhere each segment fills itself. */
+		&::before {
+			display: none;
+			position: absolute;
+			position-anchor: --ui-segment-current;
+			transition-duration: var(--ui-duration-base);
+			transition-property: top, left, width, height, opacity;
+			transition-timing-function: var(--ui-ease-out);
+			border-radius: inherit;
+			background-color: var(--ui-accent-9);
+			pointer-events: none;
+			content: '';
+		}
+		&:has(:checked:disabled)::before {
+			opacity: var(--ui-opacity-disabled);
+		}
+		@supports (anchor-name: --ui-segment-current) {
+			&:has(:checked)::before {
+				display: block;
+			}
+			&::before {
+				top: anchor(top);
+				left: anchor(left);
+				width: anchor-size(width);
+				height: anchor-size(height);
+			}
+		}
+	}
+	.ui-segments > .ui-segment {
+		position: relative;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		border-radius: inherit;
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-control-font-weight);
+
+		&:has(:checked) {
+			anchor-name: --ui-segment-current;
+			color: var(--ui-accent-contrast);
+		}
+		&:has(:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+		}
+		@supports not (anchor-name: --ui-segment-current) {
+			&:has(:checked) {
+				background-color: var(--ui-accent-9);
+			}
+		}
+	}
+	@media (hover: hover) {
+		.ui-segments > .ui-segment:hover:not(:has(:disabled, :checked)) {
+			color: var(--ui-foreground);
+		}
+	}
+	@media (forced-colors: active) {
+		.ui-segments > .ui-segment:has(:checked) {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+	}
+	/* The radio covers its segment, unseen. */
+	.ui-segment__input {
+		position: absolute;
+		opacity: var(--ui-opacity-hidden);
+		inset: 0;
+		border: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-segments > .ui-segment,
+		.ui-segments::before {
+			transition: none;
+		}
+	}
+}

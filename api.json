@@ -564,7 +564,7 @@
 			"group": "forms",
 			"summary": "Checkbox with label and description; `model` is a boolean",
 			"since": "1.8.0",
-			"slots": ["content","description","error","base","input"],
+			"slots": ["base","input","description","content","error"],
 			"attributes": true,
 			"props": [
 				{"name":"indeterminate","type":"boolean","description":"Estado mixto: ni marcada ni desmarcada, con una raya. Pone la propiedad `indeterminate` del `<input>` (que ningún atributo expresa) y `aria-checked=\"mixed\"`, que ya viene en el HTML del servidor. Pulsar la casilla lo resuelve como el control nativo: la marca o la desmarca y el estado mixto desaparece, hasta que la prop vuelva a ponerlo.","since":"1.16.0","control":"boolean"},
@@ -2383,7 +2383,7 @@
 			"group": "forms",
 			"summary": "Radio group",
 			"since": "1.8.0",
-			"slots": ["base","legend","options","option","input","content","optionDescription","description","error"],
+			"slots": ["base","input","legend","option","description","content","error","options","optionDescription"],
 			"attributes": true,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre común; sin él, el de `field` o uno generado.","control":"text"},
@@ -2507,7 +2507,7 @@
 			"group": "forms",
 			"summary": "Segmented single choice",
 			"since": "1.10.0",
-			"slots": ["base","legend","options","option","input"],
+			"slots": ["base","input","legend","option","options"],
 			"attributes": true,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre común de los radios en el formulario; sin él, el de `field` o uno generado.","control":"text"},
@@ -2519,8 +2519,8 @@
 				{"name":"size","type":"sm | md","description":"Altura y texto, los de un control de ese tamaño; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio de la pista, de `none` a `full`, que heredan los segmentos; `\"lg\"` por defecto.","default":"lg","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"class","type":"string","description":"Clases adicionales del `<fieldset>`; equivale a `ui.base`.","control":"text"},
-				{"name":"hideLegend","type":"boolean","description":"Oculta la leyenda a la vista sin quitársela a los lectores de pantalla; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"legend","type":"string","description":"Leyenda del grupo, su nombre accesible. Con `hideLegend`, sólo la leen los lectores de pantalla.","control":"text"},
+				{"name":"hideLegend","type":"boolean","description":"Oculta la leyenda a la vista sin quitársela a los lectores de pantalla; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible del grupo cuando no tiene leyenda: el `aria-label` del `<fieldset>`.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
 			],
@@ -2693,7 +2693,7 @@
 			"group": "forms",
 			"summary": "Range slider; `model` is a number",
 			"since": "1.8.0",
-			"slots": ["base","header","label","value","input","bubble"],
+			"slots": ["base","header","input","label","value","bubble"],
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre visible del rango.","required":true,"control":"text"},
@@ -2861,7 +2861,7 @@
 			"group": "forms",
 			"summary": "On/off switch with label and description; `model` is a boolean",
 			"since": "1.8.0",
-			"slots": ["content","description","error","base","input"],
+			"slots": ["base","input","description","content","error"],
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Etiqueta visible y accesible.","required":true,"control":"text"},

@@ -6,6 +6,9 @@ import { radioGroupTheme } from '../dist/app/components/RadioGroup/theme.js'
 import { segmentedControlTheme } from '../dist/app/components/SegmentedControl/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/RadioGroup/style.css')
 
 const script = `const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
 const field = { id: 'f', name: 'f', value: signal(''), invalid: signal(true), describedBy: signal(undefined), error: signal('Elige uno') }`
@@ -84,5 +87,6 @@ test('SSR: UIRadioGroup describes a radio by the description of its option, and 
 	assert.match(html, new RegExp(`<span[^>]*id="${described}"[^>]*>\\s*De 2 a 3 días\\s*</span>`))
 	assert.doesNotMatch(shop, /aria-describedby/, 'an option without description has nothing to name')
 	assert.match(html, /<b[^>]*>A domicilio!<\/b>/)
-	assert.match(html, /<div[^>]*class="[^"]*grid-cols-\[repeat\(auto-fit/, 'the options are a grid of cards')
+	assert.match(html, /<fieldset[^>]*class="[^"]*\bui-radio-group--cards\b/)
+	assert.match(styleOf(sheet, '.ui-radio-group--cards .ui-radio-group__options')['grid-template-columns'], /^repeat\(auto-fit/, 'the options are a grid of cards')
 })

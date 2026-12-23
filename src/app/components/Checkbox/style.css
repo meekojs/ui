@@ -1,0 +1,27 @@
+/* A checkbox with its text: the piece `ui-choice`, and here the side of its box and its mark at each size. */
+@import '../../styles/shared/choice.css';
+@import '../../styles/shared/field-text.css';
+
+@layer ui.components {
+	.ui-checkbox {
+		--_box: var(--ui-space-4);
+		--_mark: var(--ui-space-3);
+
+		&.ui-size-xs {
+			--_box: var(--ui-space-3);
+			--_mark: var(--ui-space-2);
+		}
+		&.ui-size-sm {
+			--_box: calc(var(--ui-space-1) * 3.5);
+			--_mark: calc(var(--ui-space-1) * 2.5);
+		}
+		&.ui-size-lg {
+			--_box: var(--ui-space-5);
+			--_mark: var(--ui-space-4);
+		}
+		&.ui-size-xl {
+			--_box: var(--ui-space-6);
+			--_mark: calc(var(--ui-space-1) * 4.5);
+		}
+	}
+}

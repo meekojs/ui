@@ -1,9 +1,12 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
 import type { UIRadioOption } from '../RadioGroup/types'
-import type { segmentedControlTheme, UISegmentedControlRadius } from './theme'
+
+/** Radio de la pista, de `none` a `full`. */
+export type UISegmentedControlRadius = UIRadius
 
 /** Lo que nombra a un `<UISegmentedControl>`: una leyenda, visible u oculta, o un nombre (`label`). */
 type UISegmentedControlName =
@@ -49,8 +52,8 @@ type UISegmentedControlName =
  * @example `<UISegmentedControl legend="Periodo" hideLegend size="sm" model="days" bind:options="[{ value: '7', label: '7 días' }, { value: '30', label: '30 días' }, { value: '90', label: '90 días' }]" />`
  */
 export type UISegmentedControlProps = Omit<ElementAttributes<'fieldset'>, 'class' | 'aria-label'> &
-	UIThemeProps<
-		typeof segmentedControlTheme,
+	UIPartProps<
+		'base' | 'legend' | 'options' | 'option' | 'input',
 		{
 			/** Opciones en orden de lectura. */
 			options: readonly UIRadioOption[]

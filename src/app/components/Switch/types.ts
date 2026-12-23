@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIChoiceOwnProps } from '../Checkbox/types'
-import type { switchTheme } from './theme'
 
 /**
  * Interruptor con el mismo contrato booleano que Checkbox. `ui` añade clases a sus slots: `base`, `input`,
@@ -10,4 +9,4 @@ import type { switchTheme } from './theme'
  * @example `<UISwitch label="Notificaciones" />`
  * @example `<UISwitch label="Notificaciones" hideLabel model="on" />`
  */
-export type UISwitchProps = Omit<ElementAttributes<'input'>, 'type' | 'checked' | 'class' | 'size'> & UIThemeProps<typeof switchTheme, UIChoiceOwnProps>
+export type UISwitchProps = Omit<ElementAttributes<'input'>, 'type' | 'checked' | 'class' | 'size'> & UIPartProps<'base' | 'input' | 'content' | 'description' | 'error', UIChoiceOwnProps>

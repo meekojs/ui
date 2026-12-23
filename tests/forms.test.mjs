@@ -11,7 +11,7 @@ const render = (context, name, template) => renderGroup(context, [name], templat
 const cases = [
 	['Textarea', '<Component name="comment" bind:rows="4" bind:maxlength="200" describedBy="hint" bind:invalid="true" model="signal(\'Initial\')" />', [/name="comment"/, /rows="4"/, /maxlength="200"/, /aria-invalid="true"/, /aria-describedby="hint"/, />Initial<\/textarea>/]],
 	['Checkbox', '<Component label="Accept" name="accepted" value="yes" bind:required="true" model="signal(true)" description="Terms" />', [/type="checkbox"/, /checked/, /required/, /name="accepted"/, /value="yes"/, /Terms/]],
-	['RadioGroup', '<Component legend="Period" name="period" layout="segmented" model="signal(\'week\')" bind:options="[{ value: \'day\', label: \'Day\' }, { value: \'week\', label: \'Week\' }]" />', [/<fieldset/, /<legend[^>]*>Period<\/legend>/, /type="radio"/, /name="period"/, /<div class="[^"]*w-fit[^"]*"/, /<input(?=[^>]*\svalue="week")(?=[^>]*\schecked)/]],
+	['RadioGroup', '<Component legend="Period" name="period" layout="segmented" model="signal(\'week\')" bind:options="[{ value: \'day\', label: \'Day\' }, { value: \'week\', label: \'Week\' }]" />', [/<fieldset/, /<legend[^>]*>Period<\/legend>/, /type="radio"/, /name="period"/, /<div class="[^"]*\bui-segments\b[^"]*"/, /<input(?=[^>]*\svalue="week")(?=[^>]*\schecked)/]],
 	['Switch', '<Component label="Notifications" name="notifications" model="signal(true)" />', [/type="checkbox"/, /role="switch"/, /checked/, /Notifications/]],
 	['Slider', '<Component label="Volume" name="volume" bind:min="0" bind:max="10" bind:step="2" model="signal(4)" />', [/type="range"/, /min="0"/, /max="10"/, /step="2"/, /value="4"/]],
 	['Alert', '<Component title="Failed" description="Try again" color="danger" bind:dismiss="true"><snippet name="actions"><a href="/retry">Retry</a></snippet></Component>', [/role="alert"/, /Failed/, /Try again/, /href="\/retry"/, /aria-label="Cerrar aviso"/]],
@@ -75,8 +75,8 @@ test('the removed variant of UIEmpty and UIRadioGroup does not change their layo
 	const [plainRadios, legacyRadios, segmented] = [await radios(''), await radios('variant="segmented"'), await radios('layout="segmented"')]
 	assert.deepEqual(classesOf(legacyRadios, 'div'), classesOf(plainRadios, 'div'), 'variant="segmented" adds no class: the radios stay a list')
 	assert.deepEqual(classesOf(legacyRadios, 'label'), classesOf(plainRadios, 'label'))
-	assert.ok(!classesOf(legacyRadios, 'div').includes('w-fit'))
-	assert.ok(classesOf(segmented, 'div').includes('w-fit'), 'layout="segmented" is the track')
+	assert.ok(!classesOf(legacyRadios, 'div').includes('ui-segments'))
+	assert.ok(classesOf(segmented, 'div').includes('ui-segments'), 'layout="segmented" is the track')
 	assert.doesNotMatch(segmented, /\slayout=/, 'the layout is classes, not an attribute')
 })
 

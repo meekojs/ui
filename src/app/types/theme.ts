@@ -32,7 +32,7 @@ export type UIThemeProps<T extends (...args: never[]) => unknown, P> = Simplify<
 
 /** Las clases extra de las partes de un componente, en su prop `ui`: `{ base: '…', dot: '…' }`. */
 export interface UIParts<P extends string> {
-	readonly ui?: { readonly [Part in P]?: string } | undefined
+	readonly ui?: { [Part in P]?: string } | undefined
 }
 
 /**
