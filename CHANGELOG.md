@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`meeko dev` ya no pierde el último de varios guardados seguidos de la hoja de la app.** Si un guardado llegaba mientras Tailwind compilaba el anterior, la página se quedaba con el CSS viejo hasta el siguiente. Una app que registra su propio `@tailwindcss/vite` sigue dependiendo de ese plugin ([#748](https://github.com/meekojs/meeko/issues/748)).
+
 ## 2.8.0 — 2026-12-23
 
 - **`api.json`: la API de cada componente en un archivo.** El paquete publica, junto a `since.json` y `catalog.json`, el archivo `@meekojs/ui/api.json` con las props, los modelos, los snippets, los eventos y los slots de cada componente: su tipo, su descripción, su valor por defecto (el de `defineProps`, el que dice su JSDoc o el de `defaultVariants` de su receta), la versión que los añadió y el control con el que se editan. Una herramienta ya no tiene que analizar las fuentes para saberlo.

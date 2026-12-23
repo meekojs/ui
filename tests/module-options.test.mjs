@@ -1,7 +1,7 @@
 import { createRoot, provide } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -12,7 +12,7 @@ import { uiDefaults } from '../dist/app/utils/defaults.js'
 import { normalizeDefaults } from '../dist/defaults.js'
 import ui from '../dist/index.js'
 import { tokenStyles, validateOptions } from '../dist/options.js'
-import { detectThemeNames, guardTailwind, importsEntry, insertTokens, mergedNames } from '../dist/styles.js'
+import { detectThemeNames, guardTailwind, importsEntry, insertTokens, mergedNames, tailwindPlugins } from '../dist/styles.js'
 import { importVite, tsc } from '../scripts/meeko-package.mjs'
 
 test('UI validates finite token and default options and keeps CSS values within declarations', () => {
@@ -310,6 +310,27 @@ test('the plugins of Tailwind step aside when the configuration of Vite already 
 	plugins[0].configResolved(twice)
 	assert.deepEqual(calls, [alone], 'the other instance resolves its configuration')
 	assert.equal(plugins[1].transform.handler('a {}', 'main.css'), undefined, 'and compiles the sheet alone')
+})
+
+test('a save of the sheet that lands while Tailwind compiles the previous one is not lost', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-saves-'))
+	context.after(() => rm(root, { recursive: true, force: true }))
+	const sheet = join(root, 'main.css')
+	const styles = (width) => `@theme { --spacing: 1px; }\nbody { width: --spacing(${width}); }\n`
+	const save = async (width) => {
+		await writeFile(sheet, styles(width))
+		await utimes(sheet, width, width)
+	}
+	const plugins = await tailwindPlugins()
+	await plugins[0].configResolved({ root, plugins, css: {}, build: {}, resolve: {}, createResolver: () => async () => undefined })
+	const { handler } = plugins.find((plugin) => plugin.name.endsWith('generate:serve')).transform
+	const compile = async (width) => (await handler.call({ environment: undefined, addWatchFile() {} }, styles(width), `${sheet}?direct`)).code
+	await save(2)
+	assert.match(await compile(2), /\* 2\)/)
+	// Vite read the save of 3, and the one of 4 reached the disk before Tailwind looked at the date of the file.
+	await save(4)
+	assert.match(await compile(3), /\* 3\)/)
+	assert.match(await compile(4), /\* 4\)/)
 })
 
 test('ui.merge.textSizes accepts the names of the sizes of the project, and rejects anything else with a clear error', () => {
