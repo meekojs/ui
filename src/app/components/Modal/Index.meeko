@@ -1,19 +1,16 @@
 <script lang="ts">
-	import { computed, effect } from '@meekojs/meeko'
+	import { effect } from '@meekojs/meeko'
 
 	import type { ModalDismissReason, UIModalProps } from './types'
 
 	import { claimModalInstance, modalExitRegistration, optionalModalInstance } from '../../composables/useModal'
 	import { useModalVeil } from '../../composables/useModalVeil'
 	import { useOverlayContent } from '../../composables/useOverlayContent'
-	import { contentCovered } from '../../theme/base/covered'
 	import { uiTheme } from '../../utils/defaults'
 	import { uiMessages } from '../../utils/messages'
-	import { mountModalDialog } from '../../utils/modal-dialog'
-	import { customSurface } from '../Card/theme'
+	import { modalClass, mountModalDialog } from '../../utils/modal-dialog'
 	import * as ContentStatus from '../internal/ContentStatus.meeko'
 	import * as ModalSpinner from '../internal/ModalSpinner.meeko'
-	import { modalHeadingAlone, modalHeadingClosable, modalTheme } from './theme'
 
 	const props = defineProps<UIModalProps>()
 
@@ -65,7 +62,6 @@
 	const text = uiMessages().modal
 	const instance = optionalModalInstance()
 	const registerExit = modalExitRegistration()
-	const classes = computed(() => modalTheme({ size: props.size }))
 	if (instance) {
 		// The instance belongs to this modal: a UIModal in its content is declarative and must not open or dismiss it.
 		claimModalInstance()
@@ -113,22 +109,22 @@
 <template>
 	<dialog
 		ref:dialog
-		bind:class="classes.value.base({ class: [props.surface ? customSurface : undefined, theme.ui.base, theme.class] })"
+		bind:class="[modalClass, `ui-modal--size-${props.size ?? 'md'}`, props.surface ? 'ui-surface ui-custom-surface' : 'ui-surface-raised', theme.ui.base, theme.class]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:closedby="!closable.closeOnEscape ? 'none' : !closable.closeOnBackdrop ? 'closerequest' : 'any'"
 		bind:aria-labelledby="id + '-title'"
 		bind:aria-describedby="props.description ? id + '-description' : undefined"
 	>
-		<div bind:class="classes.value.heading({ class: [snippets.default ? undefined : modalHeadingAlone, props.closeButton === false ? undefined : modalHeadingClosable, theme.ui.heading] })">
+		<div bind:class="['ui-modal__heading', { 'ui-modal__heading--alone': !snippets.default, 'ui-modal__heading--closable': props.closeButton !== false }, theme.ui.heading]">
 			<div>
 				<h2
 					bind:id="id + '-title'"
-					bind:class="classes.value.title({ class: theme.ui.title })"
+					bind:class="['ui-modal__title', theme.ui.title]"
 					>{props.title}</h2
 				>
 				<p
 					if:when="props.description"
-					bind:class="classes.value.description({ class: theme.ui.description })"
+					bind:class="['ui-modal__description', theme.ui.description]"
 					bind:id="id + '-description'"
 				>
 					{props.description}
@@ -139,7 +135,7 @@
 			ref:body
 			if:when="snippets.default"
 			bind:aria-busy="boundary.pending.value ? 'true' : undefined"
-			bind:class="classes.value.body({ class: [boundary.covered.value ? contentCovered : undefined, theme.ui.body] })"
+			bind:class="['ui-modal__body', { 'ui-pending': boundary.covered.value }, theme.ui.body]"
 		>
 			<render
 				if:when="content.mounted.value"
@@ -154,7 +150,7 @@
 		</div>
 		<footer
 			if:when="snippets.footer"
-			bind:class="classes.value.footer({ class: theme.ui.footer })"
+			bind:class="['ui-modal__footer', theme.ui.footer]"
 		>
 			<render
 				snippet="snippets.footer"
@@ -164,7 +160,7 @@
 		<button
 			if:when="props.closeButton !== false"
 			type="button"
-			bind:class="classes.value.close({ class: theme.ui.close })"
+			bind:class="['ui-modal__close ui-focus-ring', theme.ui.close]"
 			bind:aria-label="props.closeLabel ?? text.close"
 			on:click="() => request('button')"
 		>

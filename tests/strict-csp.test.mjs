@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { toastHost } from '../dist/app/components/Toast/theme.js'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = new URL('../src/app/components/', import.meta.url)
 
@@ -15,7 +15,7 @@ async function* files(directory) {
 }
 
 // A static `style="..."` attribute is blocked by a strict CSP (`style-src-attr`) on every load: the
-// toast host of <UIApp> had one, and its three values are classes in `toastHost`.
+// toast host of <UIApp> had one, and its three values are in `App/style.css`.
 test('no component writes a static style attribute', async () => {
 	const offenders = []
 	for await (const url of files(components)) {
@@ -25,12 +25,10 @@ test('no component writes a static style attribute', async () => {
 	assert.deepEqual(offenders, [])
 })
 
-test('the toast host of <UIApp> takes its reset from classes', () => {
-	const host = toastHost.split(' ')
-	for (const reset of ['m-0', '[border:0]', 'bg-transparent']) assert.ok(host.includes(reset), `${reset} falta en toastHost`)
-	for (const side of ['ps-', 'pe-', 'pt-', 'pb-'])
-		assert.ok(
-			host.some((name) => name.startsWith(side)),
-			`toastHost no fija el relleno ${side}`,
-		)
+test('the toast host of <UIApp> takes its reset from its sheet', async () => {
+	const source = await readFile(new URL('App/Index.meeko', components), 'utf8')
+	assert.match(source, /class="ui-app__toast-host /)
+	const host = styleOf(await sheetRules('components/App/style.css'), '.ui-app__toast-host')
+	assert.deepEqual([host.margin, host.border, host['background-color']], ['0', '0', 'transparent'])
+	for (const side of ['padding-block', 'padding-inline']) assert.ok(host[side], `${side} falta en el host`)
 })

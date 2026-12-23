@@ -161,7 +161,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(attribute(dialog, 'id'), 'menu')
 		assert.equal(attribute(dialog, 'closedby'), 'any')
 		assert.equal(attribute(dialog, 'data-side'), undefined, 'the side is in its classes')
-		assert.match(attribute(dialog, 'class'), /start-0/)
+		assert.match(attribute(dialog, 'class'), /ui-drawer--side-start/)
 		assert.equal(attribute(dialog, 'aria-labelledby'), 'menu-title')
 		assert.doesNotMatch(dialog, /\sopen(?=[\s=>])/)
 		const trigger = tag(es, /command="show-modal"/)

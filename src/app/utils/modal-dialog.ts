@@ -7,6 +7,12 @@ import type { ModalDismissReason } from '../components/Modal/types'
 import { freezeDialog } from './frozen-dialog'
 import { animates, withViewTransition } from './view-transition'
 
+/**
+ * The classes of the <dialog> of <UIModal> (components/Modal/style.css), which the loader of a modal shares; the size
+ * and the surface go apart.
+ */
+export const modalClass = 'ui-component ui-modal ui-dialog ui-dialog-lock ui-dialog-page'
+
 export interface ModalDialogOptions {
 	closeOnEscape?: boolean
 	closeOnBackdrop?: boolean
@@ -115,7 +121,7 @@ function releaseBackdrop(element: HTMLDialogElement): void {
 
 /**
  * Controlador DOM montado sólo en navegador. El `<dialog>` nativo gestiona foco, inert y capa superior,
- * `closedby` el cierre con Esc o clic fuera y `Modal/theme.ts` la entrada con `@starting-style`; aquí quedan el modelo, la salida
+ * `closedby` el cierre con Esc o clic fuera y `styles/shared/dialog.css` la entrada con `@starting-style`; aquí quedan el modelo, la salida
  * con View Transition, el motivo de `dismiss`, el clic fuera donde `closedby` no llega y el fondo apilado.
  */
 export function mountModalDialog(element: HTMLDialogElement, open: Signal<boolean>, options: ModalDialogOptions, dismiss: (reason: ModalDismissReason) => void): { hold(): void; close(): Promise<void>; closeNow(): void; request(reason: ModalDismissReason, vetoed?: () => void): void | Promise<void>; dispose(): void } {

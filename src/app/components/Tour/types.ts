@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { PopoverPlacement } from '../Popover/types'
-import type { tourTheme } from './theme'
 
 /**
  * Un paso de `<UITour>`: el elemento que resalta y lo que cuenta de él.
@@ -55,7 +54,7 @@ export interface UITourSnippets {
  * `model` lo abre y `model:step` es el paso actual, su posición en `items`; al cerrarse vuelve a `0`. Al abrirse deja fuera
  * los pasos cuyo elemento no está o no se ve (una barra lateral plegada en el móvil), y si no queda ninguno no se abre.
  * `close` dice cómo terminó y en qué paso. El título de cada paso recibe el foco, Escape lo cierra y un clic fuera no.
- * Los textos de los botones son `tour` de `ui.messages`. Su aspecto es la receta `tourTheme` y `ui` añade clases a sus
+ * Los textos de los botones son `tour` de `ui.messages`. Su aspecto es `style.css` y `ui` añade clases a sus
  * slots: `base`, `highlight`, `panel`, `title`, `description`, `footer`, `progress` y `actions`.
  *
  * @since 2.1.0
@@ -64,8 +63,8 @@ export interface UITourSnippets {
  * <UITour storageKey="tour-inicio" bind:items="[{ target: '#new-project', title: 'Crea tu primer proyecto' }]" />
  * ```
  */
-export type UITourProps = UIThemeProps<
-	typeof tourTheme,
+export type UITourProps = UIPartProps<
+	'base' | 'highlight' | 'panel' | 'title' | 'description' | 'footer' | 'progress' | 'actions',
 	{
 		/** Los pasos, en orden. */
 		readonly items: readonly UITourItem[]

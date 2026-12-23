@@ -1,0 +1,43 @@
+/*
+ * The host of the toasts of <UIApp>: a manual popover in the corner that stacks them and scrolls. It reaches the edges
+ * of the screen and its padding is the space around the toasts, so that it cuts off neither their shadow nor a toast
+ * that enters or is dragged out. It takes no pointer: what is under that space, or between two toasts, answers to it.
+ * The dialog of the loader is the one of <UIModal>.
+ */
+@import '../Modal/style.css';
+
+@layer ui.components {
+	.ui-app__toast-host {
+		/* The space token, or the safe area of the device where it takes more. A toast reads both to come in. */
+		--toast-edge: max(var(--ui-space-4), env(safe-area-inset-right));
+		/* Its own width and that space: off the screen. */
+		--toast-shift: calc(100% + var(--toast-edge));
+		display: grid;
+		position: fixed;
+		bottom: 0;
+		gap: var(--ui-space-2);
+		box-sizing: border-box;
+		margin: 0;
+		inset: auto;
+		inset-inline-end: 0;
+		border: 0;
+		background-color: transparent;
+		padding-inline: var(--ui-space-4) var(--toast-edge);
+		padding-block: max(var(--ui-space-4), env(safe-area-inset-top)) max(var(--ui-space-4), env(safe-area-inset-bottom));
+		width: 100%;
+		max-width: calc(var(--ui-toast-width) + var(--ui-space-4) + var(--toast-edge));
+		max-height: 100%;
+		overflow: hidden auto;
+		/* No scrollbar: it would push the toasts inward, and it takes no pointer. The edge fades where there are more. */
+		scrollbar-width: none;
+		pointer-events: none;
+
+		&:dir(rtl) {
+			--toast-edge: max(var(--ui-space-4), env(safe-area-inset-left));
+			--toast-shift: calc(-100% - var(--toast-edge));
+		}
+		&:not(:popover-open) {
+			display: none;
+		}
+	}
+}

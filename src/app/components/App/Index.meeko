@@ -7,7 +7,6 @@
 	import { useToastHost } from '../../composables/useToast'
 	import { mountToastHost } from '../../utils/toast-host'
 	import * as Toast from '../Toast/Index.meeko'
-	import { toastHost as toastHostClass } from '../Toast/theme'
 	import * as ConfirmInstance from './internal/ConfirmInstance.meeko'
 	import * as ModalInstance from './internal/ModalInstance.meeko'
 	import * as ModalLoader from './internal/ModalLoader.meeko'
@@ -68,7 +67,7 @@
 		ref:toastHost
 		popover="manual"
 		aria-live="polite"
-		bind:class="toastHostClass"
+		class="ui-app__toast-host ui-scroll-fade-y"
 	>
 		<Toast
 			each:of="toasts.entries.value"

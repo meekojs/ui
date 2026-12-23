@@ -716,7 +716,7 @@
 			"group": "feedback",
 			"summary": "Command palette",
 			"since": "1.8.0",
-			"slots": ["trigger","base","field","icon","input","close","status","list","row"],
+			"slots": ["base","input","list","icon","status","trigger","row","field","close"],
 			"attributes": false,
 			"props": [
 				{"name":"results","type":"readonly T[]","description":"Las filas de primer nivel, en orden.","required":true,"control":"none"},
@@ -1120,7 +1120,7 @@
 			"group": "feedback",
 			"summary": "Side drawer",
 			"since": "1.8.0",
-			"slots": ["base","trigger","panel","heading","title","close","body","footer"],
+			"slots": ["base","body","footer","title","panel","trigger","close","heading"],
 			"attributes": false,
 			"props": [
 				{"name":"title","type":"string","description":"Título visible y nombre accesible del panel.","required":true,"control":"text"},
@@ -2028,7 +2028,7 @@
 			"group": "feedback",
 			"summary": "Dialog, via `useModal().open(name, props)` / `.confirm()`",
 			"since": "1.8.0",
-			"slots": ["base","heading","title","description","close","body","footer"],
+			"slots": ["base","body","footer","title","description","close","heading"],
 			"attributes": false,
 			"props": [
 				{"name":"title","type":"string","description":"Nombre accesible del diálogo.","required":true,"control":"text"},
@@ -2603,7 +2603,7 @@
 			"group": "feedback",
 			"summary": "Settings dialog: grouped section navigation beside the chosen section, a scrolling row on phones",
 			"since": "2.1.0",
-			"slots": ["base","heading","title","description","close","body","nav","group","groupTitle","list","item","link","icon","label","panel","panelHeading","panelTitle","panelDescription"],
+			"slots": ["base","body","label","link","nav","title","description","list","item","icon","panel","group","close","heading","groupTitle","panelHeading","panelTitle","panelDescription"],
 			"attributes": false,
 			"props": [
 				{"name":"title","type":"string","description":"Título y nombre accesible del diálogo.","required":true,"control":"text"},
@@ -3196,7 +3196,7 @@
 			"group": "feedback",
 			"summary": "Guided tour for onboarding: highlights elements of the page one by one with an anchored panel, skips the hidden ones, `storageKey` shows it once",
 			"since": "2.1.0",
-			"slots": ["base","highlight","panel","title","description","footer","progress","actions"],
+			"slots": ["base","footer","progress","title","description","panel","actions","highlight"],
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UITourItem[]","description":"Los pasos, en orden.","required":true,"control":"none","shape":"{target?, title, description?, placement?}[]"},

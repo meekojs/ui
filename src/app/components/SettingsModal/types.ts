@@ -1,7 +1,6 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIItemIcon } from '../IconButton/types'
 import type { UIModalProps } from '../Modal/types'
-import type { settingsModalTheme } from './theme'
 
 /**
  * Una sección de `<UISettingsModal>`.
@@ -86,8 +85,8 @@ export interface UISettingsModalSnippets<Value extends string = string> {
  * </UISettingsModal>
  * ```
  */
-export type UISettingsModalProps<Value extends string = string> = UIThemeProps<
-	typeof settingsModalTheme,
+export type UISettingsModalProps<Value extends string = string> = UIPartProps<
+	'base' | 'heading' | 'title' | 'description' | 'close' | 'body' | 'nav' | 'group' | 'groupTitle' | 'list' | 'item' | 'link' | 'icon' | 'label' | 'panel' | 'panelHeading' | 'panelTitle' | 'panelDescription',
 	{
 		/** Título y nombre accesible del diálogo. */
 		readonly title: string

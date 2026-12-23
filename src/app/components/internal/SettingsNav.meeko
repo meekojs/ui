@@ -7,7 +7,6 @@
 
 	import { iconPath } from '../../utils/icons'
 	import { revealCurrentOnChange } from '../../utils/navigation'
-	import { settingsModalTheme } from '../SettingsModal/theme'
 	import * as Icon from './Icon.meeko'
 
 	const props = defineProps<{
@@ -26,7 +25,6 @@
 	const nav = useElementRef('nav')
 
 	const id = useId()
-	const classes = settingsModalTheme()
 
 	onMounted(() => {
 		// It scrolls sideways on a narrow screen and downwards on a wide one.
@@ -45,38 +43,38 @@
 	<nav
 		ref:nav
 		bind:aria-label="props.label"
-		bind:class="classes.nav({ class: props.ui?.nav })"
+		bind:class="['ui-settings-modal__nav ui-scroll-fade-x', props.ui?.nav]"
 	>
 		<div
 			each:of="props.groups"
 			each:as="group"
 			each:index="index"
 			each:key="group.title ?? index"
-			bind:class="classes.group({ class: props.ui?.group })"
+			bind:class="['ui-settings-modal__group', props.ui?.group]"
 		>
 			<p
 				if:when="group.title !== undefined"
 				bind:id="id + '-group-' + index"
-				bind:class="classes.groupTitle({ class: props.ui?.groupTitle })"
+				bind:class="['ui-settings-modal__group-title', props.ui?.groupTitle]"
 			>
 				{group.title}
 			</p>
 			<ul
 				bind:aria-labelledby="group.title !== undefined ? id + '-group-' + index : undefined"
-				bind:class="classes.list({ class: props.ui?.list })"
+				bind:class="['ui-settings-modal__list', props.ui?.list]"
 			>
 				<li
 					each:of="group.sections"
 					each:as="item"
 					each:key="item.value"
-					bind:class="classes.item({ class: props.ui?.item })"
+					bind:class="['ui-settings-modal__item', props.ui?.item]"
 				>
 					<button
 						type="button"
 						bind:aria-current="props.current === item.value ? 'page' : undefined"
 						bind:data-current="props.current === item.value ? '' : undefined"
 						bind:autofocus="props.current === item.value"
-						bind:class="classes.link({ class: props.ui?.link })"
+						bind:class="['ui-settings-modal__link ui-focus-ring ui-focus-ring--inset', props.ui?.link]"
 						on:click="() => emit('choose', item.value)"
 					>
 						<render
@@ -87,9 +85,9 @@
 						<Icon
 							if:when="!snippets.icon && item.icon"
 							bind:path="iconPath(item.icon, 'UISettingsModal') ?? ''"
-							bind:class="classes.icon({ class: props.ui?.icon })"
+							bind:class="'ui-settings-modal__icon ' + (props.ui?.icon ?? '')"
 						/>
-						<span bind:class="classes.label({ class: props.ui?.label })">{item.label}</span>
+						<span bind:class="['ui-settings-modal__label', props.ui?.label]">{item.label}</span>
 					</button>
 				</li>
 			</ul>

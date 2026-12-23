@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { ModalDismissReason } from '../Modal/types'
-import type { drawerTheme } from './theme'
 
 /**
  * Cómo se cierra un `<UIDrawer>`: `any` con Escape o al pulsar fuera, `closerequest` sólo con Escape
@@ -44,8 +43,8 @@ export type UIDrawerSide = 'start' | 'end'
  * </UIDrawer>
  * ```
  */
-export type UIDrawerProps = UIThemeProps<
-	typeof drawerTheme,
+export type UIDrawerProps = UIPartProps<
+	'base' | 'trigger' | 'panel' | 'heading' | 'title' | 'close' | 'body' | 'footer',
 	{
 		/** Título visible y nombre accesible del panel. */
 		readonly title: string
