@@ -14,7 +14,7 @@
 
 	const theme = uiTheme('section', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{ /** El contenido de la banda, dentro del contenedor centrado. */ default: [] }>()
 
 	const tag = computed(() => as)
 	/** What each variant adds, unless `surface` takes over: `muted` and `accent` are surfaces of the package, `inverse` one of the color of the text. */

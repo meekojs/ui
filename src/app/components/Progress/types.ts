@@ -24,13 +24,16 @@ export type UIProgressThreshold = {
 }
 
 /**
- * Props de `<UIProgress>`, una barra de progreso determinada (con `value`) o indeterminada (sin él). Con la receta
- * `progressTheme` de `@meekojs/ui/theme`: color (`color`), altura (`size`) y tratamiento (`variant`). Sin ellas, es
- * una barra `solid` `primary` de altura `md`. Es un `role="progressbar"` con `aria-valuemin`, `aria-valuemax` y
- * `aria-valuenow` (sin él, la barra es indeterminada y lleva `aria-busy`), y necesita un nombre: `label`, `aria-label` o
- * `aria-labelledby`; `aria-valuetext` da el progreso en palabras («3 de 10 archivos»). Con `prefers-reduced-motion`
- * ni la barra crece con transición ni la indeterminada se desplaza. Los demás atributos llegan a la raíz. `ui` añade
- * clases a sus slots: `base` (la pista) e `indicator` (la barra).
+ * Barra de progreso de una tarea: determinada con `value` o indeterminada sin él, mientras no se sabe cuánto falta.
+ * Para una espera corta, `UISpinner`; para pasos con nombre, `UISteps`.
+ *
+ * Sin `color`, `size` ni `variant` es una barra `solid`, `primary` y de altura `md`. Con `thresholds` cambia de color
+ * según el valor. Los demás atributos llegan a la raíz. Con `prefers-reduced-motion` ni la barra crece con transición
+ * ni la indeterminada se desplaza.
+ *
+ * **Accesibilidad.** Es un `role="progressbar"` con `aria-valuemin`, `aria-valuemax` y `aria-valuenow`; la
+ * indeterminada no lleva valor y sí `aria-busy`. Necesita un nombre: `label`, `aria-label` o `aria-labelledby`.
+ * `aria-valuetext` da el progreso en palabras («3 de 10 archivos»). Sus cambios no se anuncian en una región viva.
  *
  * @since 1.18.0
  * @example

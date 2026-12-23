@@ -3179,13 +3179,13 @@
 			"group": "structure",
 			"summary": "Line with the author, date and reading time of a blog entry",
 			"since": "2.0.0",
-			"notes": "Props de `<UIPostMeta>`, la línea de datos de una entrada (autor, fecha y tiempo de lectura) separados por un punto, la misma de `<UIBlogArticle>` y `<UIBlogPosts>`, para el encabezado de una página de blog que no es ninguno de ellos (una con `<UIPageHeader>`). Sin ninguno de los tres datos no pinta nada. La fecha se escribe en el idioma del documento, en UTC. `ui` añade clases a sus slots: `base` y `author`.",
+			"notes": "La línea de datos de una entrada de blog (autor, fecha y tiempo de lectura), la misma de `<UIBlogArticle>` y `<UIBlogPosts>`, para una página que no usa ninguno de los dos, por ejemplo una con `<UIPageHeader>`.\n\nPinta sólo los datos que hay y, sin ninguno, nada. La fecha se escribe en el idioma del documento, en UTC; `dateLabel` la sustituye. Si el autor trae `href` o `to`, su nombre es un enlace.\n\n**Accesibilidad.** Es un `<div>` con texto; la fecha va en un `<time>` y el avatar del autor es decorativo.",
 			"attributes": false,
 			"props": [
 				{"name":"date","type":"string","description":"Fecha de publicación en ISO 8601 (`2026-12-12`, o con hora).","control":"text"},
 				{"name":"dateLabel","type":"string","description":"La fecha ya escrita, en lugar de la que da `date`.","control":"text"},
-				{"name":"author","type":"UIBlogAuthor","description":"Quien firma.","control":"none"},
-				{"name":"readingMinutes","type":"number","description":"Minutos de lectura.","control":"number"},
+				{"name":"author","type":"UIBlogAuthor","description":"Quien firma: su `name` y, si quieres, `image` para el avatar y `href` o `to` para enlazarlo.","control":"none"},
+				{"name":"readingMinutes","type":"number","description":"Minutos de lectura, que se escriben en la frase de los mensajes de UI.","control":"number"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
@@ -3201,7 +3201,7 @@
 			"group": "data",
 			"summary": "Progress bar, indeterminate without `value`",
 			"since": "1.16.0",
-			"notes": "Props de `<UIProgress>`, una barra de progreso determinada (con `value`) o indeterminada (sin él). Con la receta `progressTheme` de `@meekojs/ui/theme`: color (`color`), altura (`size`) y tratamiento (`variant`). Sin ellas, es una barra `solid` `primary` de altura `md`. Es un `role=\"progressbar\"` con `aria-valuemin`, `aria-valuemax` y `aria-valuenow` (sin él, la barra es indeterminada y lleva `aria-busy`), y necesita un nombre: `label`, `aria-label` o `aria-labelledby`; `aria-valuetext` da el progreso en palabras («3 de 10 archivos»). Con `prefers-reduced-motion` ni la barra crece con transición ni la indeterminada se desplaza. Los demás atributos llegan a la raíz. `ui` añade clases a sus slots: `base` (la pista) e `indicator` (la barra).",
+			"notes": "Barra de progreso de una tarea: determinada con `value` o indeterminada sin él, mientras no se sabe cuánto falta. Para una espera corta, `UISpinner`; para pasos con nombre, `UISteps`.\n\nSin `color`, `size` ni `variant` es una barra `solid`, `primary` y de altura `md`. Con `thresholds` cambia de color según el valor. Los demás atributos llegan a la raíz. Con `prefers-reduced-motion` ni la barra crece con transición ni la indeterminada se desplaza.\n\n**Accesibilidad.** Es un `role=\"progressbar\"` con `aria-valuemin`, `aria-valuemax` y `aria-valuenow`; la indeterminada no lleva valor y sí `aria-busy`. Necesita un nombre: `label`, `aria-label` o `aria-labelledby`. `aria-valuetext` da el progreso en palabras («3 de 10 archivos»). Sus cambios no se anuncian en una región viva.",
 			"attributes": true,
 			"props": [
 				{"name":"value","type":"number","description":"Progreso actual, entre 0 y `max` (se acota a ese rango). Sin valor, o con uno que no es finito, la barra es indeterminada.","control":"number"},
@@ -3234,10 +3234,10 @@
 			"group": "data",
 			"summary": "Content typography",
 			"since": "1.8.0",
-			"notes": "Props de `<UIProse>`: estilos de lectura para Markdown renderizado, con títulos, listas, enlaces, código, tablas, avisos y anclas. `html` recibe HTML de confianza, como el de un snapshot, cuyo `.code-block`, `.callout`, `.table-wrap` y `.heading-anchor` también se visten; el snippet `default` recibe marcado propio. La clase pública `meeko-ui-prose` sirve en cualquier elemento.",
+			"notes": "Estilos de lectura para un texto largo, como Markdown ya renderizado: títulos, listas, enlaces, código, tablas, avisos y anclas. Para una frase o un párrafo suelto de la interfaz, `UIText`.\n\n`html` recibe HTML de confianza, como el de un snapshot, y no lo sanea: nunca le pases lo que escriba un visitante sin limpiar. También viste sus `.code-block`, `.callout`, `.table-wrap` y `.heading-anchor`, y un `button[data-copy]` dentro de un `.code-block` copia su código al hidratar. El snippet `default` recibe marcado propio. La clase pública `meeko-ui-prose` sirve en cualquier elemento.\n\n**Accesibilidad.** Es un `<div>`, `<article>` o `<section>` según `as`; la semántica y el orden de los encabezados son los de tu contenido.",
 			"attributes": true,
 			"props": [
-				{"name":"as","type":"article | div | section","description":"Etiqueta raíz; `\"div\"` por defecto.","default":"div","control":"select","options":["article","div","section"]},
+				{"name":"as","type":"article | div | section","description":"Etiqueta raíz: `div`, `article` o `section`; `\"div\"` por defecto.","default":"div","control":"select","options":["article","div","section"]},
 				{"name":"html","type":"TrustedHtml","description":"HTML de confianza; sin él, se pinta el snippet `default`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales, tras la del componente.","control":"text"}
 			],
@@ -3295,12 +3295,12 @@
 			"group": "forms",
 			"summary": "Radio group",
 			"since": "1.8.0",
-			"notes": "Grupo de radios nativos, con `model` y navegación de flechas del navegador. `ui` añade clases a sus slots: `base` (el `<fieldset>`), `legend`, `options`, `option` (cada `<label>`), `input`, `content` (el texto de la opción), `optionDescription` (su descripción), `description` y `error`.",
+			"notes": "Elegir una opción entre varias que se ven a la vez, con radios nativos y el valor en `model`. Para muchas opciones, `UISelect`; para un control segmentado sin las demás disposiciones, `UISegmentedControl`.\n\n`layout` elige una lista, tarjetas o un control segmentado, donde no se muestran las descripciones de las opciones. Con `field` se conecta a `useForm`; el mensaje de `error` o el del campo va al final del grupo. Sin `name` usa el del campo o genera uno. Los demás atributos llegan al `<fieldset>`.\n\n**Accesibilidad.** Es un `<fieldset>` nombrado por su `<legend>`: se entra con el tabulador y las flechas cambian de opción. La descripción de cada opción describe su radio, el error se anuncia como `alert` y el asterisco de `required` no se lee.",
 			"attributes": true,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre común; sin él, el de `field` o uno generado.","control":"text"},
-				{"name":"legend","type":"string","description":"Etiqueta del grupo.","required":true,"control":"text"},
-				{"name":"options","type":"readonly UIRadioOption[]","description":"Opciones en orden de lectura.","required":true,"control":"none","shape":"{value, label, disabled?, description?}[]"},
+				{"name":"legend","type":"string","description":"Título visible del grupo, en su `<legend>`, que lo nombra.","required":true,"control":"text"},
+				{"name":"options","type":"readonly UIRadioOption[]","description":"Las opciones, en orden de lectura: cada una con su `value` y su `label`.","required":true,"control":"none","shape":"{value, label, disabled?, description?}[]"},
 				{"name":"required","type":"boolean","description":"Selección obligatoria; la leyenda lleva un asterisco.","control":"boolean"},
 				{"name":"description","type":"string","description":"Ayuda del grupo, debajo de las opciones.","since":"2.1.0","control":"text"},
 				{"name":"error","type":"string","description":"Mensaje de validación, al final del grupo; marca el grupo como inválido. Sin él se muestra el de `field`, salvo con `aria-describedby`, que indica que el mensaje ya está en otro sitio.","since":"2.1.0","control":"text"},
@@ -3334,7 +3334,7 @@
 			"group": "structure",
 			"summary": "Resizable split panels",
 			"since": "1.15.0",
-			"notes": "Props de `<UIResizable>`, paneles que se redimensionan arrastrando los separadores que hay entre ellos. Es el patrón *window splitter* de WAI-ARIA: cada separador es un `role=\"separator\"` enfocable con `aria-valuenow`, `aria-valuemin`, `aria-valuemax` y `aria-controls`, que se mueve con las flechas (`step`), `Inicio` y `Fin`, y con `Enter` pliega o despliega el panel si es plegable; con el puntero se arrastra (Pointer Events y `setPointerCapture`, también con el dedo). Los tamaños son porcentajes y el modelo `model:sizes` es la lista, en el orden de `panels`. Es una rejilla CSS, así que sin JavaScript los paneles se ven con sus tamaños por defecto (o los del modelo, que el servidor ya conoce). Un separador mueve sólo el par de paneles que toca. El grupo necesita una altura, de su clase o de su contenedor, con `orientation=\"vertical\"`. Con `storageKey` los tamaños se guardan en `localStorage` al soltar, y se restauran al hidratar: no se pueden aplicar antes en el servidor, así que con un valor guardado distinto del inicial la maquetación salta una vez al hidratar. `ui` añade clases a sus slots: `base`, `panel`, `handle` y `grip`.",
+			"notes": "Paneles que se redimensionan arrastrando los separadores que hay entre ellos, como un explorador de archivos junto a un editor. Para una lista y un detalle que en móvil se ven de uno en uno, `UISplitView`.\n\nLos tamaños son porcentajes y el modelo `model:sizes` es la lista, en el orden de `panels`. Un separador mueve sólo el par que toca. Sin JavaScript los paneles se ven con sus tamaños por defecto (o los del modelo, que el servidor conoce). Con `orientation=\"vertical\"` el grupo necesita una altura. Con `storageKey` los tamaños se guardan en `localStorage` y se restauran al hidratar, así que si difieren de los iniciales la maquetación salta una vez.\n\n**Accesibilidad.** Cada separador es un `role=\"separator\"` con `aria-valuenow`, mínimo, máximo y `aria-controls`, llamado con el `label` del panel anterior. Las flechas lo mueven `step`, `Inicio` y `Fin` van a los límites y `Enter` pliega o despliega un panel plegable. Un panel plegado queda `inert`.",
 			"attributes": true,
 			"props": [
 				{"name":"panels","type":"readonly UIResizablePanel[]","description":"Los paneles, en orden. Con uno solo no hay separadores.","required":true,"control":"none","shape":"{id, defaultSize, minSize?, maxSize?, collapsible?, label?}[]"},
@@ -3372,7 +3372,7 @@
 			"group": "structure",
 			"summary": "Scroll box with thin scrollbar",
 			"since": "1.15.0",
-			"notes": "Props de `<UIScrollArea>`, una caja que desplaza su contenido con la barra nativa, fina y con los colores del tema (`scrollbar-width: thin` y `scrollbar-color`, sin barra falsa hecha con JavaScript), y que no pasa el desplazamiento a la página al llegar a un extremo (`overscroll-behavior: contain`). Para que desplace necesita un alto: `maxHeight` (la escala de `--ui-scroll-area-max-height-*`), una clase (`h-64`) o el de su contenedor; `orientation=\"horizontal\"` desplaza hacia los lados dentro de su ancho.\n\nCon `label` (o `aria-labelledby`) es una región con nombre (`role=\"region\"`) y entra en el orden del tabulador (`tabindex=\"0\"`), así que el teclado la desplaza con las flechas: necesario cuando dentro no hay nada enfocable, como un texto largo. Si el contenido ya tiene enlaces o controles, el foco llega a través de ellos y el nombre sobra, salvo que sirva de punto de referencia. Los demás atributos, como `id` o `style`, llegan al `<div>`. Su aspecto es la receta `scrollAreaTheme` de `@meekojs/ui/theme`; la barra lee `--ui-scroll-area-thumb` y `--ui-scroll-area-track`.",
+			"notes": "Una caja que desplaza su contenido con la barra nativa, fina y con los colores del tema: un registro, una lista dentro de un panel o una tabla ancha. No pasa el desplazamiento a la página al llegar a un extremo.\n\nPara que desplace necesita un alto: `maxHeight`, una clase de la app o el de su contenedor; `orientation=\"horizontal\"` desplaza hacia los lados dentro de su ancho. La barra lee `--ui-scroll-area-thumb` y `--ui-scroll-area-track`. Los demás atributos llegan al `<div>`.\n\n**Accesibilidad.** Con `label` o `aria-labelledby` es un `role=\"region\"` con `tabindex=\"0\"`, y el teclado lo desplaza: úsalo cuando dentro no haya nada enfocable, como un texto largo. Si ya hay enlaces o controles, el foco llega por ellos.",
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre de la región desplazable: la convierte en `role=\"region\"` con `tabindex=\"0\"` para que el teclado la alcance. Úsalo cuando el contenido no tenga nada enfocable.","control":"text"},
@@ -3399,7 +3399,7 @@
 			"group": "structure",
 			"summary": "Full-bleed page band with vertical rhythm and a centered container",
 			"since": "1.16.0",
-			"notes": "Props de `<UISection>`, una banda de una página a sangre (landing, marketing): el fondo va de lado a lado, el relleno vertical sigue una escala que crece con la pantalla y el contenido se centra dentro con el ancho y el margen de `<UIContainer>`. Sustituye a `<section class=\"py-16\"><UIContainer>…</UIContainer></section>`. Sus slots de `ui` son `base` (la banda) y `container` (la caja del contenido). Los demás atributos (`id` para un ancla, `aria-label`, `aria-labelledby`, `data-theme`…) llegan a la banda: `data-theme=\"dark\"` hace de ella una isla del tema oscuro. Una `<section>` es un landmark `region` sólo si tiene nombre accesible.",
+			"notes": "Una banda de página de lado a lado, para una portada o una web de producto: el fondo ocupa todo el ancho, el relleno vertical crece con la pantalla y el contenido se centra con el ancho y el margen de `<UIContainer>`. Para una caja con cabecera, `UICard`; para sólo centrar, `UIContainer`.\n\n`surface` gana a `variant`. Los demás atributos (`id` para un ancla, `data-theme`…) llegan a la banda: `data-theme=\"dark\"` hace de ella una isla del tema oscuro. Bajo una cabecera `overlay`, la primera banda deja sola el hueco de la cabecera.\n\n**Accesibilidad.** Una `<section>` es una región sólo si tiene nombre: pásale `headingId` con el `id` del encabezado, o `aria-label`.",
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"article | aside | div | footer | header | section","description":"Etiqueta de la banda: `section`, `div`, `article`, `aside`, `header` o `footer`; `\"section\"` por defecto.","default":"section","control":"select","options":["article","aside","div","footer","header","section"]},

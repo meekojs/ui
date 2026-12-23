@@ -12,7 +12,7 @@
 
 	const theme = uiTheme('scrollArea', () => ({ class: ownClass }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{ /** El contenido que se desplaza. */ default: [] }>()
 
 	/** A region that the keyboard reaches: a name, its own or from another element, makes it one. */
 	const region = computed(() => label !== undefined || rest['aria-labelledby'] !== undefined)
