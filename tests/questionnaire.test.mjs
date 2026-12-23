@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { questionnaireTheme } from '../dist/app/components/Questionnaire/theme.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireFirstInvalid, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../dist/app/utils/questionnaire.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const items = [
 	{ name: 'role', title: 'Rol', description: 'Elige uno', type: 'single', options: ['Diseño', { value: 'dev', label: 'Ingeniería' }], required: true },
@@ -47,7 +47,7 @@ test('without the script it is a form with every question on the page, each with
 		['Figma', 'Git', 'linear'],
 	)
 	assert.ok(boxes.every((tag) => tag.includes('name="tools"')))
-	assert.match(html, /<legend class="sr-only"[^>]*>Herramientas<\/legend>/)
+	assert.match(html, /<legend class="ui-sr-only"[^>]*>Herramientas<\/legend>/)
 	// The text questions are fields: a textarea and an input of the type asked for, labelled and joined to their help.
 	assert.match(html, /<label[^>]*for="([^"]+)"[^>]*>Notas/)
 	assert.match(tags(html, 'textarea')[0], /name="notes"[^>]*aria-describedby="[^"]*-description"/)
@@ -75,15 +75,15 @@ test('the answers of the model fill the controls, and a text question can be a p
 	assert.match(html, /<textarea[^>]*>Hola<\/textarea>/)
 })
 
-test('headingLevel changes the headings, and the recipe has the frame', { timeout: 60_000 }, async (context) => {
+test('headingLevel changes the headings, and the sheet has the frame', { timeout: 60_000 }, async (context) => {
 	const html = await render(context, 'bind:headingLevel="2"')
 	assert.equal(tags(html, 'h2').length, 4)
 	assert.equal(tags(html, 'h3').length, 0)
-	const slots = questionnaireTheme()
-	assert.match(slots.base(), /gap-\(--ui-questionnaire-gap\)/)
-	assert.match(slots.title(), /text-lg/)
-	assert.match(slots.error(), /tone-danger/)
-	assert.match(slots.base({ class: 'max-w-xl' }), /\bmax-w-xl\b/)
+	const rules = await sheetRules('components/Questionnaire/style.css')
+	assert.equal(styleOf(rules, '.ui-questionnaire').gap, 'var(--ui-questionnaire-gap)')
+	assert.equal(styleOf(rules, '.ui-questionnaire__title')['font-size'], 'var(--ui-font-size-lg)')
+	assert.equal(styleOf(rules, '.ui-questionnaire__error').color, 'var(--ui-tone-11)')
+	assert.match(await render(context, 'class="max-w-xl" bind:ui="{ title: \'mine\' }"'), /^<form[^>]*class="ui-component ui-questionnaire max-w-xl"[\s\S]*<h3[^>]*class="ui-questionnaire__title mine"/)
 })
 
 test('the rules: what is answered, what stops a submit, and what is sent', () => {

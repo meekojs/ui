@@ -1,12 +1,11 @@
 import type { AnalyticsFeedback } from '@meekojs/meeko/analytics'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { pageFeedbackTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Props de `<UIPageFeedback>`: «¿Te ha sido útil?» al final de una página, con sí, no y un comentario opcional. Sin
  * `send` envía la respuesta con `sendFeedback` de `@meekojs/meeko/analytics`, que necesita su plugin. Los textos son los
- * mensajes de UI (`pageFeedback`). `ui` añade clases a sus slots: `base`, `question`, `title` y `answers`.
+ * mensajes de UI (`pageFeedback`). `ui` añade clases a sus partes: `base`, `question`, `title` y `answers`.
  *
  * @since 2.0.0
  * @example
@@ -15,8 +14,8 @@ import type { pageFeedbackTheme } from './theme'
  * <UIPageFeedback title="¿Resolvió tu duda?" bind:comment="false" />
  * ```
  */
-export type UIPageFeedbackProps = UIThemeProps<
-	typeof pageFeedbackTheme,
+export type UIPageFeedbackProps = UIPartProps<
+	'base' | 'question' | 'title' | 'answers',
 	{
 		/** La pregunta. */
 		readonly title?: string

@@ -2174,7 +2174,7 @@
 			"group": "feedback",
 			"summary": "'Was this helpful?' with yes, no and an optional comment",
 			"since": "2.0.0",
-			"slots": ["base","question","title","answers"],
+			"slots": ["base","title","question","answers"],
 			"attributes": false,
 			"props": [
 				{"name":"title","type":"string","description":"La pregunta.","control":"text"},
@@ -2361,7 +2361,7 @@
 			"group": "forms",
 			"summary": "Multi-step form, native without JS",
 			"since": "1.15.0",
-			"slots": ["base","progress","status","bar","question","title","optional","description","options","error","actions","end","summary","summaryList","summaryItem","summaryTerm","summaryAnswer"],
+			"slots": ["base","progress","summary","title","description","status","error","actions","bar","end","question","optional","options","summaryList","summaryItem","summaryTerm","summaryAnswer"],
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIQuestionnaireItem[]","description":"Las preguntas, en el orden en que se hacen.","required":true,"control":"none","shape":"{name, title, description?, type, options?, required?, …}[]"},
