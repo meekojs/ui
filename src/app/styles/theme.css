@@ -34,6 +34,8 @@
 	--color-ui-placeholder: var(--ui-placeholder);
 	--color-ui-border: var(--ui-border);
 	--color-ui-border-strong: var(--ui-border-strong);
+	--color-ui-field: var(--ui-field);
+	--color-ui-field-hover: var(--ui-field-hover);
 	--color-ui-control: var(--ui-control);
 	--color-ui-control-hover: var(--ui-control-hover);
 	--color-ui-control-active: var(--ui-control-active);

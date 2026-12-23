@@ -32,11 +32,11 @@ export const inputGroupTheme = defineTheme({
 			'box-border grid w-full grid-cols-[auto_minmax(0,1fr)_auto]',
 			// A button inside does not shrink when pressed: it would show the edge of the field (theme/base/button.ts).
 			'[--ui-press-scale:1]',
-			'border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-control',
+			'border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-field',
 			'font-sans leading-snug font-regular text-ui-foreground',
 			'transition-[background-color] duration-(--ui-duration-fast) ease-[ease] motion-reduce:transition-none motion-reduce:duration-0',
 			// The pointer lightens the field, as a field of its own; a disabled one does not react, and dims.
-			'not-has-[:is(input,textarea,select,[role=combobox]):disabled]:hover:bg-ui-control-hover',
+			'not-has-[:is(input,textarea,select,[role=combobox]):disabled]:hover:bg-ui-field-hover',
 			'has-[:is(input,textarea,select,[role=combobox]):disabled]:cursor-not-allowed has-[:is(input,textarea,select,[role=combobox]):disabled]:opacity-(--ui-opacity-disabled)',
 			'has-autofill:bg-ui-autofill',
 			// The focus of the control that writes, or whose list is open: the line and the halo of a field, and its border, in the color of the error if it has one.

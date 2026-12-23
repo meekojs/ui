@@ -10,7 +10,8 @@
  *   --ui-foreground, -muted, -subtle   text (4.5:1), secondary text (4.5:1) and icons or decoration (3:1)
  *   --ui-placeholder                   the placeholder of a field
  *   --ui-border, --ui-border-strong    decorative separators, and the border of form controls (3:1)
- *   --ui-control, -hover, -active      the background of fields and neutral controls
+ *   --ui-field, -hover                 the background of fields, checkboxes and radios
+ *   --ui-control, -hover, -active      the background of neutral controls
  *   --ui-panel                         a quiet fill inside the surface: a quote, a table header, a keycap
  *   --ui-hover, --ui-active, --ui-selected   the background of rows, options and neutral items
  *   --ui-focus                         the focus ring (3:1 on the surface)
@@ -51,6 +52,8 @@
 	--ui-placeholder: var(--ui-color-text-soft);
 	--ui-border: var(--ui-color-border);
 	--ui-border-strong: var(--ui-color-control-border);
+	--ui-field: var(--ui-color-field);
+	--ui-field-hover: var(--ui-color-field-hover);
 	--ui-control: var(--ui-color-control);
 	--ui-control-hover: var(--ui-color-control-hover);
 	--ui-control-active: var(--ui-color-control-active);
@@ -119,6 +122,8 @@
 	--ui-placeholder: color-mix(in oklab, var(--ui-tone-contrast) 92%, var(--ui-tone-9));
 	--ui-border: color-mix(in oklab, var(--ui-tone-contrast) 30%, var(--ui-tone-9));
 	--ui-border-strong: color-mix(in oklab, var(--ui-tone-contrast) 75%, var(--ui-tone-9));
+	--ui-field: var(--ui-control);
+	--ui-field-hover: var(--ui-control-hover);
 	--ui-control: color-mix(in oklab, var(--ui-surface-shade) 12%, var(--ui-tone-9));
 	--ui-control-hover: color-mix(in oklab, var(--ui-surface-shade) 18%, var(--ui-tone-9));
 	--ui-control-active: color-mix(in oklab, var(--ui-surface-shade) 24%, var(--ui-tone-9));
@@ -192,6 +197,8 @@
 	--ui-placeholder: color-mix(in oklab, var(--ui-tone-11) 75%, var(--ui-tone-12));
 	--ui-border: var(--ui-tone-6);
 	--ui-border-strong: var(--ui-tone-11);
+	--ui-field: var(--ui-control);
+	--ui-field-hover: var(--ui-control-hover);
 	--ui-focus: var(--ui-tone-11);
 	--ui-invalid: color-mix(in oklab, var(--ui-color-danger-9) 65%, var(--ui-foreground));
 	--ui-solid-9: initial;

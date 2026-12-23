@@ -3,8 +3,8 @@
 // controls of its context, `--ui-border-strong`, with a contrast of 3:1 on its surface, and an invalid field
 // (`aria-invalid="true"`) turns it to the danger color. The pair of `variant` and `color` of the catalog
 // (`appearance()`) paints the background, the text and the background under the pointer; `color="auto"` is the
-// accent of the surface the field is on. A neutral outline, the default, is the field of always: the background and
-// the text of the controls of its context, so inside a colored surface it takes that surface's colors. Each property is set
+// accent of the surface the field is on. A neutral outline, the default, is the field of always: the background of the fields and
+// the text of its context, so inside a colored surface it takes that surface's colors. Each property is set
 // by one part only: the height and the inline padding live in `size`, and the end padding makes room for the
 // button of `reveal`, or for the clear button of a `clearable` trigger. `defineTheme` merges the classes with
 // Tailwind Merge, so the `class` of the consumer wins over the one of the recipe.
@@ -27,7 +27,7 @@ const selection = appearance({ variant: inputVariants, color: true, radius: true
 const forField = (classes: string): string => {
 	const names = classes.split(' ').filter((name) => !name.startsWith('border-') && !name.startsWith('not-disabled:hover:border-') && !name.startsWith('not-disabled:active:'))
 	// The catalog gives `outline` and `ghost` no resting background: a field has no preflight to clear the one of the
-	// browser, so it is set transparent (a neutral outline takes the one of the controls in `neutralOutline`).
+	// browser, so it is set transparent (a neutral outline takes the one of the fields in `neutralOutline`).
 	return (names.some((name) => name.startsWith('bg-')) ? names : [...names, 'bg-transparent']).join(' ')
 }
 
@@ -54,8 +54,8 @@ export const fieldSizes = {
 /** A neutral field writes with the text of its context, not with step 11 of the neutral tone. */
 const neutralText = { color: 'neutral', class: 'text-ui-foreground' } as const
 
-/** A neutral outline is the field of always, with the background of the controls. */
-const neutralOutline = { variant: 'outline', color: 'neutral', class: 'bg-ui-control not-disabled:hover:bg-ui-control-hover' } as const
+/** A neutral outline is the field of always, with the background of the fields. */
+const neutralOutline = { variant: 'outline', color: 'neutral', class: 'bg-ui-field not-disabled:hover:bg-ui-field-hover' } as const
 
 /**
  * A ghost field has no box at rest: its border is transparent, so it reads as text until the pointer paints its
@@ -78,7 +78,7 @@ const revealSizes = [
 /**
  * Receta de `UIInput`: `variant` (`outline`, `surface`, `soft` o `ghost`), `color`, `size` (de `xs` a `xl`, sobre los
  * tokens `--ui-control-*`), `radius` y `reveal`. Sin ellas es el campo de siempre: `outline` y `neutral`, con el
- * fondo y el borde de los controles, de tamaño `md` y radio `md`. El borde es siempre el de los controles, salvo en
+ * fondo de los campos y el borde de los controles, de tamaño `md` y radio `md`. El borde es siempre el de los controles, salvo en
  * un campo inválido (`aria-invalid="true"`), que lo pinta del color de peligro. Con `reveal`, el final del texto deja
  * sitio al botón que muestra la contraseña.
  *

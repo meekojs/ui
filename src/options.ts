@@ -6,8 +6,8 @@ import { isColorLiteral, parseColor } from './color'
 import { validateDefaults } from './defaults'
 
 /**
- * The variables each option sets. `surface` and `surfaceHover` predate the split into surfaces and
- * controls, so they set every one of them. The colors also set the steps of their scale that the recipes
+ * The variables each option sets. `surface` and `surfaceHover` predate the split into surfaces,
+ * controls and fields, so they set every one of them. The colors also set the steps of their scale that the recipes
  * paint with (`bg-primary-9`, `hover:bg-primary-10`, `bg-primary-3`, `text-primary-11`, `bg-danger-9`…):
  * otherwise a solid button would keep the palette's primary. `borderStrong` is the strong border of a panel and the
  * border of the form controls (`--ui-color-control-border`, which `--ui-border-strong` reads on the page and the
@@ -17,8 +17,8 @@ const tokenNames = {
 	primary: ['--ui-color-primary', '--ui-color-primary-9'],
 	primaryHover: ['--ui-color-primary-hover', '--ui-color-primary-10'],
 	onPrimary: ['--ui-color-primary-contrast'],
-	surface: ['--ui-color-surface', '--ui-color-surface-raised', '--ui-color-control'],
-	surfaceHover: ['--ui-color-control-hover', '--ui-color-control-active'],
+	surface: ['--ui-color-surface', '--ui-color-surface-raised', '--ui-color-control', '--ui-color-field'],
+	surfaceHover: ['--ui-color-control-hover', '--ui-color-control-active', '--ui-color-field-hover'],
 	text: ['--ui-color-text'],
 	textSoft: ['--ui-color-text-soft'],
 	muted: ['--ui-color-text-soft'],

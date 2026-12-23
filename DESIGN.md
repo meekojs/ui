@@ -37,10 +37,11 @@ Una superficie (`ui-surface-solid`, `-soft`, `-subtle`, `-neutral`, `-raised` y 
 | `--ui-foreground`                                       | `text-ui-foreground`                                          | Texto                                              | 4,5:1       |
 | `--ui-foreground-muted`                                 | `text-ui-muted`                                               | Texto secundario                                   | 4,5:1       |
 | `--ui-foreground-subtle`                                | `text-ui-subtle`                                              | Iconos y decoración                                | 3:1         |
-| `--ui-placeholder`                                      | `placeholder:text-ui-placeholder`                             | Placeholder, sobre `--ui-control`                  | 4,5:1       |
+| `--ui-placeholder`                                      | `placeholder:text-ui-placeholder`                             | Placeholder, sobre `--ui-field`                    | 4,5:1       |
 | `--ui-border`                                           | `border-ui-border`                                            | Separadores y bordes decorativos                   | -           |
 | `--ui-border-strong`                                    | `border-ui-border-strong`                                     | Borde de un control de formulario                  | 3:1         |
-| `--ui-control`, `-hover`, `-active`                     | `bg-ui-control`, `-hover`, `-active`                          | Fondo de campos y controles neutros                | -           |
+| `--ui-field`, `-hover`                                  | `bg-ui-field`, `-hover`                                       | Fondo de campos, casillas y radios                 | -           |
+| `--ui-control`, `-hover`, `-active`                     | `bg-ui-control`, `-hover`, `-active`                          | Fondo de controles neutros                         | -           |
 | `--ui-hover`, `--ui-active`, `--ui-selected`            | `bg-ui-hover`, `-active`, `-selected`                         | Fondo de filas, opciones e items neutros           | -           |
 | `--ui-focus`                                            | `outline-ui-focus`, `ring-ui-focus/25`, `border-ui-focus`     | Línea, halo y borde de foco                        | 3:1         |
 | `--ui-accent-1` … `-12`, `--ui-accent-contrast(-hover)` | `bg-ui-accent` (9), `-hover` (10), `text-ui-accent-text` (11) | La escala del acento: lo que pinta `color="auto"`  | la de Radix |
@@ -73,6 +74,7 @@ La guía interactiva, con el contraste de cada muestra, está en la web de UI (`
 | Banda o zona discreta             | `--ui-color-bg-subtle`                                                                                     | surface 2                                               |
 | Card, panel, tabla                | `--ui-color-surface`                                                                                       | surface 2                                               |
 | Popover, modal                    | `--ui-color-surface-raised`                                                                                | 1 claro, 3 oscuro                                       |
+| Fondo de campo                    | `--ui-color-field`, `-hover`: el de la página, para que no parezca relleno ni deshabilitado                | surface 1, 2                                            |
 | Fondo de control                  | `--ui-color-control`, `-hover`, `-active`                                                                  | surface 3, 4, 5                                         |
 | Separador, borde de card          | `--ui-color-border`                                                                                        | surface 6                                               |
 | Borde de control de formulario    | `--ui-color-control-border`, con 3:1 o más                                                                 | surface 9, 10 oscuro                                    |
@@ -179,7 +181,7 @@ Con `pointer: coarse` los altos crecen solos, y los inputs usan `--ui-input-font
 
 | Estado        | Cómo                                                                                                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hover         | Fondo un paso más: `--ui-control-hover` (`--ui-hover` en una fila) o `-hover` del tono. Con `--ui-duration-fast`.                                                                                                                          |
+| Hover         | Fondo un paso más: `--ui-control-hover` (`--ui-field-hover` en un campo, `--ui-hover` en una fila) o `-hover` del tono. Con `--ui-duration-fast`.                                                                                          |
 | Pulsado       | `--ui-control-active` (`--ui-active`) o `-active` del tono.                                                                                                                                                                                |
 | Foco          | Siempre `:focus-visible`, con la línea `outline-ui-focus` y el halo `ring-ui-focus/25` (`--ui-focus` de la superficie); un campo pasa además su borde a `border-ui-focus`, y el disparador de una lista lo conserva mientras está abierta. |
 | Deshabilitado | `opacity: var(--ui-opacity-disabled)` y `cursor: not-allowed`.                                                                                                                                                                             |

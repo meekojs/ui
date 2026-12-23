@@ -25,9 +25,9 @@ export const fileInputTheme = defineTheme({
 	slots: {
 		base: 'grid gap-1.5 font-sans text-ui-foreground',
 		zone: [
-			'group relative flex flex-col items-center justify-center gap-1 rounded-lg border-(length:--ui-border-width) border-dashed border-ui-border-strong bg-ui-control p-4 text-center',
+			'group relative flex flex-col items-center justify-center gap-1 rounded-lg border-(length:--ui-border-width) border-dashed border-ui-border-strong bg-ui-field p-4 text-center',
 			'transition-[background-color,border-color] duration-(--ui-duration-fast) ease-[ease] motion-reduce:transition-none motion-reduce:duration-0',
-			'hover:not-has-disabled:bg-ui-control-hover has-aria-invalid:border-ui-invalid',
+			'hover:not-has-disabled:bg-ui-field-hover has-aria-invalid:border-ui-invalid',
 			// Files over the zone (`data-dragging`, which the component sets): the accent, over the invalid border too.
 			'data-dragging:border-ui-accent data-dragging:bg-ui-accent-soft',
 			// The line of `focusRing` (theme/base/focus.ts), on the zone that holds the focused input, without its halo.

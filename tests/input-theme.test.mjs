@@ -67,10 +67,10 @@ const sorted = (classes) => [...new Set(typeof classes === 'string' ? classes.sp
 const readOnly = ['[&[readonly]:not(:disabled)]:cursor-default', '[&[readonly]:not(:disabled)]:bg-ui-panel', '[&[readonly]:not(:disabled):hover]:bg-ui-panel']
 
 /**
- * The classes of the field before the migration to `inputTheme`: the look a field without props must keep. Only
- * `ease-[ease]` is new: the easing of CSS, which the transition had by default before Tailwind's came back. The
- * colors read the context (`--ui-border-strong`, `--ui-control`, `--ui-foreground`, `--ui-focus`…), which on the
- * page are the semantic tokens of before (`--ui-color-control-border`, `--ui-color-control`, `--ui-color-text`,
+ * The classes of the field before the migration to `inputTheme`: the look a field without props must keep. New are
+ * `ease-[ease]`, the easing of CSS, which the transition had by default before Tailwind's came back, and the background,
+ * the one of the page and not the gray of the controls. The colors read the context (`--ui-border-strong`, `--ui-field`, `--ui-foreground`, `--ui-focus`…), which on the
+ * page are the semantic tokens of before (`--ui-color-control-border`, `--ui-color-field`, `--ui-color-text`,
  * `--ui-color-ring`…): the same colors, that also follow a colored surface.
  */
 const before = {
@@ -86,7 +86,7 @@ const before = {
 		'focus-visible:not-aria-[invalid=true]:border-ui-focus',
 		// The autofill of the browser: the field takes the tint of the theme and its text.
 		'autofill:shadow-[inset_0_0_0_100vmax_var(--ui-autofill)] autofill:[-webkit-text-fill-color:var(--ui-foreground)] autofill:caret-ui-foreground',
-		'rounded-md border-solid border-ui-border-strong bg-ui-control not-disabled:hover:bg-ui-control-hover text-ui-foreground placeholder:text-ui-placeholder',
+		'rounded-md border-solid border-ui-border-strong bg-ui-field not-disabled:hover:bg-ui-field-hover text-ui-foreground placeholder:text-ui-placeholder',
 	].join(' '),
 	disabled: 'disabled:cursor-not-allowed disabled:opacity-(--ui-opacity-disabled)',
 	readOnly: readOnly.join(' '),
@@ -121,7 +121,7 @@ test('every pair of variant and color paints the background and the text of the 
 			const treatment = catalog.variant[variant].split(' ')
 			const painted = [...treatment.filter((name) => !name.startsWith('border-') && !name.startsWith('not-disabled:hover:border-') && !name.startsWith('not-disabled:active:') && !(color === 'neutral' && name === 'text-tone-11')), `tone-${color}`]
 			if (variant === 'outline' && color === 'neutral') {
-				for (const name of ['bg-ui-control', 'not-disabled:hover:bg-ui-control-hover', 'text-ui-foreground']) assert.ok(classes.includes(name), `${label}: ${name}`)
+				for (const name of ['bg-ui-field', 'not-disabled:hover:bg-ui-field-hover', 'text-ui-foreground']) assert.ok(classes.includes(name), `${label}: ${name}`)
 				assert.ok(!classes.includes('not-disabled:hover:bg-tone-2'), `${label}: the field of always`)
 			} else for (const name of painted) assert.ok(classes.includes(name), `${label}: ${name}`)
 			// A ghost field has no box at rest; the border of the focus and of an invalid field still show.
@@ -164,7 +164,7 @@ test('every pair of variant and color has exactly one resting background, transp
 			const label = `${variant}/${color}`
 			const resting = classes.filter((name) => /^bg-/.test(name))
 			assert.equal(resting.length, 1, `${label}: one resting background in ${classes.join(' ')}`)
-			if (variant === 'outline' && color === 'neutral') assert.deepEqual(resting, ['bg-ui-control'], label)
+			if (variant === 'outline' && color === 'neutral') assert.deepEqual(resting, ['bg-ui-field'], label)
 			else if (variant === 'outline' || variant === 'ghost') assert.deepEqual(resting, ['bg-transparent'], label)
 			else assert.notEqual(resting[0], 'bg-transparent', label)
 		}
@@ -234,7 +234,7 @@ test('the class of the instance is merged with Tailwind Merge and wins over the 
 	const [area] = classesOf(html, 'textarea')
 	for (const name of ['bg-red-500', 'rounded-none', 'ps-8', 'my-field', 'pe-3', 'text-tone-11', 'tone-primary', 'not-disabled:hover:bg-tone-3']) assert.ok(field.includes(name), name)
 	for (const name of ['bg-tone-2', 'rounded-md', 'ps-3']) assert.ok(!field.includes(name), `${name} gives way to the class`)
-	assert.ok(area.includes('min-h-40') && !area.includes('min-h-24') && area.includes('bg-red-500') && !area.includes('bg-ui-control'), area.join(' '))
+	assert.ok(area.includes('min-h-40') && !area.includes('min-h-24') && area.includes('bg-red-500') && !area.includes('bg-ui-field'), area.join(' '))
 	// The recipes with slots merge the class of each slot too.
 	const slotted = [
 		[checkboxTheme().input({ class: 'size-6' }), 'size-6', 'size-4'],
@@ -259,7 +259,7 @@ test('ui.defaults.input gives the base variant, color, size and radius, and the 
 	const html = await render(context, '<UIInput /><UIInput variant="outline" color="neutral" size="lg" radius="sm" class="mine" />', defaults)
 	const [fromDefaults, own] = classesOf(html, 'input')
 	for (const name of ['bg-tone-3', 'text-tone-11', 'tone-primary', 'min-h-(--ui-control-height-sm)', 'rounded-full', 'app-field']) assert.ok(fromDefaults.includes(name), name)
-	for (const name of ['bg-ui-control', 'text-ui-foreground', 'tone-neutral', 'min-h-(--ui-control-height-lg)', 'rounded-sm', 'app-field', 'mine']) assert.ok(own.includes(name), name)
+	for (const name of ['bg-ui-field', 'text-ui-foreground', 'tone-neutral', 'min-h-(--ui-control-height-lg)', 'rounded-sm', 'app-field', 'mine']) assert.ok(own.includes(name), name)
 	assert.ok(!own.includes('bg-tone-3') && !own.includes('tone-primary') && !own.includes('rounded-full'))
 	assert.throws(() => validateDefaults({ input: { variant: 'solid' } }), /defaults\.input\.variant/)
 	assert.throws(() => validateDefaults({ input: { appearance: { color: 'danger' } } }), /defaults\.input\.appearance/)
@@ -334,7 +334,7 @@ test('UITextarea takes variant, color, size and radius as classes, with the padd
 	})
 	const [themed] = classesOf(await render(context, '<UITextarea variant="soft" color="danger" radius="full" />'), 'textarea')
 	for (const name of ['bg-tone-3', 'text-tone-11', 'tone-danger', 'rounded-full', 'border-ui-border-strong']) assert.ok(themed.includes(name), name)
-	for (const name of ['bg-ui-control', 'rounded-md']) assert.ok(!themed.includes(name), `${name} gives way to the variant`)
+	for (const name of ['bg-ui-field', 'rounded-md']) assert.ok(!themed.includes(name), `${name} gives way to the variant`)
 	assert.doesNotMatch(html, /\s(?:variant|color|size|radius)=/, 'the look is classes, not attributes')
 })
 
@@ -344,7 +344,7 @@ test('ui.defaults.textarea gives the base variant, color, size and radius, and t
 	const html = await render(context, '<UITextarea /><UITextarea variant="outline" color="neutral" size="lg" radius="sm" class="mine" />', defaults)
 	const [fromDefaults, own] = classesOf(html, 'textarea')
 	for (const name of ['bg-tone-3', 'tone-primary', 'ps-2', 'py-0.5', 'rounded-full', 'app-area']) assert.ok(fromDefaults.includes(name), name)
-	for (const name of ['bg-ui-control', 'tone-neutral', 'ps-4', 'rounded-sm', 'app-area', 'mine']) assert.ok(own.includes(name), name)
+	for (const name of ['bg-ui-field', 'tone-neutral', 'ps-4', 'rounded-sm', 'app-area', 'mine']) assert.ok(own.includes(name), name)
 	assert.ok(!own.includes('bg-tone-3') && !own.includes('tone-primary') && !own.includes('rounded-full'))
 	assert.throws(() => validateDefaults({ textarea: { variant: 'solid' } }), /defaults\.textarea\.variant/)
 })

@@ -247,7 +247,7 @@ test('UIDateRange renders on the server without reading the clock: a named group
 			['hasta', '2026-11-24', true],
 		],
 	)
-	for (const name of ['bg-ui-control', 'border-ui-border-strong']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
+	for (const name of ['bg-ui-field', 'border-ui-border-strong']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
 	assert.ok(classes(fields[1]).includes('pe-(--ui-control-height-md)'), 'the last field leaves room for the button')
 	// The button opens a popover with the shortcuts and a calendar of two months in range mode.
 	const trigger = tags(html, /data-date-range-trigger/)[0]

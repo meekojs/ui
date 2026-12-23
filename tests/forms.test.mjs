@@ -93,8 +93,8 @@ test('layout="collapsible" folds UITableOfContents, and the removed variant leav
 test('the class of the consumer replaces the conflicting classes of a theme recipe, and keeps the rest', { timeout: 30_000 }, async (context) => {
 	// The utilities of UI and those of the app share the layer `utilities`: without the merge, the order of the sheet would decide.
 	const field = classesOf(await render(context, 'Input', '<Component name="q" class="bg-amber-500 text-blue-600 rounded-none my-field" />'), 'input')
-	for (const name of ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field', 'border-ui-border-strong', 'not-disabled:hover:bg-ui-control-hover', 'placeholder:text-ui-placeholder', 'min-h-(--ui-control-height-md)']) assert.ok(field.includes(name), `${name} in ${field.join(' ')}`)
-	for (const name of ['bg-ui-control', 'text-ui-foreground', 'rounded-md']) assert.ok(!field.includes(name), `${name} gives way to the class of the consumer`)
+	for (const name of ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field', 'border-ui-border-strong', 'not-disabled:hover:bg-ui-field-hover', 'placeholder:text-ui-placeholder', 'min-h-(--ui-control-height-md)']) assert.ok(field.includes(name), `${name} in ${field.join(' ')}`)
+	for (const name of ['bg-ui-field', 'text-ui-foreground', 'rounded-md']) assert.ok(!field.includes(name), `${name} gives way to the class of the consumer`)
 	const themed = classesOf(await render(context, 'Input', `<Component name="q" variant="soft" color="danger" class="border-amber-500 bg-amber-100 px-6" />`), 'input')
 	assert.ok(themed.includes('border-amber-500') && !themed.includes('border-ui-border-strong'), themed.join(' '))
 	assert.ok(themed.includes('bg-amber-100') && !themed.includes('bg-tone-3') && themed.includes('not-disabled:hover:bg-tone-4') && themed.includes('tone-danger'), themed.join(' '))

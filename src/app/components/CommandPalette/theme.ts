@@ -34,7 +34,7 @@ export const commandPaletteTheme = defineTheme({
 		/** The trigger: a phone keeps the icon, since the label and the shortcut do not fit and it has no keyboard for them. */
 		trigger: [
 			'box-border inline-flex min-h-(--ui-control-height-md) min-w-(--ui-command-trigger-width) cursor-pointer items-center gap-2 py-0 pr-1 pl-2',
-			'rounded-md border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-control hover:bg-ui-control-hover',
+			'rounded-md border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-field hover:bg-ui-field-hover',
 			'font-sans text-control-md leading-snug font-regular text-ui-muted hover:text-ui-foreground',
 			'transition-[background-color,color] duration-(--ui-duration-fast) ease-[ease] motion-reduce:transition-none motion-reduce:duration-0',
 			focusRing,

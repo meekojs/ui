@@ -28,6 +28,9 @@
 	--ui-color-control: var(--ui-color-surface-3);
 	--ui-color-control-hover: var(--ui-color-surface-4);
 	--ui-color-control-active: var(--ui-color-surface-5);
+	/* A field is a gap to write in, not a filled control: the background of the page, on a gray card too. */
+	--ui-color-field: var(--ui-color-surface-1);
+	--ui-color-field-hover: var(--ui-color-surface-2);
 
 	/* Borders */
 	--ui-color-border: var(--ui-color-surface-6);
