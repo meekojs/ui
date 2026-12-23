@@ -23,6 +23,7 @@ import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { markdownEditorTheme } from '../dist/editor/components/MarkdownEditor/theme.js'
 import { meekoUrl } from '../scripts/meeko-package.mjs'
+import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
@@ -92,6 +93,17 @@ test('without props UIInput and UITextarea are the field of always', async (cont
 	assert.equal(styleOf(input, '.ui-input:disabled').opacity, 'var(--ui-opacity-disabled)')
 	const area = styleOf(textarea, '.ui-input.ui-textarea')
 	assert.deepEqual(area, { resize: 'vertical', 'min-height': 'var(--ui-space-24)', 'line-height': 'var(--ui-line-height-snug)' })
+})
+
+test('the trigger of a select and of a combobox is the field of UIInput, with what a button adds', async (context) => {
+	const html = await renderGroup(context, ['Popover', 'Select', 'Combobox'], `<UISelect bind:options="['a']" /><UICombobox size="lg" variant="soft" color="primary" radius="full" bind:options="['a']" />`)
+	const [select, combobox] = classesOf(html, 'button')
+	const open = (name, axes) => look(axes).toSpliced(3, 0, 'ui-focus-ring--open').concat(`ui-${name}__trigger`, 'ui-listbox__trigger')
+	assert.deepEqual(select, open('select'))
+	assert.deepEqual(combobox, open('combobox', { size: 'lg', variant: 'soft', color: 'primary', radius: 'full' }))
+	// What the trigger adds never touches the box of the field: its height, padding, font, colors and border are those of its size and look.
+	const added = (await sheetRules('styles/shared/listbox.css')).filter(({ selector }) => /^\.ui-input\.ui-listbox__trigger(:disabled)?$/.test(selector))
+	assert.deepEqual([...new Set(added.flatMap(({ declarations }) => Object.keys(declarations)))].sort(), ['align-items', 'cursor', 'display', 'gap', 'justify-content', 'opacity', 'text-align'])
 })
 
 test('every pair of variant and color paints the background and the text of the catalog, on the border of the controls', async (context) => {

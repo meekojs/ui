@@ -4,6 +4,7 @@ import test from 'node:test'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['Icon', 'Popover', 'Menu', 'Kbd', 'ContextMenu'], template, options)
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
@@ -21,7 +22,10 @@ const items = `[
 test('UIContextMenu renders the zone and the list of UIMenu, closed, with a point as its trigger', { timeout: 60_000 }, async (context) => {
 	const html = await page(context, `<UIContextMenu class="mine" bind:items="${items}"><p>Zona</p></UIContextMenu>`)
 	const zone = element(html, 'div')
-	assert.ok(zone.classes.includes('block') && zone.classes.includes('mine'))
+	assert.ok(zone.classes.includes('ui-context-menu') && zone.classes.includes('mine'))
+	const rules = await sheetRules('components/ContextMenu/style.css')
+	assert.ok(underApp(rules))
+	assert.equal(styleOf(rules, '.ui-context-menu').display, 'block')
 	assert.equal(zone.attributes.tabindex, undefined, 'the zone is not a tab stop by itself')
 	assert.match(html, /<div[^>]*><p>Zona<\/p><\/div>/)
 	const menu = tags(html, /role="menu"/)[0]
@@ -30,12 +34,15 @@ test('UIContextMenu renders the zone and the list of UIMenu, closed, with a poin
 	assert.equal(attribute(menu, 'aria-label'), builtinMessages.es.contextMenu.label)
 	assert.equal(attribute(menu, 'aria-labelledby'), undefined, 'the point has no name to lend')
 	// It tries the opposite corner too, and does not catch the pointer while it leaves.
-	for (const name of ['[position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]', 'not-open:pointer-events-none']) assert.ok(attribute(menu, 'class').split(' ').includes(name), name)
+	assert.ok(attribute(menu, 'class').split(' ').includes('ui-context-menu__menu'))
+	assert.match(styleOf(rules, '.ui-context-menu__menu')['position-try-fallbacks'], /flip-block flip-inline$/)
+	assert.equal(styleOf(rules, '.ui-context-menu__menu:not(:is([open], :popover-open, :open))')['pointer-events'], 'none')
 	const point = tags(html, /data-menu=/)[0]
 	assert.match(point, /^<span/)
 	assert.equal(attribute(point, 'aria-hidden'), 'true')
 	assert.equal(attribute(point, 'data-menu'), attribute(menu, 'id'))
-	for (const name of ['fixed', 'size-0', 'pointer-events-none']) assert.ok(attribute(point, 'class').split(' ').includes(name), name)
+	assert.ok(attribute(point, 'class').split(' ').includes('ui-context-menu__anchor'))
+	assert.deepEqual(styleOf(rules, '.ui-context-menu__anchor'), { position: 'fixed', width: '0', height: '0', 'pointer-events': 'none' })
 	assert.equal(attribute(point, 'popovertarget'), undefined)
 	assert.equal(attribute(point, 'aria-haspopup'), undefined)
 	// The same items as UIMenu: actions, links, disabled ones and separators.
@@ -59,8 +66,8 @@ test('UIContextMenu with focusable puts the zone in the tab order, with the ring
 	const html = await page(context, '<UIContextMenu focusable disabled bind:items="[{ label: \'Uno\' }]" label="Acciones de la fila"><p>Zona</p></UIContextMenu>')
 	const zone = element(html, 'div')
 	assert.equal(zone.attributes.tabindex, '0')
-	assert.ok(zone.classes.includes('rounded-md'))
-	assert.ok(zone.classes.some((name) => name.startsWith('focus-visible:outline')))
+	assert.ok(zone.classes.includes('ui-context-menu--focusable') && zone.classes.includes('ui-focus-ring'))
+	assert.match(styleOf(await sheetRules('styles/shared/focus-ring.css'), '.ui-focus-ring:focus-visible').outline, /var\(--ui-focus\)/)
 	assert.equal(attribute(tags(html, /role="menu"/)[0], 'aria-label'), 'Acciones de la fila')
 })
 

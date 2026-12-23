@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { navigationMenuColumns as columnClasses, navigationMenuTheme } from '../dist/app/components/NavigationMenu/theme.js'
+import { navigationMenuTheme } from '../dist/app/components/NavigationMenu/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { navigationMenuColumns, navigationMenuView, navigationMenuWait } from '../dist/app/utils/navigation-menu.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = ['Icon', 'ItemLink', 'NavigationMenu']
 
@@ -69,15 +70,18 @@ test('UINavigationMenu is a nav with a list: links of the first level work as th
 	const panel = tag(html, /data-navigation-panel/)
 	assert.equal(attribute(panel, 'popover'), 'auto')
 	assert.equal(attribute(panel, 'id'), attribute(trigger, 'popovertarget'))
-	assert.ok(classes(panel).includes(columnClasses[2].panel), 'the width of two columns')
-	assert.ok(classes(panel).includes('p-2'), 'the padding of the panel wins over the one of the popover')
-	assert.ok(!classes(panel).includes('p-1'))
+	assert.ok(classes(panel).includes('ui-navigation-menu__panel--columns-2'), 'the width of two columns')
+	const rules = await sheetRules('components/NavigationMenu/style.css')
+	assert.equal(styleOf(rules, '.ui-navigation-menu__panel--columns-2').width, 'min(calc(var(--ui-navigation-menu-column-width) * 2), calc(100vw - var(--ui-space-8)))')
+	const panelRule = rules.find(({ selector }) => selector === '.ui-navigation-menu__panel')
+	assert.deepEqual([panelRule.layer, panelRule.declarations.padding], ['ui.compose', 'var(--ui-space-2)'], 'the padding of the panel wins over the one of the popover')
 })
 
 test('the entries of a panel are rows of UIItem with a title that is a link, its description and its icon', { timeout: 30_000 }, async (context) => {
 	const html = await renderGroup(context, components, '<UINavigationMenu bind:items="items" />', { script })
 	const link = tag(html, /^<a href="\/components"/)
-	assert.ok(classes(link).includes('after:absolute'), 'the link is stretched over the row')
+	assert.ok(classes(link).includes('ui-item__link'), 'the link is stretched over the row')
+	assert.equal(styleOf(await sheetRules('components/Item/style.css'), '.ui-item__link::after').position, 'absolute')
 	assert.match(html, /<a href="\/components"[^>]*>Componentes<\/a><\/p><p[^>]*>Con teclado y sin JavaScript\.<\/p>/)
 	assert.match(html, /<svg[^>]*><path d="M2 2h4">/, 'the icon in the medium of the row')
 	const themes = tag(html, /^<a href="\/themes"/)

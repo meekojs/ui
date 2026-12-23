@@ -1,0 +1,123 @@
+/*
+ * The list of the main links of a site, whose entries are a link or a button that opens a panel. A panel is a native
+ * popover anchored to its button, and its entries are rows of UIItem.
+ */
+@import '../Popover/style.css';
+@import '../Item/style.css';
+
+@layer ui.components {
+	/* It does not grow, so a header places it where it wants. */
+	.ui-navigation-menu {
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-navigation-menu__list {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ui-navigation-menu__item {
+		position: relative;
+	}
+
+	/* A link or a button of the bar: the same box, so they sit side by side. */
+	.ui-navigation-menu__link,
+	.ui-navigation-menu__trigger {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-1);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: var(--ui-control-padding-md);
+		min-height: var(--ui-control-height-md);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		text-decoration-line: none;
+		text-decoration-color: currentColor;
+		white-space: nowrap;
+	}
+	@media (hover: hover) {
+		.ui-navigation-menu__link:hover,
+		.ui-navigation-menu__trigger:hover {
+			background-color: var(--ui-hover);
+			color: var(--ui-foreground);
+		}
+	}
+	/* The current page keeps the selected background. */
+	.ui-navigation-menu__link[aria-current] {
+		background-color: var(--ui-selected);
+		color: var(--ui-foreground);
+	}
+	.ui-navigation-menu__trigger[aria-expanded='true'] {
+		background-color: var(--ui-hover);
+		color: var(--ui-foreground);
+	}
+	/* It reads as current when its panel holds the current page. */
+	.ui-navigation-menu__item:has([aria-current]) > .ui-navigation-menu__trigger {
+		color: var(--ui-foreground);
+	}
+	.ui-navigation-menu__chevron {
+		transition: rotate var(--ui-duration-fast) ease;
+
+		[aria-expanded='true'] > & {
+			rotate: 180deg;
+		}
+	}
+
+	/* Columns, which are one on a narrow screen. */
+	.ui-navigation-menu__grid {
+		display: grid;
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+		gap: var(--ui-space-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	@media (width >= 40rem) {
+		.ui-navigation-menu__grid--columns-2,
+		.ui-navigation-menu__grid--columns-3 {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (width >= 48rem) {
+		.ui-navigation-menu__grid--columns-3 {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	.ui-navigation-menu__icon {
+		color: var(--ui-foreground-muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-navigation-menu__link,
+		.ui-navigation-menu__trigger,
+		.ui-navigation-menu__chevron {
+			transition: none;
+		}
+	}
+}
+
+/* The panel, the element with `popover`: it does not touch its button and is as wide as its columns, never more than the screen. */
+@layer ui.compose {
+	.ui-navigation-menu__panel {
+		--popover-offset: var(--ui-space-1);
+		padding: var(--ui-space-2);
+		width: min(var(--ui-navigation-menu-column-width), calc(100vw - var(--ui-space-8)));
+	}
+	.ui-navigation-menu__panel--columns-2 {
+		width: min(calc(var(--ui-navigation-menu-column-width) * 2), calc(100vw - var(--ui-space-8)));
+	}
+	.ui-navigation-menu__panel--columns-3 {
+		width: min(calc(var(--ui-navigation-menu-column-width) * 3), calc(100vw - var(--ui-space-8)));
+	}
+}

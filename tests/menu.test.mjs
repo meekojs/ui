@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { iconPath, icons } from '../dist/app/utils/icons.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template) => render(context, ['Icon', 'Popover', 'Menu'], template)
 const paths = (html) => [...html.matchAll(/<path d="([^"]*)"/g)].map(([, d]) => d)
@@ -50,4 +51,21 @@ test('iconPath: a name of the package gives its stroke, a stroke goes as it is a
 		[undefined, undefined],
 	])
 		assert.equal(iconPath(icon, 'UIMenu'), expected, String(icon))
+})
+
+test('UIMenu: a danger or auto item is a tone with its steps, a neutral one reads the context', async (context) => {
+	const html = await page(context, `<UIMenu open bind:items="[{ label: 'A' }, { label: 'B', color: 'danger' }, { label: 'C', color: 'auto' }, { separator: true }]" />`)
+	const [plain, danger, auto] = [...html.matchAll(/<button[^>]*role="menuitem"[^>]*>/g)].map(([tag]) => /class="([^"]*)"/.exec(tag)[1].split(' '))
+	assert.ok(!plain.some((name) => name.startsWith('tone-') || name === 'ui-menu__item--tinted'))
+	assert.ok(danger.includes('tone-danger') && danger.includes('ui-menu__item--tinted'))
+	assert.ok(auto.includes('tone-auto') && auto.includes('ui-menu__item--tinted'))
+	const rules = await sheetRules('components/Menu/style.css')
+	assert.ok(underApp(rules))
+	assert.equal(styleOf(rules, '.ui-menu__item--tinted').color, 'var(--ui-tone-11)')
+	// Under the pointer and the focus, unless it is disabled.
+	for (const state of [':focus', ':hover']) assert.equal(rules.find(({ selector }) => selector === `.ui-menu__item--tinted:not([aria-disabled='true'])${state}`).declarations['background-color'], 'var(--ui-tone-3)', state)
+	assert.equal(styleOf(rules, '.ui-menu__separator')['background-color'], 'var(--ui-border)')
+	const forced = rules.find(({ selector, media }) => selector === '.ui-menu__separator' && media === '(forced-colors: active)')
+	assert.deepEqual(forced?.declarations, { 'forced-color-adjust': 'none', 'background-color': 'CanvasText' }, 'the line stays with forced colors')
+	assert.equal(styleOf(rules, '.ui-menu__shortcut').color, 'var(--ui-foreground-muted)')
 })

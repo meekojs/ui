@@ -1,11 +1,11 @@
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIVariantSlots } from '../../types/theme'
-import type { UIButtonColor, UIButtonSize, UIButtonVariant } from '../Button/theme'
+import type { UIParts } from '../../types/theme'
+import type { UIButtonColor, UIButtonSize, UIButtonVariant } from '../Button/types'
 import type { UIItemIcon } from '../IconButton/types'
 import type { PopoverPlacement, PopoverTrigger } from '../Popover/types'
-import type { menuTheme, UIMenuItemColor } from './theme'
 
-export type { UIMenuItemColor }
+/** Color de un ítem de `UIMenu`: `neutral`, `danger`, para una acción destructiva, o `auto`, el acento del contexto. */
+export type UIMenuItemColor = 'neutral' | 'danger' | 'auto'
 
 /**
  * Lo que comparten la acción y el enlace de un menú: texto, color, estado, icono y atajo.
@@ -167,8 +167,8 @@ export interface MenuSnippets {
  * ]" on:select="(item) => log(item.label)" />
  * ```
  */
-// The `color` of the recipe is the one of an item, in `items`; the prop `color` is the one of the trigger.
-export type UIMenuProps = UIVariantSlots<typeof menuTheme> & {
+// The prop `color` is the one of the trigger; an item has its own, in `items`.
+export type UIMenuProps = UIParts<'base' | 'trigger' | 'chevron' | 'item' | 'icon' | 'label' | 'description' | 'check' | 'shortcut' | 'separator'> & {
 	/** Ítems y separadores, en orden; los del snippet `default` van detrás. */
 	readonly items?: readonly UIMenuEntry[]
 	/** Texto del botón disparador, seguido de un chevron. */

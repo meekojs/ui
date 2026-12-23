@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { UIInputSize } from '../Input/theme'
-import type { dateRangeTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIInputSize } from '../Input/types'
 
 /**
  * Un rango de fechas: dos fechas `YYYY-MM-DD`, o `''` si falta alguna.
@@ -71,8 +70,8 @@ type UIDateRangeName =
  * @since 1.11.0
  * @example `<UIDateRange label="Periodo" model:from="from" model:to="to" fromName="desde" toName="hasta" bind:maxDays="366" on:change="load" />`
  */
-export type UIDateRangeProps = UIThemeProps<
-	typeof dateRangeTheme,
+export type UIDateRangeProps = UIPartProps<
+	'base' | 'legend' | 'fields' | 'field' | 'fieldLabel' | 'input' | 'trigger' | 'popover' | 'panel' | 'presets' | 'preset' | 'error',
 	{
 		/**
 		 * `id` del `<fieldset>`. Dentro de `UIField`, pásale el `id` del snippet: el grupo toma su nombre de la

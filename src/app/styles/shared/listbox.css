@@ -1,0 +1,177 @@
+/*
+ * What UISelect and UICombobox share: the root that holds the trigger and its clear button, the look that the trigger
+ * adds to a field (it goes with the classes of UIInput), and a list of their own inside a popover, with its groups and
+ * options.
+ */
+@layer ui.pieces {
+	/*
+	 * As wide as its container, like a field: in a flex row or a grid it would otherwise shrink to its content. As tall as
+	 * its content, also in a grid row that stretches its cells: the clear button sits at its bottom, on the trigger.
+	 */
+	.ui-listbox {
+		display: block;
+		width: 100%;
+		height: fit-content;
+		font-family: var(--ui-font-sans);
+
+		&[data-disabled] {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+
+	/* It holds the clear button over the trigger. */
+	.ui-listbox--clearable {
+		position: relative;
+	}
+
+	/* The value and the placeholder take the free width, so the chevron stays at the end. */
+	.ui-listbox__value,
+	.ui-listbox__placeholder {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ui-listbox__placeholder {
+		color: var(--ui-placeholder);
+	}
+	/* A value of a `value` snippet: its icon and its text side by side, on the line of the trigger. */
+	.ui-listbox__value-item {
+		display: inline-flex;
+		align-items: center;
+		vertical-align: middle;
+		gap: var(--ui-space-1-5);
+
+		&:not(:last-child) {
+			margin-inline-end: var(--ui-space-2);
+		}
+	}
+	/* It turns while the list is open. */
+	.ui-listbox__chevron {
+		transition: rotate var(--ui-duration-base) var(--ui-ease-out);
+		color: var(--ui-foreground-muted);
+
+		[aria-expanded='true'] > & {
+			rotate: 180deg;
+		}
+	}
+
+	.ui-listbox__group:not(:first-child) {
+		margin-block-start: var(--ui-space-1);
+	}
+	/* Smaller and quieter than its options, so it reads as a heading and not as one more. */
+	.ui-listbox__group-label {
+		padding: var(--ui-space-1-5) var(--ui-space-2) var(--ui-space-1);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: inherit;
+	}
+	/*
+	 * The pointer paints the active option; the ring of the keyboard shows only while the keyboard moves the list. The
+	 * chosen one carries its mark: a heavier weight would make it wider and move the list.
+	 */
+	.ui-listbox__option {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		cursor: pointer;
+		border-radius: var(--ui-radius-sm);
+		padding: var(--ui-space-1-5) var(--ui-space-2);
+
+		&[data-active] {
+			background-color: var(--ui-active);
+		}
+		&[data-disabled] {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+	.ui-listbox:has([data-meeko-select-trigger]:focus-visible) .ui-listbox__option[data-active] {
+		box-shadow: var(--ui-option-active-ring);
+	}
+	.ui-listbox__indicator {
+		margin-inline-start: auto;
+		color: var(--ui-accent-11);
+	}
+	/* A line of soft text in the list: nothing found, or loading. */
+	.ui-listbox__note {
+		padding: var(--ui-space-1-5) var(--ui-space-2);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+
+	/* A square as tall as the control, at the end of the trigger. */
+	.ui-listbox__clear {
+		display: inline-flex;
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		cursor: pointer;
+		inset-block-end: 0;
+		inset-inline-end: 0;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0;
+		width: var(--_size-height);
+		height: var(--_size-height);
+		color: var(--ui-foreground-muted);
+	}
+	@media (hover: hover) {
+		.ui-listbox__clear:hover {
+			color: var(--ui-foreground);
+		}
+	}
+	/* What a required control says when the form found it empty, under the trigger. */
+	.ui-listbox__error.ui-field-error {
+		margin-block-start: var(--ui-space-1-5);
+	}
+
+	/* Forced colors drop the background and the ring of the active option: an outline of a system color says which it is. */
+	@media (forced-colors: active) {
+		.ui-listbox__option[data-active] {
+			outline: var(--ui-border-width) solid Highlight;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-listbox__chevron {
+			transition: none;
+		}
+	}
+}
+
+/* Over the field that the trigger is and the popover that holds the list. */
+@layer ui.compose {
+	/* The root already dims a disabled control: the trigger does not dim itself a second time. */
+	.ui-input.ui-listbox__trigger {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+		cursor: pointer;
+		text-align: start;
+
+		&:disabled {
+			opacity: initial;
+			cursor: not-allowed;
+		}
+		/* While its list is open it shows the focus of a field. */
+		&[aria-expanded='true']:not([aria-invalid='true']) {
+			border-color: var(--ui-focus);
+		}
+	}
+	/* The room of the clear button, only while it shows. */
+	.ui-listbox--clearable .ui-input.ui-listbox__trigger {
+		padding-inline-end: var(--_size-height);
+	}
+	/* A longer option wraps. The minimum of `matchWidth` wins, so the list is never narrower than its trigger. */
+	.ui-listbox__panel {
+		max-width: var(--ui-select-list-max-width);
+	}
+}

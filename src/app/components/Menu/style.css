@@ -1,0 +1,99 @@
+/*
+ * A menu of actions. Its list is the `menu` role of UIPopover, and the box of an item (padding, width, hover and focus)
+ * is in ../../styles/popover.css: here, the trigger, the parts of an item, its color, the disabled state and the
+ * separator. UIMenubar paints its items with these classes too.
+ */
+@import '../Button/style.css';
+
+@layer ui.components {
+	.ui-menu__chevron {
+		transition: rotate var(--ui-duration-fast) ease;
+
+		[aria-expanded='true'] > & {
+			rotate: 180deg;
+		}
+	}
+
+	.ui-menu__item {
+		align-items: center;
+		gap: var(--ui-menu-gap, var(--ui-space-2));
+		box-sizing: border-box;
+		font-size: var(--ui-menu-font-size, inherit);
+		line-height: var(--ui-line-height-snug);
+
+		&[aria-disabled='true'] {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+			background-color: transparent;
+		}
+	}
+	/* An item of a color, `danger` or `auto`: the text and the background of the steps of its tone. */
+	.ui-menu__item--tinted {
+		color: var(--ui-tone-11);
+
+		&:not([aria-disabled='true']):focus {
+			background-color: var(--ui-tone-3);
+		}
+	}
+	@media (hover: hover) {
+		.ui-menu__item--tinted:not([aria-disabled='true']):hover {
+			background-color: var(--ui-tone-3);
+		}
+	}
+
+	.ui-menu__icon {
+		color: var(--ui-menu-icon-color, inherit);
+	}
+	/* It takes the free width, so the shortcut goes to the end. */
+	.ui-menu__label {
+		flex: 1;
+		min-width: 0;
+	}
+	.ui-menu__description {
+		display: block;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+	}
+	/* The others of the group keep the place of the mark, so the texts and the shortcuts stay in line. */
+	.ui-menu__check {
+		flex: none;
+		color: var(--ui-accent-11);
+	}
+	.ui-menu__item[aria-checked='false'] > .ui-menu__check {
+		visibility: hidden;
+	}
+	/* A reminder after the text, not a keycap. */
+	.ui-menu__shortcut {
+		margin-inline-start: var(--ui-space-4);
+		border: 0;
+		border-radius: 0;
+		background-color: transparent;
+		padding: 0;
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-menu__separator {
+		display: block;
+		margin-block: var(--ui-space-1);
+		background-color: var(--ui-border);
+		height: var(--ui-border-width);
+	}
+
+	/* Forced colors repaint a background with the one of the page: the line needs a system color of its own. */
+	@media (forced-colors: active) {
+		.ui-menu__separator {
+			background-color: CanvasText;
+			forced-color-adjust: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-menu__chevron {
+			transition: none;
+		}
+	}
+}

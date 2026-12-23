@@ -4,7 +4,6 @@ import test from 'node:test'
 import { alertTheme } from '../dist/app/components/Alert/theme.js'
 import { avatarTheme } from '../dist/app/components/Avatar/theme.js'
 import { badgeTheme } from '../dist/app/components/Badge/theme.js'
-import { menuTheme } from '../dist/app/components/Menu/theme.js'
 import { sparklineTheme } from '../dist/app/components/Sparkline/theme.js'
 import { toastTheme } from '../dist/app/components/Toast/theme.js'
 import { variants as catalog } from '../dist/app/theme/base/variants.js'
@@ -98,10 +97,4 @@ test('UISparkline paints step 11 of the tone of its color, the muted text when n
 			.some((name) => name.startsWith('text-')),
 		'without a color, currentColor',
 	)
-})
-
-test('a danger item of UIMenu has the danger text and its soft background under the pointer and the focus', () => {
-	const item = classes(menuTheme().item({ color: 'danger' }))
-	for (const name of ['tone-danger', 'text-tone-11', 'not-aria-disabled:hover:bg-tone-3', 'not-aria-disabled:focus:bg-tone-3']) assert.ok(item.includes(name), name)
-	assert.ok(!classes(menuTheme().item()).includes('text-tone-11'))
 })

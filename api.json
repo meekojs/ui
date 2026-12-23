@@ -638,19 +638,19 @@
 				{"name":"change","params":["value"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"months"},
-				{"name":"month"},
-				{"name":"header"},
-				{"name":"title"},
-				{"name":"nav"},
-				{"name":"navSpacer"},
-				{"name":"navIcon"},
-				{"name":"grid"},
-				{"name":"weekday"},
-				{"name":"cell"},
-				{"name":"day"},
-				{"name":"empty"}
+				{"name":"base","class":"ui-calendar"},
+				{"name":"header","class":"ui-calendar__header"},
+				{"name":"nav","class":"ui-calendar__nav"},
+				{"name":"title","class":"ui-calendar__title"},
+				{"name":"grid","class":"ui-calendar__grid"},
+				{"name":"empty","class":"ui-calendar__empty"},
+				{"name":"months","class":"ui-calendar__months"},
+				{"name":"month","class":"ui-calendar__month"},
+				{"name":"navSpacer","class":"ui-calendar__nav-spacer"},
+				{"name":"navIcon","class":"ui-calendar__nav-icon"},
+				{"name":"weekday","class":"ui-calendar__weekday"},
+				{"name":"cell","class":"ui-calendar__cell"},
+				{"name":"day","class":"ui-calendar__day"}
 			],
 			"variables": []
 		},
@@ -963,7 +963,7 @@
 			"attributes": false,
 			"props": [
 				{"name":"multiple","type":"Multiple","description":"Con `true`, el modelo es un array y cada opción se alterna.","control":"boolean"},
-				{"name":"searchable","type":"boolean","description":"Convierte el disparador en un campo de texto que filtra las opciones.","default":"false","control":"boolean"},
+				{"name":"searchable","type":"boolean","description":"Convierte el disparador en un campo de texto que filtra las opciones; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"filter","type":"ComboboxFilter<T>","description":"Búsqueda propia, síncrona o asíncrona; por defecto, la etiqueta contiene el texto, sin distinguir acentos ni mayúsculas.","control":"none"},
 				{"name":"max","type":"number","description":"Con `multiple`, cuántas opciones se pueden elegir como mucho.","control":"number"},
 				{"name":"creatable","type":"boolean","description":"Con `searchable`, cuando lo escrito no coincide con ninguna opción (sin distinguir acentos ni mayúsculas) la lista acaba con «Crear «texto»». Elegirlo lanza `create` con el texto, sin tocar el modelo: la aplicación añade la opción a `options` y la elige (o guarda el texto en su campo de `useForm`). Mientras una búsqueda asíncrona carga no se ofrece.","since":"2.0.0","control":"boolean"},
@@ -1008,27 +1008,27 @@
 				{"name":"create","params":["text"],"since":"2.0.0"}
 			],
 			"parts": [
-				{"name":"values"},
-				{"name":"chips"},
-				{"name":"chip"},
-				{"name":"loading"},
-				{"name":"field"},
-				{"name":"arrow"},
-				{"name":"arrowIcon"},
-				{"name":"base"},
-				{"name":"trigger"},
-				{"name":"value"},
-				{"name":"valueItem"},
-				{"name":"placeholder"},
-				{"name":"chevron"},
-				{"name":"list"},
-				{"name":"group"},
-				{"name":"groupLabel"},
-				{"name":"option"},
-				{"name":"indicator"},
-				{"name":"clear"},
-				{"name":"error"},
-				{"name":"empty"}
+				{"name":"base","class":"ui-combobox"},
+				{"name":"option","class":"ui-combobox__option"},
+				{"name":"placeholder","class":"ui-combobox__placeholder"},
+				{"name":"clear","class":"ui-combobox__clear"},
+				{"name":"value","class":"ui-combobox__value"},
+				{"name":"loading","class":"ui-combobox__loading"},
+				{"name":"list","class":"ui-combobox__list"},
+				{"name":"trigger","class":"ui-combobox__trigger"},
+				{"name":"error","class":"ui-combobox__error"},
+				{"name":"field","class":"ui-combobox__field"},
+				{"name":"indicator","class":"ui-combobox__indicator"},
+				{"name":"empty","class":"ui-combobox__empty"},
+				{"name":"values","class":"ui-combobox__value"},
+				{"name":"valueItem","class":"ui-combobox__value-item"},
+				{"name":"chevron","class":"ui-combobox__chevron"},
+				{"name":"group","class":"ui-combobox__group"},
+				{"name":"groupLabel","class":"ui-combobox__group-label"},
+				{"name":"chips","class":"ui-combobox__chips"},
+				{"name":"chip","class":"ui-combobox__chip"},
+				{"name":"arrow","class":"ui-combobox__arrow"},
+				{"name":"arrowIcon","class":"ui-combobox__arrow-icon"}
 			],
 			"variables": []
 		},
@@ -1193,7 +1193,7 @@
 				{"name":"items","type":"readonly UIMenuEntry[]","description":"Ítems y separadores, en orden: los mismos que los de `<UIMenu>`.","control":"none"},
 				{"name":"label","type":"string","description":"`aria-label` de la lista; por defecto, el texto `contextMenu.label` de los mensajes («Menú contextual»).","control":"text"},
 				{"name":"disabled","type":"boolean","description":"Con `true`, el menú no se abre y el clic derecho conserva el del navegador.","control":"boolean"},
-				{"name":"focusable","type":"boolean","description":"Con `true`, la zona entra en el orden de tabulación (`tabindex=\"0\"`) y muestra el foco, para llegar al menú con el teclado aunque su contenido no tenga nada enfocable.","default":"false","control":"boolean"},
+				{"name":"focusable","type":"boolean","description":"Con `true`, la zona entra en el orden de tabulación (`tabindex=\"0\"`) y muestra el foco, para llegar al menú con el teclado aunque su contenido no tenga nada enfocable.","control":"boolean"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) en lugar de la superficie elevada de la lista; véase `UIMenu`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales de la zona; equivale a `ui.base`.","control":"text"}
 			],
@@ -1209,9 +1209,9 @@
 				{"name":"close","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"anchor"},
-				{"name":"menu"}
+				{"name":"base","class":"ui-context-menu"},
+				{"name":"menu","class":"ui-context-menu__menu"},
+				{"name":"anchor","class":"ui-context-menu__anchor"}
 			],
 			"variables": []
 		},
@@ -1422,13 +1422,13 @@
 			"group": "forms",
 			"summary": "`UIDateField` plus a calendar popover",
 			"since": "1.15.0",
-			"notes": "Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name` y valida `min`, `max` y `required` en el formulario) más, al final del campo, un botón que abre un `<UICalendar>` en un `<UIPopover>`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. El valor es un texto `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. El aspecto del campo es la receta `inputTheme` (`variant`, `color`, `size` y `radius`). Para un rango, `<UIDateRange>` o `<UICalendar mode=\"range\">`.",
+			"notes": "Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name` y valida `min`, `max` y `required` en el formulario) más, al final del campo, un botón que abre un `<UICalendar>` en un `<UIPopover>`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. El valor es un texto `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. El campo se ve como el de `<UIInput>` (`variant`, `color`, `size` y `radius`). Para un rango, `<UIDateRange>` o `<UICalendar mode=\"range\">`.",
 			"attributes": true,
 			"props": [
-				{"name":"size","type":"lg | md | sm | xl | xs","description":"Alto del campo y ancho del botón, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["lg","md","sm","xl","xs"]},
-				{"name":"variant","type":"ghost | outline | soft | surface","description":"Tratamiento visual del campo: `outline` (por defecto), `surface`, `soft` o `ghost`, como en `<UIInput>`.","default":"outline","control":"select","options":["ghost","outline","soft","surface"]},
-				{"name":"color","type":"auto | danger | info | neutral | primary | secondary | success | warning","description":"Color del campo, como en `<UIInput>`; `\"neutral\"` por defecto.","default":"neutral","control":"select","options":["auto","danger","info","neutral","primary","secondary","success","warning"]},
-				{"name":"radius","type":"2xl | 3xl | full | lg | md | none | sm | xl | xs","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","control":"select","options":["2xl","3xl","full","lg","md","none","sm","xl","xs"]},
+				{"name":"size","type":"xs | sm | md | lg | xl","description":"Alto del campo y ancho del botón, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
+				{"name":"variant","type":"outline | surface | soft | ghost","description":"Tratamiento visual del campo: `outline` (por defecto), `surface`, `soft` o `ghost`, como en `<UIInput>`.","default":"outline","control":"select","options":["outline","surface","soft","ghost"]},
+				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color del campo, como en `<UIInput>`; `\"neutral\"` por defecto.","default":"neutral","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
+				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"invalid","type":"boolean","description":"Marca el campo como inválido.","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda.","control":"text"},
 				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","control":"none"},
@@ -1449,10 +1449,10 @@
 				{"name":"change","params":["value"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"input"},
-				{"name":"trigger"},
-				{"name":"popover"}
+				{"name":"base","class":"ui-date-picker"},
+				{"name":"input","class":"ui-date-picker__input"},
+				{"name":"popover","class":"ui-date-picker__popover"},
+				{"name":"trigger","class":"ui-date-picker__trigger"}
 			],
 			"variables": []
 		},
@@ -1476,7 +1476,7 @@
 				{"name":"maxDays","type":"number","description":"Días que puede tener el rango, contando el primero y el último: con `366` cabe un año bisiesto entero.","control":"number"},
 				{"name":"today","type":"string","description":"«Hoy» (`YYYY-MM-DD`) para los atajos. Pásalo desde el servidor para que el HTML ya los traiga activos y coincida con la hidratación. Sin él, el componente nunca lee el reloj al pintar: los atajos esperan deshabilitados y se activan al montar, con la fecha local del navegador.","control":"text"},
 				{"name":"presets","type":"readonly UIDateRangePreset[]","description":"Atajos en orden; por defecto «Hoy», «7 días», «Este mes» y «Mes anterior». `[]` los quita. El que coincide con el rango lleva `aria-pressed=\"true\"`.","control":"none","shape":"{label, range}[]"},
-				{"name":"size","type":"lg | md | sm | xl | xs","description":"Tamaño de las fechas (alto y texto de `UIInput`), de `xs` a `xl`; los atajos son un paso menor (`xs` como mínimo) y la leyenda y las etiquetas escalan con él; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["lg","md","sm","xl","xs"]},
+				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño de las fechas (alto y texto de `UIInput`), de `xs` a `xl`; los atajos son un paso menor (`xs` como mínimo) y la leyenda y las etiquetas escalan con él; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["xs","sm","md","lg","xl"]},
 				{"name":"invalid","type":"boolean","description":"Marca las dos fechas como inválidas, por una validación propia (por ejemplo, el `error` de `UIField`).","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de ayuda de las dos fechas, como el `describedBy` de `UIField`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del `<fieldset>`; equivale a `ui.base`.","control":"text"},
@@ -1492,18 +1492,18 @@
 				{"name":"change","params":["range"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"legend"},
-				{"name":"fields"},
-				{"name":"field"},
-				{"name":"fieldLabel"},
-				{"name":"input"},
-				{"name":"trigger"},
-				{"name":"popover"},
-				{"name":"panel"},
-				{"name":"presets"},
-				{"name":"preset"},
-				{"name":"error"}
+				{"name":"base","class":"ui-date-range"},
+				{"name":"input","class":"ui-date-range__input"},
+				{"name":"legend","class":"ui-date-range__legend"},
+				{"name":"popover","class":"ui-date-range__popover"},
+				{"name":"trigger","class":"ui-date-range__trigger"},
+				{"name":"panel","class":"ui-date-range__panel"},
+				{"name":"error","class":"ui-date-range__error"},
+				{"name":"field","class":"ui-date-range__field"},
+				{"name":"fields","class":"ui-date-range__fields"},
+				{"name":"fieldLabel","class":"ui-date-range__field-label"},
+				{"name":"presets","class":"ui-date-range__presets"},
+				{"name":"preset","class":"ui-date-range__preset"}
 			],
 			"variables": []
 		},
@@ -2720,18 +2720,22 @@
 				{"name":"close","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"trigger"},
-				{"name":"chevron"},
-				{"name":"item"},
-				{"name":"icon"},
-				{"name":"label"},
-				{"name":"description"},
-				{"name":"check"},
-				{"name":"shortcut"},
-				{"name":"separator"}
+				{"name":"base","class":"ui-menu"},
+				{"name":"label","class":"ui-menu__label"},
+				{"name":"description","class":"ui-menu__description"},
+				{"name":"item","class":"ui-menu__item"},
+				{"name":"icon","class":"ui-menu__icon"},
+				{"name":"trigger","class":"ui-menu__trigger"},
+				{"name":"check","class":"ui-menu__check"},
+				{"name":"chevron","class":"ui-menu__chevron"},
+				{"name":"separator","class":"ui-menu__separator"},
+				{"name":"shortcut","class":"ui-menu__shortcut"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-menu-font-size","default":"inherit"},
+				{"name":"--ui-menu-gap","default":"var(--ui-space-2)"},
+				{"name":"--ui-menu-icon-color","default":"inherit"}
+			]
 		},
 		"UIMenubar": {
 			"group": "navigation",
@@ -2753,21 +2757,21 @@
 				{"name":"select","params":["item"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"wrapper"},
-				{"name":"trigger"},
-				{"name":"menu"},
-				{"name":"submenu"},
-				{"name":"item"},
-				{"name":"icon"},
-				{"name":"label"},
-				{"name":"shortcut"},
-				{"name":"separator"},
-				{"name":"group"},
-				{"name":"groupLabel"},
-				{"name":"indicator"},
-				{"name":"dot"},
-				{"name":"chevron"}
+				{"name":"base","class":"ui-menubar"},
+				{"name":"label","class":"ui-menubar__label"},
+				{"name":"menu","class":"ui-menubar__menu"},
+				{"name":"item","class":"ui-menubar__item"},
+				{"name":"icon","class":"ui-menubar__icon"},
+				{"name":"trigger","class":"ui-menubar__trigger"},
+				{"name":"dot","class":"ui-menubar__dot"},
+				{"name":"indicator","class":"ui-menubar__indicator"},
+				{"name":"chevron","class":"ui-menubar__chevron"},
+				{"name":"group","class":"ui-menubar__group"},
+				{"name":"groupLabel","class":"ui-menubar__group-label"},
+				{"name":"separator","class":"ui-menubar__separator"},
+				{"name":"submenu","class":"ui-menubar__submenu"},
+				{"name":"shortcut","class":"ui-menubar__shortcut"},
+				{"name":"wrapper","class":"ui-menubar__wrapper"}
 			],
 			"variables": []
 		},
@@ -2930,20 +2934,22 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"link"},
-				{"name":"trigger"},
-				{"name":"chevron"},
-				{"name":"panel"},
-				{"name":"grid"},
-				{"name":"entry"},
-				{"name":"icon"},
-				{"name":"title"},
-				{"name":"description"}
+				{"name":"base","class":"ui-navigation-menu"},
+				{"name":"link","class":"ui-navigation-menu__link"},
+				{"name":"title","class":"ui-navigation-menu__title"},
+				{"name":"description","class":"ui-navigation-menu__description"},
+				{"name":"list","class":"ui-navigation-menu__list"},
+				{"name":"item","class":"ui-navigation-menu__item"},
+				{"name":"icon","class":"ui-navigation-menu__icon"},
+				{"name":"trigger","class":"ui-navigation-menu__trigger"},
+				{"name":"panel","class":"ui-navigation-menu__panel"},
+				{"name":"grid","class":"ui-navigation-menu__grid"},
+				{"name":"chevron","class":"ui-navigation-menu__chevron"},
+				{"name":"entry","class":"ui-navigation-menu__entry"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-navigation-menu-column-width","default":"17rem"}
+			]
 		},
 		"UINavigationTabs": {
 			"group": "navigation",
@@ -3630,20 +3636,20 @@
 				{"name":"change","params":["value"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"trigger"},
-				{"name":"value"},
-				{"name":"valueItem"},
-				{"name":"placeholder"},
-				{"name":"chevron"},
-				{"name":"list"},
-				{"name":"group"},
-				{"name":"groupLabel"},
-				{"name":"option"},
-				{"name":"indicator"},
-				{"name":"clear"},
-				{"name":"error"},
-				{"name":"empty"}
+				{"name":"base","class":"ui-select"},
+				{"name":"option","class":"ui-select__option"},
+				{"name":"placeholder","class":"ui-select__placeholder"},
+				{"name":"clear","class":"ui-select__clear"},
+				{"name":"value","class":"ui-select__value"},
+				{"name":"list","class":"ui-select__list"},
+				{"name":"trigger","class":"ui-select__trigger"},
+				{"name":"error","class":"ui-select__error"},
+				{"name":"indicator","class":"ui-select__indicator"},
+				{"name":"empty","class":"ui-select__empty"},
+				{"name":"valueItem","class":"ui-select__value-item"},
+				{"name":"chevron","class":"ui-select__chevron"},
+				{"name":"group","class":"ui-select__group"},
+				{"name":"groupLabel","class":"ui-select__group-label"}
 			],
 			"variables": []
 		},

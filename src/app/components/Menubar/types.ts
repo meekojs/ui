@@ -1,7 +1,6 @@
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIMenuItemColor } from '../Menu/theme'
-import type { menubarTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIMenuItemColor } from '../Menu/types'
 
 /**
  * Lo que comparten todos los ítems de `<UIMenubar>`: texto, color, estado, icono y atajo.
@@ -251,8 +250,8 @@ export type MenubarRadio = Readonly<Record<string, string>>
  * />
  * ```
  */
-export type UIMenubarProps = UIThemeProps<
-	typeof menubarTheme,
+export type UIMenubarProps = UIPartProps<
+	'base' | 'wrapper' | 'trigger' | 'menu' | 'submenu' | 'item' | 'icon' | 'label' | 'shortcut' | 'separator' | 'group' | 'groupLabel' | 'indicator' | 'dot' | 'chevron',
 	{
 		/** Los menús de la barra, en orden. */
 		readonly menus: readonly UIMenubarMenu[]

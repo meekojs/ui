@@ -1,11 +1,10 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { FirstWeekday } from '../../utils/calendar'
-import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/theme'
+import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 import type { PopoverPlacement } from '../Popover/types'
-import type { datePickerTheme } from './theme'
 
 /**
  * Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name`
@@ -14,7 +13,7 @@ import type { datePickerTheme } from './theme'
  * `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una
  * fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también
  * lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor,
- * `aria-invalid` y `aria-describedby`. El aspecto del campo es la receta `inputTheme` (`variant`, `color`, `size` y `radius`).
+ * `aria-invalid` y `aria-describedby`. El campo se ve como el de `<UIInput>` (`variant`, `color`, `size` y `radius`).
  * Para un rango, `<UIDateRange>` o `<UICalendar mode="range">`.
  *
  * @since 1.15.0
@@ -29,8 +28,8 @@ import type { datePickerTheme } from './theme'
  * ```
  */
 export type UIDatePickerProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | 'class'> &
-	UIThemeProps<
-		typeof datePickerTheme,
+	UIPartProps<
+		'base' | 'input' | 'trigger' | 'popover',
 		{
 			/** Tratamiento visual del campo: `outline` (por defecto), `surface`, `soft` o `ghost`, como en `<UIInput>`. */
 			variant?: UIInputVariant

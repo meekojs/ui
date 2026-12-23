@@ -1,7 +1,6 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { CalendarMode, CalendarModel, FirstWeekday } from '../../utils/calendar'
 import type { UIDateRangeValue } from '../DateRange/types'
-import type { calendarTheme } from './theme'
 
 export type { CalendarMode, CalendarModel, FirstWeekday, UIDateRangeValue }
 
@@ -26,8 +25,8 @@ export type { CalendarMode, CalendarModel, FirstWeekday, UIDateRangeValue }
  * <UICalendar label="Días libres" mode="multiple" model:value="days" bind:isDisabled="isWeekend" />
  * ```
  */
-export type UICalendarProps<Mode extends CalendarMode = 'single'> = UIThemeProps<
-	typeof calendarTheme,
+export type UICalendarProps<Mode extends CalendarMode = 'single'> = UIPartProps<
+	'base' | 'months' | 'month' | 'header' | 'title' | 'nav' | 'navSpacer' | 'navIcon' | 'grid' | 'weekday' | 'cell' | 'day' | 'empty',
 	{
 		/** `single` (una fecha, por defecto), `range` (inicio y final) o `multiple` (cualquier número). Decide el tipo del modelo `value`. */
 		mode?: Mode

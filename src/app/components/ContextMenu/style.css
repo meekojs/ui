@@ -1,0 +1,50 @@
+/*
+ * The zone that opens a context menu and the point where the pointer was, the anchor of the list, which is the one of
+ * UIMenu.
+ */
+@layer ui.components {
+	/*
+	 * While a finger waits to be a long press, the text under it is not selected and iOS does not offer its callout: the
+	 * menu is the answer to that press.
+	 */
+	.ui-context-menu {
+		display: block;
+
+		&[data-pressing] {
+			-webkit-touch-callout: none;
+			user-select: none;
+		}
+	}
+	/* The zone takes the keyboard focus (`tabindex="0"`), and shows it. */
+	.ui-context-menu--focusable {
+		border-radius: var(--ui-radius-md);
+	}
+	/* A box without size that the script moves with CSSOM: the list opens on it. */
+	.ui-context-menu__anchor {
+		position: fixed;
+		width: 0;
+		height: 0;
+		pointer-events: none;
+	}
+	.ui-context-menu__shortcut {
+		margin-inline-start: var(--ui-space-4);
+	}
+}
+
+/*
+ * The list of UIMenu, with two differences. It also tries the opposite corner, because a pointer near the corner of the
+ * window has neither side to the right nor below. And it takes no pointer while it fades out, so that the next right
+ * click on the same place reaches the zone and not the list that is leaving.
+ */
+@layer ui.compose {
+	.ui-context-menu__menu {
+		position-try-fallbacks:
+			flip-block,
+			flip-inline,
+			flip-block flip-inline;
+
+		&:not(:is([open], :popover-open, :open)) {
+			pointer-events: none;
+		}
+	}
+}

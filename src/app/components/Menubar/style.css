@@ -1,0 +1,136 @@
+/*
+ * The menu bar of an application: the bar and what a list of UIMenu does not have. Its lists are the `menu` role of
+ * UIPopover and its items are painted with the classes of UIMenu.
+ */
+@import '../Popover/style.css';
+@import '../Menu/style.css';
+
+@layer ui.components {
+	.ui-menubar {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ui-space-0-5);
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		background-color: var(--ui-surface);
+		padding: var(--ui-space-1);
+		max-width: 100%;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	/* A trigger and its list, which take no box of their own. */
+	.ui-menubar__wrapper {
+		display: contents;
+	}
+
+	/* A menu of the bar: a button with the look of a ghost control that stays pressed while its list is open. */
+	.ui-menubar__trigger {
+		display: inline-flex;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0 var(--ui-space-3);
+		min-height: var(--ui-control-height-sm);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-tracking-snug);
+		user-select: none;
+		white-space: nowrap;
+	}
+	@media (hover: hover) {
+		.ui-menubar__trigger:hover {
+			background-color: var(--ui-hover);
+		}
+	}
+	/* After the hover: an open menu under the pointer stays pressed. */
+	.ui-menubar__trigger[aria-expanded='true'] {
+		background-color: var(--ui-active);
+	}
+	.ui-menubar__trigger:disabled {
+		opacity: var(--ui-opacity-disabled);
+		cursor: not-allowed;
+		background-color: transparent;
+	}
+
+	.ui-menubar__shortcut {
+		display: flex;
+		flex: none;
+		align-items: center;
+		margin-inline-start: var(--ui-space-4);
+	}
+	.ui-menubar__group-label {
+		padding: var(--ui-space-1-5) var(--ui-space-2) var(--ui-space-1);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+		user-select: none;
+	}
+	/* Where a checkbox shows its check and a radio its dot; an item without them keeps the width if its list has one. */
+	.ui-menubar__indicator {
+		display: flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		width: var(--ui-icon-size-sm);
+		height: var(--ui-icon-size-sm);
+	}
+	.ui-menubar__dot {
+		border-radius: var(--ui-radius-full);
+		background-color: currentColor;
+		width: var(--ui-space-1-5);
+		height: var(--ui-space-1-5);
+	}
+	/* It points to the end of the line. */
+	.ui-menubar__chevron {
+		flex: none;
+		margin-inline-start: auto;
+		color: var(--ui-foreground-subtle);
+
+		&:dir(rtl) {
+			scale: -1 1;
+		}
+	}
+
+	/* The dot of a radio is a background: with forced colors it needs a system color, or it is gone. */
+	@media (forced-colors: active) {
+		.ui-menubar__dot {
+			background-color: CanvasText;
+			forced-color-adjust: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-menubar__trigger {
+			transition: none;
+		}
+	}
+}
+
+/* The lists, the element with `popover`: their offset to the trigger and no outline when the pointer focuses them. */
+@layer ui.compose {
+	.ui-menubar__menu {
+		--popover-offset: var(--ui-space-1);
+		outline-style: none;
+	}
+	/* Beside its item, with its first item level with it. */
+	.ui-menubar__submenu {
+		--popover-offset: calc(var(--ui-space-1) + var(--ui-border-width));
+		margin-block-start: calc((var(--ui-space-1) + var(--ui-border-width)) * -1);
+		outline-style: none;
+	}
+	@media (forced-colors: active) {
+		.ui-menubar__menu,
+		.ui-menubar__submenu {
+			outline: var(--ui-focus-ring-width) solid transparent;
+			outline-offset: var(--ui-focus-ring-width);
+		}
+	}
+}

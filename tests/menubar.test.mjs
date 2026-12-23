@@ -6,6 +6,7 @@ import { menubarChecked, menubarKeys, menubarStop, menubarView, nextMenubarCheck
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules } from './helpers/ui-sheets.mjs'
 
 const components = ['Icon', 'Kbd', 'MenubarList', 'Menubar']
 
@@ -120,7 +121,7 @@ test('UIMenubar renders a menubar of menuitem triggers that each open their menu
 	const html = await renderGroup(context, components, template, { script })
 	const bar = tag(html, /^<div role="menubar"/)
 	assert.equal(attribute(bar, 'aria-label'), 'Aplicación')
-	assert.ok(classes(bar).includes('inline-flex'))
+	assert.ok(classes(bar).includes('ui-menubar'))
 	const triggers = tags(html, /data-menubar-trigger/)
 	assert.equal(triggers.length, 2)
 	for (const trigger of triggers) {
@@ -138,11 +139,16 @@ test('UIMenubar renders a menubar of menuitem triggers that each open their menu
 	assert.equal(menus.length, 3, 'two menus and one submenu')
 	assert.equal(attribute(menus[0], 'id'), attribute(triggers[0], 'popovertarget'))
 	assert.equal(attribute(menus[0], 'aria-labelledby'), attribute(triggers[0], 'id'))
-	assert.ok(classes(menus[0]).includes('min-w-[var(--ui-menu-min-width,var(--ui-page-aside-width))]'), 'the look of the list of UIMenu')
+	assert.ok(classes(menus[0]).includes('ui-popover--role-menu') && classes(menus[0]).includes('ui-menubar__menu'), 'the look of the list of UIMenu')
 	assert.equal(attribute(menus[0], 'tabindex'), '-1')
 	assert.doesNotMatch(menus[0], /data-menubar-sub/)
 	assert.match(menus[1], /data-menubar-sub/)
-	assert.ok(classes(menus[1]).includes('[position-area:right_span-bottom]'), 'a submenu opens beside its item')
+	assert.ok(classes(menus[1]).includes('ui-popover--placement-right-start') && classes(menus[1]).includes('ui-menubar__submenu'), 'a submenu opens beside its item')
+})
+
+test('the dot of a chosen radio of UIMenubar stays with forced colors', async () => {
+	const forced = (await sheetRules('components/Menubar/style.css')).find(({ selector, media }) => selector === '.ui-menubar__dot' && media === '(forced-colors: active)')
+	assert.deepEqual(forced?.declarations, { 'forced-color-adjust': 'none', 'background-color': 'CanvasText' })
 })
 
 test('UIMenubar paints items, shortcuts, separators, labelled groups, checkboxes, radios and submenus with their ARIA', { timeout: 30_000 }, async (context) => {
@@ -159,8 +165,8 @@ test('UIMenubar paints items, shortcuts, separators, labelled groups, checkboxes
 		['false', 'true'],
 	)
 	// The list has a column for the indicator, so every item keeps its width; a check is drawn only in the one that is on.
-	assert.equal([...html.matchAll(/<span class="flex size-\(--ui-icon-size-sm\) flex-none items-center justify-center">/g)].length, 7)
-	assert.equal([...html.matchAll(/class="size-1\.5 rounded-full bg-current"/g)].length, 1)
+	assert.equal([...html.matchAll(/<span class="ui-menubar__indicator">/g)].length, 7)
+	assert.equal([...html.matchAll(/class="ui-menubar__dot"/g)].length, 1)
 	// The shortcut is a combination of <kbd>.
 	assert.equal([...html.matchAll(/<kbd class="ui-kbd__key">(Ctrl|N)<\/kbd>/g)].length, 2)
 	assert.match(html, /aria-hidden="true"[^>]*>\+<\/span>/)

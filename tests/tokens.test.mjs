@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { compile } from 'tailwindcss'
 
 import { contrast, fromOklch, toHex, toOklch } from '../dist/color/index.js'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent } from './helpers/ui-source.mjs'
 
 const styles = new URL('../src/app/styles/', import.meta.url)
@@ -102,7 +103,7 @@ test('every form control draws its border from --ui-color-control-border, not fr
 	// on the neutral surfaces is --ui-color-control-border (surfaces.css).
 	assert.match(await read('theme.css'), /--color-ui-border-strong: var\(--ui-border-strong\);/)
 	assert.match(block(await read('surfaces.css'), ':root'), /--ui-border-strong: var\(--ui-color-control-border\);/)
-	// <UIInput>, <UITextarea> and, through `inputTheme`, the trigger of <UISelect> and <UICombobox>. Whatever
+	// <UIInput>, <UITextarea> and, with the classes of UIInput, the trigger of <UISelect> and <UICombobox>. Whatever
 	// the pair of variant and color of a field, its border is the one of the controls (tests/input-theme.test.mjs).
 	const input = await recipe('input')
 	assert.match(input, /border-solid border-ui-border-strong /)
@@ -110,9 +111,9 @@ test('every form control draws its border from --ui-color-control-border, not fr
 	assert.match(await recipe('textarea'), /fieldLook/)
 	for (const name of ['Select', 'Combobox']) {
 		const source = await component(name)
-		assert.match(source, /import \{ inputTheme \} from '\.\.\/Input\/theme'/, name)
-		assert.match(source, /const triggerClass = computed\(\(\) => inputTheme\(/, name)
+		assert.match(source, /'ui-component ui-input ui-focus-ring ui-focus-ring--open'/, name)
 	}
+	assert.equal(styleOf(await sheetRules('components/Input/style.css'), '.ui-input')['border-color'], 'var(--ui-border-strong)')
 	// A neutral outline button (theme/base/button), and through it the one of <UIIconButton>.
 	assert.match(await recipe('button'), /controlBorder = \{ variant: 'outline', color: 'neutral', class: 'border-ui-border-strong /)
 	// The box of a checkbox or a radio and the track of a switch.
@@ -413,6 +414,9 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-composer-rows',
 		'--ui-composer-max-rows',
 		'--ui-message-scroller-padding-inline',
+		'--ui-menu-gap',
+		'--ui-menu-font-size',
+		'--ui-menu-icon-color',
 	])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.

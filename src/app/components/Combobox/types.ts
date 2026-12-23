@@ -1,6 +1,5 @@
-import type { UIVariantSlots } from '../../types/theme'
+import type { UIParts } from '../../types/theme'
 import type { SelectBaseProps, SelectField } from '../Select/types'
-import type { comboboxTheme } from './theme'
 
 /**
  * Valor del modelo de `<UICombobox>`: la opción elegida o `null` y, con `multiple`, un array de
@@ -99,10 +98,10 @@ export interface ComboboxSnippets<T> {
  * <UICombobox model="person" searchable creatable bind:options="people" on:create="addPerson" />
  * ```
  */
-export interface UIComboboxProps<T, Multiple extends boolean = false> extends SelectBaseProps<T>, UIVariantSlots<typeof comboboxTheme> {
+export interface UIComboboxProps<T, Multiple extends boolean = false> extends SelectBaseProps<T>, UIParts<'base' | 'trigger' | 'value' | 'valueItem' | 'placeholder' | 'chevron' | 'list' | 'group' | 'groupLabel' | 'option' | 'indicator' | 'empty' | 'clear' | 'error' | 'values' | 'chips' | 'chip' | 'loading' | 'field' | 'arrow' | 'arrowIcon'> {
 	/** Con `true`, el modelo es un array y cada opción se alterna. */
 	readonly multiple?: Multiple
-	/** Convierte el disparador en un campo de texto que filtra las opciones. */
+	/** Convierte el disparador en un campo de texto que filtra las opciones; `false` por defecto. */
 	readonly searchable?: boolean
 	/** Búsqueda propia, síncrona o asíncrona; por defecto, la etiqueta contiene el texto, sin distinguir acentos ni mayúsculas. */
 	readonly filter?: ComboboxFilter<T>

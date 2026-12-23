@@ -119,15 +119,6 @@ test('the content of a popover is a raised surface, and surface replaces it in U
 	}
 })
 
-test('the items of a menu: danger and auto are a tone with its steps, neutral reads the context', () => {
-	const danger = classes(menuTheme().item({ color: 'danger' }))
-	for (const name of ['tone-danger', 'text-tone-11', 'not-aria-disabled:hover:bg-tone-3', 'not-aria-disabled:focus:bg-tone-3']) assert.ok(danger.includes(name), name)
-	const auto = classes(menuTheme().item({ color: 'auto' }))
-	assert.ok(auto.includes('tone-auto') && auto.includes('text-tone-11'))
-	assert.ok(!classes(menuTheme().item()).some((name) => name.startsWith('tone-') || name.startsWith('text-')))
-	assert.ok(classes(menuTheme().separator()).includes('bg-ui-border') && classes(menuTheme().shortcut()).includes('text-ui-muted'))
-})
-
 test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table is a neutral one', async (context) => {
 	const html = await renderGroup(context, ['Modal', 'Drawer', 'CommandPalette'], '<UIModal title="T" /><UIDrawer title="T" /><UICommandPalette bind:results="[]" />')
 	const dialogs = classesOf(html, 'dialog')
