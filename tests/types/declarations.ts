@@ -31,7 +31,7 @@ const wrong: Modal.ComponentProps = {
 }
 export type { Components }
 void [modal, wrong]
-const container: Container.ComponentProps = { size: '4k', gutter: 'md', as: 'section', ariaLabel: 'Projects' }
+const container: Container.ComponentProps = { size: '4k', gutter: 'md', as: 'section', label: 'Projects' }
 const size: UIContainerSize = 'full'
 const gutter: UIContainerGutter = 'none'
 const tag: UIContainerTag = 'main'

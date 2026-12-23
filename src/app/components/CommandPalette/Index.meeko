@@ -8,7 +8,6 @@
 
 	import { createCommandPalette } from '../../utils/command-palette'
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { icons } from '../../utils/icons'
 	import { commandPaletteCountText, commandPaletteStatusText, uiMessages } from '../../utils/messages'
 	import * as Icon from '../internal/Icon.meeko'
@@ -16,9 +15,6 @@
 	const props = defineProps<UICommandPaletteProps<T>>()
 
 	const theme = uiTheme('commandPalette', () => props)
-
-	// `triggerClass` is the old name of `ui.trigger`; both apply, the classes of `triggerClass` last.
-	warnDeprecatedProp('UICommandPalette', 'triggerClass', 'ui.trigger', props.triggerClass)
 
 	const emit = defineEmits<{
 		/**
@@ -56,7 +52,7 @@
 <template><button
 		if:when="props.trigger !== false"
 		type="button"
-		bind:class="['ui-command-palette__trigger ui-focus-ring', theme.ui.trigger, props.triggerClass]"
+		bind:class="['ui-command-palette__trigger ui-focus-ring', theme.ui.trigger]"
 		bind:aria-label="props.label ?? text.label"
 		on:click="palette.show"
 		><render

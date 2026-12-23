@@ -35,7 +35,7 @@ test('UIContainer: the target of an anchor, named by its heading, with its other
 		['data-section', 'precios'],
 	])
 		assert.equal(attribute(root, name), value)
-	const named = await renderGroup(context, ['Container'], '<UIContainer as="nav" ariaLabel="Secciones">Body</UIContainer>')
+	const named = await renderGroup(context, ['Container'], '<UIContainer as="nav" label="Secciones">Body</UIContainer>')
 	assert.equal(attribute(tag(named, /^<nav\b/), 'aria-label'), 'Secciones')
 })
 

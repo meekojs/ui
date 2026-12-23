@@ -105,7 +105,7 @@
 			"1.15.0": ["snippet:default"]
 		} },
 		"UIButton": { "since": "1.8.0", "props": {
-			"1.8.0": ["aria-label","ariaLabel","disabled","download","href","iconOnly","label","loading","params","rel","resolve","search","size","target","to","type","variant"],
+			"1.8.0": ["aria-label","disabled","download","href","iconOnly","label","loading","params","rel","resolve","search","size","target","to","type","variant"],
 			"1.11.0": ["pressed"],
 			"1.12.0": ["color","elevation","radius","width"]
 		}, "members": {
@@ -176,7 +176,7 @@
 			"2.0.0": ["on:create"]
 		} },
 		"UICommandPalette": { "since": "1.8.0", "props": {
-			"1.8.0": ["childrenBy","closeLabel","hrefBy","inputId","inputLabel","inputName","label","labelBy","placeholder","results","shortcut","status","trigger","triggerClass"],
+			"1.8.0": ["childrenBy","closeLabel","hrefBy","inputId","inputLabel","inputName","label","labelBy","placeholder","results","shortcut","status","trigger"],
 			"1.15.0": ["surface"]
 		}, "members": {
 			"1.8.0": ["model","model:active","model:query","on:choose","on:close","on:open","snippet:item","snippet:status","snippet:trigger"]
@@ -187,7 +187,7 @@
 			"1.16.0": ["model","on:stop","on:submit","snippet:actions","snippet:attachments","snippet:footer","snippet:submit"]
 		} },
 		"UIContainer": { "since": "1.8.0", "props": {
-			"1.8.0": ["ariaLabel","as","gutter","label","size"],
+			"1.8.0": ["as","gutter","label","size"],
 			"1.10.0": ["width"],
 			"1.18.0": ["center"]
 		}, "members": {
@@ -313,7 +313,7 @@
 			"1.10.0": ["snippet:default"]
 		} },
 		"UIHoverCard": { "since": "1.15.0", "props": {
-			"1.15.0": ["closeDelay","label","offset","openDelay","placement","surface","triggerClass","triggerId"],
+			"1.15.0": ["closeDelay","label","offset","openDelay","placement","surface","triggerId"],
 			"2.2.0": ["lazy","loadingDelay"]
 		}, "members": {
 			"1.15.0": ["model","on:toggle","snippet:anchor","snippet:default","snippet:trigger"],
@@ -409,7 +409,7 @@
 			"2.0.0": ["snippet:action"]
 		} },
 		"UILink": { "since": "1.8.0", "props": {
-			"1.8.0": ["ariaLabel","download","href","label","params","rel","resolve","search","size","target","to","variant"],
+			"1.8.0": ["download","href","label","params","rel","resolve","search","size","target","to","variant"],
 			"1.12.0": ["color","elevation","radius","width"],
 			"1.18.0": ["prefetch"]
 		}, "members": {
@@ -541,7 +541,7 @@
 			"1.18.0": ["moreLink.prefetch"]
 		} },
 		"UIPopover": { "since": "1.8.0", "props": {
-			"1.8.0": ["closeDelay","label","matchWidth","mode","offset","placement","role","tooltip","triggerClass","triggerId"],
+			"1.8.0": ["closeDelay","label","matchWidth","mode","offset","placement","role","tooltip","triggerId"],
 			"1.15.0": ["surface"],
 			"1.18.0": ["openDelay"],
 			"2.0.0": ["tooltipPlacement"],
@@ -602,7 +602,7 @@
 			"1.16.0": ["snippet:actions","snippet:description","snippet:eyebrow","snippet:leading","snippet:meta","snippet:title"]
 		} },
 		"UISegmentedControl": { "since": "1.10.0", "props": {
-			"1.10.0": ["ariaLabel","hideLegend","label","legend","name","options","required","size"],
+			"1.10.0": ["hideLegend","label","legend","name","options","required","size"],
 			"1.12.0": ["radius"],
 			"1.15.0": ["describedBy","field","invalid"]
 		}, "members": {
@@ -740,7 +740,7 @@
 			"1.8.0": ["on:dismiss","snippet:actions"]
 		} },
 		"UIToggle": { "since": "1.15.0", "props": {
-			"1.15.0": ["ariaLabel","color","disabled","elevation","iconOnly","label","radius","size","variant","width"]
+			"1.15.0": ["color","disabled","elevation","iconOnly","label","radius","size","variant","width"]
 		}, "members": {
 			"1.15.0": ["model:pressed","on:change","on:click","snippet:default"]
 		} },
@@ -751,7 +751,7 @@
 			"2.0.0": ["items.count"]
 		} },
 		"UITooltip": { "since": "1.8.0", "props": {
-			"1.8.0": ["closeDelay","offset","placement","text","triggerClass","triggerId"],
+			"1.8.0": ["closeDelay","offset","placement","text","triggerId"],
 			"1.15.0": ["surface"],
 			"1.18.0": ["openDelay"]
 		}, "members": {

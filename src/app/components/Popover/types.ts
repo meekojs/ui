@@ -191,12 +191,6 @@ export interface UIPopoverProps {
 	 * @example `<UIPopover bind:ui="{ trigger: 'filters-trigger' }"><snippet name="trigger">Filtros</snippet>…</UIPopover>`
 	 */
 	readonly ui?: PopoverSlots
-	/**
-	 * Nombre anterior de `ui.trigger`: clases del `<button>` disparador que pinta Meeko, que se suman a las de `ui.trigger`.
-	 *
-	 * @deprecated Usa `ui.trigger`; `triggerClass` desaparece en la 3.0.
-	 */
-	readonly triggerClass?: string
 	/** `id` del disparador; por defecto, uno de `useId`. Con un disparador propio, el `id` que lleva. */
 	readonly triggerId?: string
 	/** Con `true`, el contenido mide al menos lo que el disparador (`anchor-size(width)`); `false` por defecto. */

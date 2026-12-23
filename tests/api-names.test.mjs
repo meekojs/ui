@@ -74,8 +74,7 @@ for (const [name, attributes, expected] of delays) {
 	})
 }
 
-// [component, tag that carries the name, attributes that make the component valid]: `label` is the accessible name, and
-// `ariaLabel`, its old name, keeps working until 3.0 and loses when both are given.
+// [component, tag that carries the name, attributes that make the component valid]: `label` is the accessible name.
 const accessibleNames = [
 	['Button', /^<button/, 'iconOnly'],
 	['Toggle', /^<button/, 'iconOnly'],
@@ -85,31 +84,26 @@ const accessibleNames = [
 ]
 
 for (const [name, element, attributes] of accessibleNames) {
-	test(`UI${name} takes its accessible name from label, and from ariaLabel as before`, async (context) => {
-		const nameOf = async (given) => {
-			const html = await renderGroup(context, [name], `<UI${name} ${attributes} ${given}>Texto</UI${name}>`)
-			return attribute(tag(html, element), 'aria-label')
-		}
-		assert.equal(await nameOf('label="Nuevo"'), 'Nuevo')
-		assert.equal(await nameOf('ariaLabel="Antiguo"'), 'Antiguo')
-		assert.equal(await nameOf('label="Nuevo" ariaLabel="Antiguo"'), 'Nuevo')
+	test(`UI${name} takes its accessible name from label`, async (context) => {
+		const html = await renderGroup(context, [name], `<UI${name} ${attributes} label="Nombre">Texto</UI${name}>`)
+		assert.equal(attribute(tag(html, element), 'aria-label'), 'Nombre')
 	})
 }
 
-// [component, template with `ui` and the old `triggerClass`]: every component with a trigger of its own classes it with `ui.trigger`.
+// [component, template with `ui`]: every component with a trigger of its own classes it with `ui.trigger`.
 const classedTriggers = [
-	['HoverCard', ['HoverCard', 'Popover'], '<UIHoverCard bind:ui="{ trigger: \'ui-slot\', base: \'ui-base\' }" triggerClass="old-prop"><snippet name="trigger">@ana</snippet>Perfil</UIHoverCard>'],
-	['Popover', ['Popover'], '<UIPopover bind:ui="{ trigger: \'ui-slot\', base: \'ui-base\' }" triggerClass="old-prop"><snippet name="trigger">Abrir</snippet>Contenido</UIPopover>'],
-	['Tooltip', ['Tooltip', 'Popover'], '<UITooltip text="Ayuda" bind:ui="{ trigger: \'ui-slot\', base: \'ui-base\' }" triggerClass="old-prop"><snippet name="trigger">?</snippet></UITooltip>'],
+	['HoverCard', ['HoverCard', 'Popover'], '<UIHoverCard bind:ui="{ trigger: \'ui-slot\', base: \'ui-base\' }"><snippet name="trigger">@ana</snippet>Perfil</UIHoverCard>'],
+	['Popover', ['Popover'], '<UIPopover bind:ui="{ trigger: \'ui-slot\', base: \'ui-base\' }"><snippet name="trigger">Abrir</snippet>Contenido</UIPopover>'],
+	['Tooltip', ['Tooltip', 'Popover'], '<UITooltip text="Ayuda" bind:ui="{ trigger: \'ui-slot\', base: \'ui-base\' }"><snippet name="trigger">?</snippet></UITooltip>'],
 ]
 
 for (const [name, components, template] of classedTriggers) {
-	test(`UI${name} classes its trigger with ui.trigger, and with triggerClass as before`, async (context) => {
+	test(`UI${name} classes its trigger with ui.trigger`, async (context) => {
 		const html = await renderGroup(context, components, template)
-		const trigger = tag(html, /^<button/)
-		assert.deepEqual(
-			['ui-slot', 'old-prop'].filter((value) => attribute(trigger, 'class').split(' ').includes(value)),
-			['ui-slot', 'old-prop'],
+		assert.ok(
+			attribute(tag(html, /^<button/), 'class')
+				.split(' ')
+				.includes('ui-slot'),
 		)
 		// `base` is the content: the element with `popover`, the one that `class` already reaches.
 		assert.ok(

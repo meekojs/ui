@@ -7,15 +7,11 @@
 	import type { UIToggleProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { buttonClass, look } from '../../utils/look'
 
-	const { disabled = false, iconOnly, label, ariaLabel, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIToggleProps>()
+	const { disabled = false, iconOnly, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIToggleProps>()
 
 	const theme = uiTheme('toggle', () => ({ class: ownClass }))
-
-	// `ariaLabel` is the old name of `label`; `label` wins.
-	warnDeprecatedProp('UIToggle', 'ariaLabel', 'label', ariaLabel)
 
 	const emit = defineEmits<{
 		/**
@@ -53,7 +49,7 @@
 		type="button"
 		bind:disabled="disabled"
 		bind:aria-pressed="pressed.value ? 'true' : 'false'"
-		bind:aria-label="label ?? ariaLabel ?? rest['aria-label']"
+		bind:aria-label="label ?? rest['aria-label']"
 		bind:class="classes.value"
 		bind="rest"
 		on:click="toggle"

@@ -67,10 +67,4 @@ export type UIToggleProps = UIToggleAttributes & {
 	 * @since 2.0.0
 	 */
 	label?: string
-	/**
-	 * Nombre anterior de `label`; `label` gana.
-	 *
-	 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
-	 */
-	ariaLabel?: string
-} & ({ iconOnly?: false } | { iconOnly: true; label: string } | { iconOnly: true; ariaLabel: string })
+} & ({ iconOnly?: false } | { iconOnly: true; label: string })

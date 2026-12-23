@@ -5,16 +5,12 @@
 	import type { UILinkProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { buttonClass, look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 
-	const { to, params, search, resolve, href, target, rel, prefetch, label, ariaLabel, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UILinkProps>()
+	const { to, params, search, resolve, href, target, rel, prefetch, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UILinkProps>()
 
 	const theme = uiTheme('link', () => ({ class: ownClass }))
-
-	// `ariaLabel` is the old name of `label`; `label` wins.
-	warnDeprecatedProp('UILink', 'ariaLabel', 'label', ariaLabel)
 
 	const emit = defineEmits<{
 		/** Al activar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación. */
@@ -34,8 +30,8 @@
 		theme.class,
 	])
 	const linkRel = computed(() => rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined))
-	// `label` and `ariaLabel` predate the forwarded `aria-label`; when several are given, `label` wins.
-	const name = computed(() => label ?? ariaLabel ?? rest['aria-label'])
+	// `label` wins over a forwarded `aria-label`.
+	const name = computed(() => label ?? rest['aria-label'])
 	// A link that opens a new tab says so to a screen reader, unless an `aria-label` already is its name.
 	const notice = ' ' + uiMessages().textLink.external
 	const newTab = computed(() => target === '_blank' && !name.value)

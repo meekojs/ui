@@ -106,7 +106,7 @@ const valid = `<script lang="ts">
 	<UIButton href="/report.pdf" download="report.pdf" size="sm" radius="full" color="neutral" variant="soft">Download</UIButton>
 	<UIButton type="submit" bind:disabled="saving.value" bind:aria-busy="saving.value">Save</UIButton>
 	<UIButton class="wide" tabindex="0" on:click="() => clicks.value++">Count</UIButton>
-	<UILink href="/about" ariaLabel="About">About</UILink>
+	<UILink href="/about" label="About">About</UILink>
 	<UILink to="/users/[id]" bind:params="{ id: user.id }" data-testid="user">User</UILink>
 	<UILink to="/about" hreflang="en" lang="en" target="_blank">About in English</UILink>
 	<UILink href="https://example.com/en" hreflang="en">Example</UILink>

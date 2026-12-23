@@ -11,7 +11,7 @@ const page = (context, template, options) => render(context, ['Popover', 'HoverC
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
 
 test('UIHoverCard renders a button trigger and a content in the top layer that describe nothing: it is supplementary', async (context) => {
-	const html = await page(context, '<UIHoverCard class="mine" bind:triggerClass="\'own-trigger\'"><snippet name="trigger">@ana</snippet><a href="/ana">Perfil</a></UIHoverCard>')
+	const html = await page(context, '<UIHoverCard class="mine" bind:ui="{ trigger: \'own-trigger\' }"><snippet name="trigger">@ana</snippet><a href="/ana">Perfil</a></UIHoverCard>')
 	const trigger = element(html, 'button')
 	assert.equal(trigger.attributes.type, 'button')
 	assert.ok(trigger.attributes.id)

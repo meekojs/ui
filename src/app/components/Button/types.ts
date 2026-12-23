@@ -144,16 +144,9 @@ export type UIButtonProps = ((UIButtonAnchorProps & UIToggleLinkState) | (UIButt
 		 * @since 2.0.0
 		 */
 		readonly label?: string
-		/**
-		 * Nombre anterior de `label`; `label` gana.
-		 *
-		 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
-		 */
-		readonly ariaLabel?: string
 	} & (
 		| { readonly iconOnly?: false }
 		| { readonly iconOnly?: boolean; readonly label: string }
-		| { readonly iconOnly?: boolean; readonly ariaLabel: string }
 		| {
 				/** Nombre accesible, alternativa a `label`. */
 				readonly 'aria-label': string

@@ -72,12 +72,6 @@ export interface UITooltipProps {
 	 * @example `<UITooltip text="Ayuda" bind:ui="{ trigger: 'underline' }"><snippet name="trigger">?</snippet></UITooltip>`
 	 */
 	readonly ui?: PopoverSlots
-	/**
-	 * Nombre anterior de `ui.trigger`: clases del `<button>` disparador que pinta Meeko, que se suman a las de `ui.trigger`.
-	 *
-	 * @deprecated Usa `ui.trigger`; `triggerClass` desaparece en la 3.0.
-	 */
-	readonly triggerClass?: string
 	/** `id` del disparador; por defecto, uno de `useId`. */
 	readonly triggerId?: string
 }

@@ -113,7 +113,7 @@ test('UIMenu takes class and ui, after those of ui.defaults, and paints an item 
 })
 
 test('UISegmentedControl renders native radios with a hidden legend, a size, a track that scrolls and defaults', { timeout: 60_000 }, async (context) => {
-	const html = await render(context, `<UISegmentedControl legend="Periodo" bind:hideLegend="true" size="sm" name="days" bind:required="true" model="signal('30')" bind:options="days" /><UISegmentedControl ariaLabel="Vista" bind:options="days" /><UISegmentedControl legend="Con defaults" bind:options="days" class="mine" bind:ui="{ option: 'my-option' }" />`, { segmentedControl: { size: 'sm', class: 'app-segmented', ui: { options: 'app-track' } } })
+	const html = await render(context, `<UISegmentedControl legend="Periodo" bind:hideLegend="true" size="sm" name="days" bind:required="true" model="signal('30')" bind:options="days" /><UISegmentedControl label="Vista" bind:options="days" /><UISegmentedControl legend="Con defaults" bind:options="days" class="mine" bind:ui="{ option: 'my-option' }" />`, { segmentedControl: { size: 'sm', class: 'app-segmented', ui: { options: 'app-track' } } })
 	const fieldsets = tags(html, /<fieldset/)
 	assert.equal(fieldsets.length, 3)
 	assert.match(html, /<legend[^>]*>Periodo<\/legend>/, 'the legend names the group, without whitespace')
@@ -139,7 +139,7 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 	assert.ok(scroll['overflow-x'] === 'auto' && scroll['max-width'] === '100%' && !scroll['flex-wrap'], 'the track scrolls inside its width')
 	assert.equal(attribute(fieldsets[0], 'aria-label'), undefined)
 	assert.equal(attribute(fieldsets[1], 'aria-label'), 'Vista')
-	assert.equal(tags(html, /<legend/).length, 2, 'ariaLabel instead of a legend')
+	assert.equal(tags(html, /<legend/).length, 2, 'label instead of a legend')
 	assert.ok(classes(fieldsets[1]).includes('ui-size-sm'), 'the size of ui.defaults')
 	const last = classes(fieldsets[2])
 	assert.ok(last.indexOf('app-segmented') < last.indexOf('mine') && last.indexOf('app-segmented') >= 0)
@@ -190,7 +190,7 @@ const days = signal('7');
 const open = signal(false);
 const chosen = signal('');
 </script>
-<template><UIMenu triggerLabel="Acciones" placement="bottom-end" model="open" bind:items="[{ label: 'Uno', onSelect: (item) => (chosen.value = item.label) }, { label: 'Dos', href: '/dos' }, { separator: true }, { label: 'Tres', color: 'danger', shortcut: 'Supr' }]" on:select="(item) => (chosen.value = item.label.toUpperCase())"><snippet name="item" params="item"><b>{item.label.toUpperCase()}</b></snippet></UIMenu><UISegmentedControl legend="Periodo" hideLegend size="sm" model="days" bind:options="[{ value: '7', label: '7 días' }]" /><UISegmentedControl ariaLabel="Vista" bind:options="[]" /></template>`
+<template><UIMenu triggerLabel="Acciones" placement="bottom-end" model="open" bind:items="[{ label: 'Uno', onSelect: (item) => (chosen.value = item.label) }, { label: 'Dos', href: '/dos' }, { separator: true }, { label: 'Tres', color: 'danger', shortcut: 'Supr' }]" on:select="(item) => (chosen.value = item.label.toUpperCase())"><snippet name="item" params="item"><b>{item.label.toUpperCase()}</b></snippet></UIMenu><UISegmentedControl legend="Periodo" hideLegend size="sm" model="days" bind:options="[{ value: '7', label: '7 días' }]" /><UISegmentedControl label="Vista" bind:options="[]" /></template>`
 	const errors = (diagnostics) => diagnostics.filter((item) => item.severity !== 'warning')
 	assert.deepEqual(errors(await checkSource(source, filename)), [])
 	for (const [broken, pattern] of [
@@ -201,8 +201,8 @@ const chosen = signal('');
 		[source.replace('item.label.toUpperCase())"', 'item.missing)"'), /missing/],
 		[source.replace('{item.label.toUpperCase()}', '{item.label.toFixed()}'), /toFixed/],
 		[source.replace('size="sm"', 'size="lg"'), /lg/],
-		[source.replace('ariaLabel="Vista"', ''), /legend|ariaLabel/],
-		[source.replace('ariaLabel="Vista"', 'ariaLabel="Vista" legend="Vista"'), /legend|never/],
+		[source.replace('label="Vista"', ''), /legend|label/],
+		[source.replace('label="Vista"', 'label="Vista" legend="Vista"'), /legend|never/],
 	]) {
 		const diagnostics = errors(await checkSource(broken, filename))
 		assert.ok(

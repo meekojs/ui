@@ -7,15 +7,11 @@
 	import type { TooltipSnippets, UITooltipProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import * as Popover from '../Popover/Index.meeko'
 
 	const props = defineProps<UITooltipProps>()
 
 	const theme = uiTheme('tooltip', () => props)
-
-	// `triggerClass` is the old name of `ui.trigger`; both apply, the classes of `triggerClass` last.
-	warnDeprecatedProp('UITooltip', 'triggerClass', 'ui.trigger', props.triggerClass)
 
 	const emit = defineEmits<{
 		/** Cada vez que el tooltip se cierra. */
@@ -26,7 +22,7 @@
 
 	const snippets = defineSnippets<TooltipSnippets>()
 
-	const triggerClass = computed(() => ['ui-tooltip__trigger ui-focus-ring', theme.ui.trigger, props.triggerClass])
+	const triggerClass = computed(() => ['ui-tooltip__trigger ui-focus-ring', theme.ui.trigger])
 </script>
 
 <template><Popover

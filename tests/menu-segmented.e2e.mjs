@@ -48,7 +48,7 @@ const segmentedPage = `<script lang="ts">
 		</form>
 		<p id="days">{days.value}</p>
 		<div id="narrow" style="width: 240px;">
-			<UISegmentedControl ariaLabel="Intervalo" name="range" bind:options="many" />
+			<UISegmentedControl label="Intervalo" name="range" bind:options="many" />
 		</div>
 	</main>
 </template>

@@ -55,12 +55,6 @@ export type UIContainerProps = Omit<ElementAttributes<'div'>, 'class'> & {
 	 * @since 2.0.0
 	 */
 	label?: string
-	/**
-	 * Nombre anterior de `label`; `label` gana.
-	 *
-	 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
-	 */
-	ariaLabel?: string
 	/** Clases adicionales del elemento: ganan a las del componente. */
 	class?: string
 }

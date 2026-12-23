@@ -124,10 +124,4 @@ export interface UICommandPaletteProps<T> extends UIParts<'trigger' | 'base' | '
 	readonly surface?: string
 	/** Clases del diálogo. */
 	readonly class?: string
-	/**
-	 * Nombre anterior de `ui.trigger`: clases del botón que abre la paleta, que se suman a las de `ui.trigger`.
-	 *
-	 * @deprecated Usa `ui.trigger`; `triggerClass` desaparece en la 3.0.
-	 */
-	readonly triggerClass?: string
 }

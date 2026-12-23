@@ -7,15 +7,11 @@
 	import type { UIButtonProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { buttonClass, look } from '../../utils/look'
 
-	const { to, params, search, resolve, href, target, rel, download, type = 'button', disabled = false, pressed, loading, iconOnly, label, ariaLabel, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIButtonProps>()
+	const { to, params, search, resolve, href, target, rel, download, type = 'button', disabled = false, pressed, loading, iconOnly, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIButtonProps>()
 
 	const theme = uiTheme('button', () => ({ class: ownClass }))
-
-	// `ariaLabel` is the old name of `label`; `label` wins.
-	warnDeprecatedProp('UIButton', 'ariaLabel', 'label', ariaLabel)
 
 	const emit = defineEmits<{
 		/** En cada activación del botón o del enlace, con ratón o teclado, salvo con `loading`; lleva el `MouseEvent`. */
@@ -56,7 +52,7 @@
 		bind:aria-pressed="ariaPressed.value"
 		bind:aria-busy="loading ? 'true' : undefined"
 		bind:aria-disabled="loading ? 'true' : undefined"
-		bind:aria-label="label ?? ariaLabel ?? rest['aria-label']"
+		bind:aria-label="label ?? rest['aria-label']"
 		bind:class="classes.value"
 		bind="rest"
 		on:click="(event) => {

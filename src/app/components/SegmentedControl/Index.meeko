@@ -7,16 +7,12 @@
 	import type { UISegmentedControlProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { useFormControl } from '../../utils/form-control'
 	import { look } from '../../utils/look'
 
-	const { legend, hideLegend, label, ariaLabel, options, name, required, invalid, describedBy, field, size, radius, class: ownClass, ui: ownUi, ...rest } = defineProps<UISegmentedControlProps>()
+	const { legend, hideLegend, label, options, name, required, invalid, describedBy, field, size, radius, class: ownClass, ui: ownUi, ...rest } = defineProps<UISegmentedControlProps>()
 
 	const theme = uiTheme('segmentedControl', () => ({ class: ownClass, ui: ownUi }))
-
-	// `ariaLabel` is the old name of `label`; `label` wins.
-	warnDeprecatedProp('UISegmentedControl', 'ariaLabel', 'label', ariaLabel)
 
 	const model = defineModel<string>({ default: '' })
 
@@ -34,7 +30,7 @@
 <template>
 	<fieldset
 		bind:class="['ui-component ui-segmented-control ui-choice-group', sizeClass, theme.ui.base, theme.class]"
-		bind:aria-label="legend === undefined ? (label ?? ariaLabel) : undefined"
+		bind:aria-label="legend === undefined ? label : undefined"
 		bind:aria-describedby="control.describedBy.value"
 		bind="rest"
 	>
