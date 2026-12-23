@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-**Cambios que rompen.** La guía para actualizar está en [Migrar a la 3.0](https://meekojs.com/docs/migration-3.0).
+**Cambios que rompen.** La guía para actualizar está en [Migrar a la 3.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
 
 - **Los componentes son CSS puro y Tailwind es opcional** ([#796](https://github.com/meekojs/meeko/issues/796)). El módulo registra sus hojas y no hay que importar nada. Una app con Tailwind instala `tailwindcss` y `@tailwindcss/vite`, que el paquete ya no trae, y cambia `@import '@meekojs/ui'` por `@import '@meekojs/ui/tailwind.css'` (el nombre anterior sigue funcionando). Si lo importa sin instalarlo, el módulo avisa.
 - **Tus estilos ganan siempre.** UI va en capas propias por debajo de `utilities`. Tres diferencias al ajustar un componente: una utilidad de fondo gana también al pasar el puntero, `text-sm` cambia además el interlineado, y entre dos utilidades en conflicto decide la hoja de Tailwind, no el orden de las clases, porque ya no se fusionan con Tailwind Merge. `ring-*` sobre algo con `elevation` sustituye su sombra.
