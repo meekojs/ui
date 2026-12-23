@@ -1296,7 +1296,7 @@
 			"group": "structure",
 			"summary": "Site header",
 			"since": "1.8.0",
-			"slots": ["base","bar","nav","link","actions","toggle","menu","menuNav","menuHeading","menuTitle","menuClose","menuBody"],
+			"slots": ["base","link","menu","nav","actions","bar","toggle","menuNav","menuHeading","menuTitle","menuClose","menuBody"],
 			"attributes": true,
 			"props": [
 				{"name":"brand","type":"UIBrand","description":"Marca; el snippet `brand` la sustituye.","control":"none"},

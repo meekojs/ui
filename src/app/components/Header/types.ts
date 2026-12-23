@@ -1,10 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIBrand, UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../Container/types'
 import type { UIDrawerSide } from '../Drawer/types'
-import type { headerTheme } from './theme'
 
 /**
  * Un enlace de `<UIHeader>`: el de la barra y el del menú de las pantallas estrechas, con un icono opcional
@@ -58,8 +57,8 @@ export type UIHeaderMenuMode = 'dropdown' | 'drawer'
  * ```
  */
 export type UIHeaderProps = Omit<ElementAttributes<'header'>, 'class'> &
-	UIThemeProps<
-		typeof headerTheme,
+	UIPartProps<
+		'base' | 'bar' | 'nav' | 'link' | 'actions' | 'toggle' | 'menu' | 'menuNav' | 'menuHeading' | 'menuTitle' | 'menuClose' | 'menuBody',
 		{
 			/** Marca; el snippet `brand` la sustituye. */
 			readonly brand?: UIBrand

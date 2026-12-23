@@ -6,6 +6,7 @@ import { headerTheme } from '../dist/app/components/Header/theme.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const components = ['Icon', 'ItemLink', 'Brand', 'Drawer', 'Header', 'Footer']
 
@@ -31,6 +32,12 @@ test('the link of UIHeader leaves a gap for its icon, and UIFooter has the slots
 	assert.doesNotThrow(() => validateDefaults({ footer: { ui: { groupDescription: 'a', icon: 'b', legalText: 'c' } }, header: { ui: { link: 'd' } } }))
 })
 
+test('the sheet of UIHeader leaves a gap for the icon of a link, under the utilities of the app', async () => {
+	const rules = await sheetRules('components/Header/style.css')
+	assert.equal(styleOf(rules, '.ui-header__link').gap, 'var(--ui-space-2)')
+	assert.ok(underApp(rules))
+})
+
 test('UIHeader passes its other attributes to the <header>: a data-theme makes it an island of a theme', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, '<UIHeader id="top" data-theme="dark" aria-describedby="hint" bind:items="items" />')
 	const header = tag(html, /^<header/)
@@ -38,18 +45,19 @@ test('UIHeader passes its other attributes to the <header>: a data-theme makes i
 	assert.equal(attribute(header, 'data-theme'), 'dark')
 	assert.equal(attribute(header, 'aria-describedby'), 'hint')
 	assert.ok(header.includes('data-pagefind-ignore'))
-	assert.ok(classes(header).includes('sticky'), 'sticky by default')
-	assert.ok(!classes(tag(await render(context, '<UIHeader bind:sticky="false" bind:items="items" />'), /^<header/)).includes('sticky'))
+	assert.ok(classes(header).includes('ui-header--sticky'), 'sticky by default')
+	assert.ok(!classes(tag(await render(context, '<UIHeader bind:sticky="false" bind:items="items" />'), /^<header/)).includes('ui-header--sticky'))
 })
 
 test('UIHeader takes the gutter of a container: md by default, none to leave it to ui.bar', { timeout: 30_000 }, async (context) => {
 	const bar = (html) => tags(html, /^<div/)[0]
-	assert.ok(classes(bar(await render(context, '<UIHeader bind:items="items" />'))).includes('[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-md))]'))
+	assert.ok(classes(bar(await render(context, '<UIHeader bind:items="items" />'))).includes('ui-container--gutter-md'))
 	const none = classes(bar(await render(context, '<UIHeader gutter="none" size="full" bind:items="items" />')))
-	assert.ok(none.includes('[--ui-container-padding:var(--ui-container-gutter,calc(var(--ui-space-1)*0))]'))
-	assert.ok(none.includes('[--ui-container-size:var(--ui-container-max-width,100%)]'), 'size full')
+	assert.ok(none.includes('ui-container--gutter-none'))
+	assert.ok(none.includes('ui-container--width-full'), 'size full')
 	const own = classes(bar(await render(context, '<UIHeader gutter="none" bind:ui="{ bar: \'px-4\' }" bind:items="items" />')))
-	assert.ok(own.includes('px-4') && !own.includes('px-(--ui-container-padding)'), 'ui.bar wins over the gutter')
+	// A utility of the app is above the whole `ui` layer: it wins over the gutter without removing its class.
+	assert.ok(own.includes('px-4') && underApp(await sheetRules('components/Container/style.css')), 'ui.bar wins over the gutter')
 })
 
 test('UIHeader draws the icon of a link before its text, in the bar and in the menu, and the icon snippet replaces it', { timeout: 30_000 }, async (context) => {

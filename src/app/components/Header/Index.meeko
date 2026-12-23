@@ -12,14 +12,11 @@
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
 	import { closeWhenWide, followsLink, isCurrentLink, itemKey, linkTarget, revealCurrentOnChange } from '../../utils/navigation'
-	import { customSurface } from '../Card/theme'
-	import { containerTheme } from '../Container/theme'
 	import * as Drawer from '../Drawer/Index.meeko'
 	import * as Brand from '../internal/Brand.meeko'
 	import * as HeaderMenu from '../internal/HeaderMenu.meeko'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { headerTheme } from './theme'
 
 	// The other attributes (`id`, `data-theme`, `aria-*`…) go to the <header>.
 	const { brand, items, current, label, menuLabel, menuMode, menuSide, sticky, width, size, gutter, surface, class: ownClass, ui: ownUi, ...rest } = defineProps<UIHeaderProps>({ menuSide: 'end', sticky: true, gutter: 'md' })
@@ -38,10 +35,8 @@
 
 	const nav = useElementRef('nav')
 
-	const classes = headerTheme()
-
 	/** The bar and its menu take the surface of a color of any kind; the menu is a descendant, so it reads the same source. */
-	const custom = () => (surface ? customSurface : undefined)
+	const custom = () => (surface ? 'ui-surface ui-custom-surface' : undefined)
 
 	/** A client navigation keeps the header mounted: the chosen link closes the popover (a drawer does it by itself). */
 	function closeMenu(event: MouseEvent): void {
@@ -57,10 +52,10 @@
 
 	/** The slots of the panel of `menuMode="drawer"`, in the names of <UIDrawer>. */
 	const drawerUi = computed(() => ({
-		heading: classes.menuHeading({ class: theme.ui.menuHeading }),
-		title: classes.menuTitle({ class: theme.ui.menuTitle }),
-		close: classes.menuClose({ class: theme.ui.menuClose }),
-		body: classes.menuBody({ class: theme.ui.menuBody }),
+		heading: ['ui-header__menu-heading', theme.ui.menuHeading].filter(Boolean).join(' '),
+		title: ['ui-header__menu-title', theme.ui.menuTitle].filter(Boolean).join(' '),
+		close: ['ui-header__menu-close', theme.ui.menuClose].filter(Boolean).join(' '),
+		body: ['ui-header__menu-body', theme.ui.menuBody].filter(Boolean).join(' '),
 	}))
 
 	// The links of the bar scroll sideways when they do not fit: the current one is brought into view, also when a route with `to` changes it.
@@ -90,11 +85,11 @@
 <template>
 	<header
 		data-pagefind-ignore
-		bind:class="classes.base({ sticky, class: [custom(), theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-header', sticky && 'ui-header--sticky ui-clear-of-header', custom(), theme.ui.base, theme.class]"
 		bind:style="surface ? '--ui-surface-source: ' + surface : undefined"
 		bind="rest"
 	>
-		<div bind:class="classes.bar({ class: [containerTheme({ size: width ?? size ?? '2xl', gutter }), theme.ui.bar] })">
+		<div bind:class="['ui-container', `ui-container--width-${width ?? size ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-header__bar', theme.ui.bar]">
 			<render
 				if:when="snippets.brand"
 				snippet="snippets.brand"
@@ -111,7 +106,7 @@
 				ref:nav
 				if:when="!snippets.nav && items?.length"
 				bind:aria-label="label ?? text.label"
-				bind:class="classes.nav({ class: theme.ui.nav })"
+				bind:class="['ui-header__nav ui-scroll-fade-x', theme.ui.nav]"
 			>
 				<ItemLink
 					each:of="items ?? []"
@@ -120,7 +115,7 @@
 					each:key="itemKey(item, itemIndex)"
 					bind:link="linkTarget(item)"
 					bind:current="isCurrentLink(item, current) ? 'page' : undefined"
-					bind:class="classes.link({ class: theme.ui.link })"
+					bind:class="['ui-header__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					><render
 						if:when="snippets.icon && item.icon"
 						snippet="snippets.icon"
@@ -133,7 +128,7 @@
 			</nav>
 			<div
 				if:when="snippets.actions || items?.length || snippets.menu"
-				bind:class="classes.actions({ class: theme.ui.actions })"
+				bind:class="['ui-header__actions', theme.ui.actions]"
 			>
 				<render
 					if:when="snippets.actions"
@@ -148,7 +143,7 @@
 					bind:commandfor="drawer() ? id + '-menu' : undefined"
 					bind:aria-haspopup="drawer() ? 'dialog' : undefined"
 					bind:aria-label="menuLabel ?? text.menu"
-					bind:class="classes.toggle({ class: theme.ui.toggle })"
+					bind:class="['ui-header__toggle ui-focus-ring', theme.ui.toggle]"
 					on:click="openDrawer"
 				>
 					<Icon bind:path="icons.menu" />
@@ -160,7 +155,7 @@
 			if:when="!drawer() && (items?.length || snippets.menu)"
 			popover="auto"
 			bind:id="id + '-menu'"
-			bind:class="classes.menu({ class: [custom(), theme.ui.menu] })"
+			bind:class="['ui-header__menu', custom() ?? 'ui-surface-raised', theme.ui.menu]"
 			on:click="closeMenu"
 		>
 			<HeaderMenu
