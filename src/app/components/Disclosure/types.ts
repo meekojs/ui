@@ -1,11 +1,15 @@
 import type { UIParts } from '../../types/theme'
 
 /**
- * Contenido plegable con `<details>` nativo: se abre con el teclado y sin JavaScript. Su contenido se
- * conserva en el documento, así que un formulario envía sus campos aunque esté plegado. Un contenido que carga
- * (`await useApi(…)` en un componente de dentro) muestra un esqueleto o el snippet `loading` mientras llega, y un aviso
- * con «Reintentar» o el snippet `error(error, retry)` si falla; el estado de carga se activa con `lazy` o con uno de esos
- * snippets.
+ * Un bloque que se pliega y se despliega bajo un título, para detalles u opciones que no hacen falta de entrada. Para
+ * varios seguidos, `UIAccordion`.
+ *
+ * Es un `<details>` nativo: se abre sin JavaScript y su contenido se conserva en el documento, así que un formulario
+ * envía sus campos aunque esté plegado (salvo con `lazy`). Un contenido que carga (`await useApi(…)` en un componente
+ * de dentro) muestra un esqueleto o el snippet `loading` mientras llega, y un aviso con «Reintentar» o el snippet
+ * `error` si falla; el estado de carga se activa con `lazy` o con uno de esos snippets.
+ *
+ * **Accesibilidad.** El `<summary>` es el control, con `summary` como nombre, y se abre con el teclado.
  *
  * @since 1.8.0
  * @example
@@ -16,7 +20,7 @@ import type { UIParts } from '../../types/theme'
  * ```
  */
 export type UIDisclosureProps = UIParts<'base' | 'summary' | 'body'> & {
-	/** Texto del elemento que lo abre. */
+	/** El título que se ve siempre y que abre y cierra el bloque. */
 	summary: string
 	/**
 	 * Abierto; el lector puede cambiarlo después. Es un modelo (`model:open`): al abrir o cerrar el `<details>`, o al

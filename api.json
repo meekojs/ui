@@ -253,14 +253,14 @@
 			"notes": "Props de `<UIAutoField>`: un `<UIField>` de un campo de `useForm` que monta también su control, el que dice `control` o, sin él, el que corresponde al valor inicial del campo: texto (o `null`), `input`; número, `number`; booleano, `checkbox`. Con otro valor (una lista, una fecha) hay que decir `control`. Reúne la etiqueta, la ayuda, el error y el control en una sola etiqueta; para un control propio o con más opciones que éstas, `<UIField>` con su snippet. Con `checkbox` y `switch` la etiqueta del campo va encima y la del control queda como su nombre accesible. `label`, `description`, `hint`, `counter`, `error`, `required`, `width` y `class` son los de `<UIField>`; el `error` del campo sale solo.",
 			"attributes": false,
 			"props": [
-				{"name":"label","type":"string","description":"Etiqueta visible.","required":true,"control":"text"},
+				{"name":"label","type":"string","description":"Texto de la etiqueta del control.","required":true,"control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"required","type":"boolean","description":"Indicación visual de obligatoriedad.","control":"boolean"},
-				{"name":"description","type":"string","description":"Descripción del campo.","control":"text"},
+				{"name":"required","type":"boolean","description":"Pinta el asterisco de obligatorio en la etiqueta; no valida ni marca el control.","control":"boolean"},
+				{"name":"description","type":"string","description":"Explicación debajo del control; mientras hay un error, no se muestra.","control":"text"},
 				{"name":"width","type":"auto | xs | sm | md | full","description":"Ancho del control, no el de la etiqueta ni el de la ayuda: `full` (el de su contenedor, por defecto), `md`, `sm` o `xs`, o `auto`, que estrecha los de un dato corto (un número, una fecha o una hora) y deja enteros los demás. `ui.defaults.field.width` cambia el valor de base.","default":"full","since":"2.2.0","control":"select","options":["auto","xs","sm","md","full"]},
 				{"name":"error","type":"string","description":"Mensaje de validación; gana al de `field`.","control":"text"},
 				{"name":"hint","type":"string","description":"Ayuda adicional, conservada al mostrar un error.","control":"text"},
-				{"name":"counter","type":"string | number","description":"Contador presentado por la aplicación.","control":"text"},
+				{"name":"counter","type":"string | number","description":"Contador que calcula la aplicación, como `10/200`, junto a `hint`.","control":"text"},
 				{"name":"field","type":"UIFormField<unknown>","description":"El campo de `useForm` (`form.field('x')`): da el `id`, el `name`, el valor y el error.","required":true,"control":"none"},
 				{"name":"control","type":"number | input | select | textarea | switch | checkbox | date","description":"El control; sin él, el que corresponde al tipo del valor inicial del campo (`input` si no es un número ni un booleano).","control":"select","options":["number","input","select","textarea","switch","checkbox","date"]},
 				{"name":"type","type":"search | text | email | password | tel | url","description":"Con `input`, su `type` (`text` por defecto).","default":"text","control":"select","options":["search","text","email","password","tel","url"]},
@@ -1337,7 +1337,7 @@
 			"group": "forms",
 			"summary": "Segmented date field (day, month, year), the same in every browser",
 			"since": "1.18.0",
-			"notes": "Props de `<UIDateField>`, un campo de fecha propio, igual en todos los navegadores: el día, el mes y el año son segmentos (`role=\"spinbutton\"`) en el orden y con los separadores del idioma del documento (`dd/mm/aaaa` en español, `mm/dd/yyyy` en inglés de EE. UU.). Se escribe con números, que pasan solos al segmento siguiente, las flechas suben y bajan el segmento con el foco, `Inicio` y `Fin` lo llevan a su primer y último valor, `Retroceso` borra y se puede pegar una fecha. El valor es un texto `YYYY-MM-DD` (o `''` mientras falta un segmento), el mismo formato que `<UICalendar>`, `<UIDatePicker>` y `<UIDateRange>`, y se enlaza con `model`. Se envía con `name` y valida `required`, `min` y `max` en el formulario, con un mensaje que dice por qué; con `bind:field` de `useForm` funciona como `<UIInput>`. El servidor pinta la fecha y los segmentos se editan al hidratar. Para elegirla en un calendario, `<UIDatePicker>`.",
+			"notes": "Campo de fecha que se escribe por partes, igual en todos los navegadores: día, mes y año en el orden y con los separadores del idioma del documento (`dd/mm/aaaa` en español). Sirve para una fecha que se conoce, como un nacimiento; para elegirla en un calendario, `<UIDatePicker>`.\n\nEl valor (`model`) es un texto `YYYY-MM-DD`, o `''` mientras falta un segmento, el mismo formato que `<UICalendar>`, `<UIDatePicker>` y `<UIDateRange>`. Se envía con `name` y valida `required`, `min` y `max` en el formulario, con un mensaje que dice por qué; con `bind:field` de `useForm` funciona como `<UIInput>`. El servidor pinta la fecha y los segmentos se editan al hidratar: sin JavaScript no se puede cambiar.\n\n**Accesibilidad.** Es un `role=\"group\"` con un `spinbutton` por segmento; lo nombra la etiqueta de `<UIField>`, `label` o `labelledBy`. Los números pasan solos al segmento siguiente, arriba y abajo cambian el valor, izquierda y derecha cambian de segmento, `Inicio` y `Fin` van al primer y último valor, `Retroceso` borra la última cifra, `Supr` vacía el segmento y se puede pegar una fecha. El mensaje de validez se anuncia como `alert`.",
 			"attributes": false,
 			"props": [
 				{"name":"id","type":"string","description":"`id` del grupo. Dentro de `UIField`, el grupo toma su nombre de la etiqueta del campo (`aria-labelledby=\"<id>-label\"`) y pulsarla lleva el foco al campo.","control":"text"},
@@ -1347,7 +1347,7 @@
 				{"name":"disabled","type":"boolean","description":"Desactiva el campo: no se enfoca, no se edita ni se envía.","control":"boolean"},
 				{"name":"readonly","type":"boolean","description":"El campo se enfoca y se envía, pero no se edita.","control":"boolean"},
 				{"name":"min","type":"string","description":"Primera fecha admitida (`YYYY-MM-DD`): una anterior es inválida y lo dice.","control":"text"},
-				{"name":"max","type":"string","description":"Última fecha admitida (`YYYY-MM-DD`).","control":"text"},
+				{"name":"max","type":"string","description":"Última fecha admitida (`YYYY-MM-DD`): una posterior es inválida y lo dice.","control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible del grupo, si no hay etiqueta visible; por defecto, la de `UIField` o el mensaje `dateField.label`.","control":"text"},
 				{"name":"labelledBy","type":"string","description":"`id` de un texto visible que nombra al campo (`aria-labelledby`), en lugar de `label`.","control":"text"},
 				{"name":"invalid","type":"boolean","description":"Marca el campo como inválido, por una validación propia.","control":"boolean"},
@@ -1366,7 +1366,7 @@
 				{"name":"end","description":"Lo que va al final del campo, dentro de su caja: el botón que abre el calendario de `<UIDatePicker>`.","params":[]}
 			],
 			"events": [
-				{"name":"change","params":["value"]}
+				{"name":"change","description":"Cuando cambia la fecha y se termina de escribir el segmento, como el `change` de un campo nativo; lleva `YYYY-MM-DD` o `''`.","params":["value"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-date-field"},
@@ -1494,13 +1494,13 @@
 			"group": "data",
 			"summary": "Diff view",
 			"since": "1.8.0",
-			"notes": "Props de `<UIDiff>`: un diff unificado, con cada línea marcada por su tipo en color y para los lectores de pantalla. `ui` añade clases a sus slots: `base` (el `<pre>`), `line` y `empty` (el mensaje sin cambios).",
+			"notes": "Muestra un diff unificado, con las líneas añadidas y quitadas marcadas por color: cambios de una guía, de un archivo o de un texto. Para código sin comparar, `UICodeBlock`.\n\nRecibe el diff ya hecho, no compara dos textos. Sin `diff` pinta un párrafo con `emptyText`. Las líneas largas se desplazan en horizontal salvo con `wrap`. Funciona sin JavaScript.\n\n**Accesibilidad.** Es un `<pre>` con `label` como `aria-label` que recibe el foco, para desplazarlo con el teclado. Las líneas añadidas y quitadas llevan delante un texto para lectores de pantalla, así que no dependen del color.",
 			"attributes": false,
 			"props": [
 				{"name":"diff","type":"string","description":"El diff unificado, tal cual.","required":true,"control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible del bloque.","required":true,"control":"text"},
-				{"name":"emptyText","type":"string","description":"Mensaje sin cambios.","control":"text"},
-				{"name":"lineLabels","type":"Readonly<Partial<Record<UIDiffLineKind, string>>>","description":"Texto para lectores de pantalla ante cada tipo de línea.","control":"none"},
+				{"name":"emptyText","type":"string","description":"Lo que se escribe en lugar del bloque cuando no hay cambios; por defecto, el de los mensajes de UI.","control":"text"},
+				{"name":"lineLabels","type":"Readonly<Partial<Record<UIDiffLineKind, string>>>","description":"Texto para lectores de pantalla delante de las líneas de cada tipo; las añadidas y las quitadas ya traen el de los mensajes de UI.","control":"none"},
 				{"name":"wrap","type":"boolean","description":"Parte las líneas largas en lugar de desplazarlas en horizontal, y el color de cada línea cubre todo el ancho del bloque. Útil al comparar prosa o Markdown, donde cada párrafo es una línea. Como `wrap` de `UICodeBlock`; `false` por defecto.","default":"false","since":"2.3.0","control":"boolean"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, el `<pre>` o el mensaje sin cambios; equivale a `ui.base`.","control":"text"}
 			],
@@ -1518,10 +1518,10 @@
 			"group": "data",
 			"summary": "One `<details>`; the same `name` makes an exclusive group",
 			"since": "1.8.0",
-			"notes": "Contenido plegable con `<details>` nativo: se abre con el teclado y sin JavaScript. Su contenido se conserva en el documento, así que un formulario envía sus campos aunque esté plegado. Un contenido que carga (`await useApi(…)` en un componente de dentro) muestra un esqueleto o el snippet `loading` mientras llega, y un aviso con «Reintentar» o el snippet `error(error, retry)` si falla; el estado de carga se activa con `lazy` o con uno de esos snippets.",
+			"notes": "Un bloque que se pliega y se despliega bajo un título, para detalles u opciones que no hacen falta de entrada. Para varios seguidos, `UIAccordion`.\n\nEs un `<details>` nativo: se abre sin JavaScript y su contenido se conserva en el documento, así que un formulario envía sus campos aunque esté plegado (salvo con `lazy`). Un contenido que carga (`await useApi(…)` en un componente de dentro) muestra un esqueleto o el snippet `loading` mientras llega, y un aviso con «Reintentar» o el snippet `error` si falla; el estado de carga se activa con `lazy` o con uno de esos snippets.\n\n**Accesibilidad.** El `<summary>` es el control, con `summary` como nombre, y se abre con el teclado.",
 			"attributes": false,
 			"props": [
-				{"name":"summary","type":"string","description":"Texto del elemento que lo abre.","required":true,"control":"text"},
+				{"name":"summary","type":"string","description":"El título que se ve siempre y que abre y cierra el bloque.","required":true,"control":"text"},
 				{"name":"open","type":"boolean","description":"Abierto; el lector puede cambiarlo después. Es un modelo (`model:open`): al abrir o cerrar el `<details>`, o al cerrarlo el navegador porque se abre otro de su `name`, el modelo se actualiza; sin modelo, y como prop suelta, sigue valiendo como estado inicial.","control":"boolean"},
 				{"name":"name","type":"string","description":"Nombre del grupo exclusivo del `<details>` nativo: al abrir uno, el navegador cierra los demás con el mismo `name` de la página, sin JavaScript. Sirve para componer a mano un acordeón; `<UIAccordion>` ya lo hace.","since":"1.15.0","control":"text"},
 				{"name":"lazy","type":"boolean","description":"Monta el contenido la primera vez que se abre, en lugar de con la página, y lo conserva al cerrar. Lo que carga (`await useApi(…)` en un componente del contenido) se pide entonces, con el snippet `loading` mientras llega. Sin ella, el contenido va en el HTML del servidor. Con `lazy`, un formulario plegado no envía sus campos hasta abrirlo.","since":"2.2.0","control":"boolean"},
@@ -1532,9 +1532,9 @@
 				{"name":"model:open","type":"boolean","default":"false","control":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"loading","params":[],"since":"2.2.0"},
-				{"name":"error","params":["error","retry"],"since":"2.2.0"}
+				{"name":"default","description":"El contenido que se pliega.","params":[]},
+				{"name":"loading","description":"En lugar del esqueleto, mientras carga el contenido.","params":[],"since":"2.2.0"},
+				{"name":"error","description":"En lugar del aviso con «Reintentar», si el contenido no se pudo cargar; recibe el error y `retry`, que vuelve a cargarlo.","params":["error","retry"],"since":"2.2.0"}
 			],
 			"events": [],
 			"parts": [
@@ -1594,20 +1594,20 @@
 			"group": "structure",
 			"summary": "Empty state",
 			"since": "1.8.0",
-			"notes": "Estado vacío con snippet de acciones.",
+			"notes": "Lo que se pinta cuando no hay nada que mostrar: una búsqueda sin resultados o una lista vacía, con la forma de continuar. Para una carga en curso, `UISkeleton`; para un problema, `UIAlert`.\n\nCon `layout=\"inline\"` va dentro del contenido; con `panel` es una caja sobre una superficie neutra. El orden es título, descripción, contenido del snippet `default` y acciones.\n\n**Accesibilidad.** El título y la descripción son párrafos, no encabezados, y no hay región viva: si aparece tras una acción y hay que anunciarlo, ponlo dentro de una que ya existiera.",
 			"attributes": false,
 			"props": [
-				{"name":"title","type":"string","description":"Título; usa los mensajes de UI por defecto.","control":"text"},
-				{"name":"description","type":"string","description":"Ayuda para continuar.","control":"text"},
+				{"name":"title","type":"string","description":"Título del estado vacío; sin él, el de los mensajes de UI («no hay resultados»).","control":"text"},
+				{"name":"description","type":"string","description":"Segunda línea: por qué está vacío o cómo continuar.","control":"text"},
 				{"name":"layout","type":"panel | inline","description":"Disposición: dentro del contenido (`inline`, por defecto) o como panel (`panel`).","default":"inline","since":"1.12.0","control":"select","options":["panel","inline"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el estado vacío es un sólido de ese color, con el texto que más contraste le da, también con `layout=\"inline\"`. Va en `--ui-surface-source`, con la clase `ui-surface`. `layout=\"panel\"` es una superficie neutra.","since":"1.15.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"title","params":[]},
-				{"name":"actions","params":[]}
+				{"name":"default","description":"Contenido libre entre la descripción y las acciones.","params":[]},
+				{"name":"title","description":"El texto del título, en lugar de la prop `title`.","params":[]},
+				{"name":"actions","description":"Al final: los botones o enlaces para continuar.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -1622,15 +1622,15 @@
 			"group": "forms",
 			"summary": "Label, help and error around a control; passes `id`/`describedBy` to its default snippet",
 			"since": "1.8.0",
-			"notes": "Etiqueta, ayuda, error y contador de un campo. El `id` del control llega por `id` o, desde `1.15`, por `field` (`form.field('x')` de `useForm`), que también da el mensaje de error. `ui` añade clases a sus slots: `base`, `label`, `content` (el control y sus mensajes), `description`, `error`, `meta` (la fila de ayuda y contador), `hint` y `counter`. El snippet `default` recibe `(id, describedBy, invalid)`: el `id` del control, lo que lo describe y si el campo tiene un mensaje de error (`error` o el de `field`), para pasarlo a su `aria-invalid` (`invalid`, desde 1.16.0). Un control dentro con el mismo `id` toma `describedBy` solo, salvo que reciba uno propio (desde 2.2.0); uno con otro `id` no.",
+			"notes": "Envuelve un control con su etiqueta, su ayuda, su error y un contador. Muchos componentes de elección, como `UICheckbox`, ya traen su etiqueta; para agrupar varios campos, `UIFieldGroup`.\n\nEl `id` del control llega por `id` o por `field` (`form.field('x')` de `useForm`), que también da el mensaje de error. El error sustituye a la descripción; `hint` se mantiene. El snippet `default` recibe `(id, describedBy, invalid)` para pasárselos al control; un control de la librería con el mismo `id` toma `describedBy` solo, salvo que reciba uno propio, y uno con otro `id` no.\n\n**Accesibilidad.** La etiqueta es un `<label>` del `id` del control, y el error se anuncia como `alert`. `required` sólo pinta un asterisco que no se lee: pon `required` también en el control.",
 			"attributes": false,
 			"props": [
-				{"name":"label","type":"string","description":"Etiqueta visible.","required":true,"control":"text"},
-				{"name":"description","type":"string","description":"Descripción del campo.","control":"text"},
+				{"name":"label","type":"string","description":"Texto de la etiqueta del control.","required":true,"control":"text"},
+				{"name":"description","type":"string","description":"Explicación debajo del control; mientras hay un error, no se muestra.","control":"text"},
 				{"name":"hint","type":"string","description":"Ayuda adicional, conservada al mostrar un error.","control":"text"},
-				{"name":"counter","type":"string | number","description":"Contador presentado por la aplicación.","control":"text"},
+				{"name":"counter","type":"string | number","description":"Contador que calcula la aplicación, como `10/200`, junto a `hint`.","control":"text"},
 				{"name":"error","type":"string","description":"Mensaje de validación; gana al de `field`.","control":"text"},
-				{"name":"required","type":"boolean","description":"Indicación visual de obligatoriedad.","control":"boolean"},
+				{"name":"required","type":"boolean","description":"Pinta el asterisco de obligatorio en la etiqueta; no valida ni marca el control.","control":"boolean"},
 				{"name":"width","type":"auto | xs | sm | md | full","description":"Ancho del control, no el de la etiqueta ni el de la ayuda: `full` (el de su contenedor, por defecto), `md`, `sm` o `xs`, o `auto`, que estrecha los de un dato corto (un número, una fecha o una hora) y deja enteros los demás. `ui.defaults.field.width` cambia el valor de base.","default":"full","since":"1.12.0","control":"select","options":["auto","xs","sm","md","full"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"id","type":"string","description":"ID del control. ID del control; sin él, el de `field`.","control":"text"},
@@ -1638,7 +1638,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":["id","describedBy","invalid"]}
+				{"name":"default","description":"El control. Recibe su `id`, el `describedBy` con lo que lo describe e `invalid`, si el campo tiene un mensaje de error.","params":["id","describedBy","invalid"]}
 			],
 			"events": [],
 			"parts": [
@@ -1661,7 +1661,7 @@
 			"group": "forms",
 			"summary": "Group of `UIField`s, a `<fieldset>` when it has `legend` or `disabled`",
 			"since": "1.16.0",
-			"notes": "Props de `<UIFieldGroup>`, un grupo de campos de formulario. Con `legend` (o el snippet `legend`) la raíz es un `<fieldset>` con su `<legend>`, que nombra el grupo para las tecnologías de apoyo; sin leyenda es un `<div>` de maquetación. Reúne campos envueltos en `<UIField>` (o filas de ajustes con `<UISwitch>`) y les da separación y, con `columns`, dos o tres columnas; no pinta ninguna superficie: la caja la pone la `<UICard>` o el panel que lo contiene. `disabled` desactiva todos los controles del grupo (es un `<fieldset disabled>`, así que no hace falta pasarlo a cada control y funciona también con `useForm`: `bind:disabled=\"form.pending.value\"`). `divided` convierte los hijos en filas separadas por una línea, para el cuerpo de una `<UICard>`. `ui` añade clases a sus slots: `base`, `legend`, `description`, `items` (la rejilla de campos) y `footer`.",
+			"notes": "Agrupa campos de un formulario (`<UIField>` o filas de ajustes con `<UISwitch>`), les da separación y, con `columns`, dos o tres columnas. No pinta ninguna caja: la pone la `<UICard>` o el panel que lo contiene.\n\nCon `legend` (o el snippet) o con `disabled` la raíz es un `<fieldset>`; sin ellos, un `<div>` de maquetación. `disabled` desactiva todos los controles sin pasarlo a cada uno, también con `useForm` (`bind:disabled=\"form.pending.value\"`). `divided` convierte los hijos en filas separadas por una línea, para el cuerpo de una `<UICard>`. En pantallas estrechas hay una columna y la etiqueta va encima.\n\n**Accesibilidad.** La `<legend>` nombra el grupo, también oculta con `hideLegend`, y en un `<fieldset>` la descripción se enlaza con `aria-describedby`. Un grupo sin leyenda no tiene nombre.",
 			"attributes": true,
 			"props": [
 				{"name":"legend","type":"string","description":"Título del grupo; convierte la raíz en un `<fieldset>` con su `<legend>`. El snippet `legend` lo sustituye.","control":"text"},
@@ -1672,7 +1672,7 @@
 				{"name":"divided","type":"boolean","description":"Filas de ajustes: el grupo anula el relleno del cuerpo de la `<UICard>` que lo contiene para llegar a sus bordes, y cada hijo pasa a ser una fila con ese mismo relleno (`--card-padding`) y una línea entre filas. Úsalo como cuerpo de una card con relleno (no `padding=\"none\"`), normalmente con la leyenda oculta o sin ella.","control":"boolean"},
 				{"name":"disabled","type":"boolean","description":"Desactiva todos los controles del grupo: la raíz pasa a ser un `<fieldset disabled>`, con o sin leyenda.","control":"boolean"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"columns","type":"UIFieldGroupColumns | 1 | 2 | 3","description":"Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa dos con `sm:col-span-2`. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `\"1\"` por defecto, y siempre con `layout=\"horizontal\"`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]}
+				{"name":"columns","type":"UIFieldGroupColumns | 1 | 2 | 3","description":"Columnas de la rejilla de campos: `1`, `2` (desde 40rem) o `3` (dos desde 40rem y tres desde 64rem); para que un hijo ocupe dos, dale `grid-column: span 2` desde 40rem. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `\"1\"` por defecto, y siempre con `layout=\"horizontal\"`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]}
 			],
 			"models": [],
 			"snippets": [
@@ -1694,7 +1694,7 @@
 			"group": "forms",
 			"summary": "Zone to choose or drop files, over a native file input",
 			"since": "2.2.0",
-			"notes": "Props de `<UIFileInput>`, un control para elegir archivos: una zona punteada que es la etiqueta de un `<input type=\"file\">` nativo puesto encima, sin verse. Es el control del navegador: se usa con el teclado (Tab y Enter o Espacio abren el diálogo), admite soltar archivos, se envía con `name` en un formulario y, sin JavaScript, sigue siendo un campo de archivo. El control no sube nada: `on:select` entrega los archivos y la aplicación hace la subida (con `loading` mientras dura y `error` si falla). `accept` y `max` valen igual para lo elegido que para lo soltado, que el navegador no filtra: lo que sobra no llega a `on:select`, sale por `on:reject` y se anuncia a los lectores de pantalla. Sin `name`, el campo se vacía tras entregar los archivos, para poder elegir otra vez el mismo; con `name`, los conserva para el formulario. Con `compact` es un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, `aria-invalid` y `aria-describedby`. `ui` añade clases a sus slots: `base`, `zone`, `input`, `icon`, `label`, `description` y `error`.",
+			"notes": "Zona para elegir o soltar archivos. No sube nada: `on:select` entrega los archivos y la aplicación hace la subida, con `loading` mientras dura y `error` si falla.\n\n`accept` y `max` valen igual para lo elegido que para lo soltado, que el navegador no filtra: lo que sobra sale por `on:reject`. Sin `name`, el campo se vacía tras entregar los archivos, para poder elegir otra vez el mismo; con `name`, los conserva y los envía el formulario. Sin JavaScript sigue siendo un campo de archivo. Dentro de `<UIField>` o con `useForm`, `bind:field` da el `id`, el `name`, `aria-invalid` y `aria-describedby`.\n\n**Accesibilidad.** Es un `<input type=\"file\">` nativo dentro de su `<label>`: se llega con el tabulador y `Enter` o `Espacio` abren el diálogo. Los archivos rechazados se anuncian en una región `status` y el error, como `alert`.",
 			"attributes": true,
 			"props": [
 				{"name":"accept","type":"string","description":"Tipos que admite, como el `accept` del `<input type=\"file\">`: extensiones (`.pdf`), tipos (`image/png`) y grupos (`image/*`), separados por comas.","control":"text"},
@@ -1713,8 +1713,8 @@
 			"models": [],
 			"snippets": [],
 			"events": [
-				{"name":"select","params":["files"]},
-				{"name":"reject","params":["files"]}
+				{"name":"select","description":"Al elegir o soltar archivos que cumplen `accept` y `max`; lleva los `File` admitidos.","params":["files"]},
+				{"name":"reject","description":"Al elegir o soltar archivos que no cumplen `accept` o superan `max`; lleva los rechazados. Si hay de los dos, se emite antes que `select`.","params":["files"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-file-input"},
@@ -1777,10 +1777,10 @@
 			"group": "forms",
 			"summary": "Summary of the errors of a useForm after a failed submit, with a link to each field",
 			"since": "2.1.0",
-			"notes": "Props de `<UIFormErrors>`, el resumen de los errores de un formulario de `useForm`: un aviso con un enlace por campo que lleva el foco a su control, y el mensaje general del formulario. Aparece después de un envío fallido, no mientras se rellena por primera vez, y cada línea desaparece al corregir su campo. `ui` añade clases a sus slots: `base` (el `<UIAlert>`), `list` y `link`.",
+			"notes": "Resumen de los errores de un formulario de `useForm`, para arriba del formulario: un aviso con un enlace por campo, más el mensaje general. Para el error de un solo campo ya están `<UIField>` y el propio control.\n\nLos errores de los campos aparecen tras el primer envío que se valida, no mientras se rellena, y cada línea desaparece al corregir su campo; el mensaje general se muestra siempre que lo haya. Sin nada que decir no pinta nada. Los demás atributos llegan al aviso.\n\n**Accesibilidad.** Es un `<UIAlert color=\"danger\">`, con `role=\"alert\"`. Cada error es un enlace real al `id` del control, que también funciona sin JavaScript; con él, pulsarlo lleva el foco al control y lo centra en la pantalla.",
 			"attributes": true,
 			"props": [
-				{"name":"form","type":"UIErrorsForm","description":"El formulario de `useForm`.","required":true,"control":"none"},
+				{"name":"form","type":"UIErrorsForm","description":"El formulario de `useForm` del que salen los mensajes y los `id` de los controles.","required":true,"control":"none"},
 				{"name":"title","type":"string","description":"Título del aviso cuando hay campos por revisar; por defecto, el mensaje `formErrors.title`.","control":"text"},
 				{"name":"labels","type":"Readonly<Record<string, string>>","description":"Nombre de cada campo por su ruta, que se escribe delante de su mensaje; sin él, sólo el mensaje.","control":"none"},
 				{"name":"class","type":"string","description":"Clases adicionales del aviso; equivale a `ui.base`.","control":"text"}

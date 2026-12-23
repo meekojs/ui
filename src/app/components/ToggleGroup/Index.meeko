@@ -22,7 +22,8 @@
 		/**
 		 * Cuando el lector pulsa un conmutador y cambia la elección; lleva el modelo nuevo: el valor o `undefined`, o la
 		 * lista con `type="multiple"`.
-		 */ change: [value: ToggleGroupModel<Value, Type>]
+		 */
+		change: [value: ToggleGroupModel<Value, Type>]
 	}>()
 
 	const model = defineModel<ToggleGroupModel<Value, Type>>('value', { default: undefined as unknown as ToggleGroupModel<Value, Type> })

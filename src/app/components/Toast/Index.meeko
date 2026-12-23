@@ -21,7 +21,8 @@
 		/**
 		 * Cuando el aviso se cierra solo, con su botón o deslizándolo, después de su animación de salida. No se emite con
 		 * `remove()`, `clear()` ni al superar `toastMax`.
-		 */ dismiss: []
+		 */
+		dismiss: []
 	}>()
 
 	const snippets = defineSnippets<{ /** Los botones o enlaces del aviso, bajo el texto; sustituye a la prop `actions`. */ actions?: [] }>()

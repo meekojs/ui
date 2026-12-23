@@ -21,7 +21,15 @@
 
 	const theme = uiTheme('fileInput', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ select: [files: File[]]; reject: [files: RejectedFile[]] }>()
+	const emit = defineEmits<{
+		/** Al elegir o soltar archivos que cumplen `accept` y `max`; lleva los `File` admitidos. */
+		select: [files: File[]]
+		/**
+		 * Al elegir o soltar archivos que no cumplen `accept` o superan `max`; lleva los rechazados. Si hay de los dos,
+		 * se emite antes que `select`.
+		 */
+		reject: [files: RejectedFile[]]
+	}>()
 
 	const text = uiMessages().fileInput
 

@@ -12,9 +12,14 @@ import type { UIPartProps } from '../../types/theme'
 export type UIDiffLineKind = 'add' | 'context' | 'file' | 'hunk' | 'remove'
 
 /**
- * Props de `<UIDiff>`: un diff unificado, con cada línea marcada por su tipo en color y para los
- * lectores de pantalla. `ui` añade clases a sus slots: `base` (el `<pre>`), `line` y `empty` (el mensaje
- * sin cambios).
+ * Muestra un diff unificado, con las líneas añadidas y quitadas marcadas por color: cambios de una guía, de un archivo
+ * o de un texto. Para código sin comparar, `UICodeBlock`.
+ *
+ * Recibe el diff ya hecho, no compara dos textos. Sin `diff` pinta un párrafo con `emptyText`. Las líneas largas se
+ * desplazan en horizontal salvo con `wrap`. Funciona sin JavaScript.
+ *
+ * **Accesibilidad.** Es un `<pre>` con `label` como `aria-label` que recibe el foco, para desplazarlo con el teclado.
+ * Las líneas añadidas y quitadas llevan delante un texto para lectores de pantalla, así que no dependen del color.
  *
  * @since 1.8.0
  * @example
@@ -29,9 +34,12 @@ export type UIDiffProps = UIPartProps<
 		readonly diff: string
 		/** Nombre accesible del bloque. */
 		readonly label: string
-		/** Mensaje sin cambios. */
+		/** Lo que se escribe en lugar del bloque cuando no hay cambios; por defecto, el de los mensajes de UI. */
 		readonly emptyText?: string
-		/** Texto para lectores de pantalla ante cada tipo de línea. */
+		/**
+		 * Texto para lectores de pantalla delante de las líneas de cada tipo; las añadidas y las quitadas ya traen el de
+		 * los mensajes de UI.
+		 */
 		readonly lineLabels?: Readonly<Partial<Record<UIDiffLineKind, string>>>
 		/**
 		 * Parte las líneas largas en lugar de desplazarlas en horizontal, y el color de cada línea cubre todo el ancho del
