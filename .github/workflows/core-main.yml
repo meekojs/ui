@@ -24,17 +24,18 @@ jobs:
           repository: meekojs/meeko
           ref: main
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          version: 12.14.0
+          bun-version-file: package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - run: |
-          pnpm install --frozen-lockfile --filter @meekojs/meeko...
-          pnpm --filter @meekojs/meeko... build
+          bun install --frozen-lockfile
           mkdir -p "$RUNNER_TEMP/core"
-          pnpm --filter @meekojs/meeko pack --pack-destination "$RUNNER_TEMP/core"
+          cd packages/meeko
+          # Su `prepack` construye `dist/`; no depende de ningún otro paquete del workspace.
+          bun pm pack --destination "$RUNNER_TEMP/core"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-tarball
