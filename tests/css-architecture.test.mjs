@@ -87,6 +87,42 @@ test('a sheet reads left to right and right to left: no physical sides', () => {
 			}
 })
 
+/** The longhands that a shorthand sets again. Prettier sorts the declarations, so a wrong order can come from formatting. */
+const longhands = {
+	inset: /^(?:top|right|bottom|left|inset-)/,
+	'inset-inline': /^inset-inline-/,
+	'inset-block': /^inset-block-/,
+	margin: /^margin-/,
+	'margin-inline': /^margin-inline-/,
+	'margin-block': /^margin-block-/,
+	padding: /^padding-/,
+	'padding-inline': /^padding-inline-/,
+	'padding-block': /^padding-block-/,
+	border: /^border-(?!radius|.*-radius|spacing|collapse)/,
+	'border-radius': /^border-.*-radius$/,
+	background: /^background-/,
+	font: /^(?:font-|line-height$)/,
+	flex: /^flex-(?:grow|shrink|basis)$/,
+	overflow: /^overflow-[xy]$/,
+	transition: /^transition-/,
+	animation: /^animation-(?!timeline|range)/,
+	outline: /^outline-(?!offset)/,
+	gap: /^(?:row|column)-gap$/,
+}
+test('a shorthand comes before its longhands, which it would undo', () => {
+	const undone = [...sheets, ...shared, ...list('app/styles/*.css').map((path) => ({ path, tree: parseCss(read(path)) }))].flatMap((sheet) =>
+		rulesOf(sheet).flatMap(({ prelude, declarations }) =>
+			declarations.flatMap(([shorthand], index) =>
+				declarations
+					.slice(0, index)
+					.filter(([name]) => longhands[shorthand]?.test(name))
+					.map(([name]) => `${sheet.path} ${prelude}: ${shorthand} after ${name}`),
+			),
+		),
+	)
+	assert.deepEqual(undone, [])
+})
+
 test('a sheet that moves something says what it does with reduced motion, and names its animations', () => {
 	for (const { path, css, tree } of [...sheets, ...shared]) {
 		const blocks = [...walkCss(tree)]
