@@ -13,7 +13,10 @@
 
 	const props = defineProps<UIAppProps>()
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** La aplicación, normalmente `<MeekoOutlet />`: se pinta tal cual, seguida de los modales y los avisos. */
+		default: []
+	}>()
 
 	const modals = useModalHost()
 	const confirms = useModalConfirms()

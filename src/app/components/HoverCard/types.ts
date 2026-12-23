@@ -46,15 +46,22 @@ export interface HoverCardSnippets {
 export type HoverCardToggleEvent = PopoverToggleEvent
 
 /**
- * Props de `<UIHoverCard>`, una tarjeta con contenido rico (un avatar, un texto, enlaces) que se abre al señalar o
- * enfocar un enlace o un botón, para una vista previa: el perfil de una persona, el destino de un enlace. Es un
- * `<UITooltip>` con contenido interactivo: la capa es la de `<UIPopover mode="hint">`, pero la abre siempre el script
- * y no los *Interest Invokers* del navegador (`interestfor`), que la abrirían con un toque y la cerrarían al salir el
- * puntero aunque el foco del teclado siguiera dentro. Se abre tras `openDelay` milisegundos con
- * el puntero, y al instante con el foco del teclado; se queda abierta mientras el puntero o el foco estén en el
- * disparador o en ella, y se cierra `closeDelay` milisegundos después de que se vayan. `Esc` la cierra y devuelve el
- * foco al disparador. Un toque no la abre: el disparador sigue siendo el enlace o el botón de siempre. Es un
- * complemento: nada esencial puede estar sólo en la tarjeta. `ui` añade clases a sus slots: `base` y `trigger`.
+ * `<UIHoverCard>` es una tarjeta de vista previa (el perfil de una persona, el destino de un enlace) que aparece al
+ * señalar o enfocar un enlace o un botón. Es un complemento: el disparador funciona igual sin ella y nada esencial
+ * puede estar sólo dentro. Si la capa debe abrirse al pulsar, también con el dedo, usa `<UIPopover>`; para una frase de
+ * ayuda, `<UITooltip>`; para una tarea que exige atención, `<UIModal>` o `<UIDrawer>`.
+ *
+ * Con el puntero se abre tras `openDelay` y con el foco del teclado, al instante; no con un clic ni con un toque, así
+ * que en un móvil no se ve. Sigue abierta mientras el puntero o el foco estén en el disparador o en ella, y se cierra
+ * `closeDelay` después. La abre siempre el script, así que sin JavaScript no aparece.
+ *
+ * Con `lazy` su contenido no se monta ni pide datos hasta la primera apertura. Su ancho es `--ui-hover-card-width`,
+ * recortado en pantallas estrechas, y las esperas salen de `--ui-hover-card-open-delay` y
+ * `--ui-hover-card-close-delay`.
+ *
+ * **Accesibilidad.** El disparador no se describe con la tarjeta, y ésta no tiene papel salvo que le des `label`, que
+ * la convierte en un grupo con nombre. El foco no entra solo: se llega con `Tab` desde el disparador. `Esc` la cierra
+ * y, si el foco estaba dentro, lo devuelve al disparador.
  *
  * @since 1.15.0
  * @example

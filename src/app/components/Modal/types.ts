@@ -118,13 +118,27 @@ export type ModalResolver = (...request: ModalArgs) => Promise<ResolvedComponent
 export type ModalDismissReason = 'escape' | 'backdrop' | 'button' | 'native'
 
 /**
- * Props de `<UIModal>`, un `<dialog>` modal nativo con título, cuerpo y pie opcional. El diálogo es una superficie
- * elevada: lo que lleva dentro (campos, botones con `color="auto"`) toma los colores del diálogo y no los de la página
- * ni los de la superficie que lo abrió. Si lo abre `useModal()`, lo pinta `UIApp`, no el sitio de la llamada.
+ * `<UIModal>` es un `<dialog>` modal nativo, centrado, con título, cuerpo y pie: para una tarea corta o una decisión
+ * que detiene todo lo demás. Para navegación, filtros o un detalle que entra por un lado, `<UIDrawer>`; para algo
+ * anclado a un botón que no bloquea la página, `<UIPopover>`; para una vista previa al señalar, `<UIHoverCard>`; para
+ * un sí o un no, `useModal().confirm()`, y para los ajustes de la aplicación, `<UISettingsModal>`.
  *
- * Si algo de dentro espera datos (`await useApi(…)`) al abrirlo, sólo se ven el fondo y un indicador de carga, y el modal
- * entra cuando está listo; Escape y el fondo cancelan. El snippet `loading` lo muestra al instante con ese estado dentro.
- * Al cerrarlo, lo que se ve no cambia hasta que termina la salida, aunque la aplicación reinicie el contenido.
+ * El diálogo es una superficie elevada: lo que lleva dentro toma sus colores, no los de la página. Si lo abre
+ * `useModal()`, lo pinta `UIApp`. Sin JavaScript no se abre. Si el contenido espera datos al abrirlo, sólo se ven el
+ * fondo y un indicador, y el modal entra cuando está listo; con el snippet `loading` entra al instante. Durante esa
+ * primera espera `Esc` y el fondo lo cierran aunque los hayas desactivado, salvo que también esté `closeButton` en
+ * `false`.
+ *
+ * El ancho de cada `size` sale de `--ui-modal-width-sm`, `--ui-modal-width-md` y `--ui-modal-width-lg`, y
+ * `--ui-modal-stack-offset` y `--ui-modal-stack-scale` dicen cuánto retrocede el de debajo cuando hay varios. En
+ * pantallas estrechas ocupa el ancho disponible con un margen; si el contenido no cabe en alto, se desplaza el cuerpo,
+ * con el título y el pie fijos.
+ *
+ * **Accesibilidad.** `title` es un `<h2>` que nombra el diálogo y `description` lo describe. Al abrirse, el foco va al
+ * control con `autofocus` o al primero del contenido y del pie, y al botón de cierre si no hay otro; en táctil, si
+ * sería un campo de texto sin `autofocus`, lo recibe el diálogo para no levantar el teclado. La página queda inerte,
+ * `Esc` y un clic fuera lo cierran (`closeOnEscape`, `closeOnBackdrop`) y el foco vuelve a donde estaba.
+ *
  * @since 1.10.0
  * @example
  * ```html
@@ -134,9 +148,9 @@ export type ModalDismissReason = 'escape' | 'backdrop' | 'button' | 'native'
 export type UIModalProps = UIPartProps<
 	'base' | 'heading' | 'title' | 'description' | 'close' | 'body' | 'footer',
 	{
-		/** Nombre accesible del diálogo. */
+		/** Título visible y nombre accesible del diálogo. */
 		title: string
-		/** Descripción asociada mediante `aria-describedby`. */
+		/** Texto visible bajo el título, asociado mediante `aria-describedby`. */
 		description?: string
 		/** Ancho máximo del diálogo; `md` por defecto. */
 		size?: 'sm' | 'md' | 'lg'

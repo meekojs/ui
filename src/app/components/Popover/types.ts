@@ -143,8 +143,8 @@ export type PopoverSlots = {
  * ayuda. Ya montados hay `UIMenu` para menús de datos, `UITooltip` para una ayuda breve y `UIHoverCard` para una vista
  * previa.
  *
- * El contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con *CSS
- * anchor positioning*; un navegador que no lo tenga lo abre sin anclar. Con `mode="auto"` y `"manual"` el botón lo abre
+ * El contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con CSS
+ * anchor positioning; un navegador que no lo tenga lo abre sin anclar. Con `mode="auto"` y `"manual"` el botón lo abre
  * sin JavaScript. El modelo (`model="open"`) es la señal de apertura, y un `ref:` expone `show()`, `hide()` y
  * `toggle()`.
  *

@@ -19,7 +19,12 @@
 
 	const theme = uiTheme('copyButton', () => ({ class: ownClass, ui }))
 
-	const emit = defineEmits<{ copy: [value: string]; copyError: [error: unknown] }>()
+	const emit = defineEmits<{
+		/** Cuando la copia sale bien, con el texto copiado: el `value` que había al pulsar. */
+		copy: [value: string]
+		/** Cuando la copia falla, con el error. */
+		copyError: [error: unknown]
+	}>()
 
 	const text = uiMessages().copyButton
 

@@ -22,11 +22,36 @@
 
 	const theme = uiTheme('drawer', () => props)
 
-	const emit = defineEmits<{ close: []; ready: [] }>()
+	const emit = defineEmits<{
+		/** Cada vez que el panel se cierra, por cualquier vía, también desde `model`; no dice el motivo. */
+		close: []
+		/**
+		 * Cuando está abierto y su contenido listo: en cada apertura, y otra vez si el contenido vuelve a cargar mientras
+		 * sigue abierto.
+		 */
+		ready: []
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
-	const snippets = defineSnippets<{ default: [ready: boolean]; footer?: [ready: boolean]; loading?: []; error?: [error: Error, retry: () => void]; trigger?: [id: string] }>()
+	const snippets = defineSnippets<{
+		/** El cuerpo del panel, que se desplaza. Recibe `ready`, `false` mientras carga lo que espera. */
+		default: [ready: boolean]
+		/** Pie fijo bajo el cuerpo, para las acciones. Recibe `ready`. */
+		footer?: [ready: boolean]
+		/** Lo que se pinta en el cuerpo mientras carga lo que espera el contenido; sin él, un esqueleto. */
+		loading?: []
+		/**
+		 * Lo que se pinta en lugar del contenido que no se pudo cargar, con el error y `retry`, que vuelve a cargarlo;
+		 * sin él, un aviso con «Reintentar».
+		 */
+		error?: [error: Error, retry: () => void]
+		/**
+		 * Sustituye al botón que pinta Meeko. Recibe el `id` del `<dialog>`, para un botón con `command="show-modal"` y
+		 * `commandfor`.
+		 */
+		trigger?: [id: string]
+	}>()
 
 	const generated = useId()
 	const text = uiMessages().drawer

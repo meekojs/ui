@@ -16,7 +16,13 @@
 
 	const theme = uiTheme('tour', () => props)
 
-	const emit = defineEmits<{ close: [reason: UITourCloseReason, step: number] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona lo termina, lo omite o lo descarta, con el motivo y la posición en `items` del paso en el que
+		 * estaba. No se emite al cerrarlo desde `model`.
+		 */
+		close: [reason: UITourCloseReason, step: number]
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
