@@ -18,7 +18,7 @@
 
 	const classes = computed(() => {
 		const look = variant ?? theme.defaults?.variant ?? 'default'
-		return ['ui-component ui-marker', look !== 'default' && `ui-marker--variant-${look}`, look === 'separator' && 'ui-separator ui-separator--horizontal ui-separator--labeled', theme.ui.base, theme.class]
+		return ['ui-component ui-marker', look !== 'default' && `ui-marker--variant-${look}`, look === 'separator' && 'ui-separator ui-separator--orientation-horizontal ui-separator--labeled', theme.ui.base, theme.class]
 	})
 	// The name of an icon of the package, or the `d` of a path on the grid of 16 by 16.
 	const path = computed(() => (icon === undefined ? undefined : Object.hasOwn(icons, icon) ? icons[icon as keyof typeof icons] : icon))

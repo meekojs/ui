@@ -47,7 +47,7 @@ test('variant and size choose the recipe, and ui and class add to it', { timeout
 	assert.ok(itemTheme({ size: 'sm' }).media().split(' ').includes('size-(--ui-item-media-size-sm)'))
 	assert.ok(itemTheme().base().split(' ').includes('border-transparent'), 'every variant has a border, so none moves the content')
 	const html = await renderComponent(context, 'Item', `<Component title="Ana" variant="muted" size="sm" class="mine" bind:ui="{ title: 'my-title' }">${media}</Component>`)
-	assert.match(html, /^<div class="[^"]*\bui-item--sm ui-item--muted\b[^"]* mine"/)
+	assert.match(html, /^<div class="[^"]*\bui-item--size-sm ui-item--variant-muted\b[^"]* mine"/)
 	assert.match(html, /<p[^>]*class="[^"]*\bui-item__title\b[^"]* my-title"/)
 })
 
@@ -66,21 +66,21 @@ test('a group is a list of rows: a <ul role="list"> whose items are <li>, and ro
 	assert.match(html, /^<ul(?=[^>]*\srole="list")(?=[^>]*\saria-label="Team")[^>]*class="[^"]*\bui-item-group\b/)
 	assert.equal([...html.matchAll(/<li\b/g)].length, 2)
 	assert.doesNotMatch(html, /<div[^>]*class="[^"]*\bui-item-group\b/, 'the rows of a list are not divs')
-	assert.match(html, /^<ul[^>]*class="[^"]*\bui-item-group--divided\b/)
-	assert.equal(styleOf(groupSheet, '.ui-item-group--divided')['--ui-item-radius'], '0', 'the group takes the corners of its rows')
+	assert.match(html, /^<ul[^>]*class="[^"]*\bui-item-group--layout-divided\b/)
+	assert.equal(styleOf(groupSheet, '.ui-item-group--layout-divided')['--ui-item-radius'], '0', 'the group takes the corners of its rows')
 	assert.equal(styleOf(sheet, '.ui-item')['border-radius'], 'var(--ui-item-radius, var(--ui-radius-md))', 'and a row reads them from the group')
-	assert.equal(styleOf(groupSheet, '.ui-item-group--card > :not(:last-child)')['border-block-end-color'], 'var(--ui-border)')
+	assert.equal(styleOf(groupSheet, '.ui-item-group--layout-card > :not(:last-child)')['border-block-end-color'], 'var(--ui-border)')
 })
 
 test('a spaced group keeps the corners of its rows, a card is a box, and an item alone is a div', async (context) => {
 	const spaced = await renderComponent(context, 'ItemGroup', '<Component layout="spaced"><Item as="li" title="Ana" variant="outline" /></Component>', { also: ['Item'] })
-	assert.match(spaced, /<ul[^>]*class="[^"]*\bui-item-group--spaced\b/)
+	assert.match(spaced, /<ul[^>]*class="[^"]*\bui-item-group--layout-spaced\b/)
 	assert.doesNotMatch(spaced, /ui-item-group--(?:divided|card)/)
 	const alone = await renderComponent(context, 'Item', '<Component title="Ana" />')
 	assert.match(alone, /^<div\b/)
 	const card = await renderComponent(context, 'ItemGroup', '<Component layout="card"><Item as="li" title="Ana" /></Component>', { also: ['Item'] })
-	assert.match(card, /^<ul[^>]*class="(?=[^"]*\bui-item-group--card\b)(?=[^"]*\bui-surface-neutral\b)/)
-	assert.equal(styleOf(groupSheet, '.ui-item-group--card').overflow, 'hidden')
+	assert.match(card, /^<ul[^>]*class="(?=[^"]*\bui-item-group--layout-card\b)(?=[^"]*\bui-surface-neutral\b)/)
+	assert.equal(styleOf(groupSheet, '.ui-item-group--layout-card').overflow, 'hidden')
 	assert.ok(itemGroupTheme({ layout: 'card' }).split(' ').includes('rounded-lg'))
 })
 
@@ -151,7 +151,7 @@ test('a group can be an ordered list with a name, closed by lines, in columns an
 	assert.match(html, /^<ol(?=[^>]*\srole="list")(?=[^>]*\saria-label="Steps")[^>]*class="(?=[^"]*\bui-item-group--columns-2\b)(?=[^"]*\bui-item-group--bordered\b)(?=[^"]*\bui-item-group--flush\b)/)
 	assert.equal(styleOf(groupSheet, '.ui-item-group--flush')['--ui-item-padding-x'], '0')
 	assert.equal(styleOf(groupSheet, '.ui-item-group--bordered')['border-width'], 'var(--ui-border-width) 0')
-	const grid = '.ui-item-group--divided:is(.ui-item-group--columns-2, .ui-item-group--columns-3)'
+	const grid = '.ui-item-group--layout-divided:is(.ui-item-group--columns-2, .ui-item-group--columns-3)'
 	assert.equal(styleOf(groupSheet, `${grid} > *`)['border-block-start-color'], 'var(--ui-border)', 'in a grid every cell opens with its line')
 	assert.equal(styleOf(groupSheet, `${grid}.ui-item-group--bordered`)['border-block-start-width'], '0', 'the first line is the one of the list')
 	assert.equal([...html.matchAll(/<li\b/g)].length, 2)

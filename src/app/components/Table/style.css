@@ -156,7 +156,7 @@
 
 	/* `layout="grid"`: rows of a subgrid, where the browser has it, so the columns line up across the whole table. */
 	@supports (grid-template-columns: subgrid) {
-		.ui-table--grid > .ui-table__table {
+		.ui-table--layout-grid > .ui-table__table {
 			display: grid;
 			grid-template-columns: var(--table-columns);
 

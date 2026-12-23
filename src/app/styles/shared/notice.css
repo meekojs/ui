@@ -22,10 +22,6 @@
 			--_dismiss-hover: var(--ui-color-gray-a4);
 			--_dismiss-hover-color: var(--ui-tone-contrast);
 		}
-		/* `surface`, a CSS color of the instance: its scale replaces the tone of `color`. */
-		&.tone-custom {
-			--ui-tone-source: var(--ui-surface-source);
-		}
 	}
 
 	/* As tall as the first line; a direct <svg> is drawn with lines. */

@@ -30,7 +30,7 @@
 </script>
 
 <template>
-	<div bind:class="['ui-component ui-blog-posts', `ui-blog-posts--${layout()}`, theme.ui.base, theme.class]">
+	<div bind:class="['ui-component ui-blog-posts', `ui-blog-posts--layout-${layout()}`, theme.ui.base, theme.class]">
 		<ul
 			if:when="props.posts.length"
 			bind:aria-label="props.label"

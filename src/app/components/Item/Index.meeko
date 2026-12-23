@@ -37,10 +37,10 @@
 		is="tag.value"
 		bind:class="[
 			'ui-component ui-item',
-			`ui-item--${size ?? theme.defaults?.size ?? 'md'}`,
-			`ui-item--${variant ?? theme.defaults?.variant ?? 'default'}`,
+			`ui-item--size-${size ?? theme.defaults?.size ?? 'md'}`,
+			`ui-item--variant-${variant ?? theme.defaults?.variant ?? 'default'}`,
 			mediaVariant && `ui-item--media-${mediaVariant}`,
-			{ 'ui-item--split': orientation === 'split', 'ui-item--linked': linked.value || pressable.value, 'ui-item--selected': selected },
+			{ 'ui-item--orientation-split': orientation === 'split', 'ui-item--linked': linked.value || pressable.value, 'ui-item--selected': selected },
 			tone.value,
 			theme.ui.base,
 			theme.class,

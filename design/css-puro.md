@@ -69,17 +69,17 @@ Desaparecen de la API pública las recetas (`buttonTheme`…), `defineTheme`, `a
 
 Todo lleva `ui-`, en inglés y en kebab-case. La forma dice qué es cada clase:
 
-| Forma                       | Qué es                                     | Ejemplo                             |
-| --------------------------- | ------------------------------------------ | ----------------------------------- |
-| `ui-<componente>`           | Raíz de un componente                      | `ui-card`, `ui-data-table`          |
-| `ui-<componente>__<parte>`  | Una parte; el mismo nombre que en `ui`     | `ui-card__header`                   |
-| `ui-<componente>--<opción>` | Una opción que sólo tiene ese componente   | `ui-table--grid`, `ui-button--icon` |
-| `ui-<eje>-<valor>`          | Una prop compartida; el eje es la prop     | `ui-size-md`, `ui-radius-lg`        |
-| `ui-<pieza>`                | Una pieza compartida                       | `ui-focus-ring`, `ui-notice`        |
-| `--ui-<componente>-<cosa>`  | Variable pública, para personalizar        | `--ui-card-padding`                 |
-| `--_<cosa>`                 | Variable privada, que nadie debe tocar     | `--_size-height`                    |
-| `@keyframes ui-<c>-<gesto>` | Animación                                  | `ui-skeleton-pulse`                 |
-| `data-ui-<cosa>`            | Gancho de JavaScript, nunca para dar color | `data-ui-tabs-active`               |
+| Forma                       | Qué es                                     | Ejemplo                                    |
+| --------------------------- | ------------------------------------------ | ------------------------------------------ |
+| `ui-<componente>`           | Raíz de un componente                      | `ui-card`, `ui-data-table`                 |
+| `ui-<componente>__<parte>`  | Una parte; el mismo nombre que en `ui`     | `ui-card__header`                          |
+| `ui-<componente>--<opción>` | Una opción que sólo tiene ese componente   | `ui-table--layout-grid`, `ui-button--icon` |
+| `ui-<eje>-<valor>`          | Una prop compartida; el eje es la prop     | `ui-size-md`, `ui-radius-lg`               |
+| `ui-<pieza>`                | Una pieza compartida                       | `ui-focus-ring`, `ui-notice`               |
+| `--ui-<componente>-<cosa>`  | Variable pública, para personalizar        | `--ui-card-padding`                        |
+| `--_<cosa>`                 | Variable privada, que nadie debe tocar     | `--_size-height`                           |
+| `@keyframes ui-<c>-<gesto>` | Animación                                  | `ui-skeleton-pulse`                        |
+| `data-ui-<cosa>`            | Gancho de JavaScript, nunca para dar color | `data-ui-tabs-active`                      |
 
 **Por qué `__` y `--`:** con un solo guion, `ui-page-header` podría ser la cabecera de `UIPage` o el componente `UIPageHeader`. Hoy no choca ningún nombre, pero sólo un humano sabría distinguirlos. Con los separadores, una prueba comprueba que cada clase pertenece a la carpeta donde está escrita.
 

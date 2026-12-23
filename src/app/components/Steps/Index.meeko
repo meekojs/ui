@@ -28,9 +28,9 @@
 	const classes = computed(() => [
 		'ui-component ui-steps',
 		look({ color }, theme.defaults, { color: 'primary' }),
-		`ui-steps--${kind.value}`,
-		`ui-steps--${size ?? theme.defaults?.size ?? 'md'}`,
-		{ 'ui-steps--horizontal': layout.value === 'horizontal' },
+		`ui-steps--variant-${kind.value}`,
+		`ui-steps--size-${size ?? theme.defaults?.size ?? 'md'}`,
+		{ 'ui-steps--orientation-horizontal': layout.value === 'horizontal' },
 		theme.ui.base,
 		theme.class,
 	])

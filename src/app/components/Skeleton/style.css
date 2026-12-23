@@ -24,12 +24,12 @@
 	.ui-skeleton__line--fill {
 		height: 100%;
 	}
-	.ui-skeleton__line--circle {
+	.ui-skeleton__line--shape-circle {
 		border-radius: var(--ui-radius-full);
 		width: var(--ui-skeleton-circle-size);
 		height: var(--ui-skeleton-circle-size);
 	}
-	.ui-skeleton__line--rect {
+	.ui-skeleton__line--shape-rect {
 		border-radius: var(--ui-radius-md);
 		height: var(--ui-skeleton-rect-height);
 	}

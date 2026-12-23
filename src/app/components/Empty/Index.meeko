@@ -17,7 +17,7 @@
 	<div
 		bind:class="[
 			'ui-component ui-empty',
-			{ 'ui-empty--panel': props.layout === 'panel' },
+			{ 'ui-empty--layout-panel': props.layout === 'panel' },
 			props.surface ? 'ui-surface ui-custom-surface' : props.layout === 'panel' && 'ui-surface-neutral',
 			theme.ui.base,
 			theme.class,

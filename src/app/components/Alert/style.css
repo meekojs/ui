@@ -1,4 +1,5 @@
 /* A message in the page. Its box is the shared notice; `banner` is a strip from side to side, with a container inside. */
+@import '../../styles/shared/custom-surface.css';
 @import '../../styles/shared/notice.css';
 
 @layer ui.components {

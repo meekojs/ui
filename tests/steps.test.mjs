@@ -37,7 +37,7 @@ test('UISteps is an ordered list with one item per step, numbered, and a name th
 	const list = element(html, 'ol')
 	assert.equal(list.attributes['aria-label'], 'Proceso')
 	assert.equal(list.attributes.id, 'steps')
-	for (const name of ['ui-component', 'ui-steps', 'tone-primary', 'ui-steps--numbered', 'ui-steps--md', 'ui-steps--horizontal']) assert.ok(list.classes.includes(name), name)
+	for (const name of ['ui-component', 'ui-steps', 'tone-primary', 'ui-steps--variant-numbered', 'ui-steps--size-md', 'ui-steps--orientation-horizontal']) assert.ok(list.classes.includes(name), name)
 	const items = itemsOf(html)
 	assert.equal(items.length, 3)
 	items.forEach((item, index) => assert.match(item, new RegExp(`<span[^>]*ui-steps__indicator[^>]*>${index + 1}\\s*</span>`), 'the indicator has its number'))
@@ -116,22 +116,22 @@ test('the indicator is painted by the status: solid, soft with a border of the t
 test('a timeline is vertical, whatever orientation says, and shows the date of each step', async (context) => {
 	const html = await page(context, `<UISteps variant="timeline" orientation="horizontal" bind:items="${steps}" />`)
 	const list = element(html, 'ol')
-	assert.ok(!list.classes.includes('ui-steps--horizontal') && list.classes.includes('ui-steps--timeline'))
+	assert.ok(!list.classes.includes('ui-steps--orientation-horizontal') && list.classes.includes('ui-steps--variant-timeline'))
 	assert.match(html, /<span[^>]*class="ui-steps__date"[^>]*>1 mar<\/span>/)
-	assert.equal(styleOf(sheet, '.ui-steps--timeline > .ui-steps__item')['padding-block-end'], 'var(--ui-space-8)')
+	assert.equal(styleOf(sheet, '.ui-steps--variant-timeline > .ui-steps__item')['padding-block-end'], 'var(--ui-space-8)')
 })
 
 test('orientation vertical keeps a numbered list in a column', async (context) => {
 	const list = element(await page(context, `<UISteps orientation="vertical" bind:items="${steps}" />`), 'ol')
-	assert.ok(!list.classes.includes('ui-steps--horizontal'))
+	assert.ok(!list.classes.includes('ui-steps--orientation-horizontal'))
 })
 
 test('the list variant has a numeral, rows separated by a line and no indicator or connector, and aside takes the item and its index', async (context) => {
 	const html = await page(context, `<UISteps variant="list" bind:items="${steps}"><snippet name="aside" params="item, index"><b>{item.title}:{index}</b></snippet></UISteps>`)
 	const list = element(html, 'ol')
-	assert.ok(!list.classes.includes('ui-steps--horizontal') && list.classes.includes('ui-steps--list'))
-	assert.match(styleOf(sheet, '.ui-steps--list')['border-block-start'], /var\(--ui-border\)$/)
-	assert.match(styleOf(sheet, '.ui-steps--list > .ui-steps__item')['border-block-end'], /var\(--ui-border\)$/)
+	assert.ok(!list.classes.includes('ui-steps--orientation-horizontal') && list.classes.includes('ui-steps--variant-list'))
+	assert.match(styleOf(sheet, '.ui-steps--variant-list')['border-block-start'], /var\(--ui-border\)$/)
+	assert.match(styleOf(sheet, '.ui-steps--variant-list > .ui-steps__item')['border-block-end'], /var\(--ui-border\)$/)
 	const items = itemsOf(html)
 	assert.equal(items.length, 3)
 	items.forEach((item, index) => {
@@ -142,7 +142,7 @@ test('the list variant has a numeral, rows separated by a line and no indicator 
 	assert.match(items[1], /<b[^>]*>Pago:1<\/b>/)
 	assert.doesNotMatch(await page(context, `<UISteps bind:items="${steps}" />`), /ui-steps__aside/, 'no aside without the snippet')
 	assert.ok(
-		sheet.some(({ selector, declarations }) => selector === '.ui-steps--list > .ui-steps__item' && declarations['grid-template-columns'] === 'var(--ui-space-12) minmax(0, 1fr) auto'),
+		sheet.some(({ selector, declarations }) => selector === '.ui-steps--variant-list > .ui-steps__item' && declarations['grid-template-columns'] === 'var(--ui-space-12) minmax(0, 1fr) auto'),
 		'the aside is the third column from sm',
 	)
 })
@@ -167,27 +167,27 @@ test('the list variant shows the check in the numeral of a completed step, and e
 test('color, size and the slots of ui reach the list, the indicators and the texts', async (context) => {
 	const html = await page(context, `<UISteps color="success" size="sm" class="mine" bind:current="0" bind:items="${steps}" bind:ui="{ base: 'my-base', item: 'my-item', indicator: 'my-indicator', title: 'my-title', description: 'my-description', connector: 'my-connector' }" />`)
 	const list = element(html, 'ol')
-	for (const name of ['tone-success', 'ui-steps--sm', 'mine', 'my-base']) assert.ok(list.classes.includes(name), name)
+	for (const name of ['tone-success', 'ui-steps--size-sm', 'mine', 'my-base']) assert.ok(list.classes.includes(name), name)
 	for (const name of ['my-item', 'my-indicator', 'my-title', 'my-description', 'my-connector']) assert.match(html, new RegExp(`class="[^"]*\\b${name}\\b`), name)
 })
 
 test('the dots take their size from the variant', () => {
 	const size = (selector) => styleOf(sheet, selector)['--_indicator']
-	assert.equal(size('.ui-steps--md.ui-steps--dots'), 'var(--ui-space-4)')
-	assert.equal(size('.ui-steps--sm.ui-steps--dots'), 'calc(var(--ui-space-1) * 3.5)')
-	assert.equal(size('.ui-steps--md'), 'var(--ui-space-8)')
+	assert.equal(size('.ui-steps--size-md.ui-steps--variant-dots'), 'var(--ui-space-4)')
+	assert.equal(size('.ui-steps--size-sm.ui-steps--variant-dots'), 'calc(var(--ui-space-1) * 3.5)')
+	assert.equal(size('.ui-steps--size-md'), 'var(--ui-space-8)')
 })
 
 test('ui.defaults.steps gives variant, orientation, size, color, class and ui, the instance wins, and it is validated', async (context) => {
 	const defaults = { steps: { variant: 'dots', orientation: 'vertical', size: 'sm', color: 'info', class: 'app-steps', ui: { title: 'app-title' } } }
 	validateDefaults(defaults)
 	const themed = element(await page(context, `<UISteps bind:items="${steps}" />`, { defaults }), 'ol')
-	assert.ok(!themed.classes.includes('ui-steps--horizontal'), 'vertical')
-	for (const name of ['tone-info', 'app-steps', 'ui-steps--dots', 'ui-steps--sm']) assert.ok(themed.classes.includes(name), name)
+	assert.ok(!themed.classes.includes('ui-steps--orientation-horizontal'), 'vertical')
+	for (const name of ['tone-info', 'app-steps', 'ui-steps--variant-dots', 'ui-steps--size-sm']) assert.ok(themed.classes.includes(name), name)
 	assert.match(await page(context, `<UISteps bind:items="${steps}" />`, { defaults }), /class="[^"]*\bapp-title\b/)
 	const own = element(await page(context, `<UISteps variant="numbered" color="danger" bind:items="${steps}" />`, { defaults }), 'ol')
 	assert.ok(own.classes.includes('tone-danger'))
-	assert.ok(own.classes.includes('ui-steps--numbered') && own.classes.includes('ui-steps--sm'), 'the size of the defaults, with the variant of the instance')
+	assert.ok(own.classes.includes('ui-steps--variant-numbered') && own.classes.includes('ui-steps--size-sm'), 'the size of the defaults, with the variant of the instance')
 	assert.throws(() => validateDefaults({ steps: { variant: 'bars' } }), /invalid defaults\.steps\.variant/)
 	assert.throws(() => validateDefaults({ steps: { ui: { rail: 'x' } } }), /unknown slot rail in defaults\.steps\.ui/)
 })

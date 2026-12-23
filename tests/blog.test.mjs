@@ -53,15 +53,15 @@ test('UIBlogPosts: layout, featured and headingLevel place the entries, and ui.d
 	const [first, second] = tags(html, /^<article\b/).map(classes)
 	assert.ok(first.includes('ui-blog-posts__item--featured') && !second.includes('ui-blog-posts__item--featured'))
 	assert.ok(underApp(sheet), 'a utility or a rule of the app wins')
-	assert.equal(styleOf(sheet, '.ui-blog-posts--grid > .ui-blog-posts__list > li > .ui-blog-posts__item--featured')['grid-column'], '1 / -1')
+	assert.equal(styleOf(sheet, '.ui-blog-posts--layout-grid > .ui-blog-posts__list > li > .ui-blog-posts__item--featured')['grid-column'], '1 / -1')
 	assert.equal(tags(html, /^<h3\b/).length, 2)
 	const list = async (attributes) => classes(tag(await renderPosts(context, [bare], attributes, { defaults: { blogPosts: { layout: 'grid' } } }), /^<ul\b/))
 	const root = async (attributes) => classes(tag(await renderPosts(context, [bare], attributes, { defaults: { blogPosts: { layout: 'grid' } } }), /^<div\b/))
 	assert.ok((await list('')).includes('ui-blog-posts__list'))
-	assert.ok((await root('')).includes('ui-blog-posts--grid'))
-	assert.ok((await root('layout="list"')).includes('ui-blog-posts--list'))
+	assert.ok((await root('')).includes('ui-blog-posts--layout-grid'))
+	assert.ok((await root('layout="list"')).includes('ui-blog-posts--layout-list'))
 	assert.ok(
-		sheet.some(({ selector, declarations }) => selector === '.ui-blog-posts--grid > .ui-blog-posts__list' && declarations['grid-template-columns'] === 'repeat(2, minmax(0, 1fr))'),
+		sheet.some(({ selector, declarations }) => selector === '.ui-blog-posts--layout-grid > .ui-blog-posts__list' && declarations['grid-template-columns'] === 'repeat(2, minmax(0, 1fr))'),
 		'a grid has columns by the width of the list',
 	)
 })

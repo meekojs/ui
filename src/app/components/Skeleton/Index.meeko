@@ -26,7 +26,7 @@
 		return Array.from({ length: Math.max(0, Math.min(100, Math.floor(count))) }, (_, index) => index)
 	})
 	/** The classes of the bar of one line. */
-	const bar = (line: number) => ['ui-skeleton__line', block.value ? `ui-skeleton__line--${block.value}` : `ui-skeleton__line--width-${props.widths?.[line] ?? 'full'}`, sized.value && props.lines === undefined && !block.value && !rows.value && 'ui-skeleton__line--fill', theme.ui.line]
+	const bar = (line: number) => ['ui-skeleton__line', block.value ? `ui-skeleton__line--shape-${block.value}` : `ui-skeleton__line--width-${props.widths?.[line] ?? 'full'}`, sized.value && props.lines === undefined && !block.value && !rows.value && 'ui-skeleton__line--fill', theme.ui.line]
 </script>
 
 <template>

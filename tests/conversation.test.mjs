@@ -149,7 +149,7 @@ test('a marker is static text, a live status or a separator with a label, and it
 	assert.equal([...spinner.matchAll(/role="status"/g)].length, 1, 'one live region, not two')
 	const separator = element(await renderComponent(context, 'Marker', '<Component variant="separator" label="Ayer" />'), 'div')
 	assert.ok(
-		['ui-separator', 'ui-separator--horizontal', 'ui-separator--labeled'].every((name) => separator.classes.includes(name)),
+		['ui-separator', 'ui-separator--orientation-horizontal', 'ui-separator--labeled'].every((name) => separator.classes.includes(name)),
 		'it draws the lines of a separator with a label',
 	)
 	assert.equal(styleOf(await sheetRules('components/Marker/style.css'), '.ui-marker--variant-border').border, 'var(--ui-border-width) solid var(--ui-border)')

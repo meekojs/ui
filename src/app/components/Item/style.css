@@ -15,29 +15,29 @@
 		color: var(--ui-foreground);
 		font-family: var(--ui-font-sans);
 	}
-	.ui-item--sm {
+	.ui-item--size-sm {
 		--_media-size: var(--ui-item-media-size-sm);
 		--_title-size: var(--ui-font-size-md);
 		gap: var(--ui-space-3);
 		padding: var(--ui-space-2) var(--ui-item-padding-x, var(--ui-space-3));
 	}
-	.ui-item--md {
+	.ui-item--size-md {
 		--_media-size: var(--ui-item-media-size-md);
 		--_title-size: var(--ui-font-size-lg);
 		gap: var(--ui-space-4);
 		padding: var(--ui-space-3) var(--ui-item-padding-x, var(--ui-space-4));
 	}
 	/* The row of an editorial list: more air, a title of card and a description of reading. */
-	.ui-item--lg {
+	.ui-item--size-lg {
 		--_media-size: var(--ui-item-media-size-md);
 		--_title-size: var(--ui-font-size-xl);
 		gap: var(--ui-space-4) var(--ui-space-6);
 		padding: var(--ui-space-6) var(--ui-item-padding-x, var(--ui-space-6));
 	}
-	.ui-item--outline {
+	.ui-item--variant-outline {
 		border-color: var(--ui-border);
 	}
-	.ui-item--muted {
+	.ui-item--variant-muted {
 		background-color: var(--ui-panel);
 	}
 
@@ -102,7 +102,7 @@
 		font-size: var(--_title-size);
 		line-height: var(--ui-line-height-snug);
 	}
-	.ui-item--lg > .ui-item__content > .ui-item__header > .ui-item__title {
+	.ui-item--size-lg > .ui-item__content > .ui-item__header > .ui-item__title {
 		font-weight: var(--ui-font-weight-semibold);
 	}
 	/* The link or the button of the title, without the look of one: it is the row, which its `::after` covers. */
@@ -147,7 +147,7 @@
 		font-size: var(--ui-font-size-sm);
 		line-height: var(--ui-line-height-normal);
 	}
-	.ui-item--lg > .ui-item__content > .ui-item__description {
+	.ui-item--size-lg > .ui-item__content > .ui-item__description {
 		font-size: var(--ui-font-size-lg);
 	}
 	/* Positioned, so they are above the stretched link and what they hold can be clicked. */
@@ -177,7 +177,7 @@
 
 	/* The title and its metadata in the first column and the rest in the second, from `--breakpoint-compact`. */
 	@media (width >= 40rem) {
-		.ui-item--split > .ui-item__content {
+		.ui-item--orientation-split > .ui-item__content {
 			display: grid;
 			grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
 			gap: var(--ui-space-1) var(--ui-space-6);
@@ -195,7 +195,7 @@
 	.ui-item--tinted {
 		background-color: var(--ui-tone-3);
 
-		&.ui-item--outline {
+		&.ui-item--variant-outline {
 			border-color: var(--ui-tone-7);
 		}
 	}

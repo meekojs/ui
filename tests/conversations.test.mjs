@@ -167,7 +167,7 @@ test('UIConversations: `hidePicture` also leaves the picture out of the loading 
 	const shown = await renderGroup(context, ['Conversations'], `<UIConversations loading bind:items="[]" />`)
 	const hidden = await renderGroup(context, ['Conversations'], `<UIConversations loading hidePicture bind:items="[]" />`)
 	assert.ok(shown.length > hidden.length)
-	assert.ok(shown.includes('ui-skeleton__line--circle') && !hidden.includes('ui-skeleton__line--circle'))
+	assert.ok(shown.includes('ui-skeleton__line--shape-circle') && !hidden.includes('ui-skeleton__line--shape-circle'))
 })
 
 const now = Date.parse('2026-12-12T18:00:00Z')

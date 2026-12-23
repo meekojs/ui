@@ -44,8 +44,8 @@ for (const [shape, look] of [
 	test(`UISkeleton shape ${shape} is a single block whatever the lines`, async (context) => {
 		const html = await page(context, `<UISkeleton shape="${shape}" bind:lines="5" />`)
 		assert.equal(bars(html).length, 1)
-		assert.ok(element(html, 'span').classes.includes(`ui-skeleton__line--${shape}`))
-		assert.equal(styleOf(await sheet(), `.ui-skeleton__line--${shape}`)['border-radius'], look)
+		assert.ok(element(html, 'span').classes.includes(`ui-skeleton__line--shape-${shape}`))
+		assert.equal(styleOf(await sheet(), `.ui-skeleton__line--shape-${shape}`)['border-radius'], look)
 		assert.equal(element(html, 'div').attributes.role, 'status')
 	})
 }

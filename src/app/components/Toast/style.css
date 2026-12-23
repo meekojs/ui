@@ -2,6 +2,7 @@
  * A notification: in the host of <UIApp>, which places it, or alone as a popover in the corner. Both slide in from the
  * end of the line. Its exit is a View Transition (styles/view-transitions.css).
  */
+@import '../../styles/shared/custom-surface.css';
 @import '../../styles/shared/notice.css';
 
 @layer ui.components {

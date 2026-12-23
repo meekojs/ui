@@ -13,7 +13,7 @@
 		line-height: var(--ui-line-height-normal);
 		font-family: var(--ui-font-sans);
 	}
-	.ui-empty--panel {
+	.ui-empty--layout-panel {
 		border: var(--ui-border-width) solid var(--ui-border);
 		border-radius: var(--ui-radius-lg);
 		padding: var(--ui-space-6);

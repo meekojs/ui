@@ -31,7 +31,7 @@
 		const painted = neutral ? { root: 'ui-surface-raised', content: undefined } : surfaceClasses(kind, 'custom')
 		return {
 			content: painted.content,
-			root: [look({ variant: kind, color: props.surface ? undefined : props.color }, undefined, { variant: 'soft', color: props.surface ? undefined : 'neutral' }), props.surface && 'tone-custom', painted.root],
+			root: [look({ variant: kind, color: props.surface ? undefined : props.color }, undefined, { variant: 'soft', color: props.surface ? undefined : 'neutral' }), props.surface && 'tone-custom ui-custom-paint', painted.root],
 		}
 	})
 	const visible = signal(true)

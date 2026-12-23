@@ -64,9 +64,9 @@ test('UIAlert takes color="auto" and surface, which replaces the tone, the surfa
 	// The root of `auto` reads the accent of its parent and paints with it; its content declares the context.
 	assert.ok(auto.includes('tone-auto') && auto.includes('ui-paint-solid') && auto.includes('ui-variant-solid') && !auto.some((name) => name.startsWith('ui-surface')))
 	assert.match(html, /<div class="[^"]*\bui-context-solid\b[^"]*"><div class="[^"]*"><p class="[^"]*">A<\/p>/, 'the content of the auto alert declares the context')
-	for (const name of ['tone-custom', 'ui-paint-solid', 'ui-variant-solid']) assert.ok(custom.includes(name), name)
+	for (const name of ['tone-custom', 'ui-custom-paint', 'ui-paint-solid', 'ui-variant-solid']) assert.ok(custom.includes(name), name)
 	// The source of the custom tone is the color of the instance.
-	assert.equal(styleOf(await sheetRules('styles/shared/notice.css'), '.ui-notice.tone-custom')['--ui-tone-source'], 'var(--ui-surface-source)')
+	assert.equal(styleOf(await sheetRules('styles/shared/custom-surface.css'), '.ui-custom-paint')['--ui-tone-source'], 'var(--ui-surface-source)')
 	// One tone only: the custom one replaces that of `color`.
 	for (const name of ['tone-danger', 'ui-surface', 'ui-paint-soft', 'ui-variant-soft']) assert.ok(!custom.includes(name), `${name} gives way to the custom surface`)
 	assert.ok(plain.includes('ui-surface-neutral') && plain.includes('tone-neutral'))
@@ -97,8 +97,8 @@ test('UIAlert layout="banner" is a strip with only its bottom border and a conta
 test('UIEmpty is a neutral surface as a panel, paints nothing inline, and takes surface in both', async (context) => {
 	const html = await render(context, '<UIEmpty title="A" layout="panel" /><UIEmpty title="B" /><UIEmpty title="C" surface="oklch(70% 0.1 200)" />')
 	const [panel, inline, custom] = classesOf(html, 'div')
-	assert.ok(panel.includes('ui-surface-neutral') && panel.includes('ui-empty--panel'))
-	assert.match(styleOf(await sheetRules('components/Empty/style.css'), '.ui-empty--panel').border, /var\(--ui-border\)$/)
+	assert.ok(panel.includes('ui-surface-neutral') && panel.includes('ui-empty--layout-panel'))
+	assert.match(styleOf(await sheetRules('components/Empty/style.css'), '.ui-empty--layout-panel').border, /var\(--ui-border\)$/)
 	assert.deepEqual(surfacesOf(inline), [], 'inline reads the context of its parent')
 	assert.ok(custom.includes('ui-surface') && custom.includes('ui-custom-surface') && !custom.includes('ui-surface-neutral'))
 	assert.match(html, /<div[^>]*style="--ui-surface-source: oklch\(70% 0\.1 200\)"/)

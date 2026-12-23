@@ -16,7 +16,7 @@
 
 	const decorative = computed(() => props.decorative !== false)
 	const labeled = computed(() => Boolean(props.label) || Boolean(snippets.default))
-	const classes = computed(() => ['ui-component ui-separator', `ui-separator--${props.orientation ?? 'horizontal'}`, labeled.value && 'ui-separator--labeled', theme.ui.base, theme.class])
+	const classes = computed(() => ['ui-component ui-separator', `ui-separator--orientation-${props.orientation ?? 'horizontal'}`, labeled.value && 'ui-separator--labeled', theme.ui.base, theme.class])
 </script>
 
 <template>

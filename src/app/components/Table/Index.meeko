@@ -80,7 +80,7 @@
 		bind:class="[
 			'ui-component ui-table ui-focus-ring ui-prose-block',
 			`ui-table--density-${props.density ?? theme.defaults?.density ?? 'normal'}`,
-			{ 'ui-table--grid': props.layout === 'grid' },
+			{ 'ui-table--layout-grid': props.layout === 'grid' },
 			theme.ui.base,
 		]"
 		bind:role="named() ? 'region' : undefined"
