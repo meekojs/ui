@@ -1,0 +1,232 @@
+/*
+ * A row of content. With a destination, the link (or the button) of the title stretches over the whole row, so the row
+ * is one target; what comes after it in the document and is positioned stays clickable above it. A group takes its
+ * corners with `--ui-item-radius` and its side padding with `--ui-item-padding-x`.
+ */
+@layer ui.components {
+	.ui-item {
+		display: flex;
+		position: relative;
+		align-items: center;
+		border: var(--ui-border-width) solid transparent;
+		border-radius: var(--ui-item-radius, var(--ui-radius-md));
+		width: 100%;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-item--sm {
+		--_media-size: var(--ui-item-media-size-sm);
+		--_title-size: var(--ui-font-size-md);
+		gap: var(--ui-space-3);
+		padding: var(--ui-space-2) var(--ui-item-padding-x, var(--ui-space-3));
+	}
+	.ui-item--md {
+		--_media-size: var(--ui-item-media-size-md);
+		--_title-size: var(--ui-font-size-lg);
+		gap: var(--ui-space-4);
+		padding: var(--ui-space-3) var(--ui-item-padding-x, var(--ui-space-4));
+	}
+	/* The row of an editorial list: more air, a title of card and a description of reading. */
+	.ui-item--lg {
+		--_media-size: var(--ui-item-media-size-md);
+		--_title-size: var(--ui-font-size-xl);
+		gap: var(--ui-space-4) var(--ui-space-6);
+		padding: var(--ui-space-6) var(--ui-item-padding-x, var(--ui-space-6));
+	}
+	.ui-item--outline {
+		border-color: var(--ui-border);
+	}
+	.ui-item--muted {
+		background-color: var(--ui-panel);
+	}
+
+	.ui-item__media {
+		display: flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		align-self: flex-start;
+		width: var(--_media-size);
+		height: var(--_media-size);
+		color: var(--ui-foreground-muted);
+
+		> img {
+			border-radius: var(--ui-radius-sm);
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+	/* `plain` keeps its own size and color: a column of metadata, a large icon. */
+	.ui-item--media-plain > .ui-item__media {
+		width: auto;
+		height: auto;
+		color: inherit;
+	}
+	.ui-item--media-icon > .ui-item__media {
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-md);
+		background-color: var(--ui-control);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-none);
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-item--media-avatar > .ui-item__media {
+		border-radius: var(--ui-radius-full);
+		overflow: hidden;
+	}
+
+	.ui-item__content {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--ui-space-0-5);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	/* The title and its metadata, which wraps under it when they do not fit. */
+	.ui-item__header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--ui-space-0-5) var(--ui-space-3);
+		min-width: 0;
+	}
+	.ui-item__title {
+		flex: 1;
+		margin: 0;
+		min-width: 0;
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--_title-size);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-item--lg > .ui-item__content > .ui-item__header > .ui-item__title {
+		font-weight: var(--ui-font-weight-semibold);
+	}
+	/* The link or the button of the title, without the look of one: it is the row, which its `::after` covers. */
+	.ui-item__link {
+		cursor: pointer;
+		margin: 0;
+		color: inherit;
+		text-align: start;
+		text-decoration-line: none;
+		text-decoration-color: currentColor;
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			content: '';
+		}
+		&:focus-visible {
+			outline-style: none;
+		}
+		/* The ring is drawn on the row and inside it, where a list clips it. */
+		&:focus-visible::after {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+			box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
+		}
+	}
+	/* Beside the title and under the stretched link: the row stays one target. */
+	.ui-item__meta {
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1) var(--ui-space-3);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-item__description {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-item--lg > .ui-item__content > .ui-item__description {
+		font-size: var(--ui-font-size-lg);
+	}
+	/* Positioned, so they are above the stretched link and what they hold can be clicked. */
+	.ui-item__extra,
+	.ui-item__footer,
+	.ui-item__actions {
+		position: relative;
+	}
+	.ui-item__extra,
+	.ui-item__footer {
+		margin-block-start: var(--ui-space-1);
+	}
+	.ui-item__footer,
+	.ui-item__actions {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+	.ui-item__footer {
+		flex-wrap: wrap;
+		min-width: 0;
+	}
+	.ui-item__actions {
+		flex: none;
+		align-self: center;
+	}
+
+	/* The title and its metadata in the first column and the rest in the second, from `--breakpoint-compact`. */
+	@media (width >= 40rem) {
+		.ui-item--split > .ui-item__content {
+			display: grid;
+			grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+			gap: var(--ui-space-1) var(--ui-space-6);
+
+			> :is(.ui-item__description, .ui-item__extra, .ui-item__footer) {
+				grid-column-start: 2;
+			}
+		}
+	}
+
+	/* The chosen row; `color` tints it with step 3 of its tone, and the border of an outline one. */
+	.ui-item--selected {
+		background-color: var(--ui-selected);
+	}
+	.ui-item--tinted {
+		background-color: var(--ui-tone-3);
+
+		&.ui-item--outline {
+			border-color: var(--ui-tone-7);
+		}
+	}
+
+	/*
+	 * A row with a destination answers the pointer as a link does, one step up its tone when it is tinted; a selected
+	 * one without a color keeps its background.
+	 */
+	.ui-item--linked:is(:not(.ui-item--selected), .ui-item--tinted) {
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color;
+		transition-timing-function: ease;
+	}
+	@media (hover: hover) {
+		.ui-item--linked:not(.ui-item--selected):hover {
+			background-color: var(--ui-hover);
+		}
+		.ui-item--linked.ui-item--tinted:hover {
+			background-color: var(--ui-tone-4);
+		}
+	}
+	.ui-item--linked:not(.ui-item--selected):active {
+		background-color: var(--ui-active);
+	}
+	.ui-item--linked.ui-item--tinted:active {
+		background-color: var(--ui-tone-5);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-item--linked {
+			transition: none;
+		}
+	}
+}

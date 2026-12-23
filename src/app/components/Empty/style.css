@@ -1,0 +1,35 @@
+/* What a list shows without rows: a title, its help and actions; `panel` is a neutral surface with a border. */
+@import '../../styles/shared/custom-surface.css';
+
+@layer ui.components {
+	.ui-empty {
+		display: grid;
+		justify-items: start;
+		gap: var(--ui-space-2);
+		padding-block: var(--ui-space-4);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-empty--panel {
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		padding: var(--ui-space-6);
+	}
+	.ui-empty__title {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+	}
+	.ui-empty__description {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+	}
+	.ui-empty__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-2);
+		margin-block-start: var(--ui-space-3);
+	}
+}
