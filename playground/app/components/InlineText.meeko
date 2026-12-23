@@ -10,7 +10,8 @@
 		each:index="index"
 		each:key="index"
 	>
-		<UICode if="piece.code">{piece.text}</UICode>
+		<UICode if="piece.kind === 'code'">{piece.text}</UICode>
+		<strong else-if="piece.kind === 'strong'">{piece.text}</strong>
 		<template else>{piece.text}</template>
 	</template>
 </template>

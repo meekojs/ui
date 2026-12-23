@@ -1,12 +1,12 @@
-/** A piece of a text: `code` between backticks, or plain. */
+/** A piece of a text: code between backticks, strong between double asterisks, or plain. */
 export interface TextPiece {
 	readonly text: string
-	readonly code: boolean
+	readonly kind: 'code' | 'strong' | 'text'
 }
 
-/** The pieces of a line of the JSDoc, whose only Markdown is the code between backticks and the emphasis, left out. */
-export const textPieces = (line: string): readonly TextPiece[] =>
-	line
-		.split('`')
-		.map((text, index) => ({ text: index % 2 ? text : text.replaceAll('**', ''), code: index % 2 === 1 }))
-		.filter(({ text }) => text)
+/** The pieces of a paragraph of the JSDoc, with the only two marks of Markdown that it uses. */
+export const textPieces = (paragraph: string): readonly TextPiece[] =>
+	paragraph
+		.split(/(`[^`]+`|\*\*[^*]+\*\*)/)
+		.filter(Boolean)
+		.map((text) => (text.startsWith('`') ? { text: text.slice(1, -1), kind: 'code' } : text.startsWith('**') ? { text: text.slice(2, -2), kind: 'strong' } : { text, kind: 'text' }))
