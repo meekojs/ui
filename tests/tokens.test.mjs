@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { compile } from 'tailwindcss'
 
 import { contrast, fromOklch, toHex, toOklch } from '../dist/color/index.js'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent } from './helpers/ui-source.mjs'
 
 const styles = new URL('../src/app/styles/', import.meta.url)
@@ -102,7 +103,7 @@ test('every form control draws its border from --ui-color-control-border, not fr
 	// on the neutral surfaces is --ui-color-control-border (surfaces.css).
 	assert.match(await read('theme.css'), /--color-ui-border-strong: var\(--ui-border-strong\);/)
 	assert.match(block(await read('surfaces.css'), ':root'), /--ui-border-strong: var\(--ui-color-control-border\);/)
-	// <UIInput>, <UITextarea> and, through `inputTheme`, the trigger of <UISelect> and <UICombobox>. Whatever
+	// <UIInput>, <UITextarea> and, with the classes of UIInput, the trigger of <UISelect> and <UICombobox>. Whatever
 	// the pair of variant and color of a field, its border is the one of the controls (tests/input-theme.test.mjs).
 	const input = await recipe('input')
 	assert.match(input, /border-solid border-ui-border-strong /)
@@ -110,9 +111,9 @@ test('every form control draws its border from --ui-color-control-border, not fr
 	assert.match(await recipe('textarea'), /fieldLook/)
 	for (const name of ['Select', 'Combobox']) {
 		const source = await component(name)
-		assert.match(source, /import \{ inputTheme \} from '\.\.\/Input\/theme'/, name)
-		assert.match(source, /const triggerClass = computed\(\(\) => inputTheme\(/, name)
+		assert.match(source, /'ui-component ui-input ui-focus-ring ui-focus-ring--open'/, name)
 	}
+	assert.equal(styleOf(await sheetRules('components/Input/style.css'), '.ui-input')['border-color'], 'var(--ui-border-strong)')
 	// A neutral outline button (theme/base/button), and through it the one of <UIIconButton>.
 	assert.match(await recipe('button'), /controlBorder = \{ variant: 'outline', color: 'neutral', class: 'border-ui-border-strong /)
 	// The box of a checkbox or a radio and the track of a switch.
@@ -365,7 +366,41 @@ test('inline code reads as a chip, so that its padding is not taken for a space 
 test('every --ui-* variable a component sheet reads is declared', async () => {
 	const declared = new Set([...Object.keys(sources.light), ...Object.keys(sources.dark), ...Object.keys(derived), ...Object.keys(declarations(tokensCss)), ...Object.keys(declarations(await read('tones.css'))), ...Object.keys(declarations(await read('surfaces.css')))])
 	// Hooks a consumer can set: they always go with a fallback in the sheets.
-	const local = new Set(['--ui-button-color', '--ui-button-tracking', '--ui-button-text-transform', '--ui-container-size', '--ui-container-padding', '--ui-container-max-width', '--ui-container-gutter', '--ui-aspect-ratio', '--ui-resizable-template', '--ui-scroll-area-thumb', '--ui-scroll-area-track', '--ui-link-card-padding', '--ui-modal-depth', '--ui-markdown-editor-height', '--ui-toggle-group-gap', '--ui-surface-source', '--ui-swipe', '--ui-card-padding', '--ui-card-header-gap', '--ui-card-title-size', '--ui-card-description-size', '--ui-table-font-size', '--ui-table-cell-padding-x', '--ui-table-cell-padding-y', '--ui-table-header-background', '--ui-table-header-color', '--ui-table-footer-background', '--ui-item-radius', '--ui-item-padding-x', '--ui-menu-min-width', '--ui-menu-gap', '--ui-menu-font-size', '--ui-menu-icon-color'])
+	const local = new Set([
+		'--ui-button-color',
+		'--ui-button-tracking',
+		'--ui-button-text-transform',
+		'--ui-container-size',
+		'--ui-container-padding',
+		'--ui-container-max-width',
+		'--ui-container-gutter',
+		'--ui-aspect-ratio',
+		'--ui-resizable-template',
+		'--ui-scroll-area-thumb',
+		'--ui-scroll-area-track',
+		'--ui-link-card-padding',
+		'--ui-modal-depth',
+		'--ui-markdown-editor-height',
+		'--ui-toggle-group-gap',
+		'--ui-surface-source',
+		'--ui-swipe',
+		'--ui-card-padding',
+		'--ui-card-header-gap',
+		'--ui-card-title-size',
+		'--ui-card-description-size',
+		'--ui-table-font-size',
+		'--ui-table-cell-padding-x',
+		'--ui-table-cell-padding-y',
+		'--ui-table-header-background',
+		'--ui-table-header-color',
+		'--ui-table-footer-background',
+		'--ui-item-radius',
+		'--ui-item-padding-x',
+		'--ui-menu-min-width',
+		'--ui-menu-gap',
+		'--ui-menu-font-size',
+		'--ui-menu-icon-color',
+	])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.
 		const own = new Set(Object.keys(declarations(css)))

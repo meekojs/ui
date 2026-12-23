@@ -1,9 +1,8 @@
 import type { ReadonlySignal, Signal } from '@meekojs/meeko'
 
-import type { UIVariantSlots } from '../../types/theme'
+import type { UIParts } from '../../types/theme'
 import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 import type { PopoverPlacement } from '../Popover/types'
-import type { selectTheme } from './theme'
 
 /**
  * Valor del modelo de `<UISelect>`: la opción elegida o `null` y, con `multiple`, un array de opciones. Se infiere
@@ -199,7 +198,7 @@ type OnlyInCombobox<Prop extends string> = `UISelect no busca: usa <UICombobox $
  * <UISelect model="tags" multiple bind:options="tags" bind:max="3" />
  * ```
  */
-export interface UISelectProps<T, Multiple extends boolean = false> extends SelectBaseProps<T>, UIVariantSlots<typeof selectTheme> {
+export interface UISelectProps<T, Multiple extends boolean = false> extends SelectBaseProps<T>, UIParts<'base' | 'trigger' | 'value' | 'valueItem' | 'placeholder' | 'chevron' | 'list' | 'group' | 'groupLabel' | 'option' | 'indicator' | 'empty' | 'clear' | 'error'> {
 	/** El campo de `useForm` (`form.field('x')`): su `id`, su `name`, su valor, `aria-invalid` y `aria-describedby`. */
 	readonly field?: SelectField<SelectModel<T, Multiple>>
 	/**

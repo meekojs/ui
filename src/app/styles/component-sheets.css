@@ -14,6 +14,7 @@
 @import '../components/Code/style.css';
 @import '../components/CodeBlock/style.css';
 @import '../components/ColorInput/style.css';
+@import '../components/Combobox/style.css';
 @import '../components/Container/style.css';
 @import '../components/ContextMenu/style.css';
 @import '../components/DateField/style.css';
@@ -55,6 +56,7 @@
 @import '../components/Section/style.css';
 @import '../components/SectionHeader/style.css';
 @import '../components/SegmentedControl/style.css';
+@import '../components/Select/style.css';
 @import '../components/Separator/style.css';
 @import '../components/Skeleton/style.css';
 @import '../components/Slider/style.css';
