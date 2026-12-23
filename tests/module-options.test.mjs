@@ -312,25 +312,49 @@ test('the plugins of Tailwind step aside when the configuration of Vite already 
 	assert.equal(plugins[1].transform.handler('a {}', 'main.css'), undefined, 'and compiles the sheet alone')
 })
 
-test('a save of the sheet that lands while Tailwind compiles the previous one is not lost', async (context) => {
+/** A sheet on disk and the hook that compiles it in `meeko dev`, called with the text that Vite read. */
+async function devSheet(context) {
 	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-saves-'))
 	context.after(() => rm(root, { recursive: true, force: true }))
 	const sheet = join(root, 'main.css')
-	const styles = (width) => `@theme { --spacing: 1px; }\nbody { width: --spacing(${width}); }\n`
-	const save = async (width) => {
-		await writeFile(sheet, styles(width))
-		await utimes(sheet, width, width)
-	}
 	const plugins = await tailwindPlugins()
 	await plugins[0].configResolved({ root, plugins, css: {}, build: {}, resolve: {}, createResolver: () => async () => undefined })
 	const { handler } = plugins.find((plugin) => plugin.name.endsWith('generate:serve')).transform
-	const compile = async (width) => (await handler.call({ environment: undefined, addWatchFile() {} }, styles(width), `${sheet}?direct`)).code
+	return { sheet, transform: (code) => handler.call({ environment: undefined, addWatchFile() {} }, code, `${sheet}?direct`) }
+}
+const spacedStyles = (width) => `@theme { --spacing: 1px; }\nbody { width: --spacing(${width}); }\n`
+
+test('a save of the sheet that lands while Tailwind compiles the previous one is not lost', async (context) => {
+	const { sheet, transform } = await devSheet(context)
+	const save = async (width) => {
+		await writeFile(sheet, spacedStyles(width))
+		await utimes(sheet, width, width)
+	}
+	const compile = async (width) => (await transform(spacedStyles(width))).code
 	await save(2)
 	assert.match(await compile(2), /\* 2\)/)
 	// Vite read the save of 3, and the one of 4 reached the disk before Tailwind looked at the date of the file.
 	await save(4)
 	assert.match(await compile(3), /\* 3\)/)
 	assert.match(await compile(4), /\* 4\)/)
+})
+
+for (const { name, saved, expected } of [
+	{ name: 'compiles the text that follows', saved: spacedStyles(2), expected: /\* 2\)/ },
+	{ name: 'serves the text that follows without Tailwind', saved: '.mark { color: red; }\n', expected: /^\.mark \{ color: red; \}\n$/ },
+])
+	test(`a sheet read empty, between the truncation and the write of a save, ${name}`, async (context) => {
+		const { sheet, transform } = await devSheet(context)
+		await writeFile(sheet, '')
+		const compiled = transform('')
+		await writeFile(sheet, saved)
+		assert.match((await compiled).code, expected)
+	})
+
+test('a sheet that stays empty is served empty', async (context) => {
+	const { sheet, transform } = await devSheet(context)
+	await writeFile(sheet, '')
+	assert.ok(!(await transform('')))
 })
 
 test('ui.merge.textSizes accepts the names of the sizes of the project, and rejects anything else with a clear error', () => {
@@ -408,6 +432,22 @@ test('with the names of the project the recipes keep a tracking, a weight and a 
 	assert.equal(mergeClasses('tracking-tight', 'tracking-wide-xl'), 'tracking-wide-xl')
 	assert.equal(mergeClasses('font-sans', 'font-heavy'), 'font-sans font-heavy', 'a weight is not a family')
 	assert.equal(mergeClasses('font-bold', 'font-heavy'), 'font-heavy')
+})
+
+test('a new name in the @theme reloads the page even if the change is announced before the save is written', async (context) => {
+	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-theme-'))
+	context.after(() => rm(root, { recursive: true, force: true }))
+	const file = join(root, 'app', 'styles', 'main.css')
+	await mkdir(join(root, 'app', 'styles'), { recursive: true })
+	await writeFile(file, '')
+	const vite = []
+	ui.setup({}, { rootDir: root, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {} })
+	const sent = []
+	const server = { moduleGraph: { getModulesByFile: () => new Set([{}]), invalidateModule() {} }, ws: { send: ({ type }) => sent.push(type) } }
+	// As Vite does, `read` waits for the text of a file that it finds empty.
+	const read = () => writeFile(file, '@theme { --text-hero: 4rem; }')
+	await vite.find((plugin) => plugin.name === 'meeko-ui:merge').handleHotUpdate({ file, read, server })
+	assert.deepEqual(sent, ['full-reload'])
 })
 
 test('UI defaults remain isolated between providers and fall back outside a configured application', () => {
