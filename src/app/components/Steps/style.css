@@ -224,6 +224,23 @@
 			}
 		}
 	}
+
+	/* A background is dropped here unless it names a color of the system. */
+	@media (forced-colors: active) {
+		.ui-steps__item > .ui-steps__connector,
+		.ui-steps__dot {
+			background-color: CanvasText;
+		}
+		[data-status='current'] > .ui-steps__indicator {
+			border-color: SelectedItem;
+			background-color: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+		[data-status='current'] > .ui-steps__indicator > .ui-steps__dot {
+			background-color: SelectedItemText;
+		}
+	}
 }
 
 @layer ui.compose {

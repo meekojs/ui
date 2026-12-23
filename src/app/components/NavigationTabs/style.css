@@ -108,6 +108,19 @@
 		}
 	}
 
+	/* A background is dropped here unless it names a color of the system. */
+	@media (forced-colors: active) {
+		.ui-navigation-tabs--layout-underline > .ui-navigation-tabs__indicator {
+			background-color: Highlight;
+		}
+		.ui-navigation-tabs--layout-segmented > .ui-navigation-tabs__link[aria-current] {
+			border-color: SelectedItem;
+			background-color: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		/* As specific as the rules that add each transition. */
 		.ui-navigation-tabs.ui-navigation-tabs > :is(.ui-navigation-tabs__link, .ui-navigation-tabs__indicator) {

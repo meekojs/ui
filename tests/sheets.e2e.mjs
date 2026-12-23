@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { skipUnlessChromium } from './helpers/browser.mjs'
 import { openSheets } from './helpers/sheets-page.mjs'
 
 test('the lists of a prose have their markers, and one without them keeps none', async (context) => {
@@ -27,4 +28,27 @@ test('the dot between two facts of an entry never hangs from a line', async (con
 	assert.equal(dots[0].before, 'none')
 	for (const { before } of dots.slice(1)) assert.match(before, /·/)
 	assert.equal(clipped, 'clip', 'the dot of a fact that opens a line is outside of the box')
+})
+
+/** What a forced palette (Windows high contrast) drops when it is only a background, and the color that has to say it. */
+const forced = [
+	['the chosen tab', '<div class="ui-tabs"><div class="ui-tabs__list"><button class="ui-tabs__tab" aria-selected="true">Uno<span id="probe" class="ui-tabs__indicator"></span></button></div></div>', 'Highlight'],
+	['the current link of a segmented navigation', '<nav class="ui-navigation-tabs ui-navigation-tabs--layout-segmented"><a id="probe" class="ui-navigation-tabs__link" href="#" aria-current="page">Uno</a></nav>', 'SelectedItem'],
+	['a pressed button', '<button id="probe" class="ui-button tone-neutral ui-variant-outline" aria-pressed="true">Uno</button>', 'SelectedItem'],
+	['the bar of a progress', '<div class="ui-progress ui-progress--size-md"><div id="probe" class="ui-progress__indicator" style="width: 40%"></div></div>', 'Highlight'],
+	['the current step', '<ol class="ui-steps ui-steps--size-md"><li class="ui-steps__item" data-status="current"><span id="probe" class="ui-steps__indicator">1</span></li></ol>', 'SelectedItem'],
+	['the line of a finished step', '<ol class="ui-steps ui-steps--size-md"><li class="ui-steps__item" data-status="complete"><span id="probe" class="ui-steps__connector"></span></li></ol>', 'CanvasText'],
+]
+test('what a background says is still seen in a forced palette', { skip: skipUnlessChromium('forced colors are emulated') }, async (context) => {
+	const page = await openSheets(context, '', { forcedColors: 'active' })
+	for (const [name, html, color] of forced) {
+		const [actual, expected] = await page.evaluate(
+			([markup, system]) => {
+				globalThis.document.body.innerHTML = markup + `<i id="expected" style="forced-color-adjust: none; background: ${system}"></i>`
+				return ['probe', 'expected'].map((id) => globalThis.getComputedStyle(globalThis.document.getElementById(id)).backgroundColor)
+			},
+			[html, color],
+		)
+		assert.equal(actual, expected, name)
+	}
 })

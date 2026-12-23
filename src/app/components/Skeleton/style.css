@@ -48,6 +48,14 @@
 		max-height: 100%;
 	}
 
+	/* The backgrounds are dropped here: each bar is its line. */
+	@media (forced-colors: active) {
+		.ui-skeleton__line {
+			outline: var(--ui-border-width) solid GrayText;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-skeleton__line {
 			animation: none;

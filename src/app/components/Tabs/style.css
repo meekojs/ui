@@ -73,6 +73,13 @@
 		}
 	}
 
+	/* A background is dropped here unless it names a color of the system. */
+	@media (forced-colors: active) {
+		.ui-tabs__indicator {
+			background-color: Highlight;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-tabs__tab {
 			transition: none;

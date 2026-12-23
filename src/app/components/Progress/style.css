@@ -40,6 +40,17 @@
 		width: var(--ui-progress-indeterminate-width);
 	}
 
+	/* The track is its line here, and the bar a color of the system: the backgrounds are dropped. */
+	@media (forced-colors: active) {
+		.ui-progress {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+		.ui-progress > .ui-progress__indicator {
+			background-color: Highlight;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-progress__indicator {
 			transition: none;

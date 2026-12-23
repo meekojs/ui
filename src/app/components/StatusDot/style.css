@@ -33,6 +33,13 @@
 		background-color: var(--ui-tone-9);
 	}
 
+	/* The color is what the dot says, so it keeps it. */
+	@media (forced-colors: active) {
+		.ui-status-dot {
+			forced-color-adjust: none;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-status-dot__ping {
 			animation: none;

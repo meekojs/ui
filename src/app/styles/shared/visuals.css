@@ -31,6 +31,13 @@
 		border-inline-end-color: transparent;
 	}
 
+	/* The gap of the ring: a transparent border gets a color here. */
+	@media (forced-colors: active) {
+		.ui-spinner-ring {
+			border-inline-end-color: Canvas;
+		}
+	}
+
 	/* The chevron of a <details>: it points to the text while closed, and down when open. */
 	.ui-chevron {
 		rotate: -90deg;

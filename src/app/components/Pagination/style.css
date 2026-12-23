@@ -73,6 +73,13 @@
 		scale: -1 1;
 	}
 
+	/* The gap of the ring: a transparent border gets a color here. */
+	@media (forced-colors: active) {
+		.ui-pagination__action[aria-disabled='true']::before {
+			border-inline-end-color: Canvas;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-pagination__action[aria-disabled='true']::before {
 			animation: none;

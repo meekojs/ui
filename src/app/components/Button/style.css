@@ -150,3 +150,19 @@
 		}
 	}
 }
+
+/* The pressed button and the link of the current page: the background that says it is dropped here. */
+@layer ui.compose {
+	@media (forced-colors: active) {
+		.ui-button:is([aria-pressed='true'], [aria-current]):not(:disabled) {
+			border-color: SelectedItem;
+			background-color: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+		/* The gap of the spinner: a transparent border gets a color here. */
+		.ui-button[aria-busy='true']::before {
+			border-inline-end-color: Canvas;
+		}
+	}
+}

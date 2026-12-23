@@ -41,4 +41,12 @@
 		width: 60%;
 		height: 60%;
 	}
+
+	/* Without its background, a line is the edge of the box. */
+	@media (forced-colors: active) {
+		.ui-avatar {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+	}
 }

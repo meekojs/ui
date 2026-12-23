@@ -1,13 +1,13 @@
 // Migration to plain CSS (design/css-puro.md): contact sheets of the components for a design review, several on each
 // image, with a narrow and a wide viewport in light and dark.
 //
-//   node scripts/migration/contact-sheet.mjs <folder> --url http://localhost:4190 [--open] [--query "_dir=rtl"] [Component…]
+//   node scripts/migration/contact-sheet.mjs <folder> --url http://localhost:4190 [--open] [--forced] [--query "_dir=rtl"] [Component…]
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright-core'
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { url: { type: 'string', default: 'http://localhost:4190' }, wide: { type: 'string', default: 'light' }, open: { type: 'boolean' }, query: { type: 'string', default: '' } } })
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { url: { type: 'string', default: 'http://localhost:4190' }, wide: { type: 'string', default: 'light' }, open: { type: 'boolean' }, forced: { type: 'boolean' }, query: { type: 'string', default: '' } } })
 const [folder, ...names] = positionals
 const api = JSON.parse(await readFile(new URL('../../api.json', import.meta.url), 'utf8'))
 const slug = (name) =>
@@ -43,7 +43,7 @@ await Promise.all(
 	Array.from({ length: 6 }, async () => {
 		for (let job = queue.shift(); job; job = queue.shift()) {
 			const { name, view } = job
-			const page = await browser.newPage({ viewport: { width: view.width, height: view.height }, colorScheme: view.theme, reducedMotion: 'reduce' })
+			const page = await browser.newPage({ viewport: { width: view.width, height: view.height }, colorScheme: view.theme, reducedMotion: 'reduce', forcedColors: values.forced ? 'active' : 'none' })
 			await page.goto(`${values.url}/stage/${slug(name)}?_theme=${view.theme}&${values.query}`)
 			await page.waitForSelector('[data-ready]', { timeout: 15000 }).catch(() => {})
 			if (values.open) await openDemo(page)
