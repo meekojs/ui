@@ -405,6 +405,7 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-attachment-width',
 		'--ui-composer-rows',
 		'--ui-composer-max-rows',
+		'--ui-message-scroller-padding-inline',
 	])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.

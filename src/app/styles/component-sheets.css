@@ -47,6 +47,7 @@
 @import '../components/LocaleSwitcher/style.css';
 @import '../components/Marker/style.css';
 @import '../components/Message/style.css';
+@import '../components/MessageScroller/style.css';
 @import '../components/NavigationTabs/style.css';
 @import '../components/NumberInput/style.css';
 @import '../components/Page/style.css';

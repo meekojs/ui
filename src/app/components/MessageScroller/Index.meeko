@@ -17,9 +17,7 @@
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import * as Badge from '../Badge/Index.meeko'
 	import * as IconButton from '../IconButton/Index.meeko'
-	import { scrollAreaTheme } from '../ScrollArea/theme'
 	import * as Spinner from '../Spinner/Index.meeko'
-	import { messageScrollerTheme } from './theme'
 
 	const { items, by, label, labelledBy, position, maxHeight, loading, busy, hasMore, counter = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UIMessageScrollerProps<Item>>()
 
@@ -47,9 +45,6 @@
 
 	const placement = computed(() => position ?? theme.defaults?.position ?? 'end')
 	const reversed = computed(() => placement.value === 'end')
-	const classes = computed(() => messageScrollerTheme({ position: placement.value, maxHeight: maxHeight ?? theme.defaults?.maxHeight }))
-	/** The overflow, the thin scrollbar and the focus ring of <UIScrollArea>. */
-	const scrollbar = scrollAreaTheme({ orientation: 'vertical' })
 
 	const keyOf = (item: Item, index: number): string => {
 		if (typeof by === 'function') return String(by(item, index))
@@ -273,7 +268,7 @@
 
 <template>
 	<div
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-message-scroller', `ui-message-scroller--position-${placement.value}`, `ui-message-scroller--max-height-${maxHeight ?? theme.defaults?.maxHeight ?? 'none'}`, theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<div
@@ -285,16 +280,16 @@
 			bind:aria-label="labelledBy === undefined ? (label ?? text.label) : undefined"
 			bind:aria-labelledby="labelledBy"
 			bind:data-position="placement.value"
-			bind:class="classes.value.scroller({ class: [scrollbar, theme.ui.scroller] })"
+			bind:class="['ui-message-scroller__scroller ui-scroll-area ui-focus-ring ui-scroll-area--orientation-vertical', theme.ui.scroller]"
 		>
 			<div
 				ref:list
-				bind:class="classes.value.list({ class: theme.ui.list })"
+				bind:class="['ui-message-scroller__list', theme.ui.list]"
 			>
 				<div
 					ref:sentinel
 					aria-hidden="true"
-					bind:class="classes.value.sentinel({ class: theme.ui.sentinel })"
+					bind:class="['ui-message-scroller__sentinel', theme.ui.sentinel]"
 				/>
 				<template if:when="items !== undefined">
 					<div
@@ -318,15 +313,15 @@
 		</div>
 		<div
 			if:when="snippets.empty && items !== undefined && items.length === 0 && !loading"
-			bind:class="classes.value.empty({ class: theme.ui.empty })"
+			bind:class="['ui-message-scroller__empty', theme.ui.empty]"
 		>
 			<render snippet="snippets.empty" />
 		</div>
 		<div
 			if:when="ready.value && !atEnd.value"
-			bind:class="classes.value.controls({ class: theme.ui.controls })"
+			bind:class="['ui-message-scroller__controls', theme.ui.controls]"
 		>
-			<span bind:class="classes.value.button({ class: theme.ui.button })">
+			<span bind:class="['ui-message-scroller__button', theme.ui.button]">
 				<IconButton
 					data-message-scroller-end
 					variant="surface"
@@ -342,7 +337,7 @@
 				<span
 					if:when="counter && unread.value > 0"
 					aria-hidden="true"
-					bind:class="classes.value.count({ class: theme.ui.count })"
+					bind:class="['ui-message-scroller__count', theme.ui.count]"
 				>
 					<Badge
 						variant="solid"
@@ -355,9 +350,9 @@
 		</div>
 		<div
 			if:when="loading"
-			bind:class="classes.value.loading({ class: theme.ui.loading })"
+			bind:class="['ui-message-scroller__loading', theme.ui.loading]"
 		>
-			<span bind:class="classes.value.indicator({ class: theme.ui.indicator })">
+			<span bind:class="['ui-message-scroller__indicator', theme.ui.indicator]">
 				<Spinner
 					size="sm"
 					bind:label="text.loading"

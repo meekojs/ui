@@ -1997,7 +1997,7 @@
 			"group": "conversation",
 			"summary": "Conversation box (`role=\"log\"`)",
 			"since": "1.15.0",
-			"slots": ["base","scroller","list","sentinel","controls","button","count","loading","empty","indicator"],
+			"slots": ["base","button","controls","loading","list","scroller","indicator","empty","sentinel","count"],
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly Item[]","description":"Los mensajes, que pinta el snippet `item`. Sin ellos, los hijos del snippet por defecto son los mensajes.","control":"none"},
