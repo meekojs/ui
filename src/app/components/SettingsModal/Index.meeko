@@ -18,7 +18,13 @@
 
 	const theme = uiTheme('settingsModal', () => props)
 
-	const emit = defineEmits<{ close: [reason: ModalDismissReason] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o
+		 * `native`. No se emite al poner `model` en `false`.
+		 */
+		close: [reason: ModalDismissReason]
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 

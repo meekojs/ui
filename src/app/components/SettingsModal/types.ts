@@ -64,17 +64,22 @@ export interface UISettingsModalSnippets<Value extends string = string> {
 }
 
 /**
- * Props de `<UISettingsModal>`, el modal de configuración de una aplicación: un `<UIModal>` ancho con la navegación de las
- * secciones (`groups`) a un lado y la sección elegida al otro, con su título y su descripción. En una pantalla estrecha la
- * navegación pasa a una fila que se desplaza, encima de la sección. El tamaño no cambia de una sección a otra.
+ * `<UISettingsModal>` es el modal de configuración de una aplicación: un `<UIModal>` ancho con la navegación de las
+ * secciones (`groups`) a un lado y la elegida al otro, con su título y su descripción. Para un formulario suelto basta
+ * `<UIModal>`, y para ajustes con su propia dirección, una página.
  *
- * El modelo por defecto lo abre y lo cierra, y `model:section` es el `value` de la sección elegida: cámbialo para abrir el
- * modal en una concreta. Sin él, o con uno que no está en `groups` (un enlace viejo, un permiso retirado), se ve la primera.
- * Sólo se monta la sección que se ve, y ninguna hasta que el modal se abre: lo que el usuario escribió sin guardar se
- * pierde al cambiar de sección. `beforeSectionChange` puede preguntar antes y `keepMounted` conserva las visitadas. El evento `close` recibe el motivo, como en `<UIModal>`. `ui` añade clases a sus slots:
- * los de `<UIModal>` (`base`, `heading`, `title`, `description`, `close` y `body`), los de la navegación (`nav`, `group`,
- * `groupTitle`, `list`, `item`, `link`, `icon` y `label`) y los de la sección (`panel`, `panelHeading`, `panelTitle` y
- * `panelDescription`).
+ * El modelo por defecto lo abre y `model:section` es el `value` de la sección elegida; con uno que no está en `groups`
+ * se ve la primera. No lo guarda en la URL: para enlazar a una sección usa `useModal().openFromUrl()` o tu ruta. Sólo
+ * se monta la sección que se ve, y ninguna hasta que se abre, así que lo escrito sin guardar se pierde al cambiar:
+ * `beforeSectionChange` pregunta antes y `keepMounted` conserva las visitadas.
+ *
+ * Sus medidas son `--ui-settings-modal-width`, `--ui-settings-modal-height` y `--ui-settings-modal-nav-width`; el
+ * tamaño no cambia de una sección a otra. En una pantalla estrecha la navegación pasa a una fila que se desplaza,
+ * encima de la sección, y los títulos de grupo sólo los lee un lector de pantalla.
+ *
+ * **Accesibilidad.** La navegación es un `<nav>` de botones, no pestañas: se recorren con `Tab` y se eligen con `Enter`
+ * o `Espacio`, y la actual lleva `aria-current`. Al abrirse, el foco va al botón de la sección elegida; `Esc` y un clic
+ * fuera lo cierran (`closeOnEscape`, `closeOnBackdrop`) y el foco vuelve a donde estaba.
  *
  * @since 2.1.0
  * @example

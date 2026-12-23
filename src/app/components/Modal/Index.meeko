@@ -17,13 +17,41 @@
 	const theme = uiTheme('modal', () => props)
 
 	const emit = defineEmits<{
+		/**
+		 * Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o
+		 * `native` (un `<form method="dialog">`). No se emite al poner `model` en `false`.
+		 */
 		close: [reason: ModalDismissReason]
+		/**
+		 * Cuando está abierto y su contenido listo: en cada apertura, y otra vez si el contenido vuelve a cargar mientras
+		 * sigue abierto.
+		 */
 		ready: []
 	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
-	const snippets = defineSnippets<{ default?: [ready: boolean]; footer?: [ready: boolean]; loading?: []; error?: [error: Error, retry: () => void] }>()
+	const snippets = defineSnippets<{
+		/**
+		 * El cuerpo del diálogo. Recibe `ready`, `false` mientras carga lo que espera. Sin él no hay cuerpo ni estados de
+		 * carga.
+		 */
+		default?: [ready: boolean]
+		/**
+		 * Pie fijo bajo el cuerpo, para las acciones. Recibe `ready`, por ejemplo para desactivar el botón de guardar.
+		 */
+		footer?: [ready: boolean]
+		/**
+		 * Lo que se pinta en el cuerpo mientras carga lo que espera el contenido; con él, el modal entra al instante en
+		 * lugar de esperar con un indicador sobre el fondo.
+		 */
+		loading?: []
+		/**
+		 * Lo que se pinta en lugar del contenido que no se pudo cargar, con el error y `retry`, que vuelve a cargarlo;
+		 * sin él, un aviso con «Reintentar».
+		 */
+		error?: [error: Error, retry: () => void]
+	}>()
 
 	const dialog = useElementRef('dialog')
 

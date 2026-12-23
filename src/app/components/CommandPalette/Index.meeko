@@ -20,7 +20,19 @@
 	// `triggerClass` is the old name of `ui.trigger`; both apply, the classes of `triggerClass` last.
 	warnDeprecatedProp('UICommandPalette', 'triggerClass', 'ui.trigger', props.triggerClass)
 
-	const emit = defineEmits<{ open: []; close: []; choose: [item: T] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cada vez que la paleta pasa a abierta, por el botón, el atajo, `show()` o el modelo: el momento de cargar un
+		 * índice.
+		 */
+		open: []
+		/** Cada vez que la paleta pasa a cerrada, por cualquier causa. */
+		close: []
+		/**
+		 * Al elegir una fila con un clic o con `Enter`, con su elemento de `results`; a continuación la paleta se cierra.
+		 */
+		choose: [item: T]
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
