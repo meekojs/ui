@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { sparklineTheme as sparkline } from '../dist/app/components/Sparkline/theme.js'
 import { statTheme as stat } from '../dist/app/components/Stat/theme.js'
 import { icons } from '../dist/app/utils/icons.js'
 import { sparklinePoints, sparklineShape } from '../dist/app/utils/sparkline.js'
 import { statChange, statTone } from '../dist/app/utils/stat.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'Hint', 'Sparkline', 'Stat']
 
@@ -89,7 +89,7 @@ test('UIStat with a null change says there is nothing to compare with: a dash wi
 	assert.match(change.content, /<span aria-hidden="true">—<\/span><span class="sr-only">Sin base de comparación<\/span>/)
 	assert.match(change.content, /<span>frente al mes anterior<\/span>/)
 	assert.doesNotMatch(change.content, /<svg|tone-(?:success|danger)/, 'no arrow, no good or bad tone')
-	assert.ok(element(html, 'svg role="img"').classes.includes('text-ui-muted'), 'the muted text of its context')
+	assert.ok(element(html, 'svg role="img"').classes.includes('ui-sparkline--color-neutral'), 'the muted text of its context')
 	// A change without a value, or an empty one, shows none; a label of its own and English change the dash and the sentence.
 	assert.doesNotMatch(await render(context, '<UIStat label="Ventas" value="0" bind:change="undefined" />'), /—/)
 	const own = await render(context, '<UIStat label="Ventas" value="0" bind:change="null" noChangeLabel="n/d" />')
@@ -136,13 +136,13 @@ test('UIStat draws its trend with a sparkline beside the value, in the tone of t
 	assert.ok(trend.classes.includes('col-[2]') && trend.classes.includes('w-(--ui-stat-trend-width)'))
 	assert.ok(trend.classes.includes('@max-stat-narrow:col-span-full'), 'below the narrow size of the container, a row of its own')
 	const svg = element(html, 'svg role="img"')
-	assert.ok(svg.classes.includes('tone-danger') && svg.classes.includes('text-tone-11'), 'the color of the change')
+	assert.ok(svg.classes.includes('tone-danger') && svg.classes.includes('ui-sparkline--color-tone'), 'the color of the change')
 	assert.equal(svg.attributes['aria-label'], 'Tendencia: mínimo 3, máximo 8, último 8')
-	assert.match(html, /<path d="M[^"]+Z" class="[^"]*fill-current/, 'the area under the line')
+	assert.match(html, /<path d="M[^"]+Z" class="ui-sparkline__area/, 'the area under the line')
 	assert.ok(element(html, 'dd').classes.includes('@max-stat-narrow:text-xl/[inherit]'), 'a smaller value in compact mode')
 	// Without a change, the accent; with trendLabel, a name of its own.
 	const accent = await render(context, '<UIStat label="Visitas" bind:value="1400" bind:trend="[1, 2]" trendLabel="Visitas de la semana, al alza" />')
-	assert.ok(element(accent, 'svg role="img"').classes.includes('tone-primary') && element(accent, 'svg role="img"').classes.includes('text-tone-11'))
+	assert.ok(element(accent, 'svg role="img"').classes.includes('tone-primary') && element(accent, 'svg role="img"').classes.includes('ui-sparkline--color-tone'))
 	assert.equal(element(accent, 'svg role="img"').attributes['aria-label'], 'Visitas de la semana, al alza')
 })
 
@@ -153,17 +153,23 @@ test('UISparkline is an image named by a summary of its series, as wide as its c
 	assert.equal(svg.attributes['aria-label'], 'Trend: minimum €901, maximum €1,500, latest €1,500')
 	assert.equal(svg.attributes.viewBox, '0 0 100 32')
 	assert.equal(svg.attributes.preserveAspectRatio, 'none')
-	assert.deepEqual(svg.classes, sparkline().base().split(' '))
-	assert.ok(svg.classes.includes('w-full') && svg.classes.includes('h-(--ui-sparkline-height)'), 'its size comes from CSS')
+	assert.deepEqual(svg.classes, ['ui-component', 'ui-sparkline'])
+	const rules = await sheetRules('components/Sparkline/style.css')
+	assert.ok(underApp(rules))
+	const box = styleOf(rules, '.ui-sparkline')
+	assert.deepEqual([box.width, box.height], ['100%', 'var(--ui-sparkline-height)'], 'its size comes from CSS')
 	const line = element(html, 'path')
 	assert.equal(line.attributes.d, sparklineShape([1200, 900.5, 1500]).line)
-	assert.ok(line.classes.includes('[vector-effect:non-scaling-stroke]'), 'the stroke keeps its width when the box stretches')
-	assert.ok(svg.classes.includes('motion-reduce:animate-none'), 'no animation with reduced motion')
+	assert.ok(line.classes.includes('ui-sparkline__line') && styleOf(rules, '.ui-sparkline__line')['vector-effect'] === 'non-scaling-stroke', 'the stroke keeps its width when the box stretches')
+	assert.ok(
+		rules.some(({ selector, media, declarations }) => selector === '.ui-sparkline' && media === '(prefers-reduced-motion: reduce)' && declarations.animation === 'none'),
+		'no animation with reduced motion',
+	)
 	assert.equal(html.match(/<path/g).length, 1, 'no area by default')
 
 	const custom = await render(context, '<UISparkline bind:values="[]" label="Sin visitas todavía" color="success" area class="mine" bind:ui="{ line: \'my-line\' }" />')
 	assert.equal(element(custom, 'svg').attributes['aria-label'], 'Sin visitas todavía')
-	assert.ok(element(custom, 'svg').classes.includes('tone-success') && element(custom, 'svg').classes.includes('text-tone-11') && element(custom, 'svg').classes.includes('mine'))
+	assert.ok(element(custom, 'svg').classes.includes('tone-success') && element(custom, 'svg').classes.includes('ui-sparkline--color-tone') && element(custom, 'svg').classes.includes('mine'))
 	assert.doesNotMatch(custom, /<path/, 'no paths without values')
 	assert.equal(element(await render(context, '<UISparkline bind:values="[]" />'), 'svg').attributes['aria-label'], 'Sin datos')
 	const styled = await render(context, '<UISparkline bind:values="[1, 2]" area bind:ui="{ line: \'my-line\' }" />', { defaults: { sparkline: { class: 'app-spark', ui: { area: 'app-area' } } } })
@@ -175,7 +181,7 @@ test('UISparkline is an image named by a summary of its series, as wide as its c
 test('UISparkline interactive holds its svg in a frame that names the image, and the class and ui.base go to the root', async (context) => {
 	const html = await render(context, '<UISparkline interactive area color="success" class="mine" bind:values="[3, 5, 4]" bind:ui="{ base: \'my-base\', frame: \'my-frame\' }" />')
 	const root = element(html, 'span')
-	assert.ok(root.classes.includes('mine') && root.classes.includes('my-base') && root.classes.includes('relative') && root.classes.includes('tone-success'))
+	assert.ok(root.classes.includes('mine') && root.classes.includes('my-base') && root.classes.includes('ui-sparkline--interactive') && root.classes.includes('tone-success'))
 	const frame = element(html, 'span role="img"')
 	assert.equal(frame.attributes['aria-label'], 'Tendencia: mínimo 3, máximo 5, último 4')
 	assert.ok(frame.classes.includes('my-frame'))
@@ -185,7 +191,7 @@ test('UISparkline interactive holds its svg in a frame that names the image, and
 	assert.equal(svg.attributes.role, undefined, 'the frame is the image')
 	assert.equal(html.match(/<path/g).length, 2, 'the area and the line')
 	assert.match(html, /aria-live="polite"/)
-	assert.doesNotMatch(html, /absolute/, 'no dot or tooltip until a point is marked')
+	assert.doesNotMatch(html, /ui-sparkline__(?:dot|tooltip)/, 'no dot or tooltip until a point is marked')
 	assert.doesNotMatch(await render(context, '<UISparkline bind:values="[3, 5, 4]" />'), /<span|aria-live/, 'without interactive it is the svg of always')
 })
 

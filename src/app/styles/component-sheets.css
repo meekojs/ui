@@ -3,11 +3,16 @@
 @import '../components/Avatar/style.css';
 @import '../components/Badge/style.css';
 @import '../components/Button/style.css';
+@import '../components/Code/style.css';
+@import '../components/CodeBlock/style.css';
 @import '../components/Container/style.css';
+@import '../components/Diff/style.css';
 @import '../components/Kbd/style.css';
+@import '../components/Marker/style.css';
 @import '../components/Progress/style.css';
 @import '../components/Separator/style.css';
 @import '../components/Skeleton/style.css';
+@import '../components/Sparkline/style.css';
 @import '../components/Spinner/style.css';
 @import '../components/StatusDot/style.css';
 @import '../components/Text/style.css';

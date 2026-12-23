@@ -1,7 +1,6 @@
 import type { TrustedHtml } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { codeBlockTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Veredicto de un `<UICodeBlock>`: la forma correcta o el error que corrige.
@@ -30,8 +29,8 @@ export type UICodeBlockVerdict = 'bad' | 'good'
  * <UICodeBlock code="pnpm add @meekojs/ui" on:copy="() => track('copy_code')" />
  * ```
  */
-export type UICodeBlockProps = UIThemeProps<
-	typeof codeBlockTheme,
+export type UICodeBlockProps = UIPartProps<
+	'base' | 'head' | 'verdict' | 'label' | 'lang' | 'copy' | 'code' | 'content',
 	{
 		/** Texto del bloque y lo que se copia. Sin él, se copia el texto pintado. */
 		readonly code?: string

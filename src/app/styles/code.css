@@ -121,7 +121,8 @@
 	outline-offset: calc(var(--ui-focus-ring-width) * -1);
 	box-shadow: var(--ui-code-focus-halo);
 }
-.meeko-ui-prose .shiki {
+.meeko-ui-prose .shiki,
+.ui-code-block .shiki {
 	background: transparent !important;
 }
 /* Code shows the characters that were written: the system mono can draw `=>` as an arrow, and the opening

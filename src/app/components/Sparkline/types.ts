@@ -1,7 +1,8 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { sparklineTheme, UISparklineColor } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 
-export type { UISparklineColor }
+/** Color de un sparkline: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UISparklineColor = UIColor
 
 /**
  * Una serie de números dibujada como línea, con un área opcional, en un `<svg>` sin dependencias. Ocupa el
@@ -14,8 +15,8 @@ export type { UISparklineColor }
  * @since 1.12.0 `color` sustituye a `tone` (`accent` es `color="primary"`).
  * @example `<UISparkline bind:values="[3, 5, 4, 8, 7]" area color="success" />`
  */
-export type UISparklineProps = UIThemeProps<
-	typeof sparklineTheme,
+export type UISparklineProps = UIPartProps<
+	'base' | 'area' | 'line' | 'frame' | 'svg' | 'dot' | 'tooltip',
 	{
 		/** Valores en orden, del más antiguo al más reciente; los que no son números finitos se omiten. */
 		values: readonly number[]

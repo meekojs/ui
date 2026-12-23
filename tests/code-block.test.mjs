@@ -4,6 +4,7 @@ import test from 'node:test'
 import { hydrateGroup } from './helpers/group-render.mjs'
 import { element } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 /** Lets the promises of a click and the effects they cause settle. */
 const settle = () => new Promise((resolve) => setImmediate(resolve))
@@ -12,10 +13,14 @@ const page = (context, attributes = '') => renderComponent(context, 'CodeBlock',
 
 test('UICodeBlock wrap breaks the lines of its code without turning it into a log', async (context) => {
 	const plain = element(await page(context), 'pre')
-	assert.ok(!plain.classes.includes('whitespace-pre-wrap'))
+	assert.deepEqual(plain.classes, ['ui-code-block__code', 'ui-focus-ring', 'ui-focus-ring--inset'])
 	const html = await page(context, 'wrap')
 	const pre = element(html, 'pre')
-	for (const name of ['whitespace-pre-wrap', 'wrap-anywhere']) assert.ok(pre.classes.includes(name), name)
+	assert.ok(element(html, 'figure').classes.includes('ui-code-block--wrap'))
+	const rules = await sheetRules('components/CodeBlock/style.css')
+	assert.ok(underApp(rules))
+	const wrapped = styleOf(rules, '.ui-code-block--wrap .ui-code-block__code')
+	assert.deepEqual([wrapped['white-space'], wrapped['overflow-wrap']], ['pre-wrap', 'anywhere'])
 	assert.equal(pre.attributes.role, undefined)
 	assert.match(html, /<button/, 'the copy button stays')
 })

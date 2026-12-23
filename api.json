@@ -606,7 +606,7 @@
 			"group": "data",
 			"summary": "Code with copy button",
 			"since": "1.8.0",
-			"slots": ["base","head","verdict","label","lang","copy","code","content"],
+			"slots": ["base","code","head","label","lang","content","verdict","copy"],
 			"attributes": false,
 			"props": [
 				{"name":"code","type":"string","description":"Texto del bloque y lo que se copia. Sin él, se copia el texto pintado.","control":"text"},
@@ -1890,7 +1890,7 @@
 			"group": "conversation",
 			"summary": "System note or live status line",
 			"since": "1.15.0",
-			"slots": ["base","icon","label","dots"],
+			"slots": ["base","label","icon","dots"],
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"border | default | separator","description":"Tratamiento visual: `default`, `border` o `separator`; `\"default\"` por defecto.","default":"default","control":"select","options":["border","default","separator"]},
@@ -2714,7 +2714,7 @@
 			"group": "data",
 			"summary": "Inline mini chart",
 			"since": "1.10.0",
-			"slots": ["base","frame","svg","dot","tooltip","area","line"],
+			"slots": ["area","base","line","svg","dot","tooltip","frame"],
 			"attributes": false,
 			"props": [
 				{"name":"values","type":"readonly number[]","description":"Valores en orden, del más antiguo al más reciente; los que no son números finitos se omiten.","required":true,"control":"none"},
