@@ -19,7 +19,7 @@
 	import * as ItemLink from '../internal/ItemLink.meeko'
 
 	// The other attributes (`id`, `data-theme`, `aria-*`…) go to the <header>.
-	const { brand, items, current, label, menuLabel, menuMode, menuSide, sticky, width, size, gutter, surface, class: ownClass, ui: ownUi, ...rest } = defineProps<UIHeaderProps>({ menuSide: 'end', sticky: true, gutter: 'md' })
+	const { brand, items, current, label, menuLabel, menuMode, menuSide, sticky, width, gutter, surface, class: ownClass, ui: ownUi, ...rest } = defineProps<UIHeaderProps>({ menuSide: 'end', sticky: true, gutter: 'md' })
 
 	const theme = uiTheme('header', () => ({ class: ownClass, ui: ownUi }))
 
@@ -103,7 +103,7 @@
 		bind:style="surface ? '--ui-surface-source: ' + surface : undefined"
 		bind="rest"
 	>
-		<div bind:class="['ui-container', `ui-container--width-${width ?? size ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-header__bar', theme.ui.bar]">
+		<div bind:class="['ui-container', `ui-container--width-${width ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-header__bar', theme.ui.bar]">
 			<render
 				if:when="snippets.brand"
 				snippet="snippets.brand"

@@ -50,6 +50,7 @@ grep -rnE "(^|[^-])tone-(primary|secondary|neutral|success|info|warning|danger|a
 | -------------- | ------------ | --------------------------------------------------------------------- |
 | `ariaLabel`    | `label`      | `UIButton`, `UIToggle`, `UILink`, `UIContainer`, `UISegmentedControl` |
 | `triggerClass` | `ui.trigger` | `UIPopover`, `UITooltip`, `UIHoverCard`, `UICommandPalette`           |
+| `size`         | `width`      | `UIContainer`, `UIHeader`, `UIFooter`                                 |
 
 ```html
 <!-- Antes: <UIPopover triggerClass="filters">, <UIButton iconOnly ariaLabel="Cerrar"> -->

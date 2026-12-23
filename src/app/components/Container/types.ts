@@ -31,12 +31,6 @@ export type UIContainerProps = Omit<ElementAttributes<'div'>, 'class'> & {
 	as?: UIContainerTag
 	/** Ancho máximo del contenido, de `xs` (26rem) a `4k` (240rem), o `full`; `"xl"` por defecto. */
 	width?: UIContainerSize
-	/**
-	 * Nombre anterior de `width`; `width` gana. Sin ninguno, `"xl"` por defecto.
-	 *
-	 * @deprecated Usa `width`; `size` desaparece en la 3.0.
-	 */
-	size?: UIContainerSize
 	/** Margen lateral; `"md"` por defecto. */
 	gutter?: UIContainerGutter
 	/**

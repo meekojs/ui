@@ -187,7 +187,7 @@
 			"1.16.0": ["model","on:stop","on:submit","snippet:actions","snippet:attachments","snippet:footer","snippet:submit"]
 		} },
 		"UIContainer": { "since": "1.8.0", "props": {
-			"1.8.0": ["as","gutter","label","size"],
+			"1.8.0": ["as","gutter","label"],
 			"1.10.0": ["width"],
 			"1.18.0": ["center"]
 		}, "members": {
@@ -286,7 +286,7 @@
 			"2.2.0": ["field.describedBy","field.error","field.id","field.invalid","field.name","field.value","on:reject","on:select"]
 		} },
 		"UIFooter": { "since": "1.8.0", "props": {
-			"1.8.0": ["brand","description","groups","gutter","items","label","size","width"],
+			"1.8.0": ["brand","description","groups","gutter","items","label","width"],
 			"1.16.0": ["legalLabel"]
 		}, "members": {
 			"1.8.0": ["brand.ariaLabel","brand.compact","brand.download","brand.href","brand.hreflang","brand.image","brand.image.height","brand.image.src","brand.image.width","brand.lang","brand.match","brand.name","brand.params","brand.product","brand.rel","brand.resolve","brand.search","brand.target","brand.title","brand.to","groups.description","groups.items","groups.items.current","groups.items.download","groups.items.href","groups.items.hreflang","groups.items.icon","groups.items.label","groups.items.lang","groups.items.match","groups.items.params","groups.items.rel","groups.items.resolve","groups.items.search","groups.items.strong","groups.items.target","groups.items.title","groups.items.to","groups.title","items.current","items.download","items.href","items.hreflang","items.icon","items.label","items.lang","items.match","items.params","items.rel","items.resolve","items.search","items.strong","items.target","items.title","items.to","snippet:about","snippet:actions","snippet:brand","snippet:legal"],
@@ -299,7 +299,7 @@
 			"2.1.0": ["form.error","form.errors","form.submitCount"]
 		} },
 		"UIHeader": { "since": "1.8.0", "props": {
-			"1.8.0": ["brand","current","gutter","items","label","menuLabel","size","sticky","width"],
+			"1.8.0": ["brand","current","gutter","items","label","menuLabel","sticky","width"],
 			"1.15.0": ["surface"],
 			"1.18.0": ["menuMode","menuSide"]
 		}, "members": {

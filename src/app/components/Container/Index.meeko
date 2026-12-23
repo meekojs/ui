@@ -3,8 +3,8 @@
 
 	import { uiTheme } from '../../utils/defaults'
 
-	// The other attributes (`id` for an anchor, `aria-labelledby`, `data-*`…) go to the root. `size` is the old name of `width`.
-	const { as = 'div', width, size, gutter = 'md', center = 'margin', label, class: ownClass, ...rest } = defineProps<UIContainerProps>()
+	// The other attributes (`id` for an anchor, `aria-labelledby`, `data-*`…) go to the root.
+	const { as = 'div', width, gutter = 'md', center = 'margin', label, class: ownClass, ...rest } = defineProps<UIContainerProps>()
 
 	const theme = uiTheme('container', () => ({ class: ownClass }))
 
@@ -17,7 +17,7 @@
 <template>
 	<component
 		is="as"
-		bind:class="['ui-component ui-container', `ui-container--width-${width ?? size ?? 'xl'}`, `ui-container--gutter-${gutter}`, center === 'padding' && 'ui-container--center-padding', theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-container', `ui-container--width-${width ?? 'xl'}`, `ui-container--gutter-${gutter}`, center === 'padding' && 'ui-container--center-padding', theme.ui.base, theme.class]"
 		bind:aria-label="label ?? rest['aria-label']"
 		bind="rest"
 	>

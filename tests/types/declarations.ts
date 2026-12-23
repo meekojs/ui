@@ -31,17 +31,19 @@ const wrong: Modal.ComponentProps = {
 }
 export type { Components }
 void [modal, wrong]
-const container: Container.ComponentProps = { size: '4k', gutter: 'md', as: 'section', label: 'Projects' }
+const container: Container.ComponentProps = { width: '4k', gutter: 'md', as: 'section', label: 'Projects' }
 const size: UIContainerSize = 'full'
 const gutter: UIContainerGutter = 'none'
 const tag: UIContainerTag = 'main'
-// @ts-expect-error Unsupported sizes are rejected by the shipped declaration.
-const invalidContainerSize: Container.ComponentProps = { size: '8k' }
+// @ts-expect-error Unsupported widths are rejected by the shipped declaration.
+const invalidContainerWidth: Container.ComponentProps = { width: '8k' }
+// @ts-expect-error `size` was removed in 3.0: use `width`.
+const removedContainerSize: Container.ComponentProps = { size: 'md' }
 // @ts-expect-error Only structural tags supported by the component are accepted.
 const invalidContainerTag: Container.ComponentProps = { as: 'button' }
 // @ts-expect-error Gutters use the public finite size contract.
 const invalidContainerGutter: Container.ComponentProps = { gutter: 24 }
-void [container, size, gutter, tag, invalidContainerSize, invalidContainerTag, invalidContainerGutter]
+void [container, size, gutter, tag, invalidContainerWidth, removedContainerSize, invalidContainerTag, invalidContainerGutter]
 
 // `bind:field` takes useForm's `form.field('x')`: a field of the control's value type, also an optional checkbox.
 declare const email: FormField<string>
