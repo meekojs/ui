@@ -38,7 +38,7 @@
 			cursor: not-allowed;
 		}
 		@media (hover: hover) {
-			&:hover {
+			&:not(:disabled):hover {
 				background-color: var(--ui-hover);
 			}
 		}
@@ -55,12 +55,6 @@
 	.ui-account-switcher__option {
 		flex: 1;
 		padding: var(--ui-space-1-5) var(--ui-space-2);
-
-		@media (hover: hover) {
-			&:disabled:hover {
-				background-color: transparent;
-			}
-		}
 		&[aria-current='true'] {
 			background-color: var(--ui-accent-3);
 		}

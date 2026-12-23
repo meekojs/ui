@@ -115,6 +115,7 @@
 					<Avatar
 						if:when="current"
 						size="sm"
+						variant="surface"
 						color="neutral"
 						radius="md"
 						decorative
@@ -175,6 +176,7 @@
 						>
 							<Avatar
 								size="sm"
+								variant="surface"
 								color="neutral"
 								radius="md"
 								decorative
