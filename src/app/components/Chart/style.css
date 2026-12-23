@@ -328,6 +328,13 @@
 		background-color: var(--ui-control-active);
 	}
 
+	/* A swatch is data, not decoration: with forced colors its background would be the one of the page. */
+	@media (forced-colors: active) {
+		.ui-chart__swatch {
+			forced-color-adjust: none;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-chart__bar,
 		.ui-chart__area,

@@ -218,6 +218,11 @@ test('UIChart renders bars on the server: an image with a summary, axes, grid, l
 	assert.match(html, /<th role="rowheader"[^>]*>\s*<span>Feb<\/span>\s*<\/th><td[^>]*>\s*<span>30<\/span>\s*<\/td><td[^>]*>\s*<span>12<\/span>/)
 })
 
+test('with forced colors the swatches of the legend keep the color of their series', async () => {
+	const swatch = (await sheet()).find(({ selector, media }) => selector === '.ui-chart__swatch' && media === '(forced-colors: active)')
+	assert.equal(swatch.declarations['forced-color-adjust'], 'none', 'the color is what names the series')
+})
+
 test('UIChart writes its numbers with its own locale, which can differ from the one of the app', async (context) => {
 	const money = "bind:valueFormat=\"{ style: 'currency', currency: 'BOB' }\""
 	const own = await page(context, `<UIChart locale="es-BO" ${money} x="m" bind:data="${sales}" bind:series="${two}" />`)
