@@ -1,7 +1,6 @@
 .env
 .dist-building/
 .meeko/
-.pnpm-store/
 .serena/
 *.d.meeko.ts
 *.generated.ts

@@ -67,20 +67,24 @@
 		"CHANGELOG.md",
 		"THIRD_PARTY_NOTICES.md"
 	],
+	"workspaces": [
+		"playground"
+	],
 	"scripts": {
-		"build": "node scripts/build-package.mjs && node scripts/copy-components.mjs",
-		"check": "tsc -p tsconfig.json --noEmit && tsc -p scripts/tsconfig.json",
-		"dev": "pnpm build && meeko dev playground",
+		"build": "bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
+		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
+		"dev": "bun run build && meeko dev playground",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"generate": "node scripts/generate/index.ts",
-		"generate:check": "node scripts/generate/index.ts --check",
+		"generate": "bun scripts/generate/index.ts",
+		"generate:check": "bun scripts/generate/index.ts --check",
 		"lint": "eslint .",
-		"prepack": "pnpm run build",
-		"playground:build": "pnpm build && meeko build playground",
-		"playground:check": "pnpm build && meeko check playground",
-		"test": "pnpm run build && node --test tests/*.test.mjs",
-		"test:e2e": "pnpm run build && node scripts/browser-tests.mjs 1/1"
+		"prepack": "bun run build",
+		"playground:build": "bun run build && meeko build playground",
+		"playground:check": "bun run build && meeko check playground",
+		"test": "bun run build && bun run test:unit",
+		"test:e2e": "bun run build && node scripts/browser-tests.mjs 1/1",
+		"test:unit": "bun test --parallel --timeout 120000"
 	},
 	"dependencies": {
 		"@tailwindcss/vite": "^4.3.5",
@@ -162,12 +166,15 @@
 			"optional": true
 		}
 	},
-	"packageManager": "pnpm@12.14.0",
+	"packageManager": "bun@1.5.0",
 	"engines": {
 		"node": ">=24"
 	},
 	"publishConfig": {
 		"access": "public",
 		"provenance": true
-	}
+	},
+	"trustedDependencies": [
+		"esbuild"
+	]
 }

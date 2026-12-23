@@ -50,7 +50,7 @@ const listing = async (directory) =>
 		.sort()
 
 test('copyComponents publishes each component with its declaration, also with a watcher open on the folder', async (context) => {
-	// Renaming the folder failed with EPERM on Windows while `meeko dev` watched `dist`, and broke `pnpm build`.
+	// Renaming the folder failed with EPERM on Windows while `meeko dev` watched `dist`, and broke `bun run build`.
 	const { root, cli, source, target } = await fixture(context)
 	await copyComponents(root, [['app', 'components']], cli)
 	assert.deepEqual(await listing(target), ['Card.d.meeko.ts', 'Card.meeko', 'Group/Item.d.meeko.ts', 'Group/Item.meeko', 'helper.ts'])

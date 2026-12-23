@@ -29,21 +29,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          version: 12.14.0
+          bun-version-file: package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run generate:check
-      - run: pnpm run build
-      - run: pnpm run check
-      - run: pnpm run playground:check
-      - run: pnpm run lint
-      - run: pnpm run format:check
-      - run: node --test tests/*.test.mjs
+      - run: bun install --frozen-lockfile
+      - run: bun run generate:check
+      - run: bun run build
+      - run: bun run check
+      - run: bun run playground:check
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run test:unit
 
   windows:
     name: Pruebas en Windows
@@ -53,16 +52,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          version: 12.14.0
+          bun-version-file: package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: node --test tests/*.test.mjs
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run test:unit
 
   # En Linux: las capturas de color-visual.e2e.mjs son las de su Chromium (tests/helpers/visual-environment.mjs).
   # Cada fragmento lleva los archivos que le tocan por su duración, no por su posición (scripts/browser-tests.mjs).
@@ -78,20 +76,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          version: 12.14.0
+          bun-version-file: package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       # Firefox y WebKit, sólo en el fragmento que reúne las pruebas que los abren.
       - name: Instalar los navegadores
         run: |
-          pnpm exec playwright-core install --with-deps $(node scripts/browser-tests.mjs ${{ matrix.shard }}/4 --browsers)
+          bunx playwright-core install --with-deps $(node scripts/browser-tests.mjs ${{ matrix.shard }}/4 --browsers)
           echo "MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
-      - run: pnpm run build
+      - run: bun run build
       - run: node scripts/browser-tests.mjs ${{ matrix.shard }}/4 --durations "$RUNNER_TEMP/durations-${{ matrix.shard }}.json"
       - name: Capturas que no coinciden con su referencia
         if: failure()

@@ -15,12 +15,12 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 
 ## Comandos
 
-Requiere Node.js 24+ y pnpm 12.14.0.
+Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y ejecuta las pruebas unitarias; ESLint, Prettier, el CLI `meeko` y las pruebas de navegador usan Node.js.
 
-- `pnpm install`, `pnpm build`, `pnpm check`, `pnpm lint`, `pnpm format:check`.
-- `pnpm generate` escribe todo lo generado; `pnpm generate:check` falla si algo no está al día.
-- `pnpm dev` abre el playground en `http://localhost:4180`; `pnpm playground:check` comprueba sus tipos y `pnpm playground:build` lo construye.
-- `pnpm test` construye y ejecuta `tests/*.test.mjs`; `pnpm test:e2e`, las de navegador.
+- `bun install`, `bun run build`, `bun run check`, `bun run lint`, `bun run format:check`. Con `run`: `bun build` y `bun test` son órdenes propias de Bun, no los scripts.
+- `bun run generate` escribe todo lo generado; `bun run generate:check` falla si algo no está al día.
+- `bun run dev` abre el playground en `http://localhost:4180`; `bun run playground:check` comprueba sus tipos y `bun run playground:build` lo construye.
+- `bun run test` construye y ejecuta `tests/*.test.mjs`; `bun run test:unit`, sin construir; `bun run test:e2e`, las de navegador.
 
 ## Reglas
 
@@ -29,11 +29,12 @@ Requiere Node.js 24+ y pnpm 12.14.0.
 - Plataforma antes que JavaScript. Cada componente funciona con teclado, tiene nombre accesible y respeta `prefers-reduced-motion`.
 - TypeScript, identificadores en inglés y JSDoc público en español. Los imports relativos en `src/` no llevan `.js`. No edites `dist/`.
 - Versiones literales en `package.json`, sin catálogo. `@meekojs/meeko` es peer y devDependency: si usas algo nuevo del núcleo, sube el mínimo del peer. `core-main.yml` prueba cada día contra su `main`.
+- Los avisos de Dependabot no leen `bun.lock`: `audit.yml` ejecuta cada día `bun audit` y falla con una vulnerabilidad alta o crítica.
 - Lo que cambie para quien instala el paquete lleva su entrada en `CHANGELOG.md`, bajo `## Sin publicar`.
 
 ## Archivos generados
 
-Se versionan y los escribe `pnpm generate`; no los edites a mano. Ejecútalo al añadir, quitar o cambiar props, snippets, eventos, modelos, exportaciones o la versión.
+Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo al añadir, quitar o cambiar props, snippets, eventos, modelos, exportaciones o la versión.
 
 | Archivo                                                          | Qué es                                                             |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -61,13 +62,13 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 
 ## Playground
 
-- Cada componente tiene su página, con controles generados desde `api.json`, el estado en la URL y el código para copiar. `pnpm dev` compila los componentes desde `src/`, así que un cambio se ve sin reiniciar.
+- Cada componente tiene su página, con controles generados desde `api.json`, el estado en la URL y el código para copiar. `bun run dev` compila los componentes desde `src/`, así que un cambio se ve sin reiniciar.
 - **Un componente nuevo necesita su demo**: `playground/app/demos/<Nombre>.meeko`, que reparte `props.values` sobre el componente y anota sus eventos con `useDemo()`. Los valores de partida y la forma del escenario van en `playground/app/utils/presets.ts`.
 - El código que se copia sale de la demo (`playground/app/utils/code.ts`): `tests/playground-code.test.mjs` compila el de todos los componentes, y `tests/playground.e2e.mjs` los abre todos en el navegador.
 
 ## Pruebas
 
-- Leen `dist/`: ejecuta antes `pnpm build`. Después, `node --test tests/<archivo>.test.mjs`. Ejecuta sólo las afectadas por el cambio.
+- Leen `dist/`: ejecuta antes `bun run build`. Después, `bun test tests/<archivo>.test.mjs --timeout 120000` (sin él, Bun corta cada prueba a los 5 s). Se escriben con `node:test` y también pasan con `node --test`, que es como las ejecuta `core-main.yml`. Ejecuta sólo las afectadas por el cambio.
 - Al tocar un `theme.ts` o una hoja, incluye `tests/tokens.test.mjs`: recorre todos los componentes.
 - Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
@@ -79,7 +80,7 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 
 La documentación vive en [meekojs/meeko](https://github.com/meekojs/meeko) e instala `@meekojs/ui` desde npm. Para verla con tu copia, añade allí un `overrides` en `pnpm-workspace.yaml` (con rutas absolutas), ejecuta `pnpm install` y arranca la app con `meeko dev`. No subas ese cambio: deshazlo al terminar, junto con el del lockfile.
 
-**Enlace, para editar y ver.** `meeko dev` sirve `src/` directamente, sin construir; `meeko build` usa `dist/`, así que necesita `pnpm build`.
+**Enlace, para editar y ver.** `meeko dev` sirve `src/` directamente, sin construir; `meeko build` usa `dist/`, así que necesita `bun run build`.
 
 ```yaml
 overrides:
@@ -89,10 +90,10 @@ overrides:
 
 La segunda línea es obligatoria: sin ella hay dos copias del núcleo y la página falla con `Missing Meeko context`. A cambio, la web usa el `@meekojs/meeko` instalado aquí, no el de su repositorio.
 
-**Tarball, para la comprobación final.** Es lo que publicaría npm, con el núcleo de aquel repositorio. Tras cada cambio, repite `pnpm pack` y el `pnpm install` de allí.
+**Tarball, para la comprobación final.** Es lo que publicaría npm, con el núcleo de aquel repositorio. Tras cada cambio, repite `bun pm pack` y el `pnpm install` de allí.
 
 ```sh
-pnpm pack --pack-destination /ruta/temporal
+bun pm pack --destination /ruta/temporal
 ```
 
 ```yaml

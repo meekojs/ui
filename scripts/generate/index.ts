@@ -1,8 +1,8 @@
 // Writes what is generated from the sources, all of it committed: the treatments and the hues of the styles,
 // since.json, catalog.json and api.json. It needs neither the network nor the history of Git.
 //
-//   pnpm generate         writes the files that are out of date
-//   pnpm generate:check   fails and names them, without writing
+//   bun run generate         writes the files that are out of date
+//   bun run generate:check   fails and names them, without writing
 import { writeFileSync } from 'node:fs'
 
 import type { PackageCatalog } from './catalog.ts'
@@ -49,7 +49,7 @@ const files: Readonly<Record<string, string>> = {
 const outdated = Object.entries(files).filter(([path, text]) => readText(path) !== text)
 if (process.argv.includes('--check')) {
 	if (outdated.length) {
-		console.error(`Out of date, run \`pnpm generate\` and commit: ${outdated.map(([path]) => path).join(', ')}`)
+		console.error(`Out of date, run \`bun run generate\` and commit: ${outdated.map(([path]) => path).join(', ')}`)
 		process.exitCode = 1
 	}
 } else {

@@ -1,7 +1,0 @@
-packages:
-  - playground
-allowBuilds:
-  esbuild: true
-minimumReleaseAgeExclude:
-  - '@meekojs/meeko@2.7.0'
-  - '@meekojs/i18n@2.7.0'

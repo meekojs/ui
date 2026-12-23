@@ -73,7 +73,7 @@ Para adaptarlo a tu marca, redefine los tokens `--ui-*` o usa `ui.tokens`. Para 
 
 ## Desarrollo
 
-En una copia del [repositorio](https://github.com/meekojs/ui), `pnpm install` y `pnpm dev` abren en `http://localhost:4180` un playground para probar cada componente con sus controles. Un componente nuevo necesita su demo en `playground/app/demos/<Nombre>.meeko`.
+En una copia del [repositorio](https://github.com/meekojs/ui), `bun install` y `bun run dev` abren en `http://localhost:4180` un playground para probar cada componente con sus controles. Un componente nuevo necesita su demo en `playground/app/demos/<Nombre>.meeko`.
 
 ## Más información
 

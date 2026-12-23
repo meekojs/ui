@@ -1,5 +1,5 @@
 // The code that the playground copies: the one of every component compiles in an app that only installs the package.
-// Reads dist/: run `pnpm build` first.
+// Reads dist/: run `bun run build` first.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
