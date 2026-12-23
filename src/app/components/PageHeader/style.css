@@ -1,0 +1,80 @@
+/* The heading of a page: its title and description beside its actions, with the scale of its layout. */
+@layer ui.components {
+	.ui-page-header {
+		display: grid;
+		gap: var(--ui-space-4);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-page-header--layout-docs {
+		margin-block-end: var(--ui-space-10);
+		border-bottom: var(--ui-border-width) solid var(--ui-border);
+		padding-block-end: var(--ui-space-8);
+	}
+	.ui-page-header--layout-dashboard {
+		margin-block-end: var(--ui-space-6);
+		padding-block-end: 0;
+	}
+	.ui-page-header--layout-landing {
+		margin-block-end: 0;
+		padding-block-end: var(--ui-space-8);
+	}
+
+	.ui-page-header__row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--ui-space-4) var(--ui-space-8);
+	}
+	.ui-page-header__text {
+		flex: 1 1 var(--ui-floating-panel-width);
+		min-width: 0;
+	}
+	.ui-page-header__title {
+		margin: 0;
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-page-title-size);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-page-title-tracking);
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.ui-page-header__description {
+		margin: var(--ui-space-3) 0 0;
+		max-width: var(--ui-prose-measure);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-lg);
+		line-height: var(--ui-line-height-relaxed);
+		text-wrap: pretty;
+	}
+	.ui-page-header--layout-dashboard > * > * > .ui-page-header__description {
+		margin-block-start: var(--ui-space-1-5);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-page-header--layout-landing > * > * > .ui-page-header__title {
+		font-weight: var(--ui-font-weight-bold);
+		font-size: var(--ui-landing-title-size);
+		letter-spacing: var(--ui-tracking-display);
+
+		code {
+			border-radius: var(--ui-radius-sm);
+			background-color: var(--ui-color-code-soft);
+			padding: var(--ui-prose-code-padding);
+			color: var(--ui-color-code-text);
+			font-weight: var(--ui-font-weight-medium);
+			font-size: var(--ui-prose-code-size);
+		}
+	}
+	.ui-page-header--layout-landing > * > * > .ui-page-header__description {
+		font-size: var(--ui-font-size-xl);
+	}
+	.ui-page-header__actions {
+		display: flex;
+		flex: 0 auto;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+}

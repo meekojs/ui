@@ -1,9 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { resizableTheme, UIResizableOrientation } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIResizableOrientation }
+/** Hacia dónde se reparten los paneles de `<UIResizable>`: en columnas (`horizontal`) o en filas (`vertical`). */
+export type UIResizableOrientation = 'horizontal' | 'vertical'
 
 /**
  * Un panel de `<UIResizable>`. Los tamaños son porcentajes del grupo entero; si los `defaultSize` no suman 100 se
@@ -79,8 +79,8 @@ export interface ResizableSnippets {
  * ```
  */
 export type UIResizableProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof resizableTheme,
+	UIPartProps<
+		'base' | 'panel' | 'handle' | 'grip',
 		{
 			/** Los paneles, en orden. Con uno solo no hay separadores. */
 			readonly panels: readonly UIResizablePanel[]

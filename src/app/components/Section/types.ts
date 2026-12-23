@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../Container/types'
-import type { sectionTheme } from './theme'
 
 /** Etiquetas que puede tener la banda de `<UISection>`; se conservan en SSR e hidratación. */
 export type UISectionTag = 'section' | 'div' | 'article' | 'aside' | 'header' | 'footer'
@@ -33,8 +32,8 @@ export type UISectionVariant = 'plain' | 'muted' | 'accent' | 'inverse'
  * ```
  */
 export type UISectionProps = Omit<ElementAttributes<'section'>, 'class'> &
-	UIThemeProps<
-		typeof sectionTheme,
+	UIPartProps<
+		'base' | 'container',
 		{
 			/** Etiqueta de la banda: `section`, `div`, `article`, `aside`, `header` o `footer`; `"section"` por defecto. */
 			readonly as?: UISectionTag

@@ -2190,7 +2190,7 @@
 			"group": "structure",
 			"summary": "Page title block",
 			"since": "1.8.0",
-			"slots": ["base","row","text","title","description","actions"],
+			"slots": ["base","title","text","description","actions","row"],
 			"attributes": true,
 			"props": [
 				{"name":"title","type":"string","description":"Título de la página; puede sustituirse por el snippet `title`.","control":"text"},
@@ -2478,7 +2478,7 @@
 			"group": "structure",
 			"summary": "Heading of a page block (`UIPageHeader` stays the single page heading)",
 			"since": "1.16.0",
-			"slots": ["base","leading","text","eyebrow","title","description","meta","actions","aside"],
+			"slots": ["aside","base","meta","title","text","description","actions","leading","eyebrow"],
 			"attributes": true,
 			"props": [
 				{"name":"title","type":"string","description":"Texto del encabezado. El snippet `title` lo sustituye; da siempre uno de los dos.","control":"text"},
@@ -2977,7 +2977,7 @@
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"abbr | blockquote | caption | cite | code | dd | del | div | dt | em | figcaption | h1 | h2 | h3 | h4 | h5 | h6 | ins | label | legend | li | mark | output | p | pre | q | s | small | span | strong | sub | sup | time","description":"Elemento HTML del texto, el que da semántica a su contenido; `\"span\"` por defecto.","default":"span","control":"select","options":["abbr","blockquote","caption","cite","code","dd","del","div","dt","em","figcaption","h1","h2","h3","h4","h5","h6","ins","label","legend","li","mark","output","p","pre","q","s","small","span","strong","sub","sup","time"]},
-				{"name":"size","type":"body | xs | sm | md | lg | xl | 2xl | 3xl | 6xl | heading-sm | heading-md | heading-lg | heading-xl | display | 4xl | 5xl | lead","description":"Tamaño: un paso de la escala (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `5xl`, `6xl`) o un papel (`body`, `lead`, `heading-sm`, `heading-md`, `heading-lg`, `heading-xl`, `display`) con sus tokens `--ui-text-<papel>-*`. Sin él, el del texto que lo rodea.","control":"select","options":["body","xs","sm","md","lg","xl","2xl","3xl","6xl","heading-sm","heading-md","heading-lg","heading-xl","display","4xl","5xl","lead"]},
+				{"name":"size","type":"body | xs | sm | md | lg | xl | 2xl | 3xl | 6xl | display | 4xl | 5xl | lead | heading-sm | heading-md | heading-lg | heading-xl","description":"Tamaño: un paso de la escala (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `5xl`, `6xl`) o un papel (`body`, `lead`, `heading-sm`, `heading-md`, `heading-lg`, `heading-xl`, `display`) con sus tokens `--ui-text-<papel>-*`. Sin él, el del texto que lo rodea.","control":"select","options":["body","xs","sm","md","lg","xl","2xl","3xl","6xl","display","4xl","5xl","lead","heading-sm","heading-md","heading-lg","heading-xl"]},
 				{"name":"color","type":"muted | default | primary | secondary | success | info | warning | danger | auto","description":"Color: `default` (el texto del contexto), `muted` (el texto atenuado) o el paso 11 de un tono (`auto`, el acento de la superficie, `primary`, `secondary`, `success`, `info`, `warning` o `danger`). Sin él, el del texto que lo rodea.","control":"select","options":["muted","default","primary","secondary","success","info","warning","danger","auto"]},
 				{"name":"weight","type":"bold | normal | medium | semibold","description":"Peso: `normal`, `medium`, `semibold` o `bold`. Sin él, el del texto que lo rodea.","control":"select","options":["bold","normal","medium","semibold"]},
 				{"name":"font","type":"display | sans | mono","description":"Familia: `sans`, `mono` o `display` (`--ui-font-display`, la de los títulos de marca). Sin ella, la del texto que lo rodea.","control":"select","options":["display","sans","mono"]},

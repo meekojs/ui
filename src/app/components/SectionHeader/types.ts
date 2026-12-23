@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { sectionHeaderTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Snippets de `<UISectionHeader>`: `eyebrow`, `title` y `description` sustituyen a sus props por contenido con marcado;
@@ -56,8 +55,8 @@ export interface SectionHeaderSnippets {
  * ```
  */
 export type UISectionHeaderProps = Omit<ElementAttributes<'div'>, 'class' | 'title'> &
-	UIThemeProps<
-		typeof sectionHeaderTheme,
+	UIPartProps<
+		'base' | 'leading' | 'text' | 'eyebrow' | 'title' | 'description' | 'meta' | 'actions' | 'aside',
 		{
 			/** Texto del encabezado. El snippet `title` lo sustituye; da siempre uno de los dos. */
 			readonly title?: string

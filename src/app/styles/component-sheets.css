@@ -9,7 +9,13 @@
 @import '../components/Diff/style.css';
 @import '../components/Kbd/style.css';
 @import '../components/Marker/style.css';
+@import '../components/Page/style.css';
+@import '../components/PageHeader/style.css';
 @import '../components/Progress/style.css';
+@import '../components/Resizable/style.css';
+@import '../components/ScrollArea/style.css';
+@import '../components/Section/style.css';
+@import '../components/SectionHeader/style.css';
 @import '../components/Separator/style.css';
 @import '../components/Skeleton/style.css';
 @import '../components/Sparkline/style.css';

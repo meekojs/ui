@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { pageTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Etiqueta de `<UIPage>`: `main`, el landmark único del documento, o `div`, para una página que se muestra dentro de
@@ -25,8 +24,8 @@ export type UIPageTag = 'main' | 'div'
  * ```
  */
 export type UIPageProps = Omit<ElementAttributes<'main'>, 'class' | 'id'> &
-	UIThemeProps<
-		typeof pageTheme,
+	UIPartProps<
+		'base',
 		{
 			/** Etiqueta: `main`, o `div` si la página se muestra dentro de otra que ya tiene su `<main>`; `"main"` por defecto. */
 			readonly as?: UIPageTag

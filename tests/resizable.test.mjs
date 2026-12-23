@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { resizableTheme } from '../dist/app/components/Resizable/theme.js'
 import { resizableAct, resizableCollapsed, resizableDefaults, resizableKeyAction, resizableLimits, resizableNormalize, resizablePair, resizableParse, resizableRemember, resizableTemplate, resizableValues } from '../dist/app/utils/resizable.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const panels = [
 	{ id: 'files', defaultSize: 25, minSize: 15, maxSize: 40, collapsible: true },
@@ -162,7 +162,7 @@ test('the panels are a grid of the panels and their handles, with the sizes in a
 	assert.match(root, /style="--ui-resizable-template: minmax\(0, 25fr\) var\(--ui-resizable-handle-size\) minmax\(0, 50fr\) var\(--ui-resizable-handle-size\) minmax\(0, 25fr\)"/)
 	assert.match(root, /data-orientation="horizontal"/)
 	assert.match(root, /aria-label="Editor"/, 'the attributes reach the root')
-	for (const name of ['grid', 'grid-cols-(--ui-resizable-template)', 'mine']) assert.ok(root.includes(name), name)
+	for (const name of ['ui-resizable ', 'ui-resizable--orientation-horizontal', 'mine']) assert.ok(root.includes(name), name)
 	assert.equal([...html.matchAll(/data-panel="/g)].length, 3, 'a div per panel')
 	assert.equal([...html.matchAll(/role="separator"/g)].length, 2, 'a handle between each pair')
 	assert.match(html, /data-own="files"[^>]*>Files 25</, 'the snippet of a panel gets the panel and its size')
@@ -188,7 +188,7 @@ test('a handle is a window splitter: orientation, values, controls and a name; a
 	assert.match(first, new RegExp(`aria-controls="${ids[0]} ${ids[1]}"`), 'it controls the two panels it separates')
 	assert.match(second, new RegExp(`aria-controls="${ids[1]} ${ids[2]}"`))
 	assert.doesNotMatch(first, /tabindex/, 'without the script it cannot be operated, so it is not a stop of Tab')
-	assert.match(first, /cursor-col-resize/)
+	assert.match(first, /class="ui-resizable__handle ui-focus-ring"/)
 })
 
 test('the model sets the sizes the server renders, a collapsed panel is inert, and vertical turns the axes', { timeout: 30_000 }, async (context) => {
@@ -196,29 +196,30 @@ test('the model sets the sizes the server renders, a collapsed panel is inert, a
 	const root = html.match(/^<div[^>]*>/)[0]
 	assert.match(root, /--ui-resizable-template: minmax\(0, 0fr\) var\(--ui-resizable-handle-size\) minmax\(0, 80fr\)/)
 	assert.match(root, /data-orientation="vertical"/)
-	assert.ok(root.includes('grid-rows-(--ui-resizable-template)'))
+	assert.ok(root.includes('ui-resizable--orientation-vertical'))
 	assert.match(html, /<div(?=[^>]*data-collapsed="true")(?=[^>]*\sinert)[^>]*>/, 'a collapsed panel is inert: out of the tab order and of the accessibility tree')
 	assert.equal([...html.matchAll(/\sinert/g)].length, 1, 'only the collapsed one')
 	assert.match(html, /aria-orientation="horizontal"/, 'panels one above the other: the handle is a horizontal line')
-	assert.match(html, /cursor-row-resize/)
-	assert.match(html, /<span[^>]*aria-hidden="true"[^>]*class="[^"]*rounded-full/, 'the grip is decoration')
+	assert.match(html, /<span[^>]*aria-hidden="true"[^>]*class="ui-resizable__grip/, 'the grip is decoration')
 	const none = await renderComponent(context, 'Resizable', `<Component bind:panels="${list}" disabled>${content}</Component>`)
 	assert.equal([...none.matchAll(/aria-disabled="true"/g)].length, 2)
 	const single = await renderComponent(context, 'Resizable', `<Component bind:panels="[{ id: 'only', defaultSize: 100 }]">${content}</Component>`)
 	assert.doesNotMatch(single, /role="separator"/, 'one panel has no handle')
 })
 
-test('the recipe is a grid with the line of the border, a grab area wider than the line, and the accent for the focus and the drag', () => {
-	const horizontal = resizableTheme()
-	assert.ok(horizontal.handle().includes('after:-inset-x-(--ui-resizable-hit-area)'))
-	assert.ok(horizontal.handle().includes('bg-ui-border'))
-	assert.ok(horizontal.handle().includes('touch-none'), 'a touch drag does not scroll the page')
-	assert.ok(horizontal.handle().includes('data-[dragging=true]:bg-ui-accent'))
-	assert.ok(horizontal.handle().includes('focus-visible:bg-ui-accent'))
-	assert.ok(horizontal.panel().includes('min-w-0'))
-	const vertical = resizableTheme({ orientation: 'vertical' })
-	assert.ok(vertical.base().includes('grid-rows-(--ui-resizable-template)'))
-	assert.ok(vertical.handle().includes('cursor-row-resize'))
+test('it is a grid with the line of the border, a grab area wider than the line, and the accent for the focus and the drag', async () => {
+	const rules = await sheetRules('components/Resizable/style.css')
+	assert.ok(underApp(rules))
+	assert.equal(styleOf(rules, '.ui-resizable--orientation-horizontal')['grid-template-columns'], 'var(--ui-resizable-template)')
+	assert.equal(styleOf(rules, '.ui-resizable--orientation-vertical')['grid-template-rows'], 'var(--ui-resizable-template)')
+	const line = styleOf(rules, '.ui-resizable__handle')
+	assert.deepEqual([line['background-color'], line['touch-action']], ['var(--ui-border)', 'none'], 'a touch drag does not scroll the page')
+	assert.equal(styleOf(rules, '.ui-resizable__handle:focus-visible')['background-color'], 'var(--ui-accent-9)')
+	assert.equal(styleOf(rules, ".ui-resizable__handle[data-dragging='true']")['background-color'], 'var(--ui-accent-9)')
+	assert.equal(styleOf(rules, '.ui-resizable--orientation-horizontal > .ui-resizable__handle::after')['inset-inline'], 'calc(var(--ui-resizable-hit-area) * -1)')
+	assert.equal(styleOf(rules, '.ui-resizable--orientation-horizontal > .ui-resizable__handle').cursor, 'col-resize')
+	assert.equal(styleOf(rules, '.ui-resizable--orientation-vertical > .ui-resizable__handle').cursor, 'row-resize')
+	assert.equal(styleOf(rules, '.ui-resizable__panel')['min-width'], '0')
 })
 
 test('ui.defaults.resizable accepts class, ui and orientation, and is validated', () => {

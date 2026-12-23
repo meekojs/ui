@@ -8,7 +8,6 @@
 	import type { SectionHeaderSnippets, UISectionHeaderProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { sectionHeaderTheme } from './theme'
 
 	const { title, eyebrow, description, headingId, headingLevel, size, layout, align, as, ui: ownUi, class: ownClass, ...rest } = defineProps<UISectionHeaderProps>()
 
@@ -23,38 +22,42 @@
 	/** In `split`, the description, the metadata and the actions form the right column; without them there is none. */
 	const hasAside = computed(() => split.value && Boolean(hasDescription.value || snippets.meta || snippets.actions))
 
-	const classes = computed(() => sectionHeaderTheme({ size, layout, align }))
+	const scale = computed(() => size ?? 'md')
+	const classes = computed(() => ['ui-component ui-section-header', `ui-section-header--size-${scale.value}`, `ui-section-header--layout-${layout ?? 'stacked'}`, align === 'center' && 'ui-section-header--align-center', theme.ui.base, theme.class])
+	/** The step of the type scale of the title and, in the large sizes, of the description. */
+	const titleType = computed(() => (scale.value === 'display' ? 'ui-type-display' : `ui-type-heading-${scale.value}`))
+	const descriptionType = computed(() => (scale.value === 'lg' || scale.value === 'xl' ? 'ui-type-body' : ''))
 </script>
 
 <template>
 	<component
 		is="tag.value"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value"
 		bind="rest"
 	>
 		<div
 			if:when="snippets.leading"
-			bind:class="classes.value.leading({ class: theme.ui.leading })"
+			bind:class="['ui-section-header__leading', theme.ui.leading]"
 		>
 			<render snippet="snippets.leading" />
 		</div>
-		<div bind:class="classes.value.text({ class: theme.ui.text })">
+		<div bind:class="['ui-section-header__text', theme.ui.text]">
 			<div
 				if:when="snippets.eyebrow"
-				bind:class="classes.value.eyebrow({ class: theme.ui.eyebrow })"
+				bind:class="['ui-section-header__eyebrow', theme.ui.eyebrow]"
 			>
 				<render snippet="snippets.eyebrow" />
 			</div>
 			<p
 				if:when="eyebrow && !snippets.eyebrow"
-				bind:class="classes.value.eyebrow({ class: theme.ui.eyebrow })"
+				bind:class="['ui-section-header__eyebrow', theme.ui.eyebrow]"
 			>
 				{eyebrow}
 			</p>
 			<component
 				is="heading.value"
 				bind:id="headingId"
-				bind:class="classes.value.title({ class: theme.ui.title })"
+				bind:class="['ui-section-header__title', titleType.value, theme.ui.title]"
 			>
 				<render
 					if:when="snippets.title"
@@ -65,19 +68,19 @@
 			<template if:when="!split.value">
 				<div
 					if:when="snippets.description"
-					bind:class="classes.value.description({ class: theme.ui.description })"
+					bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 				>
 					<render snippet="snippets.description" />
 				</div>
 				<p
 					if:when="description && !snippets.description"
-					bind:class="classes.value.description({ class: theme.ui.description })"
+					bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 				>
 					{description}
 				</p>
 				<div
 					if:when="snippets.meta"
-					bind:class="classes.value.meta({ class: theme.ui.meta })"
+					bind:class="['ui-section-header__meta', theme.ui.meta]"
 				>
 					<render snippet="snippets.meta" />
 				</div>
@@ -85,36 +88,36 @@
 		</div>
 		<div
 			if:when="hasAside.value"
-			bind:class="classes.value.aside({ class: theme.ui.aside })"
+			bind:class="['ui-section-header__aside', theme.ui.aside]"
 		>
 			<div
 				if:when="snippets.description"
-				bind:class="classes.value.description({ class: theme.ui.description })"
+				bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 			>
 				<render snippet="snippets.description" />
 			</div>
 			<p
 				if:when="description && !snippets.description"
-				bind:class="classes.value.description({ class: theme.ui.description })"
+				bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 			>
 				{description}
 			</p>
 			<div
 				if:when="snippets.meta"
-				bind:class="classes.value.meta({ class: theme.ui.meta })"
+				bind:class="['ui-section-header__meta', theme.ui.meta]"
 			>
 				<render snippet="snippets.meta" />
 			</div>
 			<div
 				if:when="snippets.actions"
-				bind:class="classes.value.actions({ class: theme.ui.actions })"
+				bind:class="['ui-section-header__actions', theme.ui.actions]"
 			>
 				<render snippet="snippets.actions" />
 			</div>
 		</div>
 		<div
 			if:when="!split.value && snippets.actions"
-			bind:class="classes.value.actions({ class: theme.ui.actions })"
+			bind:class="['ui-section-header__actions', theme.ui.actions]"
 		>
 			<render snippet="snippets.actions" />
 		</div>

@@ -1,0 +1,97 @@
+/* Panels in a grid whose template the component writes in `--ui-resizable-template`, with a line that drags between two. */
+@layer ui.components {
+	.ui-resizable {
+		display: grid;
+		min-width: 0;
+		min-height: 0;
+	}
+	.ui-resizable--orientation-horizontal {
+		grid-template-rows: repeat(1, minmax(0, 1fr));
+		grid-template-columns: var(--ui-resizable-template);
+	}
+	.ui-resizable--orientation-vertical {
+		grid-template-rows: var(--ui-resizable-template);
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+	}
+
+	/* It scrolls its own content, and a collapsed one clips it. */
+	.ui-resizable__panel {
+		min-width: 0;
+		min-height: 0;
+		overflow: auto;
+	}
+	.ui-resizable__panel[data-collapsed='true'] {
+		overflow: hidden;
+	}
+
+	/* The line between two panels; its grab area is wider than what is seen. */
+	.ui-resizable__handle {
+		display: flex;
+		position: relative;
+		flex-shrink: 0;
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, outline-color;
+		transition-timing-function: ease;
+		background-color: var(--ui-border);
+		touch-action: none;
+		user-select: none;
+
+		&::after {
+			position: absolute;
+			content: '';
+		}
+		@media (hover: hover) {
+			&:not([aria-disabled='true']):hover {
+				background-color: var(--ui-border-strong);
+			}
+		}
+		&:focus-visible,
+		&[data-dragging='true'] {
+			background-color: var(--ui-accent-9);
+		}
+	}
+	.ui-resizable--orientation-horizontal > .ui-resizable__handle {
+		cursor: col-resize;
+
+		&::after {
+			inset-block: 0;
+			inset-inline: calc(var(--ui-resizable-hit-area) * -1);
+		}
+	}
+	.ui-resizable--orientation-vertical > .ui-resizable__handle {
+		cursor: row-resize;
+
+		&::after {
+			inset-block: calc(var(--ui-resizable-hit-area) * -1);
+			inset-inline: 0;
+		}
+	}
+	.ui-resizable > .ui-resizable__handle[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
+
+	/* A pill on the middle of the line that says it can be dragged. */
+	.ui-resizable__grip {
+		z-index: 10;
+		border: var(--ui-border-width) solid var(--ui-border-strong);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-surface);
+		pointer-events: none;
+	}
+	.ui-resizable--orientation-horizontal > * > .ui-resizable__grip {
+		width: var(--ui-resizable-grip-width);
+		height: var(--ui-resizable-grip-length);
+	}
+	.ui-resizable--orientation-vertical > * > .ui-resizable__grip {
+		width: var(--ui-resizable-grip-length);
+		height: var(--ui-resizable-grip-width);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-resizable__handle {
+			transition: none;
+		}
+	}
+}

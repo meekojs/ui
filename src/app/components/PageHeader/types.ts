@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { pageHeaderTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Aspecto de `<UIPageHeader>`: `docs`, con una línea bajo la descripción; `dashboard`, compacto, para un panel; y
@@ -26,8 +25,8 @@ export type UIPageHeaderLayout = 'docs' | 'dashboard' | 'landing'
  * ```
  */
 export type UIPageHeaderProps = Omit<ElementAttributes<'header'>, 'class' | 'title'> &
-	UIThemeProps<
-		typeof pageHeaderTheme,
+	UIPartProps<
+		'base' | 'row' | 'text' | 'title' | 'description' | 'actions',
 		{
 			/** Título de la página; puede sustituirse por el snippet `title`. */
 			readonly title?: string

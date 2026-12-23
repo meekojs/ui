@@ -74,13 +74,13 @@ test('the navigation components render on the server with their semantics', { ti
 	})
 
 	await t.test('UIPageHeader: title, description, breadcrumb and actions', () => {
-		const pageHeader = '<header class="grid gap-4 '
+		const pageHeader = '<header class="ui-component ui-page-header '
 		const header = block(es, pageHeader, '</header>')
 		assert.match(header, /<h1[^>]*><span>Navegación<\/span><\/h1>/)
 		assert.ok(header.includes('Todos los componentes de navegación juntos.'))
 		assert.ok(header.includes('aria-label="Ruta de navegación"'))
 		assert.ok(header.includes('Editar'))
-		assert.match(block(dashboard, pageHeader, '</header>'), /^<header class="[^"]*mb-6 pb-0/, 'a dashboard header has no border')
+		assert.match(block(dashboard, pageHeader, '</header>'), /^<header class="[^"]*\bui-page-header--layout-dashboard\b/, 'a dashboard header has no border')
 		const landingHeader = block(landing, pageHeader, '</header>')
 		assert.equal(attribute(tag(landingHeader, /<h1\b/), 'id'), 'portada')
 		assert.match(landingHeader, /Portada<code>\.meeko<\/code>/)

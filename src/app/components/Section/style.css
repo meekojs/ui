@@ -1,0 +1,77 @@
+@import '../Container/style.css';
+
+/* A band of a page: its vertical space, its surface and the centered column of its content. */
+@layer ui.components {
+	.ui-section {
+		box-sizing: border-box;
+		padding-block: var(--ui-section-padding);
+		width: 100%;
+		min-width: 0;
+	}
+	/* The first section of a page leaves room for a header over it; its content does not inherit that room. */
+	.ui-section--offset-header-auto:first-child {
+		padding-block-start: calc(var(--ui-section-padding) + var(--ui-header-offset, calc(var(--ui-space-1) * 0)));
+	}
+	.ui-section--offset-header-true {
+		padding-block-start: calc(var(--ui-section-padding) + var(--ui-header-height));
+	}
+	.ui-section__container {
+		--ui-header-offset: calc(var(--ui-space-1) * 0);
+	}
+
+	.ui-section--padding-none {
+		--ui-section-padding: calc(var(--ui-space-1) * 0);
+	}
+	.ui-section--padding-sm {
+		--ui-section-padding: var(--ui-section-padding-sm-phone);
+	}
+	.ui-section--padding-md {
+		--ui-section-padding: var(--ui-section-padding-md-phone);
+	}
+	.ui-section--padding-lg {
+		--ui-section-padding: var(--ui-section-padding-lg-phone);
+	}
+	.ui-section--padding-xl {
+		--ui-section-padding: var(--ui-section-padding-xl-phone);
+	}
+	@media (min-width: 48rem) {
+		.ui-section--padding-sm {
+			--ui-section-padding: var(--ui-section-padding-sm-tablet);
+		}
+		.ui-section--padding-md {
+			--ui-section-padding: var(--ui-section-padding-md-tablet);
+		}
+		.ui-section--padding-lg {
+			--ui-section-padding: var(--ui-section-padding-lg-tablet);
+		}
+		.ui-section--padding-xl {
+			--ui-section-padding: var(--ui-section-padding-xl-tablet);
+		}
+	}
+	@media (min-width: 75rem) {
+		.ui-section--padding-sm {
+			--ui-section-padding: var(--ui-section-padding-sm-desktop);
+		}
+		.ui-section--padding-md {
+			--ui-section-padding: var(--ui-section-padding-md-desktop);
+		}
+		.ui-section--padding-lg {
+			--ui-section-padding: var(--ui-section-padding-lg-desktop);
+		}
+		.ui-section--padding-xl {
+			--ui-section-padding: var(--ui-section-padding-xl-desktop);
+		}
+	}
+
+	/* The inverse of the page: a solid surface of the color of its text. */
+	.ui-section--variant-inverse {
+		--ui-surface-source: var(--ui-color-text);
+	}
+	.ui-section.ui-surface {
+		background-color: var(--ui-surface);
+		color: var(--ui-foreground);
+	}
+	.ui-section--divided {
+		border-top: var(--ui-border-width) solid var(--ui-border);
+	}
+}

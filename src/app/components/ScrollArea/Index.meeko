@@ -7,7 +7,6 @@
 	import type { UIScrollAreaProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { scrollAreaTheme } from './theme'
 
 	const { label, orientation, maxHeight, class: ownClass, ...rest } = defineProps<UIScrollAreaProps>()
 
@@ -18,7 +17,11 @@
 	/** A region that the keyboard reaches: a name, its own or from another element, makes it one. */
 	const region = computed(() => label !== undefined || rest['aria-labelledby'] !== undefined)
 
-	const classes = computed(() => scrollAreaTheme({ orientation: orientation ?? theme.defaults?.orientation, maxHeight: maxHeight ?? theme.defaults?.maxHeight, class: theme.class }))
+	const classes = computed(() => {
+		const axis = orientation ?? theme.defaults?.orientation ?? 'vertical'
+		const height = maxHeight ?? theme.defaults?.maxHeight ?? 'none'
+		return ['ui-component ui-scroll-area ui-focus-ring', `ui-scroll-area--orientation-${axis}`, height !== 'none' && `ui-scroll-area--max-height-${height}`, theme.class]
+	})
 </script>
 
 <template>
