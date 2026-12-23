@@ -188,6 +188,24 @@
 				</snippet>
 				<p>Con below, siempre bajo el título.</p>
 			</UICard>
+			<UICard
+				title="Nivel 5"
+				bind:headingLevel="5"
+			>
+				El título se ve como los demás.
+			</UICard>
+			<UICard
+				title="Nivel 6"
+				bind:headingLevel="6"
+			>
+				El título se ve como los demás.
+			</UICard>
+			<UICard
+				title="Con clases"
+				bind:ui="{ title: 'text-3xl font-light text-ui-muted' }"
+			>
+				El título lleva las clases de la app.
+			</UICard>
 		</div>
 	</UIProse>
 </template>

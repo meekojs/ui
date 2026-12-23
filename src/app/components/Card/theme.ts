@@ -103,8 +103,9 @@ export const cardTheme = defineTheme({
 		header: [
 			'grid gap-y-[var(--ui-card-header-gap,var(--ui-space-1-5))] px-(--card-padding) pt-(--card-padding) pb-0 [overflow-wrap:anywhere]',
 			'group-has-[>div>:only-child>table[role=table]]/card:pb-3',
-			// The title, or the headings of the `header` snippet.
-			'[&_:is(h1,h2,h3,h4)]:m-0 [&_:is(h1,h2,h3,h4)]:text-[length:var(--ui-card-title-size,var(--ui-font-size-xl))] [&_:is(h1,h2,h3,h4)]:leading-snug [&_:is(h1,h2,h3,h4)]:font-semibold [&_:is(h1,h2,h3,h4)]:tracking-tight [&_:is(h1,h2,h3,h4)]:text-inherit',
+			// The title, or the headings of the `header` snippet. Without specificity, so a class of their own wins: Tailwind
+			// Merge does not see it, because these are classes of the header.
+			'[:where(&_:is(h1,h2,h3,h4,h5,h6))]:m-0 [:where(&_:is(h1,h2,h3,h4,h5,h6))]:text-[length:var(--ui-card-title-size,var(--ui-font-size-xl))] [:where(&_:is(h1,h2,h3,h4,h5,h6))]:leading-snug [:where(&_:is(h1,h2,h3,h4,h5,h6))]:font-semibold [:where(&_:is(h1,h2,h3,h4,h5,h6))]:tracking-tight [:where(&_:is(h1,h2,h3,h4,h5,h6))]:text-inherit',
 		],
 		title: '',
 		description: 'm-0 text-[length:var(--ui-card-description-size,var(--ui-font-size-md))]',

@@ -12,8 +12,8 @@ test('UICard hydrates snippets, changes variant and color and supports both them
 	const ssr = await browser.newPage({ javaScriptEnabled: false })
 	await ssr.goto(`${origin}/components/card`)
 	// A card is the <section> that groups its parts for the table in its body: the demo, the four of the grid, the
-	// two of the snippets, the frame of the preview and its four, and the three of the actions.
-	assert.equal(await ssr.locator('section[class~="group/card"]').count(), 15)
+	// two of the snippets, the frame of the preview and its four, the three of the actions and the three of the titles.
+	assert.equal(await ssr.locator('section[class~="group/card"]').count(), 18)
 	assert.equal(await ssr.getByRole('region', { name: 'Tu espacio de trabajo', exact: true }).getByRole('button', { name: 'Guardar cambio' }).count(), 1)
 	await ssr.close()
 	const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, colorScheme: 'light' })
@@ -135,4 +135,27 @@ test('UICard actionsWrap="auto" moves the actions under the title in a narrow ca
 	assert.ok(below(await actionsLayout(mobile.getByRole('region', { name: 'Pedidos', exact: true }))))
 	assert.equal(await mobile.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth), true)
 	await mobile.close()
+})
+
+test('the title of UICard looks the same at every level, and the classes of ui.title win over it', { timeout: 150_000 }, async (context) => {
+	const { browser, origin } = await startDemo(context)
+	// The look comes from the sheet alone.
+	const page = await browser.newPage({ javaScriptEnabled: false })
+	await page.goto(`${origin}/components/card`)
+	const titleOf = (name) =>
+		page
+			.getByRole('region', { name, exact: true })
+			.getByRole('heading', { name, exact: true })
+			.evaluate((element) => {
+				const { fontSize, fontWeight, lineHeight, letterSpacing, margin, color } = globalThis.getComputedStyle(element)
+				return { fontSize, fontWeight, lineHeight, letterSpacing, margin, color }
+			})
+	const title = await titleOf('Clientes')
+	assert.deepEqual(await titleOf('Nivel 5'), title, 'h5')
+	assert.deepEqual(await titleOf('Nivel 6'), title, 'h6')
+	const own = await titleOf('Con clases')
+	assert.ok(parseFloat(own.fontSize) > parseFloat(title.fontSize), `text-3xl: ${own.fontSize}`)
+	assert.equal(own.fontWeight, '300', 'font-light')
+	assert.notEqual(own.color, title.color, 'text-ui-muted')
+	assert.equal(own.margin, title.margin, 'what the classes do not set stays')
 })
