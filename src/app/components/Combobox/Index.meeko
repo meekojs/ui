@@ -18,7 +18,18 @@
 
 	const theme = uiTheme('combobox', () => props)
 
-	const emit = defineEmits<{ change: [value: ComboboxModel<T, Multiple>]; create: [text: string] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona cambia la selección, con el valor nuevo del modelo; también al quitarla con el botón de
+		 * `clearable` y cuando un `reset` del formulario la devuelve. No se emite si el modelo lo cambias tú.
+		 */
+		change: [value: ComboboxModel<T, Multiple>]
+		/**
+		 * Al elegir «Crear «texto»» con `creatable`, con el texto escrito. No cambia el modelo: añade la opción y elígela
+		 * tú.
+		 */
+		create: [text: string]
+	}>()
 
 	const model = defineModel<ComboboxModel<T, Multiple>>({ default: null as unknown as ComboboxModel<T, Multiple> })
 

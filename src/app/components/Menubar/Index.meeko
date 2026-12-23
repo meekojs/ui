@@ -19,7 +19,13 @@
 
 	const theme = uiTheme('menubar', () => props)
 
-	const emit = defineEmits<{ select: [item: UIMenubarLeaf] }>()
+	const emit = defineEmits<{
+		/**
+		 * Al elegir un ítem (una acción, un enlace, una casilla o un radio), con el ítem; va después de cambiar su modelo y
+		 * de su `onSelect`. Los que abren un submenú no lo emiten.
+		 */
+		select: [item: UIMenubarLeaf]
+	}>()
 
 	const checked = defineModel<MenubarChecked>('checked', { default: {} })
 

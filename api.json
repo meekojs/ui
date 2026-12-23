@@ -259,7 +259,7 @@
 			"group": "forms",
 			"summary": "Field with the control chosen from its useForm field",
 			"since": "2.0.0",
-			"notes": "Props de `<UIAutoField>`: un `<UIField>` de un campo de `useForm` que monta también su control, el que dice `control` o, sin él, el que corresponde al valor inicial del campo: texto (o `null`), `input`; número, `number`; booleano, `checkbox`. Con otro valor (una lista, una fecha) hay que decir `control`. Reúne la etiqueta, la ayuda, el error y el control en una sola etiqueta; para un control propio o con más opciones que éstas, `<UIField>` con su snippet. Con `checkbox` y `switch` la etiqueta del campo va encima y la del control queda como su nombre accesible. `label`, `description`, `hint`, `counter`, `error`, `required`, `width` y `class` son los de `<UIField>`; el `error` del campo sale solo.",
+			"notes": "`<UIAutoField>` es un `<UIField>` de un campo de `useForm` que monta también su control, para escribir un formulario sin repetir etiqueta, ayuda, error y control. Para un control propio, o con más opciones que las de aquí, usa `<UIField>` con su snippet.\n\nEl control es el de `control` o, sin él, el que corresponde al valor inicial del campo: un número, `number`; un booleano, `checkbox`, y cualquier otro, `input`, así que una lista o una fecha necesitan `control`. Se elige al crear el componente y no cambia después. Con `checkbox` y `switch`, la etiqueta del campo va encima y la del control queda como su nombre accesible.\n\nEn una pantalla estrecha el campo ocupa lo que su contenedor; `width` sólo limita el control.\n\n**Accesibilidad.** La etiqueta, la ayuda y el error quedan asociados al control como en `<UIField>`; el teclado y el foco son los del control montado.",
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Texto de la etiqueta del control.","required":true,"control":"text"},
@@ -282,14 +282,14 @@
 			"snippets": [],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"label"},
-				{"name":"meta"},
-				{"name":"description"},
-				{"name":"content"},
-				{"name":"error"},
-				{"name":"hint"},
-				{"name":"counter"}
+				{"name":"base","class":"ui-field"},
+				{"name":"label","class":"ui-field__label"},
+				{"name":"meta","class":"ui-field__meta"},
+				{"name":"description","class":"ui-field__description"},
+				{"name":"content","class":"ui-field__content"},
+				{"name":"error","class":"ui-field__error"},
+				{"name":"hint","class":"ui-field__hint"},
+				{"name":"counter","class":"ui-field__counter"}
 			],
 			"variables": []
 		},
@@ -608,7 +608,7 @@
 			"group": "data",
 			"summary": "Inline month calendar",
 			"since": "1.15.0",
-			"notes": "Props de `<UICalendar>`, un calendario mensual en línea: la rejilla del patrón «Date Picker Dialog» de la WAI-ARIA (`role=\"grid\"` con los días de la semana en la cabecera y un botón por fecha). Las flechas mueven el foco por días, `Re Pág` y `Av Pág` por meses (con `Mayús`, por años), `Inicio` y `Fin` al principio y al final de la semana, y sólo una fecha es parada de `Tab`. Tiene tres modos, que deciden el tipo del modelo `value` (`model:value`): `single` (por defecto), una fecha `YYYY-MM-DD` o `''`, el mismo formato que `<UIDateRange>`; `range`, un `{ from, to }` (`UIDateRangeValue`), cuyo primer clic fija el inicio y el segundo el final; y `multiple`, la lista de fechas elegidas. El mes visible es el modelo `month` (`model:month`, `YYYY-MM`): sin él, el de la fecha elegida o el de hoy. Nombres de meses y de días, número de cada día y primer día de la semana salen de `Intl` con el idioma del documento, como los mensajes de UI. Al pintar nunca lee el reloj: sin `today`, ni mes ni fecha elegida, el servidor pinta la rejilla vacía y el mes de hoy aparece al montar. `ui` añade clases a sus slots: `base`, `months`, `month`, `header`, `title`, `nav`, `navSpacer`, `navIcon`, `grid`, `weekday`, `cell`, `day` y `empty`.",
+			"notes": "`<UICalendar>` es un calendario mensual siempre a la vista, para elegir una fecha, un rango o varias (`mode`). En un formulario donde la fecha se escribe usa `<UIDatePicker>`, y para un rango con atajos y validación, `<UIDateRange>`.\n\nEl modelo `model:value` es una fecha `YYYY-MM-DD` o `''` con `single`, un `{ from, to }` con `range` (el primer clic fija el inicio y el segundo el final) y una lista con `multiple`. `model:month` (`YYYY-MM`) es el mes visible; sin él, el de la fecha elegida o el de hoy. Nombres, números y primer día de la semana salen del idioma del documento. Al pintar no lee el reloj: sin `today`, mes ni fecha, el servidor pinta la rejilla vacía y el mes aparece al montar. Sin JavaScript no se maneja.\n\nCon dos meses, si no caben lado a lado, van uno debajo del otro; en táctil, los días son más altos.\n\n**Accesibilidad.** Cada mes es un `role=\"grid\"` con un botón por fecha, y una sola es parada de `Tab`. Las flechas mueven el foco por días y semanas, `Re Pág` y `Av Pág` por meses (con `Mayús`, por años), `Inicio` y `Fin` al principio y al final de la semana, e `Intro` o `Espacio` eligen. El título del mes se anuncia al cambiar. Dale un nombre con `label` o `labelledBy`.",
 			"attributes": false,
 			"props": [
 				{"name":"mode","type":"Mode","description":"`single` (una fecha, por defecto), `range` (inicio y final) o `multiple` (cualquier número). Decide el tipo del modelo `value`.","default":"single","control":"select","options":["multiple","range","single"]},
@@ -635,7 +635,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"change","params":["value"]}
+				{"name":"change","description":"Cuando la persona elige o suelta una fecha, con el valor nuevo; con `range`, sólo al completar el rango. No se emite si el modelo lo cambias tú.","params":["value"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-calendar"},
@@ -959,7 +959,7 @@
 			"group": "forms",
 			"summary": "Search / multiple choice; like `UISelect` plus `filter`, `max`",
 			"since": "1.8.0",
-			"notes": "Props de la etiqueta propia `<UICombobox>`, la lista de `<UISelect>` sobre `<UIPopover>` con lo que `<UISelect>` no cubre: buscar y filtrar en un servidor, también con varias opciones. `T` es el tipo de cada opción y `Multiple`, si se eligen varias; los dos se infieren de la etiqueta. `ui` añade clases a sus partes: `base` (la raíz), `trigger`, `value`, `valueItem`, `chips`, `chip`, `placeholder`, `chevron`, `list`, `group`, `groupLabel`, `option`, `indicator`, `loading`, `empty`, `clear` y `error`. Se autoimporta en `app/`.",
+			"notes": "`<UICombobox>` es la lista de `<UISelect>` con lo que éste no tiene: un campo en el que escribir (`searchable`), un filtro propio, también asíncrono, y opciones nuevas (`creatable`). Si las opciones son pocas y fijas, usa `<UISelect>`; para una paleta de búsqueda que lleva a páginas o ejecuta órdenes, `<UICommandPalette>`.\n\nEnvía su valor con el `<form>` y se conecta a `useForm` con `bind:field`. Sin JavaScript no hay lista. `T` y `Multiple` se infieren de la etiqueta. Se autoimporta en `app/`.\n\nLa lista es al menos tan ancha como el campo y como mucho `--ui-select-list-max-width`; si es más alta que `--ui-popover-max-height`, se desplaza.\n\n**Accesibilidad.** El disparador es un `combobox` y la lista un `listbox`: dale nombre con un `<label for>`, con `<UIField>` o con `label`. El foco se queda en el disparador; las flechas mueven la opción activa e `Intro` la elige. Con `searchable`, `Inicio`, `Fin` y `Espacio` son del texto. `Esc`, un clic fuera o sacar el foco cierran la lista, y al buscar se anuncia si carga, si no hay nada o cuántas opciones quedan.",
 			"attributes": false,
 			"props": [
 				{"name":"multiple","type":"Multiple","description":"Con `true`, el modelo es un array y cada opción se alterna.","control":"boolean"},
@@ -1004,8 +1004,8 @@
 				{"name":"loading","description":"Lo que se muestra mientras una búsqueda asíncrona carga.","params":[]}
 			],
 			"events": [
-				{"name":"change","params":["value"]},
-				{"name":"create","params":["text"],"since":"2.0.0"}
+				{"name":"change","description":"Cuando la persona cambia la selección, con el valor nuevo del modelo; también al quitarla con el botón de `clearable` y cuando un `reset` del formulario la devuelve. No se emite si el modelo lo cambias tú.","params":["value"]},
+				{"name":"create","description":"Al elegir «Crear «texto»» con `creatable`, con el texto escrito. No cambia el modelo: añade la opción y elígela tú.","params":["text"],"since":"2.0.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-combobox"},
@@ -1187,7 +1187,7 @@
 			"group": "feedback",
 			"summary": "`UIMenu` on right click; `ref:` exposes `openAt(x, y)`",
 			"since": "1.15.0",
-			"notes": "Props de `<UIContextMenu>`, un menú contextual: la lista de `<UIMenu>` (los mismos `items`, grupos, separadores, atajos, `role=\"menu\"` y teclado) que se abre sobre una zona con el clic derecho (el evento `contextmenu`) o con la tecla Menú o `Mayús+F10`, o, en una pantalla táctil, con un toque largo de 0,5 s sin mover el dedo (como el de Android, también donde el navegador no emite `contextmenu`), y aparece en el puntero (o, con el teclado, en el elemento enfocado), en la capa superior, recolocada si no cabe. Las flechas recorren los ítems, una letra salta al que empieza por ella, `Esc` cierra y devuelve el foco a donde estaba, y elegir un ítem lo cierra. Un clic derecho en un campo de texto de la zona conserva el menú del navegador. Es un atajo: la zona debe seguir siendo usable sin el menú, y cada acción tiene que existir también en otro sitio, porque el toque largo se confunde con el desplazamiento y no es descubrible. Con el modelo (por defecto, la apertura) se abre y se cierra desde fuera. `ui` añade clases a sus slots: `base` (la zona), `anchor` y `menu` (la lista).",
+			"notes": "`<UIContextMenu>` es la lista de `<UIMenu>` abierta sobre una zona, en el punto donde se pide: con el clic derecho, con la tecla Menú o `Mayús+F10` y, en una pantalla táctil, con un toque largo de medio segundo sin mover el dedo. Es un atajo que no se descubre solo: cada acción tiene que estar también en otro sitio, por ejemplo en un `<UIMenu>` con su botón.\n\nEl modelo por defecto lo abre y lo cierra, y un `ref:` expone `openAt(x, y)` y `close()`. En un campo de texto de la zona sigue saliendo el menú del navegador, igual que con `disabled`. Sin JavaScript sólo está el del navegador. La lista se coloca donde quepa.\n\n**Accesibilidad.** La lista tiene `role=\"menu\"` y el nombre de `label`. Para llegar con el teclado, el foco tiene que estar dentro de la zona: si su contenido no tiene nada enfocable, pon `focusable`. Al abrirse, el foco va al primer ítem; las flechas, `Inicio`, `Fin` y las letras recorren la lista. Elegir un ítem, `Esc` o un clic fuera la cierran, y el foco vuelve a donde estaba en la zona.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIMenuEntry[]","description":"Ítems y separadores, en orden: los mismos que los de `<UIMenu>`.","control":"none"},
@@ -1205,8 +1205,8 @@
 				{"name":"item","description":"El interior de un ítem de `items`, en lugar de su icono, su texto y su atajo.","params":["item"]}
 			],
 			"events": [
-				{"name":"select","params":["item"]},
-				{"name":"close","params":[],"since":"1.18.0"}
+				{"name":"select","description":"Al elegir un ítem de `items` que no está deshabilitado, con el ítem.","params":["item"]},
+				{"name":"close","description":"Cada vez que la lista se cierra, sea cual sea la causa.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-context-menu"},
@@ -1422,7 +1422,7 @@
 			"group": "forms",
 			"summary": "`UIDateField` plus a calendar popover",
 			"since": "1.15.0",
-			"notes": "Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name` y valida `min`, `max` y `required` en el formulario) más, al final del campo, un botón que abre un `<UICalendar>` en un `<UIPopover>`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. El valor es un texto `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. El campo se ve como el de `<UIInput>` (`variant`, `color`, `size` y `radius`). Para un rango, `<UIDateRange>` o `<UICalendar mode=\"range\">`.",
+			"notes": "`<UIDatePicker>` es un campo de fecha que se escribe por segmentos, como `<UIDateField>`, con un botón que abre un `<UICalendar>`. Si basta con escribirla (una fecha de nacimiento), usa `<UIDateField>`; para un rango, `<UIDateRange>`, y para un calendario siempre a la vista, `<UICalendar>`.\n\nEl valor es un texto `YYYY-MM-DD` o `''` y se enlaza con `model`, o con `bind:field` a `useForm`; con `name` se envía con el `<form>`, que valida `min`, `max` y `required`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. Con `disabled` o `readonly`, el botón se desactiva. El calendario se coloca donde quepa.\n\n**Accesibilidad.** El botón abre un diálogo: el foco entra en la fecha elegida o la de partida del calendario, con su teclado. Elegir una fecha la escribe en el campo, cierra y devuelve el foco al botón; `Esc` también cierra y lo devuelve, y un clic fuera cierra. Da nombre al campo con `<UIField>` o `aria-label`.",
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Alto del campo y ancho del botón, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
@@ -1430,7 +1430,7 @@
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color del campo, como en `<UIInput>`; `\"neutral\"` por defecto.","default":"neutral","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"invalid","type":"boolean","description":"Marca el campo como inválido.","control":"boolean"},
-				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda.","control":"text"},
+				{"name":"describedBy","type":"string","description":"`id` de los textos que describen el campo (`aria-describedby`).","control":"text"},
 				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","control":"none"},
 				{"name":"today","type":"string","description":"«Hoy» (`YYYY-MM-DD`) del calendario: la fecha con `aria-current=\"date\"` y el mes en que se abre si el campo está vacío. Pásalo desde el servidor si quieres el mismo día en el HTML; sin él, el calendario usa la fecha local al montar.","control":"text"},
 				{"name":"isDisabled","type":"(date: string) => boolean","description":"Fechas que el calendario no deja elegir, además de las de `min` y `max`: recibe `YYYY-MM-DD`. Una fecha así escrita a mano se acepta.","control":"none"},
@@ -1446,7 +1446,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"change","params":["value"]}
+				{"name":"change","description":"Cuando la persona elige una fecha en el calendario o termina de escribirla o la borra, con el valor nuevo. No se emite si el modelo lo cambias tú.","params":["value"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-date-picker"},
@@ -1460,7 +1460,7 @@
 			"group": "forms",
 			"summary": "Two `UIDateField` dates plus a range calendar and presets in a popover",
 			"since": "1.11.0",
-			"notes": "Dos `<UIDateField>`, «Desde» y «Hasta», con un botón que abre en un popover los atajos y un `<UICalendar>` de rango, y validación. Los valores se enlazan con `model:from` y `model:to` (`Signal<string>`, `YYYY-MM-DD` o `''`) y reflejan lo que escribe el usuario; `change` sólo se emite cuando el usuario deja un rango completo y válido distinto del anterior. `ui` añade clases a sus slots: `base` (el `<fieldset>`), `legend`, `fields`, `field`, `fieldLabel`, `input`, `trigger`, `popover`, `panel`, `presets`, `preset` y `error`.",
+			"notes": "`<UIDateRange>` pide un periodo: dos `<UIDateField>`, «Desde» y «Hasta», y un botón que abre unos atajos y un `<UICalendar>` de rango, para filtrar un informe o reservar unos días. Para una sola fecha usa `<UIDatePicker>`, y para un calendario siempre a la vista, `<UICalendar mode=\"range\">`.\n\nLos valores se enlazan con `model:from` y `model:to` (`YYYY-MM-DD` o `''`) y siguen lo que se escribe, aunque el rango aún no sea válido; para actuar sobre un rango completo usa `change`. No lo guarda en la URL. Al pintar no lee el reloj: sin `today`, los atajos esperan deshabilitados hasta montar.\n\nEn una pantalla estrecha las dos fechas pueden ir una bajo otra, y el popover pone los atajos encima de un solo mes; en una ancha, al lado de dos.\n\n**Accesibilidad.** Es un `<fieldset>` con nombre: `label`, `ariaLabel` o la etiqueta de `<UIField>`. Al abrir el popover, el foco va al calendario; elegir un rango o un atajo lo cierra y devuelve el foco al botón, como `Esc`, y un clic fuera también cierra. Un rango mal ordenado o demasiado largo se anuncia en un mensaje `role=\"alert\"`.",
 			"attributes": false,
 			"props": [
 				{"name":"id","type":"string","description":"`id` del `<fieldset>`. Dentro de `UIField`, pásale el `id` del snippet: el grupo toma su nombre de la etiqueta del campo (`aria-labelledby=\"<id>-label\"`).","control":"text"},
@@ -1489,7 +1489,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"change","params":["range"]}
+				{"name":"change","description":"Cuando la persona deja un rango completo y válido distinto del anterior, escrito, elegido en el calendario o con un atajo; recibe `{ from, to }`.","params":["range"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-date-range"},
@@ -1906,8 +1906,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-hint"},
-				{"name":"icon"},
-				{"name":"tooltip"}
+				{"name":"icon","class":"ui-icon"},
+				{"name":"tooltip","class":"ui-popover--role-tooltip"}
 			],
 			"variables": [
 				{"name":"--ui-hint-hit-area","default":"0.25em"}
@@ -1998,8 +1998,8 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-icon-button"},
-				{"name":"icon"},
-				{"name":"tooltip"},
+				{"name":"icon","class":"ui-icon"},
+				{"name":"tooltip","class":"ui-popover--role-tooltip"},
 				{"name":"badge","class":"ui-icon-button__badge"},
 				{"name":"badgeCount","class":"ui-icon-button__badge-count"},
 				{"name":"badgeDot","class":"ui-icon-button__badge-dot"}
@@ -2284,14 +2284,14 @@
 			"events": [],
 			"parts": [
 				{"name":"aside","class":"ui-layout-blog__aside"},
-				{"name":"base"},
+				{"name":"base","class":"ui-layout-default"},
 				{"name":"body","class":"ui-layout-blog__body"},
-				{"name":"footer"},
-				{"name":"header"},
-				{"name":"main"},
+				{"name":"footer","class":"ui-layout-default__footer"},
+				{"name":"header","class":"ui-layout-default__header"},
+				{"name":"main","class":"ui-layout-default__main"},
 				{"name":"content","class":"ui-layout-blog__content"},
 				{"name":"collapsible","class":"ui-layout-blog__collapsible"},
-				{"name":"skip"},
+				{"name":"skip","class":"ui-skip-link"},
 				{"name":"after","class":"ui-layout-blog__after"}
 			],
 			"variables": []
@@ -2686,7 +2686,7 @@
 			"group": "feedback",
 			"summary": "Dropdown menu",
 			"since": "1.10.0",
-			"notes": "Props de `<UIMenu>`, un menú de acciones con el patrón *Menu Button* del APG: un botón disparador con `aria-haspopup=\"menu\"` y una lista con `role=\"menu\"` en la capa superior, la de `<UIPopover role=\"menu\">`. Las flechas recorren los ítems, `Inicio` y `Fin` van a los extremos, una letra salta al ítem que empieza por ella, `Esc` cierra, `Tab` sale y el foco vuelve al disparador al cerrar. El modelo por defecto es la apertura. Sin `triggerLabel` ni snippet `trigger`, el disparador es un botón de sólo icono, con tres puntos, para el menú de una fila. `ui` añade clases a sus slots: `base` (la lista), `trigger`, `chevron`, `item`, `icon`, `label`, `shortcut` y `separator` y, desde 2.0.0, `description` y `check`.",
+			"notes": "`<UIMenu>` es un menú de acciones detrás de un botón, con el patrón «Menu Button» del APG: acciones sobre una fila, una tarjeta o una pantalla. Para elegir el valor de un formulario usa `<UISelect>`; para la navegación de un sitio, `<UINavigationMenu>`; para el clic derecho sobre una zona, `<UIContextMenu>`, y para una barra de menús, `<UIMenubar>`.\n\nEl modelo por defecto lo abre. Sin `triggerLabel` ni snippet `trigger`, el disparador es un botón de sólo icono con tres puntos. El botón abre la lista también sin JavaScript y los enlaces funcionan, pero las acciones y el teclado lo necesitan. La lista se coloca donde quepa, también en pantallas estrechas, y se desplaza si es más alta que `--ui-popover-max-height`.\n\nSe ajusta con `--ui-menu-min-width`, `--ui-menu-gap`, `--ui-menu-font-size` y `--ui-menu-icon-color`.\n\n**Accesibilidad.** Un disparador con `aria-haspopup=\"menu\"` y una lista con `role=\"menu\"`. Al abrirse, el foco va al primer ítem (con `↑` desde el disparador, al último). Las flechas recorren los ítems, `Inicio` y `Fin` van a los extremos y una letra salta al que empieza por ella. Elegir un ítem, `Esc` o `Mayús+Tab` cierran y devuelven el foco al disparador; `Tab` cierra y sigue adelante; un clic fuera también cierra.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIMenuEntry[]","description":"Ítems y separadores, en orden; los del snippet `default` van detrás.","control":"none"},
@@ -2716,8 +2716,8 @@
 				{"name":"icon","description":"El icono de cada ítem de `items` que lleva `icon`, en lugar del trazo SVG: su `icon` es lo que el snippet entienda, como el nombre de un icono de `<UIIcon>`. El texto y el atajo siguen siendo los suyos.","params":["item"]}
 			],
 			"events": [
-				{"name":"select","params":["item"]},
-				{"name":"close","params":[],"since":"1.18.0"}
+				{"name":"select","description":"Al elegir un ítem de `items` que no está deshabilitado, con el ítem; va después de su `onSelect`. Los ítems del snippet `default` no lo emiten.","params":["item"]},
+				{"name":"close","description":"Cada vez que la lista se cierra, sea cual sea la causa.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-menu"},
@@ -2741,7 +2741,7 @@
 			"group": "navigation",
 			"summary": "App menu bar",
 			"since": "1.15.0",
-			"notes": "Props de `<UIMenubar>`, la barra de menús de una aplicación con el patrón *Menubar* del APG: un `role=\"menubar\"` de `menuitem` que abren cada uno una lista con `role=\"menu\"` en la capa superior, la del atributo `popover` nativo, con el aspecto de `<UIMenu>`. `←` y `→` pasan de un menú de la barra al vecino (con uno abierto, lo abren), `↓` y `↑` abren el menú y recorren sus ítems, `Inicio` y `Fin` van a los extremos, una letra salta al ítem que empieza por ella, `→` abre un submenú y `←` lo cierra, `Esc` cierra y devuelve el foco a la barra, y `Tab` sale de ella. La barra es una sola parada de `Tab`. Con el puntero, un menú abierto abre el vecino al apuntarlo. Los menús se abren con un clic sin JavaScript; el teclado y los modelos lo necesitan. `ui` añade clases a sus slots: `base`, `wrapper`, `trigger`, `menu`, `submenu`, `item`, `icon`, `label`, `shortcut`, `separator`, `group`, `groupLabel`, `indicator` y `chevron`.",
+			"notes": "`<UIMenubar>` es la barra de menús de una aplicación (Archivo, Edición, Ver), con el patrón «Menubar» del APG: acciones, casillas, radios, grupos y submenús. Para unas pocas acciones usa `<UIMenu>`, y para navegar entre páginas, `<UINavigationMenu>`.\n\nEl estado de las casillas y de los radios son los modelos `model:checked` y `model:radio`. Los menús se abren con un clic sin JavaScript; el teclado y los modelos lo necesitan. Con el puntero, al haber un menú abierto, señalar otro lo abre. La barra no se pliega ni se desplaza: en una pantalla estrecha, ofrece las acciones con `<UIMenu>` o `<UIDrawer>`.\n\n**Accesibilidad.** Un `role=\"menubar\"` con el nombre de `label`, que es una sola parada de `Tab`. En la barra, `←` y `→` pasan de un menú a otro, `Inicio` y `Fin` van a los extremos y `Intro`, `Espacio`, `↓` o `↑` abren y llevan el foco a la lista. En una lista, las flechas y las letras la recorren, `→` abre un submenú, `←` lo cierra y, donde no hay submenú, las flechas laterales pasan al menú vecino. `Esc` cierra un nivel; elegir un ítem, `Tab` o un clic fuera cierran la lista.",
 			"attributes": false,
 			"props": [
 				{"name":"menus","type":"readonly UIMenubarMenu[]","description":"Los menús de la barra, en orden.","required":true,"control":"none","shape":"{label, value?, disabled?, items}[]"},
@@ -2754,7 +2754,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"select","params":["item"]}
+				{"name":"select","description":"Al elegir un ítem (una acción, un enlace, una casilla o un radio), con el ítem; va después de cambiar su modelo y de su `onSelect`. Los que abren un submenú no lo emiten.","params":["item"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-menubar"},
@@ -2898,7 +2898,7 @@
 				{"name":"ready","description":"Cuando está abierto y su contenido listo: en cada apertura, y otra vez si el contenido vuelve a cargar mientras sigue abierto.","params":[],"since":"2.1.0"}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-modal"},
 				{"name":"body","class":"ui-modal__body"},
 				{"name":"footer","class":"ui-modal__footer"},
 				{"name":"title","class":"ui-modal__title"},
@@ -2917,7 +2917,7 @@
 			"group": "navigation",
 			"summary": "Site nav with dropdown panels",
 			"since": "1.15.0",
-			"notes": "Props de `<UINavigationMenu>`, la navegación principal de un sitio con enlaces y paneles: un `<nav>` con una lista cuyos elementos son un enlace o un `<button aria-expanded aria-controls>` que muestra un panel de enlaces, con títulos y descripciones. Es el patrón *disclosure navigation* del APG, no un `role=\"menu\"`: `Tab` recorre la barra y, con un panel abierto, sus enlaces; `Intro` y `Espacio` abren y cierran el panel, `↓` lo abre y va a su primer enlace, `Esc` lo cierra y devuelve el foco al botón, y pulsar fuera, elegir un enlace o salir del elemento con el foco lo cierran. El panel es un `popover` nativo anclado al botón, así que se abre con un clic sin JavaScript, y los enlaces de primer nivel funcionan siempre. Con `openOnHover` se abre también al señalarlo, con retraso. `aria-current=\"page\"` marca el enlace de la página actual, también dentro de un panel. `ui` añade clases a sus slots: `base`, `list`, `item`, `link`, `trigger`, `chevron`, `panel`, `grid`, `entry`, `icon`, `title` y `description`.",
+			"notes": "`<UINavigationMenu>` es la navegación principal de un sitio: una fila de enlaces y de botones que muestran un panel de enlaces con título y descripción. Para acciones usa `<UIMenu>` o `<UIMenubar>`, y para la navegación lateral de una aplicación, `<UISidebar>`.\n\nEl panel se abre con un clic, también sin JavaScript, y con `openOnHover`, además al señalar su botón. Los enlaces de primer nivel funcionan siempre. En una pantalla estrecha los paneles pasan a una columna, pero la fila no se pliega: ocúltala con una clase tuya y ofrece los enlaces en un `<UIDrawer>`.\n\nEl ancho de cada columna de un panel es `--ui-navigation-menu-column-width`.\n\n**Accesibilidad.** Es el patrón «disclosure navigation» del APG, no un `role=\"menu\"`: un `<nav>` con botones `aria-expanded`, y `aria-current=\"page\"` en el enlace de la página actual. `Tab` recorre la fila y, con un panel abierto, sus enlaces; `Intro` y `Espacio` lo abren y lo cierran dejando el foco en el botón, y `↓` lo abre y va al primer enlace. `Esc` lo cierra y devuelve el foco al botón; un clic fuera, elegir un enlace o salir del elemento con el foco también lo cierran.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UINavigationMenuItem[]","description":"Los elementos de la barra: enlaces y paneles, en orden.","required":true,"control":"none"},
@@ -2926,7 +2926,7 @@
 				{"name":"openOnHover","type":"boolean","description":"Abre el panel al señalar su botón con el ratón, tras `openDelay`, y lo cierra al salir, tras `closeDelay`, si no se pulsó.","control":"boolean"},
 				{"name":"openDelay","type":"number","description":"Milisegundos que espera `openOnHover` antes de abrir; `150` por defecto.","default":"150","since":"1.18.0","control":"number"},
 				{"name":"closeDelay","type":"number","description":"Milisegundos que espera `openOnHover` antes de cerrar, para cruzar el hueco hasta el panel; `200` por defecto.","default":"200","control":"number"},
-				{"name":"class","type":"string","description":"Clases adicionales del `<nav>`; equivale a `ui.base`. Con `<UIHeader>`, `max-tablet:hidden` la oculta en una pantalla estrecha.","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del `<nav>`; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -3202,7 +3202,7 @@
 			"group": "feedback",
 			"summary": "Anchored popover",
 			"since": "1.8.0",
-			"notes": "Contenido flotante anclado a un disparador, en la capa superior (`popover`): un menú, un panel de filtros o una ayuda. Ya montados hay `UIMenu` para menús de datos, `UITooltip` para una ayuda breve y `UIHoverCard` para una vista previa.\n\nEl contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con CSS anchor positioning; un navegador que no lo tenga lo abre sin anclar. Con `mode=\"auto\"` y `\"manual\"` el botón lo abre sin JavaScript. El modelo (`model=\"open\"`) es la señal de apertura, y un `ref:` expone `show()`, `hide()` y `toggle()`.\n\n**Accesibilidad.** `role` elige el patrón: `menu` (flechas, `Inicio`, `Fin`, búsqueda por letras, y `Tab` lo cierra), `dialog` o `tooltip`. `Esc` lo cierra. Un menú o un diálogo sin `label` se nombran con el disparador, y un disparador de sólo icono necesita su `aria-label`.",
+			"notes": "Contenido flotante anclado a un disparador, en la capa superior (`popover`): un menú, un panel de filtros o una ayuda. Ya montados hay `UIMenu` para menús de datos, `UITooltip` para una ayuda breve y `UIHoverCard` para una vista previa. Si lo que abres debe detener el resto de la página, usa `UIModal`, o `UIDrawer` para un panel lateral.\n\nEl contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con CSS anchor positioning; un navegador que no lo tenga lo abre sin anclar. Con `mode=\"auto\"` y `\"manual\"` el botón lo abre sin JavaScript. El modelo (`model=\"open\"`) es la señal de apertura, y un `ref:` expone `show()`, `hide()` y `toggle()`.\n\n**Accesibilidad.** `role` elige el patrón: `menu` (flechas, `Inicio`, `Fin`, búsqueda por letras, y `Tab` lo cierra), `dialog` o `tooltip`. `Esc` lo cierra. Un menú o un diálogo sin `label` se nombran con el disparador, y un disparador de sólo icono necesita su `aria-label`.",
 			"attributes": false,
 			"props": [
 				{"name":"mode","type":"auto | manual | hint","description":"`\"auto\"` (por defecto), `\"manual\"` o `\"hint\"`; véase `PopoverMode`.","default":"auto","control":"select","options":["auto","manual","hint"]},
@@ -3237,7 +3237,7 @@
 				{"name":"close","description":"Cada vez que el contenido se cierra, después de `toggle`.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-popover"},
 				{"name":"trigger","class":"ui-popover__trigger"}
 			],
 			"variables": [
@@ -3589,7 +3589,7 @@
 			"group": "forms",
 			"summary": "Custom listbox that fills its container; options are not in the DOM until first opened",
 			"since": "1.8.0",
-			"notes": "Props de la etiqueta propia `<UISelect>`, un botón que abre una lista propia (`role=\"listbox\"`) sobre `<UIPopover>`, con el patrón de combobox de sólo selección: se ve y se maneja igual en todos los navegadores, y un `<input type=\"hidden\">` envía su valor con el `<form>`. Con `multiple` cada opción se alterna, la lista sigue abierta y el modelo es un array. `T` es el tipo de cada opción y `Multiple`, si se eligen varias; los dos se infieren de la etiqueta. Para buscar o filtrar en un servidor, usa `<UICombobox>`: esas props aquí son un error de tipos. `ui` añade clases a sus partes: `base` (la raíz), `trigger` (el botón), `value`, `valueItem`, `placeholder`, `chevron` (la flecha), `list` (el `role=\"listbox\"`), `group`, `groupLabel`, `option`, `indicator` (la marca de la opción elegida), `clear` y `error`. Se autoimporta en `app/`.",
+			"notes": "`<UISelect>` es un botón que abre una lista propia para elegir una opción o, con `multiple`, varias; se ve y se maneja igual en todos los navegadores. Para buscar, filtrar en un servidor o crear opciones usa `<UICombobox>`; con pocas opciones que convenga tener a la vista, `<UIRadioGroup>`; para acciones, `<UIMenu>`.\n\nUn `<input type=\"hidden\">` envía su valor con el `<form>`, y con `bind:field` se conecta a `useForm`. `T`, el tipo de cada opción, y `Multiple` se infieren de la etiqueta. Las opciones se crean al abrir la lista, así que sin JavaScript se envía el valor con el que se pintó, pero no se puede cambiar. Se autoimporta en `app/`.\n\nLa lista es al menos tan ancha como el botón y como mucho `--ui-select-list-max-width`; si es más alta que `--ui-popover-max-height`, se desplaza.\n\n**Accesibilidad.** El botón es un `combobox` y la lista un `listbox`: dale nombre con un `<label for>`, con `<UIField>` o con `label`. El foco no sale del botón. `Intro`, `Espacio`, las flechas, `Inicio`, `Fin` o una letra abren; dentro, mueven la opción activa, e `Intro` o `Espacio` la eligen. `Esc` o un clic fuera cierran sin elegir; `Tab` cierra y, con un solo valor, elige la activa.",
 			"attributes": false,
 			"props": [
 				{"name":"field","type":"SelectField<SelectModel<T, Multiple>>","description":"El campo de `useForm` (`form.field('x')`): su `id`, su `name`, su valor, `aria-invalid` y `aria-describedby`.","control":"none"},
@@ -3633,7 +3633,7 @@
 				{"name":"group","description":"Encabezado de un grupo de `groupBy`; sin él, su nombre.","params":["name"]}
 			],
 			"events": [
-				{"name":"change","params":["value"]}
+				{"name":"change","description":"Cuando la persona cambia la selección, con el valor nuevo del modelo; también al quitarla con el botón de `clearable` y cuando un `reset` del formulario la devuelve. No se emite si el modelo lo cambias tú.","params":["value"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-select"},
@@ -3713,14 +3713,14 @@
 				{"name":"label","class":"ui-settings-modal__label"},
 				{"name":"link","class":"ui-settings-modal__link"},
 				{"name":"nav","class":"ui-settings-modal__nav"},
-				{"name":"title"},
-				{"name":"description"},
+				{"name":"title","class":"ui-modal__title"},
+				{"name":"description","class":"ui-modal__description"},
 				{"name":"list","class":"ui-settings-modal__list"},
 				{"name":"item","class":"ui-settings-modal__item"},
 				{"name":"icon","class":"ui-settings-modal__icon"},
 				{"name":"panel","class":"ui-settings-modal__panel"},
 				{"name":"group","class":"ui-settings-modal__group"},
-				{"name":"close"},
+				{"name":"close","class":"ui-modal__close"},
 				{"name":"heading","class":"ui-settings-modal__heading"},
 				{"name":"groupTitle","class":"ui-settings-modal__group-title"},
 				{"name":"panelHeading","class":"ui-settings-modal__panel-heading"},
@@ -3801,9 +3801,9 @@
 				{"name":"flyoutTitle","class":"ui-sidebar__flyout-title"},
 				{"name":"accounts","class":"ui-sidebar__accounts"},
 				{"name":"identity","class":"ui-sidebar__identity"},
-				{"name":"identityText"},
-				{"name":"identityName"},
-				{"name":"identityDescription"},
+				{"name":"identityText","class":"ui-sidebar__identity-text"},
+				{"name":"identityName","class":"ui-sidebar__identity-name"},
+				{"name":"identityDescription","class":"ui-sidebar__identity-description"},
 				{"name":"identityIcon","class":"ui-sidebar__identity-icon"},
 				{"name":"identityMenu","class":"ui-sidebar__identity-menu"}
 			],
@@ -4543,7 +4543,7 @@
 				{"name":"close","description":"Cada vez que el tooltip se cierra.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-popover--role-tooltip"},
 				{"name":"trigger","class":"ui-tooltip__trigger"}
 			],
 			"variables": []

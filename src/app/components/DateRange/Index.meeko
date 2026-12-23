@@ -26,7 +26,13 @@
 
 	const theme = uiTheme('dateRange', () => props)
 
-	const emit = defineEmits<{ change: [range: UIDateRangeValue] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona deja un rango completo y válido distinto del anterior, escrito, elegido en el calendario o con
+		 * un atajo; recibe `{ from, to }`.
+		 */
+		change: [range: UIDateRangeValue]
+	}>()
 
 	const from = defineModel<string>('from', { default: '' })
 

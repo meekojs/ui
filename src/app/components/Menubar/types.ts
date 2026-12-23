@@ -227,14 +227,20 @@ export type MenubarChecked = Readonly<Record<string, boolean>>
 export type MenubarRadio = Readonly<Record<string, string>>
 
 /**
- * Props de `<UIMenubar>`, la barra de menús de una aplicación con el patrón *Menubar* del APG: un `role="menubar"` de
- * `menuitem` que abren cada uno una lista con `role="menu"` en la capa superior, la del atributo `popover` nativo, con el
- * aspecto de `<UIMenu>`. `←` y `→` pasan de un menú de la barra al vecino (con uno abierto, lo abren), `↓` y `↑` abren el
- * menú y recorren sus ítems, `Inicio` y `Fin` van a los extremos, una letra salta al ítem que empieza por ella, `→`
- * abre un submenú y `←` lo cierra, `Esc` cierra y devuelve el foco a la barra, y `Tab` sale de ella. La barra es una sola
- * parada de `Tab`. Con el puntero, un menú abierto abre el vecino al apuntarlo. Los menús se abren con un clic sin
- * JavaScript; el teclado y los modelos lo necesitan. `ui` añade clases a sus slots: `base`, `wrapper`, `trigger`, `menu`, `submenu`, `item`, `icon`,
- * `label`, `shortcut`, `separator`, `group`, `groupLabel`, `indicator` y `chevron`.
+ * `<UIMenubar>` es la barra de menús de una aplicación (Archivo, Edición, Ver), con el patrón «Menubar» del APG:
+ * acciones, casillas, radios, grupos y submenús. Para unas pocas acciones usa `<UIMenu>`, y para navegar entre páginas,
+ * `<UINavigationMenu>`.
+ *
+ * El estado de las casillas y de los radios son los modelos `model:checked` y `model:radio`. Los menús se abren con un
+ * clic sin JavaScript; el teclado y los modelos lo necesitan. Con el puntero, al haber un menú abierto, señalar otro lo
+ * abre. La barra no se pliega ni se desplaza: en una pantalla estrecha, ofrece las acciones con `<UIMenu>` o
+ * `<UIDrawer>`.
+ *
+ * **Accesibilidad.** Un `role="menubar"` con el nombre de `label`, que es una sola parada de `Tab`. En la barra, `←` y
+ * `→` pasan de un menú a otro, `Inicio` y `Fin` van a los extremos y `Intro`, `Espacio`, `↓` o `↑` abren y llevan el
+ * foco a la lista. En una lista, las flechas y las letras la recorren, `→` abre un submenú, `←` lo cierra y, donde no
+ * hay submenú, las flechas laterales pasan al menú vecino. `Esc` cierra un nivel; elegir un ítem, `Tab` o un clic fuera
+ * cierran la lista.
  *
  * @since 1.15.0
  * @example

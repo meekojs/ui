@@ -179,14 +179,22 @@ export type SelectStatus = { readonly state: 'off' } | { readonly state: 'loadin
 type OnlyInCombobox<Prop extends string> = `UISelect no busca: usa <UICombobox ${Prop}>`
 
 /**
- * Props de la etiqueta propia `<UISelect>`, un botón que abre una lista propia (`role="listbox"`) sobre
- * `<UIPopover>`, con el patrón de combobox de sólo selección: se ve y se maneja igual en todos los
- * navegadores, y un `<input type="hidden">` envía su valor con el `<form>`. Con `multiple` cada opción se alterna,
- * la lista sigue abierta y el modelo es un array. `T` es el tipo de cada opción y `Multiple`, si se eligen varias;
- * los dos se infieren de la etiqueta. Para buscar o filtrar en un servidor, usa `<UICombobox>`: esas props aquí son
- * un error de tipos. `ui` añade clases a sus partes: `base` (la raíz), `trigger` (el botón), `value`, `valueItem`,
- * `placeholder`, `chevron` (la flecha), `list` (el `role="listbox"`), `group`, `groupLabel`, `option`, `indicator`
- * (la marca de la opción elegida), `clear` y `error`. Se autoimporta en `app/`.
+ * `<UISelect>` es un botón que abre una lista propia para elegir una opción o, con `multiple`, varias; se ve y se
+ * maneja igual en todos los navegadores. Para buscar, filtrar en un servidor o crear opciones usa `<UICombobox>`; con
+ * pocas opciones que convenga tener a la vista, `<UIRadioGroup>`; para acciones, `<UIMenu>`.
+ *
+ * Un `<input type="hidden">` envía su valor con el `<form>`, y con `bind:field` se conecta a `useForm`. `T`, el tipo de
+ * cada opción, y `Multiple` se infieren de la etiqueta. Las opciones se crean al abrir la lista, así que sin JavaScript
+ * se envía el valor con el que se pintó, pero no se puede cambiar. Se autoimporta en `app/`.
+ *
+ * La lista es al menos tan ancha como el botón y como mucho `--ui-select-list-max-width`; si es más alta que
+ * `--ui-popover-max-height`, se desplaza.
+ *
+ * **Accesibilidad.** El botón es un `combobox` y la lista un `listbox`: dale nombre con un `<label for>`, con
+ * `<UIField>` o con `label`. El foco no sale del botón. `Intro`, `Espacio`, las flechas, `Inicio`, `Fin` o una letra
+ * abren; dentro, mueven la opción activa, e `Intro` o `Espacio` la eligen. `Esc` o un clic fuera cierran sin elegir;
+ * `Tab` cierra y, con un solo valor, elige la activa.
+ *
  * @since 1.8.0
  * @since 1.12.0 Deja de ser un `<select>` nativo: la lista es propia y sus opciones se crean al abrirla, `ui`
  * gana los slots `placeholder`, `chevron`, `list`, `group`, `option` e `indicator`, `listClass` va en la caja

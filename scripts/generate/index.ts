@@ -23,11 +23,15 @@ import { readComponents, root } from './sources.ts'
 const manifest = readJson<Manifest>('package.json')
 const metadata = readJson<Record<string, ComponentMetadata>>('scripts/generate/components.json')
 const components = readComponents()
+/** A snippet or an event that has no JSDoc on purpose: the key of <UIThemeToggle> is any of its names. */
+const undescribed: ReadonlySet<string> = new Set(['UIThemeToggle <key>'])
+
 const problems = [
 	...metadataProblems(Object.keys(components), metadata, 'scripts/generate/components.json'),
 	...metadataProblems(publicEntries(manifest.exports), modules, 'scripts/generate/metadata.ts'),
-	...Object.entries(components).flatMap(([name, { props, undeclared }]) => [
+	...Object.entries(components).flatMap(([name, { props, snippets, events, undeclared }]) => [
 		...props.filter(({ description }) => !description).map((prop) => `${name}: the prop ${prop.name} has no JSDoc in its types.ts`),
+		...[...snippets.map((member) => ({ kind: 'snippet', ...member })), ...events.map((member) => ({ kind: 'event', ...member }))].filter((member) => !member.description && !undescribed.has(`${name} ${member.name}`)).map((member) => `${name}: the ${member.kind} ${member.name} has no JSDoc where it is declared`),
 		...undeclared.map((variant) => `${name}: the variant ${variant} of its recipe is not declared in its types.ts, with JSDoc`),
 	]),
 ]

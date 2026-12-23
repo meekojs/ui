@@ -25,7 +25,13 @@
 	// A date picker is a text field: it takes its look from the defaults of <UIInput>.
 	const look = uiTheme('input', () => ({}))
 
-	const emit = defineEmits<{ change: [value: string] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona elige una fecha en el calendario o termina de escribirla o la borra, con el valor nuevo. No se
+		 * emite si el modelo lo cambias tú.
+		 */
+		change: [value: string]
+	}>()
 
 	const model = defineModel<string>({ default: '' })
 
