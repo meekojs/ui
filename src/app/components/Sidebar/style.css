@@ -473,16 +473,6 @@
 		list-style: none;
 	}
 
-	.ui-sidebar__flyout {
-		gap: var(--ui-space-0-5);
-		padding: var(--ui-space-1);
-		min-width: var(--ui-sidebar-width);
-
-		&:popover-open {
-			display: grid;
-		}
-	}
-
 	@media (width < 54rem) {
 		/* As specific as the width and the borders of its states. */
 		.ui-sidebar.ui-sidebar.ui-sidebar {
@@ -533,6 +523,19 @@
 	@media (width < 54rem) {
 		.ui-sidebar.ui-custom-surface {
 			background-color: transparent;
+		}
+	}
+}
+
+/* The flyout of a submenu on the rail: a column of links, with less room around than the dialog of <UIPopover>. */
+@layer ui.compose {
+	.ui-sidebar__flyout {
+		gap: var(--ui-space-0-5);
+		padding: var(--ui-space-1);
+		min-width: var(--ui-sidebar-width);
+
+		&:popover-open {
+			display: grid;
 		}
 	}
 }
