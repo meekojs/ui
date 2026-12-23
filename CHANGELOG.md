@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **`UIToast` entra y sale por el costado.** Se desliza desde el final de la línea (la derecha, o la izquierda en RTL) y se va por el mismo lado, igual que al arrastrarlo. Su salida es siempre la View Transition `ui-toast-close`, con los nombres `ui-toast-right` y `ui-toast-left`: desaparecen el tipo `ui-toast-swipe` y el nombre `ui-toast`. El host llega ahora al borde de la pantalla, así que no corta la sombra de los avisos, y deja pasar los clics por los huecos ([#772](https://github.com/meekojs/meeko/issues/772)).
+- **El texto de un `UIToast` o un `UIAlert` de una línea queda centrado.** El botón de cierre estiraba la caja por debajo; ahora mide lo mismo que la línea, y la caja, 8 px menos.
+- **`UIToast` da tiempo a leerlo y no pierde el foco** ([#772](https://github.com/meekojs/meeko/issues/772)). Mientras un aviso tiene el puntero o el foco se detiene toda la pila, y `toastMax` retira antes otro. El foco pasa al aviso siguiente o vuelve a donde estaba al cerrar varios seguidos, y también con `remove()`, `clear()` y el límite. Un toque en una pantalla táctil ya no detiene el plazo.
+- **`duration: Infinity` conserva el aviso**, como `0`. Antes lo cerraba al instante, igual que un plazo de más de 24 días. `NaN` es el plazo por defecto.
 - **`meeko dev` ya no pierde el último de varios guardados seguidos de la hoja de la app.** Si un guardado llegaba mientras Tailwind compilaba el anterior, la página se quedaba con el CSS viejo hasta el siguiente. Una app que registra su propio `@tailwindcss/vite` sigue dependiendo de ese plugin ([#748](https://github.com/meekojs/meeko/issues/748)).
 
 ## 2.8.0 — 2026-12-23

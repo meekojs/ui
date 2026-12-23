@@ -53,8 +53,8 @@ export type UIToastProps = UIThemeProps<
 		 */
 		surface?: string
 		/**
-		 * Milisegundos hasta cerrar; cero conserva el aviso. Se pausa con hover, con foco y mientras la pestaña está
-		 * oculta. Sin `duration` son 5000, o 10000 si lleva `actions` o `color="danger"`; una `duration` explícita gana siempre.
+		 * Milisegundos hasta cerrar; `0` e `Infinity` conservan el aviso. Se pausa con hover, con foco y mientras la pestaña
+		 * está oculta; en `UIApp`, con toda la pila. Sin `duration` son 5000, o 10000 si lleva `actions` o `color="danger"`; una `duration` explícita gana siempre.
 		 *
 		 * @since 1.16.0 el valor por defecto es mayor con acciones o `danger`, y el tiempo se detiene con la pestaña oculta.
 		 */
@@ -76,7 +76,7 @@ export interface UIToastContext {
 	 * Añade una notificación; devuelve su ID. Admite las props de `<UIToast>` (`title`, `description`, `variant`, `color`, `surface`, `duration`…); `text` es el atajo de `title`.
 	 * El host de `UIApp` la pinta, así que `color: 'auto'` se resuelve con el contexto de la app y no con el de la
 	 * superficie desde la que se llama; para llevar otro contexto, pasa `surface` (un color CSS) o un `color` explícito.
-	 * El host muestra 5 a la vez como máximo (`toastMax` de `UIApp` lo cambia): al pasar de ahí cierra la más antigua que no sea persistente (`duration: 0`).
+	 * El host muestra 5 a la vez como máximo (`toastMax` de `UIApp` lo cambia): al pasar de ahí cierra la más antigua que no sea persistente (`duration: 0`) ni tenga el puntero o el foco.
 	 *
 	 * @example `useToast().add({ text: 'Plan activado', surface: '#7c3aed' })`
 	 */

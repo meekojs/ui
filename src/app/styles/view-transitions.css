@@ -76,43 +76,30 @@ html:active-view-transition-type(ui-theme)::view-transition-group(root) {
 	animation-timing-function: var(--ui-ease-out);
 }
 
-/* <UIToast> (Toast/theme.ts): its exit. A toast closes by itself at any moment, so its exit must not cost the click
-   that lands on the page. */
-html:active-view-transition-type(ui-toast-close)::view-transition,
-html:active-view-transition-type(ui-toast-swipe)::view-transition {
+/* <UIToast> (Toast/theme.ts): its exit, toward the end of the line, by its button, its timer or a drag (utils/swipe.ts),
+   from where the finger let go. Toast/theme.ts names it by the side it leaves through, only during this type. A toast
+   closes by itself at any moment, so its exit must not cost the click that lands on the page. */
+html:active-view-transition-type(ui-toast-close)::view-transition {
 	pointer-events: none;
 }
-html:active-view-transition-type(ui-toast-close)::view-transition-group(root),
-html:active-view-transition-type(ui-toast-swipe)::view-transition-group(root) {
+html:active-view-transition-type(ui-toast-close)::view-transition-group(root) {
 	animation-duration: var(--ui-duration-base);
 }
-html:active-view-transition-type(ui-toast-close)::view-transition-old(ui-toast) {
-	animation: ui-toast-out var(--ui-duration-base) var(--ui-ease-in) both;
+html:active-view-transition-type(ui-toast-close)::view-transition-old(ui-toast-right) {
+	animation: ui-toast-out-right var(--ui-duration-base) var(--ui-ease-in) both;
 }
-@keyframes ui-toast-out {
+html:active-view-transition-type(ui-toast-close)::view-transition-old(ui-toast-left) {
+	animation: ui-toast-out-left var(--ui-duration-base) var(--ui-ease-in) both;
+}
+@keyframes ui-toast-out-right {
 	to {
-		transform: translateY(var(--ui-space-2));
+		transform: translateX(100%);
 		opacity: var(--ui-opacity-hidden);
 	}
 }
-
-/* A toast dismissed by dragging it (utils/swipe.ts) goes on from where the finger let go, toward the end of the line:
-   Toast/theme.ts names it by the side it leaves through, only during this type. */
-html:active-view-transition-type(ui-toast-swipe)::view-transition-old(ui-toast-right) {
-	animation: ui-toast-swipe-right var(--ui-duration-base) var(--ui-ease-in) both;
-}
-html:active-view-transition-type(ui-toast-swipe)::view-transition-old(ui-toast-left) {
-	animation: ui-toast-swipe-left var(--ui-duration-base) var(--ui-ease-in) both;
-}
-@keyframes ui-toast-swipe-right {
+@keyframes ui-toast-out-left {
 	to {
-		transform: translateX(50%);
-		opacity: var(--ui-opacity-hidden);
-	}
-}
-@keyframes ui-toast-swipe-left {
-	to {
-		transform: translateX(-50%);
+		transform: translateX(-100%);
 		opacity: var(--ui-opacity-hidden);
 	}
 }

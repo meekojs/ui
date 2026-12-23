@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
 
+import { toastHost } from '../dist/app/components/Toast/theme.js'
+
 const components = new URL('../src/app/components/', import.meta.url)
 
 async function* files(directory) {
@@ -23,8 +25,12 @@ test('no component writes a static style attribute', async () => {
 	assert.deepEqual(offenders, [])
 })
 
-test('the toast host of <UIApp> takes its reset from classes', async () => {
-	const theme = await readFile(new URL('Toast/theme.ts', components), 'utf8')
-	const host = theme.slice(theme.indexOf('export const toastHost'))
-	for (const reset of ['p-0', '[border:0]', 'bg-transparent']) assert.match(host, new RegExp(`[ '\\[]${reset.replace(/[[\]]/g, '\\$&')}[ ']`), `${reset} falta en toastHost`)
+test('the toast host of <UIApp> takes its reset from classes', () => {
+	const host = toastHost.split(' ')
+	for (const reset of ['m-0', '[border:0]', 'bg-transparent']) assert.ok(host.includes(reset), `${reset} falta en toastHost`)
+	for (const side of ['ps-', 'pe-', 'pt-', 'pb-'])
+		assert.ok(
+			host.some((name) => name.startsWith(side)),
+			`toastHost no fija el relleno ${side}`,
+		)
 })

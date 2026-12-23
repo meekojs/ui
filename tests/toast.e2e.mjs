@@ -9,9 +9,12 @@ const route = "import { definePage } from '@meekojs/meeko/framework'\nexport con
 
 /** Toasts, two stacked modals and an alert, each with a button after it to take the focus. */
 const page = `<script lang="ts">
-	import { signal } from '@meekojs/meeko'
+	import { onMounted, signal } from '@meekojs/meeko'
 
 	const toast = useToast()
+	onMounted(() => {
+		;(globalThis as Record<string, unknown>).__toast = toast
+	})
 	const first = signal(false)
 	const second = signal(false)
 	let count = 0
@@ -66,6 +69,12 @@ const reachable = (locator) =>
 		return hit !== null && element.contains(hit)
 	})
 const settle = (tab) => tab.waitForTimeout(450)
+/** Adds toasts from the page and returns their IDs. */
+const add = (tab, ...entries) => tab.evaluate((list) => list.map((entry) => globalThis.__toast.add(entry)), entries)
+const texts = (tab) => toasts(tab).allTextContents()
+const active = (tab) => tab.evaluate(() => globalThis.document.activeElement?.id)
+/** The text of the toast that has the focus. */
+const focusedToast = (tab) => tab.evaluate(() => globalThis.document.activeElement?.closest('div[popover][aria-live] > div')?.textContent)
 
 test('a toast over a modal answers to the pointer and the keyboard, above the backdrop, with stacked modals too', { timeout: 300_000 }, async (context) => {
 	const tab = await visit(context)
@@ -124,19 +133,100 @@ test('a toast with a title and a description shows both, in one announced messag
 
 test('closing a toast moves the focus to the next toast, or back to where it was', { timeout: 300_000 }, async (context) => {
 	const tab = await visit(context)
-	const active = () => tab.evaluate(() => globalThis.document.activeElement?.id)
-	for (const _ of [1, 2]) await tab.locator('#add').click()
-	await toasts(tab).nth(1).waitFor()
+	await add(tab, { text: 'uno', duration: 0 }, { text: 'dos', duration: 0 })
+	await tab.locator('#before').focus()
 	await dismiss(tab, 0).focus()
 	await tab.keyboard.press('Enter')
 	await tab.waitForFunction(() => globalThis.document.querySelectorAll('div[popover][aria-live] > div').length === 1)
 	assert.equal(await tab.evaluate(() => globalThis.document.activeElement === globalThis.document.querySelector('div[popover][aria-live] button')), true, 'the next toast has the focus')
-	// The last one: the focus goes back to what had it before.
-	await tab.locator('#before').focus()
-	await dismiss(tab, 0).focus()
+	// The last one: the focus goes back to what had it before the toasts, not to the button of the one that is gone.
 	await tab.keyboard.press('Enter')
 	await toasts(tab).first().waitFor({ state: 'detached' })
-	assert.equal(await active(), 'before')
+	assert.equal(await active(tab), 'before')
+})
+
+test('a toast that goes without its button gives the focus away too: remove, clear and the limit', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(context)
+	const [first] = await add(tab, { text: 'uno', duration: 0 }, { text: 'dos', duration: 0 }, { text: 'tres', duration: 0 })
+	await tab.locator('#before').focus()
+	await dismiss(tab, 0).focus()
+	await tab.evaluate((id) => globalThis.__toast.remove(id), first)
+	assert.equal(await focusedToast(tab), 'dos', 'remove: the next toast')
+	await tab.evaluate(() => globalThis.__toast.clear())
+	assert.equal(await active(tab), 'before', 'clear: back to where it was')
+})
+
+test('while a toast is read the whole stack waits, and the limit takes another one', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(context)
+	await add(tab, { text: 'arriba', duration: 900 }, { text: 'abajo', duration: 900 })
+	await toasts(tab).first().hover()
+	await tab.waitForTimeout(2000)
+	assert.deepEqual(await texts(tab), ['arriba', 'abajo'], 'the one under the pointer does not move, because the other one waits')
+	await add(tab, ...['3', '4', '5', '6'].map((text) => ({ text, duration: 900 })))
+	assert.deepEqual(await texts(tab), ['arriba', '3', '4', '5', '6'], 'the limit skips the one that is being read')
+	await tab.mouse.move(5, 5)
+	await toasts(tab).first().waitFor({ state: 'detached', timeout: 5000 })
+})
+
+test('a tap on a toast does not stop its timer', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(context, { width: 390, height: 844 }, {}, { hasTouch: true })
+	await add(tab, { text: 'breve', duration: 1200 })
+	await settle(tab)
+	const box = await toasts(tab).first().boundingBox()
+	await tab.touchscreen.tap(box.x + 40, box.y + box.height / 2)
+	await toasts(tab).first().waitFor({ state: 'detached', timeout: 4000 })
+})
+
+test('the text of a toast and of an alert with one line is centered in its box', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(
+		context,
+		{ width: 1280, height: 800 },
+		{
+			'app/pages/toasts.meeko': page.replace(' description="Se puede cerrar"', ''),
+		},
+	)
+	await add(tab, { text: 'Cambios guardados', duration: 0 })
+	const alert = tab.locator('section').filter({ hasText: 'Un aviso' })
+	for (const [name, message] of Object.entries({ toast: toasts(tab).first(), alert })) {
+		const [box, text] = [await message.boundingBox(), await message.locator('p').boundingBox()]
+		const [above, below] = [text.y - box.y, box.y + box.height - text.y - text.height]
+		assert.ok(Math.abs(above - below) < 1, `${name}: ${above}px above and ${below}px below`)
+	}
+})
+
+test('a toast slides in from the end of the line, from the edge of the screen, and only once', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(context)
+	/** Where the toast starts to enter, in widths of its own box from its place (positive is the right), and how far its host is from the edge of the screen. */
+	const entrance = (edge) =>
+		tab.evaluate((side) => {
+			globalThis.__toast.clear()
+			globalThis.__toast.add({ text: 'Aviso', duration: 0 })
+			const toast = globalThis.document.querySelector('div[popover][aria-live] > div')
+			const slide = toast.getAnimations().find((animation) => animation.transitionProperty === 'translate')
+			if (!slide) return { from: 0 }
+			slide.pause()
+			slide.currentTime = 0
+			const start = toast.getBoundingClientRect()
+			slide.finish()
+			return { from: (start.x - toast.getBoundingClientRect().x) / start.width, reaches: globalThis.getComputedStyle(toast.parentElement)[side] }
+		}, edge)
+	const ltr = await entrance('right')
+	assert.ok(ltr.from >= 1, `from the right: ${ltr.from}`)
+	assert.equal(ltr.reaches, '0px', 'its host reaches the edge, so it does not cut it off')
+	await tab.evaluate(() => (globalThis.document.dir = 'rtl'))
+	const rtl = await entrance('left')
+	assert.ok(rtl.from <= -1, `from the left in RTL: ${rtl.from}`)
+	assert.equal(rtl.reaches, '0px')
+	// Its host moves into the modal: the toast that was already in view does not enter again.
+	await tab.locator('#open').click()
+	await dialogOpen(tab, 'Primero').waitFor()
+	assert.equal(await host(tab).evaluate((element) => element.closest('dialog') !== null), true)
+	assert.deepEqual(
+		await toasts(tab)
+			.first()
+			.evaluate((element) => element.getAnimations().length),
+		0,
+	)
 })
 
 test('the newest toast stays in view when there are more than the screen holds', { timeout: 300_000 }, async (context) => {
@@ -209,12 +299,47 @@ test('the host of the toasts keeps clear of the safe area of the device, and sit
 	const session = await tab.context().newCDPSession(tab)
 	await tab.locator('#add').click()
 	await toasts(tab).first().waitFor()
-	const corner = () => host(tab).evaluate((element) => ({ bottom: globalThis.getComputedStyle(element).bottom, right: globalThis.getComputedStyle(element).right }))
+	await settle(tab)
+	/** The space from the toast to the edges: the one of its host, which is at them, and the padding of the host. */
+	const corner = () =>
+		host(tab).evaluate((element) => {
+			const [style, box, toast] = [globalThis.getComputedStyle(element), element.getBoundingClientRect(), element.firstElementChild.getBoundingClientRect()]
+			return { bottom: `${Number.parseFloat(style.bottom) + box.bottom - toast.bottom}px`, right: `${Number.parseFloat(style.right) + box.right - toast.right}px` }
+		})
 	assert.deepEqual(await corner(), { bottom: '16px', right: '16px' })
 	await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 44 } })
 	assert.deepEqual(await corner(), { bottom: '34px', right: '44px' })
 	await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 4, left: 0, right: 0 } })
 	assert.deepEqual(await corner(), { bottom: '16px', right: '16px' }, 'a small inset does not take the 1rem away')
+})
+
+test('a toast alone, outside of the host, is in the same corner and enters from the same side', { timeout: 300_000 }, async (context) => {
+	const alone = `<script lang="ts">
+	import { signal } from '@meekojs/meeko'
+
+	const shown = signal(false)
+</script>
+
+<template>
+	<button id="show" type="button" on:click="() => (shown.value = true)">Mostrar</button>
+	<UIToast if:when="shown.value" text="Suelto" bind:duration="0" />
+</template>
+`
+	const tab = await visit(context, { width: 1280, height: 800 }, { 'app/pages/toasts.meeko': alone })
+	const place = await tab.evaluate(async () => {
+		globalThis.document.querySelector('#show').click()
+		await Promise.resolve()
+		const toast = globalThis.document.querySelector('[popover]:not([aria-live])')
+		const [slide] = toast.getAnimations()
+		slide?.pause()
+		const start = toast.getBoundingClientRect().x
+		slide?.finish()
+		const { bottom, right } = globalThis.getComputedStyle(toast)
+		return { bottom, right, slides: start > toast.getBoundingClientRect().x }
+	})
+	assert.deepEqual(place, { bottom: '16px', right: '16px', slides: true })
+	await tab.getByRole('button', { name: 'Cerrar aviso' }).click()
+	await tab.locator('[popover]:not([aria-live])').waitFor({ state: 'detached', timeout: 3000 })
 })
 
 const phone = { width: 390, height: 844 }
@@ -227,6 +352,7 @@ async function withToast(context, button = '#add') {
 	await tab.locator(button).click()
 	await toasts(tab).first().waitFor()
 	const toast = toasts(tab).first()
+	await settled(toast)
 	const box = await toast.boundingBox()
 	return { tab, touch, toast, box, y: box.y + box.height / 2 }
 }
@@ -244,7 +370,7 @@ test('a toast dragged toward the end of the line follows the finger, fades, and 
 	const during = await moved(toast, box)
 	assert.ok(during.dx > 90 && during.dx <= 120, `it follows the finger: ${during.dx}px`)
 	assert.ok(during.opacity < 0.9, `it fades as it goes: ${during.opacity}`)
-	assert.equal(await host(tab).evaluate((element) => globalThis.getComputedStyle(element).overflowX), 'visible', 'its host does not cut it off at its edge')
+	assert.equal(await host(tab).evaluate((element) => globalThis.getComputedStyle(element).right), '0px', 'its host reaches the edge of the screen: it does not cut it off before')
 	// Past 40% of its width: it goes on from where the finger is, not from its place.
 	await touch.slide({ x: x + 120, y }, { x: x + 200, y })
 	await tab.evaluate(() => {
@@ -267,7 +393,7 @@ test('a toast dragged toward the end of the line follows the finger, fades, and 
 	await touch.up()
 	await toast.waitFor({ state: 'detached', timeout: 3000 })
 	const exit = await tab.evaluate(() => globalThis.__swipeExit)
-	assert.deepEqual(exit.types, ['ui-toast-swipe'])
+	assert.deepEqual(exit.types, ['ui-toast-close'])
 	assert.ok(Math.abs(exit.from - letGo) < 2, `the exit starts where it was let go (${exit.from} against ${letGo})`)
 	assert.ok(exit.animations.includes('::view-transition-old(ui-toast-right)'), JSON.stringify(exit.animations))
 	assert.equal(await tab.evaluate(() => globalThis.document.activeElement?.id), 'before', 'the focus goes where it was, as with the button')
@@ -300,6 +426,7 @@ test('a toast dragged the other way does not move, and in RTL the end of the lin
 	await tab.locator('#add').click()
 	const toast = toasts(tab).first()
 	await toast.waitFor()
+	await settled(toast)
 	const box = await toast.boundingBox()
 	const y = box.y + box.height / 2
 	const x = box.x + box.width - 40

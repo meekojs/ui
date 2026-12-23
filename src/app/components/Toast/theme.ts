@@ -11,11 +11,14 @@ import { defineTheme } from '../../utils/theme'
 import { messageSurfaces } from '../Alert/theme'
 
 /**
- * The corner of the screen where the toasts are: the space token from the edges, or the safe area of the device where it takes more
- * (the notch, the rounded corners and the home indicator of a page with `viewport-fit=cover`). The inset on the right
- * is the one of the left in RTL, where the end of the line is the left.
+ * The space from the end of the line to the toasts, `--toast-edge`: the space token, or the safe area of the device where it
+ * takes more (the notch and the rounded corners of a page with `viewport-fit=cover`), which is the one of the left in RTL.
+ * And where a toast comes from, `--toast-shift`: its own width and that space, off the screen.
  */
-const toastCorner = 'end-[max(var(--ui-space-4),env(safe-area-inset-right))] bottom-[max(var(--ui-space-4),env(safe-area-inset-bottom))] rtl:end-[max(var(--ui-space-4),env(safe-area-inset-left))]'
+const toastEdge = [
+	'[--toast-edge:max(var(--ui-space-4),env(safe-area-inset-right))] rtl:[--toast-edge:max(var(--ui-space-4),env(safe-area-inset-left))]',
+	'[--toast-shift:calc(100%_+_var(--toast-edge))] rtl:[--toast-shift:calc(-100%_-_var(--toast-edge))]',
+].join(' ')
 
 /**
  * Receta de `UIToast`: los `variant` y `color` de `UIAlert`, con los slots `base`, `content`, `message` (la caja que se anuncia, con el
@@ -33,18 +36,16 @@ export const toastTheme = defineTheme({
 		base: [
 			...messageBox,
 			'inset-auto m-0 [box-shadow:var(--ui-shadow-md)]',
-			toastCorner,
 			'transition-[opacity,translate] duration-(--ui-duration-slow) ease-out',
 			'motion-reduce:transition-none motion-reduce:duration-0',
 			// The finger drags it sideways: the browser keeps the vertical scroll and the zoom. It fades as it goes.
 			'[touch-action:pan-y_pinch-zoom] [opacity:calc(1-var(--ui-swipe,0))]',
 			// A manual popover: closed, it is not painted, whatever `display` the box has.
 			'[&[popover]:not(:popover-open)]:hidden',
-			// Its exit is a View Transition with a name only during its own type (view-transitions.css).
-			'[html:active-view-transition-type(ui-toast-close)_&[data-meeko-ui-toast-state=closing]]:[view-transition-name:ui-toast]',
-			// Dismissed by dragging it, it goes on toward the end of the line: the right, or the left in RTL.
-			'[html:active-view-transition-type(ui-toast-swipe)_&[data-meeko-ui-toast-state=closing]]:[view-transition-name:ui-toast-right]',
-			'[html:active-view-transition-type(ui-toast-swipe)_&[data-meeko-ui-toast-state=closing]:dir(rtl)]:[view-transition-name:ui-toast-left]',
+			// Its exit is a View Transition (view-transitions.css) with a name only during its own type, by the side it leaves
+			// through: the end of the line, which is the right, or the left in RTL.
+			'[html:active-view-transition-type(ui-toast-close)_&[data-meeko-ui-toast-state=closing]]:[view-transition-name:ui-toast-right]',
+			'[html:active-view-transition-type(ui-toast-close)_&[data-meeko-ui-toast-state=closing]:dir(rtl)]:[view-transition-name:ui-toast-left]',
 		],
 		content: 'min-w-0 flex-1',
 		message: 'min-w-0',
@@ -62,23 +63,29 @@ export const toastTheme = defineTheme({
 /** Variantes de la receta de `UIToast`, derivadas de `toastTheme`. */
 export type ToastThemeProps = ThemeVariants<typeof toastTheme>
 
+/** Set on the toasts in view when their host moves (utils/toast-host.ts): shown again, they do not enter again. */
+export const toastSettled = 'data-meeko-ui-toast-settled'
+
 /**
  * Where a toast is: in the host of <UIApp>, which places it, or alone, as a popover in the corner. Not a
- * variant, so that it is no prop of the public type: only the host decides it.
+ * variant, so that it is no prop of the public type: only the host decides it. Both slide in from the end of the line,
+ * in the host as soon as it is added, alone as it opens.
  */
 export const toastPlacement = {
-	// It enters from a little lower, and transparent: in the host as soon as it is added, alone as it opens.
-	hosted: 'static w-full starting:[translate:0_var(--ui-space-2)] starting:opacity-(--ui-opacity-hidden)',
-	alone: 'fixed w-[min(var(--ui-toast-width),calc(100%-var(--ui-space-8)))] open:starting:[translate:0_var(--ui-space-2)] open:starting:opacity-(--ui-opacity-hidden)',
+	hosted: 'pointer-events-auto static w-full [&:not([data-meeko-ui-toast-settled])]:starting:[translate:var(--toast-shift)_0]',
+	alone: `${toastEdge} fixed end-(--toast-edge) bottom-[max(var(--ui-space-4),env(safe-area-inset-bottom))] w-[min(var(--ui-toast-width),calc(100%-var(--ui-space-8)))] open:starting:[translate:var(--toast-shift)_0]`,
 }
 
-/** The host of the toasts in <UIApp>: a manual popover in the corner that stacks them and scrolls. */
+/**
+ * The host of the toasts in <UIApp>: a manual popover in the corner that stacks them and scrolls. It reaches the edges of
+ * the screen and its padding is the space around the toasts, so that it cuts off neither their shadow nor a toast that
+ * enters or is dragged out. It takes no pointer: what is under that space, or between two toasts, answers to it.
+ */
 export const toastHost = [
-	'fixed inset-auto m-0 grid gap-2 p-0',
-	toastCorner,
-	'w-[min(var(--ui-toast-width),calc(100%-var(--ui-space-8)))] max-h-[calc(100%-var(--ui-space-8)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-auto',
+	toastEdge,
+	'pointer-events-none fixed inset-auto end-0 bottom-0 m-0 box-border grid gap-2',
+	'ps-4 pe-(--toast-edge) pt-[max(var(--ui-space-4),env(safe-area-inset-top))] pb-[max(var(--ui-space-4),env(safe-area-inset-bottom))]',
+	'max-h-full w-full max-w-[calc(var(--ui-toast-width)+var(--ui-space-4)+var(--toast-edge))] overflow-x-hidden overflow-y-auto',
 	'[border:0] bg-transparent',
 	'[&:not(:popover-open)]:hidden',
-	// A toast being dragged (utils/swipe.ts) leaves over the edge of the host, which would cut it off: it does not scroll then.
-	'[&:has([data-meeko-ui-toast-swiping])]:overflow-visible',
 ].join(' ')
