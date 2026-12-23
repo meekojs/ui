@@ -124,7 +124,7 @@
 			"group": "conversation",
 			"summary": "File or image with upload state",
 			"since": "1.15.0",
-			"slots": ["base","media","icon","content","name","nameStart","nameEnd","link","meta","status","progress","actions","live"],
+			"slots": ["base","link","meta","progress","live","name","media","content","icon","status","actions","nameStart","nameEnd"],
 			"attributes": true,
 			"props": [
 				{"name":"href","type":"string","description":"URL de destino.","control":"text"},
@@ -527,7 +527,7 @@
 			"group": "data",
 			"summary": "SVG bar/line/area/pie, no library",
 			"since": "1.15.0",
-			"slots": ["area","base","legend","table","line","marker","svg","loading","slice","grid","bar","empty","frame","yAxis","xAxis","tick","plot","baseline","band","cursor","tooltip","tooltipTitle","tooltipRow","swatch","legendItem"],
+			"slots": ["area","base","legend","table","line","marker","svg","loading","grid","bar","empty","slice","frame","yAxis","xAxis","tick","plot","baseline","band","cursor","tooltip","tooltipTitle","tooltipRow","swatch","legendItem"],
 			"attributes": false,
 			"props": [
 				{"name":"data","type":"readonly T[]","description":"Filas de datos, una por categoría, en el orden en que se dibujan.","required":true,"control":"none"},
@@ -2137,7 +2137,7 @@
 				{"name":"variant","type":"soft | surface | outline | ghost","description":"Tratamiento visual del campo: `outline` (por defecto), `surface`, `soft` o `ghost`, como en `<UIInput>`.","default":"outline","control":"select","options":["soft","surface","outline","ghost"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color del campo, como en `<UIInput>`; `\"neutral\"` por defecto.","default":"neutral","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
-				{"name":"buttons","type":"split | end","description":"Dónde van los botones: juntos al final del campo (`end`, por defecto) o uno a cada lado del número, centrado (`split`), como la cantidad de un carrito.","default":"end","control":"select","options":["split","end"]},
+				{"name":"buttons","type":"end | split","description":"Dónde van los botones: juntos al final del campo (`end`, por defecto) o uno a cada lado del número, centrado (`split`), como la cantidad de un carrito.","default":"end","control":"select","options":["end","split"]},
 				{"name":"invalid","type":"boolean","description":"Marca el campo como inválido.","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda.","control":"text"},
 				{"name":"modelAs","type":"As","description":"Qué guarda el modelo: `\"number\"` (por defecto), un `number` o `null` con el campo vacío, o `\"string\"`, el texto del número, donde `\"\"` es el campo vacío. Decide también el tipo del campo de `useForm` de `field`.","default":"number","since":"1.18.0","control":"select","options":["string","number"]},

@@ -1,11 +1,15 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UILinkTargetProps } from '../../types/action'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UILinkAnchorProps, UILinkOptionalRouteProps, UILinkRouteProps } from '../Link/types'
-import type { attachmentTheme, UIAttachmentOrientation, UIAttachmentSize, UIAttachmentState } from './theme'
 
-export type { UIAttachmentOrientation, UIAttachmentSize, UIAttachmentState }
+/** Disposición de un `UIAttachment`: una fila o una tarjeta. */
+export type UIAttachmentOrientation = 'row' | 'card'
+/** Tamaño de un `UIAttachment`: compacto o normal. */
+export type UIAttachmentSize = 'sm' | 'md'
+/** Lo que pasa con el archivo de un `UIAttachment`. */
+export type UIAttachmentState = 'idle' | 'uploading' | 'processing' | 'done' | 'error'
 
 /** Un `<UIAttachment>` sin destino: no es un enlace. */
 interface UIAttachmentStaticProps {
@@ -52,8 +56,8 @@ export interface AttachmentSnippets {
  * Con `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados) el nombre es un enlace
  * que se extiende sobre todo el adjunto, y con `openable`, un botón que emite `open`: en los dos casos las acciones
  * quedan por encima, fuera, así que no se anidan interactivos. Es un `<div>`, o un `<li>` con `as="li"`, que va dentro de
- * un `<UIAttachmentGroup>`. Su aspecto es la receta `attachmentTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus
- * slots: `base`, `media`, `icon`, `content`, `name`, `nameStart`, `nameEnd`, `link`, `meta`, `status`, `progress`,
+ * un `<UIAttachmentGroup>`. `ui` añade clases a sus
+ * partes: `base`, `media`, `icon`, `content`, `name`, `nameStart`, `nameEnd`, `link`, `meta`, `status`, `progress`,
  * `actions` y `live`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz.
  *
  * @since 1.15.0
@@ -67,8 +71,8 @@ export interface AttachmentSnippets {
 export type UIAttachmentProps = (UILinkAnchorProps | UILinkRouteProps | UILinkOptionalRouteProps | UIAttachmentStaticProps) &
 	Omit<UILinkTargetProps, 'download'> &
 	Omit<ElementAttributes<'div'>, 'class' | 'name' | 'title' | 'type'> &
-	UIThemeProps<
-		typeof attachmentTheme,
+	UIPartProps<
+		'base' | 'media' | 'icon' | 'content' | 'name' | 'nameStart' | 'nameEnd' | 'link' | 'meta' | 'status' | 'progress' | 'actions' | 'live',
 		{
 			/** Nombre del archivo, con su extensión. Es el nombre accesible del adjunto y de sus acciones. */
 			readonly name: string

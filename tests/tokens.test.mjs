@@ -402,6 +402,7 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-stat-detail-size',
 		'--ui-chart-series',
 		'--ui-menu-min-width',
+		'--ui-attachment-width',
 	])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.

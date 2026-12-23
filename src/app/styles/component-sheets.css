@@ -2,6 +2,8 @@
 @import '../components/Accordion/style.css';
 @import '../components/Alert/style.css';
 @import '../components/AspectRatio/style.css';
+@import '../components/Attachment/Group/style.css';
+@import '../components/Attachment/style.css';
 @import '../components/Avatar/style.css';
 @import '../components/Badge/style.css';
 @import '../components/BarList/style.css';
