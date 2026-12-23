@@ -97,8 +97,15 @@
 	--ui-panel: var(--ui-color-control);
 }
 
+/*
+ * In the dark theme what floats is already on the step of a control: its controls go one step up, or a soft neutral
+ * button, and the hover of a ghost one, would not be seen on it.
+ */
 .ui-surface-raised {
 	--ui-surface: var(--ui-color-surface-raised);
+	--ui-control: color-mix(in oklab, var(--ui-color-control-hover) calc(var(--ui-dark, 0) * 100%), var(--ui-color-control));
+	--ui-control-hover: color-mix(in oklab, var(--ui-color-control-active) calc(var(--ui-dark, 0) * 100%), var(--ui-color-control-hover));
+	--ui-control-active: color-mix(in oklab, var(--ui-color-surface-6) calc(var(--ui-dark, 0) * 100%), var(--ui-color-control-active));
 }
 
 /*

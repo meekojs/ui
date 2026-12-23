@@ -233,7 +233,7 @@ export type MenubarRadio = Readonly<Record<string, string>>
  *
  * El estado de las casillas y de los radios son los modelos `model:checked` y `model:radio`. Los menús se abren con un
  * clic sin JavaScript; el teclado y los modelos lo necesitan. Con el puntero, al haber un menú abierto, señalar otro lo
- * abre. La barra no se pliega ni se desplaza: en una pantalla estrecha, ofrece las acciones con `<UIMenu>` o
+ * abre. En una pantalla estrecha la barra pasa a varias filas; si son muchas, ofrece las acciones con `<UIMenu>` o
  * `<UIDrawer>`.
  *
  * **Accesibilidad.** Un `role="menubar"` con el nombre de `label`, que es una sola parada de `Tab`. En la barra, `←` y

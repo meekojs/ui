@@ -76,8 +76,8 @@ export interface NavigationMenuSnippets {
  * una aplicación, `<UISidebar>`.
  *
  * El panel se abre con un clic, también sin JavaScript, y con `openOnHover`, además al señalar su botón. Los enlaces de
- * primer nivel funcionan siempre. En una pantalla estrecha los paneles pasan a una columna, pero la fila no se pliega:
- * ocúltala con una clase tuya y ofrece los enlaces en un `<UIDrawer>`.
+ * primer nivel funcionan siempre. En una pantalla estrecha los paneles pasan a una columna y la fila, a
+ * varias; si son muchos enlaces, ocúltala con una clase tuya y ofrécelos en un `<UIDrawer>`.
  *
  * El ancho de cada columna de un panel es `--ui-navigation-menu-column-width`.
  *

@@ -75,7 +75,7 @@ La guía interactiva, con el contraste de cada muestra, está en la web de UI (`
 | Card, panel, tabla                | `--ui-color-surface`                                                                                       | surface 2                                               |
 | Popover, modal                    | `--ui-color-surface-raised`                                                                                | 1 claro, 3 oscuro                                       |
 | Fondo de campo                    | `--ui-color-field`, `-hover`: el de la página, para que no parezca relleno ni deshabilitado                | surface 1, 2                                            |
-| Fondo de control                  | `--ui-color-control`, `-hover`, `-active`                                                                  | surface 3, 4, 5                                         |
+| Fondo de control                  | `--ui-color-control`, `-hover`, `-active`; en lo que flota, `--ui-control` sube un paso en oscuro          | surface 3, 4, 5                                         |
 | Separador, borde de card          | `--ui-color-border`                                                                                        | surface 6                                               |
 | Borde de control de formulario    | `--ui-color-control-border`, con 3:1 o más                                                                 | surface 9, 10 oscuro                                    |
 | Borde discreto de un panel        | `--ui-color-border-strong`                                                                                 | surface 8                                               |

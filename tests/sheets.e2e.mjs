@@ -124,3 +124,10 @@ test('the shortcut of a menu item is at the end of the row in both directions', 
 	assert.equal(ltr.gap, 16)
 	assert.deepEqual(rtl, ltr)
 })
+
+test('a soft neutral control and the hover of a ghost one are seen on every neutral surface', async (context) => {
+	const surfaces = ['ui-surface-raised', 'ui-surface-neutral', '']
+	const page = await openSheets(context, ['light', 'dark'].map((theme) => surfaces.map((surface) => `<div data-theme="${theme}" class="${surface}" style="background-color: var(--ui-surface)"><span class="ui-variant-soft tone-neutral">Aa</span></div>`).join('')).join(''))
+	const same = await page.locator('[data-theme] > span').evaluateAll((spans) => spans.filter((span) => globalThis.getComputedStyle(span).backgroundColor === globalThis.getComputedStyle(span.parentElement).backgroundColor).map((span) => `${span.parentElement.dataset.theme} ${span.parentElement.className}`))
+	assert.deepEqual(same, [])
+})

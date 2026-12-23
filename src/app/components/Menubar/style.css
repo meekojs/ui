@@ -8,6 +8,7 @@
 @layer ui.components {
 	.ui-menubar {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--ui-space-0-5);
 		border: var(--ui-border-width) solid var(--ui-border);
