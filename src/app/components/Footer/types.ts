@@ -82,7 +82,7 @@ export type UIFooterProps = Omit<ElementAttributes<'footer'>, 'class'> &
 			readonly description?: string
 			/** Las columnas de enlaces, cada una con su `title`, sus `items` y, si quieres, una `description`. */
 			readonly groups?: readonly UIFooterGroup[]
-			/** Fila de enlaces, sin columnas. */
+			/** Los enlaces de la fila final, junto al texto legal; no van en columnas. */
 			readonly items?: readonly UIFooterItem[]
 			/**
 			 * Nombre accesible de la navegación de las columnas (`aria-label`); por defecto, el de los mensajes de UI.

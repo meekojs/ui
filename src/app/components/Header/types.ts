@@ -69,7 +69,9 @@ export type UIHeaderProps = Omit<ElementAttributes<'header'>, 'class'> &
 			 * La marca, al inicio de la barra: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.
 			 */
 			readonly brand?: UIBrand
-			/** Enlaces principales; el snippet `nav` los sustituye en pantallas anchas. */
+			/**
+			 * Los enlaces de la barra y del menú estrecho, en orden; el snippet `nav` los sustituye sólo en la barra.
+			 */
 			readonly items?: readonly UIHeaderItem[]
 			/** Ruta actual, para marcar el enlace con `aria-current="page"`. */
 			readonly current?: string

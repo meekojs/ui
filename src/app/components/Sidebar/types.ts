@@ -312,7 +312,9 @@ export interface UISidebarSnippets {
 export type UISidebarProps = UIPartProps<
 	'base' | 'panel' | 'header' | 'heading' | 'toggle' | 'body' | 'nav' | 'group' | 'groupTitle' | 'list' | 'item' | 'link' | 'icon' | 'initial' | 'label' | 'badge' | 'action' | 'footer' | 'bar' | 'submenu' | 'summary' | 'chevron' | 'sublist' | 'flyout' | 'flyoutTitle' | 'brand' | 'accounts' | 'identity' | 'identityText' | 'identityName' | 'identityDescription' | 'identityIcon' | 'identityMenu',
 	{
-		/** Grupos de ítems, en orden. */
+		/**
+		 * Los grupos, en orden: cada uno con sus `items` (enlaces, botones o submenús) y, si quieres, `title` y `only`.
+		 */
 		readonly groups?: readonly UISidebarGroup[]
 		/**
 		 * La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts`

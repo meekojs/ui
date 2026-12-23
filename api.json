@@ -1742,7 +1742,7 @@
 				{"name":"brand","type":"UIBrand","description":"La marca, sobre la descripción: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.","control":"none"},
 				{"name":"description","type":"string","description":"Texto bajo la marca; el snippet `about` lo sustituye.","control":"text"},
 				{"name":"groups","type":"readonly UIFooterGroup[]","description":"Las columnas de enlaces, cada una con su `title`, sus `items` y, si quieres, una `description`.","control":"none","shape":"{title, description?, items}[]"},
-				{"name":"items","type":"readonly UIFooterItem[]","description":"Fila de enlaces, sin columnas.","control":"none"},
+				{"name":"items","type":"readonly UIFooterItem[]","description":"Los enlaces de la fila final, junto al texto legal; no van en columnas.","control":"none"},
 				{"name":"label","type":"string","description":"Nombre accesible de la navegación de las columnas (`aria-label`); por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"legalLabel","type":"string","description":"`aria-label` de la fila de enlaces `items`, que es otra navegación y necesita su propio nombre. Por defecto, «Enlaces legales»; sin `groups`, la fila usa `label`.","since":"1.16.0","control":"text"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo del contenido, como en `<UIContainer>`; `\"2xl\"` por defecto, el de `<UILayoutDocs>`.","default":"2xl","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
@@ -1806,7 +1806,7 @@
 			"attributes": true,
 			"props": [
 				{"name":"brand","type":"UIBrand","description":"La marca, al inicio de la barra: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.","control":"none"},
-				{"name":"items","type":"readonly UIHeaderItem[]","description":"Enlaces principales; el snippet `nav` los sustituye en pantallas anchas.","control":"none"},
+				{"name":"items","type":"readonly UIHeaderItem[]","description":"Los enlaces de la barra y del menú estrecho, en orden; el snippet `nav` los sustituye sólo en la barra.","control":"none"},
 				{"name":"current","type":"string","description":"Ruta actual, para marcar el enlace con `aria-current=\"page\"`.","control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible de la navegación (`aria-label`); por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"menuLabel","type":"string","description":"Nombre accesible del botón del menú y de su navegación y, con `menuMode=\"drawer\"`, título del panel; por defecto, el de los mensajes de UI.","control":"text"},
@@ -3679,7 +3679,7 @@
 			"notes": "La barra lateral de una aplicación: una cabecera con la marca o las cuentas, los grupos de ítems en una zona que se desplaza y un pie con el usuario. Para el índice de una documentación, `<UINavigationTree>`; para el armazón entero de un panel, `<UILayoutDashboard>`, que la pinta con su prop `sidebar`.\n\nVa en una fila (`display: flex`, o la zona `sidebar` de `<UILayoutDefault>`): lo que cambia es su ancho. Se pliega a una columna de iconos (`collapsible=\"icon\"`, con el texto de cada ítem en un tooltip) o se oculta (`\"offcanvas\"`), y ese estado es el modelo `collapsed`.\n\nPor debajo de 54rem el panel pasa a un `<UIDrawer>` (modelo `open`) con su botón en una barra, que también abre sin JavaScript; con `bind:bar=\"false\"` esa barra desaparece y lo abres desde fuera. Los snippets `header`, `default`, `footer` e `item` se pintan además dentro de ese panel: no les pongas un `id`.\n\n**Accesibilidad.** La navegación es un `<nav>` llamado `label`, con una lista por grupo, y el ítem actual lleva `aria-current=\"page\"`. El botón que pliega lleva `aria-expanded` y, con `shortcut`, anuncia el atajo (`Ctrl` o `Cmd` + `B`). Los submenús son `<details>` nativos.",
 			"attributes": false,
 			"props": [
-				{"name":"groups","type":"readonly UISidebarGroup[]","description":"Grupos de ítems, en orden.","control":"none","shape":"{title?, items, only?}[]"},
+				{"name":"groups","type":"readonly UISidebarGroup[]","description":"Los grupos, en orden: cada uno con sus `items` (enlaces, botones o submenús) y, si quieres, `title` y `only`.","control":"none","shape":"{title?, items, only?}[]"},
 				{"name":"brand","type":"UIBrand","description":"La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts` sólo se ve su logotipo, si lo tiene; plegada la barra, no se ve.","since":"2.0.0","control":"none"},
 				{"name":"accounts","type":"UISidebarAccounts","description":"Las cuentas entre las que se puede cambiar, en la cabecera de la barra. Plegada a iconos, la cuenta en uso queda encima de los grupos.","since":"2.0.0","control":"none"},
 				{"name":"user","type":"UISidebarUser","description":"Quien usa la aplicación, al pie de la barra, con su menú.","since":"2.0.0","control":"none"},
