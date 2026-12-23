@@ -2890,7 +2890,7 @@
 				{"name":"error","description":"Lo que se pinta en lugar del contenido que no se pudo cargar, con el error y `retry`, que vuelve a cargarlo; sin él, un aviso con «Reintentar».","params":["error","retry"],"since":"2.1.0"}
 			],
 			"events": [
-				{"name":"close","description":"Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o `native` (un `<form method=\"dialog\">`). No se emite al poner `model` en `false`.","params":["reason"],"since":"1.18.0"},
+				{"name":"close","description":"Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o `native` (un `<form method=\"dialog\">`). No se emite al poner `model` en `false` ni al cerrarlo con un resultado (`useModalInstance().close`).","params":["reason"],"since":"1.18.0"},
 				{"name":"ready","description":"Cuando está abierto y su contenido listo: en cada apertura, y otra vez si el contenido vuelve a cargar mientras sigue abierto.","params":[],"since":"2.1.0"}
 			],
 			"parts": [
@@ -4529,7 +4529,7 @@
 				{"name":"model","type":"boolean","default":"false","control":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","description":"Contenido con formato, en lugar de `text`.","params":[]},
+				{"name":"default","description":"Contenido con formato; con `text`, va detrás.","params":[]},
 				{"name":"trigger","description":"Contenido del `<button>` disparador que pinta Meeko.","params":[]},
 				{"name":"anchor","description":"Un disparador propio: recibe en `PopoverTrigger` su `id`, su `aria-describedby` y su `interestfor`.","params":["trigger"]}
 			],

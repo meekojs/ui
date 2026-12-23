@@ -2,8 +2,8 @@ import type { PopoverPlacement, PopoverSlots, PopoverTrigger } from '../Popover/
 
 /**
  * Snippets de `<UITooltip>`: `trigger` es el contenido del botón que pinta Meeko, `anchor` lo sustituye
- * por un elemento propio, que debe poder recibir el foco, y `default` es un contenido con formato en
- * lugar de `text`.
+ * por un elemento propio, que debe poder recibir el foco, y `default` es un contenido con formato, que
+ * va detrás de `text` si están los dos.
  * @since 1.8.0
  * @example
  * ```html
@@ -13,7 +13,7 @@ import type { PopoverPlacement, PopoverSlots, PopoverTrigger } from '../Popover/
  * ```
  */
 export interface TooltipSnippets {
-	/** Contenido con formato, en lugar de `text`. */
+	/** Contenido con formato; con `text`, va detrás. */
 	default?: []
 	/** Contenido del `<button>` disparador que pinta Meeko. */
 	trigger?: []

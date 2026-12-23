@@ -19,7 +19,8 @@
 	const emit = defineEmits<{
 		/**
 		 * Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o
-		 * `native` (un `<form method="dialog">`). No se emite al poner `model` en `false`.
+		 * `native` (un `<form method="dialog">`). No se emite al poner `model` en `false` ni al
+		 * cerrarlo con un resultado (`useModalInstance().close`).
 		 */
 		close: [reason: ModalDismissReason]
 		/**
