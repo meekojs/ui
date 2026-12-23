@@ -65,5 +65,7 @@ test('UIMenu: a danger or auto item is a tone with its steps, a neutral one read
 	// Under the pointer and the focus, unless it is disabled.
 	for (const state of [':focus', ':hover']) assert.equal(rules.find(({ selector }) => selector === `.ui-menu__item--tinted:not([aria-disabled='true'])${state}`).declarations['background-color'], 'var(--ui-tone-3)', state)
 	assert.equal(styleOf(rules, '.ui-menu__separator')['background-color'], 'var(--ui-border)')
+	const forced = rules.find(({ selector, media }) => selector === '.ui-menu__separator' && media === '(forced-colors: active)')
+	assert.deepEqual(forced?.declarations, { 'forced-color-adjust': 'none', 'background-color': 'CanvasText' }, 'the line stays with forced colors')
 	assert.equal(styleOf(rules, '.ui-menu__shortcut').color, 'var(--ui-foreground-muted)')
 })

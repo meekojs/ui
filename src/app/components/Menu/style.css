@@ -83,6 +83,14 @@
 		height: var(--ui-border-width);
 	}
 
+	/* Forced colors repaint a background with the one of the page: the line needs a system color of its own. */
+	@media (forced-colors: active) {
+		.ui-menu__separator {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-menu__chevron {
 			transition: none;
