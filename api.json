@@ -756,7 +756,7 @@
 			"group": "conversation",
 			"summary": "Chat message box: grows with its text, actions, attachments, send/stop",
 			"since": "1.16.0",
-			"slots": ["base","field","attachments","input","toolbar","actions","submit","footer"],
+			"slots": ["base","footer","input","actions","field","submit","attachments","toolbar"],
 			"attributes": true,
 			"props": [
 				{"name":"autofocus","type":"boolean","description":"Pone el foco en el campo al cargar.","control":"boolean"},

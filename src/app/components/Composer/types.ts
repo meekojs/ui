@@ -1,10 +1,15 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { ComposerSubmitOn } from '../../utils/composer'
-import type { composerTheme, UIComposerRadius, UIComposerSize } from './theme'
+import type { UIRadius } from '../../utils/look'
 
-export type { ComposerSubmitOn, UIComposerRadius, UIComposerSize }
+export type { ComposerSubmitOn }
+
+/** Tamaño de la caja de un `UIComposer`. */
+export type UIComposerSize = 'sm' | 'md' | 'lg'
+/** Radio del contorno de un `UIComposer`. */
+export type UIComposerRadius = UIRadius
 
 /**
  * Lo que `<UIComposer>` pasa al snippet `submit`: si espera una respuesta (`loading`) y si lo escrito se puede enviar
@@ -88,7 +93,7 @@ export interface ComposerExposed {
  * Los textos son `composer.label`, `composer.send` y `composer.stop` de `ui.messages`, o `label`, `sendLabel` y
  * `stopLabel`. `placeholder`, `name`, `maxlength`, `minlength`, `required`, `readonly`, `spellcheck` y `autofocus` llegan al
  * `<textarea>`, y `action`, `method`, `id` y el resto de atributos del `<form>`, a la raíz. Con el snippet `footer`, el campo apunta a él con
- * `aria-describedby`. `ui` añade clases a sus slots: `base`, `field`, `attachments`, `input`, `toolbar`, `actions`,
+ * `aria-describedby`. `ui` añade clases a sus partes: `base`, `field`, `attachments`, `input`, `toolbar`, `actions`,
  * `submit` y `footer`. Por una `ref:` expone `focus()` y `clear()`.
  *
  * @since 1.16.0
@@ -100,8 +105,8 @@ export interface ComposerExposed {
  * ```
  */
 export type UIComposerProps = Omit<ElementAttributes<'form'>, 'class'> &
-	UIThemeProps<
-		typeof composerTheme,
+	UIPartProps<
+		'base' | 'field' | 'attachments' | 'input' | 'toolbar' | 'actions' | 'submit' | 'footer',
 		{
 			/** Tamaño de la caja: `sm`, `md` (por defecto) o `lg`. */
 			size?: UIComposerSize

@@ -12,11 +12,9 @@
 	import { useAutoGrow } from '../../composables/useAutoGrow'
 	import { canSubmitComposer, composerKeyAction, composerRowLimits } from '../../utils/composer'
 	import { uiTheme } from '../../utils/defaults'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 	import * as IconButton from '../IconButton/Index.meeko'
-	import { inputGroupTheme } from '../InputGroup/theme'
-	import { textareaTheme } from '../Textarea/theme'
-	import { composerTheme } from './theme'
 
 	const { size, radius, rows, maxRows, submitOn = 'enter', allowEmpty = false, clearOnSubmit = true, loading = false, disabled = false, placeholder, name, maxlength, minlength, required, readonly, spellcheck, autofocus, label, sendLabel, stopLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UIComposerProps>()
 
@@ -40,9 +38,9 @@
 	const ready = signal(false)
 
 	const fieldSize = computed(() => size ?? theme.defaults?.size ?? 'md')
-	const classes = computed(() => composerTheme({ size: fieldSize.value, radius: radius ?? theme.defaults?.radius }))
-	const fieldClass = computed(() => inputGroupTheme({ size: fieldSize.value }).base({ class: classes.value.field({ class: theme.ui.field }) }))
-	const inputClass = computed(() => textareaTheme({ class: classes.value.input({ class: theme.ui.input }) }))
+	// The box is a <UIInputGroup> and the text area in it a <UITextarea>: they take their looks, and style.css what differs.
+	const fieldClass = computed(() => ['ui-component ui-input-group ui-focus-ring ui-composer__field', look({ size: fieldSize.value, radius: radius ?? theme.defaults?.radius }, undefined, { size: 'md', radius: 'lg' }), theme.ui.field])
+	const inputClass = computed(() => ['ui-component ui-input ui-textarea ui-focus-ring ui-composer__input', look({}, undefined, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }), theme.ui.input])
 	// The rows are numbers the app gives, and go to the field as variables for its minimum and maximum height.
 	const limits = computed(() => composerRowLimits(rows, maxRows))
 	const fieldStyle = computed(() => `--ui-composer-rows: ${limits.value.rows}; --ui-composer-max-rows: ${limits.value.maxRows}`)
@@ -114,7 +112,7 @@
 <template>
 	<form
 		ref:form
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-composer', `ui-composer--size-${fieldSize.value}`, theme.ui.base, theme.class]"
 		bind="rest"
 		on:submit="submit"
 	>
@@ -124,7 +122,7 @@
 		>
 			<div
 				if:when="snippets.attachments"
-				bind:class="classes.value.attachments({ class: theme.ui.attachments })"
+				bind:class="['ui-composer__attachments', theme.ui.attachments]"
 			>
 				<render snippet="snippets.attachments" />
 			</div>
@@ -146,15 +144,15 @@
 				bind:class="inputClass.value"
 				on:keydown="keydown"
 			/>
-			<div bind:class="classes.value.toolbar({ class: theme.ui.toolbar })">
+			<div bind:class="['ui-composer__toolbar', theme.ui.toolbar]">
 				<div
 					if:when="snippets.actions"
-					bind:class="classes.value.actions({ class: theme.ui.actions })"
+					bind:class="['ui-composer__actions', theme.ui.actions]"
 				>
 					<render snippet="snippets.actions" />
 				</div>
 				<div
-					bind:class="classes.value.submit({ class: theme.ui.submit })"
+					bind:class="['ui-composer__submit', theme.ui.submit]"
 					on:mousedown="keepFocus"
 				>
 					<render
@@ -181,7 +179,7 @@
 		<div
 			if:when="snippets.footer"
 			bind:id="footerId"
-			bind:class="classes.value.footer({ class: theme.ui.footer })"
+			bind:class="['ui-composer__footer', theme.ui.footer]"
 		>
 			<render snippet="snippets.footer" />
 		</div>
