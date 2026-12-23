@@ -1,0 +1,81 @@
+/* A zone to choose or drop files: the real <input type="file"> covers it, transparent. */
+@import '../../styles/shared/field-text.css';
+@import '../../styles/shared/visuals.css';
+
+@layer ui.components {
+	.ui-file-input {
+		display: grid;
+		gap: var(--ui-space-1-5);
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-file-input__zone {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: var(--ui-space-1);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, border-color;
+		transition-timing-function: ease;
+		border: var(--ui-border-width) dashed var(--ui-border-strong);
+		border-radius: var(--ui-radius-lg);
+		background-color: var(--ui-field);
+		padding: var(--ui-space-4);
+		text-align: center;
+
+		&:has([aria-invalid='true']) {
+			border-color: var(--ui-invalid);
+		}
+		&[data-dragging] {
+			border-color: var(--ui-accent-9);
+			background-color: var(--ui-accent-3);
+		}
+		&:has(:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: var(--ui-focus-ring-offset);
+		}
+		&:has(:disabled) {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+	@media (hover: hover) {
+		.ui-file-input__zone:not(:has(:disabled), [data-dragging]):hover {
+			background-color: var(--ui-field-hover);
+		}
+	}
+	.ui-file-input__input {
+		position: absolute;
+		opacity: var(--ui-opacity-hidden);
+		cursor: pointer;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+
+		&:disabled {
+			cursor: inherit;
+		}
+	}
+	.ui-file-input__icon {
+		color: var(--ui-foreground-muted);
+	}
+	.ui-file-input__label {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	/* A square with only the icon: its texts stay for a screen reader (`ui-sr-only`). */
+	.ui-file-input--compact .ui-file-input__zone {
+		padding: 0;
+		width: var(--ui-file-input-compact-size);
+		height: var(--ui-file-input-compact-size);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-file-input__zone {
+			transition: none;
+		}
+	}
+}

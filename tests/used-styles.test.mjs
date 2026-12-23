@@ -15,7 +15,6 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 const ownClass = {
 	Calendar: 'h-(--ui-control-height-sm)',
 	Carousel: 'snap-mandatory',
-	InputOTP: 'tracking-widest',
 	Progress: 'h-(--ui-progress-height)',
 	Resizable: 'cursor-col-resize',
 	Skeleton: 'h-(--ui-skeleton-rect-height)',
@@ -58,11 +57,11 @@ export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meek
 	return css
 }
 
-/** The components whose classes of Tailwind are in that CSS. */
-async function styledComponents(context, files) {
-	const css = await builtCss(context, files)
-	return Object.keys(ownClass).filter((name) => css.includes(`.${ownClass[name]}{`))
-}
+/** The components whose classes of Tailwind are in a CSS. */
+const recipesIn = (css) => Object.keys(ownClass).filter((name) => css.includes(`.${ownClass[name]}{`))
+
+/** The components whose classes of Tailwind are in the CSS of the build of these files. */
+const styledComponents = async (context, files) => recipesIn(await builtCss(context, files))
 
 for (const { title, template, expected } of [
 	{ title: 'leaves out the sheet of a component that nothing uses', template: '<UIButton>Ok</UIButton>', expected: ['Button'] },
@@ -96,7 +95,9 @@ test('the browser build styles only the components that the app reaches', async 
 	<button type="button" @click="() => loadSized('able')">Ajustar</button>
 </template>`
 	// Calendar comes with UIDatePicker, which imports it. Nothing names KitIdle, which uses UICarousel.
-	assert.deepEqual(await styledComponents(context, { 'app/pages/index.meeko': page }), ['Calendar', 'InputOTP', 'Progress', 'Resizable', 'Skeleton'])
+	const css = await builtCss(context, { 'app/pages/index.meeko': page })
+	assert.deepEqual(recipesIn(css), ['Calendar', 'Progress', 'Resizable', 'Skeleton'])
+	assert.match(css, /\.ui-input-otp__caret(?![\w-])/, 'the sheet of the one loaded by name')
 })
 
 test('an @source of the package in the sheet of the app brings every component back', async (context) => {

@@ -1,0 +1,44 @@
+/* A choice of one among a few, as a track of segments that scrolls when it does not fit. */
+@import '../../styles/shared/choice.css';
+@import '../../styles/shared/segmented.css';
+@import '../../styles/shared/visuals.css';
+
+@layer ui.components {
+	.ui-segmented-control {
+		max-width: 100%;
+	}
+	.ui-segmented-control__options {
+		display: flex;
+		width: fit-content;
+		max-width: 100%;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+	}
+	.ui-segmented-control__option {
+		display: flex;
+		flex-shrink: 0;
+		justify-content: center;
+		align-items: center;
+		gap: var(--ui-space-2);
+		cursor: pointer;
+		padding-inline: var(--ui-space-3);
+		/* The track adds its padding and border: together they are as tall as a control of the size. */
+		min-height: calc(var(--_size-height) - var(--ui-space-1) - var(--ui-border-width) * 2);
+		font-size: var(--_size-font);
+		line-height: var(--ui-line-height-tight);
+		font-family: var(--ui-font-sans);
+		white-space: nowrap;
+
+		&:has(:disabled) {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		&:has(:focus-visible) {
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+		}
+	}
+	.ui-segmented-control.ui-size-sm .ui-segmented-control__option {
+		padding-inline: var(--ui-space-2);
+	}
+}

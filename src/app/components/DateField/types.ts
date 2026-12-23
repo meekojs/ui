@@ -1,8 +1,7 @@
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { DateFieldIssue, DateSegmentKind } from '../../utils/date-field'
-import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/theme'
-import type { dateFieldTheme } from './theme'
+import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 
 export type { DateFieldIssue, DateSegmentKind }
 
@@ -28,8 +27,8 @@ export type { DateFieldIssue, DateSegmentKind }
  * </UIField>
  * ```
  */
-export type UIDateFieldProps = UIThemeProps<
-	typeof dateFieldTheme,
+export type UIDateFieldProps = UIPartProps<
+	'base' | 'field' | 'segment' | 'literal' | 'error',
 	{
 		/** `id` del grupo. Dentro de `UIField`, el grupo toma su nombre de la etiqueta del campo (`aria-labelledby="<id>-label"`) y pulsarla lleva el foco al campo. */
 		id?: string

@@ -1,17 +1,16 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIChoiceSize } from '../Checkbox/theme'
-import type { sliderTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIChoiceSize } from '../Checkbox/types'
 
 /**
  * Rango nativo con `model` numérico. `ui` añade clases a sus slots: `base` (el `<label>`), `header`, `label`, `value`, `input` y `bubble`.
  * @example `<UISlider label="Volumen" min="0" max="100" step="1" />`
  */
 export type UISliderProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | 'class' | 'size'> &
-	UIThemeProps<
-		typeof sliderTheme,
+	UIPartProps<
+		'base' | 'header' | 'label' | 'value' | 'input' | 'bubble',
 		{
 			/** Nombre visible del rango. */
 			label: string

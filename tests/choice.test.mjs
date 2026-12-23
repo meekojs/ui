@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { checkboxTheme } from '../dist/app/components/Checkbox/theme.js'
 import { dateRangeTheme } from '../dist/app/components/DateRange/theme.js'
-import { sliderTheme } from '../dist/app/components/Slider/theme.js'
-import { switchTheme } from '../dist/app/components/Switch/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const piece = await sheetRules('styles/shared/choice.css')
+const checkbox = await sheetRules('components/Checkbox/style.css')
+const toggle = await sheetRules('components/Switch/style.css')
+const slider = await sheetRules('components/Slider/style.css')
 
 const input = (html) => /<input[^>]*>/.exec(html)[0]
 /** The classes of the wrapper of the text: the first `<span>` after the input. */
@@ -26,8 +29,11 @@ for (const [props, mixed] of [
 	})
 
 test('the checkbox draws the dash of an indeterminate state with the accent of its context', () => {
-	const classes = checkboxTheme().input()
-	for (const name of ['indeterminate:bg-ui-accent', 'indeterminate:border-ui-accent', 'indeterminate:before:bg-ui-accent-foreground']) assert.ok(classes.includes(name), name)
+	const box = '.ui-choice__input--check:indeterminate'
+	assert.equal(styleOf(piece, box)['background-color'], 'var(--ui-accent-9)')
+	assert.equal(styleOf(piece, box)['border-color'], 'var(--ui-accent-9)')
+	assert.equal(styleOf(piece, `${box}::before`)['background-color'], 'var(--ui-accent-contrast)')
+	assert.match(styleOf(piece, `${box}::before`)['clip-path'], /^inset/)
 })
 
 // `hideLabel` takes the label off the DOM and gives it to the control as its `aria-label`, in a checkbox and in a switch.
@@ -43,8 +49,9 @@ for (const component of ['Checkbox', 'Switch'])
 			assert.equal(/\saria-label="Aceptar"/.test(input(html)), hidden, 'the hidden label is the name of the input')
 			// With nothing else to show, the wrapper of the text takes no box, so the gap of the row leaves no empty space.
 			const content = contentOf(html)
-			assert.equal(content.includes('contents'), !takesRoom)
-			assert.equal(content.includes('grid'), takesRoom)
+			assert.ok(content.includes('ui-choice__text'))
+			assert.equal(content.includes('ui-choice__text--bare'), !takesRoom)
+			assert.equal(styleOf(piece, '.ui-choice__text--bare').display, 'contents')
 		})
 
 // The names that the app gives win over what the component derives from `label`, which stays the name otherwise.
@@ -71,23 +78,25 @@ for (const component of ['Checkbox', 'Switch'])
 
 // `size` goes from `xs` to `xl` as in the fields: the row has the height of a control of that size, and `md` is the control of always.
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl']
-for (const [name, recipe, slot] of [
-	['UICheckbox', checkboxTheme, 'base'],
-	['UISwitch', switchTheme, 'base'],
-	['UISlider', sliderTheme, 'base'],
+for (const [component, required] of [
+	['Checkbox', ''],
+	['Switch', ''],
+	['Slider', ''],
 ])
-	test(`${name} takes the height and the text of a control of each size, and md is the default`, () => {
-		for (const size of SIZES.filter((size) => size !== 'md')) {
-			const row = recipe({ size })[slot]().split(' ')
-			assert.ok(row.includes(`min-h-(--ui-control-height-${size})`) && row.includes(`text-control-${size}`), size)
-		}
-		assert.equal(recipe({ size: 'md' })[slot](), recipe()[slot]())
+	test(`UI${component} takes the class of each size, and md is the default`, async (context) => {
+		const root = async (props) => /class="([^"]*)"/.exec(await renderComponent(context, component, `<Component label="A" ${required} ${props} />`))[1].split(' ')
+		for (const size of SIZES) assert.ok((await root(`size="${size}"`)).includes(`ui-size-${size}`), size)
+		assert.ok((await root('')).includes('ui-size-md'))
 	})
 
-test('the box of a checkbox, the track of a switch and the thumb of a slider scale with the size', () => {
-	assert.ok(checkboxTheme({ size: 'lg' }).input().includes('size-5') && checkboxTheme({ size: 'xs' }).input().includes('before:size-2'))
-	assert.ok(switchTheme({ size: 'sm' }).input().includes('[--ui-switch-width:calc(var(--ui-space-1)*8)]') && switchTheme({ size: 'xl' }).input().includes('[--ui-switch-thumb:calc(var(--ui-space-1)*5.5)]'))
-	assert.ok(sliderTheme({ size: 'xl' }).base().includes('[--ui-slider-thumb:calc(var(--ui-space-1)*6)]') && sliderTheme({ size: 'xs' }).base().includes('[--ui-slider-track:calc(var(--ui-space-1)*0.5)]'))
+test('a row is as tall as a control of its size, and the box of a checkbox, the track of a switch and the thumb of a slider scale with it', () => {
+	assert.equal(styleOf(piece, '.ui-choice--row')['min-height'], 'var(--_size-height, var(--ui-control-height-md))')
+	assert.equal(styleOf(checkbox, '.ui-checkbox.ui-size-lg')['--_box'], 'var(--ui-space-5)')
+	assert.equal(styleOf(checkbox, '.ui-checkbox.ui-size-xs')['--_mark'], 'var(--ui-space-2)')
+	assert.equal(styleOf(toggle, '.ui-switch.ui-size-sm > .ui-switch__input')['--ui-switch-width'], 'var(--ui-space-8)')
+	assert.equal(styleOf(toggle, '.ui-switch.ui-size-xl > .ui-switch__input')['--ui-switch-thumb'], 'calc(var(--ui-space-1) * 5.5)')
+	assert.equal(styleOf(slider, '.ui-slider.ui-size-xl')['--ui-slider-thumb'], 'var(--ui-space-6)')
+	assert.equal(styleOf(slider, '.ui-slider.ui-size-xs')['--ui-slider-track'], 'var(--ui-space-0-5)')
 })
 
 test('the legend and the labels of a UIDateRange scale with its size', () => {

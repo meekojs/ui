@@ -11,7 +11,7 @@ test('SSR: <UIDatePicker> is a date field of segments with a button that waits i
 	assert.equal(tags(html, /type="date"/).length, 0, 'no native date field')
 	const group = tags(html, /role="group"/)[0]
 	// The field is painted as <UIInput>, with room at the end for the button, with every pointer.
-	assert.match(attribute(group, 'class'), /rounded-md/)
+	assert.match(attribute(group, 'class'), /\bui-input\b.*\bui-radius-md\b/)
 	assert.match(attribute(group, 'class'), /pe-\(--ui-control-height-md\)/)
 	assert.deepEqual(
 		tags(html, /role="spinbutton"/).map((segment) => attribute(segment, 'aria-valuenow')),
@@ -43,7 +43,7 @@ test('SSR: <UIDatePicker> takes the label, the options and the field of useForm 
 	const group = tags(html, /role="group"/)[0]
 	assert.equal(attribute(group, 'id'), 'trip')
 	assert.equal(attribute(group, 'aria-invalid'), 'true')
-	assert.match(attribute(group, 'class'), /min-h-\(--ui-control-height-lg\)/)
+	assert.match(attribute(group, 'class'), /\bui-size-lg\b/)
 	assert.match(attribute(group, 'class'), /pe-\(--ui-control-height-lg\)/)
 	assert.ok(tags(html, /role="spinbutton"/).every((segment) => attribute(segment, 'aria-describedby') === 'help'))
 	assert.equal(attribute(tags(html, /data-date-picker-trigger/)[0], 'aria-label'), 'Abrir')

@@ -1,0 +1,15 @@
+/* The texts under a control: its help and its error, which goes with `tone-danger`. */
+@layer ui.pieces {
+	.ui-field-help,
+	.ui-field-error {
+		margin: 0;
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	.ui-field-help {
+		color: var(--ui-foreground-muted);
+	}
+	.ui-field-error {
+		color: var(--ui-tone-11);
+	}
+}

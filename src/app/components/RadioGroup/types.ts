@@ -1,8 +1,11 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { radioGroupTheme, UIRadioGroupRadius } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
+
+/** Radio de la pista segmentada, de `none` a `full`. */
+export type UIRadioGroupRadius = UIRadius
 
 /** Opción de un grupo de radios. @example const option: UIRadioOption = { value: 'week', label: 'Semana' } */
 export interface UIRadioOption {
@@ -45,8 +48,8 @@ export interface RadioGroupSnippets {
  * @example `<UIRadioGroup legend="Periodo" bind:options="periods" layout="segmented" />`
  */
 export type UIRadioGroupProps = Omit<ElementAttributes<'fieldset'>, 'class'> &
-	UIThemeProps<
-		typeof radioGroupTheme,
+	UIPartProps<
+		'base' | 'legend' | 'options' | 'option' | 'input' | 'content' | 'optionDescription' | 'description' | 'error',
 		{
 			/** Etiqueta del grupo. */
 			legend: string

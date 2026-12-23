@@ -1,0 +1,182 @@
+/*
+ * A choice: the row of a checkbox, a radio or a switch with its text, and the fieldset that groups several. The label is
+ * `ui-choice`; the whole of it takes the click.
+ */
+@layer ui.pieces {
+	.ui-choice {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		cursor: pointer;
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--_size-font, var(--ui-font-size-md));
+		line-height: var(--ui-line-height-normal);
+		font-family: var(--ui-font-sans);
+
+		/* The default size writes with the text of the page, not with the one of a button. */
+		&.ui-size-md {
+			--_size-font: var(--ui-font-size-md);
+		}
+		&:has(:disabled) {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+	/* As tall as a control of its size, and as a large one at least under a finger. */
+	.ui-choice--row {
+		min-height: var(--_size-height, var(--ui-control-height-md));
+	}
+	@media (pointer: coarse) {
+		.ui-choice--row {
+			min-height: max(var(--_size-height, var(--ui-control-height-md)), var(--ui-control-height-lg));
+		}
+	}
+
+	.ui-choice__input {
+		flex-shrink: 0;
+		appearance: none;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, border-color;
+		transition-timing-function: ease;
+		cursor: inherit;
+		box-sizing: border-box;
+		margin: 0;
+		accent-color: var(--ui-accent-9);
+	}
+	/*
+	 * Puts the input next to the first line of its text, not in the middle of several. Only a container that can wrap has
+	 * `align-content`, which centers a single line in the height of the row, and a text without a basis never wraps.
+	 */
+	.ui-choice--wrap {
+		flex-wrap: wrap;
+		align-content: center;
+		align-items: flex-start;
+
+		> .ui-choice__input {
+			translate: 0 calc(0.5lh - 50%);
+			font: inherit;
+		}
+		/* A hidden label leaves no text to align with. */
+		> .ui-choice__input:has(+ .ui-choice__text--bare) {
+			translate: none;
+		}
+	}
+	.ui-choice__text {
+		display: grid;
+		flex: 1;
+		gap: var(--ui-space-0-5);
+		min-width: 0;
+	}
+	.ui-choice__text--bare {
+		display: contents;
+	}
+	.ui-choice__description {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+
+	/* The box of a checkbox or a radio: filled with the accent when checked, with a mark drawn by ::before. */
+	.ui-choice__input--box {
+		display: inline-grid;
+		place-content: center;
+		border: var(--ui-border-width) solid var(--ui-border-strong);
+		background-color: var(--ui-field);
+		width: var(--_box, var(--ui-space-4));
+		height: var(--_box, var(--ui-space-4));
+
+		&[aria-invalid='true']:not(:checked) {
+			border-color: var(--ui-invalid);
+		}
+		&:checked {
+			border-color: var(--ui-accent-9);
+			background-color: var(--ui-accent-9);
+		}
+		&:checked::before {
+			background-color: var(--ui-accent-contrast);
+		}
+	}
+	@media (hover: hover) {
+		.ui-choice:hover > .ui-choice__input--box:not(:disabled, :checked) {
+			background-color: var(--ui-field-hover);
+		}
+	}
+	.ui-choice__input--check {
+		border-radius: var(--ui-radius-xs);
+
+		&::before {
+			scale: var(--ui-pop-scale);
+			opacity: var(--ui-opacity-hidden);
+			clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 20%, 85% 6%, 36% 72%);
+			transition-duration: var(--ui-duration-fast);
+			transition-property: scale, opacity;
+			transition-timing-function: var(--ui-ease-out);
+			width: var(--_mark, var(--ui-space-3));
+			height: var(--_mark, var(--ui-space-3));
+			content: '';
+		}
+		&:checked::before,
+		&:indeterminate::before {
+			scale: 1;
+			opacity: initial;
+		}
+		&:indeterminate {
+			border-color: var(--ui-accent-9);
+			background-color: var(--ui-accent-9);
+		}
+		&:indeterminate::before {
+			clip-path: inset(42% 12%);
+			background-color: var(--ui-accent-contrast);
+		}
+	}
+	.ui-choice__input--radio {
+		border-radius: var(--ui-radius-full);
+
+		&:checked::before {
+			border-radius: var(--ui-radius-full);
+			width: var(--ui-space-1-5);
+			height: var(--ui-space-1-5);
+			content: '';
+		}
+	}
+
+	/* With forced colors the native control shows its state better than a painted box. */
+	@media (forced-colors: active) {
+		.ui-choice__input {
+			appearance: auto;
+
+			&::before {
+				display: none;
+			}
+		}
+	}
+
+	.ui-choice-group {
+		margin: 0;
+		border: 0;
+		padding: 0;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+	.ui-choice-group__legend {
+		margin-block-end: var(--ui-space-2);
+		padding: 0;
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-choice__input,
+		.ui-choice__input--check::before {
+			transition: none;
+		}
+	}
+}

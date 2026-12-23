@@ -11,7 +11,7 @@ const render = (context, name, template) => renderGroup(context, [name], templat
 const cases = [
 	['Textarea', '<Component name="comment" bind:rows="4" bind:maxlength="200" describedBy="hint" bind:invalid="true" model="signal(\'Initial\')" />', [/name="comment"/, /rows="4"/, /maxlength="200"/, /aria-invalid="true"/, /aria-describedby="hint"/, />Initial<\/textarea>/]],
 	['Checkbox', '<Component label="Accept" name="accepted" value="yes" bind:required="true" model="signal(true)" description="Terms" />', [/type="checkbox"/, /checked/, /required/, /name="accepted"/, /value="yes"/, /Terms/]],
-	['RadioGroup', '<Component legend="Period" name="period" layout="segmented" model="signal(\'week\')" bind:options="[{ value: \'day\', label: \'Day\' }, { value: \'week\', label: \'Week\' }]" />', [/<fieldset/, /<legend[^>]*>Period<\/legend>/, /type="radio"/, /name="period"/, /<div class="[^"]*w-fit[^"]*"/, /<input(?=[^>]*\svalue="week")(?=[^>]*\schecked)/]],
+	['RadioGroup', '<Component legend="Period" name="period" layout="segmented" model="signal(\'week\')" bind:options="[{ value: \'day\', label: \'Day\' }, { value: \'week\', label: \'Week\' }]" />', [/<fieldset/, /<legend[^>]*>Period<\/legend>/, /type="radio"/, /name="period"/, /<div class="[^"]*\bui-segments\b[^"]*"/, /<input(?=[^>]*\svalue="week")(?=[^>]*\schecked)/]],
 	['Switch', '<Component label="Notifications" name="notifications" model="signal(true)" />', [/type="checkbox"/, /role="switch"/, /checked/, /Notifications/]],
 	['Slider', '<Component label="Volume" name="volume" bind:min="0" bind:max="10" bind:step="2" model="signal(4)" />', [/type="range"/, /min="0"/, /max="10"/, /step="2"/, /value="4"/]],
 	['Alert', '<Component title="Failed" description="Try again" color="danger" bind:dismiss="true"><snippet name="actions"><a href="/retry">Retry</a></snippet></Component>', [/role="alert"/, /Failed/, /Try again/, /href="\/retry"/, /aria-label="Cerrar aviso"/]],
@@ -31,10 +31,10 @@ const cases = [
 	['Toast', '<Component text="Saved" bind:duration="0" />', [/<div class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\btone-neutral\b)(?=[^"]*\bui-surface-raised\b)[^"]*"/]],
 	['Toast', '<Component text="Failed" color="danger" variant="outline" bind:duration="0" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<div class="(?=[^"]*\bui-variant-outline\b)(?![^"]*\bui-(?:paint|surface)-)[^"]*"/]],
 	['Input', '<Component type="datetime-local" autocomplete="off" autocapitalize="none" bind:spellcheck="false" min="2026-01-01T00:00" max="2026-12-31T00:00" bind:step="60" />', [/type="datetime-local"/, /autocomplete="off"/, /autocapitalize="none"/, /spellcheck="false"/, /min="2026-01-01T00:00"/, /max="2026-12-31T00:00"/, /step="60"/]],
-	['Input', '<Component type="number" min="0" max="10" step="0.5" inputmode="decimal" model="signal(\'2.5\')" />', [/type="number"/, /min="0"/, /max="10"/, /step="0.5"/, /inputmode="decimal"/, /value="2.5"/, /class="[^"]*\[font-variant-numeric:tabular-nums\]/]],
-	['Input', '<Component type="time" step="900" model="signal(\'09:30\')" />', [/type="time"/, /step="900"/, /value="09:30"/, /class="[^"]*\[&amp;::-webkit-date-and-time-value\]:text-start|class="[^"]*\[&::-webkit-date-and-time-value\]:text-start/]],
-	['Input', '<Component type="month" min="2026-01" model="signal(\'2026-11\')" />', [/type="month"/, /min="2026-01"/, /value="2026-11"/, /class="[^"]*\[font-variant-numeric:tabular-nums\]/]],
-	['Input', '<Component name="q" model="signal(\'hola\')" />', [/type="text"/, /value="hola"/, /^(?![\s\S]*tabular-nums)/]],
+	['Input', '<Component type="number" min="0" max="10" step="0.5" inputmode="decimal" model="signal(\'2.5\')" />', [/type="number"/, /min="0"/, /max="10"/, /step="0.5"/, /inputmode="decimal"/, /value="2.5"/, /class="[^"]*\bui-input\b/]],
+	['Input', '<Component type="time" step="900" model="signal(\'09:30\')" />', [/type="time"/, /step="900"/, /value="09:30"/, /class="[^"]*\bui-input\b/]],
+	['Input', '<Component type="month" min="2026-01" model="signal(\'2026-11\')" />', [/type="month"/, /min="2026-01"/, /value="2026-11"/, /class="[^"]*\bui-input\b/]],
+	['Input', '<Component name="q" model="signal(\'hola\')" />', [/type="text"/, /value="hola"/, /class="[^"]*\bui-input\b/]],
 	['Field', '<Component id="comment" label="Comment" hint="Optional" counter="10/200" error="Too long"><snippet name="default" params="id, describedBy"><input bind:id="id" bind:aria-describedby="describedBy" /></snippet></Component>', [/aria-describedby="comment-error comment-hint comment-counter"/, /id="comment-hint"/, /id="comment-counter"/, /10\/200/, /role="alert"/]],
 	['Badge', '<Component color="warning" bind:dot="true">Pending</Component>', [/class="[^"]*\btone-warning\b/, /class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)[^"]*"/, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, /Pending/]],
 	['Badge', '<Component bind:dot="true" bind:ui="{ base: \'my-base\', dot: \'my-dot\' }" class="my-class">Ok</Component>', [/<span class="[^"]*\bui-radius-full\b[^"]* my-base my-class"/, /class="ui-badge__dot my-dot"/]],
@@ -44,7 +44,7 @@ const cases = [
 	['Button', '<Component type="submit" variant="ghost" color="danger" radius="full">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /class="(?=[^"]*\bui-variant-ghost\b)(?=[^"]*\bui-radius-full\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|radius)=)/]],
 	['Badge', '<Component variant="solid" color="success" radius="sm" dot>Ready</Component>', [/class="[^"]*\btone-success\b/, /class="(?=[^"]*\bui-radius-sm\b)(?=[^"]*\bui-variant-solid\b)(?![^"]*\bui-radius-full\b)[^"]*"/, /aria-hidden="true"/, /Ready/, /^(?![\s\S]*\s(?:variant|color|radius)=)/]],
 	['Badge', '<Component>Draft</Component>', [/<span class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\btone-neutral\b)(?=[^"]*\bui-radius-full\b)[^"]*"/]],
-	['Input', `<Component variant="soft" color="danger" size="lg" bind:invalid="true" name="email" />`, [/class="[^"]*\btone-danger\b/, /name="email"/, /aria-invalid="true"/, /class="(?=[^"]*--ui-control-height-lg)(?=[^"]*\bbg-tone-3\b)(?=[^"]*aria-\[invalid=true\]:border-ui-invalid)[^"]*"/, /^(?![\s\S]* (?:variant|color|size)=)/]],
+	['Input', `<Component variant="soft" color="danger" size="lg" bind:invalid="true" name="email" />`, [/class="[^"]*\btone-danger\b/, /name="email"/, /aria-invalid="true"/, /class="(?=[^"]*\bui-size-lg\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-input\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|size)=)/]],
 	['Card', '<Component title="Summary" variant="glass" color="primary" elevation="lg">Details</Component>', [/class="[^"]*\btone-primary\b/, /<section class="(?=[^"]*\bshadow-lg\b)(?=[^"]*\bbg-gray-a3\b)(?=[^"]*\btext-tone-11\b)(?=[^"]*\bbackdrop-blur-md\b)/, /^(?![\s\S]*\s(?:variant|color|elevation)=)/, /aria-labelledby=/, /Details/]],
 	['Card', '<Component aria-label="Totals">Details</Component>', [/<section[^>]*aria-label="Totals"/, /^(?![\s\S]*aria-labelledby)/, /^(?![\s\S]*<header)/]],
 	['Stat', '<Component label="Snapshot"><snippet name="value"><a href="/snapshots">#7</a></snippet><snippet name="detail"><em>Today</em></snippet></Component>', [/<dd class="[^"]*text-\[length:var\(--ui-stat-value-size[^"]*"[^>]*>\s*<a href="\/snapshots">#7<\/a>/, /<dd class="[^"]*text-\[length:var\(--ui-stat-detail-size[^"]*"[^>]*>\s*<em>Today<\/em>/]],
@@ -75,8 +75,8 @@ test('the removed variant of UIEmpty and UIRadioGroup does not change their layo
 	const [plainRadios, legacyRadios, segmented] = [await radios(''), await radios('variant="segmented"'), await radios('layout="segmented"')]
 	assert.deepEqual(classesOf(legacyRadios, 'div'), classesOf(plainRadios, 'div'), 'variant="segmented" adds no class: the radios stay a list')
 	assert.deepEqual(classesOf(legacyRadios, 'label'), classesOf(plainRadios, 'label'))
-	assert.ok(!classesOf(legacyRadios, 'div').includes('w-fit'))
-	assert.ok(classesOf(segmented, 'div').includes('w-fit'), 'layout="segmented" is the track')
+	assert.ok(!classesOf(legacyRadios, 'div').includes('ui-segments'))
+	assert.ok(classesOf(segmented, 'div').includes('ui-segments'), 'layout="segmented" is the track')
 	assert.doesNotMatch(segmented, /\slayout=/, 'the layout is classes, not an attribute')
 })
 
@@ -94,12 +94,10 @@ test('layout="collapsible" folds UITableOfContents, and the removed variant leav
 test('the class of the consumer replaces the conflicting classes of a theme recipe, and keeps the rest', { timeout: 30_000 }, async (context) => {
 	// In a recipe, Tailwind Merge drops the conflicting classes. In a sheet every class stays, and the layer decides.
 	const field = classesOf(await render(context, 'Input', '<Component name="q" class="bg-amber-500 text-blue-600 rounded-none my-field" />'), 'input')
-	for (const name of ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field', 'border-ui-border-strong', 'not-disabled:hover:bg-ui-field-hover', 'placeholder:text-ui-placeholder', 'min-h-(--ui-control-height-md)']) assert.ok(field.includes(name), `${name} in ${field.join(' ')}`)
-	for (const name of ['bg-ui-field', 'text-ui-foreground', 'rounded-md']) assert.ok(!field.includes(name), `${name} gives way to the class of the consumer`)
+	assert.deepEqual(field.slice(-4), ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field'])
 	const themed = classesOf(await render(context, 'Input', `<Component name="q" variant="soft" color="danger" class="border-amber-500 bg-amber-100 px-6" />`), 'input')
-	assert.ok(themed.includes('border-amber-500') && !themed.includes('border-ui-border-strong'), themed.join(' '))
-	assert.ok(themed.includes('bg-amber-100') && !themed.includes('bg-tone-3') && themed.includes('not-disabled:hover:bg-tone-4') && themed.includes('tone-danger'), themed.join(' '))
-	assert.ok(themed.includes('px-6') && !themed.includes('ps-3') && !themed.includes('pe-3'), themed.join(' '))
+	for (const name of ['ui-input', 'ui-variant-soft', 'tone-danger', 'border-amber-500', 'bg-amber-100', 'px-6']) assert.ok(themed.includes(name), `${name} in ${themed.join(' ')}`)
+	assert.ok(underApp(await sheetRules('components/Input/style.css')), 'a utility of the consumer wins over the sheet')
 	const badgeHtml = await render(context, 'Badge', `<Component color="warning" bind:dot="true" class="bg-amber-500 text-sm" bind:ui="{ dot: 'bg-red-500' }">Pending</Component>`)
 	const badge = classesOf(badgeHtml, 'span')
 	for (const name of ['ui-badge', 'ui-variant-soft', 'tone-warning', 'ui-radius-full', 'bg-amber-500', 'text-sm']) assert.ok(badge.includes(name), `${name} in ${badge.join(' ')}`)

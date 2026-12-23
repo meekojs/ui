@@ -1,0 +1,67 @@
+/* Radios as a list, as cards or as a track of segments: the pieces of a choice and of a segment. */
+@import '../../styles/shared/choice.css';
+@import '../../styles/shared/segmented.css';
+@import '../../styles/shared/field-text.css';
+
+@layer ui.components {
+	.ui-radio-group__options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-2);
+	}
+	.ui-radio-group__description,
+	.ui-radio-group__error {
+		margin-block-start: var(--ui-space-1-5);
+	}
+
+	.ui-radio-group--cards {
+		.ui-radio-group__options {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-choice-card-width)), 1fr));
+			gap: var(--ui-space-3);
+		}
+		.ui-radio-group__option {
+			transition-duration: var(--ui-duration-fast);
+			transition-property: background-color, border-color;
+			transition-timing-function: ease;
+			border: var(--ui-border-width) solid var(--ui-border);
+			border-radius: var(--ui-radius-lg);
+			background-color: var(--ui-surface);
+			padding: var(--ui-space-3);
+
+			&:has([aria-invalid='true']):not(:has(:checked)) {
+				border-color: var(--ui-invalid);
+			}
+			&:has(:checked) {
+				border-color: var(--ui-accent-9);
+				background-color: var(--ui-accent-3);
+			}
+		}
+	}
+	@media (hover: hover) {
+		.ui-radio-group--cards .ui-radio-group__option:hover:not(:has(:disabled)) {
+			background-color: var(--ui-hover);
+		}
+	}
+
+	.ui-radio-group--segmented {
+		.ui-radio-group__options {
+			gap: var(--ui-space-0-5);
+			width: fit-content;
+		}
+		.ui-radio-group__option {
+			padding-inline: var(--ui-space-3);
+			min-height: var(--ui-control-height-sm);
+
+			&:has(:focus-visible) {
+				outline-offset: var(--ui-focus-ring-offset);
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-radio-group--cards .ui-radio-group__option {
+			transition: none;
+		}
+	}
+}

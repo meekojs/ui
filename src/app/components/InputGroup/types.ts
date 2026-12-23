@@ -1,9 +1,12 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { inputGroupTheme, UIInputGroupRadius, UIInputGroupSize } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIRadius, UISize } from '../../utils/look'
 
-export type { UIInputGroupRadius, UIInputGroupSize }
+/** Tamaño de los complementos de un grupo de campo, de `xs` a `xl`: el del control que contiene. */
+export type UIInputGroupSize = UISize
+/** Radio del contorno de un grupo de campo, de `none` a `full`. */
+export type UIInputGroupRadius = UIRadius
 
 /**
  * Snippets de `<UIInputGroup>`: `default` es el control; `start` y `end` son los complementos de sus lados (el texto
@@ -58,8 +61,8 @@ export interface InputGroupSnippets {
  * ```
  */
 export type UIInputGroupProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof inputGroupTheme,
+	UIPartProps<
+		'base' | 'top' | 'start' | 'control' | 'end' | 'bottom',
 		{
 			/** Tamaño de los complementos, de `xs` a `xl`; `"md"` por defecto. Usa el mismo en el control. */
 			size?: UIInputGroupSize

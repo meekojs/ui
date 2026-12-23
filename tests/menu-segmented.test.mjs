@@ -10,6 +10,7 @@ import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { importMeeko } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const { checkSource } = await importMeeko('check.js')
 
@@ -21,6 +22,7 @@ const script = `const days = [{ value: '7', label: '7 días' }, { value: '30', l
 const render = (context, template, defaults) => renderGroup(context, components, template, { defaults, script })
 
 /** The opening tags of the elements whose attributes match. */
+const sheet = await sheetRules('components/SegmentedControl/style.css')
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
 const tag = (html, pattern) => {
 	const found = tags(html, pattern)[0]
@@ -118,7 +120,7 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 	assert.equal(fieldsets.length, 3)
 	assert.match(html, /<legend[^>]*>Periodo<\/legend>/, 'the legend names the group, without whitespace')
 	const legend = classes(tag(html, /<legend/))
-	assert.ok(legend.includes('[clip-path:inset(50%)]'), 'only for screen readers')
+	assert.ok(legend.includes('ui-sr-only'), 'only for screen readers')
 	const radios = tags(html, /type="radio"/)
 	assert.equal(radios.length, 9)
 	assert.ok(
@@ -129,14 +131,18 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 	assert.match(radios[2], /\sdisabled/)
 	assert.notEqual(attribute(radios[3], 'name'), attribute(radios[6], 'name'), 'a generated name per group')
 	const options = tags(html, /<label/)
-	assert.ok(classes(options[0]).includes('text-control-sm'))
-	assert.ok(classes(options[0]).includes('whitespace-nowrap') && classes(options[0]).includes('shrink-0'), 'an option never breaks')
+	assert.ok(classes(fieldsets[0]).includes('ui-size-sm'))
+	assert.ok(classes(options[0]).includes('ui-segmented-control__option'))
+	const option = styleOf(sheet, '.ui-segmented-control__option')
+	assert.ok(option['white-space'] === 'nowrap' && option['flex-shrink'] === '0', 'an option never breaks')
 	const track = classes(tags(html, /<div/)[0])
-	assert.ok(track.includes('overflow-x-auto') && track.includes('flex-nowrap') && track.includes('max-w-full'), 'the track scrolls inside its width')
+	assert.ok(track.includes('ui-segmented-control__options') && track.includes('ui-segments'))
+	const scroll = styleOf(sheet, '.ui-segmented-control__options')
+	assert.ok(scroll['overflow-x'] === 'auto' && scroll['max-width'] === '100%' && !scroll['flex-wrap'], 'the track scrolls inside its width')
 	assert.equal(attribute(fieldsets[0], 'aria-label'), undefined)
 	assert.equal(attribute(fieldsets[1], 'aria-label'), 'Vista')
 	assert.equal(tags(html, /<legend/).length, 2, 'ariaLabel instead of a legend')
-	assert.ok(classes(options[3]).includes('text-control-sm'), 'the size of ui.defaults')
+	assert.ok(classes(fieldsets[1]).includes('ui-size-sm'), 'the size of ui.defaults')
 	const last = classes(fieldsets[2])
 	assert.ok(last.indexOf('app-segmented') < last.indexOf('mine') && last.indexOf('app-segmented') >= 0)
 	assert.ok(classes(tags(html, /<div/)[2]).includes('app-track'))
@@ -146,7 +152,7 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 
 test('an explicit size wins over the one of ui.defaults, and ui.defaults validates both components', { timeout: 60_000 }, async (context) => {
 	const html = await render(context, `<UISegmentedControl legend="P" size="md" bind:options="days" />`, { segmentedControl: { size: 'sm' } })
-	assert.ok(classes(tag(html, /<label/)).includes('text-control-md'))
+	assert.ok(classes(tag(html, /<fieldset/)).includes('ui-size-md'))
 	validateDefaults({ menu: { class: 'a', ui: { item: 'b', shortcut: 'c' } }, segmentedControl: { size: 'md', ui: { legend: 'd' } } })
 	assert.throws(() => validateDefaults({ segmentedControl: { size: 'lg' } }), /use one of sm, md/)
 	assert.throws(() => validateDefaults({ menu: { ui: { list: 'x' } } }), /its slots are base, trigger, chevron, item, icon, label, description, check, shortcut, separator/)

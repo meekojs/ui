@@ -17,16 +17,15 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { numberAsText, useFormControl } from '../../utils/form-control'
 	import { icons } from '../../utils/icons'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
-	import { inputNumeric, inputTheme } from '../Input/theme'
 	import * as Icon from '../internal/Icon.meeko'
-	import { numberInputIconSizes, numberInputTheme, numberInputWaiting } from './theme'
 
 	const { variant, color, size, radius, buttons, invalid, describedBy, field, modelAs, min, max, step = 1, inputmode = 'decimal', decreaseLabel, increaseLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UINumberInputProps<As>>()
 
 	const theme = uiTheme('numberInput', () => ({ class: ownClass, ui: ownUi }))
 	// A number field is a text field: it takes its look from the defaults of <UIInput>.
-	const look = uiTheme('input', () => ({}))
+	const inputDefaults = uiTheme('input', () => ({}))
 
 	const model = defineModel<NumberInputModel<As>>({ default: null as unknown as NumberInputModel<As> })
 
@@ -52,19 +51,16 @@
 	// The value the server renders; afterwards the effect below writes the changes of the model into the control.
 	const initial = untrack(() => written(value.value))
 
-	const fieldSize = computed(() => size ?? theme.defaults?.size ?? look.defaults?.size ?? 'md')
-	const classes = computed(() => numberInputTheme({ size: fieldSize.value, buttons }))
-	const inputClass = computed(() =>
-		inputTheme({
-			variant: variant ?? look.defaults?.variant,
-			color: color ?? look.defaults?.color,
-			size: fieldSize.value,
-			radius: radius ?? look.defaults?.radius,
-			class: [inputNumeric, classes.value.input({ class: theme.ui.input }), theme.class].filter(Boolean).join(' '),
-		}),
-	)
-	const buttonClass = computed(() => classes.value.button({ class: [theme.ui.button, ready.value ? undefined : numberInputWaiting] }))
-	const iconSize = computed(() => numberInputIconSizes[fieldSize.value])
+	const fieldSize = computed(() => size ?? theme.defaults?.size ?? inputDefaults.defaults?.size ?? 'md')
+	const inputClass = computed(() => [
+		'ui-component ui-input ui-focus-ring ui-number-input__input',
+		look({ variant, color, size: fieldSize.value, radius }, inputDefaults.defaults, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }),
+		theme.ui.input,
+		theme.class,
+	])
+	// The icons of the buttons are small in the two smallest fields.
+	const iconSize = computed(() => (fieldSize.value === 'xs' || fieldSize.value === 'sm' ? 'sm' : 'md'))
+	const buttonClass = computed(() => ['ui-number-input__button ui-focus-ring ui-focus-ring--inset', theme.ui.button])
 
 	/** Whether the field cannot be changed with the buttons. */
 	const locked = computed(() => rest.disabled === true || rest.readonly === true)
@@ -115,7 +111,7 @@
 </script>
 
 <template>
-	<span bind:class="classes.value.base({ class: theme.ui.base })">
+	<span bind:class="['ui-component ui-number-input', `ui-size-${fieldSize.value}`, { 'ui-number-input--split': buttons === 'split' }, theme.ui.base]">
 		<input
 			ref:input
 			type="number"
@@ -133,7 +129,7 @@
 			on:input="typed"
 		/>
 		<span
-			bind:class="classes.value.stepper({ class: theme.ui.stepper })"
+			bind:class="['ui-number-input__stepper', theme.ui.stepper]"
 			on:mousedown="keepFocus"
 		>
 			<button
@@ -143,6 +139,7 @@
 				bind:aria-controls="control.id.value"
 				bind:disabled="locked.value || atMin.value"
 				bind:class="buttonClass.value"
+				bind:data-waiting="ready.value ? undefined : ''"
 				on:click="() => stepBy(-1)"
 			>
 				<Icon
@@ -157,6 +154,7 @@
 				bind:aria-controls="control.id.value"
 				bind:disabled="locked.value || atMax.value"
 				bind:class="buttonClass.value"
+				bind:data-waiting="ready.value ? undefined : ''"
 				on:click="() => stepBy(1)"
 			>
 				<Icon

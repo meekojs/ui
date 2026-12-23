@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { FileRejection, RejectedFile } from '../../utils/file-input'
-import type { fileInputTheme } from './theme'
 
 export type { FileRejection, RejectedFile }
 
@@ -35,8 +34,8 @@ export type { FileRejection, RejectedFile }
  * ```
  */
 export type UIFileInputProps = Omit<ElementAttributes<'input'>, 'accept' | 'class' | 'max' | 'multiple' | 'type' | 'value'> &
-	UIThemeProps<
-		typeof fileInputTheme,
+	UIPartProps<
+		'base' | 'zone' | 'input' | 'icon' | 'label' | 'description' | 'error',
 		{
 			/** Tipos que admite, como el `accept` del `<input type="file">`: extensiones (`.pdf`), tipos (`image/png`) y grupos (`image/*`), separados por comas. */
 			accept?: string
@@ -46,7 +45,7 @@ export type UIFileInputProps = Omit<ElementAttributes<'input'>, 'accept' | 'clas
 			max?: number
 			/** Texto de la zona; por defecto, el mensaje `fileInput.chooseOne` o `fileInput.chooseMany`. Con `compact` sólo lo oyen los lectores de pantalla. */
 			label?: string
-			/** Forma compacta: un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible. */
+			/** Forma compacta: un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible; `false` por defecto. */
 			compact?: boolean
 			/** Segunda línea de la zona, en texto atenuado (formatos, tamaño máximo); no se muestra con `compact`. */
 			description?: string

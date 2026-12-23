@@ -1,7 +1,7 @@
 <script lang="ts">
 	// <UISegmentedControl>: the native radios of <UIRadioGroup layout="segmented">, with a name that can be
 	// hidden, a size and a track that scrolls instead of wrapping. The browser does everything else: the
-	// arrows, the form and `required`. Its look is `segmentedControlTheme` in ./theme.ts.
+	// arrows, the form and `required`. Its look is in ./style.css.
 	import { useId } from '@meekojs/meeko'
 
 	import type { UISegmentedControlProps } from './types'
@@ -9,7 +9,7 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { useFormControl } from '../../utils/form-control'
-	import { segmentedControlTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const { legend, hideLegend, label, ariaLabel, options, name, required, invalid, describedBy, field, size, radius, class: ownClass, ui: ownUi, ...rest } = defineProps<UISegmentedControlProps>()
 
@@ -27,27 +27,28 @@
 
 	const id = useId()
 
-	const classes = segmentedControlTheme({ size: size ?? theme.defaults?.size, radius: radius ?? theme.defaults?.radius, hideLegend: Boolean(hideLegend) })
+	const sizeClass = look({ size }, theme.defaults, { size: 'md' })
+	const radiusClass = look({ radius }, theme.defaults, { radius: 'lg' })
 </script>
 
 <template>
 	<fieldset
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-segmented-control ui-choice-group', sizeClass, theme.ui.base, theme.class]"
 		bind:aria-label="legend === undefined ? (label ?? ariaLabel) : undefined"
 		bind:aria-describedby="control.describedBy.value"
 		bind="rest"
 	>
 		<legend
 			if:when="legend !== undefined"
-			bind:class="classes.legend({ class: theme.ui.legend })"
+			bind:class="['ui-segmented-control__legend ui-choice-group__legend', hideLegend ? 'ui-sr-only' : undefined, theme.ui.legend]"
 			>{legend}</legend
 		>
-		<div bind:class="classes.options({ class: theme.ui.options })">
+		<div bind:class="['ui-segmented-control__options ui-segments', radiusClass, theme.ui.options]">
 			<label
 				each:of="options"
 				each:as="option"
 				each:key="option.value"
-				bind:class="classes.option({ class: theme.ui.option })"
+				bind:class="['ui-segmented-control__option ui-segment', theme.ui.option]"
 			>
 				<input
 					type="radio"
@@ -58,7 +59,7 @@
 					bind:value="option.value"
 					bind:disabled="option.disabled"
 					bind:required="required"
-					bind:class="classes.input({ class: theme.ui.input })"
+					bind:class="['ui-segmented-control__input ui-choice__input ui-segment__input', theme.ui.input]"
 				/>
 				<span>{option.label}</span>
 			</label>

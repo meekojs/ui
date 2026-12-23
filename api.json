@@ -185,7 +185,7 @@
 			"group": "forms",
 			"summary": "Field with the control chosen from its useForm field",
 			"since": "2.0.0",
-			"slots": ["base","label","content","description","error","meta","hint","counter"],
+			"slots": ["base","label","meta","description","content","error","hint","counter"],
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Etiqueta visible.","required":true,"control":"text"},
@@ -564,7 +564,7 @@
 			"group": "forms",
 			"summary": "Checkbox with label and description; `model` is a boolean",
 			"since": "1.8.0",
-			"slots": ["content","description","error","base","input"],
+			"slots": ["base","input","description","content","error"],
 			"attributes": true,
 			"props": [
 				{"name":"indeterminate","type":"boolean","description":"Estado mixto: ni marcada ni desmarcada, con una raya. Pone la propiedad `indeterminate` del `<input>` (que ningún atributo expresa) y `aria-checked=\"mixed\"`, que ya viene en el HTML del servidor. Pulsar la casilla lo resuelve como el control nativo: la marca o la desmarca y el estado mixto desaparece, hasta que la prop vuelva a ponerlo.","since":"1.16.0","control":"boolean"},
@@ -640,7 +640,7 @@
 			"group": "forms",
 			"summary": "Native color picker with its hex value, optional swatches and a clear button; `model` is `#rrggbb` or `\"\"`",
 			"since": "2.4.0",
-			"slots": ["base","swatches","swatch","custom","pick","picker","value","clear"],
+			"slots": ["base","clear","value","swatch","swatches","custom","pick","picker"],
 			"attributes": true,
 			"props": [
 				{"name":"swatches","type":"readonly UIColorSwatch[]","description":"Colores sugeridos, en una fila antes del selector; el que coincide con el valor queda marcado.","control":"none","shape":"{value, label?}[]"},
@@ -960,7 +960,7 @@
 			"group": "forms",
 			"summary": "Segmented date field (day, month, year), the same in every browser",
 			"since": "1.18.0",
-			"slots": ["base","field","segment","literal","error"],
+			"slots": ["base","error","field","segment","literal"],
 			"attributes": false,
 			"props": [
 				{"name":"id","type":"string","description":"`id` del grupo. Dentro de `UIField`, el grupo toma su nombre de la etiqueta del campo (`aria-labelledby=\"<id>-label\"`) y pulsarla lleva el foco al campo.","control":"text"},
@@ -1176,7 +1176,7 @@
 			"group": "forms",
 			"summary": "Label, help and error around a control; passes `id`/`describedBy` to its default snippet",
 			"since": "1.8.0",
-			"slots": ["base","label","content","description","error","meta","hint","counter"],
+			"slots": ["base","label","meta","description","content","error","hint","counter"],
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Etiqueta visible.","required":true,"control":"text"},
@@ -1200,17 +1200,17 @@
 			"group": "forms",
 			"summary": "Group of `UIField`s, a `<fieldset>` when it has `legend` or `disabled`",
 			"since": "1.16.0",
-			"slots": ["base","legend","description","items","footer"],
+			"slots": ["base","footer","legend","description","items"],
 			"attributes": true,
 			"props": [
 				{"name":"legend","type":"string","description":"Título del grupo; convierte la raíz en un `<fieldset>` con su `<legend>`. El snippet `legend` lo sustituye.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"disabled","type":"boolean","description":"Desactiva todos los controles del grupo: la raíz pasa a ser un `<fieldset disabled>`, con o sin leyenda.","control":"boolean"},
 				{"name":"description","type":"string","description":"Texto de ayuda bajo la leyenda; en un `<fieldset>` se enlaza con `aria-describedby`.","control":"text"},
-				{"name":"divided","type":"boolean","description":"Filas de ajustes: el grupo anula el relleno del cuerpo de la `<UICard>` que lo contiene para llegar a sus bordes, y cada hijo pasa a ser una fila con ese mismo relleno (`--card-padding`) y una línea entre filas. Úsalo como cuerpo de una card con relleno (no `padding=\"none\"`), normalmente con la leyenda oculta o sin ella.","default":"false","control":"boolean"},
+				{"name":"hideLegend","type":"boolean","description":"Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"layout","type":"horizontal | stacked","description":"Dónde va la etiqueta de cada `<UIField>`: encima del control (`stacked`, por defecto) o a su lado desde `sm` (`horizontal`), para una página de ajustes; se combina con `divided`. En pantallas estrechas va siempre encima.","default":"stacked","since":"2.1.0","control":"select","options":["horizontal","stacked"]},
 				{"name":"gap","type":"sm | md | lg","description":"Separación entre la cabecera, los campos y el pie: `sm`, `md` o `lg`; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
-				{"name":"hideLegend","type":"boolean","description":"Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo.","default":"false","control":"boolean"},
+				{"name":"divided","type":"boolean","description":"Filas de ajustes: el grupo anula el relleno del cuerpo de la `<UICard>` que lo contiene para llegar a sus bordes, y cada hijo pasa a ser una fila con ese mismo relleno (`--card-padding`) y una línea entre filas. Úsalo como cuerpo de una card con relleno (no `padding=\"none\"`), normalmente con la leyenda oculta o sin ella.","control":"boolean"},
+				{"name":"disabled","type":"boolean","description":"Desactiva todos los controles del grupo: la raíz pasa a ser un `<fieldset disabled>`, con o sin leyenda.","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"columns","type":"UIFieldGroupColumns | 1 | 2 | 3","description":"Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa dos con `sm:col-span-2`. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `\"1\"` por defecto, y siempre con `layout=\"horizontal\"`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]}
 			],
 			"models": [],
@@ -1225,14 +1225,14 @@
 			"group": "forms",
 			"summary": "Zone to choose or drop files, over a native file input",
 			"since": "2.2.0",
-			"slots": ["base","zone","input","icon","label","description","error"],
+			"slots": ["base","input","label","description","icon","error","zone"],
 			"attributes": true,
 			"props": [
 				{"name":"accept","type":"string","description":"Tipos que admite, como el `accept` del `<input type=\"file\">`: extensiones (`.pdf`), tipos (`image/png`) y grupos (`image/*`), separados por comas.","control":"text"},
 				{"name":"multiple","type":"boolean","description":"Permite elegir varios archivos a la vez.","control":"boolean"},
 				{"name":"max","type":"number","description":"Cuántos archivos toma como mucho cada vez, con `multiple`; sin `multiple` es uno. Los demás salen por `on:reject`.","control":"number"},
 				{"name":"label","type":"string","description":"Texto de la zona; por defecto, el mensaje `fileInput.chooseOne` o `fileInput.chooseMany`. Con `compact` sólo lo oyen los lectores de pantalla.","control":"text"},
-				{"name":"compact","type":"boolean","description":"Forma compacta: un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible.","default":"false","control":"boolean"},
+				{"name":"compact","type":"boolean","description":"Forma compacta: un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"description","type":"string","description":"Segunda línea de la zona, en texto atenuado (formatos, tamaño máximo); no se muestra con `compact`.","control":"text"},
 				{"name":"loading","type":"boolean","description":"La aplicación está subiendo: la zona muestra el mensaje `fileInput.loading` con un indicador, `aria-busy`, y no admite más archivos.","control":"boolean"},
 				{"name":"error","type":"string","description":"Mensaje de validación, bajo la zona; marca el control como inválido. Sin él se muestra el de `field`, salvo con `aria-describedby`.","control":"text"},
@@ -1434,7 +1434,7 @@
 				{"name":"invalid","type":"boolean","description":"Marca el campo como inválido.","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda.","control":"text"},
 				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","since":"1.15.0","control":"none"},
-				{"name":"reveal","type":"boolean","description":"Con `type=\"password\"`, un botón (`type=\"button\"`) al final del campo que lo cambia entre contraseña y texto; su nombre accesible cambia con el estado y no lleva `aria-pressed`. Espera invisible hasta hidratar. Con otro `type` no hace nada.","default":"false","since":"1.10.0","control":"boolean"},
+				{"name":"reveal","type":"boolean","description":"Con `type=\"password\"`, un botón (`type=\"button\"`) al final del campo que lo cambia entre contraseña y texto; su nombre accesible cambia con el estado y no lleva `aria-pressed`. Espera invisible hasta hidratar. Con otro `type` no hace nada; `false` por defecto.","default":"false","since":"1.10.0","control":"boolean"},
 				{"name":"showLabel","type":"string","description":"Nombre accesible del botón de `reveal` con la contraseña oculta; por defecto, el mensaje `input.show`.","since":"1.10.0","control":"text"},
 				{"name":"hideLabel","type":"string","description":"Nombre accesible del botón de `reveal` con la contraseña a la vista; por defecto, el mensaje `input.hide`.","since":"1.10.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del `<input>`.","control":"text"}
@@ -1449,7 +1449,7 @@
 			"group": "forms",
 			"summary": "Field with text, icons or buttons around it; wraps `UIInput`, `UITextarea` or `<select>`",
 			"since": "1.15.0",
-			"slots": ["base","top","start","control","end","bottom"],
+			"slots": ["base","start","top","bottom","end","control"],
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño de los complementos, de `xs` a `xl`; `\"md\"` por defecto. Usa el mismo en el control.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
@@ -1470,18 +1470,18 @@
 			"group": "forms",
 			"summary": "One-time code boxes over one `<input>`",
 			"since": "1.15.0",
-			"slots": ["base","groups","group","separator","slot","caret","input"],
+			"slots": ["base","input","slot","group","groups","separator","caret"],
 			"attributes": true,
 			"props": [
-				{"name":"pattern","type":"string","description":"Expresión regular de un solo carácter del código (`[A-Z0-9]`), que sustituye a la de `type`. También es el `pattern` nativo del campo: `length` caracteres que la cumplen. Si no es una expresión válida se usa `type`.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"invalid","type":"boolean","description":"Marca el código como inválido: `aria-invalid` y los bordes de peligro.","default":"false","control":"boolean"},
-				{"name":"type","type":"numeric | alphanumeric","description":"De qué se compone el código: `numeric` (cifras, con el teclado numérico) o `alphanumeric` (letras y cifras); `\"numeric\"` por defecto. Lo que no encaja se descarta al escribir y al pegar.","default":"numeric","control":"select","options":["numeric","alphanumeric"]},
-				{"name":"size","type":"sm | md | lg","description":"Tamaño de las casillas: `sm`, `md` o `lg`, sobre las alturas de control; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
 				{"name":"length","type":"number","description":"Número de casillas del código; `6` por defecto, o la suma de `groups` si sólo se da ésta.","default":"6","control":"number"},
-				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","control":"none"},
+				{"name":"type","type":"numeric | alphanumeric","description":"De qué se compone el código: `numeric` (cifras, con el teclado numérico) o `alphanumeric` (letras y cifras); `\"numeric\"` por defecto. Lo que no encaja se descarta al escribir y al pegar.","default":"numeric","control":"select","options":["numeric","alphanumeric"]},
+				{"name":"pattern","type":"string","description":"Expresión regular de un solo carácter del código (`[A-Z0-9]`), que sustituye a la de `type`. También es el `pattern` nativo del campo: `length` caracteres que la cumplen. Si no es una expresión válida se usa `type`.","control":"text"},
+				{"name":"groups","type":"readonly number[]","description":"Tamaños de los grupos de casillas, con una línea entre ellos (`[3, 3]` para `123–456`). Lo que la lista no cubre forma un último grupo; sin ella, un solo grupo.","control":"none"},
+				{"name":"size","type":"sm | md | lg","description":"Tamaño de las casillas: `sm`, `md` o `lg`, sobre las alturas de control; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
+				{"name":"invalid","type":"boolean","description":"Marca el código como inválido: `aria-invalid` y los bordes de peligro; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda (`aria-describedby`).","control":"text"},
-				{"name":"groups","type":"readonly number[]","description":"Tamaños de los grupos de casillas, con una línea entre ellos (`[3, 3]` para `123–456`). Lo que la lista no cubre forma un último grupo; sin ella, un solo grupo.","control":"none"}
+				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","control":"none"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [
 				{"name":"model:value","type":"string","default":"","control":"text"}
@@ -2126,7 +2126,7 @@
 			"group": "forms",
 			"summary": "Native number input with decrease/increase buttons; `model` is `number | null` (`string` with `modelAs=\"string\"`)",
 			"since": "1.16.0",
-			"slots": ["base","input","stepper","button"],
+			"slots": ["base","button","input","stepper"],
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Alto del campo y lado de los botones, de `xs` a `xl`, como en `<UIInput>`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
@@ -2383,7 +2383,7 @@
 			"group": "forms",
 			"summary": "Radio group",
 			"since": "1.8.0",
-			"slots": ["base","legend","options","option","input","content","optionDescription","description","error"],
+			"slots": ["base","input","legend","option","description","content","error","options","optionDescription"],
 			"attributes": true,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre común; sin él, el de `field` o uno generado.","control":"text"},
@@ -2507,7 +2507,7 @@
 			"group": "forms",
 			"summary": "Segmented single choice",
 			"since": "1.10.0",
-			"slots": ["base","legend","options","option","input"],
+			"slots": ["base","input","legend","option","options"],
 			"attributes": true,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre común de los radios en el formulario; sin él, el de `field` o uno generado.","control":"text"},
@@ -2519,8 +2519,8 @@
 				{"name":"size","type":"sm | md","description":"Altura y texto, los de un control de ese tamaño; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio de la pista, de `none` a `full`, que heredan los segmentos; `\"lg\"` por defecto.","default":"lg","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"class","type":"string","description":"Clases adicionales del `<fieldset>`; equivale a `ui.base`.","control":"text"},
-				{"name":"hideLegend","type":"boolean","description":"Oculta la leyenda a la vista sin quitársela a los lectores de pantalla; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"legend","type":"string","description":"Leyenda del grupo, su nombre accesible. Con `hideLegend`, sólo la leen los lectores de pantalla.","control":"text"},
+				{"name":"hideLegend","type":"boolean","description":"Oculta la leyenda a la vista sin quitársela a los lectores de pantalla; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible del grupo cuando no tiene leyenda: el `aria-label` del `<fieldset>`.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
 			],
@@ -2693,7 +2693,7 @@
 			"group": "forms",
 			"summary": "Range slider; `model` is a number",
 			"since": "1.8.0",
-			"slots": ["base","header","label","value","input","bubble"],
+			"slots": ["base","header","input","label","value","bubble"],
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre visible del rango.","required":true,"control":"text"},
@@ -2861,7 +2861,7 @@
 			"group": "forms",
 			"summary": "On/off switch with label and description; `model` is a boolean",
 			"since": "1.8.0",
-			"slots": ["content","description","error","base","input"],
+			"slots": ["base","input","description","content","error"],
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Etiqueta visible y accesible.","required":true,"control":"text"},

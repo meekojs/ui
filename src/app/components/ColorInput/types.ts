@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIInputSize } from '../Input/theme'
-import type { colorInputTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIInputSize } from '../Input/types'
 
 /**
  * Una muestra de `<UIColorInput>`: un color que se elige de un solo gesto.
@@ -46,8 +45,8 @@ export interface UIColorSwatch {
  * ```
  */
 export type UIColorInputProps = Omit<ElementAttributes<'input'>, 'class' | 'size' | 'type' | 'value'> &
-	UIThemeProps<
-		typeof colorInputTheme,
+	UIPartProps<
+		'base' | 'swatches' | 'swatch' | 'custom' | 'pick' | 'picker' | 'value' | 'clear',
 		{
 			/** Colores sugeridos, en una fila antes del selector; el que coincide con el valor queda marcado. */
 			swatches?: readonly UIColorSwatch[]
