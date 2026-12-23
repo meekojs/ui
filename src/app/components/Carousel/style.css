@@ -1,0 +1,135 @@
+/*
+ * A row (or a column) of slides that the browser scrolls and snaps, with the thin native scrollbar of the theme. The size
+ * of a slide is a share of the viewport, set on its children so that it is the same for the slides of `items` and for the
+ * ones the author writes; the buttons and the indicators go under it, or beside it when it is vertical, and wait invisible
+ * until the script hydrates, since without it they could do nothing.
+ */
+@layer ui.components {
+	.ui-carousel {
+		display: grid;
+		gap: var(--ui-space-3);
+		min-width: 0;
+	}
+	.ui-carousel--orientation-vertical {
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: flex-start;
+	}
+	.ui-carousel__viewport {
+		display: flex;
+		gap: var(--ui-carousel-gap);
+		overscroll-behavior: contain;
+		scrollbar-color: var(--ui-scroll-area-thumb, var(--ui-border-strong)) var(--ui-scroll-area-track, transparent);
+		scrollbar-width: thin;
+
+		> * {
+			flex-shrink: 0;
+			flex-basis: 100%;
+			min-width: 0;
+			min-height: 0;
+			scroll-snap-align: start;
+		}
+	}
+	.ui-carousel--orientation-horizontal > .ui-carousel__viewport {
+		flex-direction: row;
+		overflow: auto hidden;
+		scroll-snap-type: x mandatory;
+	}
+	.ui-carousel--orientation-vertical > .ui-carousel__viewport {
+		flex-direction: column;
+		height: var(--ui-carousel-vertical-height);
+		overflow: hidden auto;
+		scroll-snap-type: y mandatory;
+	}
+	/* A narrow screen shows one slide, and a middle one two: the viewport minus the gaps between the slides, shared out. */
+	@media (width >= 40rem) {
+		.ui-carousel--per-view-2 > .ui-carousel__viewport > *,
+		.ui-carousel--per-view-3 > .ui-carousel__viewport > * {
+			flex-basis: calc((100% - var(--ui-carousel-gap)) / 2);
+		}
+	}
+	@media (width >= 48rem) {
+		.ui-carousel--per-view-3 > .ui-carousel__viewport > * {
+			flex-basis: calc((100% - 2 * var(--ui-carousel-gap)) / 3);
+		}
+	}
+	.ui-carousel__slide {
+		min-width: 0;
+	}
+	.ui-carousel__controls,
+	.ui-carousel__indicators {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: var(--ui-space-3);
+	}
+	.ui-carousel__indicators {
+		gap: var(--ui-space-2);
+	}
+	.ui-carousel--orientation-vertical > .ui-carousel__controls,
+	.ui-carousel--orientation-vertical > .ui-carousel__controls > .ui-carousel__indicators {
+		flex-direction: column;
+	}
+	.ui-carousel__indicators--waiting {
+		visibility: hidden;
+	}
+	/* A dot that is the accent when its slide is in view, with a grab area as large as a button. */
+	.ui-carousel__indicator {
+		position: relative;
+		flex-shrink: 0;
+		transition:
+			background-color var(--ui-duration-fast) ease,
+			opacity var(--ui-duration-fast) ease;
+		cursor: pointer;
+		margin: 0;
+		border: 0;
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-border-strong);
+		padding: 0;
+		width: var(--ui-space-2);
+		height: var(--ui-space-2);
+
+		&::after {
+			position: absolute;
+			inset: calc(var(--ui-space-1) * -2);
+			content: '';
+		}
+		&[aria-current='true'] {
+			background-color: var(--ui-accent-9);
+		}
+	}
+	/* The thumbnail of the `indicator` snippet, in place of the dot: the one in view is ringed. */
+	.ui-carousel__indicator--custom {
+		opacity: var(--ui-opacity-subtle);
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		width: auto;
+		min-width: 0;
+		height: auto;
+		overflow: hidden;
+
+		&::after {
+			display: none;
+		}
+		&[aria-current='true'] {
+			opacity: var(--ui-opacity-visible);
+			box-shadow: 0 0 0 calc(var(--ui-border-width) * 2) var(--ui-accent-9);
+			background-color: transparent;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-carousel__indicator {
+			transition: none;
+		}
+	}
+}
+
+/* The previous and next buttons are <UIIconButton>. Their arrows follow the direction of the text. */
+@layer ui.compose {
+	.ui-carousel__button--waiting {
+		visibility: hidden;
+	}
+	.ui-carousel__button:dir(rtl) > svg {
+		scale: -1 1;
+	}
+}

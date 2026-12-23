@@ -14,7 +14,6 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import * as IconButton from '../IconButton/Index.meeko'
-	import { carouselTheme, customIndicator } from './theme'
 
 	const { items, by, label, labelledBy, orientation, perView, loop, indicators, buttons = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UICarouselProps<Item>>()
 
@@ -42,11 +41,9 @@
 	let synced = false
 
 	const layout = computed(() => orientation ?? theme.defaults?.orientation ?? 'horizontal')
-	const classes = computed(() => carouselTheme({ orientation: layout.value, perView: String(perView ?? 1) as '1' | '2' | '3' }))
 	/** What the buttons can do and whether there is anything to navigate: a carousel with one stop shows no controls. */
 	const controls = computed(() => carouselControls(state.value, loop === true))
 	const navigable = computed(() => !ready.value || controls.value.visible)
-	const hidden = computed(() => (ready.value ? undefined : 'invisible'))
 	/** The key of a slide: its position unless `by` names a property (`id`, say) or gives a function; a missing property falls back to the position. */
 	const keyOf = (item: Item, index: number): string => {
 		if (typeof by === 'function') return String(by(item, index))
@@ -211,14 +208,14 @@
 		bind:aria-label="labelledBy === undefined ? (label ?? text.label) : undefined"
 		bind:aria-labelledby="labelledBy"
 		bind:data-orientation="layout.value"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-carousel', `ui-carousel--orientation-${layout.value}`, `ui-carousel--per-view-${perView ?? 1}`, theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<div
 			ref:viewport
 			tabindex="0"
 			data-carousel-viewport
-			bind:class="classes.value.viewport({ class: theme.ui.viewport })"
+			bind:class="['ui-carousel__viewport ui-focus-ring', theme.ui.viewport]"
 			on:keydown="keydown"
 		>
 			<template if:when="items !== undefined">
@@ -229,7 +226,7 @@
 					role="group"
 					bind:aria-roledescription="text.slideRoleDescription"
 					bind:aria-label="slideLabel(entry.index)"
-					bind:class="classes.value.slide({ class: theme.ui.slide })"
+					bind:class="['ui-carousel__slide', theme.ui.slide]"
 				>
 					<render
 						if:when="snippets.item"
@@ -245,7 +242,7 @@
 		</div>
 		<div
 			if:when="(buttons || indicators) && navigable.value"
-			bind:class="classes.value.controls({ class: theme.ui.controls })"
+			bind:class="['ui-carousel__controls', theme.ui.controls]"
 		>
 			<IconButton
 				if:when="buttons"
@@ -257,15 +254,14 @@
 				bind:label="text.previous"
 				bind:icon="layout.value === 'vertical' ? 'arrowUp' : 'chevronStart'"
 				bind:disabled="!ready.value || !controls.value.previous"
-				bind:class="classes.value.button({ class: [theme.ui.button, hidden.value] })"
-				bind:ui="{ icon: 'rtl:-scale-x-100' }"
+				bind:class="['ui-carousel__button', !ready.value && 'ui-carousel__button--waiting', theme.ui.button].filter(Boolean).join(' ')"
 				on:click="() => move(-1)"
 			/>
 			<div
 				if:when="indicators"
 				role="group"
 				bind:aria-label="text.indicators"
-				bind:class="classes.value.indicators({ class: [theme.ui.indicators, hidden.value] })"
+				bind:class="['ui-carousel__indicators', !ready.value && 'ui-carousel__indicators--waiting', theme.ui.indicators]"
 			>
 				<button
 					each:of="dots.value"
@@ -274,7 +270,7 @@
 					type="button"
 					bind:aria-label="goToLabel(slide)"
 					bind:aria-current="state.value.current === slide ? 'true' : undefined"
-					bind:class="classes.value.indicator({ class: [snippets.indicator ? customIndicator : undefined, theme.ui.indicator] })"
+					bind:class="['ui-carousel__indicator ui-focus-ring', snippets.indicator && 'ui-carousel__indicator--custom', theme.ui.indicator]"
 					on:click="() => goTo(slide)"
 				>
 					<render
@@ -294,8 +290,7 @@
 				bind:label="text.next"
 				bind:icon="layout.value === 'vertical' ? 'arrowDown' : 'chevronEnd'"
 				bind:disabled="!ready.value || !controls.value.next"
-				bind:class="classes.value.button({ class: [theme.ui.button, hidden.value] })"
-				bind:ui="{ icon: 'rtl:-scale-x-100' }"
+				bind:class="['ui-carousel__button', !ready.value && 'ui-carousel__button--waiting', theme.ui.button].filter(Boolean).join(' ')"
 				on:click="() => move(1)"
 			/>
 		</div>

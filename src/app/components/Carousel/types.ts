@@ -1,9 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { carouselTheme, UICarouselOrientation } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UICarouselOrientation }
+/** Disposición de las diapositivas de un `UICarousel`: en fila o en columna. */
+export type UICarouselOrientation = 'horizontal' | 'vertical'
 
 /** Cuántas diapositivas caben a la vez en un `UICarousel` ancho: una, dos o tres. */
 export type UICarouselPerView = 1 | 2 | 3
@@ -50,7 +50,7 @@ export interface CarouselSnippets<Item = unknown> {
  * todas las diapositivas. La diapositiva en la que está va en el modelo `index` (`model:index`, desde 0): asignarlo desplaza
  * hasta ella (sin animación si se pide menos movimiento, y al hidratar) y desplazarse, con el dedo, la rueda, los botones o los
  * indicadores, lo actualiza; un valor fuera de rango se queda en el extremo. Sólo cuenta las posiciones en las que puede detenerse:
- * con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus slots: `base`, `viewport`, `slide`, `controls`, `button`,
+ * con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus partes: `base`, `viewport`, `slide`, `controls`, `button`,
  * `indicators` e `indicator`; `slide` sólo llega a las diapositivas de `items`.
  *
  * @since 1.15.0 `model:index` y el snippet `indicator`, desde 2.2.0.
@@ -58,9 +58,8 @@ export interface CarouselSnippets<Item = unknown> {
  * @example `<UICarousel bind:perView="3" indicators loop bind:items="products" label="Productos"><snippet name="item" params="product">{product.name}</snippet></UICarousel>`
  */
 export type UICarouselProps<Item = unknown> = Omit<ElementAttributes<'div'>, 'class'> &
-	Omit<
-		UIThemeProps<
-			typeof carouselTheme,
+	UIPartProps<
+			'base' | 'viewport' | 'slide' | 'controls' | 'button' | 'indicators' | 'indicator',
 			{
 				/** Los elementos del carrusel, uno por diapositiva, que pinta el snippet `item`. Sin ellos, los hijos son las diapositivas. */
 				items?: readonly Item[]
@@ -89,9 +88,8 @@ export type UICarouselProps<Item = unknown> = Omit<ElementAttributes<'div'>, 'cl
 				/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
 				class?: string
 			}
-		>,
-		'perView'
-	> & {
+		>
+	& {
 		/**
 		 * Cuántas diapositivas caben a la vez: `1` (por defecto), `2` o `3`. Con `2` y `3`, una pantalla estrecha
 		 * muestra una, y una media, dos.
