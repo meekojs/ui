@@ -1,0 +1,16 @@
+<script lang="ts">
+	// A line of the JSDoc, with its code as code.
+	const { text } = defineProps<{ text: string }>()
+</script>
+
+<template>
+	<template
+		each:of="textPieces(text)"
+		each:as="piece"
+		each:index="index"
+		each:key="index"
+	>
+		<UICode if="piece.code">{piece.text}</UICode>
+		<template else>{piece.text}</template>
+	</template>
+</template>

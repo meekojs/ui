@@ -15,14 +15,25 @@ export interface ApiMember {
 	readonly params?: readonly string[]
 }
 
+/** A part of `ui` with its class, or a variable of the sheet with its default. */
+export interface ApiStyle {
+	readonly name: string
+	readonly class?: string
+	readonly default?: string
+}
+
 export interface ApiComponent {
 	readonly group: string
 	readonly summary: string
+	/** How it is used, in Markdown. */
+	readonly notes?: string
 	readonly module?: string
 	readonly props: readonly ApiMember[]
 	readonly models: readonly ApiMember[]
 	readonly snippets: readonly ApiMember[]
 	readonly events: readonly ApiMember[]
+	readonly parts: readonly ApiStyle[]
+	readonly variables: readonly ApiStyle[]
 }
 
 export interface CatalogEntry extends ApiComponent {

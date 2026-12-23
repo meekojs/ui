@@ -2,6 +2,10 @@ import ts from '@typescript/typescript6'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+import type { ComponentStyles } from './styles.ts'
+
+import { componentStyles } from './styles.ts'
+
 /*
  * The public API of the components, read from their sources with the TypeScript checker: the type and the
  * description of a prop come from the JSDoc of `UI<Name>Props` (the same text the editor shows), and the models,
@@ -45,15 +49,17 @@ export interface SourceModel extends Editing {
 /** A snippet or an event with the names of its parameters: `item(item, current)`, `close`. */
 export interface SourceMember {
 	readonly name: string
+	/** The JSDoc, in Spanish. */
+	readonly description?: string
 	readonly params: readonly string[]
 }
 
-export interface SourceComponent {
+export interface SourceComponent extends ComponentStyles {
 	/** The entry that registers it, when it is not the main one. */
 	readonly module?: string
+	/** How it is used, the JSDoc of the type of its props, in Spanish and Markdown: a paragraph per blank line. */
+	readonly notes?: string
 	readonly props: readonly SourceProp[]
-	/** The names of the parts that `ui` takes classes for. */
-	readonly slots: readonly string[]
 	/** Whether the other attributes reach the root element. */
 	readonly attributes: boolean
 	readonly models: readonly SourceModel[]
@@ -243,12 +249,26 @@ function indexName(index: ts.IndexInfo): string {
 	return (index.keyType as ts.TemplateLiteralType).texts.join(`<${parameter}>`)
 }
 
+/** A text whose lines were cut to fit: a paragraph on each line, with a blank one between them, and the items of a list apart. */
+const paragraphs = (text: string): string =>
+	text
+		.trim()
+		.split(/\n\s*\n/)
+		.map((paragraph) => paragraph.replace(/\s*\n\s*(?![-*] |\d+\. )/g, ' '))
+		.join('\n\n')
+
+/** The JSDoc of a node, as one line; nothing without it. */
+function described(node: ts.Node | undefined): { description?: string } {
+	const text = node && ts.getTextOfJSDocComment(ts.getJSDocCommentsAndTags(node).find(ts.isJSDoc)?.comment)?.replace(/\s+/g, ' ').trim()
+	return text ? { description: text } : {}
+}
+
 /** The parameters of a member written as a tuple: `[item: Item, current: boolean]`. */
 const writtenParams = (node: ts.TypeNode | undefined): string[] => (node && ts.isTupleTypeNode(node) ? node.elements.map((element) => (ts.isNamedTupleMember(element) ? element.name.text : element.getText())) : [])
 
 /** The members of a type written in place, also as an intersection or one per key (`cell-<key>`); `undefined` for a named type. */
 function writtenMembers(node: ts.TypeNode): SourceMember[] | undefined {
-	if (ts.isTypeLiteralNode(node)) return node.members.filter(ts.isPropertySignature).map((member) => ({ name: member.name.getText(), params: writtenParams(member.type) }))
+	if (ts.isTypeLiteralNode(node)) return node.members.filter(ts.isPropertySignature).map((member) => ({ name: member.name.getText(), ...described(member), params: writtenParams(member.type) }))
 	if (ts.isIntersectionTypeNode(node)) {
 		const parts = node.types.map(writtenMembers)
 		return parts.every((part) => part !== undefined) ? parts.flat() : undefined
@@ -258,7 +278,7 @@ function writtenMembers(node: ts.TypeNode): SourceMember[] | undefined {
 			?.getText()
 			.replace(/^`|`$/g, '')
 			.replace(/\$\{\w+\}/g, '<key>')
-		return [{ name: pattern ?? '<key>', params: writtenParams(node.type) }]
+		return [{ name: pattern ?? '<key>', ...described(node), params: writtenParams(node.type) }]
 	}
 	return undefined
 }
@@ -276,8 +296,8 @@ function componentMembers(checker: ts.TypeChecker, source: ts.SourceFile, macro:
 	}
 	const type = checker.getTypeFromTypeNode(argument)
 	return [
-		...checker.getPropertiesOfType(type).map((property) => ({ name: property.name, params: tupleParams(checker.getTypeOfSymbol(property)) })),
-		...checker.getIndexInfosOfType(type).map((index) => ({ name: indexName(index), params: tupleParams(index.type) })),
+		...checker.getPropertiesOfType(type).map((property) => ({ name: property.name, ...described(property.getDeclarations()?.[0]), params: tupleParams(checker.getTypeOfSymbol(property)) })),
+		...checker.getIndexInfosOfType(type).map((index) => ({ name: indexName(index), ...described(index.declaration), params: tupleParams(index.type) })),
 	]
 }
 
@@ -444,10 +464,12 @@ export function readComponents(): Record<string, SourceComponent> {
 				...(shape ? { shape } : {}),
 			})
 		}
+		const notes = paragraphs(ts.displayPartsToString(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol).getDocumentationComment(checker) : symbol.getDocumentationComment(checker)))
 		const component = {
 			...(module ? { module } : {}),
+			...(notes ? { notes } : {}),
 			props,
-			slots,
+			...componentStyles(name, path, slots),
 			attributes,
 			models: componentModels(checker, script),
 			snippets: componentMembers(checker, script, 'defineSnippets'),

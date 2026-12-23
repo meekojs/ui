@@ -61,14 +61,42 @@ test('a prop is required only when every alternative of the type of the props as
 })
 
 test('the parts of `ui` and the attributes of the root are not props', () => {
-	const { props, slots, attributes } = components.UIPage
-	assert.ok(slots.includes('base'))
+	const { props, parts, attributes } = components.UIPage
+	assert.ok(parts.some(({ name }) => name === 'base'))
 	assert.equal(attributes, true)
 	assert.deepEqual(
 		props.filter(({ name }) => ['ui', 'lang', 'onClick'].includes(name)),
 		[],
 	)
 	assert.equal(components.UIApp.attributes, false)
+})
+
+test('a component has its notes, with a paragraph per blank line of its JSDoc', () => {
+	const paragraphs = components.UITable.notes.split('\n\n')
+	assert.ok(paragraphs.length > 1)
+	assert.ok(paragraphs.every((paragraph) => !paragraph.includes('\n')))
+	assert.doesNotMatch(components.UITable.notes, /@since|@example/)
+})
+
+const partClasses = [
+	['the root', 'UICard', 'base', 'ui-card'],
+	['a part of the component', 'UICard', 'title', 'ui-card__title'],
+	['a part whose list also reads other lists', 'UIThemeToggle', 'group', 'ui-theme-toggle__group'],
+	['a part of an internal component', 'UIAlert', 'title', 'ui-notice__title'],
+	['a piece that several components share', 'UITableOfContents', 'chevron', 'ui-chevron'],
+]
+for (const [name, component, part, expected] of partClasses) {
+	test(`a part of \`ui\` says its class: ${name}`, () => {
+		assert.equal(components[component].parts.find((candidate) => candidate.name === part).class, expected)
+	})
+}
+
+test('the variables of a component are those of its sheet, with a default when it is always the same', () => {
+	const variables = Object.fromEntries(components.UICard.variables.map(({ name, default: value }) => [name, value]))
+	assert.equal(variables['--ui-card-title-size'], 'var(--ui-font-size-xl)')
+	assert.ok('--ui-card-padding' in variables)
+	assert.equal(variables['--ui-card-padding'], undefined, 'it depends on `padding`')
+	assert.equal(components.UISlider.variables.find(({ name }) => name === '--ui-slider-thumb').default, '1rem', 'the value of the token')
 })
 
 const controls = [
@@ -124,7 +152,8 @@ const tabs = {
 		{ name: 'size', type: 'sm | md', description: 'El tamaño.', default: 'md', required: false, control: 'select', options: ['sm', 'md'] },
 		{ name: 'class', type: 'string', description: 'Clases.', required: false, control: 'text' },
 	],
-	slots: ['base'],
+	parts: [{ name: 'base', class: 'ui-tabs' }],
+	variables: [],
 	attributes: true,
 	models: [{ name: 'model', type: 'string', control: 'text' }],
 	snippets: [
@@ -200,7 +229,7 @@ test('the catalog has a line per entry and per component, and its entries keep t
 
 test('the API of a component joins its sources, its metadata and the versions later than its own', () => {
 	const { UITabs } = packageApi({ UITabs: tabs, UINew: { ...tabs, props: [], models: [], snippets: [], events: [], module: '@meekojs/ui/new' } }, metadata, since).components
-	assert.deepEqual([UITabs.group, UITabs.summary, UITabs.since, UITabs.slots, UITabs.attributes], ['navigation', 'Tabs', '1.9.0', ['base'], true])
+	assert.deepEqual([UITabs.group, UITabs.summary, UITabs.since, UITabs.parts, UITabs.attributes], ['navigation', 'Tabs', '1.9.0', [{ name: 'base', class: 'ui-tabs' }], true])
 	assert.deepEqual(UITabs.props.slice(0, 2), [
 		{ name: 'items', type: 'readonly UITab[]', description: 'Las pestañas.', required: true, control: 'none', shape: '{label, badge?}[]' },
 		{ name: 'size', type: 'sm | md', description: 'El tamaño.', default: 'md', since: 'unreleased', control: 'select', options: ['sm', 'md'] },
@@ -224,7 +253,7 @@ test('each generated text is JSON that reads back the same, with a line per item
 		apiText(api)
 			.split('\n')
 			.filter((line) => line.includes('"name"')).length,
-		tabs.props.length + tabs.models.length + tabs.snippets.length + tabs.events.length,
+		tabs.props.length + tabs.models.length + tabs.snippets.length + tabs.events.length + tabs.parts.length,
 	)
 })
 
