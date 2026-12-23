@@ -38,8 +38,9 @@
 	// The result of a copy turns the button into the tone of the result (`success` or `danger`), as the button of a code
 	// block does: text, border and fill are of one tone that follows the surface, so the text keeps its
 	// contrast on its own fill. On a solid the text keeps the color of the solid.
-	const resultTone = computed(() => (choice.value.variant === 'solid' ? undefined : state.value === 'copied' ? 'tone-success' : state.value === 'failed' ? 'tone-danger' : undefined))
-	const base = computed(() => classes.value.base({ class: [ready.value ? undefined : copyButtonWaiting, resultTone.value, theme.ui.base, theme.class] }))
+	// It is the `color` of the button and not one more tone class, which would compete with the one of its own color.
+	const resultColor = computed(() => (choice.value.variant === 'solid' ? undefined : state.value === 'copied' ? 'success' : state.value === 'failed' ? 'danger' : undefined))
+	const base = computed(() => classes.value.base({ class: [ready.value ? undefined : copyButtonWaiting, theme.ui.base, theme.class] }))
 	const name = computed(() => label ?? text.copy)
 	const result = computed(() => (state.value === 'copied' ? (copiedLabel ?? text.copied) : state.value === 'failed' ? (failedLabel ?? text.failed) : ''))
 	const icon = computed(() => (state.value === 'copied' ? 'check' : state.value === 'failed' ? 'close' : 'copy'))
@@ -63,7 +64,7 @@
 		bind:tooltip="tooltip"
 		bind:placement="placement"
 		bind:variant="choice.value.variant"
-		bind:color="choice.value.color"
+		bind:color="resultColor.value ?? choice.value.color"
 		bind:size="choice.value.size"
 		bind:radius="choice.value.radius"
 		bind:disabled="disabled"
@@ -74,7 +75,7 @@
 	/><Button
 		if:when="!iconOnly"
 		bind:variant="choice.value.variant"
-		bind:color="choice.value.color"
+		bind:color="resultColor.value ?? choice.value.color"
 		bind:size="choice.value.size"
 		bind:radius="choice.value.radius"
 		bind:disabled="disabled"

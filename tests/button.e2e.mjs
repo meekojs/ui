@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { buttonTheme } from '../dist/app/components/Button/theme.js'
+import { buttonClass } from '../dist/app/utils/look.js'
 import { launchBrowser } from './helpers/browser.mjs'
 import { startDemo } from './helpers/demo.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
@@ -35,6 +36,9 @@ async function looks(page) {
 	)
 }
 
+/** The classes of a button without props: solid, primary, md and radius md. */
+const defaultLook = `${buttonClass} ui-variant-solid tone-primary ui-size-md ui-radius-md`
+
 function assertSameLook(styles, state) {
 	const [route, anchor, button] = styles
 	assert.deepEqual(route, button, `${state}: the route looks like the button`)
@@ -49,8 +53,8 @@ test('UIButton renders a route, a link or a button with the same look, roles, fo
 	const route = attributes(openingTag(html, 'button-kind-route'))
 	assert.match(openingTag(html, 'button-kind-route'), /^<a\b/)
 	assert.equal(route.href, '/components/link')
-	// The three take the default look of Button/theme: solid, primary, md and radius md, and nothing else.
-	assert.equal(route.class, buttonTheme())
+	// The three take the default look of a button: solid, primary, md and radius md, and nothing else.
+	assert.equal(route.class, defaultLook)
 	for (const name of ['data-variant', 'data-size', 'data-shape']) assert.ok(!(name in route), `the route has no ${name}`)
 	for (const name of ['type', 'disabled', 'target', 'rel']) assert.ok(!(name in route), `the route has no ${name}`)
 	const anchor = attributes(openingTag(html, 'button-kind-anchor'))
@@ -58,12 +62,12 @@ test('UIButton renders a route, a link or a button with the same look, roles, fo
 	assert.equal(anchor.href, 'https://github.com/meekojs/meeko')
 	assert.equal(anchor.target, '_blank')
 	assert.equal(anchor.rel, 'noopener noreferrer')
-	assert.equal(anchor.class, buttonTheme())
+	assert.equal(anchor.class, defaultLook)
 	for (const name of ['type', 'disabled']) assert.ok(!(name in anchor), `the link has no ${name}`)
 	const button = attributes(openingTag(html, 'button-kind-button'))
 	assert.match(openingTag(html, 'button-kind-button'), /^<button\b/)
 	assert.equal(button.type, 'button')
-	assert.equal(button.class, buttonTheme())
+	assert.equal(button.class, defaultLook)
 	for (const name of ['href', 'target', 'rel', 'disabled']) assert.ok(!(name in button), `the button has no ${name}`)
 	// UILink keeps its look with `to` and with `href`.
 	const links = await (await fetch(`${origin}/components/link`)).text()

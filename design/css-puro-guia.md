@@ -24,6 +24,7 @@ La raíz lleva siempre `ui-component ui-<nombre>`, luego `look(…)`, luego sus 
 
 - Toda regla en `@layer ui.components { … }`. Lo que cambia a **otro** componente que va dentro, en `@layer ui.compose { … }` del mismo archivo.
 - Las clases de eje ya pintan: `ui-variant-*` fondo, texto y borde; `ui-radius-*` el radio; `ui-size-*` sólo declara `--_size-height`, `--_size-padding` y `--_size-font`. Tu hoja va después en la cascada, así que **no fijes en el mismo elemento lo que ya fija su eje**: usa `border-width` y `border-style`, nunca `border`, `background` ni `font` como atajo.
+- **Una sola clase de cada eje por elemento.** Sin Tailwind Merge, `tone-neutral tone-success` no se resuelve por orden de escritura: gana la última de la hoja. Un tono que cambia con el estado va por la prop (`color`) o por `look()`, nunca como otra clase. El comparador no ve esos estados (copiado, subiendo, fallido): míralos a mano.
 - Sombra: nunca `box-shadow` en algo enfocable o con `elevation`; pon `--_elevation: …`. Un `ring-2` de Tailwind es `--_elevation: 0 0 0 2px var(--ui-surface)` si el elemento lleva `ui-elevation-*` o `ui-focus-ring`; si no, `box-shadow` directo.
 - Foco: la clase `ui-focus-ring` (y `ui-focus-ring--inset` dentro de algo que recorta). Con una excepción propia, escribe la regla en tu hoja.
 - `hover:` de Tailwind va en `@media (hover: hover)`. `rtl:` es `&:dir(rtl)`. `motion-reduce:` va al final, en `@media (prefers-reduced-motion: reduce)`.
