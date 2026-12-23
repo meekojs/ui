@@ -115,7 +115,7 @@ test('the control is one real input with the attributes of a one-time code, and 
 	assert.match(html, /<div aria-hidden="true"/, 'the boxes are hidden from assistive technology')
 	assert.equal(count(html, /data-otp-slot/g), 6)
 	// Before hydrating the input is a plain field as wide as the boxes, which wait invisible.
-	for (const name of ['absolute', 'inset-0', 'size-full', 'text-center', 'bg-ui-control', 'border-ui-border-strong']) assert.ok(input.classes.includes(name), name)
+	for (const name of ['absolute', 'inset-0', 'size-full', 'text-center', 'bg-ui-field', 'border-ui-border-strong']) assert.ok(input.classes.includes(name), name)
 	assert.ok(!input.classes.includes('opacity-0'))
 	assert.ok(element(html, 'div').classes.includes('relative'))
 	assert.match(html, /<div aria-hidden="true" class="[^"]*\binvisible\b/)

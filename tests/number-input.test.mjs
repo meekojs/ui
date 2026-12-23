@@ -27,7 +27,7 @@ test('SSR: <UINumberInput> is a native number field with the value of its model,
 	assert.equal(attribute(input, 'placeholder'), '0')
 	assert.match(input, /\srequired(?:=""|[\s>/])/)
 	// The field is painted as <UIInput>, with the room of the two buttons at its end.
-	for (const name of ['rounded-md', 'min-h-(--ui-control-height-md)', 'bg-ui-control', '[font-variant-numeric:tabular-nums]', 'pe-[calc(var(--number-input-step)*2_+_var(--ui-space-2)_+_var(--ui-space-0-5))]', '[appearance:textfield]']) assert.ok(classes(input).includes(name), name)
+	for (const name of ['rounded-md', 'min-h-(--ui-control-height-md)', 'bg-ui-field', '[font-variant-numeric:tabular-nums]', 'pe-[calc(var(--number-input-step)*2_+_var(--ui-space-2)_+_var(--ui-space-0-5))]', '[appearance:textfield]']) assert.ok(classes(input).includes(name), name)
 	assert.ok(!classes(input).includes('pe-3'), 'the room of the buttons wins over the padding of the size')
 })
 

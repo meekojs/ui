@@ -28,7 +28,7 @@ const maxRowsPadding = (size: keyof typeof fieldSizes) => ({ maxRows: true as co
  * Receta de `UITextarea`: el campo de `UIInput` como una caja de texto que el usuario puede alargar, con sus
  * `variant` (`outline`, `surface`, `soft` o `ghost`), `color`, `size` (de `xs` a `xl`, con el relleno y el texto de un
  * campo de ese tamaño, pero no su alto) y `radius`. Sin ellas es el campo de siempre: `outline` y `neutral`, con el
- * fondo y el borde de los controles, de tamaño `md` y radio `md`. Con `autoGrow` crece con su texto
+ * fondo de los campos y el borde de los controles, de tamaño `md` y radio `md`. Con `autoGrow` crece con su texto
  * (`field-sizing: content`) y no se alarga a mano; con `maxRows` deja de crecer a esas líneas
  * (`--ui-textarea-max-rows`, que pone el componente).
  *

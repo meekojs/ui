@@ -37,7 +37,7 @@ export const inputOtpTheme = defineTheme({
 		separator: 'h-(--ui-border-width) w-3 shrink-0 bg-ui-border-strong',
 		slot: [
 			'relative box-border inline-flex shrink-0 items-center justify-center rounded-md',
-			'border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-control',
+			'border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-field',
 			'font-sans leading-none font-regular text-ui-foreground [font-variant-numeric:tabular-nums]',
 			'transition-[border-color,background-color] duration-(--ui-duration-fast) ease-[ease] motion-reduce:transition-none motion-reduce:duration-0',
 			activeRing,

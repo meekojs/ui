@@ -53,9 +53,9 @@ export const colorInputTheme = defineTheme({
 		],
 		custom: [
 			'box-border inline-flex min-h-(--color-input-height) max-w-full items-center rounded-md ps-1.5',
-			'border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-control',
+			'border-(length:--ui-border-width) border-solid border-ui-border-strong bg-ui-field',
 			'has-[input[aria-invalid=true]]:border-ui-invalid',
-			'not-has-disabled:hover:bg-ui-control-hover transition-[background-color] duration-(--ui-duration-fast) ease-[ease] motion-reduce:transition-none motion-reduce:duration-0',
+			'not-has-disabled:hover:bg-ui-field-hover transition-[background-color] duration-(--ui-duration-fast) ease-[ease] motion-reduce:transition-none motion-reduce:duration-0',
 		],
 		pick: 'flex min-w-0 cursor-pointer items-center gap-2 not-last:pe-1.5 last:pe-2.5 has-disabled:cursor-[inherit]',
 		picker: [

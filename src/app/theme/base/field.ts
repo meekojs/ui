@@ -18,14 +18,14 @@ export const fieldStructure = [
 	// `--ui-foreground` through `-webkit-text-fill-color`, which the browser does not force. Both follow a change of
 	// theme or of surface at once.
 	'autofill:shadow-[inset_0_0_0_100vmax_var(--ui-autofill)] autofill:[-webkit-text-fill-color:var(--ui-foreground)] autofill:caret-ui-foreground',
-	// A read-only field is no invitation to type: it takes the panel of its context (a step lighter than the control,
+	// A read-only field is no invitation to type: it takes the panel of its context (a quiet fill,
 	// with the same text contrast), the same under the pointer, and the arrow. The attribute marks it: `:read-only` also
 	// matches a button, which is what the trigger of a select is, and a disabled field.
 	'[&[readonly]:not(:disabled)]:cursor-default [&[readonly]:not(:disabled)]:bg-ui-panel [&[readonly]:not(:disabled):hover]:bg-ui-panel',
 ]
 
-/** The field of always: the structure on the background of the controls, which the pointer darkens. */
-export const fieldLook = [...fieldStructure, 'rounded-md bg-ui-control not-disabled:hover:bg-ui-control-hover']
+/** The field of always: the structure on the background of the fields, which the pointer moves a step. */
+export const fieldLook = [...fieldStructure, 'rounded-md bg-ui-field not-disabled:hover:bg-ui-field-hover']
 
 /** A disabled field: the element itself has the `disabled` attribute. */
 export const fieldDisabled = 'disabled:cursor-not-allowed disabled:opacity-(--ui-opacity-disabled)'

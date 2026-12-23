@@ -254,7 +254,7 @@ test('the neutral scale, mixed from its sources, reaches the contrast each step 
 		const direction = theme === 'light' ? -1 : 1
 		for (const step of steps.slice(1)) assert.ok(Math.sign(toOklch(scale[step - 1]).l - toOklch(scale[step - 2]).l) === direction, `${theme}: step ${step} goes towards the text`)
 		// Every background of a control, as the tokens point at them.
-		const backgrounds = ['--ui-color-bg', '--ui-color-surface', '--ui-color-surface-raised', '--ui-color-control', '--ui-color-control-hover', '--ui-color-control-active'].map((name) => resolve(theme, name))
+		const backgrounds = ['--ui-color-bg', '--ui-color-surface', '--ui-color-surface-raised', '--ui-color-field', '--ui-color-field-hover', '--ui-color-control', '--ui-color-control-hover', '--ui-color-control-active'].map((name) => resolve(theme, name))
 		for (const background of backgrounds) {
 			assert.ok(contrast(resolve(theme, '--ui-color-text'), background) >= 7, `${theme} text on ${background}`)
 			assert.ok(contrast(resolve(theme, '--ui-color-text-soft'), background) >= 4.5, `${theme} soft text on ${background}`)
@@ -669,7 +669,7 @@ test('the navigation progress bar shows only while the router navigates, after i
 })
 
 /** The colors of the context that the page and every surface declare (surfaces.css). */
-const contextual = ['surface', 'foreground', 'foreground-muted', 'foreground-subtle', 'placeholder', 'border', 'border-strong', 'control', 'control-hover', 'control-active', 'panel', 'hover', 'active', 'selected', 'focus', ...steps.map((step) => `accent-${step}`), 'accent-contrast', 'accent-contrast-hover'].map((name) => `--ui-${name}`)
+const contextual = ['surface', 'foreground', 'foreground-muted', 'foreground-subtle', 'placeholder', 'border', 'border-strong', 'field', 'field-hover', 'control', 'control-hover', 'control-active', 'panel', 'hover', 'active', 'selected', 'focus', ...steps.map((step) => `accent-${step}`), 'accent-contrast', 'accent-contrast-hover'].map((name) => `--ui-${name}`)
 
 /** The declarations of every top-level rule of a sheet whose list of selectors includes `selector`, merged in order. */
 function rulesOf(css, selector) {
@@ -685,13 +685,15 @@ test('the page and the neutral surfaces read the semantic tokens: a page without
 	const css = await read('surfaces.css')
 	const page = rulesOf(css, ':root')
 	for (const selector of ['[data-theme]', '.ui-surface-neutral', '.ui-surface-raised']) for (const name of contextual) assert.equal(rulesOf(css, selector)[name] !== undefined, true, `${selector} declares ${name}`)
-	assert.deepEqual(Object.fromEntries(['--ui-surface', '--ui-foreground', '--ui-foreground-muted', '--ui-placeholder', '--ui-border', '--ui-border-strong', '--ui-control', '--ui-control-hover', '--ui-control-active', '--ui-hover', '--ui-focus', '--ui-accent-2', '--ui-accent-9', '--ui-accent-contrast'].map((name) => [name, page[name]])), {
+	assert.deepEqual(Object.fromEntries(['--ui-surface', '--ui-foreground', '--ui-foreground-muted', '--ui-placeholder', '--ui-border', '--ui-border-strong', '--ui-field', '--ui-field-hover', '--ui-control', '--ui-control-hover', '--ui-control-active', '--ui-hover', '--ui-focus', '--ui-accent-2', '--ui-accent-9', '--ui-accent-contrast'].map((name) => [name, page[name]])), {
 		'--ui-surface': 'var(--ui-color-bg)',
 		'--ui-foreground': 'var(--ui-color-text)',
 		'--ui-foreground-muted': 'var(--ui-color-text-soft)',
 		'--ui-placeholder': 'var(--ui-color-text-soft)',
 		'--ui-border': 'var(--ui-color-border)',
 		'--ui-border-strong': 'var(--ui-color-control-border)',
+		'--ui-field': 'var(--ui-color-field)',
+		'--ui-field-hover': 'var(--ui-color-field-hover)',
 		'--ui-control': 'var(--ui-color-control)',
 		'--ui-control-hover': 'var(--ui-color-control-hover)',
 		'--ui-control-active': 'var(--ui-color-control-active)',

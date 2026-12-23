@@ -25,7 +25,7 @@ test('UI validates finite token and default options and keeps CSS values within 
 	assert.match(tokenStyles({ primary: 'var(--pill)' }), /:root, :root\[data-theme\], \[data-theme\] \{/)
 	assert.match(tokenStyles({ primary: 'var(--pill)' }), /--ui-color-primary: var\(--pill\);/)
 	assert.match(tokenStyles({ primary: 'var(--pill)', primaryHover: 'var(--pill-hover)' }), /--ui-color-primary-9: var\(--pill\);\n[^]*--ui-color-primary-10: var\(--pill-hover\);/, 'a solid button paints steps 9 and 10 of the scale')
-	assert.match(tokenStyles({ surface: 'var(--panel)' }), /--ui-color-control: var\(--panel\);/, 'an option that predates controls also paints them')
+	for (const name of ['control', 'field']) assert.match(tokenStyles({ surface: 'var(--panel)' }), new RegExp(`--ui-color-${name}: var\\(--panel\\);`), `an option that predates the ${name} also paints it`)
 	for (const removed of ['accent', 'accentHover', 'onAccent']) assert.throws(() => validateOptions({ tokens: { [removed]: 'red' } }), /ui: unknown token/, 'the options of the removed aliases are gone')
 	assert.doesNotThrow(() => validateOptions({ base: false }))
 	assert.throws(() => validateOptions({ base: 'no' }), /ui: base must be a boolean/)
