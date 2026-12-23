@@ -141,7 +141,7 @@ export type PopoverSlots = {
 /**
  * Contenido flotante anclado a un disparador, en la capa superior (`popover`): un menú, un panel de filtros o una
  * ayuda. Ya montados hay `UIMenu` para menús de datos, `UITooltip` para una ayuda breve y `UIHoverCard` para una vista
- * previa.
+ * previa. Si lo que abres debe detener el resto de la página, usa `UIModal`, o `UIDrawer` para un panel lateral.
  *
  * El contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con CSS
  * anchor positioning; un navegador que no lo tenga lo abre sin anclar. Con `mode="auto"` y `"manual"` el botón lo abre

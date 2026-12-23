@@ -19,7 +19,13 @@
 
 	const theme = uiTheme('select', () => props)
 
-	const emit = defineEmits<{ change: [value: SelectModel<T, Multiple>] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona cambia la selección, con el valor nuevo del modelo; también al quitarla con el botón de
+		 * `clearable` y cuando un `reset` del formulario la devuelve. No se emite si el modelo lo cambias tú.
+		 */
+		change: [value: SelectModel<T, Multiple>]
+	}>()
 
 	const model = defineModel<SelectModel<T, Multiple>>({ default: null as unknown as SelectModel<T, Multiple> })
 

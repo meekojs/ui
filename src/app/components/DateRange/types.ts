@@ -60,12 +60,20 @@ type UIDateRangeName =
 	  }
 
 /**
- * Dos `<UIDateField>`, «Desde» y «Hasta», con un botón que abre en un popover los atajos y un `<UICalendar>` de rango, y
- * validación. Los valores se enlazan con `model:from` y
- * `model:to` (`Signal<string>`, `YYYY-MM-DD` o `''`) y reflejan lo que escribe el usuario; `change` sólo se
- * emite cuando el usuario deja un rango completo y válido distinto del anterior. `ui` añade clases a sus slots:
- * `base` (el `<fieldset>`), `legend`, `fields`, `field`, `fieldLabel`, `input`, `trigger`, `popover`, `panel`, `presets`,
- * `preset` y `error`.
+ * `<UIDateRange>` pide un periodo: dos `<UIDateField>`, «Desde» y «Hasta», y un botón que abre unos atajos y un
+ * `<UICalendar>` de rango, para filtrar un informe o reservar unos días. Para una sola fecha usa `<UIDatePicker>`, y
+ * para un calendario siempre a la vista, `<UICalendar mode="range">`.
+ *
+ * Los valores se enlazan con `model:from` y `model:to` (`YYYY-MM-DD` o `''`) y siguen lo que se escribe, aunque el
+ * rango aún no sea válido; para actuar sobre un rango completo usa `change`. No lo guarda en la URL. Al pintar no lee
+ * el reloj: sin `today`, los atajos esperan deshabilitados hasta montar.
+ *
+ * En una pantalla estrecha las dos fechas pueden ir una bajo otra, y el popover pone los atajos encima de un solo mes;
+ * en una ancha, al lado de dos.
+ *
+ * **Accesibilidad.** Es un `<fieldset>` con nombre: `label`, `ariaLabel` o la etiqueta de `<UIField>`. Al abrir el
+ * popover, el foco va al calendario; elegir un rango o un atajo lo cierra y devuelve el foco al botón, como `Esc`, y un
+ * clic fuera también cierra. Un rango mal ordenado o demasiado largo se anuncia en un mensaje `role="alert"`.
  *
  * @since 1.11.0
  * @example `<UIDateRange label="Periodo" model:from="from" model:to="to" fromName="desde" toName="hasta" bind:maxDays="366" on:change="load" />`

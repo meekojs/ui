@@ -84,12 +84,21 @@ export interface ComboboxSnippets<T> {
 }
 
 /**
- * Props de la etiqueta propia `<UICombobox>`, la lista de `<UISelect>` sobre `<UIPopover>` con lo que
- * `<UISelect>` no cubre: buscar y filtrar en un servidor, también con varias opciones.
- * `T` es el tipo de cada opción y `Multiple`, si se eligen varias; los dos se infieren de la etiqueta.
- * `ui` añade clases a sus partes: `base` (la raíz), `trigger`, `value`, `valueItem`, `chips`, `chip`,
- * `placeholder`, `chevron`, `list`, `group`, `groupLabel`, `option`, `indicator`, `loading`, `empty`, `clear` y
- * `error`. Se autoimporta en `app/`.
+ * `<UICombobox>` es la lista de `<UISelect>` con lo que éste no tiene: un campo en el que escribir (`searchable`), un
+ * filtro propio, también asíncrono, y opciones nuevas (`creatable`). Si las opciones son pocas y fijas, usa
+ * `<UISelect>`; para una paleta de búsqueda que lleva a páginas o ejecuta órdenes, `<UICommandPalette>`.
+ *
+ * Envía su valor con el `<form>` y se conecta a `useForm` con `bind:field`. Sin JavaScript no hay lista. `T` y
+ * `Multiple` se infieren de la etiqueta. Se autoimporta en `app/`.
+ *
+ * La lista es al menos tan ancha como el campo y como mucho `--ui-select-list-max-width`; si es más alta que
+ * `--ui-popover-max-height`, se desplaza.
+ *
+ * **Accesibilidad.** El disparador es un `combobox` y la lista un `listbox`: dale nombre con un `<label for>`, con
+ * `<UIField>` o con `label`. El foco se queda en el disparador; las flechas mueven la opción activa e `Intro` la elige.
+ * Con `searchable`, `Inicio`, `Fin` y `Espacio` son del texto. `Esc`, un clic fuera o sacar el foco cierran la lista, y
+ * al buscar se anuncia si carga, si no hay nada o cuántas opciones quedan.
+ *
  * @since 1.8.0
  * @since 1.16.0 Sin búsqueda, el disparador lleva la flecha de `<UISelect>`, y la opción elegida, su marca.
  * @example

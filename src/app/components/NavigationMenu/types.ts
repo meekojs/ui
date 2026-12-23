@@ -71,15 +71,21 @@ export interface NavigationMenuSnippets {
 }
 
 /**
- * Props de `<UINavigationMenu>`, la navegación principal de un sitio con enlaces y paneles: un `<nav>` con una lista cuyos
- * elementos son un enlace o un `<button aria-expanded aria-controls>` que muestra un panel de enlaces, con títulos y
- * descripciones. Es el patrón *disclosure navigation* del APG, no un `role="menu"`: `Tab` recorre la barra y, con un
- * panel abierto, sus enlaces; `Intro` y `Espacio` abren y cierran el panel, `↓` lo abre y va a su primer enlace, `Esc` lo
- * cierra y devuelve el foco al botón, y pulsar fuera, elegir un enlace o salir del elemento con el foco lo cierran. El
- * panel es un `popover` nativo anclado al botón, así que se abre con un clic sin JavaScript, y los enlaces de primer
- * nivel funcionan siempre. Con `openOnHover` se abre también al señalarlo, con retraso. `aria-current="page"` marca el
- * enlace de la página actual, también dentro de un panel. `ui` añade clases a sus slots: `base`, `list`, `item`, `link`,
- * `trigger`, `chevron`, `panel`, `grid`, `entry`, `icon`, `title` y `description`.
+ * `<UINavigationMenu>` es la navegación principal de un sitio: una fila de enlaces y de botones que muestran un panel
+ * de enlaces con título y descripción. Para acciones usa `<UIMenu>` o `<UIMenubar>`, y para la navegación lateral de
+ * una aplicación, `<UISidebar>`.
+ *
+ * El panel se abre con un clic, también sin JavaScript, y con `openOnHover`, además al señalar su botón. Los enlaces de
+ * primer nivel funcionan siempre. En una pantalla estrecha los paneles pasan a una columna, pero la fila no se pliega:
+ * ocúltala con una clase tuya y ofrece los enlaces en un `<UIDrawer>`.
+ *
+ * El ancho de cada columna de un panel es `--ui-navigation-menu-column-width`.
+ *
+ * **Accesibilidad.** Es el patrón «disclosure navigation» del APG, no un `role="menu"`: un `<nav>` con botones
+ * `aria-expanded`, y `aria-current="page"` en el enlace de la página actual. `Tab` recorre la fila y, con un panel
+ * abierto, sus enlaces; `Intro` y `Espacio` lo abren y lo cierran dejando el foco en el botón, y `↓` lo abre y va al
+ * primer enlace. `Esc` lo cierra y devuelve el foco al botón; un clic fuera, elegir un enlace o salir del elemento con
+ * el foco también lo cierran.
  *
  * @since 1.15.0
  * @example
@@ -113,7 +119,7 @@ export type UINavigationMenuProps = UIPartProps<
 		readonly openDelay?: number
 		/** Milisegundos que espera `openOnHover` antes de cerrar, para cruzar el hueco hasta el panel; `200` por defecto. */
 		readonly closeDelay?: number
-		/** Clases adicionales del `<nav>`; equivale a `ui.base`. Con `<UIHeader>`, `max-tablet:hidden` la oculta en una pantalla estrecha. */
+		/** Clases adicionales del `<nav>`; equivale a `ui.base`. */
 		readonly class?: string
 	}
 >

@@ -49,7 +49,13 @@
 
 	const theme = uiTheme('calendar', () => props)
 
-	const emit = defineEmits<{ change: [value: CalendarModel<Type>] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona elige o suelta una fecha, con el valor nuevo; con `range`, sólo al completar el rango. No se
+		 * emite si el modelo lo cambias tú.
+		 */
+		change: [value: CalendarModel<Type>]
+	}>()
 
 	const model = defineModel<CalendarModel<Type>>('value', { default: undefined as unknown as CalendarModel<Type> })
 
