@@ -74,9 +74,9 @@
 	.ui-account-switcher__name,
 	.ui-account-switcher__description {
 		overflow: hidden;
+		line-height: var(--ui-line-height-snug);
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		line-height: var(--ui-line-height-snug);
 	}
 	.ui-account-switcher__name {
 		font-weight: var(--ui-font-weight-medium);
@@ -111,8 +111,8 @@
 		max-height: calc(var(--ui-space-1) * 72);
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		list-style: none;
 		scrollbar-width: thin;
+		list-style: none;
 	}
 	.ui-account-switcher__item {
 		display: flex;

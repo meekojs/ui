@@ -86,9 +86,9 @@
 		}
 	}
 	.ui-footer a:not([class]):focus-visible {
-		box-shadow: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
 		outline: var(--ui-focus-ring-width) solid var(--ui-focus);
 		outline-offset: var(--ui-focus-ring-offset);
+		box-shadow: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
 	}
 
 	/* A link that carries the main action: the weight of the title of its column. */
@@ -99,8 +99,8 @@
 	/* The icon after the text of a link, as tall as its text and on its baseline. */
 	.ui-footer__icon {
 		display: inline-flex;
-		margin-inline-start: var(--ui-space-1);
 		vertical-align: var(--ui-icon-text-align);
+		margin-inline-start: var(--ui-space-1);
 	}
 
 	.ui-footer__legal {

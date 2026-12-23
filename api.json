@@ -1577,18 +1577,18 @@
 			"group": "structure",
 			"summary": "Access screen shell: centered form, optional card and split aside",
 			"since": "1.16.0",
-			"slots": ["base","skip","body","column","header","main","panel","brand","heading","content","footer","aside"],
+			"slots": ["aside","base","body","footer","header","main","content","panel","column","heading","brand","skip"],
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"align","type":"start | center","description":"Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `\"center\"` por defecto.","default":"center","control":"select","options":["start","center"]},
-				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
 				{"name":"layout","type":"split | centered","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["split","centered"]},
-				{"name":"variant","type":"card | plain","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["card","plain"]},
-				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"asideSide","type":"start | end","description":"Lado del panel `aside` con `layout=\"split\"`: `start` o `end`; `\"end\"` por defecto. Sólo cambia las columnas, no el orden del documento.","default":"end","control":"select","options":["start","end"]},
+				{"name":"variant","type":"card | plain","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["card","plain"]},
+				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
+				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
+				{"name":"align","type":"start | center","description":"Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `\"center\"` por defecto.","default":"center","control":"select","options":["start","center"]},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
-				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"}
+				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -1605,17 +1605,17 @@
 			"group": "structure",
 			"summary": "Blog or article shell: header, reading column, optional aside, footer",
 			"since": "1.16.0",
-			"slots": ["base","skip","header","main","footer","body","content","aside","after","collapsible"],
+			"slots": ["aside","base","body","footer","header","main","content","collapsible","skip","after"],
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
+				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho de la columna de lectura, el de `<UIContainer>`; `\"md\"` (48rem) por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
-				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"asideSide","type":"start | end","description":"Lado de la columna lateral (snippet `aside`): `start` o `end`; `\"end\"` por defecto. Por debajo del punto de ruptura `desktop` se oculta.","default":"end","control":"select","options":["start","end"]},
+				{"name":"asideLabel","type":"string","description":"Texto del resumen de un plegable con el snippet `aside` que aparece sobre la columna de lectura por debajo de `desktop`, donde la columna lateral se oculta (por ejemplo «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable), solo uno visible.","since":"2.0.0","control":"text"},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
 				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"},
-				{"name":"asideLabel","type":"string","description":"Texto del resumen de un plegable con el snippet `aside` que aparece sobre la columna de lectura por debajo de `desktop`, donde la columna lateral se oculta (por ejemplo «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable), solo uno visible.","since":"2.0.0","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -1631,7 +1631,7 @@
 			"group": "structure",
 			"summary": "Chat app shell: `sidebar` (nav, accounts, user), list of conversations, top bar, messages, composer; one pane on phones (`model:detail`)",
 			"since": "1.16.0",
-			"slots": ["base","skip","list","listHeader","column","header","menu","back","main","composer"],
+			"slots": ["base","header","main","menu","list","column","skip","listHeader","back","composer"],
 			"attributes": true,
 			"props": [
 				{"name":"sidebar","type":"Omit<UISidebarProps, 'bar'>","description":"La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`… Su botón para pantallas estrechas va en la barra superior, sin `sidebarId`. El snippet `sidebar` la sustituye.","control":"none"},
@@ -1667,7 +1667,7 @@
 			"group": "structure",
 			"summary": "Admin panel shell: sidebar, top bar, content",
 			"since": "1.16.0",
-			"slots": ["base","skip","column","header","subheader","menu","main","content"],
+			"slots": ["base","header","main","menu","content","column","skip","subheader"],
 			"attributes": true,
 			"props": [
 				{"name":"sidebar","type":"Omit<UISidebarProps, 'bar'>","description":"La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`… Su botón para pantallas estrechas va en la barra superior, sin `sidebarId`. El snippet `sidebar` la sustituye.","control":"none"},
@@ -1698,7 +1698,7 @@
 			"group": "structure",
 			"summary": "Site shell: sticky or overlaid header, optional sidebar, content, footer",
 			"since": "1.15.0",
-			"slots": ["base","skip","header","body","main","footer"],
+			"slots": ["base","body","footer","header","main","skip"],
 			"attributes": true,
 			"props": [
 				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","since":"2.0.0","control":"boolean"},
@@ -1720,7 +1720,7 @@
 			"group": "structure",
 			"summary": "Documentation shell: navigation, article, table of contents",
 			"since": "2.0.0",
-			"slots": ["base","skip","notices","bar","body","sidebar","main","aside"],
+			"slots": ["aside","base","body","main","bar","skip","sidebar","notices"],
 			"attributes": true,
 			"props": [
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
@@ -1743,7 +1743,7 @@
 			"group": "structure",
 			"summary": "Sales page shell without navigation: full-bleed content, sticky action bar, footer",
 			"since": "1.16.0",
-			"slots": ["base","skip","main","action","footer"],
+			"slots": ["base","footer","main","action","skip"],
 			"attributes": true,
 			"props": [
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},

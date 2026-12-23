@@ -33,8 +33,13 @@
 @import '../components/Item/Group/style.css';
 @import '../components/Item/style.css';
 @import '../components/Kbd/style.css';
+@import '../components/Layout/Auth/style.css';
+@import '../components/Layout/Blog/style.css';
 @import '../components/Layout/Chat/style.css';
 @import '../components/Layout/Dashboard/style.css';
+@import '../components/Layout/Default/style.css';
+@import '../components/Layout/Docs/style.css';
+@import '../components/Layout/Landing/style.css';
 @import '../components/Link/style.css';
 @import '../components/LinkCard/style.css';
 @import '../components/LocaleSuggestion/style.css';

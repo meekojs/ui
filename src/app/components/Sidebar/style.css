@@ -35,8 +35,8 @@
 	}
 	/* After the content in the row, whatever its place in the document: it is the end of the line. */
 	.ui-sidebar--side-end {
-		order: 9999;
 		justify-content: flex-end;
+		order: 9999;
 		border-inline-start: var(--ui-border-width) solid var(--ui-border);
 	}
 	.ui-sidebar--collapsed.ui-sidebar--collapsible-icon {
@@ -50,9 +50,9 @@
 	}
 
 	.ui-sidebar__panel {
-		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
 		width: var(--ui-sidebar-width);
 		min-width: 0;
 		height: 100%;
@@ -155,9 +155,9 @@
 	.ui-sidebar__identity-name,
 	.ui-sidebar__identity-description {
 		overflow: hidden;
+		line-height: var(--ui-line-height-snug);
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		line-height: var(--ui-line-height-snug);
 	}
 	.ui-sidebar__identity-name {
 		font-weight: var(--ui-font-weight-medium);
@@ -261,8 +261,8 @@
 	.ui-sidebar__group-title,
 	.ui-sidebar__flyout-title {
 		margin: 0;
-		overflow: hidden;
 		padding: var(--ui-space-1) var(--ui-space-2);
+		overflow: hidden;
 		color: var(--ui-foreground-muted);
 		font-weight: var(--ui-font-weight-medium);
 		font-size: var(--ui-font-size-sm);
@@ -382,15 +382,15 @@
 	.ui-sidebar__action {
 		display: inline-flex;
 		position: absolute;
-		inset-block-start: 50%;
-		inset-inline-end: var(--ui-space-1);
 		justify-content: center;
 		align-items: center;
+		translate: 0 -50%;
 		transition-duration: var(--ui-duration-fast);
 		transition-property: background-color, color;
 		transition-timing-function: ease;
-		translate: 0 -50%;
 		cursor: pointer;
+		inset-block-start: 50%;
+		inset-inline-end: var(--ui-space-1);
 		border: 0;
 		border-radius: var(--ui-radius-sm);
 		background-color: transparent;

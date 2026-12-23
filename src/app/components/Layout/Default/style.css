@@ -1,0 +1,112 @@
+/*
+ * The shell of a site, as wide as the window: a column at least as tall as the window, whose page takes the rest, beside
+ * the sidebar if there is one. Over the page (`overlay`) the header takes no room and floats over its top: gone with the
+ * page, or fixed (`sticky`) and transparent until the page scrolls (`data-scrolled` on the root).
+ */
+@import '../../../styles/shared/skip-link.css';
+@import '../../../styles/shared/clear-of-header.css';
+
+@layer ui.components {
+	.ui-layout-default {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		width: 100%;
+		min-height: var(--ui-viewport-height);
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	/* The pixel at the top of the root whose leaving the window means the page scrolled. */
+	.ui-layout-default__sentinel {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0;
+		height: var(--ui-border-width);
+		pointer-events: none;
+	}
+	.ui-layout-default__header {
+		flex-shrink: 0;
+		z-index: var(--ui-z-sticky);
+		width: 100%;
+	}
+	.ui-layout-default--sticky > .ui-layout-default__header {
+		position: sticky;
+		inset-block-start: 0;
+	}
+	.ui-layout-default--overlay > .ui-layout-default__header {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0;
+	}
+	.ui-layout-default--sticky.ui-layout-default--overlay > .ui-layout-default__header {
+		position: fixed;
+	}
+	/* With a sidebar, the row of the sidebar and the page. */
+	.ui-layout-default__body {
+		display: flex;
+		flex: 1;
+		width: 100%;
+		min-width: 0;
+	}
+	/* The sidebar sticks under the header: the one of <UIHeader> is as tall as `--ui-header-height`. */
+	.ui-layout-default--sticky > .ui-layout-default__header ~ .ui-layout-default__body {
+		--ui-sidebar-top: var(--ui-header-height);
+	}
+	/* A narrow screen stacks them. */
+	@media (width < 54rem) {
+		.ui-layout-default__body {
+			flex-direction: column;
+		}
+	}
+	.ui-layout-default__main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		width: 100%;
+		min-width: 0;
+	}
+	.ui-layout-default__footer {
+		flex-shrink: 0;
+		width: 100%;
+	}
+}
+
+/* What this shell changes of its content. */
+@layer ui.compose {
+	/*
+	 * The header floats over the page, so the band that opens it reserves its height by itself: only the first child of
+	 * the zone or of the <main> of <UIPage>, never one nested in another box.
+	 */
+	.ui-layout-default__main--overlay {
+		> :first-child:is(main, section) {
+			--ui-header-offset: var(--ui-header-height);
+		}
+		> main:first-child > :not(section) {
+			--ui-header-offset: calc(var(--ui-space-1) * 0);
+		}
+	}
+
+	/* The bar is the child of the zone, whatever it is: transparent, and without the line it would draw over the hero. */
+	.ui-layout-default--overlay:not(.ui-layout-default--sticky) > .ui-layout-default__header > * {
+		border-block-end-color: transparent;
+		background-color: transparent;
+	}
+	/* The fixed one only while the page is at the top, and it fills in as the page scrolls. */
+	.ui-layout-default--sticky.ui-layout-default--overlay {
+		> .ui-layout-default__header > * {
+			transition-duration: var(--ui-duration-fast);
+			transition-property: background-color, border-color;
+			transition-timing-function: ease;
+		}
+		&:not([data-scrolled]) > .ui-layout-default__header > * {
+			border-block-end-color: transparent;
+			background-color: transparent;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-layout-default--sticky.ui-layout-default--overlay > .ui-layout-default__header > * {
+			transition: none;
+		}
+	}
+}

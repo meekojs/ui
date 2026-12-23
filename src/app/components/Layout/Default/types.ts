@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { layoutDefaultTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
  * Props de `<UILayoutDefault>`, el armazón de una web normal a todo el ancho de la ventana (la portada, los servicios,
@@ -34,8 +33,8 @@ import type { layoutDefaultTheme } from './theme'
  * ```
  */
 export type UILayoutDefaultProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutDefaultTheme,
+	UIPartProps<
+		'base' | 'skip' | 'header' | 'body' | 'main' | 'footer',
 		{
 			/**
 			 * La zona `header` se queda arriba al desplazarse; `true` por defecto.

@@ -8,8 +8,6 @@
 	.ui-locale-suggestion {
 		display: grid;
 		position: fixed;
-		inset-block-end: var(--ui-space-5);
-		inset-inline-end: var(--ui-space-5);
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: start;
 		gap: var(--ui-space-1-5) var(--ui-space-3);
@@ -17,6 +15,8 @@
 		transition-duration: var(--ui-duration-slow);
 		transition-property: opacity, translate;
 		transition-timing-function: var(--ui-ease-out);
+		inset-block-end: var(--ui-space-5);
+		inset-inline-end: var(--ui-space-5);
 		border: var(--ui-border-width) solid var(--ui-border-strong);
 		border-radius: var(--ui-radius-lg);
 		padding: var(--ui-space-4);
@@ -51,9 +51,9 @@
 
 	@media (width < 30rem) {
 		.ui-locale-suggestion {
+			grid-template-columns: minmax(0, 1fr);
 			inset-block-end: var(--ui-space-4);
 			inset-inline: var(--ui-space-4);
-			grid-template-columns: minmax(0, 1fr);
 			padding: var(--ui-space-2);
 			width: auto;
 		}

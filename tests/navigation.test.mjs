@@ -56,17 +56,17 @@ test('the navigation components render on the server with their semantics', { ti
 
 	await t.test('UILayoutDocs: the zones of its snippets around the page, with the skip link in the language of the document', () => {
 		// The wrapper of the notices is the one that hides when it is empty.
-		assert.ok(block(es, 'not-has-[*]:hidden', '</section>').includes('Aviso de la página'), 'the notices have their place under the header')
-		assert.ok(!dashboard.includes('not-has-[*]:hidden'), 'without the snippet there is no wrapper')
+		assert.ok(block(es, 'ui-layout-docs__notices', '</section>').includes('Aviso de la página'), 'the notices have their place under the header')
+		assert.ok(!dashboard.includes('ui-layout-docs__notices'), 'without the snippet there is no wrapper')
 		assert.ok(en.includes('Skip to content'), 'the skip link follows the locale of the document')
 		// The column of the article sets the padding, not the page.
-		assert.match(es, /<div\b[^>]*pt-10 pb-20[^>]*>(?:<!--.*?-->|\s)*<main\b/)
-		const custom = tag(dashboard, /class="group\/page /)
+		assert.match(es, /<div\b[^>]*ui-layout-docs__main[^>]*>(?:<!--.*?-->|\s)*<main\b/)
+		const custom = tag(dashboard, /class="ui-component ui-layout-docs\b/)
 		assert.equal(attribute(custom, 'lang'), 'es')
 		assert.equal(attribute(tag(dashboard, /<main\b/), 'lang'), 'en')
 		assert.ok(dashboard.includes('Ir al panel'))
 		// The sidebar hides below `sidebar`, where the bar shows.
-		assert.equal(count(dashboard, /<aside\b|max-sidebar:hidden|max-sidebar:sticky/g), 0, 'a zone without its snippet paints nothing')
+		assert.equal(count(dashboard, /<aside\b|ui-layout-docs__sidebar|ui-layout-docs__bar/g), 0, 'a zone without its snippet paints nothing')
 		for (const html of [es, dashboard, landing]) {
 			assert.equal(count(html, /<main\b/g), 1)
 			assert.equal(count(html, /<h1\b/g), 1)

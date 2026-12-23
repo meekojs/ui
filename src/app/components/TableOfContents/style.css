@@ -83,12 +83,12 @@
 	}
 
 	/* Inside <UILayoutDocs> the <details> is only for the widths without the aside. */
-	:where(.group\/page) .ui-table-of-contents__collapsible {
+	:where(.ui-layout-docs) .ui-table-of-contents__collapsible {
 		display: none;
 		margin-block-end: var(--ui-space-8);
 	}
 	@media (width < 75rem) {
-		:where(.group\/page) .ui-table-of-contents__collapsible {
+		:where(.ui-layout-docs) .ui-table-of-contents__collapsible {
 			display: block;
 		}
 	}

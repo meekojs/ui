@@ -1,0 +1,17 @@
+/*
+ * The root of a shell as tall as the window, whose zones scroll instead of the document: it gives back the strip that
+ * the document keeps for its scrollbar, which would be an empty band beside the one of the zone. `relative` holds what
+ * is positioned inside (a `sr-only` text): otherwise it lengthens the document and brings its scrollbar back. Inside a
+ * <main> the shell is a preview in another page, whose document still scrolls and keeps its strip. The height of the
+ * window is `--ui-viewport-height`: a frame that embeds a layout sets it to measure the frame and not the window.
+ */
+@layer ui.pieces {
+	.ui-window-shell {
+		position: relative;
+		height: var(--ui-viewport-height);
+		overflow: hidden;
+	}
+	:root:has(.ui-window-shell):not(:has(main .ui-window-shell)) {
+		scrollbar-gutter: auto;
+	}
+}

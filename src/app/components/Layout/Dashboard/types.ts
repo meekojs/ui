@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../../Container/types'
 import type { UISidebarItem, UISidebarProps } from '../../Sidebar/types'
-import type { layoutDashboardTheme } from './theme'
 
 /**
  * Qué se desplaza en un `<UILayoutDashboard>`: `page` (por defecto) es el documento, con las dos barras fijas, y `main`
@@ -76,8 +75,8 @@ export interface UILayoutDashboardSnippets {
  * ```
  */
 export type UILayoutDashboardProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutDashboardTheme,
+	UIPartProps<
+		'base' | 'skip' | 'column' | 'header' | 'subheader' | 'menu' | 'main' | 'content',
 		{
 			/**
 			 * La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`…

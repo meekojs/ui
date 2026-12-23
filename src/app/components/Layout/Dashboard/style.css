@@ -1,2 +1,90 @@
+/*
+ * The shell of an admin panel: a sidebar at the full height of the window beside a column with the top bar and the zone
+ * of the page. With `scroll="page"` the document scrolls and both bars stick; with `main` the shell is as tall as the
+ * window and only the zone of the page scrolls. The content is a <UIContainer>.
+ */
 /* The button of the top bar that opens the sidebar (internal/MenuButton) is a button. */
 @import '../../Button/style.css';
+@import '../../Container/style.css';
+@import '../../../styles/shared/skip-link.css';
+@import '../../../styles/shared/shell-bar.css';
+@import '../../../styles/shared/window-shell.css';
+@import '../../../styles/shared/clear-of-header.css';
+
+@layer ui.components {
+	.ui-layout-dashboard {
+		display: flex;
+		width: 100%;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-layout-dashboard--scroll-page {
+		min-height: var(--ui-viewport-height);
+	}
+	@media (width < 54rem) {
+		.ui-layout-dashboard {
+			flex-direction: column;
+		}
+	}
+	.ui-layout-dashboard__column {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.ui-layout-dashboard--scroll-main > .ui-layout-dashboard__column {
+		min-height: 0;
+	}
+	/* The bar sticks at the top of the window, and starts and ends where the content does. */
+	.ui-layout-dashboard__header {
+		position: sticky;
+		z-index: var(--ui-z-sticky);
+		inset-block-start: 0;
+		padding-inline: var(--ui-container-padding);
+	}
+	/* With a subheader the bar wraps: the title row and the subheader are lines of the same bar. */
+	.ui-layout-dashboard__header--stacked {
+		row-gap: var(--ui-space-2);
+		flex-wrap: wrap;
+		align-content: center;
+		padding-block: var(--ui-space-2);
+	}
+	.ui-layout-dashboard__subheader {
+		flex-basis: 100%;
+		min-width: 0;
+	}
+	.ui-layout-dashboard__main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	/* `relative`, so that what is positioned in the page scrolls with it. */
+	.ui-layout-dashboard--scroll-main > .ui-layout-dashboard__column > .ui-layout-dashboard__main {
+		position: relative;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	/* As the document does: the page is as wide with the scrollbar as without it. A flush content scrolls by itself. */
+	.ui-layout-dashboard--scroll-main:not(.ui-layout-dashboard--flush) > .ui-layout-dashboard__column > .ui-layout-dashboard__main {
+		scrollbar-gutter: stable;
+	}
+	.ui-layout-dashboard__content {
+		padding-block: var(--ui-space-8) var(--ui-space-12);
+	}
+	.ui-layout-dashboard--flush > .ui-layout-dashboard__column > .ui-layout-dashboard__main > .ui-layout-dashboard__content {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding-block: 0;
+		min-height: 0;
+	}
+}
+
+/* A content narrower than the page that starts at the start of the column: a container without its automatic margins. */
+@layer ui.compose {
+	.ui-layout-dashboard__content--align-start {
+		margin-inline: 0;
+	}
+}

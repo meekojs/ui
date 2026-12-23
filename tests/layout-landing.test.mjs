@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tag, tags, wrapperOf } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 /** Renders <UILayoutLanding> with `attributes` and the zones of `zones`, in SSR. */
 const render = (context, attributes = '', zones = '', defaults) => renderGroup(context, ['LayoutLanding'], `<UILayoutLanding ${attributes}>${zones}<p>Body</p></UILayoutLanding>`, { defaults })
@@ -19,7 +20,15 @@ test('UILayoutLanding: the content goes before the footer, without a width or a 
 	// The root is a column at least as tall as the window.
 	const root = tag(html, /^<div\b/)
 	assert.equal(attribute(root, 'data-shell'), 'site')
-	assert.ok(classes(root).includes('min-h-(--ui-viewport-height)') && classes(root).includes('flex-col') && classes(root).includes('relative'))
+	assert.ok(classes(root).includes('ui-layout-landing'))
+	const rules = await sheetRules('components/Layout/Landing/style.css')
+	const column = styleOf(rules, '.ui-layout-landing')
+	assert.deepEqual([column['min-height'], column['flex-direction'], column.position], ['var(--ui-viewport-height)', 'column', 'relative'])
+	const main = styleOf(rules, '.ui-layout-landing__main')
+	assert.deepEqual(
+		Object.keys(main).filter((name) => /^(max-width|padding)/.test(name)),
+		[],
+	)
 	assert.ok(!classes(wrapperOf(html, '<p>Body</p>')).some((value) => /^(max-w|p[xytb]?-)/.test(value)))
 })
 
@@ -35,7 +44,9 @@ test('UILayoutLanding: the action goes between the content and the footer, stuck
 	const order = ['<p>Body</p>', '<a href="#buy">Buy</a>', '<footer>End</footer>'].map((text) => html.indexOf(text))
 	assert.ok(order[0] >= 0 && order[1] > order[0] && order[2] > order[1], `the zones keep their order: ${order}`)
 	const bar = classes(wrapperOf(html, '<a href="#buy">Buy</a>'))
-	assert.ok(bar.includes('sticky') && bar.includes('bottom-0'))
+	assert.ok(bar.includes('ui-layout-landing__action'))
+	const stuck = styleOf(await sheetRules('components/Layout/Landing/style.css'), '.ui-layout-landing__action')
+	assert.deepEqual([stuck.position, stuck['inset-block-end']], ['sticky', '0'])
 })
 
 test('UILayoutLanding: class, ui and ui.defaults reach their slots, the instance last', async (context) => {
@@ -44,6 +55,6 @@ test('UILayoutLanding: class, ui and ui.defaults reach their slots, the instance
 	const root = classes(tag(html, /^<div\b/))
 	assert.ok(root.includes('site-shell') && root.includes('mine') && root.indexOf('site-shell') < root.indexOf('mine'))
 	assert.ok(classes(wrapperOf(html, '<p>Body</p>')).includes('site-main') && classes(wrapperOf(html, '<p>Body</p>')).includes('my-main'))
-	assert.ok(classes(tag(html, /my-action/)).includes('sticky'))
-	assert.ok(classes(tag(html, /site-footer/)).includes('shrink-0'))
+	assert.ok(classes(tag(html, /my-action/)).includes('ui-layout-landing__action'))
+	assert.ok(classes(tag(html, /site-footer/)).includes('ui-layout-landing__footer'))
 })
