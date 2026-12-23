@@ -86,6 +86,10 @@
 		"test:e2e": "bun run build && node scripts/browser-tests.mjs 1/1",
 		"test:unit": "bun test --parallel --timeout 120000"
 	},
+	"overrides": {
+		"@typescript-eslint/typescript-estree>minimatch": "^11.0.10",
+		"micromark-extension-math>katex": "^0.19.0"
+	},
 	"dependencies": {
 		"@tailwindcss/vite": "^4.3.5",
 		"tailwind-variants": "^4.0.2"
