@@ -6,6 +6,7 @@ import { menubarChecked, menubarKeys, menubarStop, menubarView, nextMenubarCheck
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules } from './helpers/ui-sheets.mjs'
 
 const components = ['Icon', 'Kbd', 'MenubarList', 'Menubar']
 
@@ -143,6 +144,11 @@ test('UIMenubar renders a menubar of menuitem triggers that each open their menu
 	assert.doesNotMatch(menus[0], /data-menubar-sub/)
 	assert.match(menus[1], /data-menubar-sub/)
 	assert.ok(classes(menus[1]).includes('ui-popover--placement-right-start') && classes(menus[1]).includes('ui-menubar__submenu'), 'a submenu opens beside its item')
+})
+
+test('the dot of a chosen radio of UIMenubar stays with forced colors', async () => {
+	const forced = (await sheetRules('components/Menubar/style.css')).find(({ selector, media }) => selector === '.ui-menubar__dot' && media === '(forced-colors: active)')
+	assert.deepEqual(forced?.declarations, { 'forced-color-adjust': 'none', 'background-color': 'CanvasText' })
 })
 
 test('UIMenubar paints items, shortcuts, separators, labelled groups, checkboxes, radios and submenus with their ARIA', { timeout: 30_000 }, async (context) => {

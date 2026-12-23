@@ -99,6 +99,14 @@
 		}
 	}
 
+	/* The dot of a radio is a background: with forced colors it needs a system color, or it is gone. */
+	@media (forced-colors: active) {
+		.ui-menubar__dot {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-menubar__trigger {
 			transition: none;
