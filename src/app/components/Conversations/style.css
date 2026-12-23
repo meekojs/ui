@@ -167,6 +167,13 @@
 		text-align: center;
 	}
 
+	@media (forced-colors: active) {
+		.ui-conversations__row[aria-current]:not(:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid Highlight;
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-conversations__row,
 		.ui-conversations__actions {
@@ -177,6 +184,10 @@
 
 /* What places or adjusts the components inside: the dot of who is online and the placeholders of a loading list. */
 @layer ui.compose {
+	/* The tint of the chosen row is the one of the initials, which would lose their circle. */
+	.ui-conversations__row[aria-current] > .ui-conversations__picture > .ui-avatar {
+		background-color: var(--ui-surface);
+	}
 	/* Over the edge of the picture. */
 	.ui-conversations__online {
 		position: absolute;

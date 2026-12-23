@@ -37,6 +37,8 @@ const forced = [
 	['a pressed button', '<button id="probe" class="ui-button tone-neutral ui-variant-outline" aria-pressed="true">Uno</button>', 'SelectedItem'],
 	['the bar of a progress', '<div class="ui-progress ui-progress--size-md"><div id="probe" class="ui-progress__indicator" style="width: 40%"></div></div>', 'Highlight'],
 	['the current step', '<ol class="ui-steps ui-steps--size-md"><li class="ui-steps__item" data-status="current"><span id="probe" class="ui-steps__indicator">1</span></li></ol>', 'SelectedItem'],
+	['a bar of a list', '<ul class="ui-bar-list ui-bar-list--variant-solid"><li class="ui-bar-list__item"><span class="ui-bar-list__bar"><span id="probe" class="ui-bar-list__indicator" style="width: 40%"></span></span></li></ul>', 'Highlight'],
+	['the line between two steps of a trace', '<div class="ui-trace"><span id="probe" class="ui-trace__line"></span></div>', 'CanvasText'],
 	['the line of a finished step', '<ol class="ui-steps ui-steps--size-md"><li class="ui-steps__item" data-status="complete"><span id="probe" class="ui-steps__connector"></span></li></ol>', 'CanvasText'],
 ]
 test('what a background says is still seen in a forced palette', { skip: skipUnlessChromium('forced colors are emulated') }, async (context) => {

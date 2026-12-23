@@ -127,11 +127,11 @@
 	}
 	:where(progress)::-webkit-progress-value {
 		transition: inline-size var(--ui-duration-base) var(--ui-ease-out);
-		border-radius: inherit;
+		border-radius: var(--ui-progress-radius);
 		background: var(--ui-progress-color);
 	}
 	:where(progress)::-moz-progress-bar {
-		border-radius: inherit;
+		border-radius: var(--ui-progress-radius);
 		background: var(--ui-progress-color);
 	}
 	:where(progress:indeterminate) {
@@ -146,6 +146,19 @@
 	}
 	:where(progress:indeterminate)::-moz-progress-bar {
 		background: transparent;
+	}
+
+	@media (forced-colors: active) {
+		:where(progress) {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+		:where(progress:not(:indeterminate))::-webkit-progress-value {
+			background: Highlight;
+		}
+		:where(progress:not(:indeterminate))::-moz-progress-bar {
+			background: Highlight;
+		}
 	}
 
 	/* <meter>: the color of its bar says the region of its value, from `low`, `high` and `optimum`. */

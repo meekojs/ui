@@ -153,6 +153,11 @@
 	/* A selected row takes the soft accent, also under the pointer. */
 	.ui-table__body-row[aria-selected='true'] {
 		background-color: var(--ui-accent-3);
+
+		@media (forced-colors: active) {
+			outline: var(--ui-focus-ring-width) solid Highlight;
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+		}
 	}
 
 	/* `layout="grid"`: rows of a subgrid, where the browser has it, so the columns line up across the whole table. */

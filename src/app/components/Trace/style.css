@@ -58,6 +58,10 @@
 		background-color: var(--ui-border);
 		width: var(--ui-border-width);
 		min-height: var(--ui-space-3);
+
+		@media (forced-colors: active) {
+			background-color: CanvasText;
+		}
 	}
 	.ui-trace__body {
 		flex: 1;

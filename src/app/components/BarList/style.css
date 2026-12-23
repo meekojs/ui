@@ -68,6 +68,16 @@
 		}
 	}
 
+	@media (forced-colors: active) {
+		.ui-bar-list__bar {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+		.ui-bar-list__item > .ui-bar-list__bar > .ui-bar-list__indicator.ui-bar-list__indicator {
+			background-color: Highlight;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-bar-list__indicator {
 			transition: none;
