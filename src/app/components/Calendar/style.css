@@ -164,6 +164,22 @@
 		height: var(--ui-control-height-md);
 	}
 
+	/*
+	 * Forced colors drop the backgrounds: the chosen days and those of a range are filled with the colors of a selection,
+	 * and today is underlined, its border being as the one of every day there.
+	 */
+	@media (forced-colors: active) {
+		.ui-calendar__grid .ui-calendar__cell > .ui-calendar__day:is([data-selected], [data-in-range]) {
+			border-color: SelectedItem;
+			background-color: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+		.ui-calendar__day[data-today] {
+			text-decoration-line: underline;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-calendar__day {
 			transition: none;

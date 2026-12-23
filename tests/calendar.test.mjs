@@ -5,6 +5,14 @@ import { addMonths, addMonthsToDate, calendarFormats, calendarKeyTarget, chooseD
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules } from './helpers/ui-sheets.mjs'
+
+test('the chosen days, those of a range and today stay marked with forced colors', async () => {
+	const forced = (await sheetRules('components/Calendar/style.css')).filter(({ media }) => media === '(forced-colors: active)')
+	const chosen = forced.find(({ selector }) => selector.endsWith(':is([data-selected], [data-in-range])'))
+	assert.deepEqual([chosen?.declarations['background-color'], chosen?.declarations.color, chosen?.declarations['forced-color-adjust']], ['SelectedItem', 'SelectedItemText', 'none'])
+	assert.equal(forced.find(({ selector }) => selector === '.ui-calendar__day[data-today]')?.declarations['text-decoration-line'], 'underline')
+})
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
