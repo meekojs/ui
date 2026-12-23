@@ -1,0 +1,149 @@
+@import '../Button/style.css';
+
+/*
+ * A list and the detail of what is chosen in it, on a <UICard>, which brings the surface, the border and the radius; this
+ * sheet only shares its body between the two panes. From `64rem` both are side by side; below it only the one of
+ * `--detail` is shown. The headers, the body of the detail and its footer take their space from `--card-padding`; the
+ * rows of the list reach its edges. The headers and the footer stay; the bodies scroll.
+ */
+@layer ui.components {
+	.ui-split-view__list,
+	.ui-split-view__detail {
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+
+		&:focus {
+			outline-style: none;
+		}
+	}
+	/* The pane shown when there is room for one: the list, or the detail with `--detail`. */
+	.ui-split-view__list {
+		display: flex;
+	}
+	.ui-split-view__detail {
+		display: none;
+	}
+	.ui-split-view--detail > .ui-split-view__body > .ui-split-view__list {
+		display: none;
+	}
+	.ui-split-view--detail > .ui-split-view__body > .ui-split-view__detail {
+		display: flex;
+	}
+	.ui-split-view__list-header {
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+		border-block-end: var(--ui-border-width) solid var(--ui-border);
+		padding: var(--ui-space-2) var(--card-padding);
+		min-height: var(--ui-control-height-lg);
+	}
+	.ui-split-view__list-body,
+	.ui-split-view__detail-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.ui-split-view__detail-header {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: var(--ui-space-3);
+		border-block-end: var(--ui-border-width) solid var(--ui-border);
+		padding: var(--card-padding);
+	}
+	.ui-split-view__detail-body {
+		padding: var(--card-padding);
+	}
+	.ui-split-view__detail-footer {
+		flex: none;
+		border-block-start: var(--ui-border-width) solid var(--ui-border);
+		padding: var(--card-padding);
+	}
+	.ui-split-view__empty {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		padding: var(--card-padding);
+		min-height: 0;
+	}
+
+	/* From here both panes are on screen, whichever `detail` says. */
+	@media (width >= 64rem) {
+		.ui-split-view__list,
+		.ui-split-view--detail > .ui-split-view__body > .ui-split-view__list,
+		.ui-split-view__detail,
+		.ui-split-view--detail > .ui-split-view__body > .ui-split-view__detail {
+			display: flex;
+		}
+		.ui-split-view__list {
+			border-inline-end: var(--ui-border-width) solid var(--ui-border);
+		}
+		/* Without a header of its own, the strip of the detail is only for the button that goes back. */
+		.ui-split-view__detail-header--bare {
+			display: none;
+		}
+	}
+}
+
+/* The card, the button that goes back and the placeholders of the loading are components of their own. */
+@layer ui.compose {
+	.ui-split-view {
+		overflow: hidden;
+	}
+	.ui-split-view > .ui-split-view__body {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		gap: 0;
+		padding: 0;
+		min-height: 0;
+	}
+	@media (width >= 64rem) {
+		.ui-split-view--columns-balanced > .ui-split-view__body {
+			grid-template-columns: minmax(var(--ui-split-view-list-min-width), 1fr) minmax(var(--ui-split-view-detail-min-width), 1fr);
+		}
+		.ui-split-view--columns-list-narrow > .ui-split-view__body {
+			grid-template-columns: minmax(var(--ui-split-view-list-min-width), 0.78fr) minmax(var(--ui-split-view-detail-min-width), 1.22fr);
+		}
+		.ui-split-view--columns-list-wide > .ui-split-view__body {
+			grid-template-columns: minmax(var(--ui-split-view-list-min-width), 1.22fr) minmax(var(--ui-split-view-detail-min-width), 0.78fr);
+		}
+	}
+
+	/* Only where one pane is shown. Its arrow points to the start in both directions of the text. */
+	.ui-split-view__back {
+		align-self: flex-start;
+		margin-inline-start: calc(var(--ui-space-1) * -2);
+
+		&:dir(rtl) > svg {
+			scale: -1 1;
+		}
+	}
+	@media (width >= 64rem) {
+		.ui-split-view__back {
+			display: none;
+		}
+	}
+
+	.ui-split-view__skeleton {
+		gap: var(--ui-space-4);
+
+		> :first-child {
+			height: var(--ui-space-8);
+		}
+		> :nth-child(2) {
+			height: calc(var(--ui-space-1) * 20);
+		}
+		> :last-child {
+			height: calc(var(--ui-space-1) * 40);
+		}
+	}
+}

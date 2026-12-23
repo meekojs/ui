@@ -1,0 +1,160 @@
+@import '../Button/style.css';
+
+/*
+ * The toolbar over a <UITable>, and the footer with the selection and the pages. The table, the pages, the menu of columns
+ * and the checkboxes keep their own look; this sheet places them and styles what a data table adds: the sort button of a
+ * header and the dimming of the rows while they load.
+ */
+@layer ui.components {
+	.ui-data-table {
+		display: grid;
+		gap: var(--ui-space-3);
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+
+		/* The rows are dimmed, which does not move the layout, until the new ones arrive. */
+		& tbody {
+			transition: opacity var(--ui-duration-fast) ease;
+		}
+		&[data-loading] tbody {
+			opacity: var(--ui-opacity-disabled);
+		}
+	}
+	.ui-data-table__toolbar,
+	.ui-data-table__tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+	/* What the app adds with the `toolbar` snippet, and the menu of columns, at the end of the row. */
+	.ui-data-table__tools {
+		margin-inline-start: auto;
+	}
+	/* The header of a sortable column is a button that looks like its text: the arrow says the state. */
+	.ui-data-table__sort-button {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ui-space-1);
+		transition:
+			color var(--ui-duration-fast) ease,
+			background-color var(--ui-duration-fast) ease;
+		cursor: pointer;
+		margin: 0;
+		margin-inline-start: calc(var(--ui-space-1) * -1.5);
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background-color: transparent;
+		padding: var(--ui-space-0-5) var(--ui-space-1-5);
+		color: inherit;
+		font-family: inherit;
+		text-align: inherit;
+
+		&[data-sort] {
+			color: var(--ui-foreground);
+		}
+	}
+	@media (hover: hover) {
+		.ui-data-table__sort-button:hover {
+			color: var(--ui-foreground);
+		}
+	}
+	.ui-data-table__sort-icon {
+		flex-shrink: 0;
+		opacity: calc(var(--ui-opacity-visible) / 2);
+		width: var(--ui-space-4);
+		height: var(--ui-space-4);
+	}
+	[data-sort] > .ui-data-table__sort-icon {
+		opacity: var(--ui-opacity-visible);
+	}
+	.ui-data-table__columns {
+		display: grid;
+		gap: var(--ui-space-1);
+		margin: 0;
+		border: 0;
+		padding: 0;
+		min-width: 0;
+	}
+	.ui-data-table__footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2) var(--ui-space-4);
+	}
+	.ui-data-table__selection {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-data-table tbody,
+		.ui-data-table__sort-button {
+			transition: none;
+		}
+	}
+}
+
+/* What places or adjusts the components inside. */
+@layer ui.compose {
+	.ui-data-table__filter {
+		flex: 1;
+		width: 100%;
+		min-width: calc(var(--ui-space-1) * 40);
+	}
+	@media (width >= 40rem) {
+		.ui-data-table__filter {
+			max-width: var(--ui-container-xs);
+		}
+	}
+	/* The frame of the table: its container clips what scrolls. */
+	.ui-data-table__table {
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+	}
+	/* The label around the box makes the target larger than the box; it is not a row of a form. */
+	.ui-data-table__select-label {
+		align-items: center;
+		margin: calc(var(--ui-space-1) * -2);
+		padding: var(--ui-space-2);
+		min-height: 0;
+	}
+	.ui-data-table__column {
+		align-items: center;
+		border-radius: var(--ui-radius-sm);
+		padding-inline: var(--ui-space-2);
+		min-height: var(--ui-control-height-md);
+		font-size: var(--ui-font-size-md);
+	}
+	@media (hover: hover) {
+		.ui-data-table__column:hover:not(:has(:disabled)) {
+			background-color: var(--ui-hover);
+		}
+	}
+	@media (pointer: coarse) {
+		.ui-data-table__column {
+			min-height: var(--ui-control-height-lg);
+		}
+	}
+	.ui-data-table__pagination {
+		margin-inline-start: auto;
+	}
+}
+
+/*
+ * While the table sorts (`data-ui-table-sorting`, during its View Transition) each row is an element of its own that
+ * moves to its new place. Without `match-element` nothing is named and the change is immediate. The rest of the page does
+ * not animate (styles/view-transitions.css).
+ */
+@supports (view-transition-name: match-element) {
+	@layer ui.components {
+		html:active-view-transition-type(ui-table-sort) [data-ui-table-sorting] .ui-data-table__body-row {
+			view-transition-name: match-element;
+			view-transition-class: ui-table-row;
+		}
+	}
+}

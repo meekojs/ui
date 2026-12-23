@@ -906,7 +906,7 @@
 			"group": "data",
 			"summary": "Sort, filter, select, page and hide columns",
 			"since": "1.15.0",
-			"slots": ["base","toolbar","filter","tools","bodyRow","rowButton","table","sortButton","sortIcon","selectLabel","select","columns","column","footer","selection","pagination"],
+			"slots": ["base","footer","select","table","filter","toolbar","tools","bodyRow","rowButton","sortButton","sortIcon","selectLabel","columns","column","selection","pagination"],
 			"attributes": false,
 			"props": [
 				{"name":"rows","type":"readonly T[]","description":"Filas de datos; con `manual`, sólo las de la página actual.","required":true,"control":"none"},
@@ -2753,18 +2753,18 @@
 			"group": "structure",
 			"summary": "List and detail of the chosen row over a `UICard`",
 			"since": "1.16.0",
-			"slots": ["base","body","list","listHeader","listBody","detail","detailHeader","detailBody","detailFooter","empty","back"],
+			"slots": ["base","body","list","empty","detail","listHeader","back","listBody","detailHeader","detailBody","detailFooter"],
 			"attributes": false,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, la card, como su altura; equivale a `ui.base`.","control":"text"},
+				{"name":"listLabel","type":"string","description":"Nombre accesible del panel de la lista, una `<section>`.","required":true,"control":"text"},
+				{"name":"detailLabel","type":"string","description":"Nombre accesible del panel del detalle, una `<section>`.","required":true,"control":"text"},
+				{"name":"backLabel","type":"string","description":"Texto del botón que vuelve a la lista cuando sólo se ve un panel; por defecto, el texto `splitView.back` de los mensajes.","control":"text"},
+				{"name":"backIconOnly","type":"boolean","description":"Muestra sólo la flecha del botón que vuelve a la lista, con el texto de `backLabel` como nombre accesible y como `title`. Sirve en una pantalla estrecha, donde el texto quita sitio a la cabecera del detalle. `false` por defecto.","default":"false","since":"2.0.0","control":"boolean"},
 				{"name":"selected","type":"boolean","description":"Hay algo elegido: el detalle pinta `detailHeader`, `detail` y `detailFooter`. Con `false`, pinta `empty`. `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"loading","type":"boolean","description":"El detalle está cargando: lleva `aria-busy` y pinta el snippet `loading` o, sin él, unos marcadores de `<UISkeleton>`.","default":"false","control":"boolean"},
-				{"name":"padding","type":"sm | md | lg","description":"Espacio de las cabeceras, el cuerpo del detalle y el pie: `\"sm\"`, `\"md\"` o `\"lg\"`, el `padding` de la card; por defecto, el de la card (`\"md\"`, o el de `ui.defaults.card`).","control":"select","options":["sm","md","lg"]},
 				{"name":"columns","type":"balanced | list-narrow | list-wide","description":"Reparto del ancho desde `lg`: `\"balanced\"`, `\"list-narrow\"` (por defecto) o `\"list-wide\"`.","default":"list-narrow","control":"select","options":["balanced","list-narrow","list-wide"]},
-				{"name":"listLabel","type":"string","description":"Nombre accesible del panel de la lista, una `<section>`.","required":true,"control":"text"},
-				{"name":"backLabel","type":"string","description":"Texto del botón que vuelve a la lista cuando sólo se ve un panel; por defecto, el texto `splitView.back` de los mensajes.","control":"text"},
-				{"name":"detailLabel","type":"string","description":"Nombre accesible del panel del detalle, una `<section>`.","required":true,"control":"text"},
-				{"name":"backIconOnly","type":"boolean","description":"Muestra sólo la flecha del botón que vuelve a la lista, con el texto de `backLabel` como nombre accesible y como `title`. Sirve en una pantalla estrecha, donde el texto quita sitio a la cabecera del detalle. `false` por defecto.","default":"false","since":"2.0.0","control":"boolean"}
+				{"name":"padding","type":"sm | md | lg","description":"Espacio de las cabeceras, el cuerpo del detalle y el pie: `\"sm\"`, `\"md\"` o `\"lg\"`, el `padding` de la card; por defecto, el de la card (`\"md\"`, o el de `ui.defaults.card`).","control":"select","options":["sm","md","lg"]},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, la card, como su altura; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [
 				{"name":"model:detail","type":"boolean","default":"false","control":"boolean"}
