@@ -1,8 +1,8 @@
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIBlogPost } from '../types'
-import type { blogPostsTheme, UIBlogPostsLayout } from './theme'
 
-export type { UIBlogPostsLayout }
+/** Disposición de `UIBlogPosts`: `list`, en filas, o `grid`, en tarjetas. */
+export type UIBlogPostsLayout = 'list' | 'grid'
 
 /**
  * Snippets de `<UIBlogPosts>`.
@@ -35,8 +35,8 @@ export interface UIBlogPostsSnippets {
  * </UIPage>
  * ```
  */
-export type UIBlogPostsProps = UIThemeProps<
-	typeof blogPostsTheme,
+export type UIBlogPostsProps = UIPartProps<
+	'base' | 'list' | 'item' | 'image' | 'text' | 'title' | 'link' | 'description' | 'empty' | 'meta' | 'author' | 'tags',
 	{
 		/** Las entradas, en orden. */
 		readonly posts: readonly UIBlogPost[]

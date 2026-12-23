@@ -106,7 +106,7 @@ test('the links of UIHeader and UIFooter that open a new tab carry a notice for 
 	const script = "const items = [{ label: 'Docs', href: 'https://example.com', target: '_blank' }, { label: 'Blog', href: '/blog' }]; const groups = [{ title: 'Más', items }]"
 	for (const template of ['<UIHeader bind:items="items" />', '<UIFooter bind:groups="groups" />']) {
 		const html = await renderGroup(context, components, template, { script })
-		const notices = html.match(/<span class="sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span>/g) ?? []
+		const notices = html.match(/<span class="ui-sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span>/g) ?? []
 		// The header paints its links twice (bar and menu), the footer once; the link to the same tab never has one.
 		assert.equal(notices.length, template.includes('Header') ? 2 : 1, template)
 		assert.match(html, /<a href="\/blog"[^>]*>Blog<\/a>/)

@@ -293,7 +293,7 @@ const rawValues = {
 }
 /** A sheet without its accepted raw values, nor the empty shadow that stands for no shadow. */
 // The width of a media or container query is literal: it takes no variable.
-const withoutRawValues = ([name, css]) => [name, (rawValues[name] ?? []).reduce((left, value) => left.replace(value, ''), css.replaceAll('0 0 #0000', '').replaceAll(/@(?:media|container) \(width [<>=]+ \d+rem\)/g, ''))]
+const withoutRawValues = ([name, css]) => [name, (rawValues[name] ?? []).reduce((left, value) => left.replace(value, ''), css.replaceAll('0 0 #0000', '').replaceAll(/@(?:media|container(?: [\w-]+)?) \(width [<>=]+ \d+rem\)/g, ''))]
 
 test('component sheets and components have no colour, size, time or weight outside the tokens', async () => {
 	const sheets = (await componentSheets()).filter(([name]) => name !== 'reset.css').map(([name, css]) => withoutRawValues([name.replaceAll('\\', '/'), css]))

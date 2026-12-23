@@ -274,7 +274,7 @@
 			"group": "structure",
 			"summary": "Whole blog entry: title, author, date, cover, body, tags",
 			"since": "2.0.0",
-			"slots": ["meta","author","tags","base","header","title","description","details","actions","image","body","footer"],
+			"slots": ["base","body","details","footer","header","meta","title","image","description","actions","author","tags"],
 			"attributes": true,
 			"props": [
 				{"name":"title","type":"string","description":"Título de la entrada.","required":true,"control":"text"},
@@ -301,7 +301,7 @@
 			"group": "structure",
 			"summary": "List of blog entries in rows or cards, with date, author, tags, empty state",
 			"since": "2.0.0",
-			"slots": ["meta","author","tags","base","list","item","image","text","title","link","description","empty"],
+			"slots": ["base","link","meta","title","image","text","description","list","item","author","tags","empty"],
 			"attributes": false,
 			"props": [
 				{"name":"posts","type":"readonly UIBlogPost[]","description":"Las entradas, en orden.","required":true,"control":"none"},

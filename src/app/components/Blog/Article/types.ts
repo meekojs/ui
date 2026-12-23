@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIBlogAuthor, UIBlogImage, UIBlogTag } from '../types'
-import type { blogArticleTheme } from './theme'
 
 /**
  * Snippets de `<UIBlogArticle>`.
@@ -45,8 +44,8 @@ export interface UIBlogArticleSnippets {
  * ```
  */
 export type UIBlogArticleProps = Omit<ElementAttributes<'article'>, 'class' | 'title'> &
-	UIThemeProps<
-		typeof blogArticleTheme,
+	UIPartProps<
+		'base' | 'header' | 'title' | 'description' | 'details' | 'actions' | 'image' | 'body' | 'footer' | 'meta' | 'author' | 'tags',
 		{
 			/** Título de la entrada. */
 			readonly title: string
