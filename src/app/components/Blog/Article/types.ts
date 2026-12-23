@@ -38,8 +38,6 @@ export interface UIBlogArticleSnippets {
  * sólo si dice algo que el texto no.
  *
  * @since 2.0.0
- *
- * @since 2.0.0
  * @example
  * ```html
  * <UIPage>

@@ -30,8 +30,6 @@ export interface UIBlogPostsSnippets {
  * oye sólo ese texto como nombre; `label` nombra la lista y `headingLevel` ajusta el nivel de los títulos.
  *
  * @since 2.0.0
- *
- * @since 2.0.0
  * @example
  * ```html
  * <UIPage>
