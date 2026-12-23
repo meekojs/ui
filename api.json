@@ -1947,12 +1947,12 @@
 				{"name":"click","params":["event"]}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-icon-button"},
 				{"name":"icon"},
 				{"name":"tooltip"},
-				{"name":"badge"},
-				{"name":"badgeCount"},
-				{"name":"badgeDot"}
+				{"name":"badge","class":"ui-icon-button__badge"},
+				{"name":"badgeCount","class":"ui-icon-button__badge-count"},
+				{"name":"badgeDot","class":"ui-icon-button__badge-dot"}
 			],
 			"variables": []
 		},
@@ -3168,9 +3168,11 @@
 			],
 			"parts": [
 				{"name":"base"},
-				{"name":"trigger"}
+				{"name":"trigger","class":"ui-popover__trigger"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-popover-max-height","default":"min(20rem, 70dvh)"}
+			]
 		},
 		"UIPostMeta": {
 			"group": "structure",
@@ -4451,7 +4453,7 @@
 			],
 			"parts": [
 				{"name":"base"},
-				{"name":"trigger"}
+				{"name":"trigger","class":"ui-tooltip__trigger"}
 			],
 			"variables": []
 		},
