@@ -124,7 +124,7 @@ export const presets: Readonly<Record<string, Preset>> = {
 	Tabs: { ...wide, wired: ['id'], values: { label: 'Ajustes' } },
 	TextLink: { values: { href: '#guia' } },
 	Textarea: { wired: ['describedBy'] },
-	Toast: { ...overlay, values: { title: 'Cambios guardados', description: 'Ya están publicados.', color: 'success', duration: 0 } },
+	Toast: { ...overlay, ...wide, values: { title: 'Cambios guardados', description: 'Ya están publicados.', color: 'success' } },
 	ToggleGroup: { values: { label: 'Alineación' } },
 	Tooltip: { ...overlay, values: { text: 'Se publica al guardar' } },
 	Tour: { ...overlay },

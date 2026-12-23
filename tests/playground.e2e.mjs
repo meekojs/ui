@@ -188,6 +188,19 @@ test('every component of api.json has a demo that renders without errors', { tim
 	assert.deepEqual(failures, [], failures.join('\n\n'))
 })
 
+test('the demo of UIToast stacks up to the limit, and never two toasts in the same place', { timeout: 120_000 }, async () => {
+	const { page, problems } = await openPage()
+	await page.goto(`${origin}/toast`, { waitUntil: 'networkidle' })
+	const stage = await stageOf(page)
+	const alone = stage.locator('[popover]:not([aria-live])')
+	assert.equal(await alone.count(), 1)
+	for (let click = 0; click < 8; click++) await stage.getByRole('button', { name: 'Mostrar aviso' }).click()
+	assert.equal(await stage.locator('[popover][aria-live] > div').count(), 5)
+	assert.equal(await alone.count(), 0)
+	assert.deepEqual(problems, [])
+	await page.close()
+})
+
 test('a control changes the component and the address, and reloading keeps it', { timeout: 120_000 }, async () => {
 	const { page, problems } = await openPage()
 	await page.goto(`${origin}/button`, { waitUntil: 'networkidle' })
