@@ -26,9 +26,6 @@
 		height: 0;
 		pointer-events: none;
 	}
-	.ui-context-menu__shortcut {
-		margin-inline-start: var(--ui-space-4);
-	}
 }
 
 /*

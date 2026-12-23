@@ -48,6 +48,11 @@
 	.ui-menu__label {
 		flex: 1;
 		min-width: 0;
+
+		/* On the text: a <kbd> is always left to right, and its own margin would change sides in a page that is not. */
+		&:has(+ kbd) {
+			margin-inline-end: var(--ui-space-4);
+		}
 	}
 	.ui-menu__description {
 		display: block;
@@ -65,7 +70,6 @@
 	}
 	/* A reminder after the text, not a keycap. */
 	.ui-menu__shortcut {
-		margin-inline-start: var(--ui-space-4);
 		border: 0;
 		border-radius: 0;
 		background-color: transparent;

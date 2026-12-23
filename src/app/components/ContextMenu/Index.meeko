@@ -323,7 +323,6 @@
 				><Kbd
 					if:when="item.shortcut"
 					size="sm"
-					class="ui-context-menu__shortcut"
 					bind:keys="keysOf(item.shortcut ?? '')"
 			/></template>
 		</snippet>

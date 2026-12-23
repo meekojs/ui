@@ -111,3 +111,16 @@ test('a content at the left or the right of its trigger keeps its distance in bo
 	)
 	assert.deepEqual(Object.fromEntries(gaps), { 'ltr-left': 6, 'ltr-right': 6, 'rtl-left': 6, 'rtl-right': 6 })
 })
+
+test('the shortcut of a menu item is at the end of the row in both directions', async (context) => {
+	const item = '<div class="ui-menu__item" style="width: 200px"><span class="ui-menu__label">Renombrar</span><kbd class="ui-menu__shortcut">F2</kbd></div>'
+	const page = await openSheets(context, `<div dir="ltr">${item}</div><div dir="rtl">${item}</div>`)
+	const [ltr, rtl] = await page.locator('.ui-menu__item').evaluateAll((rows) =>
+		rows.map((row) => {
+			const [box, label, keys] = [row, ...row.children].map((element) => element.getBoundingClientRect())
+			return globalThis.getComputedStyle(row).direction === 'rtl' ? { edge: keys.left - box.left, gap: label.left - keys.right } : { edge: box.right - keys.right, gap: keys.left - label.right }
+		}),
+	)
+	assert.equal(ltr.gap, 16)
+	assert.deepEqual(rtl, ltr)
+})
