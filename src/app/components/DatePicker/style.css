@@ -1,0 +1,25 @@
+/*
+ * A date field with a button at its end that opens a calendar in a popover. The field is that of UIDateField and the
+ * button is the square at the end of a field, as the one of a password with `reveal`; here they only make room.
+ */
+@import '../Input/style.css';
+@import '../Popover/style.css';
+
+@layer ui.components {
+	.ui-date-picker {
+		display: block;
+		position: relative;
+		width: 100%;
+	}
+}
+
+@layer ui.compose {
+	.ui-input.ui-date-picker__input {
+		padding-inline-end: var(--_size-height);
+	}
+	/* As wide as the calendar, and taller than a list: six weeks and their header. */
+	.ui-date-picker__popover {
+		width: auto;
+		max-height: 90dvh;
+	}
+}

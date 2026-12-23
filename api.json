@@ -626,19 +626,19 @@
 				{"name":"change","params":["value"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"months"},
-				{"name":"month"},
-				{"name":"header"},
-				{"name":"title"},
-				{"name":"nav"},
-				{"name":"navSpacer"},
-				{"name":"navIcon"},
-				{"name":"grid"},
-				{"name":"weekday"},
-				{"name":"cell"},
-				{"name":"day"},
-				{"name":"empty"}
+				{"name":"base","class":"ui-calendar"},
+				{"name":"header","class":"ui-calendar__header"},
+				{"name":"nav","class":"ui-calendar__nav"},
+				{"name":"title","class":"ui-calendar__title"},
+				{"name":"grid","class":"ui-calendar__grid"},
+				{"name":"empty","class":"ui-calendar__empty"},
+				{"name":"months","class":"ui-calendar__months"},
+				{"name":"month","class":"ui-calendar__month"},
+				{"name":"navSpacer","class":"ui-calendar__nav-spacer"},
+				{"name":"navIcon","class":"ui-calendar__nav-icon"},
+				{"name":"weekday","class":"ui-calendar__weekday"},
+				{"name":"cell","class":"ui-calendar__cell"},
+				{"name":"day","class":"ui-calendar__day"}
 			],
 			"variables": []
 		},
@@ -1381,7 +1381,7 @@
 			"group": "forms",
 			"summary": "`UIDateField` plus a calendar popover",
 			"since": "1.15.0",
-			"notes": "Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name` y valida `min`, `max` y `required` en el formulario) más, al final del campo, un botón que abre un `<UICalendar>` en un `<UIPopover>`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. El valor es un texto `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. El aspecto del campo es la receta `inputTheme` (`variant`, `color`, `size` y `radius`). Para un rango, `<UIDateRange>` o `<UICalendar mode=\"range\">`.",
+			"notes": "Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name` y valida `min`, `max` y `required` en el formulario) más, al final del campo, un botón que abre un `<UICalendar>` en un `<UIPopover>`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. El valor es un texto `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. El campo se ve como el de `<UIInput>` (`variant`, `color`, `size` y `radius`). Para un rango, `<UIDateRange>` o `<UICalendar mode=\"range\">`.",
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Alto del campo y ancho del botón, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
@@ -1408,10 +1408,10 @@
 				{"name":"change","params":["value"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"input"},
-				{"name":"trigger"},
-				{"name":"popover"}
+				{"name":"base","class":"ui-date-picker"},
+				{"name":"input","class":"ui-date-picker__input"},
+				{"name":"popover","class":"ui-date-picker__popover"},
+				{"name":"trigger","class":"ui-date-picker__trigger"}
 			],
 			"variables": []
 		},
@@ -1451,18 +1451,18 @@
 				{"name":"change","params":["range"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"legend"},
-				{"name":"fields"},
-				{"name":"field"},
-				{"name":"fieldLabel"},
-				{"name":"input"},
-				{"name":"trigger"},
-				{"name":"popover"},
-				{"name":"panel"},
-				{"name":"presets"},
-				{"name":"preset"},
-				{"name":"error"}
+				{"name":"base","class":"ui-date-range"},
+				{"name":"input","class":"ui-date-range__input"},
+				{"name":"legend","class":"ui-date-range__legend"},
+				{"name":"popover","class":"ui-date-range__popover"},
+				{"name":"panel","class":"ui-date-range__panel"},
+				{"name":"trigger","class":"ui-date-range__trigger"},
+				{"name":"error","class":"ui-date-range__error"},
+				{"name":"field","class":"ui-date-range__field"},
+				{"name":"fields","class":"ui-date-range__fields"},
+				{"name":"fieldLabel","class":"ui-date-range__field-label"},
+				{"name":"presets","class":"ui-date-range__presets"},
+				{"name":"preset","class":"ui-date-range__preset"}
 			],
 			"variables": []
 		},
