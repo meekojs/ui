@@ -1,12 +1,12 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UILinkTargetProps } from '../../types/action'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIIconName } from '../IconButton/types'
 import type { UILinkAnchorProps, UILinkOptionalRouteProps, UILinkRouteProps } from '../Link/types'
-import type { traceTheme, UITraceStatus } from './theme'
 
-export type { UITraceStatus }
+/** Estado de un paso: `pending`, `running`, `done` o `error`. */
+export type UITraceStatus = 'pending' | 'running' | 'done' | 'error'
 
 /** Un paso de `<UITrace>` sin destino: su título no es un enlace. */
 interface UITraceStaticProps {
@@ -95,7 +95,7 @@ export interface TraceSnippets {
  * Un paso con `detail` se pliega: es un `<details>` nativo, que se abre con el teclado y sin JavaScript, con el texto del
  * detalle o, con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con
  * `openable`, un botón que emite `open`; si además tiene detalle, el título es el resumen y el destino pasa a un botón de
- * icono a su lado. Su aspecto es la receta `traceTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus slots: `base`,
+ * icono a su lado. `ui` añade clases a sus partes: `base`,
  * `list`, `item`, `rail`, `marker`, `line`, `body`, `row`, `title`, `link`, `description`, `summary`, `chevron`, `detail`,
  * `action` y `live`. Los demás atributos, como `id`, llegan a la raíz.
  *
@@ -108,8 +108,8 @@ export interface TraceSnippets {
  * ```
  */
 export type UITraceProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof traceTheme,
+	UIPartProps<
+		'base' | 'list' | 'item' | 'rail' | 'marker' | 'line' | 'body' | 'row' | 'title' | 'link' | 'description' | 'summary' | 'chevron' | 'detail' | 'action' | 'live',
 		{
 			/** Los pasos, en orden. Cada uno lleva `id`, `title` y, opcionalmente, `description`, `status`, `icon`, `detail`, `open`, `openable` y un destino (`href` o `to`). */
 			readonly items: readonly UITraceItem[]

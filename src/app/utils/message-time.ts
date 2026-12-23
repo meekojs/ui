@@ -2,7 +2,7 @@ import type { ReadonlySignal } from '@meekojs/meeko'
 
 import { signal } from '@meekojs/meeko'
 
-import type { UIMessageTimeFormat } from '../components/Message/theme'
+import type { UIMessageTimeFormat } from '../components/Message/types'
 
 const minute = 60_000
 const hour = 60 * minute

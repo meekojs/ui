@@ -1,9 +1,15 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { messageTheme, UIMessageAlign, UIMessageStatus, UIMessageTimeFormat } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIMessageAlign, UIMessageStatus, UIMessageTimeFormat }
+/** Lado del autor de un mensaje: `start` (otra persona) o `end` (el propio mensaje). */
+export type UIMessageAlign = 'start' | 'end'
+
+/** Formato de la hora de un mensaje: `time`, `date`, `datetime` o `relative`. */
+export type UIMessageTimeFormat = 'time' | 'date' | 'datetime' | 'relative'
+
+/** Estado de entrega de un mensaje propio: `sending`, `sent`, `delivered`, `read` o `failed`. */
+export type UIMessageStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed'
 
 /**
  * Snippets de `<UIMessage>`.
@@ -43,7 +49,7 @@ export interface MessageSnippets {
  * documento (`timeFormat`: `time`, `date`, `datetime` o `relative`); el servidor la escribe en UTC (o en `timeZone`) y el
  * navegador la corrige al hidratar, así que pasa `timeZone` si importa verla bien antes. Las acciones esperan invisibles
  * pero alcanzables hasta que el puntero o el foco entran en el mensaje. Los demás atributos, como `id` o `aria-posinset`,
- * llegan al `<article>`. `ui` añade clases a sus slots: `base`, `avatar`, `body`, `header`, `author`, `time`, `content`,
+ * llegan al `<article>`. `ui` añade clases a sus partes: `base`, `avatar`, `body`, `header`, `author`, `time`, `content`,
  * `footer`, `status` y `actions`.
  *
  * @since 1.15.0
@@ -56,8 +62,8 @@ export interface MessageSnippets {
  * ```
  */
 export type UIMessageProps = Omit<ElementAttributes<'article'>, 'class'> &
-	UIThemeProps<
-		typeof messageTheme,
+	UIPartProps<
+		'base' | 'avatar' | 'body' | 'header' | 'author' | 'time' | 'content' | 'footer' | 'status' | 'actions',
 		{
 			/** Lado del autor: `start` o `end`; `"start"` por defecto. */
 			readonly align?: UIMessageAlign
@@ -73,7 +79,7 @@ export type UIMessageProps = Omit<ElementAttributes<'article'>, 'class'> &
 			readonly timeZone?: string
 			/** Estado de entrega, para el propio mensaje: `sending`, `sent`, `delivered`, `read` o `failed`. Se escribe en el pie. */
 			readonly status?: UIMessageStatus
-			/** Mensaje que sigue a otro del mismo autor: sin avatar (deja su hueco) y con la cabecera sólo para los lectores de pantalla. */
+			/** Mensaje que sigue a otro del mismo autor: sin avatar (deja su hueco) y con la cabecera sólo para los lectores de pantalla; `false` por defecto. */
 			readonly continued?: boolean
 			/** Nombre accesible del artículo cuando no hay `author`. */
 			readonly label?: string

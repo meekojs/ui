@@ -1,9 +1,12 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { bubbleTheme, UIBubbleAlign, UIBubbleVariant } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIBubbleAlign, UIBubbleVariant }
+/** Tratamiento visual de una burbuja: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`. */
+export type UIBubbleVariant = 'default' | 'primary' | 'soft' | 'outline' | 'ghost' | 'danger'
+
+/** Lado del autor de una burbuja: `start` (otra persona) o `end` (el propio mensaje). */
+export type UIBubbleAlign = 'start' | 'end'
 
 /**
  * Snippets de `<UIBubble>`.
@@ -33,7 +36,7 @@ export interface BubbleSnippets {
  * `<UIProse>`; el snippet `reactions` cuelga chips del borde inferior. Con `collapsible`, un contenido más largo que
  * `maxLines` líneas se pliega con puntos suspensivos y un botón «Ver más» (`aria-expanded` y `aria-controls`); sin
  * JavaScript, o si cabe, se ve entero y sin botón. Es un `<div>`: la semántica del mensaje la pone `<UIMessage>`. Los
- * demás atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `content`, `toggle` y
+ * demás atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus partes: `base`, `content`, `toggle` y
  * `reactions`.
  *
  * @since 1.15.0
@@ -44,8 +47,8 @@ export interface BubbleSnippets {
  * ```
  */
 export type UIBubbleProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof bubbleTheme,
+	UIPartProps<
+		'base' | 'content' | 'toggle' | 'reactions',
 		{
 			/** Tratamiento visual: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`; `"default"` por defecto. */
 			readonly variant?: UIBubbleVariant

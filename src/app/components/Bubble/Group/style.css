@@ -1,0 +1,36 @@
+/* Bubbles of the same author one after the other. */
+@layer ui.components {
+	.ui-bubble-group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-0-5);
+		margin: 0;
+		min-width: 0;
+	}
+	.ui-bubble-group--align-start {
+		align-items: flex-start;
+	}
+	.ui-bubble-group--align-end {
+		align-items: flex-end;
+	}
+}
+
+/* The bubbles that touch another one square the corner of the side of the author, so that the stack reads as one speech. */
+@layer ui.compose {
+	.ui-bubble-group--align-start {
+		> :not(:first-child) {
+			border-start-start-radius: var(--ui-radius-sm);
+		}
+		> :not(:last-child) {
+			border-end-start-radius: var(--ui-radius-sm);
+		}
+	}
+	.ui-bubble-group--align-end {
+		> :not(:first-child) {
+			border-start-end-radius: var(--ui-radius-sm);
+		}
+		> :not(:last-child) {
+			border-end-end-radius: var(--ui-radius-sm);
+		}
+	}
+}

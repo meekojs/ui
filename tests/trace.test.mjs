@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { traceStatusTheme, traceTheme } from '../dist/app/components/Trace/theme.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { traceIconPath, traceIcons, traceStatusText, traceSummary } from '../dist/app/utils/trace.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 /** The page as the browser reads its attributes: `[&>*]` is written `[&amp;&gt;*]` in the markup. */
 const unescape = (html) => html.replaceAll('&amp;', '&').replaceAll('&gt;', '>')
@@ -15,6 +15,7 @@ const steps = `[
 	{ id: 'read', title: 'Leer', status: 'pending' },
 	{ id: 'source', title: 'Documentación' }
 ]`
+const sheet = () => sheetRules('components/Trace/style.css')
 const render = async (context, attributes = '', body = '', items = steps) => unescape(await renderComponent(context, 'Trace', `<Component bind:items="${items}" ${attributes}>${body}</Component>`))
 /** The opening tags of `name`, reading the quoted attributes whole: a class can hold a `>`. */
 const tagsOf = (html, name) => [...html.matchAll(new RegExp(`<${name}(?:"[^"]*"|[^">])*>`, 'g'))].map((match) => match[0])
@@ -82,13 +83,14 @@ test('a trace is an ordered list named by label, with one step per item and a li
 	const [list] = tagsOf(html, 'ol')
 	assert.match(list, /\saria-label="Pasos"/)
 	assert.equal(itemsOf(html).length, 4)
-	assert.equal(tagsOf(html, 'li').filter((tag) => /group\/step/.test(tag)).length, 4)
-	const lines = tagsOf(html, 'span').filter((tag) => /\bbg-ui-border\b/.test(tag))
+	assert.equal(tagsOf(html, 'li').filter((tag) => /class="ui-trace__item[ "]/.test(tag)).length, 4)
+	const lines = tagsOf(html, 'span').filter((tag) => /class="ui-trace__line[ "]/.test(tag))
 	assert.equal(lines.length, 4)
 	assert.ok(
-		lines.every((tag) => /aria-hidden="true"/.test(tag) && /group-last\/step:hidden/.test(tag)),
+		lines.every((tag) => /aria-hidden="true"/.test(tag)),
 		'decorative, and the last step has none',
 	)
+	assert.equal(styleOf(await sheet(), '.ui-trace__item:last-child > .ui-trace__rail > .ui-trace__line').display, 'none')
 	assert.match(await render(context, 'label="Razonamiento"'), /<ol[^>]*\saria-label="Razonamiento"/)
 	const named = await render(context, 'labelledBy="heading"')
 	assert.match(named, /<ol[^>]*\saria-labelledby="heading"/)
@@ -97,14 +99,14 @@ test('a trace is an ordered list named by label, with one step per item and a li
 
 test('the status of each step is text for a reader, and only the running step is the current one', { timeout: 30_000 }, async (context) => {
 	const [plan, search, read, source] = itemsOf(await render(context))
-	assert.match(plan, /<span class="sr-only"[^>]*>, Completado<\/span>/)
-	assert.match(search, /<span class="sr-only"[^>]*>, En curso<\/span>/)
-	assert.match(read, /<span class="sr-only"[^>]*>, Pendiente<\/span>/)
+	assert.match(plan, /<span class="ui-sr-only"[^>]*>, Completado<\/span>/)
+	assert.match(search, /<span class="ui-sr-only"[^>]*>, En curso<\/span>/)
+	assert.match(read, /<span class="ui-sr-only"[^>]*>, Pendiente<\/span>/)
 	assert.doesNotMatch(source, /sr-only/, 'a step without status says none')
 	const html = await render(context)
 	assert.equal([...html.matchAll(/aria-current="step"/g)].length, 1)
 	assert.match(search, /^[^>]*\saria-current="step"/)
-	assert.match(await render(context, '', '', `[{ id: 'a', title: 'Falla', status: 'error' }]`), /<span class="sr-only"[^>]*>, Error<\/span>/)
+	assert.match(await render(context, '', '', `[{ id: 'a', title: 'Falla', status: 'error' }]`), /<span class="ui-sr-only"[^>]*>, Error<\/span>/)
 })
 
 test('the marker says the status: a spinner while it runs, a check when done, a cross on error and a dot while it waits', { timeout: 30_000 }, async (context) => {
@@ -115,26 +117,34 @@ test('the marker says the status: a spinner while it runs, a check when done, a 
 	assert.match(source, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	const error = (await render(context, '', '', `[{ id: 'a', title: 'Falla', status: 'error' }]`)).split('<li')[1]
 	assert.match(error, /\btone-danger\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m4\.5 4\.5 7 7M11\.5 4\.5l-7 7"/)
-	assert.match(error, /<p class="[^"]*\btext-tone-11\b/, 'the title of a failed step is red')
-	assert.match(read, /<p class="[^"]*\btext-ui-muted\b/, 'the title of a waiting step is muted')
+	const rules = await sheet()
+	assert.match(error, /<p class="ui-trace__title tone-danger"/, 'the title of a failed step is red')
+	assert.equal(styleOf(rules, '.ui-trace__title.tone-danger').color, 'var(--ui-tone-11)')
+	assert.match(read, /^[^>]*\sdata-status="pending"/)
+	assert.equal(styleOf(rules, ".ui-trace__item[data-status='pending'] .ui-trace__title").color, 'var(--ui-foreground-muted)', 'the title of a waiting step is muted')
 })
 
 test('a step with an icon of its own shows it, and pulses instead of turning while it runs', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, '', '', `[{ id: 'a', title: 'Buscar', status: 'running', icon: 'globe' }, { id: 'b', title: 'Calcular', status: 'done', icon: 'M2 2h12' }]`)
 	const [first, second] = itemsOf(html)
-	assert.match(first, /\banimate-pulse\b[^"]*\bmotion-reduce:animate-none\b/)
+	assert.match(first, /\bui-trace__marker--pulse\b/)
+	const rules = await sheet()
+	assert.match(styleOf(rules, '.ui-trace__marker--pulse').animation, /^ui-trace-pulse /)
+	assert.ok(rules.some(({ selector, media, declarations }) => selector === '.ui-trace__marker--pulse' && media === '(prefers-reduced-motion: reduce)' && declarations.animation === 'none'))
 	assert.match(first, /<path d="M8 14\.25A6\.25/)
-	assert.doesNotMatch(first, /animate-spin/)
+	assert.doesNotMatch(first, /ui-spinner-ring/)
 	assert.match(second, /<path d="M2 2h12"/)
-	assert.doesNotMatch(second, /animate-pulse/)
+	assert.doesNotMatch(second, /ui-trace__marker--pulse/)
 })
 
 test('a step with a detail is a native <details>: its title is the summary, and the detail is its text or the snippet', { timeout: 30_000 }, async (context) => {
 	const html = await render(context)
 	const [plan] = itemsOf(html)
-	assert.match(plan, /<details class="[^"]*"[^>]*><summary class="[^"]*\bcursor-pointer\b[^"]*\blist-none\b/)
-	assert.match(plan, /<summary[^>]*>[\s\S]*Planificar[\s\S]*Completado[\s\S]*Tres pasos[\s\S]*<svg[^>]*-rotate-90[^>]*>/, 'the title, its status and its description are the summary, with the chevron')
-	assert.match(plan, /<\/summary><div class="[^"]*\bmt-2\b[^"]*"[^>]*>\s*Buscar, leer y resumir\.<\/div>/)
+	assert.match(plan, /<details class="[^"]*"[^>]*><summary class="ui-trace__summary ui-focus-ring"/)
+	const summary = styleOf(await sheet(), '.ui-trace__summary')
+	assert.deepEqual([summary.cursor, summary['list-style']], ['pointer', 'none'])
+	assert.match(plan, /<summary[^>]*>[\s\S]*Planificar[\s\S]*Completado[\s\S]*Tres pasos[\s\S]*<svg[^>]*ui-chevron[^>]*>/, 'the title, its status and its description are the summary, with the chevron')
+	assert.match(plan, /<\/summary><div class="ui-trace__detail"[^>]*>\s*Buscar, leer y resumir\.<\/div>/)
 	assert.doesNotMatch(plan, /<details[^>]*\sopen\b/)
 	assert.equal([...html.matchAll(/<details\b/g)].length, 1, 'only the step that has a detail folds')
 	const open = await render(context, '', '', `[{ id: 'a', title: 'Llamada', detail: 'x', open: true }]`)
@@ -165,29 +175,28 @@ test('a step with a destination has a link in its title, and a step that folds g
 
 test('an openable step is a button in its title', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, '', '', `[{ id: 'a', title: 'Abrir resultado', status: 'done', openable: true }]`)
-	assert.match(html, /<button type="button" class="[^"]*\bunderline\b[^"]*"[^>]*>\s*Abrir resultado\s*<\/button>/)
+	assert.match(html, /<button type="button" class="ui-trace__link"[^>]*>\s*Abrir resultado\s*<\/button>/)
+	assert.equal(styleOf(await sheet(), '.ui-trace__link')['text-decoration-line'], 'underline')
 	assert.doesNotMatch(html, /<a\b/)
 })
 
 test('the region of status holds the summary of the process, and announce=false takes it out', { timeout: 30_000 }, async (context) => {
-	assert.match(await render(context), /<p role="status" class="sr-only"[^>]*>En curso: Buscar en la web, paso 2 de 4<\/p>/)
-	assert.match(await render(context, '', '', `[{ id: 'a', title: 'Uno', status: 'done' }, { id: 'b', title: 'Dos', status: 'done' }]`), /<p role="status" class="sr-only"[^>]*>Completados los 2 pasos<\/p>/)
-	assert.match(await render(context, '', '', `[{ id: 'a', title: 'Uno', status: 'pending' }]`), /<p role="status" class="sr-only"[^>]*><\/p>/, 'it exists, empty, before anything runs')
+	assert.match(await render(context), /<p role="status" class="ui-trace__live ui-sr-only"[^>]*>En curso: Buscar en la web, paso 2 de 4<\/p>/)
+	assert.match(await render(context, '', '', `[{ id: 'a', title: 'Uno', status: 'done' }, { id: 'b', title: 'Dos', status: 'done' }]`), /<p role="status" class="ui-trace__live ui-sr-only"[^>]*>Completados los 2 pasos<\/p>/)
+	assert.match(await render(context, '', '', `[{ id: 'a', title: 'Uno', status: 'pending' }]`), /<p role="status" class="ui-trace__live ui-sr-only"[^>]*><\/p>/, 'it exists, empty, before anything runs')
 	assert.doesNotMatch(await render(context, 'bind:announce="false"'), /role="status"/)
 	assert.equal([...(await render(context)).matchAll(/role="status"/g)].length, 1, 'one region for the whole list, not one per step')
 })
 
-test('class and ui add to the recipe, and the status paints the marker and the title', { timeout: 30_000 }, async (context) => {
+test('class and ui add to the parts, and the status paints the marker and the title', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, "class=\"mine\" bind:ui=\"{ list: 'my-list', marker: 'my-marker', line: 'my-line' }\"")
-	assert.match(html, /^<div class="[^"]*\bfont-sans\b[^"]* mine"/)
-	assert.match(html, /<ol[^>]*class="[^"]*\blist-none\b[^"]* my-list"/)
+	assert.match(html, /^<div class="[^"]*\bui-trace\b[^"]* mine"/)
+	assert.match(html, /<ol[^>]*class="[^"]*\bui-trace__list\b[^"]* my-list"/)
 	assert.equal([...html.matchAll(/ my-marker"/g)].length, 4)
 	assert.equal([...html.matchAll(/ my-line"/g)].length, 4)
-	assert.ok(traceTheme().marker().split(' ').includes('size-(--ui-trace-marker-size)'))
-	assert.ok(traceStatusTheme({ status: 'running' }).marker().split(' ').includes('tone-primary'))
-	assert.ok(traceStatusTheme({ status: 'error' }).title().split(' ').includes('tone-danger'))
-	assert.equal(traceStatusTheme({ status: 'done' }).title(), '')
-	assert.ok(!('status' in (traceTheme.variants ?? {})), 'the status is not a prop of the list')
+	const rules = await sheet()
+	assert.equal(styleOf(rules, '.ui-trace__marker').width, 'var(--ui-trace-marker-size)')
+	assert.equal(styleOf(rules, '.ui-trace__marker:is(.tone-primary, .tone-success, .tone-danger)').color, 'var(--ui-tone-11)')
 })
 
 test('the texts are in the messages, per language, and ui.defaults.trace is validated', () => {
