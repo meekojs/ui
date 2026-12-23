@@ -212,9 +212,11 @@
 	const selection = computed(() => fillMessage(text.selected, { selected: format.format(selected.value.length), total: format.format(selectionTotal.value) }))
 
 	/** The first visible column of a row, as text: the name that its checkbox gives the row. */
-	const nameOf = (row: Row): string => props.rowLabel?.(typed(row)) ?? (visibleColumns.value[0] ? dataTableText(row, visibleColumns.value[0]) : String(keyOf(row)))
-	/** What the table asks for the name of the button of a row; without `rowLabel`, it uses the text of the cell. */
-	const pressedName = computed(() => (props.rowLabel ? (row: Row): string => props.rowLabel!(typed(row)) : undefined))
+	/** The name of a row, for its checkbox and its button: `rowLabel`, or its row header as the table shows it. */
+	function nameOf(row: Row): string {
+		const header = visibleColumns.value.find((column) => column.rowHeader) ?? visibleColumns.value[0]
+		return props.rowLabel?.(typed(row)) ?? (header ? dataTableText(row, header) : String(keyOf(row)))
+	}
 	/** The press of a row is passed on only if someone listens, so the table without it keeps its markup. */
 	const pressed = computed(() => (emit.hasListener('rowClick') ? (row: Row): void => emit('rowClick', typed(row)) : undefined))
 	const rowName = (row: Row): string => fillMessage(text.selectRow, { row: nameOf(row) })
@@ -360,7 +362,7 @@
 			bind:surface="props.surface"
 			bind:rowSelected="props.selectable ? isSelected : undefined"
 			bind:columnSort="columnSort"
-			bind:rowLabel="pressedName.value"
+			bind:rowLabel="nameOf"
 			bind:onRowClick="pressed.value"
 			bind:ui="{ base: part('ui-data-table__table', theme.ui.table), bodyRow: part('ui-data-table__body-row', theme.ui.bodyRow), rowButton: part('ui-data-table__row-button', theme.ui.rowButton) }"
 		>

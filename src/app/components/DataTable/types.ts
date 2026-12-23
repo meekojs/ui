@@ -178,7 +178,7 @@ export type UIDataTableProps<T extends object> = UIPartProps<
 		loading?: boolean
 		/**
 		 * El nombre de una fila: el de su casilla («Seleccionar Ana») y el de su botón con `on:rowClick`; por defecto, el
-		 * texto de la primera columna visible en la casilla, y en el botón, el valor de la celda que lo contiene.
+		 * texto de la columna con `rowHeader` o, sin ella, el de la primera visible.
 		 *
 		 * @since 2.2.0 también nombra el botón de la fila.
 		 */

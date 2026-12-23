@@ -58,11 +58,11 @@
 			bind:class="['ui-message__avatar', theme.ui.avatar]"
 		>
 			<render
-				if:when="!continued && snippets.avatar"
+				if:when="!following.value && snippets.avatar"
 				snippet="snippets.avatar"
 			/>
 			<Avatar
-				if:when="!continued && !snippets.avatar"
+				if:when="!following.value && !snippets.avatar"
 				bind:name="author"
 				bind:src="avatar"
 				bind:decorative="Boolean(author)"

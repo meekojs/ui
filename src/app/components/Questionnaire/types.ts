@@ -77,8 +77,7 @@ export type UIQuestionnaireAnswers = Readonly<Record<string, UIQuestionnaireAnsw
  * Sin JavaScript es un `<form>` con todas las preguntas a la vista, que se envía a `action` con `method` y la
  * validación nativa. Con JavaScript muestra una cada vez, con una barra de progreso y los botones Anterior, Saltar
  * (sólo en una `skippable` que no sea `required`), Siguiente y, al final, Enviar. Una `required` sin responder no deja
- * avanzar. La validación del script sólo mira `required`: el formato de un `email` o una `url` compruébalo en el
- * servidor.
+ * avanzar, ni tampoco un `inputType` con otro formato: el mensaje es el del navegador, como en un envío nativo.
  *
  * `model:answers` son las respuestas por `name`, y `model:step`, el paso actual desde 0; con `summary` hay un último
  * paso, el resumen, con un botón para editar cada respuesta. Sin `action` el envío nativo se cancela y las respuestas

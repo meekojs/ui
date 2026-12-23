@@ -26,11 +26,6 @@ export function questionnaireError(item: Pick<UIQuestionnaireItem, 'required'>, 
 	return item.required === true && !questionnaireAnswered(value) ? 'required' : undefined
 }
 
-/** The position of the first question whose answer is not valid, or `-1` if every one is. */
-export function questionnaireFirstInvalid(items: readonly UIQuestionnaireItem[], answers: UIQuestionnaireAnswers): number {
-	return items.findIndex((item) => questionnaireError(item, answers[item.name]) !== undefined)
-}
-
 /** The answers of the questions that were answered, in the order of the questions: what the form sends. */
 export function questionnaireClean(items: readonly UIQuestionnaireItem[], answers: UIQuestionnaireAnswers): UIQuestionnaireAnswers {
 	const clean: Record<string, string | readonly string[]> = {}

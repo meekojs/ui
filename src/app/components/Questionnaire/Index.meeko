@@ -13,7 +13,7 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { fillMessage, uiMessages } from '../../utils/messages'
-	import { questionnaireClean, questionnaireError, questionnaireFirstInvalid, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../../utils/questionnaire'
+	import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../../utils/questionnaire'
 	import * as Button from '../Button/Index.meeko'
 	import * as Checkbox from '../Checkbox/Index.meeko'
 	import * as Field from '../Field/Index.meeko'
@@ -95,11 +95,22 @@
 		focusLater(summary === true && position === items.length ? '[data-questionnaire-summary] [data-questionnaire-title]' : `[data-questionnaire-question="${position}"] [data-questionnaire-title]`)
 	}
 
+	/** What is wrong with the answer of a question: it is missing, or the browser does not take its format (an email, a url). */
+	function errorOf(position: number): string | undefined {
+		const item = items[position]
+		if (!item) return undefined
+		const answer = answers.value[item.name]
+		if (questionnaireError(item, answer)) return text.required
+		if (item.type !== 'text' || !questionnaireAnswered(answer)) return undefined
+		return form.value?.querySelector<HTMLInputElement>(`[data-questionnaire-question="${position}"] input`)?.validationMessage || undefined
+	}
+
 	/** Shows the error of a question and sends the reader to it. Returns whether the question is fine. */
 	function validate(position: number): boolean {
 		const item = items[position]
-		if (!item || questionnaireError(item, answers.value[item.name]) === undefined) return true
-		errors.value = { ...errors.value, [item.name]: text.required }
+		const error = errorOf(position)
+		if (!item || !error) return true
+		errors.value = { ...errors.value, [item.name]: error }
 		focusLater(`[data-questionnaire-question="${position}"] :is(input:not([type="hidden"]), textarea):not(:disabled)`)
 		return false
 	}
@@ -134,11 +145,13 @@
 
 	/** Checks every question, the one on screen first: stops at the first that is not valid and shows its error. */
 	function finish(): boolean {
-		const bad = questionnaireFirstInvalid(items, answers.value)
-		if (bad >= 0) {
-			const missing: Record<string, string> = {}
-			for (const item of items) if (questionnaireError(item, answers.value[item.name]) !== undefined) missing[item.name] = text.required
-			errors.value = missing
+		const found = items.flatMap((item, position) => {
+			const error = errorOf(position)
+			return error ? [{ name: item.name, position, error }] : []
+		})
+		if (found[0]) {
+			const bad = found[0].position
+			errors.value = Object.fromEntries(found.map(({ name, error }) => [name, error]))
 			go(bad)
 			focusLater(`[data-questionnaire-question="${bad}"] :is(input:not([type="hidden"]), textarea):not(:disabled)`)
 			return false

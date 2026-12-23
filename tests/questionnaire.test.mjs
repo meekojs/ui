@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
-import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireFirstInvalid, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../dist/app/utils/questionnaire.js'
+import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../dist/app/utils/questionnaire.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
@@ -96,9 +96,6 @@ test('the rules: what is answered, what stops a submit, and what is sent', () =>
 	assert.equal(questionnaireError({ required: true }, ''), 'required')
 	assert.equal(questionnaireError({ required: true }, 'x'), undefined)
 	assert.equal(questionnaireError({}, ''), undefined, 'an optional question is always fine')
-	assert.equal(questionnaireFirstInvalid(items, {}), 0)
-	assert.equal(questionnaireFirstInvalid(items, { role: 'dev' }), 3)
-	assert.equal(questionnaireFirstInvalid(items, { role: 'dev', mail: 'a@b.c' }), -1)
 	assert.deepEqual(questionnaireClean(items, { mail: 'a@b.c', role: 'dev', tools: [], notes: '  ', other: 'no' }), { role: 'dev', mail: 'a@b.c' }, 'in the order of the questions, without what was not answered or is not a question')
 })
 

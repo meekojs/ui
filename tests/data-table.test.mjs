@@ -272,6 +272,14 @@ test('UIDataTable passes on:rowClick, rowLabel and ui.bodyRow to its rows, and k
 	assert.equal(tags(body(html), /^<tr\b/).filter((row) => classes(row).includes('my-row')).length, 2)
 })
 
+test('the button and the checkbox of a row are named after its row header, as the table shows it', async (context) => {
+	const own = `${script}
+	const named = [{ key: 'age', header: 'Edad' }, { key: 'name', header: 'Nombre', rowHeader: true, format: (value) => value + '.' }]`
+	const html = await renderComponent(context, 'DataTable', '<Component rowKey="id" bind:rows="rows" bind:columns="named" bind:pageSize="1" selectable model:selected="selected" on:rowClick="() => {}" />', { script: own, also: ['Table'] })
+	assert.equal(html.match(/<button[^>]*data-row-button[^>]*aria-label="([^"]*)"/)?.[1], 'Ana.')
+	assert.match(body(html), /aria-label="Seleccionar Ana\."/)
+})
+
 test('a sort moves its rows with a transition only in the browser, with rows to move and up to 50 painted', () => {
 	for (const [rows, manual, expected] of [
 		[2, false, true],
