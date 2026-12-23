@@ -1252,7 +1252,7 @@
 			"group": "structure",
 			"summary": "Site footer",
 			"since": "1.8.0",
-			"slots": ["base","inner","about","actions","groups","title","groupDescription","list","link","icon","legal","legalText","legalNav"],
+			"slots": ["base","link","title","list","icon","actions","inner","about","groups","groupDescription","legal","legalText","legalNav"],
 			"attributes": true,
 			"props": [
 				{"name":"brand","type":"UIBrand","description":"Marca; el snippet `brand` la sustituye.","control":"none"},
@@ -1828,7 +1828,7 @@
 			"group": "navigation",
 			"summary": "Suggests another language",
 			"since": "1.8.0",
-			"slots": ["base","icon","message","actions","go","stay"],
+			"slots": ["base","icon","actions","message","go","stay"],
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UILocaleItem[]","description":"Idiomas.","required":true,"control":"none"},
@@ -2103,7 +2103,7 @@
 			"group": "navigation",
 			"summary": "Grouped side navigation",
 			"since": "1.8.0",
-			"slots": ["base","group","title","titleText","chevron","list","link","label","empty"],
+			"slots": ["base","label","link","title","list","empty","chevron","group","titleText"],
 			"attributes": false,
 			"props": [
 				{"name":"groups","type":"readonly UINavigationTreeGroup[]","description":"Grupos de enlaces.","required":true,"control":"none","shape":"{title?, icon?, items, open?}[]"},

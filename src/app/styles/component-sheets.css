@@ -22,6 +22,7 @@
 @import '../components/Field/style.css';
 @import '../components/FieldGroup/style.css';
 @import '../components/FileInput/style.css';
+@import '../components/Footer/style.css';
 @import '../components/FormErrors/style.css';
 @import '../components/Input/style.css';
 @import '../components/InputGroup/style.css';
@@ -33,9 +34,11 @@
 @import '../components/Layout/Dashboard/style.css';
 @import '../components/Link/style.css';
 @import '../components/LinkCard/style.css';
+@import '../components/LocaleSuggestion/style.css';
 @import '../components/LocaleSwitcher/style.css';
 @import '../components/Marker/style.css';
 @import '../components/NavigationTabs/style.css';
+@import '../components/NavigationTree/style.css';
 @import '../components/NumberInput/style.css';
 @import '../components/Page/style.css';
 @import '../components/PageHeader/style.css';

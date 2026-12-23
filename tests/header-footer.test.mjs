@@ -68,13 +68,13 @@ test('UIHeader draws the icon of a link before its text, in the bar and in the m
 
 test('UIFooter: the text of a column, a strong link and an icon glued to its text', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, '<UIFooter bind:groups="groups" />')
-	assert.match(html, /<p class="[^"]*">Conversemos<\/p><p class="[^"]*max-w-\(--ui-prose-measure\)[^"]*">Empieza por el contexto\.<\/p><ul/)
+	assert.match(html, /<p class="ui-footer__title">Conversemos<\/p><p class="ui-footer__group-description">Empieza por el contexto\.<\/p><ul/)
 	assert.equal((html.match(/Empieza por el contexto/g) ?? []).length, 1, 'only the column with a description has it')
 	const contact = tag(html, /^<a href="\/contacto"/)
-	assert.ok(classes(contact).includes('font-medium'), 'strong')
-	assert.ok(!classes(tag(html, /^<a href="\/blog"/)).includes('font-medium'))
+	assert.ok(classes(contact).includes('ui-footer__link--strong'), 'strong')
+	assert.ok(!classes(tag(html, /^<a href="\/blog"/)).includes('ui-footer__link--strong'))
 	// No space between the text and the icon: the hover would underline it.
-	assert.match(html, /<a href="\/contacto"[^>]*>Contacto<span class="[^"]*ms-1[^"]*"><svg[^>]*><path d="M5 11 11 5"[^>]*>(?:<\/path>)?<\/svg><\/span><\/a>/)
+	assert.match(html, /<a href="\/contacto"[^>]*>Contacto<span class="ui-footer__icon"><svg[^>]*><path d="M5 11 11 5"[^>]*>(?:<\/path>)?<\/svg><\/span><\/a>/)
 	const withSnippet = await render(context, '<UIFooter bind:groups="groups"><snippet name="icon" params="item"><i>{item.icon}</i></snippet></UIFooter>')
 	assert.match(withSnippet, />Contacto<span class="[^"]*"><i>M5 11 11 5<\/i><\/span><\/a>/)
 })
@@ -84,10 +84,10 @@ test('UIFooter passes its attributes, takes a gutter and gives a class to the le
 	const footer = tag(html, /^<footer/)
 	assert.equal(attribute(footer, 'id'), 'pie')
 	assert.equal(attribute(footer, 'data-theme'), 'dark')
-	assert.ok(classes(tags(html, /^<div/)[0]).includes('[--ui-container-padding:var(--ui-container-gutter,calc(var(--ui-space-1)*0))]'))
-	assert.match(html, /<div><span>© 2026<\/span><\/div>/, 'without ui.legalText the wrapper has no class')
+	assert.ok(classes(tags(html, /^<div/)[0]).includes('ui-container--gutter-none'))
+	assert.match(html, /<div class="ui-footer__legal-text"><span>© 2026<\/span><\/div>/, 'without ui.legalText the wrapper only has its part class')
 	const spread = await render(context, '<UIFooter bind:groups="groups" bind:ui="{ legalText: \'flex flex-1 justify-between\' }"><snippet name="legal"><span>© 2026</span></snippet></UIFooter>')
-	assert.match(spread, /<div class="flex flex-1 justify-between"><span>© 2026<\/span><\/div>/)
+	assert.match(spread, /<div class="ui-footer__legal-text flex flex-1 justify-between"><span>© 2026<\/span><\/div>/)
 })
 
 test('UIFooter gives each of its navigations a name of its own, and the row of items keeps `label` when there are no columns', { timeout: 30_000 }, async (context) => {

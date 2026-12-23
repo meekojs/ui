@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIBrand, UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../Container/types'
-import type { footerTheme } from './theme'
 
 /**
  * Un enlace de `<UIFooter>`, de una columna o de la fila legal, con un icono opcional tras el texto.
@@ -70,8 +69,8 @@ export interface UIFooterGroup {
  * ```
  */
 export type UIFooterProps = Omit<ElementAttributes<'footer'>, 'class'> &
-	UIThemeProps<
-		typeof footerTheme,
+	UIPartProps<
+		'base' | 'inner' | 'about' | 'actions' | 'groups' | 'title' | 'groupDescription' | 'list' | 'link' | 'icon' | 'legal' | 'legalText' | 'legalNav',
 		{
 			/** Marca; el snippet `brand` la sustituye. */
 			readonly brand?: UIBrand

@@ -11,10 +11,8 @@
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
 	import { isCurrentItem, itemKey, linkTarget, revealCurrentOnChange } from '../../utils/navigation'
-	import { badgeTheme } from '../Badge/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { codeLabel, foldingTitle, navigationTreeTheme } from './theme'
 
 	const props = defineProps<UINavigationTreeProps>({ collapsible: true })
 
@@ -46,16 +44,12 @@
 			() => void currentPlace.value,
 		),
 	)
-
-	const classes = navigationTreeTheme()
-	// The badge of a featured item goes to the end of its link.
-	const featuredClass = badgeTheme({ variant: 'soft', color: 'primary' }).base({ class: 'ms-auto flex-none' })
 </script>
 
 <template>
 	<nav
 		ref:root
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-navigation-tree', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>
 		<component
@@ -64,15 +58,15 @@
 			each:index="index"
 			each:key="groupKey(group, index)"
 			is="folds(group) ? 'details' : 'div'"
-			bind:class="classes.group({ class: theme.ui.group })"
+			bind:class="['ui-navigation-tree__group ui-fold', theme.ui.group]"
 			bind:open="folds(group) ? startsOpen(group) : undefined"
 		>
 			<component
 				if:when="group.title !== undefined"
 				is="folds(group) ? 'summary' : 'p'"
-				bind:class="classes.title({ class: [folds(group) ? foldingTitle : undefined, theme.ui.title] })"
+				bind:class="['ui-navigation-tree__title', folds(group) && 'ui-focus-ring ui-focus-ring--inset', theme.ui.title]"
 			>
-				<span bind:class="classes.titleText({ class: theme.ui.titleText })">
+				<span bind:class="['ui-navigation-tree__title-text', theme.ui.titleText]">
 					<render
 						if:when="snippets.icon && group.icon"
 						snippet="snippets.icon"
@@ -86,11 +80,11 @@
 				</span>
 				<Icon
 					if:when="folds(group)"
-					bind:class="classes.chevron({ class: theme.ui.chevron })"
+					bind:class="['ui-chevron ui-navigation-tree__chevron', theme.ui.chevron].filter(Boolean).join(' ')"
 					bind:path="icons.chevron"
 				/>
 			</component>
-			<ul bind:class="classes.list({ class: theme.ui.list })">
+			<ul bind:class="['ui-navigation-tree__list', theme.ui.list]">
 				<li
 					each:of="group.items"
 					each:as="item"
@@ -98,7 +92,7 @@
 					each:key="itemKey(item, itemIndex)"
 				>
 					<ItemLink
-						bind:class="classes.link({ class: theme.ui.link })"
+						bind:class="['ui-navigation-tree__link ui-focus-ring ui-focus-ring--inset', theme.ui.link].filter(Boolean).join(' ')"
 						bind:link="linkTarget(item)"
 						bind:current="isCurrent(item) ? 'page' : undefined"
 					>
@@ -118,13 +112,13 @@
 						/>
 						<span
 							if:when="!snippets.item"
-							bind:class="classes.label({ class: [item.code ? codeLabel : undefined, theme.ui.label] })"
+							bind:class="['ui-navigation-tree__label', item.code && 'ui-navigation-tree__label--code', theme.ui.label]"
 						>
 							{item.label}
 						</span>
 						<span
 							if:when="!snippets.item && item.featured"
-							bind:class="featuredClass"
+							class="ui-component ui-badge ui-variant-soft tone-primary ui-radius-full ui-navigation-tree__badge"
 						>
 							{props.featuredLabel ?? text.featured}
 						</span>
@@ -135,7 +129,7 @@
 		<div
 			if:when="props.groups.length === 0"
 			role="status"
-			bind:class="classes.empty({ class: theme.ui.empty })"
+			bind:class="['ui-navigation-tree__empty', theme.ui.empty]"
 		>
 			<render
 				if:when="snippets.empty"

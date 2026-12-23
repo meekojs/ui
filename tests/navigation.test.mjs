@@ -90,8 +90,8 @@ test('the navigation components render on the server with their semantics', { ti
 		const header = block(landing, '<header', '</header>')
 		// The brand is the first link of the bar.
 		assert.equal(attribute(tag(header, /<a\b/), 'aria-label'), 'Meeko, inicio')
-		assert.match(header, /<span class="[^"]*max-phone:hidden[^"]*"[^>]*>Meeko<\/span>/)
-		assert.doesNotMatch(block(es, '<header', '</header>'), /<span(?![^>]*max-phone:hidden)[^>]*>Meeko<\/span>\s*<strong/, 'a product still has its hidden name')
+		assert.match(header, /<a [^>]*class="ui-brand ui-focus-ring ui-brand--yields"[^>]*><span class="ui-brand__name">Meeko<\/span>/)
+		assert.match(block(es, '<header', '</header>'), /class="ui-brand ui-focus-ring ui-brand--yields"[^>]*>(?:<img[^>]*>)?<span class="ui-brand__name">[^<]*<\/span><strong class="ui-brand__product"/, 'a product still has its hidden name')
 	})
 
 	await t.test('UIHeader: brand, links with to and href, current page and a native menu', () => {
@@ -145,7 +145,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(count(tree, /<summary/g), 3)
 		assert.ok(tag(tree, /<details/).includes(' open'), 'open by default')
 		assert.equal(attribute(tag(tree, /aria-current="/), 'href'), '/current-page')
-		assert.match(tree, /<span class="[^"]*font-mono[^"]*"/, 'code goes in monospace')
+		assert.match(tree, /<span class="ui-navigation-tree__label ui-navigation-tree__label--code"/, 'code goes in monospace')
 		assert.ok(tree.includes('Destacado'))
 		assert.match(tree, /<path d="M2\.5 4\.5h11M2\.5 8h11M2\.5 11\.5h7"/)
 		const closed = [...tree.matchAll(/<details[^>]*>/g)].map(([value]) => value)
