@@ -112,10 +112,10 @@ test('the underline variant of UIToggleGroup marks the chosen item with a line a
 	const script = `const items = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]; const value = signal('a')`
 	const html = await renderGroup(context, ['Toggle', 'ToggleGroup'], '<UIToggleGroup label="Categoría" variant="underline" required model:value="value" bind:items="items" />', { script })
 	// A row of tabs, not one piece, that wraps on a narrow screen instead of cutting the last one.
-	assert.deepEqual(classes(tag(html, /^<div role="group"/)), ['ui-component', 'ui-toggle-group', 'ui-toggle-group--underline'])
-	assert.equal(styleOf(sheet, '.ui-toggle-group--underline')['flex-wrap'], 'wrap')
+	assert.deepEqual(classes(tag(html, /^<div role="group"/)), ['ui-component', 'ui-toggle-group', 'ui-toggle-group--variant-underline'])
+	assert.equal(styleOf(sheet, '.ui-toggle-group--variant-underline')['flex-wrap'], 'wrap')
 	assert.ok(!joined.some(({ selector }) => selector.includes('ui-toggle-group')))
-	const item = '.ui-toggle-group--underline > .ui-toggle-group__item'
+	const item = '.ui-toggle-group--variant-underline > .ui-toggle-group__item'
 	// In `ui.compose`, so that its transparent background wins over every state of the button.
 	const rules = sheet.filter(({ selector }) => selector.startsWith(item))
 	assert.ok(rules.length > 0 && rules.every(({ layer }) => layer === 'ui.compose'))

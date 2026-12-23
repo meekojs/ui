@@ -50,7 +50,7 @@
 		align-items: center;
 		gap: var(--ui-space-3);
 	}
-	.ui-field-group:not(.ui-field-group--horizontal, .ui-field-group--divided) > .ui-field-group__items {
+	.ui-field-group:not(.ui-field-group--layout-horizontal, .ui-field-group--divided) > .ui-field-group__items {
 		grid-auto-rows: auto minmax(max-content, 0fr);
 	}
 	@media (width >= 40rem) {
@@ -88,7 +88,7 @@
 
 /* What the group changes of the fields and rows inside it. */
 @layer ui.compose {
-	.ui-field-group:not(.ui-field-group--horizontal, .ui-field-group--divided) > .ui-field-group__items {
+	.ui-field-group:not(.ui-field-group--layout-horizontal, .ui-field-group--divided) > .ui-field-group__items {
 		> * {
 			grid-row: span 2;
 		}
@@ -101,7 +101,7 @@
 		}
 	}
 	@media (width >= 40rem) {
-		.ui-field-group--horizontal > .ui-field-group__items > .ui-field {
+		.ui-field-group--layout-horizontal > .ui-field-group__items > .ui-field {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 			column-gap: var(--ui-space-8);
 

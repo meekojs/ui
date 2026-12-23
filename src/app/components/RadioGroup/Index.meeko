@@ -35,7 +35,7 @@
 
 <template>
 	<fieldset
-		bind:class="['ui-component ui-radio-group ui-choice-group', `ui-radio-group--${layout}`, theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-radio-group ui-choice-group', `ui-radio-group--layout-${layout}`, theme.ui.base, theme.class]"
 		bind:aria-describedby="control.describedBy.value"
 		bind="rest"
 	>

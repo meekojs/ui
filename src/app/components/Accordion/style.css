@@ -51,13 +51,13 @@
 		}
 	}
 
-	.ui-accordion--divided {
+	.ui-accordion--layout-divided {
 		border-width: var(--ui-border-width) 0 0;
 		border-style: solid;
 		border-color: var(--ui-border);
 	}
 
-	.ui-accordion--card {
+	.ui-accordion--layout-card {
 		border-width: var(--ui-border-width);
 		border-style: solid;
 		border-color: var(--ui-border);

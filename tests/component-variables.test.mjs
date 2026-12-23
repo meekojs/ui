@@ -62,6 +62,6 @@ test('UIMenu reads --ui-menu-* and its panel reads --ui-menu-min-width', () => {
 })
 
 test('UIToggleGroup underline reads --ui-toggle-group-gap; the joined looks do not', async () => {
-	assert.equal(styleOf(await sheetRules('components/ToggleGroup/style.css'), '.ui-toggle-group--underline').gap, 'var(--ui-toggle-group-gap, var(--ui-space-1))')
+	assert.equal(styleOf(await sheetRules('components/ToggleGroup/style.css'), '.ui-toggle-group--variant-underline').gap, 'var(--ui-toggle-group-gap, var(--ui-space-1))')
 	assert.ok(!(await sheetRules('styles/shared/joined.css')).some(({ declarations }) => 'gap' in declarations))
 })

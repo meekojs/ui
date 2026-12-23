@@ -54,6 +54,16 @@ test('a component writes the classes of its own name, and changes another one on
 	}
 })
 
+test('the class of an option with values carries the name of its prop', () => {
+	const { components } = JSON.parse(readFileSync(new URL('../api.json', import.meta.url), 'utf8'))
+	for (const [name, { props }] of Object.entries(components)) {
+		const root = `ui-${kebab(name.replace(/^UI/, ''))}`
+		const booleans = new Set(props.filter(({ control }) => control === 'boolean').map((prop) => prop.name))
+		const values = props.flatMap((prop) => (prop.options ?? []).filter((value) => !booleans.has(value)).map((value) => ({ prop: prop.name, value })))
+		for (const { path, css } of sheets) for (const { prop, value } of values) assert.doesNotMatch(css, new RegExp(`\\.${root}--${value}(?![\\w-])`), `${path}: ${root}--${value} is ${root}--${kebab(prop)}-${value}`)
+	}
+})
+
 test('a class of a sheet is one that a template writes', () => {
 	// `ui-text--align-${align}` writes every class that starts like it.
 	const composed = [...templates.matchAll(/\b(ui-[a-z0-9_-]+-)\$\{/g)].map(([, prefix]) => prefix)

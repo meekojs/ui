@@ -14,7 +14,7 @@
 		margin-block-start: var(--ui-space-1-5);
 	}
 
-	.ui-radio-group--cards {
+	.ui-radio-group--layout-cards {
 		.ui-radio-group__options {
 			display: grid;
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-choice-card-width)), 1fr));
@@ -39,12 +39,12 @@
 		}
 	}
 	@media (hover: hover) {
-		.ui-radio-group--cards .ui-radio-group__option:hover:not(:has(:disabled)) {
+		.ui-radio-group--layout-cards .ui-radio-group__option:hover:not(:has(:disabled)) {
 			background-color: var(--ui-hover);
 		}
 	}
 
-	.ui-radio-group--segmented {
+	.ui-radio-group--layout-segmented {
 		.ui-radio-group__options {
 			gap: var(--ui-space-0-5);
 			width: fit-content;
@@ -60,7 +60,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ui-radio-group--cards .ui-radio-group__option {
+		.ui-radio-group--layout-cards .ui-radio-group__option {
 			transition: none;
 		}
 	}

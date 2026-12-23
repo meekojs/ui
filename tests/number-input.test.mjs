@@ -164,7 +164,7 @@ for (const [props, split] of [
 ])
 	test(`SSR: <UINumberInput ${props}> ${split ? 'splits' : 'groups'} its buttons`, async (context) => {
 		const html = await page(context, `<Component model="quantity" ${props} />`)
-		assert.equal(classes(tags(html, /<span/)[0]).includes('ui-number-input--split'), split)
-		assert.equal(styleOf(sheet, '.ui-number-input--split .ui-number-input__input')['text-align'], 'center')
-		assert.equal(styleOf(sheet, '.ui-number-input--split .ui-number-input__stepper')['justify-content'], 'space-between')
+		assert.equal(classes(tags(html, /<span/)[0]).includes('ui-number-input--buttons-split'), split)
+		assert.equal(styleOf(sheet, '.ui-number-input--buttons-split .ui-number-input__input')['text-align'], 'center')
+		assert.equal(styleOf(sheet, '.ui-number-input--buttons-split .ui-number-input__stepper')['justify-content'], 'space-between')
 	})

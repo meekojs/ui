@@ -40,13 +40,13 @@ test('a disabled section is out of the tab order and says so, and headingLevel w
 
 test('layout, title snippet and the classes of the instance', { timeout: 30_000 }, async (context) => {
 	const card = await renderComponent(context, 'Accordion', `<Component layout="card" class="mine" bind:ui="{ body: 'my-body' }" bind:items="${items}"><snippet name="title" params="item"><b>{item.title}!</b></snippet>${content}</Component>`)
-	assert.match(card, /^<div class="[^"]*\bui-accordion--card\b[^"]* mine"/)
+	assert.match(card, /^<div class="[^"]*\bui-accordion--layout-card\b[^"]* mine"/)
 	assert.match(card, /class="ui-accordion__body my-body"/)
 	assert.match(card, /<b[^>]*>Shipping!<\/b>/)
 	assert.doesNotMatch(card, /Shipping<\/span>/)
 	const divided = await renderComponent(context, 'Accordion', `<Component bind:items="${items}">${content}</Component>`)
-	assert.doesNotMatch(divided, /\bui-accordion--card\b/)
-	assert.match(divided, /^<div class="[^"]*\bui-accordion--divided\b/)
+	assert.doesNotMatch(divided, /\bui-accordion--layout-card\b/)
+	assert.match(divided, /^<div class="[^"]*\bui-accordion--layout-divided\b/)
 })
 
 test('the summary of an accordion is that of a disclosure, with the focus inside the row', () => {

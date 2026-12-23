@@ -3,7 +3,7 @@
 @import '../../styles/shared/joined.css';
 
 @layer ui.components {
-	.ui-toggle-group--underline {
+	.ui-toggle-group--variant-underline {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--ui-toggle-group-gap, var(--ui-space-1));
@@ -12,7 +12,7 @@
 		max-width: 100%;
 		--ui-press-scale: 1;
 
-		&.ui-toggle-group--vertical {
+		&.ui-toggle-group--orientation-vertical {
 			flex-direction: column;
 		}
 	}
@@ -26,7 +26,7 @@
 
 /* The items of the `underline` look keep the `ghost` button and lose every state that paints a background. */
 @layer ui.compose {
-	.ui-toggle-group--underline > .ui-toggle-group__item {
+	.ui-toggle-group--variant-underline > .ui-toggle-group__item {
 		border-width: 0 0 var(--ui-tabs-indicator-height);
 		border-color: transparent;
 		border-radius: 0;

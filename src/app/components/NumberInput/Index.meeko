@@ -111,7 +111,7 @@
 </script>
 
 <template>
-	<span bind:class="['ui-component ui-number-input', `ui-size-${fieldSize.value}`, { 'ui-number-input--split': buttons === 'split' }, theme.ui.base]">
+	<span bind:class="['ui-component ui-number-input', `ui-size-${fieldSize.value}`, { 'ui-number-input--buttons-split': buttons === 'split' }, theme.ui.base]">
 		<input
 			ref:input
 			type="number"

@@ -61,7 +61,7 @@
 	}
 
 	/* The stepper spans the field and lets the pointer through, so that only the buttons catch it. */
-	.ui-number-input--split {
+	.ui-number-input--buttons-split {
 		.ui-number-input__input {
 			padding-inline: calc(var(--_step) + var(--ui-space-2));
 			text-align: center;

@@ -40,7 +40,7 @@
 	const classes = computed(() => {
 		const vertical = props.orientation === 'vertical'
 		// `underline` does not join its items: they are tabs without panels.
-		return ['ui-component ui-toggle-group', choice.value.variant === 'underline' ? ['ui-toggle-group--underline', { 'ui-toggle-group--vertical': vertical }] : ['ui-joined', { 'ui-joined--vertical': vertical }]]
+		return ['ui-component ui-toggle-group', choice.value.variant === 'underline' ? ['ui-toggle-group--variant-underline', { 'ui-toggle-group--orientation-vertical': vertical }] : ['ui-joined', { 'ui-joined--vertical': vertical }]]
 	})
 
 	const on = computed(() => toggleGroupValues<Value>(model.value))

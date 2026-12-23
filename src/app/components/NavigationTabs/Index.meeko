@@ -43,7 +43,7 @@
 
 	const segmented = () => props.layout === 'segmented'
 	/** Only the track of `segmented` has a radius. */
-	const rootClass = () => (segmented() ? 'ui-navigation-tabs--segmented ' + look(props, theme.defaults, { radius: 'lg' }) : 'ui-navigation-tabs--underline')
+	const rootClass = () => (segmented() ? 'ui-navigation-tabs--layout-segmented ' + look(props, theme.defaults, { radius: 'lg' }) : 'ui-navigation-tabs--layout-underline')
 </script>
 
 <template>

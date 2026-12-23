@@ -11,7 +11,7 @@
 	}
 
 	/* The background stays on the root and only the bottom border: the container has the padding. */
-	.ui-alert--banner {
+	.ui-alert--layout-banner {
 		border-width: 0 0 var(--ui-border-width);
 		border-radius: 0;
 		padding: 0;

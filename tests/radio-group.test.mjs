@@ -87,6 +87,6 @@ test('SSR: UIRadioGroup describes a radio by the description of its option, and 
 	assert.match(html, new RegExp(`<span[^>]*id="${described}"[^>]*>\\s*De 2 a 3 días\\s*</span>`))
 	assert.doesNotMatch(shop, /aria-describedby/, 'an option without description has nothing to name')
 	assert.match(html, /<b[^>]*>A domicilio!<\/b>/)
-	assert.match(html, /<fieldset[^>]*class="[^"]*\bui-radio-group--cards\b/)
-	assert.match(styleOf(sheet, '.ui-radio-group--cards .ui-radio-group__options')['grid-template-columns'], /^repeat\(auto-fit/, 'the options are a grid of cards')
+	assert.match(html, /<fieldset[^>]*class="[^"]*\bui-radio-group--layout-cards\b/)
+	assert.match(styleOf(sheet, '.ui-radio-group--layout-cards .ui-radio-group__options')['grid-template-columns'], /^repeat\(auto-fit/, 'the options are a grid of cards')
 })

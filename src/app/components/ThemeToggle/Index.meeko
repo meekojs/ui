@@ -57,7 +57,7 @@
 		const treatment = mode.value === 'cycle' && variant !== 'control' ? `ui-variant-${variant} ui-interactive` : undefined
 		return {
 			base: [
-				`ui-component ui-theme-toggle ui-theme-toggle--${mode.value} ui-theme-toggle--${variant} ui-theme-toggle--${props.size ?? theme.defaults?.size ?? 'md'}`,
+				`ui-component ui-theme-toggle ui-theme-toggle--mode-${mode.value} ui-theme-toggle--variant-${variant} ui-theme-toggle--size-${props.size ?? theme.defaults?.size ?? 'md'}`,
 				look(props, theme.defaults, { color: 'neutral' }),
 				{ 'ui-theme-toggle--icon': iconOnly.value },
 				theme.ui.base,

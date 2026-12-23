@@ -16,7 +16,7 @@ El porqué está en [css-puro.md](css-puro.md). Modelos ya hechos: `Button` y `B
 
 ## Nombres
 
-`ui-card` (raíz), `ui-card__header` (parte, igual que en `ui`, en kebab-case), `ui-card--padding-sm` (opción propia). `Item/Group` es `ui-item-group` y `Layout/Docs`, `ui-layout-docs`. Los de `internal/` usan las clases del componente al que sirven o las de una pieza. Los estados no tienen clase: `[aria-current]`, `[open]`, `:disabled`, `data-*` que ya exista.
+`ui-card` (raíz), `ui-card__header` (parte, igual que en `ui`, en kebab-case), `ui-card--padding-sm` (opción propia). **Una opción con valores lleva el nombre de su prop: `--<prop>-<valor>` (`ui-item--size-md`, `ui-steps--variant-dots`, `ui-table--layout-grid`), nunca `--md` ni `--dots` sueltos; una booleana, sólo el suyo (`ui-diff--wrap`).** `Item/Group` es `ui-item-group` y `Layout/Docs`, `ui-layout-docs`. Los de `internal/` usan las clases del componente al que sirven o las de una pieza. Los estados no tienen clase: `[aria-current]`, `[open]`, `:disabled`, `data-*` que ya exista.
 
 La raíz lleva siempre `ui-component ui-<nombre>`, luego `look(…)`, luego sus opciones, y al final `theme.ui.base, theme.class`.
 

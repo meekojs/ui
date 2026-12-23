@@ -27,7 +27,7 @@
 		return [
 			'ui-component ui-field-group',
 			{
-				'ui-field-group--horizontal': horizontal,
+				'ui-field-group--layout-horizontal': horizontal,
 				'ui-field-group--columns-2': !horizontal && String(columns) === '2',
 				'ui-field-group--columns-3': !horizontal && String(columns) === '3',
 				'ui-field-group--gap-sm': space === 'sm',

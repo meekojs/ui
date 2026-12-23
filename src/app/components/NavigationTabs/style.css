@@ -27,7 +27,7 @@
 	}
 
 	/* `underline`: the indicator follows the current link by anchor positioning; without it, the link marks itself. */
-	.ui-navigation-tabs--underline {
+	.ui-navigation-tabs--layout-underline {
 		display: flex;
 		gap: var(--ui-space-1);
 
@@ -49,7 +49,7 @@
 	}
 
 	@supports (anchor-name: --tabs-current) {
-		.ui-navigation-tabs--underline {
+		.ui-navigation-tabs--layout-underline {
 			& .ui-navigation-tabs__link[aria-current] {
 				--_elevation: 0 0 #0000;
 				anchor-name: --tabs-current;
@@ -69,21 +69,21 @@
 				pointer-events: none;
 			}
 		}
-		.ui-navigation-tabs--underline:has(a[aria-current]) > .ui-navigation-tabs__indicator {
+		.ui-navigation-tabs--layout-underline:has(a[aria-current]) > .ui-navigation-tabs__indicator {
 			display: block;
 		}
 		/*
 		 * A navigation moves it with its View Transition, also when each page mounts its own tabs: the `left` transition
 		 * would still be at the old place when the new page is captured.
 		 */
-		html:active-view-transition-type(meeko-route) .ui-navigation-tabs--underline:has(a[aria-current]) > .ui-navigation-tabs__indicator {
+		html:active-view-transition-type(meeko-route) .ui-navigation-tabs--layout-underline:has(a[aria-current]) > .ui-navigation-tabs__indicator {
 			view-transition-name: ui-navigation-tabs-indicator;
 			transition: none;
 		}
 	}
 
 	/* `segmented`: the track of a segmented UIRadioGroup, whose links inherit its radius. */
-	.ui-navigation-tabs--segmented {
+	.ui-navigation-tabs--layout-segmented {
 		display: inline-flex;
 		gap: var(--ui-space-0-5);
 		border-width: var(--ui-border-width);

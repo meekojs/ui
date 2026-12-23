@@ -45,7 +45,7 @@
 
 <template>
 	<div
-		bind:class="['ui-component ui-accordion', look.value === 'card' ? 'ui-accordion--card ui-surface-neutral' : 'ui-accordion--divided', theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-accordion', look.value === 'card' ? 'ui-accordion--layout-card ui-surface-neutral' : 'ui-accordion--layout-divided', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<details
