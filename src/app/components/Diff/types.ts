@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { diffTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Tipo de línea de un `<UIDiff>`.
@@ -23,8 +22,8 @@ export type UIDiffLineKind = 'add' | 'context' | 'file' | 'hunk' | 'remove'
  * <UIDiff bind:diff="patch" label="Cambios en la guía" />
  * ```
  */
-export type UIDiffProps = UIThemeProps<
-	typeof diffTheme,
+export type UIDiffProps = UIPartProps<
+	'base' | 'line' | 'empty',
 	{
 		/** El diff unificado, tal cual. */
 		readonly diff: string

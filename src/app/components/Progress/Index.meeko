@@ -2,14 +2,14 @@
 	// <UIProgress>: a progress bar. With `value` it is determinate (`aria-valuenow`); without it, indeterminate (a bar that
 	// slides, with `aria-busy`). It is a `role="progressbar"`: the caller names it with `label`, `aria-label` or
 	// `aria-labelledby`; an indeterminate bar with no name says the loading text.
-	// Its look is Progress/theme.
+	// Its look is style.css.
 	import { computed } from '@meekojs/meeko'
 
 	import type { UIProgressColor, UIProgressProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
-	import { progressTheme } from './theme'
 
 	const { value, label, 'aria-label': ariaLabel, max, color, thresholds, size, variant, ui: ownUi, class: ownClass, ...rest } = defineProps<UIProgressProps>()
 
@@ -29,14 +29,14 @@
 		if (current.value !== undefined) for (const threshold of thresholds ?? []) if (threshold.at <= current.value && (reached === undefined || threshold.at > reached.at)) reached = threshold
 		return reached?.color ?? color ?? theme.defaults?.color
 	})
-	const classes = computed(() =>
-		progressTheme({
-			color: toneColor.value,
-			size: size ?? theme.defaults?.size,
-			variant: variant ?? theme.defaults?.variant,
-			indeterminate: current.value === undefined,
-		}),
-	)
+	const classes = computed(() => [
+		'ui-component ui-progress',
+		look({ color: toneColor.value }, undefined, { color: 'primary' }),
+		`ui-progress--size-${size ?? theme.defaults?.size ?? 'md'}`,
+		`ui-progress--variant-${variant ?? theme.defaults?.variant ?? 'solid'}`,
+		theme.ui.base,
+		theme.class,
+	])
 </script>
 
 <template>
@@ -46,12 +46,12 @@
 		bind:aria-valuemax="limit.value"
 		bind:aria-valuenow="current.value"
 		bind:aria-busy="current.value === undefined ? 'true' : undefined"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value"
 		bind:aria-label="name.value"
 		bind="rest"
 	>
 		<div
-			bind:class="classes.value.indicator({ class: theme.ui.indicator })"
+			bind:class="['ui-progress__indicator', theme.ui.indicator]"
 			bind:style="fill.value"
 		/>
 	</div>

@@ -2,16 +2,16 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { textTheme } from '../dist/app/components/Text/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['Text'], template, options)
 
 test('UIText is a <span> that inherits everything by default, with its content against the tags', async (context) => {
 	const html = await page(context, '<UIText>Hola</UIText>')
 	assert.match(html, /^<span[^>]*>Hola<\/span>$/)
-	assert.deepEqual(element(html, 'span').classes, ['min-w-0'])
+	assert.deepEqual(element(html, 'span').classes, ['ui-component', 'ui-text'])
 })
 
 test('UIText as chooses the element and the other attributes reach it', async (context) => {
@@ -29,27 +29,38 @@ test('UIText as chooses the element and the other attributes reach it', async (c
 
 test('UIText size is a step of the scale with its line height and tracking, or a role that reads its tokens', async (context) => {
 	const step = element(await page(context, '<UIText size="md">x</UIText>'), 'span')
-	for (const name of ['text-md', 'leading-snug', 'tracking-snug']) assert.ok(step.classes.includes(name), name)
+	assert.ok(step.classes.includes('ui-type-md'))
+	const scale = await sheetRules('styles/shared/type.css')
+	assert.deepEqual(styleOf(scale, '.ui-type-md'), { 'font-size': 'var(--ui-font-size-md)', 'line-height': 'var(--ui-line-height-snug)', 'letter-spacing': 'var(--ui-tracking-snug)' })
 	const role = element(await page(context, '<UIText as="h2" size="heading-md">x</UIText>'), 'h2')
-	for (const name of ['text-(length:--ui-text-heading-md-size)', 'leading-(--ui-text-heading-md-line-height)', 'tracking-(--ui-text-heading-md-tracking)']) assert.ok(role.classes.includes(name), name)
+	assert.ok(role.classes.includes('ui-type-heading-md'))
+	assert.deepEqual(styleOf(scale, '.ui-type-heading-md'), { 'font-size': 'var(--ui-text-heading-md-size)', 'line-height': 'var(--ui-text-heading-md-line-height)', 'letter-spacing': 'var(--ui-text-heading-md-tracking)' })
 })
 
-test('UIText color, weight, font, align, wrap and truncate each add their class, and class wins over the recipe', async (context) => {
-	const html = await page(context, '<UIText as="p" color="muted" weight="semibold" font="display" align="center" wrap="balance" truncate class="text-ui-foreground">x</UIText>')
+test('UIText color, weight, font, align, wrap and truncate each add their class, under the class of the consumer', async (context) => {
+	const html = await page(context, '<UIText as="p" color="muted" weight="semibold" font="display" align="center" wrap="balance" truncate class="mine">x</UIText>')
 	const text = element(html, 'p')
-	for (const name of ['font-semibold', 'font-(family-name:--ui-font-display)', 'text-center', 'text-balance', 'truncate', 'text-ui-foreground']) assert.ok(text.classes.includes(name), name)
-	assert.ok(!text.classes.includes('text-ui-muted'), 'the class of the consumer replaces the color of the recipe')
+	for (const name of ['ui-text--color-muted', 'ui-text--weight-semibold', 'ui-text--font-display', 'ui-text--align-center', 'ui-text--wrap-balance', 'ui-text--truncate', 'mine']) assert.ok(text.classes.includes(name), name)
 	const tone = element(await page(context, '<UIText color="danger">x</UIText>'), 'span')
-	for (const name of ['tone-danger', 'text-tone-11']) assert.ok(tone.classes.includes(name), name)
+	for (const name of ['tone-danger', 'ui-text--color-tone']) assert.ok(tone.classes.includes(name), name)
+	const rules = await sheetRules('components/Text/style.css')
+	assert.ok(underApp(rules), 'a utility of the consumer replaces them')
+	assert.equal(styleOf(rules, '.ui-text--color-tone').color, 'var(--ui-tone-11)')
+	assert.equal(styleOf(rules, '.ui-text--font-display')['font-family'], 'var(--ui-font-display)')
 })
 
-test('every --ui-text-* and --ui-font-display token that the recipe reads is declared in tokens.css', async () => {
+test('every --ui-text-* and --ui-font-display token that the sheets read is declared in tokens.css', async () => {
 	const tokens = await readFile(new URL('../src/app/styles/tokens.css', import.meta.url), 'utf8')
-	const sizes = ['body', 'lead', 'heading-sm', 'heading-md', 'heading-lg', 'heading-xl', 'display']
-	const read = new Set()
-	for (const size of sizes) for (const name of textTheme({ size }).match(/--ui-[\w-]+/g) ?? []) read.add(name)
-	for (const name of textTheme({ font: 'display' }).match(/--ui-[\w-]+/g) ?? []) read.add(name)
-	assert.equal(read.size, sizes.length * 3 + 1)
+	const sheets = [...(await sheetRules('styles/shared/type.css')), ...(await sheetRules('components/Text/style.css'))]
+	const read = new Set(
+		sheets.flatMap(
+			({ declarations }) =>
+				Object.values(declarations)
+					.join(' ')
+					.match(/--ui-(?:text-(?!\d)[\w-]+-(?:size|line-height|tracking)|font-display)/g) ?? [],
+		),
+	)
+	assert.equal(read.size, 7 * 3 + 1)
 	for (const name of read) assert.match(tokens, new RegExp(`${name}:`), name)
 })
 

@@ -1,5 +1,14 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { avatarTheme, UIAvatarColor, UIAvatarRadius, UIAvatarSize, UIAvatarVariant } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor, UIRadius } from '../../utils/look'
+
+/** Tratamiento visual de un avatar: `soft`, `solid`, `surface` u `outline`. */
+export type UIAvatarVariant = 'soft' | 'solid' | 'surface' | 'outline'
+/** Color de un avatar: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UIAvatarColor = UIColor
+/** Radio de un avatar, de `none` a `full`: `full` es un círculo. */
+export type UIAvatarRadius = UIRadius
+/** Lado de un avatar: `sm`, `md` o `lg`. */
+export type UIAvatarSize = 'sm' | 'md' | 'lg'
 
 /**
  * Snippets de `<UIAvatar>`.
@@ -27,8 +36,8 @@ export interface AvatarSnippets {
  * @since 1.12.0 `variant`, `color` y `radius` sustituyen a `shape` (`circle` es `radius="full"`, el valor por defecto, y `rounded`, `radius="md"`).
  * @example `<UIAvatar name="Ana Pérez" src="/avatars/ana.webp" size="sm" />`
  */
-export type UIAvatarProps = UIThemeProps<
-	typeof avatarTheme,
+export type UIAvatarProps = UIPartProps<
+	'base' | 'image' | 'glyph',
 	{
 		/** Nombre de la persona: da las iniciales y el nombre accesible. */
 		name?: string
@@ -50,5 +59,3 @@ export type UIAvatarProps = UIThemeProps<
 		class?: string
 	}
 >
-
-export type { UIAvatarColor, UIAvatarRadius, UIAvatarSize, UIAvatarVariant }

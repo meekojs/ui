@@ -1,9 +1,12 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { statusDotTheme, UIStatusDotColor, UIStatusDotSize } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 
-export type { UIStatusDotColor, UIStatusDotSize }
+/** Color de un punto de estado: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UIStatusDotColor = UIColor
+/** Tamaño de un punto de estado: `sm`, `md` o `lg`. */
+export type UIStatusDotSize = 'sm' | 'md' | 'lg'
 
 /**
  * Props de `<UIStatusDot>`, un punto de color que indica un estado (en línea, en curso, con error) junto a un texto,
@@ -22,8 +25,8 @@ export type { UIStatusDotColor, UIStatusDotSize }
  * ```
  */
 export type UIStatusDotProps = Omit<ElementAttributes<'span'>, 'class' | 'color'> &
-	UIThemeProps<
-		typeof statusDotTheme,
+	UIPartProps<
+		'base' | 'ping',
 		{
 			/** Color del punto: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `"success"` por defecto. */
 			color?: UIStatusDotColor

@@ -162,7 +162,7 @@ test('UIMenubar paints items, shortcuts, separators, labelled groups, checkboxes
 	assert.equal([...html.matchAll(/<span class="flex size-\(--ui-icon-size-sm\) flex-none items-center justify-center">/g)].length, 7)
 	assert.equal([...html.matchAll(/class="size-1\.5 rounded-full bg-current"/g)].length, 1)
 	// The shortcut is a combination of <kbd>.
-	assert.equal([...html.matchAll(/<kbd class="meeko-ui-component[^"]*">(Ctrl|N)<\/kbd>/g)].length, 2)
+	assert.equal([...html.matchAll(/<kbd class="ui-kbd__key">(Ctrl|N)<\/kbd>/g)].length, 2)
 	assert.match(html, /aria-hidden="true"[^>]*>\+<\/span>/)
 	// A separator and a group with its label.
 	assert.equal(tags(html, /^<div role="separator"/).length, 1)

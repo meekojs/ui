@@ -1,0 +1,47 @@
+/*
+ * A fragment of code inside a text. It is not a control. `color="code"` has the colors of the code of UI, over the
+ * variant; a tone paints through the variant, and the neutral one keeps the text of the context. `plain` paints nothing.
+ */
+@layer ui.components {
+	/* The padding stays where the line breaks. */
+	.ui-code {
+		box-decoration-break: clone;
+		border-radius: var(--ui-radius-sm);
+		font-family: var(--ui-font-mono);
+		font-variant-ligatures: none;
+		overflow-wrap: anywhere;
+	}
+	/* The border is there, transparent but in `outline`, so that the treatments measure the same. */
+	.ui-code:not(.ui-variant-plain) {
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		padding: var(--ui-prose-code-padding);
+	}
+	.ui-code--color-code.ui-variant-soft {
+		background-color: var(--ui-color-code-soft);
+		color: var(--ui-color-code-text);
+	}
+	.ui-code--color-code.ui-variant-outline {
+		border-color: var(--ui-color-code-border);
+		color: var(--ui-color-code-text);
+	}
+	.ui-code--color-neutral:not(.ui-variant-plain) {
+		color: var(--ui-foreground);
+	}
+
+	.ui-code--size-inherit {
+		font-size: var(--ui-prose-code-size);
+	}
+	.ui-code--size-xs {
+		font-size: var(--ui-font-size-xs);
+		line-height: inherit;
+	}
+	.ui-code--size-sm {
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	.ui-code--size-md {
+		font-size: var(--ui-font-size-md);
+		line-height: inherit;
+	}
+}

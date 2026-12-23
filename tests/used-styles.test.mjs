@@ -21,7 +21,7 @@ const ownClass = {
 }
 
 /** A class of the plain CSS of each component that has a sheet of its own. */
-const sheetClass = { Badge: '.ui-badge__dot', Button: '.ui-button--icon' }
+const sheetClass = { Badge: '.ui-badge__dot', Button: '.ui-button--icon', InputOTP: '.ui-input-otp__caret', Progress: '.ui-progress__indicator', Skeleton: '.ui-skeleton__row', Resizable: '.ui-resizable__handle' }
 
 /** What a published component ships beside its source. */
 const declaration = "import type { ComponentModule } from '@meekojs/meeko'\ndeclare const component: ComponentModule<{}>\nexport = component\n"
@@ -57,11 +57,13 @@ export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meek
 	return css
 }
 
-/** The components whose classes of Tailwind are in a CSS. */
-const recipesIn = (css) => Object.keys(ownClass).filter((name) => css.includes(`.${ownClass[name]}{`))
+/** The components whose classes of Tailwind are in that CSS. */
+async function styledComponents(context, files) {
+	return recipesIn(await builtCss(context, files))
+}
 
-/** The components whose classes of Tailwind are in the CSS of the build of these files. */
-const styledComponents = async (context, files) => recipesIn(await builtCss(context, files))
+const recipesIn = (css) => Object.keys(ownClass).filter((name) => css.includes(`.${ownClass[name]}{`))
+const sheetsIn = (css) => Object.keys(sheetClass).filter((name) => new RegExp(`\\${sheetClass[name]}(?![\\w-])`).test(css))
 
 for (const { title, template, expected } of [
 	{ title: 'leaves out the sheet of a component that nothing uses', template: '<UIButton>Ok</UIButton>', expected: ['Button'] },
@@ -69,8 +71,7 @@ for (const { title, template, expected } of [
 ]) {
 	test(`the browser build ${title}`, async (context) => {
 		const css = await builtCss(context, { 'app/pages/index.meeko': `<template>${template}</template>` })
-		const found = Object.keys(sheetClass).filter((name) => new RegExp(`\\${sheetClass[name]}(?![\\w-])`).test(css))
-		assert.deepEqual(found, expected)
+		assert.deepEqual(sheetsIn(css), expected)
 	})
 }
 
@@ -96,8 +97,8 @@ test('the browser build styles only the components that the app reaches', async 
 </template>`
 	// Calendar comes with UIDatePicker, which imports it. Nothing names KitIdle, which uses UICarousel.
 	const css = await builtCss(context, { 'app/pages/index.meeko': page })
-	assert.deepEqual(recipesIn(css), ['Calendar', 'Progress', 'Resizable', 'Skeleton'])
-	assert.match(css, /\.ui-input-otp__caret(?![\w-])/, 'the sheet of the one loaded by name')
+	assert.deepEqual(recipesIn(css), ['Calendar'])
+	assert.deepEqual(sheetsIn(css), ['Badge', 'Button', 'InputOTP', 'Progress', 'Skeleton', 'Resizable'], 'a sheet follows its component: from another package and by name too')
 })
 
 test('an @source of the package in the sheet of the app brings every component back', async (context) => {

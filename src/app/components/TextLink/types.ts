@@ -1,8 +1,17 @@
 import type { UIAnchorAttributes, UIForwardedAttributes, UILinkTargetProps, UIRouteResolveProps, UIRouteTarget } from '../../types/action'
-import type { UIThemeProps } from '../../types/theme'
-import type { textLinkTheme, UITextLinkColor, UITextLinkSize, UITextLinkUnderline, UITextLinkWeight } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UITextLinkColor, UITextLinkSize, UITextLinkUnderline, UITextLinkWeight }
+/** Color de un enlace de texto: `auto` (el acento de la superficie), `default`, `muted`, `inherit`, `primary`, `secondary`, `success`, `info`, `warning` o `danger`. */
+export type UITextLinkColor = 'auto' | 'default' | 'muted' | 'inherit' | 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'danger'
+
+/** Cuándo se subraya un enlace de texto: `always`, `hover` o `none`. */
+export type UITextLinkUnderline = 'always' | 'hover' | 'none'
+
+/** Tamaño de un enlace de texto: `inherit` o un paso de la escala, `xs`, `sm`, `md` o `lg`. */
+export type UITextLinkSize = 'inherit' | 'xs' | 'sm' | 'md' | 'lg'
+
+/** Peso de un enlace de texto: `inherit`, `medium` o `semibold`. */
+export type UITextLinkWeight = 'inherit' | 'medium' | 'semibold'
 
 /**
  * `<UITextLink to>`: navega a una ruta de la aplicación con `<MeekoLink>`.
@@ -69,8 +78,8 @@ export interface TextLinkSnippets {
  * `search`, `resolve` y `match` tipados, que navega con `<MeekoLink>`); los dos a la vez son un error de tipos. Un `href`
  * que empieza por `http://` o `https://` se abre en una pestaña nueva, con un icono y un aviso para lectores de
  * pantalla, salvo con `bind:external="false"`. Reenvía `target`, `rel`, `download`, `hreflang`, `lang`, `id`, `aria-*` y
- * `data-*`, y emite `click`. Su aspecto es la receta `textLinkTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus
- * slots: `base`, `start`, `end` e `icon`.
+ * `data-*`, y emite `click`. `ui` añade clases a sus
+ * partes: `base`, `start`, `end` e `icon`.
  *
  * @since 1.16.0
  * @example
@@ -84,8 +93,8 @@ export type UITextLinkProps = (UITextLinkAnchorProps | UITextLinkRouteProps) &
 	UILinkTargetProps &
 	UIAnchorAttributes &
 	UIForwardedAttributes &
-	UIThemeProps<
-		typeof textLinkTheme,
+	UIPartProps<
+		'base' | 'start' | 'end' | 'icon',
 		{
 			/**
 			 * Color: `auto` (el acento de la superficie, por defecto), `default` (el texto del contexto), `muted` (el texto
@@ -101,7 +110,7 @@ export type UITextLinkProps = (UITextLinkAnchorProps | UITextLinkRouteProps) &
 			weight?: UITextLinkWeight
 			/** Aviso para lectores de pantalla de un enlace externo, tras el texto; por defecto, el de `ui.messages` (`textLink.external`). */
 			externalLabel?: string
-			/** Clases adicionales de la raíz, fusionadas con Tailwind Merge; equivale a `ui.base`. */
+			/** Clases adicionales de la raíz; equivale a `ui.base`. */
 			class?: string
 		}
 	>

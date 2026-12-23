@@ -1,7 +1,7 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { kbdTheme, UIKbdSize } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIKbdSize }
+/** Tamaño de una tecla: `sm` o `md`. */
+export type UIKbdSize = 'sm' | 'md'
 
 /**
  * Snippets de `<UIKbd>`.
@@ -27,19 +27,16 @@ export interface KbdSnippets {
  * @since 1.15.0
  * @example `<UIKbd bind:keys="['Ctrl', 'K']" />`
  */
-export type UIKbdProps = Omit<
-	UIThemeProps<
-		typeof kbdTheme,
-		{
-			/** Las teclas de una combinación, por ejemplo `['⌘', 'K']`. Sustituyen al snippet por defecto. */
-			keys?: readonly string[]
-			/** Tamaño del texto: `sm` o `md`; `"md"` por defecto. */
-			size?: UIKbdSize
-			/** Texto entre las teclas de una combinación; `"+"` por defecto. */
-			separator?: string
-			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-			class?: string
-		}
-	>,
-	'combo'
+export type UIKbdProps = UIPartProps<
+	'base' | 'key' | 'separator',
+	{
+		/** Las teclas de una combinación, por ejemplo `['⌘', 'K']`. Sustituyen al snippet por defecto. */
+		keys?: readonly string[]
+		/** Tamaño del texto: `sm` o `md`; `"md"` por defecto. */
+		size?: UIKbdSize
+		/** Texto entre las teclas de una combinación; `"+"` por defecto. */
+		separator?: string
+		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+		class?: string
+	}
 >

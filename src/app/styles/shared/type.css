@@ -1,0 +1,94 @@
+/*
+ * The type scale, one class for each step and for each role: font size, line height and tracking together. Shared by
+ * UIText, UITextLink and UISectionHeader. It is an axis, a layer under the components: the prose of the pieces layer
+ * loses to it, and the sheet of a component can still adjust it.
+ */
+@layer ui.axes {
+	.ui-type-xs {
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-normal);
+	}
+	.ui-type-sm {
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+		letter-spacing: var(--ui-tracking-normal);
+	}
+	.ui-type-md {
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-snug);
+	}
+	.ui-type-lg {
+		font-size: var(--ui-font-size-lg);
+		line-height: var(--ui-line-height-normal);
+		letter-spacing: var(--ui-tracking-normal);
+	}
+	.ui-type-xl {
+		font-size: var(--ui-font-size-xl);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-type-2xl {
+		font-size: var(--ui-font-size-2xl);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-type-3xl {
+		font-size: var(--ui-font-size-3xl);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-type-4xl {
+		font-size: var(--ui-font-size-4xl);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-tracking-display);
+	}
+	.ui-type-5xl {
+		font-size: var(--ui-font-size-5xl);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-tracking-display);
+	}
+	.ui-type-6xl {
+		font-size: var(--ui-font-size-6xl);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-tracking-display);
+	}
+
+	/* The roles read their own tokens, so an application gives its brand scale to every text at once. */
+	.ui-type-body {
+		font-size: var(--ui-text-body-size);
+		line-height: var(--ui-text-body-line-height);
+		letter-spacing: var(--ui-text-body-tracking);
+	}
+	.ui-type-lead {
+		font-size: var(--ui-text-lead-size);
+		line-height: var(--ui-text-lead-line-height);
+		letter-spacing: var(--ui-text-lead-tracking);
+	}
+	.ui-type-heading-sm {
+		font-size: var(--ui-text-heading-sm-size);
+		line-height: var(--ui-text-heading-sm-line-height);
+		letter-spacing: var(--ui-text-heading-sm-tracking);
+	}
+	.ui-type-heading-md {
+		font-size: var(--ui-text-heading-md-size);
+		line-height: var(--ui-text-heading-md-line-height);
+		letter-spacing: var(--ui-text-heading-md-tracking);
+	}
+	.ui-type-heading-lg {
+		font-size: var(--ui-text-heading-lg-size);
+		line-height: var(--ui-text-heading-lg-line-height);
+		letter-spacing: var(--ui-text-heading-lg-tracking);
+	}
+	.ui-type-heading-xl {
+		font-size: var(--ui-text-heading-xl-size);
+		line-height: var(--ui-text-heading-xl-line-height);
+		letter-spacing: var(--ui-text-heading-xl-tracking);
+	}
+	.ui-type-display {
+		font-size: var(--ui-text-display-size);
+		line-height: var(--ui-text-display-line-height);
+		letter-spacing: var(--ui-text-display-tracking);
+	}
+}

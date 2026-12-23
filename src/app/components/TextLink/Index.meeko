@@ -2,7 +2,7 @@
 	// <UITextLink>: a link of text, an <a> with `href` or a route with <MeekoLink> with `to`. An absolute `href` opens
 	// in a new tab, with an icon and a hidden notice, unless `external` is false. The content is written against the
 	// tags: the link is inline, the compiler keeps the text of the template, and a line break would be a space inside
-	// the link or before the punctuation after it. Its look is TextLink/theme.
+	// the link or before the punctuation after it. Its look is style.css.
 	import { computed } from '@meekojs/meeko'
 
 	import type { TextLinkSnippets, UITextLinkProps } from './types'
@@ -11,7 +11,6 @@
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
 	import * as Icon from '../internal/Icon.meeko'
-	import { textLinkTheme } from './theme'
 
 	const { to, params, search, resolve, match, href, external, target, rel, download, color, underline, size, weight, externalLabel, class: ownClass, ui, ...rest } = defineProps<UITextLinkProps>()
 
@@ -28,14 +27,20 @@
 	const linkRel = computed(() => rel ?? (linkTarget.value === '_blank' ? 'noopener noreferrer' : undefined))
 	// The space separates the notice from the text in the accessible name.
 	const notice = computed(() => ` ${externalLabel ?? text.external}`)
-	const classes = computed(() =>
-		textLinkTheme({
-			color: color ?? theme.defaults?.color,
-			underline: underline ?? theme.defaults?.underline,
-			size,
-			weight,
-		}),
-	)
+	const classes = computed(() => {
+		const tone = color ?? theme.defaults?.color ?? 'auto'
+		return [
+			'ui-component ui-text-link ui-focus-ring',
+			tone === 'default' || tone === 'muted' || tone === 'inherit' ? `ui-text-link--color-${tone}` : `tone-${tone} ui-text-link--color-tone`,
+			`ui-text-link--underline-${underline ?? theme.defaults?.underline ?? 'always'}`,
+			size && size !== 'inherit' && `ui-type-${size}`,
+			weight && weight !== 'inherit' && `ui-text-link--weight-${weight}`,
+			theme.ui.base,
+			theme.class,
+		]
+			.filter(Boolean)
+			.join(' ')
+	})
 </script>
 
 <template><component
@@ -49,28 +54,28 @@
 		bind:target="linkTarget.value"
 		bind:rel="linkRel.value"
 		bind:download="download"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value"
 		bind="rest"
 		on:click="(event) => emit('click', event)"
 		><span
 			if:when="snippets.start"
-			bind:class="classes.value.start({ class: theme.ui.start })"
+			bind:class="['ui-text-link__start', theme.ui.start]"
 			><render snippet="snippets.start" /></span
 		><render
 			if:when="snippets.default"
 			snippet="snippets.default"
 		/><span
 			if:when="snippets.end"
-			bind:class="classes.value.end({ class: theme.ui.end })"
+			bind:class="['ui-text-link__end', theme.ui.end]"
 			><render snippet="snippets.end" /></span
 		><Icon
 			if:when="isExternal.value"
 			size="text"
 			bind:path="icons.external"
-			bind:class="classes.value.icon({ class: theme.ui.icon })"
+			bind:class="['ui-text-link__icon', theme.ui.icon].filter(Boolean).join(' ')"
 		/><span
 			if:when="isExternal.value"
-			class="sr-only"
+			class="ui-sr-only"
 			>{notice.value}</span
 		></component
 	></template>

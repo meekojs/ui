@@ -110,7 +110,7 @@ test('the status of each step is text for a reader, and only the running step is
 test('the marker says the status: a spinner while it runs, a check when done, a cross on error and a dot while it waits', { timeout: 30_000 }, async (context) => {
 	const [plan, search, read, source] = itemsOf(await render(context))
 	assert.match(plan, /class="[^"]*\btone-success\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m3\.5 8\.5 3 3 6-7"/)
-	assert.match(search, /class="[^"]*\btone-primary\b[^"]*"[^>]*><span aria-hidden="true" class="[^"]*\banimate-spin\b[^"]*\bmotion-reduce:animate-none\b/)
+	assert.match(search, /class="[^"]*\btone-primary\b[^"]*"[^>]*><span aria-hidden="true" class="[^"]*\bui-spinner-ring\b/)
 	assert.match(read, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	assert.match(source, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	const error = (await render(context, '', '', `[{ id: 'a', title: 'Falla', status: 'error' }]`)).split('<li')[1]

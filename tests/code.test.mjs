@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['Code'], template, options)
 
@@ -11,21 +12,30 @@ test('UICode is a <code> with the colors of the code of UI, its content against 
 	assert.match(html, /^<code[^>]*>meeko\.config\.ts<\/code>$/)
 	const code = element(html, 'code')
 	assert.equal(code.attributes.title, 'Archivo')
-	for (const name of ['meeko-ui-component', 'font-mono', 'bg-code-soft', 'text-code-text', 'border-transparent', 'p-(--ui-prose-code-padding)', 'text-(length:--ui-prose-code-size)']) assert.ok(code.classes.includes(name), name)
+	assert.deepEqual(code.classes, ['ui-component', 'ui-code', 'ui-variant-soft', 'ui-code--color-code', 'ui-code--size-inherit'])
+	const rules = await sheetRules('components/Code/style.css')
+	assert.ok(underApp(rules))
+	assert.equal(styleOf(rules, '.ui-code')['font-family'], 'var(--ui-font-mono)')
+	assert.equal(styleOf(rules, '.ui-code:not(.ui-variant-plain)').padding, 'var(--ui-prose-code-padding)')
+	const soft = styleOf(rules, '.ui-code--color-code.ui-variant-soft')
+	assert.deepEqual([soft['background-color'], soft.color], ['var(--ui-color-code-soft)', 'var(--ui-color-code-text)'])
+	assert.equal(styleOf(rules, '.ui-code--size-inherit')['font-size'], 'var(--ui-prose-code-size)')
 })
 
 test('UICode outline draws the border, plain only the family, and a color of the catalog paints with its tone', async (context) => {
 	const outline = element(await page(context, '<UICode variant="outline">x</UICode>'), 'code')
-	for (const name of ['border-code-border', 'text-code-text']) assert.ok(outline.classes.includes(name), name)
-	assert.ok(!outline.classes.includes('bg-code-soft'))
+	assert.deepEqual(outline.classes.slice(2, 4), ['ui-variant-outline', 'ui-code--color-code'])
 	const plain = element(await page(context, '<UICode variant="plain">x</UICode>'), 'code')
-	for (const name of ['font-mono', 'border-0', 'p-0']) assert.ok(plain.classes.includes(name), name)
-	assert.ok(!plain.classes.some((name) => name.startsWith('bg-code') || name.startsWith('text-code')))
+	assert.ok(plain.classes.includes('ui-variant-plain'))
 	const primary = element(await page(context, '<UICode color="primary" variant="outline" size="sm">x</UICode>'), 'code')
-	for (const name of ['tone-primary', 'border-tone-7', 'text-tone-11', 'text-sm/[inherit]']) assert.ok(primary.classes.includes(name), name)
+	for (const name of ['tone-primary', 'ui-variant-outline', 'ui-code--size-sm']) assert.ok(primary.classes.includes(name), name)
+	assert.ok(!primary.classes.includes('ui-code--color-code'))
 	const neutral = element(await page(context, '<UICode color="neutral">x</UICode>'), 'code')
-	for (const name of ['tone-neutral', 'bg-tone-3', 'text-ui-foreground']) assert.ok(neutral.classes.includes(name), name)
-	assert.ok(!neutral.classes.includes('text-tone-11'), 'a neutral fragment has the text of the paragraph')
+	for (const name of ['tone-neutral', 'ui-variant-soft', 'ui-code--color-neutral']) assert.ok(neutral.classes.includes(name), name)
+	const rules = await sheetRules('components/Code/style.css')
+	assert.equal(styleOf(rules, '.ui-code--color-code.ui-variant-outline')['border-color'], 'var(--ui-color-code-border)')
+	assert.equal(styleOf(rules, '.ui-code--color-neutral:not(.ui-variant-plain)').color, 'var(--ui-foreground)', 'a neutral fragment has the text of the paragraph')
+	for (const { selector, declarations } of rules) if (selector.includes('ui-variant-plain') && !selector.includes(':not(')) assert.fail(`plain paints nothing: ${selector} ${Object.keys(declarations)}`)
 })
 
 test('UICode takes no pointer state: it is not a control', async (context) => {
@@ -37,8 +47,8 @@ test('ui.defaults.code gives class, variant, color and size, the prop of the ins
 	const defaults = { code: { class: 'app-code', color: 'neutral', variant: 'outline', size: 'md' } }
 	validateDefaults(defaults)
 	const code = element(await page(context, '<UICode>x</UICode>', { defaults }), 'code')
-	for (const name of ['app-code', 'tone-neutral', 'border-tone-7', 'text-md/[inherit]']) assert.ok(code.classes.includes(name), name)
+	for (const name of ['app-code', 'tone-neutral', 'ui-variant-outline', 'ui-code--size-md']) assert.ok(code.classes.includes(name), name)
 	const own = element(await page(context, '<UICode color="code" variant="soft">x</UICode>', { defaults }), 'code')
-	assert.ok(own.classes.includes('bg-code-soft'))
+	assert.ok(own.classes.includes('ui-code--color-code') && own.classes.includes('ui-variant-soft'))
 	assert.throws(() => validateDefaults({ code: { color: 'brand' } }), /defaults\.code\.color/)
 })

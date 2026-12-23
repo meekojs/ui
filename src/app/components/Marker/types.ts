@@ -1,10 +1,10 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIIconName } from '../IconButton/types'
-import type { markerTheme, UIMarkerVariant } from './theme'
 
-export type { UIMarkerVariant }
+/** Tratamiento visual de un marcador: `default`, `border` o `separator`. */
+export type UIMarkerVariant = 'default' | 'border' | 'separator'
 
 /**
  * Snippets de `<UIMarker>`.
@@ -41,8 +41,8 @@ export interface MarkerSnippets {
  * ```
  */
 export type UIMarkerProps = Omit<ElementAttributes<'div'>, 'class' | 'role'> &
-	UIThemeProps<
-		typeof markerTheme,
+	UIPartProps<
+		'base' | 'icon' | 'label' | 'dots',
 		{
 			/** Tratamiento visual: `default`, `border` o `separator`; `"default"` por defecto. */
 			readonly variant?: UIMarkerVariant

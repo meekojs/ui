@@ -1,0 +1,59 @@
+/* A line of the border of the context. With a label it is drawn twice, before and after the text, by the pseudo-elements. */
+@layer ui.components {
+	.ui-separator {
+		flex-shrink: 0;
+	}
+	.ui-separator--horizontal {
+		width: 100%;
+	}
+	.ui-separator--vertical {
+		align-self: stretch;
+	}
+
+	.ui-separator:not(.ui-separator--labeled) {
+		background-color: var(--ui-border);
+	}
+	.ui-separator--horizontal:not(.ui-separator--labeled) {
+		height: var(--ui-border-width);
+	}
+	.ui-separator--vertical:not(.ui-separator--labeled) {
+		display: inline-block;
+		width: var(--ui-border-width);
+		min-height: var(--ui-space-4);
+	}
+
+	.ui-separator--labeled {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-3);
+
+		&::before,
+		&::after {
+			flex: 1;
+			background-color: var(--ui-border);
+			content: '';
+		}
+	}
+	.ui-separator--horizontal.ui-separator--labeled::before,
+	.ui-separator--horizontal.ui-separator--labeled::after {
+		height: var(--ui-border-width);
+	}
+	.ui-separator--vertical.ui-separator--labeled {
+		display: inline-flex;
+		flex-direction: column;
+		min-height: var(--ui-space-16);
+
+		&::before,
+		&::after {
+			width: var(--ui-border-width);
+		}
+	}
+
+	.ui-separator__label {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+		font-family: var(--ui-font-sans);
+		white-space: nowrap;
+	}
+}

@@ -1,0 +1,20 @@
+/* The card that says the value of a mark: raised, with the border of the surface, and the pointer goes through it. It goes with `ui-surface-raised`. */
+@layer ui.pieces {
+	.ui-mark-tooltip {
+		display: grid;
+		position: absolute;
+		gap: var(--ui-space-1);
+		z-index: 10;
+		box-shadow: var(--ui-shadow-sm);
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-md);
+		background-color: var(--ui-surface);
+		padding: var(--ui-space-1-5) var(--ui-space-2);
+		width: max-content;
+		max-width: var(--ui-tooltip-max-width);
+		pointer-events: none;
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+	}
+}

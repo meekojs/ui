@@ -3,7 +3,6 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { warnDeprecatedProp } from '../../utils/deprecated'
-	import { containerTheme } from './theme'
 
 	// The other attributes (`id` for an anchor, `aria-labelledby`, `data-*`…) go to the root. `size` is the old name of `width`.
 	const { as = 'div', width, size, gutter = 'md', center = 'margin', label, ariaLabel, class: ownClass, ...rest } = defineProps<UIContainerProps>()
@@ -19,7 +18,7 @@
 <template>
 	<component
 		is="as"
-		bind:class="containerTheme({ size: width ?? size, gutter, center, class: theme.class })"
+		bind:class="['ui-component ui-container', `ui-container--width-${width ?? size ?? 'xl'}`, `ui-container--gutter-${gutter}`, center === 'padding' && 'ui-container--center-padding', theme.ui.base, theme.class]"
 		bind:aria-label="label ?? ariaLabel ?? rest['aria-label']"
 		bind="rest"
 	>

@@ -6,7 +6,7 @@
 	import type { CodeSnippets, UICodeProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { codeTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const { variant, color, size, class: ownClass, ...rest } = defineProps<UICodeProps>()
 
@@ -14,14 +14,17 @@
 
 	const snippets = defineSnippets<CodeSnippets>()
 
-	const classes = computed(() =>
-		codeTheme({
-			variant: variant ?? theme.defaults?.variant,
-			color: color ?? theme.defaults?.color,
-			size: size ?? theme.defaults?.size,
-			class: theme.class,
-		}),
-	)
+	const classes = computed(() => {
+		const tone = color ?? theme.defaults?.color ?? 'code'
+		return [
+			'ui-component ui-code',
+			look({ variant }, theme.defaults, { variant: 'soft' }),
+			tone === 'code' ? 'ui-code--color-code' : look({ color: tone }, undefined, { color: tone }),
+			tone === 'neutral' && 'ui-code--color-neutral',
+			`ui-code--size-${size ?? theme.defaults?.size ?? 'inherit'}`,
+			theme.class,
+		]
+	})
 </script>
 
 <template><code

@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { iconTheme } from '../../theme/base/icon'
-
+	// An icon of the package: a path on a grid of 16 by 16, drawn with lines (`ui-icon`, styles/shared/visuals.css).
 	const props = defineProps<{ path: string; size?: 'md' | 'sm' | 'text'; class?: string }>()
 </script>
 
@@ -8,7 +7,7 @@
 	<svg
 		viewBox="0 0 16 16"
 		aria-hidden="true"
-		bind:class="iconTheme({ size: props.size, class: props.class })"
+		bind:class="['ui-icon', props.size && props.size !== 'md' && `ui-icon--${props.size}`, props.class]"
 	>
 		<path bind:d="props.path" />
 	</svg>

@@ -1,0 +1,53 @@
+/* A track and the bar that fills it, with steps of the tone of its color. The keyframes are in styles/feedback.css. */
+@layer ui.components {
+	.ui-progress {
+		display: block;
+		position: relative;
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-tone-4);
+		width: 100%;
+		overflow: hidden;
+	}
+	.ui-progress--size-sm {
+		height: calc(var(--ui-progress-height) / 2);
+	}
+	.ui-progress--size-md {
+		height: var(--ui-progress-height);
+	}
+	.ui-progress--size-lg {
+		height: calc(var(--ui-progress-height) * 1.5);
+	}
+
+	.ui-progress__indicator {
+		transition: width var(--ui-duration-base) var(--ui-ease-out);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-tone-9);
+		height: 100%;
+	}
+
+	.ui-progress--variant-soft {
+		background-color: var(--ui-tone-3);
+
+		> .ui-progress__indicator {
+			background-color: var(--ui-tone-8);
+		}
+	}
+
+	/* Without a value: a short bar that slides across the track. */
+	.ui-progress[aria-busy] > .ui-progress__indicator {
+		animation: ui-progress-slide var(--ui-progress-duration) var(--ui-ease-in-out) infinite;
+		transition: none;
+		width: var(--ui-progress-indeterminate-width);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-progress__indicator {
+			transition: none;
+		}
+		.ui-progress[aria-busy] > .ui-progress__indicator {
+			opacity: var(--ui-progress-still-opacity);
+			animation: none;
+			width: 100%;
+		}
+	}
+}

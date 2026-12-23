@@ -150,7 +150,7 @@ test('uploading shows a native <progress> that is determinate with progress, and
 
 test('processing shows a spinner without its own name, and the text of the state', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, 'state="processing"')
-	assert.match(html, /<span aria-hidden="true" class="[^"]*\banimate-spin\b[^"]*"/)
+	assert.match(html, /<span aria-hidden="true" class="[^"]*\bui-spinner-ring\b[^"]*"/)
 	assert.doesNotMatch(html, /role="status"[^>]*aria-label/, 'the spinner is decorative: the text of the state names it')
 	assert.match(html, /<span[^>]*>Procesando…<\/span>/)
 	assert.match(html, /aria-busy="true"/)
@@ -239,11 +239,11 @@ test('a group is a list of attachments: a <ul role="list"> in a column, a grid o
 	const list = unescape(await renderComponent(context, 'AttachmentGroup', `<Component aria-label="Adjuntos">${items}</Component>`, { also: ['Attachment', 'ScrollArea'] }))
 	assert.match(list, /^<ul(?=[^>]*\srole="list")(?=[^>]*\saria-label="Adjuntos")[^>]*class="[^"]*\bflex-col\b[^"]*\bgap-2\b/)
 	assert.equal([...list.matchAll(/<li\b/g)].length, 2)
-	assert.doesNotMatch(list, /overflow-x-auto/)
+	assert.doesNotMatch(list, /ui-scroll-area/)
 	const grid = unescape(await renderComponent(context, 'AttachmentGroup', `<Component layout="grid">${items}</Component>`, { also: ['Attachment', 'ScrollArea'] }))
 	assert.match(grid, /^<ul[^>]*class="[^"]*\bgrid\b[^"]*\[--ui-attachment-width:100%\]/)
 	const scroll = unescape(await renderComponent(context, 'AttachmentGroup', `<Component layout="scroll" aria-label="Adjuntos" class="mine">${items}</Component>`, { also: ['Attachment', 'ScrollArea'] }))
-	assert.match(scroll, /^<div[^>]*class="[^"]*\boverflow-x-auto\b[^"]*\bw-full\b/)
+	assert.match(scroll, /^<div[^>]*class="[^"]*\bui-scroll-area--orientation-horizontal\b[^"]*\bw-full\b/)
 	const [scrolled] = tagsOf(scroll, 'ul', /./)
 	assert.match(scrolled, /\srole="list"/)
 	assert.match(scrolled, /\saria-label="Adjuntos"/)

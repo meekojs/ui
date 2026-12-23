@@ -1,8 +1,5 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { scrollAreaTheme } from './theme'
-
 /**
  * Props de `<UIScrollArea>`, una caja que desplaza su contenido con la barra nativa, fina y con los colores del tema
  * (`scrollbar-width: thin` y `scrollbar-color`, sin barra falsa hecha con JavaScript), y que no pasa el desplazamiento
@@ -23,23 +20,19 @@ import type { scrollAreaTheme } from './theme'
  * <UIScrollArea orientation="horizontal" class="rounded-md border"><UITable … /></UIScrollArea>
  * ```
  */
-export type UIScrollAreaProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof scrollAreaTheme,
-		{
-			/**
-			 * Nombre de la región desplazable: la convierte en `role="region"` con `tabindex="0"` para que el teclado la
-			 * alcance. Úsalo cuando el contenido no tenga nada enfocable.
-			 */
-			readonly label?: string
-			/** Eje en que desplaza: `vertical`, `horizontal` o `both`; `"vertical"` por defecto. */
-			readonly orientation?: 'vertical' | 'horizontal' | 'both'
-			/**
-			 * Alto máximo de la escala de tokens: `sm`, `md`, `lg`, `xl` o `none`, sin máximo; `"none"` por defecto, y
-			 * entonces el alto lo da una clase o el contenedor.
-			 */
-			readonly maxHeight?: 'none' | 'sm' | 'md' | 'lg' | 'xl'
-			/** Clases adicionales del `<div>`: el borde, el radio o un alto propio. */
-			readonly class?: string
-		}
-	>
+export type UIScrollAreaProps = Omit<ElementAttributes<'div'>, 'class'> & {
+	/**
+	 * Nombre de la región desplazable: la convierte en `role="region"` con `tabindex="0"` para que el teclado la
+	 * alcance. Úsalo cuando el contenido no tenga nada enfocable.
+	 */
+	readonly label?: string
+	/** Eje en que desplaza: `vertical`, `horizontal` o `both`; `"vertical"` por defecto. */
+	readonly orientation?: 'vertical' | 'horizontal' | 'both'
+	/**
+	 * Alto máximo de la escala de tokens: `sm`, `md`, `lg`, `xl` o `none`, sin máximo; `"none"` por defecto, y
+	 * entonces el alto lo da una clase o el contenedor.
+	 */
+	readonly maxHeight?: 'none' | 'sm' | 'md' | 'lg' | 'xl'
+	/** Clases adicionales del `<div>`: el borde, el radio o un alto propio. */
+	readonly class?: string
+}

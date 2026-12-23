@@ -1,0 +1,155 @@
+/*
+ * A frame with a header of the color of code and its code. It is a neutral surface of its own: the colors of the
+ * highlighted code (Shiki) and of the header are chosen for a neutral background. Shiki's own background is taken
+ * off in styles/code.css.
+ */
+@layer ui.components {
+	.ui-code-block {
+		margin: 0;
+		border: var(--ui-border-width) solid var(--ui-color-code-border);
+		border-radius: var(--ui-radius-lg);
+		background-color: var(--ui-surface);
+		min-width: 0;
+		overflow: hidden;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-code-block--verdict {
+		border-color: var(--ui-tone-7);
+	}
+
+	.ui-code-block__head {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		border-bottom: var(--ui-border-width) solid var(--ui-color-code-border);
+		background-color: var(--ui-color-code-header);
+		padding-inline: var(--ui-space-4) var(--ui-space-1-5);
+		padding-block: var(--ui-space-1);
+		min-height: var(--ui-control-height-md);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	.ui-code-block--verdict > .ui-code-block__head {
+		border-color: var(--ui-tone-7);
+		background-color: var(--ui-tone-3);
+		color: var(--ui-tone-11);
+	}
+	.ui-code-block__verdict {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ui-space-1);
+		font-weight: var(--ui-font-weight-semibold);
+	}
+	.ui-code-block__label {
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-medium);
+	}
+	.ui-code-block--verdict .ui-code-block__label {
+		color: inherit;
+	}
+	.ui-code-block__lang {
+		font-family: var(--ui-font-mono);
+	}
+
+	/* The copy button says its state with its color, except in the header of a verdict, which keeps its own. */
+	.ui-code-block__copy {
+		transition-duration: var(--ui-duration-fast);
+		transition-property: color, background-color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		margin-inline-start: auto;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background-color: transparent;
+		padding: var(--ui-space-0-5) var(--ui-space-2);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-normal);
+		font-family: var(--ui-font-sans);
+
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--ui-hover);
+			}
+		}
+	}
+	.ui-code-block__copy--state-idle {
+		color: var(--ui-foreground-muted);
+
+		@media (hover: hover) {
+			&:hover {
+				color: var(--ui-foreground);
+			}
+		}
+	}
+	.ui-code-block__copy--state-done,
+	.ui-code-block__copy--state-error {
+		animation: ui-pop var(--ui-duration-base) var(--ui-ease-out);
+		color: var(--ui-tone-11);
+	}
+	.ui-code-block--verdict .ui-code-block__copy {
+		color: inherit;
+	}
+	/* It needs the script: it waits hidden, in a header whose height is already there. */
+	.ui-code-block__copy--waiting {
+		visibility: hidden;
+	}
+
+	/* The <pre> that the component paints from `code`, and the <div> around the `html` or the snippet with its own. */
+	.ui-code-block__code,
+	.ui-code-block__content {
+		display: block;
+		min-width: 0;
+	}
+	.ui-code-block__content {
+		margin: 0;
+	}
+	.ui-code-block__content :is(code, span),
+	.ui-code-block__code :is(code, span) {
+		font-family: inherit;
+	}
+	.ui-code-block__code,
+	.ui-code-block__content > pre {
+		margin: 0;
+		border-radius: 0;
+		padding: var(--ui-space-3) var(--ui-space-4);
+		max-height: var(--ui-code-max-height);
+		overflow: auto;
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-relaxed);
+		font-family: var(--ui-font-mono);
+		tab-size: 2;
+	}
+	/* A log is shorter and breaks its lines. */
+	.ui-code-block__code--mode-log {
+		max-height: var(--ui-log-max-height);
+	}
+	.ui-code-block__code--mode-log,
+	.ui-code-block--wrap .ui-code-block__code,
+	.ui-code-block--wrap .ui-code-block__content > pre {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	/* A <pre> that the component did not write has the same indicator as `ui-focus-ring--inset`. */
+	.ui-code-block__content pre:focus-visible {
+		outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+		outline-offset: calc(var(--ui-focus-ring-width) * -1);
+		box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
+	}
+
+	@media (max-width: 30rem) {
+		.ui-code-block__code,
+		.ui-code-block__content > pre {
+			padding-inline: var(--ui-space-3);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ui-code-block__copy {
+			animation: none;
+			transition: none;
+		}
+	}
+}

@@ -4,10 +4,11 @@ import test, { mock } from 'node:test'
 
 import { bubbleGroupTheme } from '../dist/app/components/Bubble/Group/theme.js'
 import { bubbleTheme } from '../dist/app/components/Bubble/theme.js'
-import { markerTheme } from '../dist/app/components/Marker/theme.js'
 import { messageTheme } from '../dist/app/components/Message/theme.js'
 import { formatMessageTime, messageClock, messageTimeInterval, startMessageClock } from '../dist/app/utils/message-time.js'
+import { element } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const classesOf = (value) => value.split(' ')
 
@@ -137,16 +138,19 @@ test('the relative times of all the messages share one interval of a minute, whi
 
 test('a marker is static text, a live status or a separator with a label, and its icon and dots are decorative', { timeout: 30_000 }, async (context) => {
 	const plain = await renderComponent(context, 'Marker', '<Component icon="info" label="Ana se unió" />')
-	assert.match(plain, /^<div(?=[^>]*class="[^"]*\btext-ui-muted\b)(?![^>]*\srole=)/)
+	assert.match(plain, /^<div(?=[^>]*class="[^"]*\bui-marker\b)(?![^>]*\srole=)/)
 	assert.match(plain, /<span[^>]*aria-hidden="true"[^>]*>\s*<svg[^>]*><path d="[^"]+"/)
 	assert.match(plain, />Ana se unió<\/span>/)
 	const live = await renderComponent(context, 'Marker', '<Component status indicator="dots" label="Luis está escribiendo" />')
 	assert.match(live, /^<div[^>]*\srole="status"/)
 	assert.match(live, /<span[^>]*aria-hidden="true"[^>]*>\s*<span[^>]*><\/span>\s*<span[^>]*><\/span>\s*<span[^>]*><\/span>/)
 	const spinner = await renderComponent(context, 'Marker', '<Component status indicator="spinner" label="Pensando…" />', { also: ['Spinner'] })
-	assert.match(spinner, /<span[^>]*aria-hidden="true"[^>]*class="[^"]*animate/, 'the spinner is decorative')
+	assert.match(spinner, /<span[^>]*aria-hidden="true"[^>]*class="[^"]*ui-spinner-ring/, 'the spinner is decorative')
 	assert.equal([...spinner.matchAll(/role="status"/g)].length, 1, 'one live region, not two')
-	const separator = classesOf(markerTheme({ variant: 'separator' }).base())
-	assert.ok(separator.includes('before:flex-1') && separator.includes('after:flex-1'), 'the recipe of the separator with a label')
-	assert.ok(classesOf(markerTheme({ variant: 'border' }).base()).includes('border-ui-border'))
+	const separator = element(await renderComponent(context, 'Marker', '<Component variant="separator" label="Ayer" />'), 'div')
+	assert.ok(
+		['ui-separator', 'ui-separator--horizontal', 'ui-separator--labeled'].every((name) => separator.classes.includes(name)),
+		'it draws the lines of a separator with a label',
+	)
+	assert.equal(styleOf(await sheetRules('components/Marker/style.css'), '.ui-marker--variant-border').border, 'var(--ui-border-width) solid var(--ui-border)')
 })
