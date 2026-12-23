@@ -177,7 +177,8 @@ test('UIDataTable adds a labelled checkbox per row, a header one for the page an
 		rows.map((row) => attribute(row, 'aria-selected')),
 		['false', 'true', 'false', 'false', 'false'],
 	)
-	assert.ok(classes(rows[1]).includes('aria-selected:bg-ui-accent-soft'))
+	// The sheet of the table paints the selected row by its aria-selected.
+	assert.ok(classes(rows[1]).includes('ui-table__body-row'))
 	const boxes = tags(html, /^<input[^>]*type="checkbox"/)
 	assert.equal(boxes.length, 8, 'the header, five rows and the two hideable columns of the menu')
 	const all = tag(html, /data-select-all/)

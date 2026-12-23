@@ -1,0 +1,71 @@
+/* The previous page and the next one: in two columns, or in one on a phone. */
+@layer ui.components {
+	.ui-page-navigation {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ui-space-3);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-page-navigation__link {
+		display: grid;
+		gap: var(--ui-space-1);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: border-color, background-color;
+		transition-timing-function: ease;
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		padding: var(--ui-space-3) var(--ui-space-4);
+		color: var(--ui-foreground);
+		text-decoration: none currentColor;
+		overflow-wrap: anywhere;
+	}
+	.ui-page-navigation__link--next {
+		grid-column-start: 2;
+		text-align: end;
+
+		> .ui-page-navigation__hint {
+			justify-content: flex-end;
+		}
+	}
+	.ui-page-navigation__hint {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	.ui-page-navigation__label {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-md);
+	}
+
+	@media (hover: hover) {
+		.ui-page-navigation__link:hover {
+			border-color: var(--ui-border-strong);
+			background-color: var(--ui-hover);
+		}
+	}
+
+	@media (width < 30rem) {
+		.ui-page-navigation {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.ui-page-navigation__link--next {
+			grid-column-start: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-page-navigation__link {
+			transition: none;
+		}
+	}
+}
+
+/* The arrows point the way of the reading. */
+@layer ui.compose {
+	.ui-page-navigation__icon:dir(rtl) {
+		scale: -1 1;
+	}
+}

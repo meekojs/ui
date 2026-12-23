@@ -1,6 +1,5 @@
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { paginationTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Props de `<UIPagination>`. Tiene dos modos:
@@ -21,8 +20,8 @@ import type { paginationTheme } from './theme'
  * <UIPagination model:page="page" bind:total="total" bind:pageSize="20" />
  * ```
  */
-export type UIPaginationProps = UIThemeProps<
-	typeof paginationTheme,
+export type UIPaginationProps = UIPartProps<
+	'base' | 'count' | 'action' | 'list' | 'item' | 'page' | 'control' | 'icon' | 'ellipsis',
 	{
 		/** Elementos visibles. */
 		readonly shown?: number

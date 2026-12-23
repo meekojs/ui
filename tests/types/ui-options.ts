@@ -174,7 +174,9 @@ const avatarShape: UIOptions = { defaults: { avatar: { shape: 'rounded' } } }
 void [badgeDefaults, coloredBadge, coloredAlert, coloredToast, coloredLine, coloredAvatar, badgeTone, badgeAppearance, alertTone, lineAccent, avatarShape]
 
 /** The `ui` of each component in ui.defaults is exactly the `ui` prop of the component. */
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
+// The parts of a migrated component are readonly in its props and not in `UIDefaults` yet: `readonly` is not compared.
+type Writable<T> = T extends object ? { -readonly [K in keyof T]: T[K] } : T
+type Equal<A, B> = (<T>() => T extends Writable<A> ? 1 : 2) extends <T>() => T extends Writable<B> ? 1 : 2 ? true : false
 type Slots<K extends keyof UIDefaults> = NonNullable<UIDefaults[K]>['ui' & keyof NonNullable<UIDefaults[K]>]
 /** The parts of a component in plain CSS are read-only, the slots of a recipe are not: the names and types are what has to match. */
 type Parts<T> = Readonly<NonNullable<T>>

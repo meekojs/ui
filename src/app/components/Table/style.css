@@ -1,0 +1,180 @@
+/*
+ * A native table inside the box that scrolls it. `density` and `layout` are of the root; the rest, of each cell. A
+ * <UICard> also reaches the cells of a table in its body (../Card/style.css).
+ */
+@import '../../styles/shared/custom-surface.css';
+
+@layer ui.components {
+	/* `relative`: what a cell hides for a screen reader stays inside this box, and never widens the page. */
+	.ui-table {
+		position: relative;
+		min-width: 0;
+		max-width: 100%;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+	}
+
+	/* The padding of a cell by density; `--ui-table-cell-padding-x` and `-y` replace it, on `:root` or on a container. */
+	.ui-table--density-compact {
+		--_cell-x: var(--ui-space-2);
+		--_cell-y: var(--ui-space-1);
+	}
+	.ui-table--density-normal {
+		--_cell-x: var(--ui-space-3);
+		--_cell-y: var(--ui-space-2);
+	}
+	.ui-table--density-comfortable {
+		--_cell-x: var(--ui-space-3);
+		--_cell-y: var(--ui-space-4);
+	}
+
+	.ui-table__table {
+		border-collapse: separate;
+		border-spacing: 0;
+		width: 100%;
+		font-size: var(--ui-table-font-size, var(--ui-font-size-md));
+		font-family: var(--ui-font-sans);
+		font-variant-numeric: tabular-nums;
+		text-align: start;
+		/* A table scrolls before a word breaks, also inside a card, whose text may break anywhere. */
+		overflow-wrap: normal;
+
+		/* A row is scanned: a link the app writes in a cell marks itself when the pointer reaches it. */
+		a:not(.ui-component, .meeko-ui-component) {
+			text-decoration-line: none;
+			text-decoration-color: currentColor;
+		}
+		/*
+		 * A type breaks at its spaces, and a name is never cut: `anywhere` would let the column shrink to a few letters.
+		 * `break-word` only cuts what does not fit in a whole line, and does not count for the width of the column.
+		 */
+		code {
+			font-size: var(--ui-prose-code-size);
+			font-family: var(--ui-font-mono);
+			overflow-wrap: break-word;
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-table__table a:not(.ui-component, .meeko-ui-component):hover {
+			text-decoration-line: underline;
+		}
+	}
+
+	.ui-table__caption {
+		color: var(--ui-foreground-muted);
+		text-align: inherit;
+
+		&:not(.ui-sr-only) {
+			padding: var(--ui-space-2) var(--ui-space-3);
+		}
+	}
+
+	.ui-table__header-cell,
+	.ui-table__cell,
+	.ui-table__footer-cell {
+		vertical-align: middle;
+		padding: var(--ui-table-cell-padding-y, var(--_cell-y)) var(--ui-table-cell-padding-x, var(--_cell-x));
+		text-align: inherit;
+	}
+
+	.ui-table__header-cell {
+		border-block-end: var(--ui-border-width) solid var(--ui-border);
+		background-color: var(--ui-table-header-background, transparent);
+		color: var(--ui-table-header-color, var(--ui-foreground-muted));
+		font-weight: var(--ui-font-weight-medium);
+		white-space: nowrap;
+	}
+	.ui-table__cell {
+		border-block-end: var(--ui-border-width) solid var(--ui-border);
+
+		tr:last-child > & {
+			border-block-end: 0;
+		}
+	}
+	.ui-table__footer-cell {
+		border-block-start: var(--ui-border-width) solid var(--ui-border);
+		background-color: var(--ui-table-footer-background, transparent);
+	}
+
+	/* A column of numbers ends at the end edge, also its header and its total. */
+	.ui-table__header-cell--numeric,
+	.ui-table__cell--numeric,
+	.ui-table__footer-cell--numeric {
+		justify-content: flex-end;
+		text-align: end;
+	}
+	/* A number, a code or a date never breaks. */
+	.ui-table__cell--nowrap,
+	.ui-table__footer-cell--nowrap {
+		white-space: nowrap;
+	}
+	/* The cell of an edge of the row (`rowStart`, `rowEnd`): as narrow as its content, so hardly a line. */
+	.ui-table__header-cell--edge,
+	.ui-table__cell--edge,
+	.ui-table__footer-cell--edge {
+		width: var(--ui-border-width);
+	}
+	/* The header of a row keeps the color of the text. */
+	.ui-table__cell--row-header {
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-medium);
+	}
+
+	/*
+	 * A row that is pressed (`rowClick`): it is the box its only button stretches over, and what its cells hold goes over
+	 * the button, so a press on it is not a press on the row.
+	 */
+	.ui-table__body-row--clickable {
+		position: relative;
+		cursor: pointer;
+
+		:is(a, button, input, select, textarea, label, summary, [tabindex]):not([data-row-button]) {
+			position: relative;
+			z-index: 10;
+		}
+	}
+	/* Out of the flow, it adds no line to its cell. */
+	.ui-table__row-button {
+		position: absolute;
+		cursor: pointer;
+		margin: 0;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	@media (hover: hover) {
+		.ui-table__body-row:hover {
+			background-color: var(--ui-hover);
+		}
+	}
+	/* A selected row takes the soft accent, also under the pointer. */
+	.ui-table__body-row[aria-selected='true'] {
+		background-color: var(--ui-accent-3);
+	}
+
+	/* `layout="grid"`: rows of a subgrid, where the browser has it, so the columns line up across the whole table. */
+	@supports (grid-template-columns: subgrid) {
+		.ui-table--grid > .ui-table__table {
+			display: grid;
+			grid-template-columns: var(--table-columns);
+
+			> .ui-table__section,
+			> .ui-table__section > tr {
+				display: grid;
+				grid-template-columns: subgrid;
+				grid-column: 1 / -1;
+			}
+			> .ui-table__section > tr > * {
+				display: flex;
+				align-items: center;
+				min-width: 0;
+			}
+			> .ui-table__caption,
+			> .ui-table__section > tr > .ui-table__empty {
+				grid-column: 1 / -1;
+			}
+		}
+	}
+}

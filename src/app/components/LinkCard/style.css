@@ -1,0 +1,72 @@
+/*
+ * A linked surface: a card that is one link, so it keeps the pointer states of its treatment. A colored one paints its
+ * root and its title, description and content declare the context: its focus ring, on the root, reads the one around.
+ */
+@layer ui.components {
+	.ui-link-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-1-5);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: border-color, background-color;
+		transition-timing-function: ease;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		padding: var(--ui-link-card-padding, var(--ui-space-4));
+		min-width: 0;
+		height: 100%;
+		font-family: var(--ui-font-sans);
+		text-decoration-line: none;
+		text-decoration-color: currentColor;
+		overflow-wrap: anywhere;
+
+		&.ui-variant-plain {
+			border-color: transparent;
+		}
+	}
+
+	/* A neutral one reads the colors of its context, as a neutral card does. */
+	.ui-link-card.tone-neutral:is(.ui-variant-surface, .ui-variant-soft, .ui-variant-outline, .ui-variant-subtle, .ui-variant-glass) {
+		color: var(--ui-foreground);
+
+		> .ui-link-card__description {
+			color: var(--ui-foreground-muted);
+		}
+	}
+	/* The default one marks itself with the strong border and the background of a hovered control. */
+	.ui-link-card.tone-neutral.ui-variant-surface {
+		border-color: var(--ui-border);
+		background-color: var(--ui-surface);
+
+		&:active {
+			background-color: var(--ui-control-hover);
+		}
+	}
+	@media (hover: hover) {
+		.ui-link-card.tone-neutral.ui-variant-surface:hover {
+			border-color: var(--ui-border-strong);
+			background-color: var(--ui-control-hover);
+		}
+	}
+
+	.ui-link-card__title {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-lg);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-link-card__description {
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+	}
+	/* The free content: a box without layout, only to declare the context. */
+	.ui-link-card__content {
+		display: contents;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-link-card {
+			transition: none;
+		}
+	}
+}

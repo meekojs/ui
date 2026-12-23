@@ -6,6 +6,7 @@ import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { importMeeko, meekoUrl, tsc } from '../scripts/meeko-package.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const { checkSource } = await importMeeko('check.js')
@@ -111,14 +112,17 @@ const columns = [
 <template><UITable bind:rows="rows" bind:columns="columns" rowKey="id" layout="${layout}" /></template>`
 	const html = await renderTablePage(context, page('native'))
 	const cell = (text) => html.match(new RegExp(`<t[dh][^>]*class="([^"]*)"[^>]*>\\s*<span>${text}</span>`))?.[1] ?? ''
-	assert.match(cell('P-1048'), /(?:^| )whitespace-nowrap(?: |$)/, 'nowrap keeps a code whole')
-	assert.match(cell('Bs 18.500'), /(?:^| )whitespace-nowrap(?: |$)/, 'a numeric column is nowrap by default')
-	assert.doesNotMatch(cell('1'), /whitespace-nowrap/, 'nowrap: false wins over numeric')
-	assert.doesNotMatch(cell('Entrega en la puerta trasera'), /whitespace-nowrap/)
+	assert.match(cell('P-1048'), /\bui-table__cell--nowrap\b/, 'nowrap keeps a code whole')
+	assert.match(cell('Bs 18.500'), /\bui-table__cell--nowrap\b/, 'a numeric column is nowrap by default')
+	assert.doesNotMatch(cell('1'), /--nowrap/, 'nowrap: false wins over numeric')
+	assert.doesNotMatch(cell('Entrega en la puerta trasera'), /--nowrap/)
 	const footer = html.match(/<tfoot[\s\S]*?<\/tfoot>/)?.[0] ?? ''
 	const total = footer.match(/<td[^>]*class="([^"]*)"[^>]*>\s*(?:<span>)?Bs 89\.000/)?.[1] ?? ''
-	assert.match(total, /(?:^| )text-end(?: |$)/, 'the total of a numeric column ends at the right edge, like its cells')
-	assert.match(total, /(?:^| )whitespace-nowrap(?: |$)/, 'and does not break')
+	assert.match(total, /\bui-table__footer-cell--numeric\b/, 'the total of a numeric column ends at the end edge, like its cells')
+	assert.match(total, /\bui-table__footer-cell--nowrap\b/, 'and does not break')
+	const sheet = await sheetRules('components/Table/style.css')
+	assert.equal(styleOf(sheet, '.ui-table__footer-cell--numeric')['text-align'], 'end')
+	assert.equal(styleOf(sheet, '.ui-table__cell--nowrap')['white-space'], 'nowrap')
 	assert.match(html, /<th[^>]*style="min-inline-size: 20rem"[^>]*>(?:(?!<\/th>)[\s\S])*Notes/, 'minWidth sizes the header of its column')
 	const grid = await renderTablePage(context, page('grid'))
 	assert.match(grid, /--table-columns: minmax\(var\(--ui-table-column-min\), 1fr\) minmax\(var\(--ui-table-column-min\), 1fr\) minmax\(var\(--ui-table-column-min\), 1fr\) minmax\(20rem, 1fr\)/)
@@ -143,10 +147,10 @@ const columns = [{ key: "name" as const, label: "Name" }];
 })
 
 test('the scroll container takes no minimum width from the table, so a grid track does not grow to it', async () => {
-	const { tableTheme } = await import('../dist/app/components/Table/theme.js')
-	const base = String(tableTheme().base())
-	assert.ok(base.split(/\s+/).includes('min-w-0'), base)
-	assert.ok(base.split(/\s+/).includes('overflow-x-auto'), base)
+	const sheet = await sheetRules('components/Table/style.css')
+	assert.ok(underApp(sheet))
+	assert.equal(styleOf(sheet, '.ui-table')['min-width'], '0')
+	assert.equal(styleOf(sheet, '.ui-table')['overflow-x'], 'auto')
 })
 
 test('on:rowClick puts one button in the cell of the row header, named by rowLabel or the text of the cell; without it the markup does not change', async (context) => {
@@ -158,17 +162,21 @@ const columns = [{ key: "age" as const, label: "Age" }, { key: "name" as const, 
 <template><UITable bind:rows="rows" bind:columns="columns" rowKey="id" ${attributes} /></template>`
 	const plain = await renderTablePage(context, page(''))
 	assert.doesNotMatch(plain, /<button/)
-	assert.doesNotMatch(plain, /cursor-pointer/)
+	assert.doesNotMatch(plain, /--clickable/)
 	const pressable = await renderTablePage(context, page('on:rowClick="() => {}"'))
 	const rows = [...pressable.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((match) => match[0]).slice(1)
 	assert.equal(rows.length, 2)
 	for (const [index, row] of rows.entries()) {
 		assert.equal(row.match(/<button/g)?.length, 1, 'one control per row')
-		assert.match(row.match(/^<tr[^>]*>/)[0], /\brelative\b/, 'the row is what the button stretches over')
+		assert.match(row.match(/^<tr[^>]*>/)[0], /\bui-table__body-row--clickable\b/, 'the row is what the button stretches over')
 		const cell = row.match(/<th[^>]*>[\s\S]*?<\/th>/)[0]
 		assert.match(cell, new RegExp(`<button[^>]*type="button"[^>]*aria-label="${['Ana', 'Beto'][index]}"`), 'the button is in the cell of the row header, named by its text')
-		assert.match(cell, /absolute inset-0/)
+		assert.match(cell, /class="ui-table__row-button ui-focus-ring ui-focus-ring--inset"/)
 	}
+	const sheet = await sheetRules('components/Table/style.css')
+	assert.equal(styleOf(sheet, '.ui-table__body-row--clickable').position, 'relative')
+	assert.equal(styleOf(sheet, '.ui-table__row-button').position, 'absolute')
+	assert.equal(styleOf(sheet, '.ui-table__row-button').inset, '0')
 	const named = await renderTablePage(context, page('on:rowClick="() => {}" bind:rowLabel="(row) => `Ver ${row.id}`"'))
 	assert.deepEqual(
 		[...named.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map((match) => match[1]),

@@ -8,7 +8,6 @@
 	import { linkTarget } from '../../utils/navigation'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { pageNavigationNext, pageNavigationTheme } from './theme'
 
 	const props = defineProps<UIPageNavigationProps>()
 
@@ -17,44 +16,42 @@
 	const text = uiMessages().pageNavigation
 
 	const withRel = (link: UINavigationLink, rel: string): UILinkTarget => ({ ...linkTarget(link), rel: link.rel ?? rel })
-
-	const classes = pageNavigationTheme()
 </script>
 
 <template>
 	<nav
 		if:when="props.previous || props.next"
 		data-pagefind-ignore
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-page-navigation', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>
 		<ItemLink
 			if:when="props.previous"
-			bind:class="classes.link({ class: theme.ui.link })"
+			bind:class="['ui-page-navigation__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 			bind:link="withRel(props.previous!, 'prev')"
 		>
-			<small bind:class="classes.hint({ class: theme.ui.hint })">
+			<small bind:class="['ui-page-navigation__hint', theme.ui.hint]">
 				<Icon
-					bind:class="classes.icon({ class: theme.ui.icon })"
+					bind:class="['ui-page-navigation__icon', theme.ui.icon].filter(Boolean).join(' ')"
 					bind:path="icons.arrowStart"
 				/>
 				{props.previousLabel ?? text.previous}
 			</small>
-			<span bind:class="classes.label({ class: theme.ui.label })">{props.previous?.label}</span>
+			<span bind:class="['ui-page-navigation__label', theme.ui.label]">{props.previous?.label}</span>
 		</ItemLink>
 		<ItemLink
 			if:when="props.next"
-			bind:class="classes.link({ class: [pageNavigationNext.link, theme.ui.link] })"
+			bind:class="['ui-page-navigation__link ui-page-navigation__link--next ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 			bind:link="withRel(props.next!, 'next')"
 		>
-			<small bind:class="classes.hint({ class: [pageNavigationNext.hint, theme.ui.hint] })">
+			<small bind:class="['ui-page-navigation__hint', theme.ui.hint]">
 				{props.nextLabel ?? text.next}
 				<Icon
-					bind:class="classes.icon({ class: theme.ui.icon })"
+					bind:class="['ui-page-navigation__icon', theme.ui.icon].filter(Boolean).join(' ')"
 					bind:path="icons.arrowEnd"
 				/>
 			</small>
-			<span bind:class="classes.label({ class: theme.ui.label })">{props.next?.label}</span>
+			<span bind:class="['ui-page-navigation__label', theme.ui.label]">{props.next?.label}</span>
 		</ItemLink>
 	</nav>
 </template>

@@ -46,7 +46,7 @@ test('UIFieldGroup aligns the controls of a row, separates its legend and reache
 
 	await context.test('the divided rows of a card reach its edges', async () => {
 		// The example has its card inside the one that frames the preview.
-		const card = page.locator('section[class~="group/card"] section[class~="group/card"]').first()
+		const card = page.locator('section.ui-card section.ui-card').first()
 		const edges = await card.evaluate((element) => {
 			const outer = element.getBoundingClientRect()
 			const inner = element.firstElementChild.firstElementChild.getBoundingClientRect()

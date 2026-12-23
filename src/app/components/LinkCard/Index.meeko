@@ -5,8 +5,8 @@
 	import type { UILinkCardProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
+	import { look, surfaceClasses } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
-	import { linkCardTheme } from './theme'
 
 	const { to, params, search, resolve, href, target, rel, title, description, variant, color, surface, radius, elevation, ui: ownUi, class: ownClass, style, ...rest } = defineProps<UILinkCardProps>()
 
@@ -16,13 +16,10 @@
 
 	const snippets = defineSnippets<{ default?: [] }>()
 
-	const classes = linkCardTheme()
-	const variants = () => ({
-		variant: surface ? 'solid' : (variant ?? theme.defaults?.variant),
-		color: color ?? theme.defaults?.color,
-		radius: radius ?? theme.defaults?.radius,
-		elevation: elevation ?? theme.defaults?.elevation,
-	})
+	// With `surface`, a solid of that color whatever `variant` and `color` say.
+	const variantOf = () => (surface ? 'solid' : (variant ?? theme.defaults?.variant ?? 'surface'))
+	const colorOf = () => (surface ? 'custom' : (color ?? theme.defaults?.color ?? 'neutral'))
+	const paint = () => surfaceClasses(variantOf(), colorOf())
 	/** A solid of any color: the source of its tone goes before the style of the instance, which can still override it. */
 	const surfaceStyle = () => (surface ? ['--ui-tone-source: ' + surface, style].filter(Boolean).join('; ') : style)
 	// A link that opens a new tab says so to a screen reader, unless an `aria-label` already is its name.
@@ -41,26 +38,32 @@
 		bind:href="href"
 		bind:target="target"
 		bind:rel="linkRel.value"
-		bind:class="classes.base({ ...variants(), class: [surface ? 'tone-custom' : undefined, theme.ui.base, theme.class] })"
+		bind:class="[
+			'ui-component ui-link-card ui-interactive ui-focus-ring',
+			look({ variant: variantOf(), color: colorOf(), radius, elevation }, theme.defaults, { variant: 'surface', color: 'neutral', radius: 'lg', elevation: undefined }),
+			paint().root,
+			theme.ui.base,
+			theme.class,
+		]"
 		bind:style="surfaceStyle()"
 		bind="rest"
 		on:click="(event) => emit('click', event)"
 	>
-		<strong bind:class="classes.title({ ...variants(), class: theme.ui.title })">{title}</strong>
+		<strong bind:class="['ui-link-card__title', paint().content, theme.ui.title]">{title}</strong>
 		<span
 			if:when="newTab.value"
-			class="sr-only"
+			class="ui-sr-only"
 			>{notice}</span
 		>
 		<span
 			if:when="description"
-			bind:class="classes.description({ ...variants(), class: theme.ui.description })"
+			bind:class="['ui-link-card__description', paint().content, theme.ui.description]"
 		>
 			{description}
 		</span>
 		<div
 			if:when="snippets.default"
-			bind:class="classes.content({ ...variants(), class: theme.ui.content })"
+			bind:class="['ui-link-card__content', paint().content, theme.ui.content]"
 		>
 			<render snippet="snippets.default" />
 		</div>

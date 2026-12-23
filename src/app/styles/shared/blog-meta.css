@@ -1,0 +1,58 @@
+/*
+ * What the entries of a blog share: the line with the author, the date and the reading time (internal/BlogMeta), the
+ * tags (internal/BlogTags) and the links inside an entry.
+ */
+@layer ui.pieces {
+	.ui-blog-meta {
+		display: flex;
+		row-gap: var(--ui-space-1);
+		flex-wrap: wrap;
+		align-items: center;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+
+		/* A dot between two facts; it is decoration, so it is not in the text. */
+		> :not(:last-child)::after {
+			margin-inline: var(--ui-space-2);
+			content: '·' / '';
+		}
+	}
+	.ui-blog-meta__author {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.ui-blog-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-1-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: inline-flex;
+		}
+	}
+
+	/* Over the link of the title, which covers the whole entry in a list. */
+	.ui-blog-link {
+		position: relative;
+		z-index: 1;
+		border-radius: var(--ui-radius-sm);
+		color: inherit;
+		text-decoration: none currentColor;
+	}
+	@media (hover: hover) {
+		.ui-blog-link:hover {
+			text-decoration-line: underline;
+		}
+	}
+}
+
+@layer ui.compose {
+	.ui-blog-meta__avatar {
+		margin-inline-end: var(--ui-space-2);
+	}
+}

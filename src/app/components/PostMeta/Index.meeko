@@ -5,20 +5,18 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import * as BlogMeta from '../internal/BlogMeta.meeko'
-	import { postMetaTheme } from './theme'
 
 	const { date, dateLabel, author, readingMinutes, class: ownClass, ui: ownUi } = defineProps<UIPostMetaProps>()
 
 	const theme = uiTheme('postMeta', () => ({ class: ownClass, ui: ownUi }))
 
-	const classes = postMetaTheme()
 	const post = () => ({ ...(date === undefined ? {} : { date }), ...(dateLabel === undefined ? {} : { dateLabel }), ...(author === undefined ? {} : { author }), ...(readingMinutes === undefined ? {} : { readingMinutes }) })
 </script>
 
 <template>
 	<BlogMeta
 		bind:post="post()"
-		bind:meta="classes.base({ class: [theme.ui.base, theme.class] })"
-		bind:author="classes.author({ class: theme.ui.author })"
+		bind:meta="['ui-component ui-post-meta', theme.ui.base, theme.class].filter(Boolean).join(' ')"
+		bind:author="['ui-post-meta__author', theme.ui.author].filter(Boolean).join(' ')"
 	/>
 </template>

@@ -56,7 +56,7 @@
 	>
 		<render snippet="snippets.default" /><span
 			if:when="newTab.value"
-			class="sr-only"
+			class="ui-sr-only"
 			>{notice}</span
 		>
 	</component>

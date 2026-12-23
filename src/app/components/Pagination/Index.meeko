@@ -10,12 +10,11 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import { clampPage, paginationCount, paginationItems } from '../../utils/pagination'
-	import { buttonTheme } from '../Button/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { paginationTheme } from './theme'
 
 	/** A number, a control (previous, next, first, last) or a gap (`page: null`) of the numbered mode. */
 	interface Entry {
@@ -132,24 +131,17 @@
 	function holdLink(event: MouseEvent): void {
 		if (props.busy) event.preventDefault()
 	}
-	const classes = paginationTheme()
-	// The action goes to the end of the row, and shows a spinner while the next page loads.
-	const moreClass = (): string => buttonTheme({ variant: 'outline', color: 'neutral', size: 'sm', class: classes.action({ class: theme.ui.action }) })
+	/** A small button: the classes of `ui-button`, one for each axis of its look, and the part of the pagination that it is. */
+	const button = (variant: 'solid' | 'ghost' | 'outline', color: 'primary' | 'neutral', ...parts: (string | undefined)[]): string => [buttonClass, look({ variant, color }, undefined, { variant: 'solid', color: 'primary', size: 'sm', radius: 'md' }), ...parts].filter(Boolean).join(' ')
+	const moreClass = (): string => button('outline', 'neutral', 'ui-pagination__action', theme.ui.action)
 	// The current page is a solid primary button, the others neutral ghosts.
-	const entryClass = (entry: Entry): string =>
-		buttonTheme({
-			variant: entry.current ? 'solid' : 'ghost',
-			color: entry.current ? 'primary' : 'neutral',
-			size: 'sm',
-			iconOnly: entry.icon !== undefined,
-			class: entry.icon === undefined ? classes.page({ class: theme.ui.page }) : classes.control({ class: theme.ui.control }),
-		})
+	const entryClass = (entry: Entry): string => button(entry.current ? 'solid' : 'ghost', entry.current ? 'primary' : 'neutral', ...(entry.icon === undefined ? ['ui-pagination__page', theme.ui.page] : ['ui-button--icon ui-pagination__control', theme.ui.control]))
 </script>
 
 <template>
 	<nav
 		if:when="visible.value"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-pagination', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 		bind:aria-busy="props.busy ? 'true' : undefined"
 		on:click="holdLink"
@@ -157,7 +149,7 @@
 		<p
 			if:when="!numbered.value || count.value"
 			role="status"
-			bind:class="classes.count({ class: theme.ui.count })"
+			bind:class="['ui-pagination__count', theme.ui.count]"
 		>
 			{count.value}
 		</p>
@@ -184,18 +176,18 @@
 		</button>
 		<ul
 			if:when="listed.value"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-pagination__list', theme.ui.list]"
 		>
 			<li
 				each:of="entries.value"
 				each:as="entry"
 				each:key="entry.key"
-				bind:class="classes.item({ class: theme.ui.item })"
+				bind:class="['ui-pagination__item', theme.ui.item]"
 			>
 				<span
 					if:when="entry.page === null"
 					aria-hidden="true"
-					bind:class="classes.ellipsis({ class: theme.ui.ellipsis })"
+					bind:class="['ui-pagination__ellipsis', theme.ui.ellipsis]"
 				>
 					{entry.text}
 				</span>
@@ -208,7 +200,7 @@
 				>
 					<Icon
 						if:when="entry.icon"
-						bind:class="classes.icon({ class: theme.ui.icon })"
+						bind:class="['ui-pagination__icon', theme.ui.icon].filter(Boolean).join(' ')"
 						bind:path="entry.icon!"
 					/>
 					{entry.text}
@@ -225,7 +217,7 @@
 				>
 					<Icon
 						if:when="entry.icon"
-						bind:class="classes.icon({ class: theme.ui.icon })"
+						bind:class="['ui-pagination__icon', theme.ui.icon].filter(Boolean).join(' ')"
 						bind:path="entry.icon!"
 					/>
 					{entry.text}

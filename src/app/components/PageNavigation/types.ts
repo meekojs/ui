@@ -1,6 +1,5 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { pageNavigationTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Props de `<UIPageNavigation>`: los enlaces a la página anterior y a la siguiente de un documento.
@@ -13,8 +12,8 @@ import type { pageNavigationTheme } from './theme'
  * <UIPageNavigation bind:previous="{ label: 'Inicio', to: '/' }" bind:next="{ label: 'Rutas', to: '/routes' }" />
  * ```
  */
-export type UIPageNavigationProps = UIThemeProps<
-	typeof pageNavigationTheme,
+export type UIPageNavigationProps = UIPartProps<
+	'base' | 'link' | 'hint' | 'label' | 'icon',
 	{
 		/** Página anterior. */
 		readonly previous?: UINavigationLink

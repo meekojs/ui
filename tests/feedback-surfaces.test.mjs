@@ -97,9 +97,10 @@ test('UIAlert layout="banner" is a strip with only its bottom border and a conta
 test('UIEmpty is a neutral surface as a panel, paints nothing inline, and takes surface in both', async (context) => {
 	const html = await render(context, '<UIEmpty title="A" layout="panel" /><UIEmpty title="B" /><UIEmpty title="C" surface="oklch(70% 0.1 200)" />')
 	const [panel, inline, custom] = classesOf(html, 'div')
-	assert.ok(panel.includes('ui-surface-neutral') && panel.includes('bg-ui-surface') && panel.includes('border-ui-border'))
+	assert.ok(panel.includes('ui-surface-neutral') && panel.includes('ui-empty--panel'))
+	assert.match(styleOf(await sheetRules('components/Empty/style.css'), '.ui-empty--panel').border, /var\(--ui-border\)$/)
 	assert.deepEqual(surfacesOf(inline), [], 'inline reads the context of its parent')
-	assert.ok(custom.includes('ui-surface') && !custom.includes('ui-surface-neutral'))
+	assert.ok(custom.includes('ui-surface') && custom.includes('ui-custom-surface') && !custom.includes('ui-surface-neutral'))
 	assert.match(html, /<div[^>]*style="--ui-surface-source: oklch\(70% 0\.1 200\)"/)
 	for (const layout of ['inline', 'panel']) assert.ok(!/text-text|bg-surface|border-border/.test(emptyTheme({ layout }).base()), layout)
 })

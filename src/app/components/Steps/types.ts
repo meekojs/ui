@@ -1,10 +1,19 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 import type { UIIconName } from '../IconButton/types'
-import type { stepsTheme, UIStepsColor, UIStepsOrientation, UIStepsSize, UIStepsStatus, UIStepsVariant } from './theme'
 
-export type { UIStepsColor, UIStepsOrientation, UIStepsSize, UIStepsStatus, UIStepsVariant }
+/** Presentación de la lista de pasos: `numbered`, `dots`, `timeline` o `list`. */
+export type UIStepsVariant = 'numbered' | 'dots' | 'timeline' | 'list'
+/** Dirección de `numbered` y `dots`: `horizontal` (desde `md`) o `vertical`. */
+export type UIStepsOrientation = 'horizontal' | 'vertical'
+/** Tamaño del indicador o del numeral: `sm` o `md`. */
+export type UIStepsSize = 'sm' | 'md'
+/** Color de la lista de pasos: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UIStepsColor = UIColor
+/** Estado de un paso dentro del proceso: `complete`, `current` o `upcoming`. */
+export type UIStepsStatus = 'complete' | 'current' | 'upcoming'
 
 /**
  * Un paso de `<UISteps>`: su título y, opcionalmente, descripción, fecha, icono y estado.
@@ -74,8 +83,8 @@ export interface StepsSnippets {
  * ```
  */
 export type UIStepsProps = Omit<ElementAttributes<'ol'>, 'class'> &
-	UIThemeProps<
-		typeof stepsTheme,
+	UIPartProps<
+		'base' | 'item' | 'connector' | 'indicator' | 'icon' | 'dot' | 'numeral' | 'content' | 'date' | 'title' | 'description' | 'aside',
 		{
 			/** Pasos, en orden. */
 			items: readonly UIStepsItem[]

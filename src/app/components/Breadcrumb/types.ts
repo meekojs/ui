@@ -1,6 +1,5 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { breadcrumbTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Un paso de `<UIBreadcrumb>`. Sin destino, es sólo texto.
@@ -32,8 +31,8 @@ export type UIBreadcrumbItem =
  * <UIBreadcrumb bind:items="[{ label: 'Referencia', to: '/docs/reference' }, { label: 'useSignal' }]" />
  * ```
  */
-export type UIBreadcrumbProps = UIThemeProps<
-	typeof breadcrumbTheme,
+export type UIBreadcrumbProps = UIPartProps<
+	'base' | 'list' | 'item' | 'link' | 'current',
 	{
 		/** Pasos, del más general al actual. */
 		readonly items: readonly UIBreadcrumbItem[]

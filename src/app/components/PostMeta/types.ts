@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIBlogAuthor } from '../Blog/types'
-import type { postMetaTheme } from './theme'
 
 /**
  * Props de `<UIPostMeta>`, la línea de datos de una entrada (autor, fecha y tiempo de lectura) separados por un punto, la
@@ -14,8 +13,8 @@ import type { postMetaTheme } from './theme'
  * <UIPostMeta date="2026-12-12" bind:author="{ name: 'Ana Pérez' }" bind:readingMinutes="4" />
  * ```
  */
-export type UIPostMetaProps = UIThemeProps<
-	typeof postMetaTheme,
+export type UIPostMetaProps = UIPartProps<
+	'base' | 'author',
 	{
 		/** Fecha de publicación en ISO 8601 (`2026-12-12`, o con hora). */
 		readonly date?: string

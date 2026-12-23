@@ -1,11 +1,17 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UILinkTargetProps } from '../../types/action'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 import type { UILinkAnchorProps, UILinkOptionalRouteProps, UILinkRouteProps } from '../Link/types'
-import type { itemTheme, UIItemColor } from './theme'
 
-export type { UIItemColor }
+/**
+ * Color de la selección de un `UIItem`: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o
+ * `auto`, el acento de la superficie en la que está.
+ *
+ * @since 1.16.0
+ */
+export type UIItemColor = UIColor
 
 /** Un `<UIItem>` con `href` o `to`: su título es un enlace, no un botón. */
 interface UIItemLinkProps {
@@ -95,7 +101,7 @@ export interface ItemSnippets {
  * `aria-pressed` en un botón) y `color` tiñe esa selección. Sus acciones, su pie y su contenido libre quedan por encima,
  * fuera del enlace, así que no se anidan interactivos y siguen siendo clicables. Es un `<div>`, un `<li>` con `as="li"`,
  * que va dentro de un `<UIItemGroup>`, o un `<article>`. El título es un `<p>`, o el encabezado de `headingLevel`. Su
- * aspecto es la receta `itemTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus slots: `base`, `media`, `content`,
+ * aspecto se ajusta con sus props; `ui` añade clases a sus partes: `base`, `media`, `content`,
  * `header`, `title`, `link`, `meta`, `description`, `extra`, `footer` y `actions`. Los demás atributos, como `id` o
  * `aria-*`, llegan a la fila.
  *
@@ -113,8 +119,8 @@ export interface ItemSnippets {
 export type UIItemProps = ((UILinkAnchorProps & UIItemLinkProps) | (UILinkRouteProps & UIItemLinkProps) | (UILinkOptionalRouteProps & UIItemLinkProps) | UIItemButtonProps | UIItemStaticProps) &
 	UILinkTargetProps &
 	Omit<ElementAttributes<'div'>, 'class' | 'color' | 'title' | 'type'> &
-	UIThemeProps<
-		typeof itemTheme,
+	UIPartProps<
+		'base' | 'media' | 'content' | 'header' | 'title' | 'link' | 'meta' | 'description' | 'extra' | 'footer' | 'actions',
 		{
 			/**
 			 * Con `href` o `to`, precarga los datos de la ruta al pasar el puntero (`data-meeko-prefetch="data"`), como
@@ -148,7 +154,7 @@ export type UIItemProps = ((UILinkAnchorProps & UIItemLinkProps) | (UILinkRouteP
 			readonly mediaVariant?: 'default' | 'plain' | 'icon' | 'avatar'
 			/**
 			 * Marca la fila como la elegida, con el fondo de la selección. Con `href` o `to` el enlace lleva
-			 * `aria-current="true"`, y con `type="button"` el botón lleva `aria-pressed`; sin la prop, ninguno de los dos.
+			 * `aria-current="true"`, y con `type="button"` el botón lleva `aria-pressed`; sin la prop, ninguno de los dos. `false` por defecto. `false` por defecto.
 			 *
 			 * @since 1.18.0
 			 */

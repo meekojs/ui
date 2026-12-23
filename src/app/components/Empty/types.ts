@@ -1,9 +1,8 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { emptyTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /** Estado vacío con snippet de acciones. @example `<UIEmpty title="Sin resultados" layout="panel" />` */
-export type UIEmptyProps = UIThemeProps<
-	typeof emptyTheme,
+export type UIEmptyProps = UIPartProps<
+	'base' | 'title' | 'description' | 'actions',
 	{
 		/** Título; usa los mensajes de UI por defecto. */
 		title?: string
