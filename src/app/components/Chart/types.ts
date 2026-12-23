@@ -30,16 +30,23 @@ export interface UIChartSeries<T> {
 }
 
 /**
- * Un gráfico de barras (verticales u horizontales, agrupadas o apiladas), líneas, áreas (apiladas si se pide) o
- * circular (o de anillo con `donut`), dibujado en SVG en el servidor: se ve completo sin JavaScript. Ocupa el
- * ancho de su contenedor y la altura de `size`; el texto de los ejes es HTML y nunca se estira. Los ejes llevan
- * marcas redondas (1, 2 o 5 por una potencia de diez) y los números y fechas se escriben con `Intl` en el idioma
- * del documento. Es una imagen (`role="img"`) con un resumen por nombre, y la tabla de sus datos queda en un
- * `<UIDisclosure>` «Ver datos». Al hidratar, el cursor y las flechas del teclado muestran los valores de cada
- * categoría en un tooltip, y la leyenda resalta la serie que señala el puntero. Las líneas se distinguen también
- * por su trazo y sus marcadores. La entrada respeta `prefers-reduced-motion`. Sin valores que dibujar muestra
- * `emptyText` (o el snippet `empty`, `@since 1.16.0`) en lugar de los ejes, y con `loading` un esqueleto de la misma altura. Con
- * un toque, el punto elegido sigue visible al levantar el dedo hasta tocar fuera del área, pulsar Escape o tocar otro punto. `ui` añade clases a sus partes: `base`, `frame`, `yAxis`, `xAxis`, `tick`, `plot`, `svg`, `grid`, `baseline`, `band`, `bar`, `area`, `line`, `marker`, `cursor`, `slice`, `tooltip`, `tooltipTitle`, `tooltipRow`, `swatch`, `legend`, `legendItem`, `empty`, `loading`, `table`.
+ * Gráfico de barras (verticales u horizontales, agrupadas o apiladas), líneas, áreas o circular (de anillo con
+ * `donut`), dibujado en SVG en el servidor: se ve completo sin JavaScript. Para una tendencia junto a una cifra usa
+ * `<UIStat>` o `<UISparkline>`, y para repartir un total en pocas filas, `<UIBarList>`.
+ *
+ * Ocupa el ancho de su contenedor y la altura de `size`; un gráfico circular es tan ancho como su círculo y su leyenda.
+ * En contenedores estrechos se muestran menos etiquetas de categoría. Los números y las fechas se escriben con `Intl`
+ * en el idioma del documento. Con un toque, el punto elegido sigue visible al levantar el dedo, hasta tocar fuera del
+ * área, pulsar Escape o tocar otro punto.
+ *
+ * **Accesibilidad.** El área es una imagen (`role="img"`) con un resumen como nombre, y los datos están además en una
+ * tabla dentro de un `<UIDisclosure>`. Al hidratar se llega con Tab: las flechas, Inicio y Fin recorren las categorías,
+ * cada valor se anuncia y Escape cierra el tooltip. Las series de líneas se distinguen también por el trazo y los
+ * marcadores, la leyenda conserva sus colores con colores forzados y con movimiento reducido no hay animaciones.
+ *
+ * Se ajusta con `--ui-chart-height-sm`, `-md` y `-lg`, la paleta `--ui-chart-1` a `--ui-chart-8` y los colores
+ * `--ui-chart-<color>`, además de `--ui-chart-bar-radius`, `--ui-chart-stroke-width`, `--ui-chart-area-opacity`,
+ * `--ui-chart-dim-opacity`, `--ui-chart-category-width` y `--ui-chart-duration`.
  *
  * @since 1.15.0
  * @example
@@ -90,11 +97,11 @@ export type UIChartProps<T extends object> = UIPartProps<
 		locale?: string
 		/** Formato de las categorías: opciones de `Intl.DateTimeFormat` si son fechas (`{ month: 'short' }`) o de `Intl.NumberFormat` si son números. */
 		xFormat?: Intl.DateTimeFormatOptions | Intl.NumberFormatOptions
-		/** Muestra la leyenda; por defecto, con dos series o más, y siempre en un gráfico circular. */
+		/** Muestra la leyenda; por defecto, con dos series o más y en los gráficos circulares. */
 		legend?: boolean
 		/** Dibuja la rejilla de los valores; `true` por defecto. */
 		grid?: boolean
-		/** Marca cada punto de las líneas; por defecto, con varias series o hasta 16 puntos. */
+		/** Marca cada punto de líneas y áreas; por defecto, sólo en líneas, con varias series o hasta 16 puntos. */
 		markers?: boolean
 		/** Ofrece la tabla de los datos en un `<UIDisclosure>` bajo el gráfico; `true` por defecto. */
 		table?: boolean

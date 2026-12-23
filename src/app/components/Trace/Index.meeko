@@ -24,7 +24,12 @@
 
 	const theme = uiTheme('trace', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ open: [item: UITraceItem]; toggle: [item: UITraceItem, open: boolean] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el título, o el botón de al lado, de un paso `openable` sin `href` ni `to`; lleva el paso. */
+		open: [item: UITraceItem]
+		/** Al abrirse o cerrarse el detalle de un paso; lleva el paso y si queda abierto. */
+		toggle: [item: UITraceItem, open: boolean]
+	}>()
 
 	const snippets = defineSnippets<TraceSnippets>()
 

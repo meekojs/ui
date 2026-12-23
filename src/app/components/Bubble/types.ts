@@ -28,16 +28,20 @@ export interface BubbleSnippets {
 }
 
 /**
- * Props de `<UIBubble>`, la superficie visible de un mensaje de una conversación. `variant` la pinta: `default` es un
- * relleno neutro con borde, `primary` un sólido del color principal para los mensajes propios, `soft` y `danger`
- * rellenos suaves, `outline` sólo el borde y `ghost` nada. Una burbuja con color es una superficie (`ui-paint-*` y
- * `ui-context-*`): el texto, los enlaces y el código de dentro conservan su contraste. `align` cuadra la esquina inferior
- * del lado del autor (la cola): `start` para los demás, `end` para el propio mensaje. El contenido es texto o un
- * `<UIProse>`; el snippet `reactions` cuelga chips del borde inferior. Con `collapsible`, un contenido más largo que
- * `maxLines` líneas se pliega con puntos suspensivos y un botón «Ver más» (`aria-expanded` y `aria-controls`); sin
- * JavaScript, o si cabe, se ve entero y sin botón. Es un `<div>`: la semántica del mensaje la pone `<UIMessage>`. Los
- * demás atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus partes: `base`, `content`, `toggle` y
- * `reactions`.
+ * La superficie visible de un mensaje: texto o un `<UIProse>`. El autor, la hora y el estado los pone `<UIMessage>`, y
+ * varias burbujas seguidas del mismo autor se juntan con `<UIBubbleGroup>`.
+ *
+ * `variant` la pinta: `default` es un panel con borde, `primary` un sólido del color principal para los mensajes
+ * propios, `soft` y `danger` rellenos suaves, `outline` sólo el borde y `ghost` nada. En una burbuja con color, el
+ * texto, los enlaces y el código conservan su contraste. `align` marca la esquina inferior del lado del autor.
+ *
+ * Con `collapsible`, un contenido más largo que `maxLines` líneas se pliega con un botón «Ver más». Sin JavaScript, o
+ * si cabe, se ve entero y sin botón.
+ *
+ * **Accesibilidad.** Es un `<div>` sin papel propio. El botón lleva `aria-expanded` y `aria-controls`. Los demás
+ * atributos, como `id` o `aria-label`, llegan a la raíz.
+ *
+ * El ancho máximo sale de `--ui-bubble-max-width`, y las líneas visibles, de `--ui-bubble-lines`.
  *
  * @since 1.15.0
  * @example

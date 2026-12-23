@@ -19,7 +19,17 @@
 
 	const theme = uiTheme('stat', () => props)
 
-	const snippets = defineSnippets<{ label?: []; value?: []; detail?: [] }>()
+	const snippets = defineSnippets<{
+		/**
+		 * El nombre del dato en pantalla, en lugar del texto de `label`, por ejemplo con un icono; `label` sigue
+		 * nombrando el enlace.
+		 */
+		label?: []
+		/** El valor con marcado propio, en lugar de la prop `value`. */
+		value?: []
+		/** El contexto con marcado propio, como un enlace, en lugar de la prop `detail`. */
+		detail?: []
+	}>()
 
 	const messages = uiMessages()
 	const text = messages.stat

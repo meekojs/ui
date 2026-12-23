@@ -14,7 +14,10 @@
 
 	const theme = uiTheme('bubble', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ toggle: [expanded: boolean] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el botón que despliega o pliega; lleva `true` si queda desplegada. */
+		toggle: [expanded: boolean]
+	}>()
 
 	const snippets = defineSnippets<BubbleSnippets>()
 

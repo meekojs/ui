@@ -33,12 +33,18 @@ export interface UIBarListItem {
 }
 
 /**
- * Props de `<UIBarList>`, una lista que reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una
- * barra tan larga como el valor frente al mayor (o frente a `max`). Es una lista (`<ul>`) con el nombre `label`, y cada fila
- * se lee como texto («Directo: 4.200»): la barra es decorativa (`aria-hidden`) y el valor no depende del color. Admite
- * `color`, `size` y `variant`, los de `<UIProgress>`. Una lista sin filas no
- * pinta nada. Con `prefers-reduced-motion` las barras no crecen con transición. `ui` añade clases a sus partes: `base`,
- * `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`. Los demás atributos llegan al `<ul>`.
+ * Reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una barra tan larga como ese valor
+ * frente al mayor, o frente a `max`. Para el avance de una sola tarea usa `<UIProgress>`, y para series o categorías
+ * con ejes, `<UIChart>`.
+ *
+ * No ordena las filas: pásalas en el orden en que quieras leerlas. Una lista sin filas no pinta nada, y los atributos
+ * que no son props llegan al `<ul>`.
+ *
+ * **Accesibilidad.** Es un `<ul>` con el nombre `label`, y cada fila se lee como texto («Directo: 4.200»). La barra es
+ * decorativa (`aria-hidden`): el valor no depende de ella ni del color. Con colores forzados las barras siguen
+ * viéndose, y con movimiento reducido cambian de largo sin transición.
+ *
+ * El grosor de las barras sale de `--ui-progress-height`, la misma variable de `<UIProgress>`.
  *
  * @since 2.4.0
  * @example

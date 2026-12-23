@@ -28,7 +28,12 @@
 	const messages = uiMessages()
 	const text = messages.chart
 
-	const snippets = defineSnippets<{ empty?: [] }>()
+	const snippets = defineSnippets<{
+		/**
+		 * Lo que ocupa el área cuando no hay valores que dibujar, en lugar de `emptyText`; no se pinta mientras `loading`.
+		 */
+		empty?: []
+	}>()
 
 	type ChartRow = Record<string, string>
 

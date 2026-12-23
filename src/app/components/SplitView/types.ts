@@ -44,7 +44,7 @@ export interface UISplitViewSnippets {
 	list?: []
 	/** La cabecera fija de la lista: un título, filtros o acciones. */
 	listHeader?: []
-	/** El contenido del detalle, en la zona que se desplaza; `ui.detailBody` ajusta su relleno (`p-0` para uno propio). */
+	/** El contenido del detalle, en la zona que se desplaza y con el relleno de la card. */
 	detail?: []
 	/** La cabecera fija del detalle, bajo el botón que vuelve a la lista. */
 	detailHeader?: []
@@ -57,13 +57,21 @@ export interface UISplitViewSnippets {
 }
 
 /**
- * Props de `<UISplitView>`, una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Desde `lg` los dos
- * paneles están uno junto al otro (`columns` reparte el ancho); por debajo se ve uno solo, el que dice el modelo
- * `detail` (`model:detail`): la página lo pone en `true` al elegir una fila y el botón «volver» del detalle lo devuelve a
- * `false`, y el foco sigue al panel que aparece. Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`);
- * el detalle lleva `aria-busy` mientras carga (`loading`). Dale altura con `class` (`h-[…]`, `flex-1`): sus cuerpos se
- * desplazan y sus cabeceras y su pie quedan fijos. `ui` añade clases a sus partes: `base` y `body` (los de la card),
- * `list`, `listHeader`, `listBody`, `detail`, `detailHeader`, `detailBody`, `detailFooter`, `empty` y `back`.
+ * Una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Para un detalle que se abre encima de la página
+ * usa `<UIDrawer>`.
+ *
+ * Desde 64rem de ancho de pantalla los dos paneles están uno junto al otro, y `columns` reparte el espacio. Por debajo
+ * se ve sólo uno, el que dice el modelo `detail` (`model:detail`): la página lo pone en `true` al elegir una fila, y el
+ * botón que vuelve a la lista, en `false`. El componente no sabe qué está elegido: díselo con `selected`.
+ *
+ * Dale una altura con una clase propia: los cuerpos se desplazan, y las cabeceras y el pie quedan fijos.
+ *
+ * **Accesibilidad.** Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`), y el del detalle lleva
+ * `aria-busy` mientras carga. Cuando sólo se ve uno y cambia, el foco pasa al panel que aparece. Las filas de la lista
+ * las pones tú: han de ser botones o enlaces para llegar con el teclado.
+ *
+ * El ancho mínimo de cada panel sale de `--ui-split-view-list-min-width` y `--ui-split-view-detail-min-width`, y el
+ * relleno, de `--card-padding`.
  *
  * @since 1.16.0
  * @example
@@ -71,7 +79,7 @@ export interface UISplitViewSnippets {
  * <UISplitView
  * 	listLabel="Conversaciones"
  * 	detailLabel="Conversación elegida"
- * 	class="h-[36rem]"
+ * 	class="inbox"
  * 	model:detail="showDetail"
  * 	bind:loading="loading.value"
  * 	bind:selected="chosen.value !== null"
