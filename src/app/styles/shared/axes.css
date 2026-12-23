@@ -1,0 +1,185 @@
+/*
+ * The shared props of the components, one class for each value: `ui-<prop>-<value>`. `look()` (utils/look.ts) writes
+ * them from the props. `color` is the only one that is elsewhere: its class declares a tone (../tones.css), and the
+ * variant paints with it.
+ *
+ * A component reads them in `ui.components`, a later layer: it must not set on the same element what one of its axes
+ * already sets, or it would win over it.
+ */
+@layer ui.axes {
+	/*
+	 * variant: the background, the text and the border, with the steps of the tone. The pointer only changes them with
+	 * `ui-interactive`: a button has it; a card or a badge does not.
+	 */
+	.ui-variant-solid {
+		border-color: transparent;
+		background-color: var(--ui-tone-9);
+		color: var(--ui-tone-contrast);
+	}
+	.ui-variant-soft {
+		border-color: transparent;
+		background-color: var(--ui-tone-3);
+		color: var(--ui-tone-11);
+	}
+	.ui-variant-surface {
+		border: var(--ui-border-width) solid var(--ui-tone-6);
+		background-color: var(--ui-tone-2);
+		color: var(--ui-tone-11);
+	}
+	.ui-variant-outline {
+		border: var(--ui-border-width) solid var(--ui-tone-7);
+		color: var(--ui-tone-11);
+	}
+	.ui-variant-subtle {
+		border-color: transparent;
+		background-color: var(--ui-tone-2);
+		color: var(--ui-tone-11);
+	}
+	.ui-variant-ghost {
+		border-color: transparent;
+		color: var(--ui-tone-11);
+	}
+	.ui-variant-link {
+		border-color: transparent;
+		color: var(--ui-tone-11);
+		text-underline-offset: 4px;
+	}
+	.ui-variant-glass {
+		backdrop-filter: blur(var(--ui-blur-md));
+		border: var(--ui-border-width) solid var(--ui-color-gray-a6);
+		background-color: var(--ui-color-gray-a3);
+		color: var(--ui-tone-11);
+	}
+	/* `plain` paints nothing: it exists so that the class of a value always does. */
+
+	/* A touch screen keeps `:hover` after the tap, so it only counts where the pointer can hover. */
+	@media (hover: hover) {
+		.ui-interactive:not(:disabled):hover {
+			&.ui-variant-solid {
+				background-color: var(--ui-tone-10);
+				color: var(--ui-tone-contrast-hover);
+			}
+			&.ui-variant-soft {
+				background-color: var(--ui-tone-4);
+			}
+			&.ui-variant-surface {
+				border-color: var(--ui-tone-7);
+				background-color: var(--ui-tone-3);
+			}
+			&.ui-variant-outline {
+				border-color: var(--ui-tone-8);
+				background-color: var(--ui-tone-2);
+			}
+			&.ui-variant-subtle,
+			&.ui-variant-ghost {
+				background-color: var(--ui-tone-3);
+			}
+			&.ui-variant-link {
+				color: var(--ui-tone-12);
+			}
+			&.ui-variant-glass {
+				background-color: var(--ui-color-gray-a4);
+			}
+		}
+	}
+
+	/* After the hover: a pressed control is under the pointer too. */
+	.ui-interactive:not(:disabled):active {
+		&.ui-variant-solid {
+			background-color: var(--ui-tone-10);
+		}
+		&.ui-variant-soft {
+			background-color: var(--ui-tone-5);
+		}
+		&.ui-variant-outline {
+			background-color: var(--ui-tone-3);
+		}
+		&.ui-variant-surface,
+		&.ui-variant-subtle,
+		&.ui-variant-ghost {
+			background-color: var(--ui-tone-4);
+		}
+	}
+
+	/*
+	 * size: only variables, because each control uses them its own way: a button all of them, a checkbox none of the
+	 * padding. A component starts without the size of the one around it (../shared/component.css).
+	 */
+	.ui-size-xs {
+		--_size-height: var(--ui-control-height-xs);
+		--_size-padding: var(--ui-control-padding-xs);
+		--_size-font: var(--ui-control-font-size-xs);
+	}
+	.ui-size-sm {
+		--_size-height: var(--ui-control-height-sm);
+		--_size-padding: var(--ui-control-padding-sm);
+		--_size-font: var(--ui-control-font-size-sm);
+	}
+	.ui-size-md {
+		--_size-height: var(--ui-control-height-md);
+		--_size-padding: var(--ui-control-padding-md);
+		--_size-font: var(--ui-control-font-size);
+	}
+	.ui-size-lg {
+		--_size-height: var(--ui-control-height-lg);
+		--_size-padding: var(--ui-control-padding-lg);
+		--_size-font: var(--ui-control-font-size-lg);
+	}
+	.ui-size-xl {
+		--_size-height: var(--ui-control-height-xl);
+		--_size-padding: var(--ui-control-padding-xl);
+		--_size-font: var(--ui-control-font-size-xl);
+	}
+
+	/* radius */
+	.ui-radius-none {
+		border-radius: 0;
+	}
+	.ui-radius-xs {
+		border-radius: var(--ui-radius-xs);
+	}
+	.ui-radius-sm {
+		border-radius: var(--ui-radius-sm);
+	}
+	.ui-radius-md {
+		border-radius: var(--ui-radius-md);
+	}
+	.ui-radius-lg {
+		border-radius: var(--ui-radius-lg);
+	}
+	.ui-radius-xl {
+		border-radius: var(--ui-radius-xl);
+	}
+	.ui-radius-2xl {
+		border-radius: var(--ui-radius-2xl);
+	}
+	.ui-radius-3xl {
+		border-radius: var(--ui-radius-3xl);
+	}
+	.ui-radius-full {
+		border-radius: var(--ui-radius-full);
+	}
+
+	/* elevation: the shadow, painted by shared/shadow.css together with the halo of the focus. */
+	.ui-elevation-none {
+		--_elevation: 0 0 #0000;
+	}
+	.ui-elevation-xs {
+		--_elevation: var(--ui-shadow-xs);
+	}
+	.ui-elevation-sm {
+		--_elevation: var(--ui-shadow-sm);
+	}
+	.ui-elevation-md {
+		--_elevation: var(--ui-shadow-md);
+	}
+	.ui-elevation-lg {
+		--_elevation: var(--ui-shadow-lg);
+	}
+	.ui-elevation-xl {
+		--_elevation: var(--ui-shadow-xl);
+	}
+	.ui-elevation-2xl {
+		--_elevation: var(--ui-shadow-2xl);
+	}
+}

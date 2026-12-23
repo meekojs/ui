@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
@@ -64,12 +65,14 @@ test('a counter without badgeColor takes the color of ui.defaults.badge, and bad
 	const defaults = { badge: { color: 'primary' } }
 	validateDefaults(defaults)
 	const [own, colored] = badges(await render(context, template, defaults))
-	assert.ok(own.includes('tone-primary') && own.includes('bg-tone-3') && !own.includes('bg-control'), own.join(' '))
-	assert.ok(colored.includes('tone-success') && colored.includes('bg-tone-3') && !colored.includes('tone-primary'), colored.join(' '))
+	assert.ok(own.includes('ui-badge') && own.includes('tone-primary') && own.includes('ui-variant-soft') && !own.includes('tone-neutral'), own.join(' '))
+	assert.ok(colored.includes('tone-success') && colored.includes('ui-variant-soft') && !colored.includes('tone-primary'), colored.join(' '))
 })
 
 test('without ui.defaults a counter without badgeColor is neutral, the default of UIBadge', async (context) => {
 	const [own] = badges(await render(context, template))
 	// The neutral soft badge reads the context: the page is the semantic tokens.
-	assert.ok(own.includes('bg-ui-control') && own.includes('text-ui-muted'), own.join(' '))
+	assert.ok(own.includes('ui-badge') && own.includes('ui-variant-soft') && own.includes('tone-neutral'), own.join(' '))
+	const neutral = styleOf(await sheetRules('components/Badge/style.css'), '.ui-badge.ui-variant-soft.tone-neutral')
+	assert.deepEqual([neutral['background-color'], neutral.color], ['var(--ui-control)', 'var(--ui-foreground-muted)'])
 })

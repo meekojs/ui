@@ -60,8 +60,8 @@ ${hueNames.map((hue) => declarations(hue, scale(hue))).join('\n\n')}
 ${hueNames.map((hue) => declarations(hue, scale(`${hue}Dark`, hue))).join('\n\n')}
 }
 
-/* The tones, in the layer of the components like those of tones.css: a utility of the instance wins. */
-@layer components {
+/* The tones, in the layer of the context like those of tones.css: a utility of the instance wins. */
+@layer ui.context {
 ${indent(hueNames.map(tone).join('\n\n'))}
 }
 `

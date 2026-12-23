@@ -66,7 +66,10 @@ function* projectFiles(directory: string): Generator<string> {
 	}
 }
 
-/** Lo que {@link unusedStyles} necesita saber de la aplicación. */
+/** Los archivos de UI que se usan: su ruta sin extensión dentro del paquete (`app/components/Button/Index`). */
+export type UsedFiles = ReadonlySet<string>
+
+/** Lo que {@link usedFiles} necesita saber de la aplicación. */
 export interface UsedStylesOptions {
 	/** La carpeta del proyecto. */
 	readonly root: string
@@ -81,8 +84,7 @@ export interface UsedStylesOptions {
 }
 
 /**
- * Las reglas `@source not` que sacan de la hoja los componentes y las recetas de UI que la aplicación no
- * alcanza. Recorre el grafo del build desde sus entradas. El registro de `resolveComponent` importa todos
+ * Los archivos de UI que la aplicación alcanza, para dejar sólo sus estilos. Recorre el grafo del build desde sus entradas. El registro de `resolveComponent` importa todos
  * los componentes, así que no cuenta: de él sólo entran los que nombra el código del proyecto o el de
  * otro paquete (`<UIButton>`, `resolveComponent('UIButton')`), y los que no se sepa cómo se llaman. Esos
  * nombres cubren también lo que sólo se renderiza en el servidor, que no está en el grafo del cliente.
@@ -93,8 +95,10 @@ export interface UsedStylesOptions {
  *
  * Se llama mientras se transforma la hoja: los `.css` no se recorren, porque esperar a la propia hoja
  * bloquearía el build.
+ *
+ * @returns `undefined` si el grafo no dice qué importa el registro: entonces la hoja se deja entera.
  */
-export async function unusedStyles(graph: ModuleGraph, { root, entries, registry, packageFolders, warn }: UsedStylesOptions): Promise<string> {
+export async function usedFiles(graph: ModuleGraph, { root, entries, registry, packageFolders, warn }: UsedStylesOptions): Promise<UsedFiles | undefined> {
 	const folders = packageFolders.map(slashes)
 	/** La ruta de un archivo de UI dentro de su carpeta (`app/components/Button/Index.meeko`). */
 	const packagePath = (file: string): string | undefined => {
@@ -104,7 +108,7 @@ export async function unusedStyles(graph: ModuleGraph, { root, entries, registry
 	const registryFile = slashes(registry)
 	const registryIds = new Map((await graph.load({ id: registryFile, resolveDependencies: true }))?.dynamicallyImportedIds.map((id) => [filePath(id), id]))
 	// The registry always imports every component: without them the graph is not to be trusted, and the sheet stays whole.
-	if (!registryIds.size) return ''
+	if (!registryIds.size) return undefined
 	const registered = new Map<string, string>()
 	for (const [, name, specifier] of (readText(registry) ?? '').matchAll(registryEntry)) {
 		const id = registryIds.get(slashes(resolve(dirname(registry), specifier)))
@@ -195,7 +199,11 @@ export async function unusedStyles(graph: ModuleGraph, { root, entries, registry
 	await Promise.all([...[...entries, ...unnamed].map(visit), ...[...projectFiles(root)].map((file) => visitNamed(readText(file) ?? ''))])
 
 	for (const prefix of composed) warn(`El código compone en ejecución un nombre de componente que empieza por "${prefix}": el CSS conserva las clases de todos los que empiezan así. Para dejar sólo las que usa, escribe los nombres completos.`)
+	return used
+}
 
+/** Las reglas `@source not` que esconden de Tailwind los componentes y las recetas que no están en `used`. */
+export function unusedSources(used: UsedFiles, packageFolders: readonly string[]): string {
 	const unused = packageFolders.flatMap((folder) =>
 		scanned.flatMap((directory) =>
 			filesIn(join(folder, directory))
@@ -205,6 +213,18 @@ export async function unusedStyles(graph: ModuleGraph, { root, entries, registry
 		),
 	)
 	return unused.map((file) => `@source not ${JSON.stringify(file)};\n`).join('')
+}
+
+/** Un `@import` del índice de hojas de los componentes, `@import '../components/Button/style.css';`: el grupo es su carpeta. */
+const sheetImport = /^@import '\.\.\/(components\/[^']+)\/style\.css';\n/gm
+
+/**
+ * El índice de hojas de los componentes sin las de aquellos de los que no se usa ningún archivo. Una hoja importa las
+ * de otros componentes que necesita, así que quitar su línea del índice no se las quita a quien las usa.
+ */
+export function usedSheets(index: string, used: UsedFiles): string {
+	const folders = new Set(Array.from(used, (path) => dirname(path)))
+	return index.replace(sheetImport, (line, folder: string) => (folders.has(`app/${folder}`) ? line : ''))
 }
 
 /** Los nombres de las llaves de un import o un export, `a, b as c`, como pares `[nombre, alias]`; sin los tipos (`type D`). */

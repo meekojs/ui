@@ -23,7 +23,7 @@ const engines = {
 const colors = ['neutral', 'primary', 'secondary', 'success', 'info', 'warning', 'danger']
 const families = ['solid', 'soft', 'subtle', 'surface']
 const customs = ['#7c3aed', '#facc15', '#0f172a', '#22c55e', '#e11d48', '#0ea5e9', '#ffffff']
-const buttonVariants = ['solid', 'soft', 'surface', 'outline', 'subtle', 'ghost', 'link', 'glass']
+const buttonVariants = ['solid', 'soft', 'surface', 'outline', 'subtle', 'ghost', 'link']
 const badgeVariants = ['soft', 'solid', 'surface', 'outline']
 
 /** What every surface of the fixture holds: text, every treatment with `color="auto"`, a field, a badge and the choices. */

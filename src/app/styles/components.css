@@ -1,5 +1,5 @@
 /*
- * The hand-written rules of UI, under every utility: main.css imports this file in the layer components, so a
+ * The hand-written rules of UI, under every utility: ui.css imports this file in the layer ui.pieces, so a
  * Tailwind utility wins over these rules whatever their specificity, and any unlayered rule of the app wins over both.
  *
  * The look of each component lives in its recipe, the theme.ts beside it (and the shared ones in ../theme/base):

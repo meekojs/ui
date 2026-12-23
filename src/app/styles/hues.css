@@ -1321,8 +1321,8 @@
 	--color-orange-contrast: #ffffff;
 }
 
-/* The tones, in the layer of the components like those of tones.css: a utility of the instance wins. */
-@layer components {
+/* The tones, in the layer of the context like those of tones.css: a utility of the instance wins. */
+@layer ui.context {
 	.tone-gray {
 		--ui-tone-1: var(--color-gray-1);
 		--ui-tone-2: var(--color-gray-2);

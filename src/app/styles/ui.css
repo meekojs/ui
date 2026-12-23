@@ -1,0 +1,22 @@
+/*
+ * What the components of @meekojs/ui share, in plain CSS: the tokens, the context of color, the classes of their common
+ * props and the pieces that most of them use. The sheet of each component goes apart (component-sheets.css), so that a
+ * build leaves out those that the app does not use. Every rule goes in a layer of layers.css except the tokens: an app
+ * that redefines one in its `:root` wins by coming later.
+ */
+@import './layers.css';
+
+@import './palette.css';
+@import './tokens.css';
+@import './fonts.css';
+
+@import './tones.css' layer(ui.context);
+@import './surfaces.css' layer(ui.context);
+
+@import './components.css' layer(ui.pieces);
+@import './shared/component.css';
+@import './shared/shadow.css';
+@import './shared/focus-ring.css';
+@import './shared/visuals.css';
+@import './shared/prose-block.css';
+@import './shared/axes.css';

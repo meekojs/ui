@@ -7,6 +7,7 @@ import { icons } from '../dist/app/utils/icons.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { tsc } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'IconButton', 'Hint', 'Button', 'Badge', 'StatusDot']
 
@@ -57,9 +58,13 @@ test('UIButton pressed is aria-pressed of a toggle with text, with the pressed l
 	assert.match(on, /aria-pressed="true"/)
 	assert.match(off, /aria-pressed="false"/)
 	assert.doesNotMatch(plain, /\saria-pressed=/, 'not a toggle without pressed')
-	// The pressed look is read from aria-pressed: the same classes as <UIIconButton>, on the tone of the button.
-	for (const name of ['tone-primary', 'aria-pressed:bg-tone-3', 'aria-pressed:border-tone-7', 'aria-pressed:not-disabled:hover:border-tone-7']) assert.ok(on.includes(name), `${name} in ${on}`)
-	assert.ok(plain.includes('aria-pressed:bg-tone-10'), 'a solid toggle takes a deeper solid')
+	// The pressed look is read from aria-pressed, on the tone of the button. Its layer wins over the hover of the variant.
+	for (const name of ['ui-button', 'ui-variant-outline', 'tone-primary']) assert.match(on, new RegExp(`class="[^"]*\\b${name}\\b`), name)
+	assert.match(plain, /class="[^"]*\bui-variant-solid\b/)
+	const sheet = await sheetRules('components/Button/style.css')
+	const soft = styleOf(sheet, ".ui-button[aria-pressed='true']")
+	assert.deepEqual([soft['background-color'], soft['border-color']], ['var(--ui-tone-3)', 'var(--ui-tone-7)'])
+	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].ui-variant-solid")['background-color'], 'var(--ui-tone-10)', 'a solid toggle takes a deeper solid')
 	const link = await render(context, '<UIButton href="/docs">Docs</UIButton>')
 	assert.equal(element(link, 'a').attributes['aria-pressed'], undefined)
 })

@@ -8,10 +8,9 @@
  * pairs that paint their own background and their own text, so they read on any surface: the selection uses
  * semantic tokens on purpose, and the scrollbar is the chrome of the page.
  */
-/* Tailwind's preflight layer goes first, below this base and the components (see main.css). */
-@layer base, ui-base;
+@import './layers.css';
 
-@layer ui-base {
+@layer ui.base {
 	*,
 	::before,
 	::after {

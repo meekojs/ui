@@ -8,7 +8,7 @@ import type { aspectRatioTheme } from '../components/AspectRatio/theme'
 import type { attachmentGroupTheme } from '../components/Attachment/Group/theme'
 import type { attachmentTheme } from '../components/Attachment/theme'
 import type { avatarTheme } from '../components/Avatar/theme'
-import type { badgeTheme } from '../components/Badge/theme'
+import type { UIBadgeProps } from '../components/Badge/types'
 import type { barListTheme } from '../components/BarList/theme'
 import type { blogArticleTheme } from '../components/Blog/Article/theme'
 import type { blogPostsTheme } from '../components/Blog/Posts/theme'
@@ -154,6 +154,12 @@ export type UIComponentDefaults<T extends ((...args: never[]) => unknown) | unde
 		Readonly<V>
 >
 
+/**
+ * Lo que `ui.defaults` admite de un componente a partir de sus props `P`: `class`, su `ui` si la tiene, y las
+ * props `K`, que pueden tener un valor de base.
+ */
+type UIDefaultsOf<P, K extends keyof P = never> = { readonly class?: string } & Readonly<Partial<Pick<P, K | Extract<'ui', keyof P>>>>
+
 /** Las variantes de botón que admiten un valor por aplicación: tratamiento, color, tamaño y radio. */
 type UIActionChoices = 'color' | 'radius' | 'size' | 'variant'
 
@@ -238,7 +244,7 @@ export interface UIDefaults {
 	 *
 	 * @since 1.12.0 `variant`, `color` y `radius`.
 	 */
-	readonly badge?: UIComponentDefaults<typeof badgeTheme, Pick<VariantProps<typeof badgeTheme>, 'color' | 'radius' | 'variant'>>
+	readonly badge?: UIDefaultsOf<UIBadgeProps, 'color' | 'radius' | 'variant'>
 	/**
 	 * `UIBarList`: `class` llega a la lista, y `color`, `size` y `variant` son los valores de base de sus barras; `ui` añade clases a `base`, `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`.
 	 *

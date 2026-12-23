@@ -19,10 +19,10 @@ test('Container preserves semantics and fits mobile, 4K, wider and nested layout
 	await ssr.goto(origin + '/components/container')
 	const html = await ssr.locator('.container-example').evaluate((element) => element.outerHTML)
 	assert.match(html, /--ui-container-xl\)/)
-	// The sheet of the demo, which compiles the entry of UI with Tailwind: its tokens and the * classes of the variants.
+	// The sheets of UI, with its tokens, and the one of the demo, which compiles the recipes with Tailwind.
 	const stylesheet = await page.evaluate(() =>
 		[...globalThis.document.styleSheets]
-			.filter((sheet) => sheet.href && new URL(sheet.href).pathname.endsWith('/app/styles/main.css'))
+			.filter((sheet) => sheet.href && /\/app\/styles\/(?:reset|ui|component-sheets|main)\.css$/.test(new URL(sheet.href).pathname))
 			.flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
 			.join('\n'),
 	)

@@ -1,0 +1,80 @@
+/* The small drawings that several components share: an icon, the spinner, the chevron of a fold; and the text that only a screen reader gets. */
+@layer ui.pieces {
+	/* An icon of the package: lines of the current color. */
+	.ui-icon {
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: var(--ui-icon-stroke-width);
+		width: var(--ui-icon-size);
+		height: var(--ui-icon-size);
+	}
+	.ui-icon--sm {
+		width: var(--ui-icon-size-sm);
+		height: var(--ui-icon-size-sm);
+	}
+	/* The size of the text around it, for an icon inside a sentence or a heading. */
+	.ui-icon--text {
+		width: var(--ui-icon-size-text);
+		height: var(--ui-icon-size-text);
+	}
+
+	/* A ring of the current color with a gap that turns; it stands still with reduced motion. The size is of who uses it. */
+	.ui-spinner-ring {
+		flex: none;
+		animation: ui-spin var(--ui-duration-spin) linear infinite;
+		box-sizing: border-box;
+		border: 2px solid currentColor;
+		border-radius: var(--ui-radius-full);
+		border-inline-end-color: transparent;
+	}
+
+	/* The chevron of a <details>: it points to the text while closed, and down when open. */
+	.ui-chevron {
+		rotate: -90deg;
+		transition: rotate var(--ui-duration-base) var(--ui-ease-out);
+		color: var(--ui-foreground-subtle);
+
+		&:dir(rtl) {
+			rotate: 90deg;
+		}
+		details[open] > summary > & {
+			rotate: 0deg;
+		}
+	}
+
+	/* Text for screen readers only. */
+	.ui-sr-only {
+		position: absolute;
+		clip-path: inset(50%);
+		margin: -1px;
+		border-width: 0;
+		padding: 0;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	/* A body that waits for its content: the loading or the error state takes its place, and the content is mounted but hidden. */
+	.ui-pending > :not([data-meeko-ui-content-status]) {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-spinner-ring {
+			animation: none;
+		}
+		.ui-chevron {
+			transition: none;
+		}
+	}
+}
+
+@keyframes ui-spin {
+	to {
+		rotate: 1turn;
+	}
+}

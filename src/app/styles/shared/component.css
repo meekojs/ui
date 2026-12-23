@@ -1,0 +1,12 @@
+/*
+ * The root of every component, `ui-component`. It cuts the private variables of the component around it: they reach
+ * the parts by inheritance, and without this a badge inside a large button would read the size of the button. The
+ * prose stops at it too (../prose.css).
+ */
+@layer ui.pieces {
+	:where(.ui-component) {
+		--_size-height: initial;
+		--_size-padding: initial;
+		--_size-font: initial;
+	}
+}

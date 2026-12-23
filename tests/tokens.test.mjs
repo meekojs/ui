@@ -274,14 +274,27 @@ const strip = (css) =>
 		.replace(/--breakpoint-[\w-]+:[^;]+;/g, '')
 		.replace(/--container-(?:blog-medium|blog-wide|card-narrow|stat-narrow|chart-narrow|chart-medium|chart-wide):[^;]+;/g, '')
 
+/** The sheets of the styles folder, the shared ones included, and the one of each component. */
 async function componentSheets() {
 	// tones.css is a sheet of tokens too: the scales of the tones, and the one tone-custom synthesises.
-	const names = (await readdir(styles)).filter((name) => name.endsWith('.css') && !['hues.css', 'palette.css', 'tokens.css', 'tones.css', 'fonts.css'].includes(name))
-	return Promise.all(names.map(async (name) => [name, strip(await read(name))]))
+	const names = (await readdir(styles, { recursive: true })).filter((name) => name.endsWith('.css') && !['hues.css', 'palette.css', 'tokens.css', 'tones.css', 'fonts.css'].includes(name))
+	const own = (await readdir(components, { recursive: true })).filter((name) => name.endsWith('style.css'))
+	const sheets = [...names.map((name) => [name, new URL(name.replaceAll('\\', '/'), styles)]), ...own.map((name) => [name, new URL(name.replaceAll('\\', '/'), components)])]
+	return Promise.all(sheets.map(async ([name, url]) => [name.replaceAll('\\', '/'), strip(await readFile(url, 'utf8'))]))
 }
 
+// The only raw values of a sheet, each with its reason: the hairline box of a text for screen readers, the ring of a
+// spinner and the offset of an underline. reset.css is that of Tailwind, adapted, with its own values.
+const rawValues = {
+	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
+	'shared/axes.css': ['text-underline-offset: 4px;'],
+	'Button/style.css': ['border: 2px solid currentColor;'],
+}
+/** A sheet without its accepted raw values, nor the empty shadow that stands for no shadow. */
+const withoutRawValues = ([name, css]) => [name, (rawValues[name] ?? []).reduce((left, value) => left.replace(value, ''), css.replaceAll('0 0 #0000', ''))]
+
 test('component sheets and components have no colour, size, time or weight outside the tokens', async () => {
-	const sheets = await componentSheets()
+	const sheets = (await componentSheets()).filter(([name]) => name !== 'reset.css').map(([name, css]) => withoutRawValues([name.replaceAll('\\', '/'), css]))
 	assert.ok(sheets.length >= 7)
 	const files = await readdir(components, { recursive: true })
 	const meeko = files.filter((name) => name.endsWith('.meeko'))
@@ -347,7 +360,7 @@ test('inline code reads as a chip, so that its padding is not taken for a space 
 test('every --ui-* variable a component sheet reads is declared', async () => {
 	const declared = new Set([...Object.keys(sources.light), ...Object.keys(sources.dark), ...Object.keys(derived), ...Object.keys(declarations(tokensCss)), ...Object.keys(declarations(await read('tones.css'))), ...Object.keys(declarations(await read('surfaces.css')))])
 	// Hooks a consumer can set: they always go with a fallback in the sheets.
-	const local = new Set(['--ui-button-color', '--ui-container-size', '--ui-container-padding', '--ui-container-max-width', '--ui-container-gutter', '--ui-link-card-padding', '--ui-modal-depth', '--ui-markdown-editor-height'])
+	const local = new Set(['--ui-button-color', '--ui-button-tracking', '--ui-button-text-transform', '--ui-container-size', '--ui-container-padding', '--ui-container-max-width', '--ui-container-gutter', '--ui-link-card-padding', '--ui-modal-depth', '--ui-markdown-editor-height'])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.
 		const own = new Set(Object.keys(declarations(css)))
@@ -360,28 +373,31 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 test('the base goes in a layer, so that any rule of the app wins', async () => {
 	const css = await read('base.css')
 	const stripped = strip(css).trim()
-	// Tailwind's preflight layer (`base`) is declared before ui-base, so an app's reset stays below UI.
-	assert.match(stripped, /^@layer base, ui-base;\s*@layer ui-base \{/)
+	// layers.css declares Tailwind's preflight layer (`base`) before `ui`, so an app's reset stays below UI.
+	assert.match(stripped, /^@import '\.\/layers\.css';\s*@layer ui\.base \{/)
 	assert.match(stripped, /\}$/)
 	for (const piece of ['color-scheme: dark', 'background: var(--ui-surface)', '::selection', ':focus-visible', 'var(--ui-font-sans)']) assert.ok(css.includes(piece), piece)
 })
 
-test("the entry of UI keeps Tailwind's order of layers and its hand-written rules under every utility", async () => {
-	const css = strip(await read('main.css'))
-	assert.match(css, /^\s*@layer theme, base, components, utilities;/, 'whatever the app imports first, the preflight stays under the components')
-	assert.match(css, /@import '\.\/components\.css' layer\(components\);/)
-	assert.doesNotMatch(css, /@import ['"]tailwindcss/, 'the app imports Tailwind once, before UI')
+test("the sheets of UI keep Tailwind's order of layers, and the entry for Tailwind paints nothing", async () => {
+	const main = strip(await read('main.css'))
+	const ui = strip(await read('ui.css'))
+	assert.match(main, /^\s*@import '\.\/theme\.css';\s*(?:@source '[^']+';\s*)+$/, 'the entry names the tokens for Tailwind: the look is in the sheets of the module')
+	assert.match(ui, /^\s*@import '\.\/layers\.css';/)
+	assert.match(strip(await read('layers.css')), /^\s*@layer ui-reset, theme, base, ui, components, utilities;\s*@layer ui\.base, ui\.context, ui\.pieces, ui\.axes, ui\.components, ui\.compose;\s*$/, 'the preflight stays under the components')
+	assert.match(ui, /@import '\.\/components\.css' layer\(ui\.pieces\);/)
+	assert.doesNotMatch(main + ui, /@import ['"]tailwindcss/, 'the app imports Tailwind once, before UI')
 	// Published, the components are in dist/; in the workspace, in src/.
-	for (const folder of ['../components', '../theme', '../../editor/components', '../../../dist/app/components', '../../../dist/app/theme', '../../../dist/editor/components']) assert.ok(css.includes(`@source '${folder}';`), folder)
+	for (const folder of ['../components', '../theme', '../../editor/components', '../../../dist/app/components', '../../../dist/app/theme', '../../../dist/editor/components']) assert.ok(main.includes(`@source '${folder}';`), folder)
 })
 
 test('the raw hues and their tones reach the CSS only through their own entry', async () => {
 	const main = strip(await read('main.css'))
 	const hues = strip(await read('hues.css'))
 	// The tones are classes of the sheet, not utilities that Tailwind must find: nothing to scan.
-	assert.doesNotMatch(main, /hues/)
+	assert.doesNotMatch(main + strip(await read('ui.css')), /hues/)
 	assert.doesNotMatch(hues, /@source/)
-	assert.match(hues, /@layer components \{\s*\.tone-gray \{/)
+	assert.match(hues, /@layer ui\.context \{\s*\.tone-gray \{/)
 	assert.doesNotMatch(await read('tones.css'), /\.tone-(?:gray|crimson)\b/)
 	const { exports } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 	assert.equal(exports['.'].style, './src/app/styles/main.css')
@@ -545,7 +561,7 @@ test('the raw hues are the values of @radix-ui/colors', async () => {
 	const { hueNames } = await import('@meekojs/ui/theme/hues')
 	const light = declarations(hues.slice(hues.indexOf('@theme static {'), hues.indexOf("[data-theme='light'] {")))
 	const nested = declarations(hues.slice(hues.indexOf("[data-theme='light'] {"), hues.indexOf(':root[')))
-	const dark = declarations(hues.slice(hues.indexOf(":root[data-theme='dark'],\n[data-theme='dark'] {"), hues.indexOf('@layer components')))
+	const dark = declarations(hues.slice(hues.indexOf(":root[data-theme='dark'],\n[data-theme='dark'] {"), hues.indexOf('@layer ui.context')))
 	assert.deepEqual(nested, light, 'a light theme inside a dark one has the light hues')
 	const darkText = { sky: 'slate', mint: 'sage', lime: 'olive', yellow: 'sand', amber: 'sand' }
 	for (const hue of hueNames) {
@@ -782,7 +798,7 @@ test('every surface declares again the whole context, and what derives from it, 
 	// Every surface paints itself; more contrast turns the separators strong (the line of the focus already reaches 3:1).
 	assert.match(css, /\.ui-surface-raised \{\s*background-color: var\(--ui-surface\);\s*color: var\(--ui-foreground\);/)
 	assert.match(css, /@media \(prefers-contrast: more\) \{[^]*\.ui-context-subtle \{\s*--ui-border: var\(--ui-border-strong\);\s*\}/)
-	assert.match(await read('main.css'), /@import '\.\/tones\.css' layer\(components\);\n@import '\.\/surfaces\.css' layer\(components\);/)
+	assert.match(await read('ui.css'), /@import '\.\/tones\.css' layer\(ui\.context\);\n@import '\.\/surfaces\.css' layer\(ui\.context\);/)
 })
 
 test('the panel is a token of the context that the keycaps, the quote and the table header read', async () => {

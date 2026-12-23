@@ -40,8 +40,8 @@ test('an instance without props gets the classes and variants of ui.defaults', a
 	assert.match(html, /class="[^"]*app-alert-title[^"]*"[^>]*>\s*Saved/)
 	const button = classOf(html, '<button')
 	assert.ok(button.includes('app-button'))
-	assert.ok(button.includes('bg-transparent') && button.includes('text-tone-11') && button.includes('tone-neutral'), 'the variant and the color of ui.defaults: a neutral ghost')
-	assert.ok(button.includes('rounded-full') && !button.includes('rounded-md'), 'the radius of ui.defaults')
+	assert.ok(button.includes('ui-button') && button.includes('ui-variant-ghost') && button.includes('tone-neutral'), 'the variant and the color of ui.defaults: a neutral ghost')
+	assert.ok(button.includes('ui-radius-full') && !button.includes('ui-radius-md'), 'the radius of ui.defaults')
 	assert.doesNotMatch(html, /undefined/)
 })
 
@@ -70,8 +70,8 @@ test('an explicit prop wins over a variant of ui.defaults', async (context) => {
 	const cell = classOf(html, '<td')
 	assert.ok(cell.includes('py-[var(--ui-table-cell-padding-y,var(--ui-space-4))]') && !cell.includes('py-[var(--ui-table-cell-padding-y,var(--ui-space-1))]'))
 	const button = classOf(html, '<button')
-	assert.ok(button.includes('bg-tone-9') && button.includes('tone-primary') && !button.includes('bg-transparent') && !button.includes('tone-neutral'))
-	assert.ok(button.includes('rounded-sm') && !button.includes('rounded-full'))
+	assert.ok(button.includes('ui-variant-solid') && button.includes('tone-primary') && !button.includes('ui-variant-ghost') && !button.includes('tone-neutral'))
+	assert.ok(button.includes('ui-radius-sm') && !button.includes('ui-radius-full'))
 	assert.ok(button.includes('app-button'), 'the class of ui.defaults stays')
 })
 

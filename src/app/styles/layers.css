@@ -1,0 +1,18 @@
+/*
+ * The order of the cascade, in one place. A layer takes the position of its first mention, so the module loads this
+ * sheet before any other: `ui` stays under the utilities of the app even if its sheet starts with Tailwind.
+ *
+ *   ui-reset        the reset, under everything: a rule of the app in `@layer base` wins over it
+ *   theme, base     Tailwind's, empty in an app without it
+ *   ui.base         native elements with the tokens; optional (`ui: { base: false }`)
+ *   ui.context      tones and surfaces: they declare variables and the colors of a surface
+ *   ui.pieces       what several components share: the focus ring, a notice, a fold…
+ *   ui.axes         the shared props: variant, size, radius, elevation
+ *   ui.components   the `style.css` of each component
+ *   ui.compose      a component that changes another one inside it
+ *   components, utilities   Tailwind's, and those of the app: they win over the whole `ui`
+ *
+ * A rule of the app without a layer wins over all of them.
+ */
+@layer ui-reset, theme, base, ui, components, utilities;
+@layer ui.base, ui.context, ui.pieces, ui.axes, ui.components, ui.compose;

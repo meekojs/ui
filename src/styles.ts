@@ -175,22 +175,21 @@ function reachesEntry(plain: string, file: string | undefined, read: ReadStylesh
 }
 
 /**
- * Inserta las variables de `ui.tokens` en una hoja que importa `@meekojs/ui`, directamente o a través de
- * sus `@import` locales relativos (`@import './ui.css'`): tras su último `@import`, de modo que siguen a los
- * tokens de UI y preceden a las reglas de la propia hoja, que ganan a ambos.
+ * Inserta unas reglas en una hoja que importa `@meekojs/ui`, directamente o a través de sus `@import` locales
+ * relativos (`@import './ui.css'`): tras su último `@import`, antes de las reglas de la propia hoja.
  *
  * @param code - El CSS de la hoja, antes de que Tailwind resuelva sus `@import`.
- * @param tokens - Las reglas que genera `tokenStyles` a partir de `ui.tokens`.
+ * @param rules - Las reglas, como los `@source not` de lo que la aplicación no usa.
  * @param file - La ruta de la hoja, para seguir sus `@import` relativos; sin ella sólo cuenta un import directo.
  * @param read - Lee una hoja importada; por defecto, del disco.
- * @returns El CSS con los tokens, o `undefined` si la hoja no llega a `@meekojs/ui`.
+ * @returns El CSS con las reglas, o `undefined` si la hoja no llega a `@meekojs/ui`.
  */
-export function insertTokens(code: string, tokens: string, file?: string, read: ReadStylesheet = readText): string | undefined {
+export function insertRules(code: string, rules: string, file?: string, read: ReadStylesheet = readText): string | undefined {
 	const plain = withoutComments(code)
 	if (!reachesEntry(plain, file, read, 0, new Set(file === undefined ? [] : [resolve(file)]))) return undefined
 	let end = 0
 	for (const match of plain.matchAll(/@import\b[^;]*;/g)) end = match.index + match[0].length
-	return `${code.slice(0, end)}\n${tokens}${code.slice(end)}`
+	return `${code.slice(0, end)}\n${rules}${code.slice(end)}`
 }
 
 /**

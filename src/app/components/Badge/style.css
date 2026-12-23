@@ -1,0 +1,32 @@
+/* A label of state. It never breaks: it is a pill, and inside a table the column grows instead. */
+@layer ui.components {
+	.ui-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		vertical-align: middle;
+		gap: var(--ui-space-1-5);
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		padding: var(--ui-space-0-5) var(--ui-space-2);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-snug);
+		font-family: var(--ui-font-sans);
+		white-space: nowrap;
+
+		/* The default one reads the context, with a border of its own: inside a colored surface it takes the colors of it. */
+		&.ui-variant-soft.tone-neutral {
+			border-color: var(--ui-border);
+			background-color: var(--ui-control);
+			color: var(--ui-foreground-muted);
+		}
+	}
+
+	.ui-badge__dot {
+		border-radius: var(--ui-radius-full);
+		background-color: currentColor;
+		width: var(--ui-badge-dot-size);
+		height: var(--ui-badge-dot-size);
+	}
+}

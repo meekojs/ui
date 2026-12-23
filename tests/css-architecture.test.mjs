@@ -1,0 +1,87 @@
+// The rules of the plain CSS of the components (DESIGN.md): the layer of each rule, the names of the classes, and that
+// the sheets and the templates name the same ones.
+import assert from 'node:assert/strict'
+import { globSync, readFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import { parseCss, selectorsOf, walkCss } from './helpers/css-rules.mjs'
+
+const root = fileURLToPath(new URL('../src/', import.meta.url))
+const list = (pattern) => globSync(pattern, { cwd: root }).map((path) => path.replaceAll('\\', '/'))
+const read = (path) => readFileSync(`${root}/${path}`, 'utf8')
+
+const kebab = (name) =>
+	name
+		.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+		.toLowerCase()
+
+/** The sheet of each component, with the class of its root: `Item/Group/style.css` is `ui-item-group`. */
+const sheets = list('{app,editor}/components/**/style.css').map((path) => ({ path, name: `ui-${dirname(path).split('/').slice(2).map(kebab).join('-')}`, css: read(path), tree: parseCss(read(path)) }))
+const shared = list('app/styles/shared/*.css').map((path) => ({ path, css: read(path), tree: parseCss(read(path)) }))
+/** What writes the classes: the templates and the code beside them. */
+const templates = list('{app,editor}/{components,utils,plugins}/**/*.{meeko,ts}')
+	.filter((path) => !path.endsWith('theme.ts'))
+	.map(read)
+	.join('\n')
+
+const atRules = /^@(?:keyframes|property|font-face|supports|media|container|starting-style|layer|scope)\b/
+const isRule = ({ prelude }) => !prelude.startsWith('@')
+const inKeyframes = (parents) => parents.some(({ prelude }) => prelude.startsWith('@keyframes'))
+/** The rules of a sheet, each with its layer. */
+const rulesOf = ({ tree }) => [...walkCss(tree)].filter(({ block, parents }) => isRule(block) && !inKeyframes(parents)).map(({ block, parents }) => ({ ...block, parents, layer: parents.find(({ prelude }) => prelude.startsWith('@layer'))?.prelude.slice(7) }))
+
+test('every rule is in its layer, and none is !important', () => {
+	for (const sheet of [...sheets, ...shared]) {
+		const allowed = sheets.includes(sheet) ? ['ui.components', 'ui.compose'] : ['ui.pieces', 'ui.axes', 'ui.compose']
+		for (const { prelude, layer } of rulesOf(sheet)) assert.ok(allowed.includes(layer), `${sheet.path}: ${prelude} is in ${layer ?? 'no layer'}`)
+		for (const { block } of walkCss(sheet.tree)) {
+			if (!isRule(block)) assert.match(block.prelude, atRules, sheet.path)
+			for (const [property, value] of block.declarations) assert.doesNotMatch(value ?? '', /!important/, `${sheet.path}: ${property}`)
+		}
+	}
+})
+
+test('a component writes the classes of its own name, and changes another one only in ui.compose', () => {
+	for (const sheet of sheets) {
+		const own = new RegExp(`\\.${sheet.name}(?:__[a-z0-9-]+|--[a-z0-9-]+)?(?![\\w-])`)
+		for (const { prelude, parents, layer } of rulesOf(sheet)) {
+			if (layer !== 'ui.components' || parents.some(isRule)) continue
+			for (const selector of selectorsOf(prelude)) assert.match(selector, own, `${sheet.path}: ${selector} has no class of ${sheet.name}`)
+		}
+	}
+})
+
+test('a class of a sheet is one that a template writes', () => {
+	// `ui-text--align-${align}` writes every class that starts like it.
+	const composed = [...templates.matchAll(/\b(ui-[a-z0-9_-]+-)\$\{/g)].map(([, prefix]) => prefix)
+	// The shared pieces join when the last recipe leaves: until then some wait for their components.
+	for (const { path, tree } of sheets) {
+		const classes = new Set([...walkCss(tree)].flatMap(({ block }) => (isRule(block) ? [...block.prelude.matchAll(/\.(ui-[\w-]+)/g)].map(([, name]) => name) : [])))
+		for (const name of classes) {
+			// The classes of the axes are written by look(), from the name of the prop.
+			if (/^ui-(?:variant|size|radius|elevation)-/.test(name)) continue
+			assert.ok(new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(templates) || composed.some((prefix) => name.startsWith(prefix)), `${path}: no template writes ${name}`)
+		}
+	}
+})
+
+test('a sheet reads left to right and right to left: no physical sides', () => {
+	for (const { path, tree } of [...sheets, ...shared])
+		for (const { block } of walkCss(tree))
+			for (const [property, value] of block.declarations) {
+				assert.doesNotMatch(property, /^(?:margin|padding|border)-(?:left|right)\b|^border-(?:top|bottom)-(?:left|right)-radius$/, `${path}: ${block.prelude}`)
+				if (property === 'text-align') assert.doesNotMatch(value, /left|right/, `${path}: ${block.prelude}`)
+			}
+})
+
+test('a sheet that moves something says what it does with reduced motion, and names its animations', () => {
+	for (const { path, css, tree } of [...sheets, ...shared]) {
+		const blocks = [...walkCss(tree)]
+		const moves = blocks.some(({ block }) => block.declarations.some(([property, value]) => /^(?:animation|transition)(?:-property)?$/.test(property) && value !== 'none'))
+		if (moves) assert.match(css, /prefers-reduced-motion/, path)
+		for (const { block } of blocks) if (block.prelude.startsWith('@keyframes')) assert.match(block.prelude, /^@keyframes ui-/, path)
+	}
+})

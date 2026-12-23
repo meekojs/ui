@@ -16,6 +16,7 @@ import { apiText, packageApi } from './api.ts'
 import { catalogText, packageCatalog } from './catalog.ts'
 import { readJson, readText } from './files.ts'
 import { metadataProblems, modules, publicEntries } from './metadata.ts'
+import { componentSheets } from './sheets.ts'
 import { componentSymbols, exportNames, sinceIndex, sinceText } from './since.ts'
 import { readComponents, root } from './sources.ts'
 
@@ -42,6 +43,7 @@ const files: Readonly<Record<string, string>> = {
 	'src/app/theme/base/hues.ts': huesSource(),
 	'src/app/styles/hues.css': huesSheet(),
 	'src/app/styles/palette.css': paletteSheet(readText('src/app/styles/palette.css') ?? ''),
+	'src/app/styles/component-sheets.css': componentSheets(),
 	'since.json': sinceText(since),
 	'catalog.json': catalogText(packageCatalog(manifest, metadata, since, readJson<PackageCatalog>('catalog.json'))),
 	'api.json': apiText(packageApi(components, metadata, since)),

@@ -12,7 +12,7 @@
  * A tone that is also a surface on the same element (a card painted with it) cannot mix with the surface it declares:
  * it paints with the palette of the page, and the elements inside it react to it.
  *
- * main.css imports this sheet in the layer components: a utility of the instance, such as
+ * ui.css imports this sheet in the layer ui.context: a utility of the instance, such as
  * `[--ui-tone-9:…]`, wins over a tone.
  */
 .tone-primary {

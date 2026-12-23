@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, underApp } from './helpers/ui-sheets.mjs'
 
 /** Compile a real component and consumer with the same runtime instance. */
 const render = (context, name, template) => renderGroup(context, [name], template.replaceAll('<Component', `<UI${name}`).replaceAll('</Component', `</UI${name}`))
@@ -35,14 +36,14 @@ const cases = [
 	['Input', '<Component type="month" min="2026-01" model="signal(\'2026-11\')" />', [/type="month"/, /min="2026-01"/, /value="2026-11"/, /class="[^"]*\[font-variant-numeric:tabular-nums\]/]],
 	['Input', '<Component name="q" model="signal(\'hola\')" />', [/type="text"/, /value="hola"/, /^(?![\s\S]*tabular-nums)/]],
 	['Field', '<Component id="comment" label="Comment" hint="Optional" counter="10/200" error="Too long"><snippet name="default" params="id, describedBy"><input bind:id="id" bind:aria-describedby="describedBy" /></snippet></Component>', [/aria-describedby="comment-error comment-hint comment-counter"/, /id="comment-hint"/, /id="comment-counter"/, /10\/200/, /role="alert"/]],
-	['Badge', '<Component color="warning" bind:dot="true">Pending</Component>', [/class="[^"]*\btone-warning\b/, /class="(?=[^"]*\bbg-tone-3\b)(?=[^"]*\btext-tone-11\b)(?=[^"]*\bborder-transparent\b)(?![^"]*not-disabled:)[^"]*"/, /<span(?=[^>]*aria-hidden="true")[^>]*class="[^"]*bg-current/, /Pending/]],
-	['Badge', '<Component bind:dot="true" bind:ui="{ base: \'my-base\', dot: \'my-dot\' }" class="my-class">Ok</Component>', [/<span class="[^"]*rounded-full[^"]* my-base my-class"/, /class="[^"]*bg-current[^"]* my-dot"/]],
-	['Button', '<Component type="submit" name="intent" value="save" form="editor" color="danger" bind:loading="true" ariaLabel="Save" bind:iconOnly="true">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /name="intent"/, /value="save"/, /form="editor"/, /aria-busy="true"/, /aria-disabled="true"/, /aria-label="Save"/, /class="[^"]*bg-tone-9 [^"]*p-0[ "]/]],
+	['Badge', '<Component color="warning" bind:dot="true">Pending</Component>', [/class="[^"]*\btone-warning\b/, /class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)[^"]*"/, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, /Pending/]],
+	['Badge', '<Component bind:dot="true" bind:ui="{ base: \'my-base\', dot: \'my-dot\' }" class="my-class">Ok</Component>', [/<span class="[^"]*\bui-radius-full\b[^"]* my-base my-class"/, /class="ui-badge__dot my-dot"/]],
+	['Button', '<Component type="submit" name="intent" value="save" form="editor" color="danger" bind:loading="true" ariaLabel="Save" bind:iconOnly="true">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /name="intent"/, /value="save"/, /form="editor"/, /aria-busy="true"/, /aria-disabled="true"/, /aria-label="Save"/, /class="(?=[^"]*\bui-variant-solid\b)[^"]*\bui-button--icon[ "]/]],
 	['Card', '<Component title="Summary" density="compact" padding="none">Details</Component>', [/<section class="[^"]*\[--card-padding:var\(--ui-card-padding,var\(--ui-space-0\)\)\]/, /^(?![\s\S]*--ui-space-3)/, /Summary/, /Details/]],
 	['Card', '<Component id="box" title="Summary" headingId="summary-title" description="Why"><snippet name="actions"><button>Go</button></snippet>Details</Component>', [/<section[^>]*id="box"/, /<section[^>]*aria-labelledby="summary-title"/, /<h2[^>]*id="summary-title"[^>]*tabindex="-1"/, /<header class="[^"]*grid-cols-\[minmax\(0,1fr\)_auto\]/, /<div class="[^"]*col-\[2\][^"]*"[^>]*>\s*<button>Go<\/button>/]],
-	['Button', '<Component type="submit" variant="ghost" color="danger" radius="full">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /class="[^"]*rounded-full[^"]*text-tone-11/, /^(?![\s\S]* (?:variant|color|radius)=)/]],
-	['Badge', '<Component variant="solid" color="success" radius="sm" dot>Ready</Component>', [/class="[^"]*\btone-success\b/, /class="(?=[^"]*\brounded-sm\b)(?=[^"]*\bbg-tone-9\b)(?![^"]*\brounded-full\b)[^"]*"/, /aria-hidden="true"/, /Ready/, /^(?![\s\S]*\s(?:variant|color|radius)=)/]],
-	['Badge', '<Component>Draft</Component>', [/<span class="(?=[^"]*\bborder-ui-border\b)(?=[^"]*\bbg-ui-control\b)(?=[^"]*\btext-ui-muted\b)(?=[^"]*\brounded-full\b)(?![^"]*\bborder-transparent\b)[^"]*"/]],
+	['Button', '<Component type="submit" variant="ghost" color="danger" radius="full">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /class="(?=[^"]*\bui-variant-ghost\b)(?=[^"]*\bui-radius-full\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|radius)=)/]],
+	['Badge', '<Component variant="solid" color="success" radius="sm" dot>Ready</Component>', [/class="[^"]*\btone-success\b/, /class="(?=[^"]*\bui-radius-sm\b)(?=[^"]*\bui-variant-solid\b)(?![^"]*\bui-radius-full\b)[^"]*"/, /aria-hidden="true"/, /Ready/, /^(?![\s\S]*\s(?:variant|color|radius)=)/]],
+	['Badge', '<Component>Draft</Component>', [/<span class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\btone-neutral\b)(?=[^"]*\bui-radius-full\b)[^"]*"/]],
 	['Input', `<Component variant="soft" color="danger" size="lg" bind:invalid="true" name="email" />`, [/class="[^"]*\btone-danger\b/, /name="email"/, /aria-invalid="true"/, /class="(?=[^"]*--ui-control-height-lg)(?=[^"]*\bbg-tone-3\b)(?=[^"]*aria-\[invalid=true\]:border-ui-invalid)[^"]*"/, /^(?![\s\S]* (?:variant|color|size)=)/]],
 	['Card', '<Component title="Summary" variant="glass" color="primary" elevation="lg">Details</Component>', [/class="[^"]*\btone-primary\b/, /<section class="(?=[^"]*\bshadow-lg\b)(?=[^"]*\bbg-gray-a3\b)(?=[^"]*\btext-tone-11\b)(?=[^"]*\bbackdrop-blur-md\b)/, /^(?![\s\S]*\s(?:variant|color|elevation)=)/, /aria-labelledby=/, /Details/]],
 	['Card', '<Component aria-label="Totals">Details</Component>', [/<section[^>]*aria-label="Totals"/, /^(?![\s\S]*aria-labelledby)/, /^(?![\s\S]*<header)/]],
@@ -91,7 +92,7 @@ test('layout="collapsible" folds UITableOfContents, and the removed variant leav
 })
 
 test('the class of the consumer replaces the conflicting classes of a theme recipe, and keeps the rest', { timeout: 30_000 }, async (context) => {
-	// The utilities of UI and those of the app share the layer `utilities`: without the merge, the order of the sheet would decide.
+	// In a recipe, Tailwind Merge drops the conflicting classes. In a sheet every class stays, and the layer decides.
 	const field = classesOf(await render(context, 'Input', '<Component name="q" class="bg-amber-500 text-blue-600 rounded-none my-field" />'), 'input')
 	for (const name of ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field', 'border-ui-border-strong', 'not-disabled:hover:bg-ui-field-hover', 'placeholder:text-ui-placeholder', 'min-h-(--ui-control-height-md)']) assert.ok(field.includes(name), `${name} in ${field.join(' ')}`)
 	for (const name of ['bg-ui-field', 'text-ui-foreground', 'rounded-md']) assert.ok(!field.includes(name), `${name} gives way to the class of the consumer`)
@@ -101,11 +102,11 @@ test('the class of the consumer replaces the conflicting classes of a theme reci
 	assert.ok(themed.includes('px-6') && !themed.includes('ps-3') && !themed.includes('pe-3'), themed.join(' '))
 	const badgeHtml = await render(context, 'Badge', `<Component color="warning" bind:dot="true" class="bg-amber-500 text-sm" bind:ui="{ dot: 'bg-red-500' }">Pending</Component>`)
 	const badge = classesOf(badgeHtml, 'span')
-	for (const name of ['bg-amber-500', 'text-sm', 'text-tone-11', 'tone-warning', 'rounded-full', 'leading-snug']) assert.ok(badge.includes(name), `${name} in ${badge.join(' ')}`)
-	for (const name of ['bg-tone-3', 'text-xs']) assert.ok(!badge.includes(name), `${name} gives way to the class of the consumer`)
+	for (const name of ['ui-badge', 'ui-variant-soft', 'tone-warning', 'ui-radius-full', 'bg-amber-500', 'text-sm']) assert.ok(badge.includes(name), `${name} in ${badge.join(' ')}`)
+	assert.ok(underApp(await sheetRules('components/Badge/style.css')), 'a utility of the consumer wins over the sheet')
 	const dot = badgeHtml.match(/<span[^>]*aria-hidden="true"[^>]*class="([^"]*)"|<span[^>]*class="([^"]*)"[^>]*aria-hidden="true"/)
 	const dotClasses = (dot[1] ?? dot[2]).split(' ')
-	assert.ok(dotClasses.includes('bg-red-500') && !dotClasses.includes('bg-current') && dotClasses.includes('rounded-full'), dotClasses.join(' '))
+	assert.deepEqual(dotClasses, ['ui-badge__dot', 'bg-red-500'])
 	const alert = await render(context, 'Alert', '<Component title="Hi" class="rounded-none p-1" />')
 	const box = classesOf(alert, 'section')
 	assert.ok(box.includes('rounded-none') && !box.includes('rounded-lg') && box.includes('p-1') && !box.includes('p-4'), box.join(' '))

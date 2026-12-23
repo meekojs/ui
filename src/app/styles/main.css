@@ -1,32 +1,19 @@
 /*
- * The stylesheet of @meekojs/ui, the CSS entry of the package. The app compiles it with its own Tailwind 4,
- * in one pass with its classes:
+ * The Tailwind entry of @meekojs/ui: it names the tokens for the utilities of the app (`bg-ui-surface`, `p-3`…). The app
+ * compiles it with its own Tailwind 4, in one pass with its classes:
  *
  *   @import 'tailwindcss';
  *   @import '@meekojs/ui';
  *
- * Layers: the order of Tailwind, repeated here so that it holds whatever the app imports first. Tailwind's
- * preflight (base) goes first, under the layer ui-base of base.css and under the components: it does not
- * wipe their borders, padding or backgrounds. components holds the rules of UI still written by hand, under
- * every utility; utilities, those of UI and those of the app. Any unlayered rule of the app wins over all of
- * them. The tokens are unlayered, as before: an app that redefines one in its :root wins by coming later. The tones
- * and the surfaces (tones.css, surfaces.css), which declare the colors of the context on the page and on each
- * surface, go in components: a utility of the instance wins over them.
+ * The look of the components is not here: it is plain CSS that the module adds (ui.css), in layers under the utilities
+ * of the app (layers.css).
  */
-@layer theme, base, components, utilities;
-
-@import './palette.css';
-@import './tokens.css';
-@import './tones.css' layer(components);
-@import './surfaces.css' layer(components);
-@import './fonts.css';
-@import './components.css' layer(components);
 @import './theme.css';
 
 /*
- * The classes come from the components and the theme recipes of UI: from src/ in the workspace and from
- * dist/ in the published package. Tailwind skips a folder that does not exist.
- * `meeko build` takes out the files that the app does not reach (used-styles.ts).
+ * The recipes that are still classes of Tailwind: from src/ in the workspace and from dist/ in the published package.
+ * Tailwind skips a folder that does not exist. `meeko build` takes out the files that the app does not reach
+ * (used-styles.ts).
  */
 @source '../components';
 @source '../theme';

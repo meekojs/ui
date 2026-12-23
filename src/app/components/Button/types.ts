@@ -109,7 +109,7 @@ export type UIButtonProps = ((UIButtonAnchorProps & UIToggleLinkState) | (UIButt
 	UIForwardedAttributes & {
 		/** Ocupado: anuncia el estado y bloquea la activación. Conserva el texto visible. */
 		readonly loading?: boolean
-		/** Contenido sólo de icono: requiere un nombre accesible. */
+		/** Contenido sólo de icono: requiere un nombre accesible; `false` por defecto. */
 		readonly iconOnly?: boolean
 		/**
 		 * Nombre accesible, necesario para `iconOnly`; sin él, el texto del botón. Es el mismo nombre que en `<UIIconButton>`.

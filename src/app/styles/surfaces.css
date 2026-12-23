@@ -37,7 +37,7 @@
  * --ui-surface-source (tones.css). The mixes of a solid surface do not guarantee a contrast by themselves: the tests
  * in a real browser compute the effective one.
  *
- * main.css imports this sheet in the layer components: a utility of the instance (bg-*, text-*, [--ui-…]) wins.
+ * ui.css imports this sheet in the layer ui.context: a utility of the instance (bg-*, text-*, [--ui-…]) wins.
  */
 
 /* The neutral context: the page, any theme inside another and the neutral surfaces. */

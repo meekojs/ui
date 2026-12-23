@@ -12,7 +12,7 @@ import { uiDefaults } from '../dist/app/utils/defaults.js'
 import { normalizeDefaults } from '../dist/defaults.js'
 import ui from '../dist/index.js'
 import { tokenStyles, validateOptions } from '../dist/options.js'
-import { detectThemeNames, guardTailwind, importsEntry, insertTokens, mergedNames, tailwindPlugins } from '../dist/styles.js'
+import { detectThemeNames, guardTailwind, importsEntry, insertRules, mergedNames, tailwindPlugins } from '../dist/styles.js'
 import { importVite, tsc } from '../scripts/meeko-package.mjs'
 
 test('UI validates finite token and default options and keeps CSS values within declarations', () => {
@@ -93,7 +93,7 @@ test('only the validated plain values of ui.defaults reach the client', () => {
 	assert.ok(!plugins.some((plugin) => /plugins\/config\.js$/.test(String(plugin.src))), 'defaults with nothing left install no plugin')
 })
 
-test('the module loads the base unless asked not to, and serves the fonts from a path of its own, preloading only Geist', async () => {
+test('the module registers its sheets in order, the base unless asked not to, and serves the fonts from a path of its own, preloading only Geist', async () => {
 	const load = (options) => {
 		const stylesheets = [],
 			publicFiles = [],
@@ -111,9 +111,10 @@ test('the module loads the base unless asked not to, and serves the fonts from a
 		return { stylesheets, publicFiles, heads }
 	}
 	const { stylesheets, publicFiles, heads } = load({})
-	// The rest of the CSS is the entry that the app's sheet imports and compiles with its Tailwind.
-	assert.equal(stylesheets.length, 1, 'no precompiled sheet')
-	assert.match(stylesheets[0], /src\/app\/styles\/base\.css$/, 'first, so that its layer loses to those of the app')
+	const names = (urls) => urls.map((url) => url.match(/src\/app\/styles\/([\w-]+\.css)$/)?.[1])
+	assert.deepEqual(names(stylesheets), ['reset.css', 'base.css', 'ui.css', 'component-sheets.css'])
+	// The first one declares the order of the layers, before the sheet of the app and its Tailwind.
+	for (const name of ['reset.css', 'ui.css']) assert.match(await readFile(new URL(`../src/app/styles/${name}`, import.meta.url), 'utf8'), /^(?:\/\*[\s\S]*?\*\/\s*)*@import '\.\/layers\.css';/, name)
 	assert.deepEqual(
 		publicFiles.map(({ path }) => path),
 		['geist-sans-variable-3626eba5', 'geist-sans-cyrillic-ext-wght-2317fa4b', 'geist-sans-cyrillic-wght-68944396', 'geist-sans-vietnamese-wght-8fa40e5d', 'geist-sans-latin-ext-wght-824f485b', 'geist-sans-latin-wght-19f9c925', 'geist-mono-variable-5d93ee62', 'geist-mono-cyrillic-ext-wght-cd880099', 'geist-mono-cyrillic-wght-4866787f', 'geist-mono-symbols2-wght-5bb66d83', 'geist-mono-vietnamese-wght-d39b6088', 'geist-mono-latin-ext-wght-1a189eb9', 'geist-mono-latin-wght-684ad5b5'].map((name) => `_meeko-ui/fonts/${name}.woff2`),
@@ -128,7 +129,7 @@ test('the module loads the base unless asked not to, and serves the fonts from a
 	// The stylesheet, the preload and the served files name the same URLs: the ones with the hash of the content.
 	const sheet = await readFile(new URL('../src/app/styles/fonts.css', import.meta.url), 'utf8')
 	for (const { path } of publicFiles) assert.ok(sheet.includes(`url('/${path}')`), `fonts.css references /${path}`)
-	assert.deepEqual(load({ base: false }).stylesheets, [])
+	assert.deepEqual(names(load({ base: false }).stylesheets), ['reset.css', 'ui.css', 'component-sheets.css'])
 })
 
 test('the module serves the real font files', async () => {
@@ -160,7 +161,7 @@ test('ui.tokens.page sets the page neutral per theme', () => {
 	}
 })
 
-test('configured UI installs only a static defaults plugin and puts its tokens in the sheet that imports UI', () => {
+test('configured UI installs only a static defaults plugin and puts its tokens at the end of ui.css', () => {
 	const plugins = [],
 		vite = []
 	ui.setup(
@@ -188,21 +189,21 @@ test('configured UI installs only a static defaults plugin and puts its tokens i
 	assert.equal(tokens.enforce, 'pre')
 	assert.equal(tokens.transform.order, 'pre')
 	const transform = (code, id) => tokens.transform.handler(code, id)
-	assert.equal(transform('body {}', '/consumer/app/styles/main.css'), undefined, 'a sheet that does not import UI')
-	assert.equal(transform("@import '@meekojs/ui';", '/consumer/app/components/Card.meeko?meeko&type=script'), undefined, 'only CSS')
-	const { code } = transform("@import 'tailwindcss';\n@import '@meekojs/ui';\n:root { --ui-color-primary: red; }\n", '/consumer/app/styles/main.css?direct')
-	assert.match(code, /@import '@meekojs\/ui';\n+:root, :root\[data-theme\], \[data-theme\] \{\n {2}--ui-color-primary: var\(--pill\);/)
-	assert.ok(code.indexOf('var(--pill)') < code.indexOf('--ui-color-primary: red'), 'the rules of the sheet itself still win')
+	const uiSheet = fileURLToPath(new URL('../src/app/styles/ui.css', import.meta.url))
+	// Only the sheet of UI: the one of the app, registered after it, stays as it is and wins.
+	for (const id of ['/consumer/app/styles/main.css', '/consumer/app/styles/ui.css', uiSheet.replace(/ui\.css$/, 'base.css'), '/consumer/app/components/Card.meeko?meeko&type=script']) assert.equal(transform("@import '@meekojs/ui';", id), undefined, id)
+	const { code } = transform("@import './layers.css';\n", `${uiSheet}?direct`)
+	assert.match(code, /^@import '\.\/layers\.css';\n+:root, :root\[data-theme\], \[data-theme\] \{\n {2}--ui-color-primary: var\(--pill\);/)
 })
 
-test('the tokens of ui.tokens go after the imports of the sheet, which keeps them valid CSS', () => {
+test('the rules of a build go after the imports of the sheet, which keeps them valid CSS', () => {
 	const tokens = ':root { --ui-color-primary: blue; }\n'
-	assert.equal(insertTokens("@import 'tailwindcss';\n.a {}", tokens), undefined)
-	assert.equal(insertTokens("@import '@meekojs/ui/hues';", tokens), undefined, 'the optional entry alone is not the stylesheet of UI')
-	assert.equal(insertTokens("/* @import '@meekojs/ui'; */ .a {}", tokens), undefined, 'a commented import')
-	assert.equal(insertTokens("@import url('@meekojs/ui');", tokens), "@import url('@meekojs/ui');\n" + tokens)
+	assert.equal(insertRules("@import 'tailwindcss';\n.a {}", tokens), undefined)
+	assert.equal(insertRules("@import '@meekojs/ui/hues';", tokens), undefined, 'the optional entry alone is not the stylesheet of UI')
+	assert.equal(insertRules("/* @import '@meekojs/ui'; */ .a {}", tokens), undefined, 'a commented import')
+	assert.equal(insertRules("@import url('@meekojs/ui');", tokens), "@import url('@meekojs/ui');\n" + tokens)
 	const css = "@import 'tailwindcss';\n/* UI; */\n@import \"@meekojs/ui\";\n@import '@meekojs/ui/hues';\n@import './brand.css';\n.app { color: red; }\n"
-	const result = insertTokens(css, tokens)
+	const result = insertRules(css, tokens)
 	assert.equal(result, css.replace("@import './brand.css';", "@import './brand.css';\n" + tokens))
 	assert.equal(importsEntry(undefined), false)
 	assert.equal(importsEntry("@import 'tailwindcss';"), false)
@@ -210,10 +211,10 @@ test('the tokens of ui.tokens go after the imports of the sheet, which keeps the
 	// Tailwind without its preflight: the theme and the utilities in their layers, then UI.
 	const withoutPreflight = "@layer theme, base, components, utilities;\n@import 'tailwindcss/theme.css' layer(theme);\n@import 'tailwindcss/utilities.css' layer(utilities);\n@import '@meekojs/ui';\n.app {}\n"
 	assert.equal(importsEntry(withoutPreflight), true)
-	assert.equal(insertTokens(withoutPreflight, tokens), withoutPreflight.replace("@import '@meekojs/ui';", "@import '@meekojs/ui';\n" + tokens))
+	assert.equal(insertRules(withoutPreflight, tokens), withoutPreflight.replace("@import '@meekojs/ui';", "@import '@meekojs/ui';\n" + tokens))
 })
 
-test('the tokens and the check of meeko dev follow the local imports of the sheet, without looping on a cycle', async (context) => {
+test('the rules of a build and the check of meeko dev follow the local imports of the sheet, without looping on a cycle', async (context) => {
 	const tokens = ':root { --ui-color-primary: blue; }\n'
 	const sheets = {
 		'/app/styles/main.css': "@import 'tailwindcss';\n@import './ui.css';\n.app {}\n",
@@ -233,28 +234,24 @@ test('the tokens and the check of meeko dev follow the local imports of the shee
 	const main = sheets['/app/styles/main.css']
 	assert.equal(importsEntry(main, '/app/styles/main.css', read), true, 'main.css → ui.css → theme/base.css → @meekojs/ui')
 	assert.equal(importsEntry(main), false, 'without the path of the sheet only a direct import counts')
-	assert.equal(insertTokens(main, tokens, '/app/styles/main.css', read), main.replace("@import './ui.css';", "@import './ui.css';\n" + tokens), 'after the imports of the sheet that Vite loads')
+	assert.equal(insertRules(main, tokens, '/app/styles/main.css', read), main.replace("@import './ui.css';", "@import './ui.css';\n" + tokens), 'after the imports of the sheet that Vite loads')
 	assert.ok(!reads.includes('/app/styles/nothing.css'), 'a commented import is not followed')
 	reads.length = 0
 	assert.equal(importsEntry(sheets['/app/styles/a.css'], '/app/styles/a.css', read), false, 'a cycle ends')
 	assert.deepEqual(reads, ['/app/styles/b.css'], 'each sheet is read once')
-	assert.equal(insertTokens(sheets['/app/styles/a.css'], tokens, '/app/styles/a.css', read), undefined)
+	assert.equal(insertRules(sheets['/app/styles/a.css'], tokens, '/app/styles/a.css', read), undefined)
 	assert.equal(importsEntry(sheets['/app/styles/deep.css'], '/app/styles/deep.css', read), false, 'the depth is bounded')
 	assert.equal(importsEntry("@import './missing.css';", '/app/styles/main.css', read), false)
 
-	// The module, on disk: no warning, and the transform of meeko-ui:tokens inserts them in main.css.
+	// The module, on disk: no warning.
 	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-import-'))
 	context.after(() => rm(root, { recursive: true, force: true }))
 	await mkdir(join(root, 'app', 'styles'), { recursive: true })
 	await writeFile(join(root, 'app', 'styles', 'main.css'), "@import 'tailwindcss';\n@import './ui.css';\n")
 	await writeFile(join(root, 'app', 'styles', 'ui.css'), "@import '@meekojs/ui';\n")
-	const vite = [],
-		warnings = []
-	await ui.setup({ tokens: { primary: 'var(--pill)' } }, { rootDir: root, dev: true, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {}, warn: (message) => warnings.push(message) })
+	const warnings = []
+	await ui.setup({}, { rootDir: root, dev: true, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, warn: (message) => warnings.push(message) })
 	assert.deepEqual(warnings, [], 'main.css reaches UI through ui.css')
-	const transform = vite.find((plugin) => plugin.name === 'meeko-ui:tokens').transform.handler
-	const { code } = transform("@import 'tailwindcss';\n@import './ui.css';\n", join(root, 'app', 'styles', 'main.css') + '?direct')
-	assert.match(code, /@import '\.\/ui\.css';\n+:root, :root\[data-theme\], \[data-theme\] \{\n {2}--ui-color-primary: var\(--pill\);/)
 	await writeFile(join(root, 'app', 'styles', 'ui.css'), '.nothing {}\n')
 	await ui.setup({}, { rootDir: root, dev: true, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, warn: (message) => warnings.push(message) })
 	assert.match(warnings[0] ?? '', /no importa @meekojs\/ui/, 'and it still warns when nothing reaches UI')

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
  * The public API of the components, read from their sources with the TypeScript checker: the type and the
  * description of a prop come from the JSDoc of `UI<Name>Props` (the same text the editor shows), and the models,
  * snippets and events from their macros in the `<script>` of the component. The default of a prop is the one of
- * `defineProps` and, without it, the one its JSDoc states or else the `defaultVariants` of its recipe.
+ * `defineProps` and, without it, the one its JSDoc states or else the one it gives to `look()`.
  */
 
 /** The root of the repository with `/`, as TypeScript names the files it asks the host for, also on Windows. */
@@ -188,6 +188,25 @@ function variantDefaults(checker: ts.TypeChecker, recipe: ts.Node): Map<string, 
 	}
 	return defaults
 }
+
+/** The defaults of the shared props, the third argument of `look(props, defaults, { variant: 'soft' })`; the first call that has a prop gives its default. */
+function lookDefaults(source: ts.SourceFile): Map<string, string> {
+	const defaults = new Map<string, string>()
+	for (const {
+		arguments: [, , base],
+	} of macroCalls(source, 'look')) {
+		if (!base || !ts.isObjectLiteralExpression(base)) continue
+		for (const property of base.properties) {
+			if (!ts.isPropertyAssignment(property)) continue
+			const name = property.name.getText()
+			if (!defaults.has(name) && property.initializer.getText() !== 'undefined') defaults.set(name, literalText(property.initializer))
+		}
+	}
+	return defaults
+}
+
+/** Whether a component still paints with its recipe: then its variants and their defaults come from `theme.ts`. */
+const usesRecipe = (source: ts.SourceFile): boolean => source.statements.some((statement) => ts.isImportDeclaration(statement) && (statement.moduleSpecifier as ts.StringLiteral).text === './theme')
 
 /** The defaults of the recipes whose variants `theme.ts` publishes as `…ThemeProps = ThemeVariants<typeof x>`. */
 function recipeDefaults(checker: ts.TypeChecker, themeProps: readonly ts.Symbol[]): Map<string, string> {
@@ -384,9 +403,9 @@ export function readComponents(): Record<string, SourceComponent> {
 		const type = checker.getDeclaredTypeOfSymbol(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
 		const script = program.getSourceFile(`${path}.ts`)!
 		const defaults = propDefaults(checker, script)
-		const themeProps = [...beside('theme.ts').values()].filter((exported) => exported.name.endsWith('ThemeProps'))
+		const themeProps = usesRecipe(script) ? [...beside('theme.ts').values()].filter((exported) => exported.name.endsWith('ThemeProps')) : []
 		const variants = new Set(themeProps.flatMap((exported) => checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(exported)).map((variant) => variant.name)))
-		const recipe = recipeDefaults(checker, themeProps)
+		const look = new Map([...recipeDefaults(checker, themeProps), ...lookDefaults(script)])
 		const props: SourceProp[] = []
 		const undeclared: string[] = []
 		const objects: Array<{ readonly name: string; readonly type: ts.Type }> = []
@@ -408,7 +427,7 @@ export function readComponents(): Record<string, SourceComponent> {
 			}
 			const description = ts.displayPartsToString(property.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim()
 			const edited = editing(checker, propertyType)
-			const value = defaults.get(property.name) ?? describedDefault(description, edited, name) ?? fitting(recipe.get(property.name), edited)
+			const value = defaults.get(property.name) ?? describedDefault(description, edited, name) ?? fitting(look.get(property.name), edited)
 			const shape = arrayShape(checker, propertyType)
 			objects.push({ name: property.name, type: propertyType })
 			props.push({

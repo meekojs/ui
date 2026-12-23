@@ -189,8 +189,8 @@ test('the navigation components render on the server with their semantics', { ti
 		const filter = block(es, 'aria-label="Filtro"', '</nav>')
 		assert.ok(!filter.includes('position-anchor'), 'a segmented row has no indicator: its View Transition name never repeats')
 		assert.equal(attribute(tag(filter, /aria-current="/), 'href'), '#todas')
-		assert.match(filter, /Activas<span[^>]*class="[^"]*bg-tone-3[^"]*\btone-success\b/, 'the counter is a badge next to the text')
-		assert.match(filter, /<span(?=[^>]*aria-hidden="true")[^>]*class="[^"]*bg-current/)
+		assert.match(filter, /Activas<span[^>]*class="[^"]*\bui-badge ui-variant-soft tone-success\b/, 'the counter is a badge next to the text')
+		assert.match(filter, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, 'with the dot of its option')
 	})
 
 	await t.test('a link with to: its own current wins over the route, and without it the route decides', () => {

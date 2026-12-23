@@ -27,7 +27,7 @@ test('UICopyButton waits hidden in SSR, as a neutral surface <button> with the U
 	// Without the script it cannot copy: hidden, keeping its place, so hydration moves nothing.
 	assert.ok(button.classes.includes('invisible'), button.tag)
 	// The look of a neutral surface UIButton, and the colors of the result where the text is not on a solid.
-	for (const name of ['bg-tone-2', 'tone-neutral', 'border-tone-6', 'text-tone-11', 'data-[copy-state=copied]:[color:var(--ui-copy-button-copied-color,var(--ui-tone-11))]', 'data-[copy-state=failed]:[color:var(--ui-copy-button-failed-color,var(--ui-tone-11))]']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-button', 'ui-variant-surface', 'tone-neutral', 'data-[copy-state=copied]:[color:var(--ui-copy-button-copied-color,var(--ui-tone-11))]', 'data-[copy-state=failed]:[color:var(--ui-copy-button-failed-color,var(--ui-tone-11))]']) assert.ok(button.classes.includes(name), name)
 	assert.match(html, /<button[^>]*>\s*Copiar\s*<\/button>/)
 	// The live region exists from the first paint, empty: only a result is announced.
 	assert.match(html, /<span role="status" class="sr-only"[^>]*><\/span>/)
@@ -60,7 +60,7 @@ test('UICopyButton takes variant, color, size, radius, disabled, attributes, cla
 	const button = element(html, 'button')
 	assert.equal(button.attributes.id, 'copy')
 	assert.match(button.tag, /\sdisabled(?:=""|\s|>)/)
-	for (const name of ['bg-tone-9', 'tone-danger', 'min-h-(--ui-control-height-sm)', 'rounded-full', 'mine']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-variant-solid', 'tone-danger', 'ui-size-sm', 'ui-radius-full', 'mine']) assert.ok(button.classes.includes(name), name)
 	// On a solid the result keeps the color of the solid: no state color.
 	assert.ok(!button.classes.some((name) => name.includes('--ui-copy-button-copied-color')))
 	assert.match(html, /<span role="status" class="sr-only my-status"[^>]*>/)
@@ -68,7 +68,7 @@ test('UICopyButton takes variant, color, size, radius, disabled, attributes, cla
 	validateDefaults(defaults)
 	const themed = await render(context, '<UICopyButton value="x" />', { defaults })
 	const outline = element(themed, 'button')
-	assert.ok(outline.classes.includes('border-ui-border-strong'), 'outline of ui.defaults')
+	assert.ok(outline.classes.includes('ui-variant-outline') && outline.classes.includes('tone-neutral'), 'outline of ui.defaults')
 	assert.ok(outline.classes.includes('app-copy'))
 	assert.throws(() => validateDefaults({ copyButton: { variant: 'link' } }), /invalid defaults\.copyButton\.variant/)
 	assert.throws(() => validateDefaults({ copyButton: { shape: 'pill' } }), /unknown option defaults\.copyButton\.shape/)
@@ -77,9 +77,11 @@ test('UICopyButton takes variant, color, size, radius, disabled, attributes, cla
 	assert.throws(() => validateDefaults({ copyButton: { ui: { icon: 'x' } } }), /unknown slot icon in defaults\.copyButton\.ui/)
 })
 
-test('UICopyButton keeps the line height of the button it paints with a font size of the instance', async (context) => {
+test('UICopyButton passes a font size of the instance to the button it paints', async (context) => {
 	const text = element(await render(context, '<UICopyButton value="x" class="text-sm" />'), 'button')
-	assert.ok(text.classes.includes('text-sm') && !text.classes.includes('text-control-md') && text.classes.includes('leading-tight'), text.classes.join(' '))
+	// Breaking in 3.0: on the text button `text-sm` also changes the line height, since that of the sheet is under the utilities.
+	assert.ok(text.classes.includes('text-sm') && text.classes.includes('ui-button'), text.classes.join(' '))
+	// The icon button still paints with its recipe, merged with Tailwind Merge.
 	const icon = element(await render(context, '<UICopyButton value="x" iconOnly label="Copiar" class="text-sm" />'), 'button')
 	assert.ok(icon.classes.includes('text-sm') && icon.classes.includes('leading-tight'), icon.classes.join(' '))
 })

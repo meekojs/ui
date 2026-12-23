@@ -11,8 +11,8 @@ import type { UIOptions } from './options'
 import { indexComponentNames } from './component-names'
 import { normalizeDefaults } from './defaults'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
-import { detectThemeNames, importsEntry, insertTokens, mergedNames, sheetPath, tailwindPlugins } from './styles'
-import { type ModuleGraph, unusedStyles } from './used-styles'
+import { detectThemeNames, importsEntry, insertRules, mergedNames, sheetPath, tailwindPlugins } from './styles'
+import { type ModuleGraph, unusedSources, type UsedFiles, usedFiles, usedSheets } from './used-styles'
 
 declare module '@meekojs/meeko/framework' {
 	interface MeekoConfig {
@@ -88,10 +88,13 @@ export default defineMeekoModule<UIOptions>({
 			generateTypesInDev: useSource,
 		})
 
-		// Plain CSS, registered first: its `@layer base, ui-base` puts the base right after Tailwind's preflight
-		// and before the layers of the app's sheet, which wins over it.
-		if (options.base !== false) meeko.addStylesheet(new URL('../src/app/styles/base.css', import.meta.url))
-		// The rest of the CSS of UI is the entry `@import '@meekojs/ui'`, which the app's sheet compiles with Tailwind.
+		// Plain CSS, registered before the sheet of the app: the first one declares the order of the layers (layers.css), so
+		// the utilities of the app win over the components even if its sheet starts with Tailwind.
+		const styles = (name: string) => new URL(`../src/app/styles/${name}`, import.meta.url)
+		const stylesheets = ['reset.css', ...(options.base === false ? [] : ['base.css']), 'ui.css', 'component-sheets.css']
+		for (const name of stylesheets) meeko.addStylesheet(styles(name))
+		const isStylesheet = (file: string, name: string) => sheetPath(file) === sheetPath(fileURLToPath(styles(name)))
+		// The recipes that remain are classes of Tailwind: they need the entry `@import '@meekojs/ui'` in the app's sheet.
 		const appStyles = join(meeko.rootDir, 'app', 'styles', 'main.css')
 		// The sheet may import UI through a local sheet of its own (`@import './ui.css'`), which is followed too.
 		if (meeko.dev && !importsEntry(existsSync(appStyles) ? readFileSync(appStyles, 'utf8') : undefined, appStyles)) meeko.warn("app/styles/main.css no importa @meekojs/ui: los componentes no tendrán estilos. Empiece la hoja con @import 'tailwindcss'; @import '@meekojs/ui';")
@@ -100,9 +103,7 @@ export default defineMeekoModule<UIOptions>({
 		for (const { file } of fonts) meeko.addPublicFile(fontPath(file), () => readFile(new URL(`../src/app/styles/fonts/${file}`, import.meta.url)), { headers: { 'Access-Control-Allow-Origin': '*' }, immutable: true })
 		meeko.addHead({ link: fonts.filter(({ preload }) => preload).map(({ file }) => ({ rel: 'preload', href: `/${fontPath(file)}`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' })) })
 		const customTokens = tokenStyles(options.tokens)
-		// Before Tailwind inlines the imports: in the sheet that imports UI, directly or through its local imports,
-		// after its imports and before its rules. Tailwind reads the imported sheets itself, so only the sheet that
-		// Vite loads passes through this transform.
+		// After the tokens of UI, and before the sheet of the app, whose rules win over both.
 		if (customTokens)
 			meeko.addVitePlugin({
 				name: 'meeko-ui:tokens',
@@ -110,31 +111,37 @@ export default defineMeekoModule<UIOptions>({
 				transform: {
 					order: 'pre',
 					handler(code: string, id: string) {
-						if (!/\.css(?:$|\?)/.test(id)) return
-						const css = insertTokens(code, customTokens, id.replace(/[?#].*$/, ''))
-						if (css !== undefined) return { code: css, map: null }
+						if (isStylesheet(id.replace(/[?#].*$/, ''), 'ui.css')) return { code: `${code}\n${customTokens}`, map: null }
 					},
 				},
 			})
 		const components = join(meeko.rootDir, '.meeko', 'generated', 'components.ts')
-		// `main.css` offers Tailwind every component and recipe of UI. The browser build knows which ones the app reaches
-		// and takes the rest out; `meeko dev` keeps them all, so a new component does not recompile the sheet.
+		// component-sheets.css has the sheet of every component, and `main.css` offers Tailwind every recipe. The browser
+		// build knows which ones the app reaches and takes the rest out; `meeko dev` keeps them all, so a new component does
+		// not recompile the sheet.
 		let entries: readonly string[] = []
+		let used: Promise<UsedFiles | undefined> | undefined
 		if (!meeko.dev)
 			meeko.addVitePlugin({
 				name: 'meeko-ui:used-styles',
 				enforce: 'pre',
 				configResolved(config: { readonly root: string; readonly build: { readonly ssr: unknown; readonly rollupOptions: { readonly input?: string | readonly string[] | Readonly<Record<string, string>> } } }) {
 					const { input = [] } = config.build.rollupOptions
+					used = undefined
 					entries = config.build.ssr ? [] : (typeof input === 'string' ? [input] : Object.values(input)).map((entry) => resolve(config.root, entry))
 				},
 				transform: {
 					order: 'pre',
 					async handler(this: ModuleGraph, code: string, id: string) {
 						const file = id.replace(/[?#].*$/, '')
-						if (!entries.length || !file.endsWith('.css') || !importsEntry(code, file)) return
-						const unused = await unusedStyles(this, { root: meeko.rootDir, entries, registry: components, packageFolders: [fileURLToPath(source), fileURLToPath(new URL('.', import.meta.url))], warn: (message) => meeko.warn(message) })
-						return { code: insertTokens(code, unused, file) ?? code, map: null }
+						if (!entries.length || !file.endsWith('.css')) return
+						const isIndex = isStylesheet(file, 'component-sheets.css')
+						if (!isIndex && !importsEntry(code, file)) return
+						const packageFolders = [fileURLToPath(source), fileURLToPath(new URL('.', import.meta.url))]
+						used ??= usedFiles(this, { root: meeko.rootDir, entries, registry: components, packageFolders, warn: (message) => meeko.warn(message) })
+						const files = await used
+						if (!files) return
+						return { code: isIndex ? usedSheets(code, files) : (insertRules(code, unusedSources(files, packageFolders), file) ?? code), map: null }
 					},
 				},
 			})

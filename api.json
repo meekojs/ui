@@ -399,7 +399,7 @@
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"class","type":"string","description":"Clases adicionales, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"},
 				{"name":"loading","type":"boolean","description":"Ocupado: anuncia el estado y bloquea la activación. Conserva el texto visible.","control":"boolean"},
-				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: requiere un nombre accesible.","default":"false","control":"boolean"},
+				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: requiere un nombre accesible; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible, necesario para `iconOnly`; sin él, el texto del botón. Es el mismo nombre que en `<UIIconButton>`.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
 				{"name":"aria-label","type":"string","description":"Nombre accesible, alternativa a `label`.","control":"text"}
