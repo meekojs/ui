@@ -8,8 +8,8 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
-	import { fillMessage, uiMessages, uiMessagesFor } from '../../utils/messages'
 	import { buttonClass, look } from '../../utils/look'
+	import { fillMessage, uiMessages, uiMessagesFor } from '../../utils/messages'
 	import { linkTarget } from '../../utils/navigation'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
