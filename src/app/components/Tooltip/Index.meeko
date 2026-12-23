@@ -1,7 +1,7 @@
 <script lang="ts">
 	// <UITooltip>: a <UIPopover mode="hint"> with the look of a tooltip. The browser opens and closes it where it
 	// has Interest Invokers (`interestfor`: Chromium since 142, neither Firefox nor Safari yet), and the script of
-	// <UIPopover> everywhere else. Its look is the `tooltip` role of ./theme.ts.
+	// <UIPopover> everywhere else. Its content is a popover with the role `tooltip`; its trigger, ./style.css.
 	import { computed } from '@meekojs/meeko'
 
 	import type { TooltipSnippets, UITooltipProps } from './types'
@@ -9,7 +9,6 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import * as Popover from '../Popover/Index.meeko'
-	import { tooltipTriggerTheme } from './theme'
 
 	const props = defineProps<UITooltipProps>()
 
@@ -24,7 +23,7 @@
 
 	const snippets = defineSnippets<TooltipSnippets>()
 
-	const triggerClass = computed(() => tooltipTriggerTheme({ class: [theme.ui.trigger, props.triggerClass] }))
+	const triggerClass = computed(() => ['ui-tooltip__trigger ui-focus-ring', theme.ui.trigger, props.triggerClass])
 </script>
 
 <template><Popover
