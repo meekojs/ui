@@ -65,8 +65,9 @@
 		color: var(--ui-foreground-muted);
 		text-align: inherit;
 
+		/* In line with the text of the cells. */
 		&:not(.ui-sr-only) {
-			padding: var(--ui-space-2) var(--ui-space-3);
+			padding: var(--ui-space-2) var(--ui-table-cell-padding-x, var(--_cell-x));
 		}
 	}
 

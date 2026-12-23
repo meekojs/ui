@@ -156,7 +156,10 @@
 		margin-block-end: 0;
 	}
 
-	/* A table of the body lines up with the rest of it. */
+	/* A table of the body lines up with the rest of it, also its visible caption. */
+	.ui-card__body table[role='table'] > caption:not(.ui-sr-only) {
+		padding-inline: 0;
+	}
 	.ui-card__body table[role='table'] > * > tr > :first-child {
 		padding-inline-start: 0;
 	}
@@ -167,6 +170,9 @@
 	.ui-card__body > :only-child > table[role='table'] {
 		background-color: transparent;
 
+		> caption:not(.ui-sr-only) {
+			padding-inline: var(--card-padding);
+		}
 		> * > tr > :first-child {
 			padding-inline-start: var(--card-padding);
 		}

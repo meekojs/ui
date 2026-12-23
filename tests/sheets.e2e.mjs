@@ -52,3 +52,16 @@ test('what a background says is still seen in a forced palette', { skip: skipUnl
 		assert.equal(actual, expected, name)
 	}
 })
+
+const table = (density) => `<div class="ui-component ui-table ui-table--density-${density}"><table role="table" class="ui-table__table"><caption class="ui-table__caption"><span>Proyectos</span></caption><tbody><tr><td class="ui-table__cell"><span>Web</span></td></tr></tbody></table></div>`
+const captions = [
+	['alone', table('normal')],
+	['with compact cells', table('compact')],
+	['alone in a card', `<section class="ui-card ui-card--padding-lg"><div class="ui-card__body">${table('normal')}</div></section>`],
+	['with a text in a card', `<section class="ui-card ui-card--padding-lg"><div class="ui-card__body"><p>Texto</p>${table('normal')}</div></section>`],
+]
+test('the caption of a table starts where its cells do', async (context) => {
+	const page = await openSheets(context, captions.map(([, html]) => html).join(''))
+	const starts = await page.locator('table').evaluateAll((tables) => tables.map((element) => ['caption', 'td'].map((name) => element.querySelector(`${name} span`).getBoundingClientRect().left)))
+	for (const [index, [caption, cell]] of starts.entries()) assert.equal(caption, cell, captions[index][0])
+})
