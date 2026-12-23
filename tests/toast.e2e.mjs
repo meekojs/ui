@@ -118,7 +118,7 @@ test('a toast with a title and a description shows both, in one announced messag
 	await toasts(tab).nth(1).waitFor()
 	const [titled, plain] = await toasts(tab).evaluateAll((elements) =>
 		elements.map((element) => {
-			const message = element.querySelector('[class*="min-w-0"] > p')?.parentElement
+			const message = element.querySelector('.ui-notice__message')
 			const [first] = message?.querySelectorAll('p') ?? []
 			return { text: message?.innerText.replace(/\s+/g, ' ').trim(), paragraphs: message?.querySelectorAll('p').length, weight: first && globalThis.getComputedStyle(first).fontWeight, inLiveHost: element.parentElement?.getAttribute('aria-live') }
 		}),
