@@ -165,10 +165,18 @@
 	}
 
 	/*
-	 * Forced colors drop the backgrounds: the chosen days and those of a range are filled with the colors of a selection,
-	 * and today is underlined, its border being as the one of every day there.
+	 * Forced colors drop the backgrounds and paint every transparent border: the days hide theirs, the chosen ones and
+	 * those of a range are filled with the colors of a selection, and today keeps its border and is underlined too, since
+	 * it can be a chosen one.
 	 */
 	@media (forced-colors: active) {
+		.ui-calendar__day:not([data-today]) {
+			border-color: Canvas;
+		}
+		.ui-calendar__day:is([data-outside], [aria-disabled='true']) {
+			opacity: initial;
+			color: GrayText;
+		}
 		.ui-calendar__grid .ui-calendar__cell > .ui-calendar__day:is([data-selected], [data-in-range]) {
 			border-color: SelectedItem;
 			background-color: SelectedItem;

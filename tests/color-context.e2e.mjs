@@ -47,8 +47,8 @@ const probes = `<script lang="ts">
 <template>
 	<div class="probes" bind:data-probes="props.id" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
 		<span data-probe="foreground">Texto</span>
-		<span class="text-ui-muted" data-probe="muted">Secundario</span>
-		<span class="text-ui-subtle" data-probe="subtle">Sutil</span>
+		<span style="color: var(--ui-foreground-muted)" data-probe="muted">Secundario</span>
+		<span style="color: var(--ui-foreground-subtle)" data-probe="subtle">Sutil</span>
 		<span each:of="buttons" each:as="variant" each:key="variant" bind:data-probe="'auto-' + variant"><UIButton size="sm" color="auto" bind:variant="variant">{variant}</UIButton></span>
 		<span each:of="pressed" each:as="variant" each:key="variant" bind:data-probe="'pressed-' + variant"><UIButton size="sm" color="auto" pressed bind:variant="variant">{variant}</UIButton></span>
 		<span data-probe="explicit-solid"><UIButton size="sm" color="danger" variant="solid">danger</UIButton></span>

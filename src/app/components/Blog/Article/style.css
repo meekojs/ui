@@ -22,6 +22,7 @@
 		line-height: var(--ui-line-height-tight);
 		letter-spacing: var(--ui-tracking-display);
 		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
 	.ui-blog-article__description {
 		margin: 0;
@@ -30,6 +31,7 @@
 		font-size: var(--ui-font-size-xl);
 		line-height: var(--ui-line-height-relaxed);
 		text-wrap: pretty;
+		overflow-wrap: anywhere;
 	}
 	.ui-blog-article__details {
 		display: flex;

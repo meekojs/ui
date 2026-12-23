@@ -74,6 +74,7 @@
 		font-size: var(--ui-font-size-xl);
 		line-height: var(--ui-line-height-snug);
 		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
 	.ui-blog-posts__link {
 		outline: none;
@@ -95,6 +96,7 @@
 		font-size: var(--ui-font-size-md);
 		line-height: var(--ui-line-height-normal);
 		text-wrap: pretty;
+		overflow-wrap: anywhere;
 	}
 	.ui-blog-posts__item--featured > .ui-blog-posts__text {
 		> .ui-blog-posts__title {

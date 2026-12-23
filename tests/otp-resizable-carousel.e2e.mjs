@@ -56,21 +56,33 @@ const resizablePage = `<script lang="ts">
 
 <template>
 	<main style="padding: 24px; display: grid; gap: 16px; max-width: 800px;">
-		<UIResizable id="split" model:sizes="sizes" bind:panels="panels" bind:step="5" aria-label="Editor" class="h-40 rounded-md border" on:change="() => (changes.value += 1)">
+		<UIResizable id="split" model:sizes="sizes" bind:panels="panels" bind:step="5" aria-label="Editor" class="medium" on:change="() => (changes.value += 1)">
 			<snippet name="panel" params="panel, size"><p style="padding: 8px;" bind:data-body="panel.id">{panel.id} {Math.round(size)}</p></snippet>
 		</UIResizable>
 		<p id="sizes">{(sizes.value ?? []).join('|')}</p>
 		<p id="changes">{changes.value}</p>
-		<UIResizable id="saved" bind:panels="panels" storageKey="e2e-resizable" bind:grip="true" class="h-24 rounded-md border">
+		<UIResizable id="saved" bind:panels="panels" storageKey="e2e-resizable" bind:grip="true" class="short">
 			<snippet name="panel" params="panel"><p style="padding: 8px;">{panel.id}</p></snippet>
 		</UIResizable>
-		<UIResizable id="stack" orientation="vertical" model:sizes="stackedSizes" bind:panels="stacked" class="h-64 rounded-md border">
+		<UIResizable id="stack" orientation="vertical" model:sizes="stackedSizes" bind:panels="stacked" class="tall">
 			<snippet name="panel" params="panel"><p style="padding: 8px;">{panel.id}</p></snippet>
 		</UIResizable>
 		<p id="stacked">{(stackedSizes.value ?? []).join('|')}</p>
 		<button id="after" type="button">Después</button>
 	</main>
 </template>
+
+<style>
+	.short {
+		height: 96px;
+	}
+	.medium {
+		height: 160px;
+	}
+	.tall {
+		height: 256px;
+	}
+</style>
 `
 
 const carouselPage = `<script lang="ts">

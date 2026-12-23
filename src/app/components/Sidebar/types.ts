@@ -283,7 +283,7 @@ export interface UISidebarSnippets {
  * desplaza y un pie con el usuario. Para el índice de una documentación, `<UINavigationTree>`; para el armazón entero
  * de un panel, `<UILayoutDashboard>`, que la pinta con su prop `sidebar`.
  *
- * Va en una fila (`display: flex`, o la zona `sidebar` de `<UILayoutDefault>`): lo que cambia es su ancho. Se pliega a
+ * Va en una fila desde 54rem (`@media (width >= 54rem) { .app { display: flex } }`, o la zona `sidebar` de `<UILayoutDefault>`): lo que cambia es su ancho. Se pliega a
  * una columna de iconos (`collapsible="icon"`, con el texto de cada ítem en un tooltip) o se oculta (`"offcanvas"`), y
  * ese estado es el modelo `collapsed`.
  *

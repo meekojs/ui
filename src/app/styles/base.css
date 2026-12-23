@@ -52,6 +52,8 @@
 		font: var(--ui-font-weight-regular) var(--ui-font-size-lg) / var(--ui-line-height-normal) var(--ui-font-sans);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+		/* A word wider than its box (a URL, an email) breaks instead of widening the page. */
+		overflow-wrap: break-word;
 	}
 	:where(button, input, select, textarea) {
 		color: inherit;

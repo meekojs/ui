@@ -8,6 +8,12 @@
 		/* A pressed child would shrink and open a gap in the shared border. */
 		--ui-press-scale: 1;
 	}
+	/* A row that does not fit goes on in another line, over the border of the one before; the padding makes up for that border. */
+	.ui-joined:not(.ui-joined--vertical) {
+		flex-wrap: wrap;
+		padding-inline-start: var(--ui-border-width);
+		padding-block-start: var(--ui-border-width);
+	}
 	.ui-joined--vertical {
 		flex-direction: column;
 	}
@@ -31,8 +37,10 @@
 
 	/* A row: one child over the border of the next, with the radius only at the outer ends. */
 	.ui-joined:not(.ui-joined--vertical) > :not([popover], .sr-only, .ui-sr-only) {
+		margin-inline-start: calc(var(--ui-border-width) * -1);
+		margin-block-start: calc(var(--ui-border-width) * -1);
+
 		& ~ :not([popover], .sr-only, .ui-sr-only) {
-			margin-inline-start: calc(var(--ui-border-width) * -1);
 			border-start-start-radius: 0;
 			border-end-start-radius: 0;
 		}

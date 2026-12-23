@@ -67,6 +67,7 @@
 		flex: 1;
 		gap: var(--ui-space-0-5);
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.ui-choice__text--bare {
 		display: contents;
@@ -171,6 +172,7 @@
 		font-weight: var(--ui-font-weight-medium);
 		font-size: var(--ui-font-size-sm);
 		line-height: inherit;
+		overflow-wrap: anywhere;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

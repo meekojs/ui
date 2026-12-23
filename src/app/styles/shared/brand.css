@@ -2,10 +2,12 @@
 @layer ui.pieces {
 	.ui-brand {
 		display: inline-flex;
-		flex: none;
+		flex: 0 1 auto;
 		align-items: center;
 		gap: var(--ui-space-2);
 		border-radius: var(--ui-radius-md);
+		min-width: 0;
+		max-width: 100%;
 		color: var(--ui-foreground);
 		font-weight: var(--ui-font-weight-semibold);
 		font-size: var(--ui-font-size-md);
@@ -13,9 +15,17 @@
 		text-decoration: none currentcolor;
 	}
 
+	/* A long name is cut before it pushes the menu of a header out of a phone. */
+	.ui-brand__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	/* It grows with the text beside it; the width and height attributes keep its proportion. */
 	.ui-brand__image {
 		display: block;
+		flex: none;
 		width: auto;
 		height: var(--ui-brand-image-height);
 	}

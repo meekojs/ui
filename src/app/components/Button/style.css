@@ -18,6 +18,8 @@
 		border-width: var(--ui-border-width);
 		border-style: solid;
 		padding: var(--_size-padding);
+		/* One line, and a row does not shrink it; the text only breaks when it does not fit in the whole container. */
+		min-width: fit-content;
 		min-height: var(--_size-height);
 		font-weight: var(--ui-control-font-weight);
 		font-size: var(--_size-font);
@@ -30,7 +32,6 @@
 		text-indent: 0;
 		text-shadow: none;
 		text-transform: var(--ui-button-text-transform, none);
-		white-space: nowrap;
 		word-spacing: normal;
 
 		&:disabled {

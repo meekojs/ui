@@ -164,3 +164,10 @@
 		table-layout: auto;
 	}
 }
+
+/* The handle of a block and the line of a drop glide from one place to the next. */
+@media (prefers-reduced-motion: reduce) {
+	.ui-markdown-editor .milkdown :is(.milkdown-block-handle, .milkdown-drop-indicator) {
+		transition: none;
+	}
+}

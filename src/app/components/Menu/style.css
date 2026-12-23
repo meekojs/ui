@@ -101,3 +101,21 @@
 		}
 	}
 }
+
+/* The keys that <UIContextMenu> and <UIMenubar> paint with <UIKbd> are the same quiet reminder: a box for each would compete with the actions. */
+@layer ui.compose {
+	.ui-menu__item .ui-kbd {
+		gap: 0;
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-menu__item :is(.ui-kbd:not(.ui-kbd--combo), .ui-kbd__key, .ui-kbd__separator) {
+		border-width: 0;
+		background-color: transparent;
+		padding: 0;
+		min-width: 0;
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-regular);
+		font-family: var(--ui-font-sans);
+	}
+}

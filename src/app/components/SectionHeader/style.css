@@ -43,12 +43,14 @@
 		font-weight: var(--ui-font-weight-semibold);
 		font-family: var(--ui-font-display);
 		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
 	.ui-section-header__description {
 		margin: 0;
 		max-width: var(--ui-prose-measure);
 		color: var(--ui-foreground-muted);
 		text-wrap: pretty;
+		overflow-wrap: anywhere;
 	}
 	.ui-section-header__meta {
 		display: flex;

@@ -1,6 +1,6 @@
 // The playground (`bun run dev`): every component renders on its stage without errors, a control changes the component
 // and the address, and the search finds components. It serves playground/ with `meeko dev`, so it needs `bun run build`.
-/* global getComputedStyle, innerWidth -- used inside the functions that run in the browser */
+/* global document, getComputedStyle, innerWidth, NodeFilter -- used inside the functions that run in the browser */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -287,4 +287,37 @@ test('the search filters the components, opens the first one and says when there
 	await page.getByRole('heading', { level: 1, name: 'UIDatePicker' }).waitFor()
 	assert.deepEqual(problems, [])
 	await page.close()
+})
+
+/** Pixels that the page scrolls sideways on the smallest phone, whose width is the one of a page at 400 % of zoom. */
+async function overflowOf(page, slug, longText) {
+	await page.goto(`${origin}/stage/${slug}`, { waitUntil: 'load' })
+	await page.locator('[data-stage][data-ready]').waitFor({ timeout: 20_000 })
+	return page.evaluate((text) => {
+		if (text) {
+			const walker = document.createTreeWalker(document.querySelector('[data-stage]'), NodeFilter.SHOW_TEXT)
+			const nodes = []
+			while (walker.nextNode()) if (walker.currentNode.data.trim().length > 2 && walker.currentNode.parentElement.closest('.ui-component')) nodes.push(walker.currentNode)
+			for (const node of nodes) node.data = text
+		}
+		return document.documentElement.scrollWidth - document.documentElement.clientWidth
+	}, longText)
+}
+
+test('no component widens the page on a phone of 320 px, nor do its long texts', { timeout: 180_000 }, async () => {
+	const long = 'Continuar con la configuración avanzada ahora'
+	const word = 'correo.electronico.larguisimo@subdominio.ejemplo.org'
+	const cases = [...components.map(({ slug }) => [slug]), ...['button', 'button-group', 'toggle-group', 'link', 'copy-button', 'card', 'layout-default', 'footer'].map((slug) => [slug, long]), ...['checkbox', 'radio-group', 'card', 'field', 'alert'].map((slug) => [slug, word])]
+	const wide = []
+	await Promise.all(
+		Array.from({ length: tabs }, async () => {
+			const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+			for (let next; (next = cases.shift());) {
+				const overflow = await overflowOf(page, ...next)
+				if (overflow > 0) wide.push(`${next.join(' with ')}: ${overflow} px`)
+			}
+			await page.close()
+		}),
+	)
+	assert.deepEqual(wide, [])
 })

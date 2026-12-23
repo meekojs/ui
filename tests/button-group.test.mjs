@@ -17,7 +17,7 @@ test('UIButtonGroup is a role="group" that joins its children with its classes, 
 	assert.equal(attribute(group, 'role'), 'group')
 	assert.equal(attribute(group, 'aria-label'), 'Paginación')
 	assert.deepEqual(classes(group), ['ui-component', 'ui-button-group', 'ui-joined'])
-	assert.equal(styleOf(joined, `${row} ~ ${child}`)['margin-inline-start'], 'calc(var(--ui-border-width) * -1)')
+	assert.equal(styleOf(joined, row)['margin-inline-start'], 'calc(var(--ui-border-width) * -1)')
 	assert.equal(styleOf(joined, `${row} ~ ${child}`)['border-start-start-radius'], '0')
 	assert.equal(styleOf(joined, `${row}:has(~ ${child})`)['border-end-end-radius'], '0')
 	// The children keep their markup: the group does not add classes or attributes to them.
