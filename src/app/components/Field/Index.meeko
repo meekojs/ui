@@ -20,7 +20,13 @@
 
 	const theme = uiTheme('field', () => props)
 
-	const snippets = defineSnippets<{ default: [id: string, describedBy: string | undefined, invalid: boolean] }>()
+	const snippets = defineSnippets<{
+		/**
+		 * El control. Recibe su `id`, el `describedBy` con lo que lo describe e `invalid`, si el campo tiene un mensaje de
+		 * error.
+		 */
+		default: [id: string, describedBy: string | undefined, invalid: boolean]
+	}>()
 
 	// `full` leaves the control as wide as the field: it has no class.
 	const widthClass = computed(() => {

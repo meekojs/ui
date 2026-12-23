@@ -161,6 +161,6 @@ export interface UIActionAppearance {
 	readonly width?: UIButtonWidth
 	/** Sombra, de `none` a `2xl`. */
 	readonly elevation?: UIButtonElevation
-	/** Clases adicionales, fusionadas tras las de la receta: ganan en un conflicto. */
+	/** Clases adicionales del elemento: ganan a las del componente, que van en capas de CSS. */
 	readonly class?: string
 }

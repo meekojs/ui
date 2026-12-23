@@ -13,10 +13,17 @@ export type UIInputSize = UISize
 export type UIInputRadius = UIRadius
 
 /**
- * Campo de texto nativo; el valor se enlaza con `model`. Con `type="password"` y `reveal`, un botón al final
- * del campo muestra u oculta la contraseña. Su aspecto lo dan
- * `variant`, `color`, `size` y `radius`, y sin ellas (ni `ui.defaults.input`) es el campo de siempre, `outline` y
- * `neutral`, de tamaño `md` y radio `md`. El borde es siempre el de los controles, salvo con `invalid`.
+ * Campo de texto de una línea sobre el `<input>` nativo, con el valor en `model`. Para varias líneas, `UITextarea`;
+ * para un número con botones de más y menos, `UINumberInput`; para una fecha igual en todos los navegadores,
+ * `UIDateField`.
+ *
+ * El modelo es siempre el texto del control, también con `type="number"`. Sin `variant`, `color`, `size` ni `radius`
+ * (ni `ui.defaults.input`) es `outline`, `neutral`, `md` y `md`. Con `type="password"` y `reveal`, un botón al final
+ * muestra u oculta la contraseña y espera invisible hasta hidratar. Los demás atributos llegan al `<input>`.
+ *
+ * **Accesibilidad.** No trae etiqueta: ponla con `<UIField>`, un `<label>` o `aria-label`. El botón de `reveal` no
+ * envía el formulario y su nombre cambia con el estado.
+ *
  * @example `<UIInput type="date" name="date" />`
  * @example `<UIInput type="password" name="password" autocomplete="current-password" reveal />`
  * @example `<UIInput name="q" variant="soft" color="primary" size="lg" radius="full" />`
@@ -49,7 +56,7 @@ export type UIInputProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | '
 	 * Radio del contorno, de `none` a `full`; `"md"` por defecto.
 	 */
 	radius?: UIInputRadius
-	/** Marca el campo como inválido. */
+	/** Marca el campo como inválido: `aria-invalid` y el borde de error. */
 	invalid?: boolean
 	/** Identificadores de los mensajes de ayuda. */
 	describedBy?: string

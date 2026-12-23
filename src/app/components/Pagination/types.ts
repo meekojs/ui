@@ -2,16 +2,21 @@ import type { UILinkTarget } from '../../types/navigation'
 import type { UIPartProps } from '../../types/theme'
 
 /**
- * Props de `<UIPagination>`. Tiene dos modos:
+ * Recorre una lista larga: cargando más o por páginas numeradas. Para ir a la página anterior y siguiente de un
+ * documento, `UIPageNavigation`.
  *
- * - **Cargar más** (por defecto): recuento de una lista y acción de cargar más, con estado ocupado. Sin
- *   `moreLink` emite `loadMore`; con él es un enlace, que funciona sin JavaScript (un cursor en la URL).
- * - **Numerado**, con `pageCount` o `pageSize`: página anterior y siguiente, los números con elipsis y,
- *   con `edges`, la primera y la última. La página actual va en el modelo `page` (`model:page`) y cada
- *   cambio emite `change`; con `pageLink`, las páginas son enlaces, que funcionan sin JavaScript.
+ * Por defecto es **cargar más**: el recuento y una acción que emite `loadMore` o, con `moreLink`, es un enlace que
+ * funciona sin JavaScript (un cursor en la URL). Con `pageCount` o `pageSize` es **numerada**: anterior, siguiente, los
+ * números con elipsis y, con `edges`, la primera y la última. La página va en el modelo `page` (`model:page`) y cada
+ * cambio emite `change`; con `pageLink` las páginas son enlaces, que navegan sin JavaScript. No guarda nada en la URL
+ * por su cuenta.
  *
- * `ui` añade clases a sus slots: `base`, `count`, `action`, `list`, `item`, `page`, `control`, `icon` y
- * `ellipsis`.
+ * Si `total` se reduce y la página queda fuera, el modelo pasa a la última. Sin recuento, acción, páginas ni snippet no
+ * pinta nada.
+ *
+ * **Accesibilidad.** Es un `<nav>` llamado `label` o el de los mensajes de UI. El recuento es un `role="status"`, la
+ * página actual lleva `aria-current="page"` y con `busy` los controles conservan el foco. Se recorre con el tabulador,
+ * y si el botón pulsado va a desactivarse, el foco pasa a su vecino.
  *
  * @since 1.8.0
  * @example

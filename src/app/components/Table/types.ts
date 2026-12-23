@@ -2,12 +2,18 @@ import type { UIDensity } from '../../types/forms'
 import type { UIPartProps } from '../../types/theme'
 
 /**
- * Props de una tabla semántica. `ui` añade clases a sus slots: `base` (el contenedor que la desplaza), `table`,
- * `caption`, `section`, `row`, `bodyRow`, `rowButton`, `headerCell`, `cell`, `footerCell` y `empty`.
+ * Tabla semántica para datos en filas y columnas, con formato por columna, pie y filas que se pulsan. No ordena, filtra
+ * ni pagina: para eso, `UIDataTable`; para pares de etiqueta y valor, `UIDescriptionList`.
  *
- * Con `on:rowClick` cada fila se pulsa: un `<button type="button">` sin texto en la celda del encabezado de fila (`rowHeader`, o la
- * primera) se estira sobre toda la fila y es su único control enfocable; los enlaces y botones de las demás celdas quedan por encima y
- * no la activan. Sin `on:rowClick` el HTML no cambia.
+ * Cada columna muestra la propiedad `key` de la fila, con `format` si lo tiene. Para el contenido propio, `cell-<key>`
+ * gana a `cell`, y `header-<key>` a `header`. Si no cabe, se desplaza en horizontal dentro de su caja. Con
+ * `on:rowClick` cada fila se pulsa: un botón en la celda del encabezado de fila (`rowHeader`, o la primera) se estira
+ * sobre toda la fila, y los enlaces y botones de las demás celdas quedan por encima. Sin `on:rowClick` el HTML no
+ * cambia.
+ *
+ * **Accesibilidad.** Es una `<table>` con cabeceras de columna y de fila. La caja que la desplaza recibe el foco y, con
+ * `caption` o `label`, es una región con ese nombre. El botón de fila se llama como `rowLabel` o como el texto de su
+ * celda.
  *
  * @since 2.2.0 `on:rowClick` y `rowLabel`.
  *
@@ -18,9 +24,11 @@ export type UITableProps<T extends object> = UIPartProps<
 	{
 		/** Filas de datos. */
 		rows: readonly T[]
-		/** Columnas correlacionadas con la fila. */
+		/** Las columnas, en orden: cada una con la `key` de una propiedad de la fila y su `label`. */
 		columns: readonly TableColumn<T>[]
-		/** Identidad estable de cada fila. */
+		/**
+		 * Identidad estable de cada fila: el nombre de una propiedad de texto o número, o una función que la devuelve.
+		 */
 		rowKey: TableRowKey<T>
 		/** Densidad de celdas; `"normal"` por defecto. */
 		density?: UIDensity

@@ -47,13 +47,15 @@ export interface TextSnippets {
 }
 
 /**
- * Props de `<UIText>`, un texto con el elemento que pide su contenido (`as`: un párrafo, un título, una etiqueta, una
- * fecha…) y la escala tipográfica de UI. Sin props es un `<span>` que hereda el tamaño, el color, el peso y la familia
- * del texto que lo rodea; cada prop fija sólo lo suyo. `size` es un paso de la escala (`xs`… `6xl`, con el interlineado
- * y el interletrado de cada uno) o un papel (`body`, `lead`, `heading-sm`… `heading-xl`, `display`) que lee sus tokens
- * `--ui-text-<papel>-size`, `-line-height` y `-tracking`, así que la aplicación da su escala a todos los textos a la vez.
- * El tamaño no depende de la etiqueta: un `<h2>` puede tener el tamaño de un `heading-sm`. Los demás atributos, como
+ * Un texto con el elemento que pide su contenido (`as`: párrafo, título, etiqueta, fecha…) y la escala tipográfica de
+ * UI. Para HTML o Markdown entero, `<UIProse>`; para un enlace, `<UITextLink>`.
+ *
+ * Sin props es un `<span>` que hereda tamaño, color, peso y familia del texto que lo rodea; cada prop fija sólo lo
+ * suyo. El tamaño no depende de la etiqueta: un `<h2>` puede medir como un `heading-sm`. Los papeles (`body`, `lead`,
+ * `heading-*`, `display`) leen sus tokens `--ui-text-*`, así la app cambia todos a la vez. Los demás atributos, como
  * `id`, `for` o `datetime`, llegan al elemento.
+ *
+ * **Accesibilidad.** La semántica la da `as`: elige el nivel de título por el orden de la página, no por su tamaño.
  *
  * @since 1.16.0
  * @example

@@ -66,16 +66,18 @@ type UIToggleGroupName =
 	  }
 
 /**
- * Props de `<UIToggleGroup>`, un grupo de botones de dos estados (`role="group"`, cada uno un
- * `<button aria-pressed>`) pegados como una sola pieza. Con `type="single"` (por defecto) hay uno pulsado como
- * máximo y el modelo `value` (`model:value`) es su valor o `undefined`; con `type="multiple"` puede haber
- * cualquier número y el modelo es la lista de valores, en el orden de `items`. Pulsar el elegido de un grupo
- * `single` lo suelta, salvo con `required`. Lanza `change` con el modelo nuevo. Es una barra de herramientas
- * (`Tab` entra al grupo, que tiene una sola parada, y las flechas de su `orientation`, `Inicio` y `Fin` mueven el
- * foco; `Espacio` e `Intro` pulsan), no un campo de formulario: no tiene `name` ni se envía. Para elegir una
- * opción en un formulario, `<UISegmentedControl>`. Cada conmutador se pinta con la aspecto de `<UIToggle>`
- * (`variant`, `color`, `size` y `radius`) y sin ellas es `outline` y `neutral`; pulsado toma el acento de su
- * superficie. Necesita un nombre: `label` o `labelledBy`. `ui` añade clases a sus slots: `base`, `item`, `icon` y `count`.
+ * Un grupo de botones de dos estados pegados como una sola pieza, como los de formato o alineación de una barra de
+ * herramientas. No es un campo de formulario: no tiene `name` ni se envía; para elegir una opción en un formulario,
+ * `<UISegmentedControl>`.
+ *
+ * Con `type="single"` (por defecto) hay uno pulsado como máximo y el modelo `value` es su valor o `undefined`; con
+ * `type="multiple"`, la lista de valores, en el orden de `items`. Pulsar el elegido de un grupo `single` lo suelta,
+ * salvo con `required`. Sin `variant` ni `color` los conmutadores son `outline` y `neutral`, y el pulsado toma el
+ * acento de su superficie. Sin JavaScript no cambian.
+ *
+ * **Accesibilidad.** Es un `role="group"` de `<button aria-pressed>`; dale nombre con `label` o `labelledBy`.
+ * Hidratado, el tabulador entra en un solo botón y las flechas de su `orientation` mueven el foco (vuelven al otro
+ * extremo y saltan los deshabilitados), igual que `Inicio` y `Fin`; `Espacio` o `Intro` pulsan.
  *
  * @since 1.15.0
  * @example

@@ -85,15 +85,20 @@ export interface UIToggleState {
 }
 
 /**
- * Props de `<UIButton>`, una acción con tres formas y el mismo aspecto: con `to` navega a una ruta
- * de la aplicación con `<MeekoLink>` (navegación del cliente, `params` y `search` tipados), con
- * `href` es un `<a>` (`target`, `rel` y `download`) y sin ninguno es un `<button>` (`type`, por
- * defecto `"button"`, `disabled` y, en un conmutador, `pressed`). Las combinaciones que no tienen sentido son errores de tipos:
- * `to` con `href`, `type` o `disabled` en un enlace, `target` o `hreflang` en un botón. Un enlace
- * no se puede deshabilitar: no lo pinte, o use un `<button disabled>`. Los atributos de
- * {@link UIForwardedAttributes} (`id`, `title`, `aria-*`, `data-*`…) llegan al elemento, y los de
- * {@link UIAnchorAttributes} (`hreflang`…), a un enlace. Con `to`, el `href` pasa por los
- * resolvedores de enlaces de la aplicación, como en `<MeekoLink>` (`bind:resolve="false"` lo evita).
+ * Botón para una acción o para ir a otro sitio. Con `to` navega a una ruta de la aplicación con `<MeekoLink>`
+ * (navegación del cliente, `params` y `search` tipados), con `href` es un `<a>` (`target`, `rel` y `download`) y sin
+ * ninguno es un `<button>` (`type`, `disabled` y, en un conmutador, `pressed`). Para un botón sólo de icono,
+ * `UIIconButton`; para un enlace dentro de un texto, `UITextLink`.
+ *
+ * Las combinaciones sin sentido son errores de tipos: `to` con `href`, `type` o `disabled` en un enlace, `target` o
+ * `hreflang` en un botón. Un enlace no se puede deshabilitar: no lo pintes, o usa un `<button disabled>`. Los atributos
+ * de {@link UIForwardedAttributes} (`id`, `title`, `aria-*`, `data-*`…) llegan al elemento, y los de {@link
+ * UIAnchorAttributes} (`hreflang`…), a un enlace. Con `to`, el `href` pasa por los resolvedores de enlaces de la
+ * aplicación, como en `<MeekoLink>` (`bind:resolve="false"` lo evita).
+ *
+ * **Accesibilidad.** Es el `<button>` o el `<a>` nativo, con su teclado. Su nombre es el texto o `label`, obligatorio
+ * con `iconOnly`. Con `loading` lleva `aria-busy` y `aria-disabled`, conserva el foco y no emite `click`; `pressed`
+ * pinta `aria-pressed`.
  *
  * @since 1.8.0
  * @example
@@ -107,7 +112,10 @@ export interface UIToggleState {
 export type UIButtonProps = ((UIButtonAnchorProps & UIToggleLinkState) | (UIButtonNativeProps & UIToggleState) | (UIButtonRouteProps & UIToggleLinkState) | (UIButtonOptionalRouteProps & UIToggleLinkState)) &
 	UIActionAppearance &
 	UIForwardedAttributes & {
-		/** Ocupado: anuncia el estado y bloquea la activación. Conserva el texto visible. */
+		/**
+		 * Ocupado: muestra un indicador de carga delante del texto, lo anuncia (`aria-busy`) y bloquea la activación sin
+		 * perder el foco.
+		 */
 		readonly loading?: boolean
 		/** Contenido sólo de icono: requiere un nombre accesible; `false` por defecto. */
 		readonly iconOnly?: boolean

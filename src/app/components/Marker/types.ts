@@ -23,14 +23,16 @@ export interface MarkerSnippets {
 }
 
 /**
- * Props de `<UIMarker>`, una línea de estado o una nota de sistema dentro de una conversación («Ana se unió», «Ayer»,
- * «Pensando…»). `variant` elige `default` (texto pequeño atenuado y centrado), `border` (una fila con borde) o
- * `separator` (el texto entre dos líneas, con la receta de `<UISeparator>`). El icono, `icon` o el snippet `icon`, es
- * decorativo (`aria-hidden`). Con `status` es un `role="status"`, una región viva educada: sirve para un marcador que
- * cambia mientras la conversación sigue (el streaming de una respuesta, «escribiendo…»); `indicator` añade tres puntos o un
- * `<UISpinner>`, también ocultos a los lectores, que no se mueven con `prefers-reduced-motion`. Sin `status` es texto
- * estático, sin rol: un separador de día no merece un anuncio. El texto es `label` o el snippet por defecto. Los demás
- * atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `icon`, `label` y `dots`.
+ * Línea de estado o nota del sistema dentro de una conversación o una actividad: «Ana se unió», «Ayer», «Pensando…».
+ * Para un mensaje de una persona, `UIMessage`; para una línea sin estado, `UISeparator`.
+ *
+ * `variant` elige `default` (texto pequeño, atenuado y centrado), `border` (una fila con borde) o `separator` (el texto
+ * entre dos líneas). El texto es `label` o el snippet por defecto, que gana. Los demás atributos, como `id` o `aria-*`,
+ * llegan a la raíz.
+ *
+ * **Accesibilidad.** Sin `status` es texto sin papel: un separador de día no merece un anuncio. Con `status` es un
+ * `role="status"` que anuncia sus cambios, para «escribiendo…» o una respuesta en curso. El icono y el indicador son
+ * decorativos, y el indicador no se mueve con `prefers-reduced-motion`.
  *
  * @since 1.15.0
  * @example

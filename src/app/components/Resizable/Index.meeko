@@ -19,7 +19,10 @@
 
 	const theme = uiTheme('resizable', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ change: [sizes: readonly number[]] }>()
+	const emit = defineEmits<{
+		/** Al soltar un separador o al moverlo con el teclado; lleva los tamaños de todos los paneles. */
+		change: [sizes: readonly number[]]
+	}>()
 
 	const model = defineModel<readonly number[] | undefined>('sizes', { default: undefined })
 

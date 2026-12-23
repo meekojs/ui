@@ -9,10 +9,18 @@ export type UIMessageVariant = 'soft' | 'surface' | 'outline' | 'solid'
 export type UIMessageColor = UIColor
 
 /**
- * Aviso con acciones y cierre opcionales, con tratamiento (`variant`) y
- * color (`color`). Sin ellas es `soft` y `neutral`, una superficie neutra con su borde. Un aviso con fondo (`soft`,
+ * Aviso que forma parte de la página, con icono, título, texto, acciones y cierre opcionales: una incidencia, una
+ * advertencia o el resultado de un formulario. Para un aviso que se va solo, `UIToast`; para una etiqueta de estado de
+ * una o dos palabras, `UIBadge`.
+ *
+ * Sin `variant` ni `color` es `soft` y `neutral`, una superficie neutra con borde. Un aviso con fondo (`soft`,
  * `surface`, `solid`) es una superficie: su contenido (un `<UIButton color="auto">`, un enlace) toma sus colores;
- * `outline` toma los de la superficie en la que está.
+ * `outline` toma los de la superficie en la que está. Al cerrarlo desaparece sin guardar nada: si no debe volver a
+ * salir, recuérdalo en la app con el evento `dismiss`. El cierre necesita JavaScript.
+ *
+ * **Accesibilidad.** Pinta una `<section>` con `role="alert"` si el color es `danger` y `role="note"` en los demás
+ * casos; `role` lo cambia. El título es un párrafo, no un encabezado, y el icono queda oculto a los lectores de
+ * pantalla. Si el foco estaba dentro al cerrarlo, pasa a lo siguiente de la página que alcance el tabulador.
  *
  * @since 1.12.0 `variant` y `color` sustituyen a `tone`.
  * @example `<UIAlert color="warning" title="Sin conexión" description="Vuelve a intentarlo." />`
@@ -44,11 +52,14 @@ export type UIAlertProps = Omit<ElementAttributes<'section'>, 'title' | 'role' |
 		 * @example `<UIAlert layout="banner" color="info" title="Servidor de pruebas" />`
 		 */
 		layout?: 'banner' | 'box'
-		/** Título visible. */
+		/** Título visible, sobre la descripción. */
 		title?: string
 		/** Contenido breve del aviso. */
 		description?: string
-		/** Snippet de icono decorativo, sin depender de una biblioteca. */
+		/**
+		 * Icono decorativo delante del texto, como snippet, sin depender de una biblioteca; si además hay un snippet
+		 * `icon`, gana el snippet.
+		 */
 		icon?: Snippet<[]>
 		/** Permite cerrar el aviso y emite `dismiss`. */
 		dismiss?: boolean

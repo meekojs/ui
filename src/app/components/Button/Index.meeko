@@ -17,9 +17,15 @@
 	// `ariaLabel` is the old name of `label`; `label` wins.
 	warnDeprecatedProp('UIButton', 'ariaLabel', 'label', ariaLabel)
 
-	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{
+		/** En cada activación del botón o del enlace, con ratón o teclado, salvo con `loading`; lleva el `MouseEvent`. */
+		click: [event: MouseEvent]
+	}>()
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** El contenido del botón: su texto y, si quieres, un icono; con `iconOnly`, sólo el icono. */
+		default: []
+	}>()
 
 	// A disabled button drops the focus: while busy it stays focusable, and the click handler stops it.
 	const nativeDisabled = computed(() => (to === undefined && href === undefined ? disabled : undefined))

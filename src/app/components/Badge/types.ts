@@ -9,9 +9,14 @@ export type UIBadgeColor = UIColor
 export type UIBadgeRadius = UIRadius
 
 /**
- * Props de una etiqueta de estado, tratamiento (`variant`),
- * color semántico (`color`) y radio. Sin ellas, se usan los valores de `ui.defaults` y, después, una píldora
- * `soft` y `neutral` de radio `full`. `ui` añade clases a sus slots: `base` y `dot`.
+ * Etiqueta corta de estado o categoría junto a un título, una fila o un elemento: «Publicado», «Beta», un contador. No
+ * es interactiva; para un estado que es sólo un punto de color, `UIStatusDot`, y para un mensaje con título o acciones,
+ * `UIAlert`.
+ *
+ * Sin `variant`, `color` ni `radius` se usan los de `ui.defaults` y, si no los hay, una píldora `soft` y `neutral`.
+ *
+ * **Accesibilidad.** Es un `<span>` con su texto, sin papel ni región viva: un cambio no se anuncia. El punto de `dot`
+ * es decorativo, así que el significado tiene que estar en el texto y no sólo en el color.
  *
  * @since 1.12.0 `variant`, `color` y `radius` sustituyen a `tone` (`accent` es `color="primary"`) y a `appearance`.
  * @example `<UIBadge color="success" dot>Publicado</UIBadge>`

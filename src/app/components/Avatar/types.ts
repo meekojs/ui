@@ -20,17 +20,21 @@ export type UIAvatarSize = 'sm' | 'md' | 'lg'
  * ```
  */
 export interface AvatarSnippets {
-	/** Contenido sin imagen ni nombre, en lugar del glifo de una persona. */
+	/** Lo que llena el avatar cuando no hay imagen ni nombre, en lugar del glifo de una persona. */
 	fallback?: []
 }
 
 /**
- * Props de `<UIAvatar>`, la imagen o las iniciales de una persona. Sin `src` pinta las iniciales de `name`
- * (la primera letra de hasta dos palabras; de un correo, sólo la primera letra de lo que va antes de la `@`);
- * sin nombre, el snippet `fallback` o el glifo de una persona. Si la imagen no carga, pasa a las iniciales
- * al hidratar. El tamaño sale de los tokens `--ui-avatar-size-*`; el fondo y el texto, de la receta `avatarTheme`
- * de `@meekojs/ui/theme` (`variant` y `color`), y las esquinas, de `radius`. `ui` añade clases a sus slots: `base`,
- * `image` y `glyph`.
+ * La foto de una persona o, sin ella, sus iniciales, para listas, mensajes y menús de cuenta.
+ *
+ * Sin `src` pinta las iniciales de `name`: la primera letra de hasta dos palabras y, de un correo, sólo la primera. Sin
+ * nombre pinta el snippet `fallback` o el glifo de una persona. Si la imagen no carga, pasa a las iniciales al
+ * hidratar; sin JavaScript se queda la imagen rota con su texto alternativo. El tamaño sale de los tokens
+ * `--ui-avatar-size-*`.
+ *
+ * **Accesibilidad.** Con nombre (`label` o `name`) es una imagen con ese nombre: el `alt` de la foto o, sin ella,
+ * `role="img"` con `aria-label`. Si el nombre ya está escrito al lado o el avatar va dentro de un control que lo tiene,
+ * usa `decorative` para que no se lea dos veces.
  *
  * @since 1.10.0
  * @since 1.12.0 `variant`, `color` y `radius` sustituyen a `shape` (`circle` es `radius="full"`, el valor por defecto, y `rounded`, `radius="md"`).

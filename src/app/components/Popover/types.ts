@@ -128,7 +128,7 @@ export interface PopoverSnippets {
  * @since 2.2.0
  * @example
  * ```ts
- * const ui: PopoverSlots = { base: 'max-w-sm', trigger: 'w-full justify-between' }
+ * const ui: PopoverSlots = { base: 'filters-panel', trigger: 'filters-trigger' }
  * ```
  */
 export type PopoverSlots = {
@@ -139,11 +139,19 @@ export type PopoverSlots = {
 }
 
 /**
- * Props de la etiqueta propia `<UIPopover>`: un contenido en la capa superior (`popover`),
- * anclado a su disparador con *CSS anchor positioning*; un navegador que no lo tenga lo abre sin
- * anclar. El contenido es una superficie elevada (`ui-surface-raised`): lo que lleva dentro toma sus colores y no
- * los de la página ni los de la superficie donde se abrió. El modelo por defecto (`model="open"`) es la señal de apertura. Se
- * autoimporta en `app/` como el resto de tipos de las etiquetas.
+ * Contenido flotante anclado a un disparador, en la capa superior (`popover`): un menú, un panel de filtros o una
+ * ayuda. Ya montados hay `UIMenu` para menús de datos, `UITooltip` para una ayuda breve y `UIHoverCard` para una vista
+ * previa.
+ *
+ * El contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con *CSS
+ * anchor positioning*; un navegador que no lo tenga lo abre sin anclar. Con `mode="auto"` y `"manual"` el botón lo abre
+ * sin JavaScript. El modelo (`model="open"`) es la señal de apertura, y un `ref:` expone `show()`, `hide()` y
+ * `toggle()`.
+ *
+ * **Accesibilidad.** `role` elige el patrón: `menu` (flechas, `Inicio`, `Fin`, búsqueda por letras, y `Tab` lo cierra),
+ * `dialog` o `tooltip`. `Esc` lo cierra. Un menú o un diálogo sin `label` se nombran con el disparador, y un disparador
+ * de sólo icono necesita su `aria-label`.
+ *
  * @since 1.8.0
  * @example
  * ```html
@@ -180,7 +188,7 @@ export interface UIPopoverProps {
 	 * que pinta Meeko. Un disparador propio (el snippet `anchor`) lleva sus propias clases.
 	 *
 	 * @since 2.2.0
-	 * @example `<UIPopover bind:ui="{ trigger: 'w-full justify-between' }"><snippet name="trigger">Filtros</snippet>…</UIPopover>`
+	 * @example `<UIPopover bind:ui="{ trigger: 'filters-trigger' }"><snippet name="trigger">Filtros</snippet>…</UIPopover>`
 	 */
 	readonly ui?: PopoverSlots
 	/**

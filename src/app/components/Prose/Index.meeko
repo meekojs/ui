@@ -13,7 +13,10 @@
 
 	const theme = uiTheme('prose', () => ({ class: ownClass }))
 
-	const snippets = defineSnippets<{ default?: [] }>()
+	const snippets = defineSnippets<{
+		/** El marcado que se viste, cuando no se pasa `html`. */
+		default?: []
+	}>()
 
 	const text = uiMessages().code
 	const classes = computed(() => ['meeko-ui-prose', theme.class].filter(Boolean).join(' '))

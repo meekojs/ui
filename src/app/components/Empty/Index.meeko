@@ -8,7 +8,14 @@
 
 	const theme = uiTheme('empty', () => props)
 
-	const snippets = defineSnippets<{ default?: []; title?: []; actions?: [] }>()
+	const snippets = defineSnippets<{
+		/** Contenido libre entre la descripción y las acciones. */
+		default?: []
+		/** El texto del título, en lugar de la prop `title`. */
+		title?: []
+		/** Al final: los botones o enlaces para continuar. */
+		actions?: []
+	}>()
 
 	const text = uiMessages().feedback
 </script>

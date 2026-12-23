@@ -9,7 +9,16 @@
 
 	const theme = uiTheme('card', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ header?: []; actions?: []; default: []; footer?: [] }>()
+	const snippets = defineSnippets<{
+		/** Contenido propio de la cabecera, en lugar del título y la descripción de las props. */
+		header?: []
+		/** Junto al título, en la cabecera: los botones o enlaces de la card. */
+		actions?: []
+		/** El cuerpo de la card. */
+		default: []
+		/** El pie, debajo del cuerpo. */
+		footer?: []
+	}>()
 
 	const id = useId()
 	const titleId = headingId ?? id + '-title'

@@ -16,9 +16,15 @@
 	// `ariaLabel` is the old name of `label`; `label` wins.
 	warnDeprecatedProp('UILink', 'ariaLabel', 'label', ariaLabel)
 
-	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{
+		/** Al activar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación. */
+		click: [event: MouseEvent]
+	}>()
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** El contenido del enlace. */
+		default: []
+	}>()
 
 	const classes = computed(() => [
 		buttonClass,

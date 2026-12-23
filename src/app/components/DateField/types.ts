@@ -6,15 +6,19 @@ import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '.
 export type { DateFieldIssue, DateSegmentKind }
 
 /**
- * Props de `<UIDateField>`, un campo de fecha propio, igual en todos los navegadores: el día, el mes y el año son
- * segmentos (`role="spinbutton"`) en el orden y con los separadores del idioma del documento (`dd/mm/aaaa` en español,
- * `mm/dd/yyyy` en inglés de EE. UU.). Se escribe con números, que pasan solos al segmento siguiente, las flechas suben
- * y bajan el segmento con el foco, `Inicio` y `Fin` lo llevan a su primer y último valor, `Retroceso` borra y se puede
- * pegar una fecha. El valor es un texto `YYYY-MM-DD` (o `''` mientras falta un segmento), el mismo formato que
- * `<UICalendar>`, `<UIDatePicker>` y `<UIDateRange>`, y se enlaza con `model`. Se envía con `name` y valida `required`,
- * `min` y `max` en el formulario, con un mensaje que dice por qué; con `bind:field` de `useForm` funciona como
- * `<UIInput>`. El servidor pinta la fecha y los segmentos se editan al hidratar. Para elegirla en un calendario,
- * `<UIDatePicker>`.
+ * Campo de fecha que se escribe por partes, igual en todos los navegadores: día, mes y año en el orden y con los
+ * separadores del idioma del documento (`dd/mm/aaaa` en español). Sirve para una fecha que se conoce, como un
+ * nacimiento; para elegirla en un calendario, `<UIDatePicker>`.
+ *
+ * El valor (`model`) es un texto `YYYY-MM-DD`, o `''` mientras falta un segmento, el mismo formato que `<UICalendar>`,
+ * `<UIDatePicker>` y `<UIDateRange>`. Se envía con `name` y valida `required`, `min` y `max` en el formulario, con un
+ * mensaje que dice por qué; con `bind:field` de `useForm` funciona como `<UIInput>`. El servidor pinta la fecha y los
+ * segmentos se editan al hidratar: sin JavaScript no se puede cambiar.
+ *
+ * **Accesibilidad.** Es un `role="group"` con un `spinbutton` por segmento; lo nombra la etiqueta de `<UIField>`,
+ * `label` o `labelledBy`. Los números pasan solos al segmento siguiente, arriba y abajo cambian el valor, izquierda y
+ * derecha cambian de segmento, `Inicio` y `Fin` van al primer y último valor, `Retroceso` borra la última cifra, `Supr`
+ * vacía el segmento y se puede pegar una fecha. El mensaje de validez se anuncia como `alert`.
  *
  * @since 1.18.0
  * @example
@@ -44,7 +48,7 @@ export type UIDateFieldProps = UIPartProps<
 		readonly?: boolean
 		/** Primera fecha admitida (`YYYY-MM-DD`): una anterior es inválida y lo dice. */
 		min?: string
-		/** Última fecha admitida (`YYYY-MM-DD`). */
+		/** Última fecha admitida (`YYYY-MM-DD`): una posterior es inválida y lo dice. */
 		max?: string
 		/** Nombre accesible del grupo, si no hay etiqueta visible; por defecto, la de `UIField` o el mensaje `dateField.label`. */
 		label?: string

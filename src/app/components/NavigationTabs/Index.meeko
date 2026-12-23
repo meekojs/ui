@@ -15,7 +15,10 @@
 
 	const theme = uiTheme('navigationTabs', () => props)
 
-	const emit = defineEmits<{ select: [event: MouseEvent, item: UINavigationTabsItem] }>()
+	const emit = defineEmits<{
+		/** Al pulsar un enlace; lleva el clic y la pestaña, y `preventDefault()` cancela la navegación. */
+		select: [event: MouseEvent, item: UINavigationTabsItem]
+	}>()
 
 	const text = uiMessages().navigationTabs
 	const root = useElementRef('root')

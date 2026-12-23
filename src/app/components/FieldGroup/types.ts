@@ -33,14 +33,16 @@ export interface FieldGroupSnippets {
 }
 
 /**
- * Props de `<UIFieldGroup>`, un grupo de campos de formulario. Con `legend` (o el snippet `legend`) la raíz es un
- * `<fieldset>` con su `<legend>`, que nombra el grupo para las tecnologías de apoyo; sin leyenda es un `<div>` de
- * maquetación. Reúne campos envueltos en `<UIField>` (o filas de ajustes con `<UISwitch>`) y les da separación y, con
- * `columns`, dos o tres columnas; no pinta ninguna superficie: la caja la pone la `<UICard>` o el panel que lo
- * contiene. `disabled` desactiva todos los controles del grupo (es un `<fieldset disabled>`, así que no hace falta pasarlo
- * a cada control y funciona también con `useForm`: `bind:disabled="form.pending.value"`). `divided` convierte los hijos en
- * filas separadas por una línea, para el cuerpo de una `<UICard>`. `ui` añade clases a sus slots: `base`, `legend`,
- * `description`, `items` (la rejilla de campos) y `footer`.
+ * Agrupa campos de un formulario (`<UIField>` o filas de ajustes con `<UISwitch>`), les da separación y, con `columns`,
+ * dos o tres columnas. No pinta ninguna caja: la pone la `<UICard>` o el panel que lo contiene.
+ *
+ * Con `legend` (o el snippet) o con `disabled` la raíz es un `<fieldset>`; sin ellos, un `<div>` de maquetación.
+ * `disabled` desactiva todos los controles sin pasarlo a cada uno, también con `useForm`
+ * (`bind:disabled="form.pending.value"`). `divided` convierte los hijos en filas separadas por una línea, para el
+ * cuerpo de una `<UICard>`. En pantallas estrechas hay una columna y la etiqueta va encima.
+ *
+ * **Accesibilidad.** La `<legend>` nombra el grupo, también oculta con `hideLegend`, y en un `<fieldset>` la
+ * descripción se enlaza con `aria-describedby`. Un grupo sin leyenda no tiene nombre.
  *
  * @since 1.16.0
  * @example
@@ -87,9 +89,9 @@ export type UIFieldGroupProps = Omit<ElementAttributes<'fieldset'>, 'class' | 'd
 		}
 	> & {
 		/**
-		 * Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa
-		 * dos con `sm:col-span-2`. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `"1"` por defecto, y
-		 * siempre con `layout="horizontal"`.
+		 * Columnas de la rejilla de campos: `1`, `2` (desde 40rem) o `3` (dos desde 40rem y tres desde 64rem); para que
+		 * un hijo ocupe dos, dale `grid-column: span 2` desde 40rem. Acepta número o cadena, como `columns` de
+		 * `<UIDescriptionList>`; `"1"` por defecto, y siempre con `layout="horizontal"`.
 		 *
 		 * @since 2.2.0 Acepta también el número.
 		 */

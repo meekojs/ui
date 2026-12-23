@@ -50,14 +50,18 @@ export interface TabsSnippets<Value extends string = string> {
 }
 
 /**
- * Props de `<UITabs>`, pestañas que cambian un panel de la misma página: `tablist`, `tab` y `tabpanel`,
- * con flechas, `Inicio` y `Fin`. El modelo por defecto es el `value` elegido; sin él, la primera pestaña
- * habilitada. Para pestañas que cambian de ruta, usa `<UINavigationTabs>`, que son enlaces. `on:change(value)` avisa
- * de la pestaña que elige el lector y `on:shown(value)`, cuando el panel nuevo ya es visible (sin `hidden`, y puede
- * recibir el foco), también si el modelo cambió desde código: en un formulario por pasos, ahí se enfoca el campo con
- * error. Si el modelo cambia varias veces seguidas, sólo avisa de la pestaña que queda visible, y no lo hace con la
- * del primer render. Un panel con contenido que carga espera por separado, con los snippets `loading` y `error`, y con
- * `lazy` no lo monta hasta que se visita.
+ * Pestañas que cambian un panel de la misma página. Para pestañas que cambian de ruta, `<UINavigationTabs>`, que son
+ * enlaces.
+ *
+ * El modelo es el `value` elegido; sin él, la primera pestaña habilitada. El contenido de cada una va en el snippet
+ * `panel-<value>`. La elegida ya se ve en el HTML del servidor. Un panel con contenido que carga espera por separado,
+ * con `loading` y `error`, y con `lazy` no se monta hasta que se visita. En un formulario por pasos, enfoca el campo
+ * con error desde `on:shown`.
+ *
+ * **Accesibilidad.** `tablist`, `tab` y `tabpanel`; nombra la lista con `label` o `labelledBy`. Las flechas cambian de
+ * pestaña y vuelven al otro extremo, saltando las deshabilitadas (se invierten de derecha a izquierda), e `Inicio` y
+ * `Fin` van a la primera y a la última. El tabulador entra en la elegida y sigue en su panel.
+ *
  * @since 1.8.0
  * @example
  * ```html
@@ -68,9 +72,9 @@ export interface TabsSnippets<Value extends string = string> {
  * ```
  */
 export type UITabsProps<Value extends string = string> = UIParts<'base' | 'list' | 'tab' | 'indicator' | 'panel'> & {
-	/** Las pestañas, en orden. */
+	/** Las pestañas, en orden: cada una con su `value`, su `label` y, si no se puede elegir, `disabled`. */
 	readonly items: readonly UITabsItem<Value>[]
-	/** `aria-label` de la lista de pestañas. */
+	/** Nombre accesible de la lista de pestañas (`aria-label`). */
 	readonly label?: string
 	/** `aria-labelledby` de la lista de pestañas, si un título visible ya la nombra. */
 	readonly labelledBy?: string

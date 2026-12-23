@@ -257,10 +257,22 @@ const paragraphs = (text: string): string =>
 		.map((paragraph) => paragraph.replace(/\s*\n\s*(?![-*] |\d+\. )/g, ' '))
 		.join('\n\n')
 
+/** A text of the JSDoc with the name of each `{@link Name}` as code: outside the sources there is nothing to link to. */
+const withoutLinks = (text: string): string => text.replace(/\{@link\s+([^}\s|]+)[^}]*\}/g, '`$1`')
+
 /** The JSDoc of a node, as one line; nothing without it. */
 function described(node: ts.Node | undefined): { description?: string } {
-	const text = node && ts.getTextOfJSDocComment(ts.getJSDocCommentsAndTags(node).find(ts.isJSDoc)?.comment)?.replace(/\s+/g, ' ').trim()
-	return text ? { description: text } : {}
+	const text = node && (ts.isMappedTypeNode(node) ? mappedComment(node) : ts.getTextOfJSDocComment(ts.getJSDocCommentsAndTags(node).find(ts.isJSDoc)?.comment))
+	const line = text && withoutLinks(text).replace(/\s+/g, ' ').trim()
+	return line ? { description: line } : {}
+}
+
+/** The JSDoc before the key of a mapped type, which TypeScript gives to no node. */
+function mappedComment(node: ts.MappedTypeNode): string | undefined {
+	const source = node.getSourceFile().text
+	const range = ts.getLeadingCommentRanges(source, node.getStart() + 1)?.at(-1)
+	const comment = range && source.slice(range.pos, range.end)
+	return comment?.startsWith('/**') ? comment.slice(3, -2).replace(/^\s*\*/gm, '') : undefined
 }
 
 /** The parameters of a member written as a tuple: `[item: Item, current: boolean]`. */
@@ -482,7 +494,9 @@ export function readComponents(): Record<string, SourceComponent> {
 				slots = checker.getPropertiesOfType(checker.getNonNullableType(propertyType)).map((slot) => slot.name)
 				continue
 			}
-			const description = ts.displayPartsToString(property.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim()
+			const description = withoutLinks(ts.displayPartsToString(property.getDocumentationComment(checker)))
+				.replace(/\s+/g, ' ')
+				.trim()
 			const edited = editing(checker, propertyType, writtenType(declaration))
 			const value = defaults.get(property.name) ?? describedDefault(description, edited, name) ?? fitting(look.get(property.name), edited)
 			const shape = arrayShape(checker, propertyType)
@@ -501,7 +515,7 @@ export function readComponents(): Record<string, SourceComponent> {
 				...(shape ? { shape } : {}),
 			})
 		}
-		const notes = paragraphs(ts.displayPartsToString(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol).getDocumentationComment(checker) : symbol.getDocumentationComment(checker)))
+		const notes = paragraphs(withoutLinks(ts.displayPartsToString(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol).getDocumentationComment(checker) : symbol.getDocumentationComment(checker))))
 		const component = {
 			...(module ? { module } : {}),
 			...(notes ? { notes } : {}),

@@ -4,8 +4,16 @@ import type { UIParts } from '../../types/theme'
 import type { UIMessageColor, UIMessageVariant } from '../Alert/types'
 
 /**
- * Notificación breve presentada por el host de UIApp, con los `variant` y `color` de `UIAlert`.
- * Sin ellos es `soft` y `neutral`, la superficie elevada.
+ * Aviso breve que aparece en una esquina y se cierra solo. Lo normal es crearlo con `useToast().add()`, que pinta el
+ * host de `<UIApp>`. Para un aviso que se queda junto a su contenido, `<UIAlert>`.
+ *
+ * Sin `variant` ni `color` es la superficie elevada (`soft` y `neutral`). Dura 5 segundos, o 10 con acciones o
+ * `color="danger"`, y su tiempo se detiene bajo el puntero, con el foco y con la pestaña oculta. También se cierra
+ * deslizándolo hacia el final de la línea. No se puede llamar a `useToast().add()` en el servidor.
+ *
+ * **Accesibilidad.** El host de `<UIApp>` es una región `aria-live` y un aviso `danger` es un `role="alert"`; suelto,
+ * el texto es un `role="status"`. No roba el foco, y si se cierra con el foco dentro, lo pasa a otro aviso o a donde
+ * estaba. No pongas en un aviso que se va solo la única forma de hacer algo.
  *
  * @since 1.12.0 `variant` y `color` sustituyen a `tone`.
  * @example `<UIToast text="Cambios guardados" color="success" />`
@@ -30,7 +38,10 @@ export type UIToastProps = UIParts<'base' | 'content' | 'message' | 'title' | 'd
 	 * @since 2.4.0
 	 */
 	description?: string
-	/** Acciones opcionales del aviso. */
+	/**
+	 * Las acciones del aviso como snippet, para `useToast().add()`; en `<UIToast>` basta el snippet `actions`, que gana
+	 * a la prop.
+	 */
 	actions?: Snippet<[]>
 	/** Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `"soft"` por defecto. */
 	variant?: UIMessageVariant
@@ -56,7 +67,7 @@ export type UIToastProps = UIParts<'base' | 'content' | 'message' | 'title' | 'd
 	 * @since 1.16.0 el valor por defecto es mayor con acciones o `danger`, y el tiempo se detiene con la pestaña oculta.
 	 */
 	duration?: number
-	/** Nombre accesible del cierre. */
+	/** Nombre accesible del botón de cerrar; por defecto, el de los mensajes de UI. */
 	closeLabel?: string
 }
 

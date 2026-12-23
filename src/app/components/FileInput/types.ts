@@ -7,17 +7,16 @@ import type { FileRejection, RejectedFile } from '../../utils/file-input'
 export type { FileRejection, RejectedFile }
 
 /**
- * Props de `<UIFileInput>`, un control para elegir archivos: una zona punteada que es la etiqueta de un
- * `<input type="file">` nativo puesto encima, sin verse. Es el control del navegador: se usa con el teclado (Tab y Enter o
- * Espacio abren el diálogo), admite soltar archivos, se envía con `name` en un formulario y, sin JavaScript, sigue
- * siendo un campo de archivo. El control no sube nada: `on:select` entrega los archivos y la aplicación hace la subida (con
- * `loading` mientras dura y `error` si falla). `accept` y `max` valen igual para lo elegido que para lo soltado, que el
- * navegador no filtra: lo que sobra no llega a `on:select`, sale por `on:reject` y se anuncia a los lectores de pantalla.
- * Sin `name`, el campo se vacía tras entregar los archivos, para poder elegir otra vez el mismo; con `name`, los conserva para
- * el formulario. Con `compact` es un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su
- * nombre accesible. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`,
- * `aria-invalid` y `aria-describedby`. `ui` añade clases a sus slots: `base`, `zone`, `input`, `icon`, `label`,
- * `description` y `error`.
+ * Zona para elegir o soltar archivos. No sube nada: `on:select` entrega los archivos y la aplicación hace la subida,
+ * con `loading` mientras dura y `error` si falla.
+ *
+ * `accept` y `max` valen igual para lo elegido que para lo soltado, que el navegador no filtra: lo que sobra sale por
+ * `on:reject`. Sin `name`, el campo se vacía tras entregar los archivos, para poder elegir otra vez el mismo; con
+ * `name`, los conserva y los envía el formulario. Sin JavaScript sigue siendo un campo de archivo. Dentro de
+ * `<UIField>` o con `useForm`, `bind:field` da el `id`, el `name`, `aria-invalid` y `aria-describedby`.
+ *
+ * **Accesibilidad.** Es un `<input type="file">` nativo dentro de su `<label>`: se llega con el tabulador y `Enter` o
+ * `Espacio` abren el diálogo. Los archivos rechazados se anuncian en una región `status` y el error, como `alert`.
  *
  * @since 2.2.0
  * @example

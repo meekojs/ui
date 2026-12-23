@@ -93,17 +93,18 @@ export interface ItemSnippets {
 }
 
 /**
- * Props de `<UIItem>`, una fila de contenido: un medio (icono, avatar o imagen), un título con sus metadatos, una
- * descripción, un pie y unas acciones. Con `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y
- * `search` tipados, que navega con `<MeekoLink>`), como `<UILink>`, la fila entera es un enlace: el título es el enlace,
- * que se extiende sobre la fila, y su nombre accesible es el título. Con `type="button"` el título es un botón que emite
- * `click`, para una lista de la que se elige una fila; `selected` la marca (`aria-current="true"` en un enlace,
- * `aria-pressed` en un botón) y `color` tiñe esa selección. Sus acciones, su pie y su contenido libre quedan por encima,
- * fuera del enlace, así que no se anidan interactivos y siguen siendo clicables. Es un `<div>`, un `<li>` con `as="li"`,
- * que va dentro de un `<UIItemGroup>`, o un `<article>`. El título es un `<p>`, o el encabezado de `headingLevel`. Su
- * aspecto se ajusta con sus props; `ui` añade clases a sus partes: `base`, `media`, `content`,
- * `header`, `title`, `link`, `meta`, `description`, `extra`, `footer` y `actions`. Los demás atributos, como `id` o
- * `aria-*`, llegan a la fila.
+ * Fila de contenido con un medio (icono, avatar o imagen), título con metadatos, descripción, pie y acciones: personas,
+ * archivos, conversaciones o ajustes. Varias forman una lista con `<UIItemGroup>`. Para una tarjeta que es entera un
+ * enlace, `UILinkCard`.
+ *
+ * Con `href` o `to` (con `params` y `search` tipados, como `<UILink>`) la fila entera es un enlace: el título es el
+ * enlace, que se extiende sobre ella. Con `type="button"` el título es un botón que emite `click`, para elegir una
+ * fila. Las acciones, el pie y el contenido libre quedan por encima, fuera del enlace o del botón, así que siguen
+ * siendo clicables. Los demás atributos, como `id` o `aria-*`, llegan a la fila.
+ *
+ * **Accesibilidad.** El nombre del enlace o del botón es el título. `selected` lleva `aria-current="true"` al enlace y
+ * `aria-pressed` al botón. El título es un párrafo salvo que indiques `headingLevel`. La fila es un `<div>`, un `<li>`
+ * o un `<article>`, según `as`.
  *
  * @since 1.15.0
  * @example
@@ -154,7 +155,7 @@ export type UIItemProps = ((UILinkAnchorProps & UIItemLinkProps) | (UILinkRouteP
 			readonly mediaVariant?: 'default' | 'plain' | 'icon' | 'avatar'
 			/**
 			 * Marca la fila como la elegida, con el fondo de la selección. Con `href` o `to` el enlace lleva
-			 * `aria-current="true"`, y con `type="button"` el botón lleva `aria-pressed`; sin la prop, ninguno de los dos. `false` por defecto. `false` por defecto.
+			 * `aria-current="true"`, y con `type="button"` el botón lleva `aria-pressed`; sin la prop, ninguno de los dos. `false` por defecto.
 			 *
 			 * @since 1.18.0
 			 */

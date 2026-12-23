@@ -1,12 +1,23 @@
 import type { UIPartProps } from '../../types/theme'
 
-/** Estado vacío con snippet de acciones. @example `<UIEmpty title="Sin resultados" layout="panel" />` */
+/**
+ * Lo que se pinta cuando no hay nada que mostrar: una búsqueda sin resultados o una lista vacía, con la forma de
+ * continuar. Para una carga en curso, `UISkeleton`; para un problema, `UIAlert`.
+ *
+ * Con `layout="inline"` va dentro del contenido; con `panel` es una caja sobre una superficie neutra. El orden es
+ * título, descripción, contenido del snippet `default` y acciones.
+ *
+ * **Accesibilidad.** El título y la descripción son párrafos, no encabezados, y no hay región viva: si aparece tras una
+ * acción y hay que anunciarlo, ponlo dentro de una que ya existiera.
+ *
+ * @example `<UIEmpty title="Sin resultados" layout="panel" />`
+ */
 export type UIEmptyProps = UIPartProps<
 	'base' | 'title' | 'description' | 'actions',
 	{
-		/** Título; usa los mensajes de UI por defecto. */
+		/** Título del estado vacío; sin él, el de los mensajes de UI («no hay resultados»). */
 		title?: string
-		/** Ayuda para continuar. */
+		/** Segunda línea: por qué está vacío o cómo continuar. */
 		description?: string
 		/**
 		 * Disposición: dentro del contenido (`inline`, por defecto) o como panel (`panel`).

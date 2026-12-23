@@ -20,7 +20,7 @@ export interface UIChoiceOwnProps {
 	 * @since 1.18.0
 	 */
 	hideLabel?: boolean
-	/** Estado de validación. */
+	/** Marca el control como inválido (`aria-invalid`), sin mensaje; para explicar por qué, `error`. */
 	invalid?: boolean
 	/**
 	 * Mensaje de validación, debajo del texto; marca el control como inválido. Sin él se muestra el de `field`, salvo con
@@ -29,7 +29,7 @@ export interface UIChoiceOwnProps {
 	 * @since 2.1.0
 	 */
 	error?: string
-	/** Identificadores de ayuda adicionales. */
+	/** `id` de otros textos de ayuda de la app, que se suman a `aria-describedby`. */
 	describedBy?: string
 	/**
 	 * El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`,
@@ -62,8 +62,17 @@ interface UICheckboxOwnProps extends UIChoiceOwnProps {
 }
 
 /**
- * Casilla nativa con modelo booleano. `ui` añade clases a sus slots: `base`, `input`, `content`,
- * `description` y `error`.
+ * Casilla nativa para aceptar algo o marcar varias opciones de una lista, con un modelo booleano. Para un ajuste que se
+ * aplica al momento, `UISwitch`; para elegir una sola opción entre varias, `UIRadioGroup`.
+ *
+ * Con `field` se conecta a `useForm` sin modelo. El mensaje de `error`, o el del campo, se pinta debajo del texto; con
+ * `describedBy` o `hideLabel` el del campo no se repite. El estado `indeterminate` se dibuja al hidratar. Los demás
+ * atributos, como `name` o `required`, llegan al `<input>`.
+ *
+ * **Accesibilidad.** Es un `<input type="checkbox">` dentro de su `<label>`, así que pulsar el texto la marca. `label`
+ * es su nombre y `description` y el error, su descripción; el error se anuncia como `alert`. Con `required`, el
+ * asterisco no se lee.
+ *
  * @example `<UICheckbox label="Aceptar" name="accepted" />`
  * @example `<UICheckbox label="Seleccionar todo" bind:indeterminate="someChosen.value" model="allChosen" />`
  * @example `<UICheckbox label="Seleccionar fila" hideLabel model="chosen" />`

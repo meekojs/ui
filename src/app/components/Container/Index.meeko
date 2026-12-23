@@ -12,7 +12,10 @@
 	// `ariaLabel` is the old name of `label`; `label` wins.
 	warnDeprecatedProp('UIContainer', 'ariaLabel', 'label', ariaLabel)
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** El contenido que se centra. */
+		default: []
+	}>()
 </script>
 
 <template>

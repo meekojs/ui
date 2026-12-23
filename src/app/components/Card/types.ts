@@ -21,14 +21,20 @@ export type UICardElevation = UIElevation
 export type UICardPadding = 'none' | 'sm' | 'md' | 'lg'
 
 /**
- * Superficie de contenido con cabecera, cuerpo y pie. Sus snippets son `default`, `header`, `actions`,
- * junto al título, y `footer`. Los demás atributos, como `id` o `aria-label`, llegan a la `<section>`.
- * Una `<UITable>` sola en el cuerpo llega hasta el borde de la card. Una card que pinta un fondo (`solid`, `soft`,
- * `subtle`, `surface`) es una superficie: su contenido (un `<UIButton color="auto">`, un campo, un enlace) toma
- * sus colores; `outline`, `glass` y `plain` toman los de la superficie en la que está. Su aspecto lo dan `variant`,
- * `color`, `radius` y `elevation`, las props compartidas; sin ellas, los valores de `ui.defaults.card` y, después,
- * `surface`, `neutral` y radio `lg`. Una utilidad o una regla tuya sin capa gana al aspecto de la librería. `ui`
- * añade clases a sus partes: `base`, `header`, `title`, `description`, `actions`, `body` y `footer`.
+ * Caja para un bloque de contenido con cabecera, cuerpo y pie: un resumen, un plan, un apartado de un panel. Si toda la
+ * caja es un enlace, `UILinkCard`; para una sección de página sin caja, `UISection`.
+ *
+ * La cabecera sólo se pinta si hay `title`, `description` o los snippets `header` o `actions`; `header` sustituye al
+ * título y a la descripción. Una `<UITable>` sola en el cuerpo llega hasta el borde. Sin `variant`, `color` ni `radius`
+ * se usan los de `ui.defaults.card` y, después, `surface`, `neutral` y `lg`.
+ *
+ * Una card que pinta un fondo (`solid`, `soft`, `subtle`, `surface`) es una superficie: su contenido (un
+ * `<UIButton color="auto">`, un campo, un enlace) toma sus colores; `outline`, `glass` y `plain` toman los de la
+ * superficie en la que está. Una clase o una regla de la app gana al aspecto de la librería. Los demás atributos, como
+ * `id` o `aria-label`, llegan a la raíz.
+ *
+ * **Accesibilidad.** Es una `<section>` que su `title` nombra con `aria-labelledby`. El título es un `<h2>` salvo que
+ * cambies `headingLevel`. Con el snippet `header`, el nombre lo pones tú.
  *
  * @example `<UICard title="Resumen" variant="soft" color="primary" density="compact" padding="sm">Contenido</UICard>`
  */
@@ -36,7 +42,7 @@ export type UICardProps = Omit<ElementAttributes<'section'>, 'class' | 'title'> 
 	UIPartProps<
 		'base' | 'header' | 'title' | 'description' | 'actions' | 'body' | 'footer',
 		{
-			/** Título de la sección. */
+			/** Título visible de la card, en un encabezado que además la nombra. */
 			title?: string
 			/**
 			 * Nivel del encabezado del título, de `2` a `6`; `2` por defecto. Elige el que sigue al de la sección donde
@@ -49,7 +55,7 @@ export type UICardProps = Omit<ElementAttributes<'section'>, 'class' | 'title'> 
 			headingLevel?: 2 | 3 | 4 | 5 | 6
 			/** `id` del título, que también recibe `tabindex="-1"`: sirve para llevarle el foco desde código. */
 			headingId?: string
-			/** Descripción de la sección. */
+			/** Texto secundario debajo del título. */
 			description?: string
 			/**
 			 * Tratamiento visual: `surface`, `outline`, `soft`, `subtle`, `solid`, `glass` o `plain`; `"surface"`
@@ -81,11 +87,11 @@ export type UICardProps = Omit<ElementAttributes<'section'>, 'class' | 'title'> 
 			/** Padding explícito; gana sobre density. `"md"` por defecto. */
 			padding?: UICardPadding
 			/**
-			 * Dónde van las acciones del snippet `actions` respecto al título: `inline` (por defecto) a su lado,
-			 * `below` siempre debajo y `auto` debajo cuando la cabecera es más estrecha que el tamaño de
-			 * contenedor `card-narrow` del tema (24rem). Es CSS puro, con una container query sobre la cabecera,
-			 * así que no salta al hidratar, y el orden del DOM no cambia: título, descripción y acciones. Con
-			 * `auto` la cabecera no aporta ancho intrínseco a la card. Admite `ui.defaults.card.actionsWrap`.
+			 * Dónde van las acciones del snippet `actions` respecto al título: `inline` (por defecto) a su lado, `below`
+			 * siempre debajo y `auto` debajo cuando la cabecera mide menos de 24rem. Es CSS puro, con una container query
+			 * sobre la cabecera, así que no salta al hidratar, y el orden del DOM no cambia: título, descripción y
+			 * acciones. Con `auto` la cabecera no aporta ancho intrínseco a la card. Admite
+			 * `ui.defaults.card.actionsWrap`.
 			 *
 			 * @since 1.10.0
 			 * @example

@@ -9,7 +9,10 @@
 
 	const theme = uiTheme('buttonGroup', () => ({ class: ownClass }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** Los botones o campos que se unen, como hijos directos y en orden. */
+		default: []
+	}>()
 </script>
 
 <template>

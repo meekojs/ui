@@ -14,7 +14,17 @@
 
 	const model = defineModel<boolean>('open', { default: false })
 
-	const snippets = defineSnippets<{ default: []; loading?: []; error?: [error: Error, retry: () => void] }>()
+	const snippets = defineSnippets<{
+		/** El contenido que se pliega. */
+		default: []
+		/** En lugar del esqueleto, mientras carga el contenido. */
+		loading?: []
+		/**
+		 * En lugar del aviso con «Reintentar», si el contenido no se pudo cargar; recibe el error y `retry`, que vuelve a
+		 * cargarlo.
+		 */
+		error?: [error: Error, retry: () => void]
+	}>()
 
 	/** What the reader does: the browser already opened or closed the <details>, and the model follows. */
 	function toggled(event: Event): void {

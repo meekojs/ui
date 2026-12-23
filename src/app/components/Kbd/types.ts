@@ -18,11 +18,12 @@ export interface KbdSnippets {
 }
 
 /**
- * Props de `<UIKbd>`, una tecla o una combinación con la semántica de `<kbd>`. Con el snippet por defecto pinta una
- * tecla; con `keys`, una combinación: un `<kbd>` que contiene un `<kbd>` por tecla y un separador visual entre ellas
- * (oculto a los lectores de pantalla). La caja es la de la tecla de `UICommandPalette`: un panel de la superficie en la
- * que está, así que se ve igual en un texto, un botón o un tooltip. `ui` añade clases a sus slots: `base`, `key` y
- * `separator`.
+ * Una tecla o una combinación de teclas, para explicar un atajo en un texto, un botón o un tooltip.
+ *
+ * Con el snippet por defecto pinta una tecla; con `keys`, una combinación, y `keys` gana. No escucha el teclado: el
+ * atajo lo programa la aplicación.
+ *
+ * **Accesibilidad.** Es un `<kbd>`; una combinación es un `<kbd>` con uno por tecla, y el separador no se lee.
  *
  * @since 1.15.0
  * @example `<UIKbd bind:keys="['Ctrl', 'K']" />`

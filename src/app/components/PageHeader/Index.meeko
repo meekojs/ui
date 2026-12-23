@@ -8,7 +8,16 @@
 
 	const theme = uiTheme('pageHeader', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default?: []; title?: []; breadcrumb?: []; actions?: [] }>()
+	const snippets = defineSnippets<{
+		/** Contenido libre al final del encabezado, bajo la descripción y las acciones. */
+		default?: []
+		/** Dentro del `<h1>`, en lugar de `title`: un título con marcado. */
+		title?: []
+		/** Encima del título: la ruta de migas, normalmente `<UIBreadcrumb>`. */
+		breadcrumb?: []
+		/** Junto al título y la descripción: los botones de la página. */
+		actions?: []
+	}>()
 </script>
 
 <template>

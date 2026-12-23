@@ -15,9 +15,17 @@
 
 	const theme = uiTheme('codeBlock', () => props)
 
-	const emit = defineEmits<{ copy: [value: string]; copyError: [error: unknown] }>()
+	const emit = defineEmits<{
+		/** Después de copiar al portapapeles con el botón; lleva el texto copiado. */
+		copy: [value: string]
+		/** Cuando el botón no consigue copiar; lleva el error. */
+		copyError: [error: unknown]
+	}>()
 
-	const snippets = defineSnippets<{ default?: [] }>()
+	const snippets = defineSnippets<{
+		/** Marcado propio en lugar del `<pre>` de `code`; no se pinta si hay `html`. */
+		default?: []
+	}>()
 
 	const text = uiMessages().code
 	const root = useElementRef('root')

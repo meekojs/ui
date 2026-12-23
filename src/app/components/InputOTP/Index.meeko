@@ -17,7 +17,10 @@
 
 	const theme = uiTheme('inputOtp', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ complete: [value: string] }>()
+	const emit = defineEmits<{
+		/** Cuando lo que se escribe, pega o autocompleta llena el código; lleva su valor. */
+		complete: [value: string]
+	}>()
 
 	const model = defineModel<string>('value', { default: '' })
 

@@ -19,7 +19,13 @@
 	// A date field is a text field: it takes its look from the defaults of <UIInput>.
 	const inputDefaults = uiTheme('input', () => ({}))
 
-	const emit = defineEmits<{ change: [value: string] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando cambia la fecha y se termina de escribir el segmento, como el `change` de un campo nativo; lleva
+		 * `YYYY-MM-DD` o `''`.
+		 */
+		change: [value: string]
+	}>()
 
 	const model = defineModel<string>({ default: '' })
 
