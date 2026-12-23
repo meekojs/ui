@@ -98,6 +98,23 @@
 	:scope :is(ul, ol) {
 		padding-inline-start: var(--ui-space-5);
 	}
+	/* The reset takes the markers of every list; the text of a prose needs them. A list with `type` keeps the one it says. */
+	:scope ul {
+		list-style-type: disc;
+	}
+	:scope ul ul {
+		list-style-type: circle;
+	}
+	:scope ul ul ul {
+		list-style-type: square;
+	}
+	:scope ol:not([type]) {
+		list-style-type: decimal;
+	}
+	/* A task shows its box in place of the marker. */
+	:scope li:has(> input[type='checkbox']) {
+		list-style-type: none;
+	}
 	:scope li {
 		margin-block: var(--ui-space-1-5);
 		padding-inline-start: var(--ui-space-1);

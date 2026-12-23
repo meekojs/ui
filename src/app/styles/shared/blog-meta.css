@@ -5,17 +5,29 @@
 @layer ui.pieces {
 	.ui-blog-meta {
 		display: flex;
-		row-gap: var(--ui-space-1);
 		flex-wrap: wrap;
 		align-items: center;
+		gap: var(--ui-space-1) var(--ui-space-5);
+		overflow-clip-margin: var(--ui-space-1);
+
+		/*
+		 * A dot in the gap before each fact but the first; it is decoration, so it is not in the text. The one of a fact
+		 * that opens a line falls outside of the box, which clips it and leaves room for the focus ring of a link.
+		 */
+		overflow-x: clip;
 		color: var(--ui-foreground-muted);
 		font-size: var(--ui-font-size-sm);
 		line-height: var(--ui-line-height-normal);
 
-		/* A dot between two facts; it is decoration, so it is not in the text. */
-		> :not(:last-child)::after {
-			margin-inline: var(--ui-space-2);
+		> * {
+			position: relative;
+		}
+		> :not(:first-child)::before {
+			position: absolute;
+			inset-inline-end: 100%;
+			width: var(--ui-space-5);
 			content: '·' / '';
+			text-align: center;
 		}
 	}
 	.ui-blog-meta__author {
