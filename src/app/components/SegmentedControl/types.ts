@@ -42,12 +42,16 @@ type UISegmentedControlName =
 	  }
 
 /**
- * Selección única compacta, como un periodo de 7, 30 o 90 días: radios nativos con el aspecto de un control
- * segmentado, así que las flechas, el envío del formulario y la validación son los del navegador, también sin
- * JavaScript. El valor se enlaza con `model`. Si las opciones no caben, el control se desplaza en horizontal
- * dentro de su ancho, sin partir ninguna opción ni ensanchar la página. Necesita un nombre: `legend` (que
- * `hideLegend` deja sólo para lectores de pantalla) o `label`. `ui` añade clases a sus slots: `base` (el
- * `<fieldset>`), `legend`, `options` (la pista que se desplaza), `option` (cada `<label>`) e `input`.
+ * Selección única y compacta, como un periodo de 7, 30 o 90 días. Para enlaces con el mismo aspecto,
+ * `<UINavigationTabs layout="segmented">`; para opciones con descripción o en tarjetas, `UIRadioGroup`.
+ *
+ * Son radios nativos, así que las flechas, el envío del formulario y la validación son los del navegador, también sin
+ * JavaScript. El valor se enlaza con `model`. Si las opciones no caben, se desplaza en horizontal dentro de su ancho,
+ * sin partir ninguna ni ensanchar la página.
+ *
+ * **Accesibilidad.** Es un `<fieldset>` y necesita un nombre: `legend` (que `hideLegend` deja sólo para lectores de
+ * pantalla) o `label`. Se entra con el tabulador y las flechas cambian de opción.
+ *
  * @since 1.10.0
  * @example `<UISegmentedControl legend="Periodo" hideLegend size="sm" model="days" bind:options="[{ value: '7', label: '7 días' }, { value: '30', label: '30 días' }, { value: '90', label: '90 días' }]" />`
  */

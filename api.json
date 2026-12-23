@@ -3442,10 +3442,10 @@
 			"group": "structure",
 			"summary": "Heading of a page block (`UIPageHeader` stays the single page heading)",
 			"since": "1.16.0",
-			"notes": "Props de `<UISectionHeader>`, el encabezado de un bloque de una página: un antetítulo, el título, una descripción, unos metadatos y unas acciones. El título es un `<h2>`, o el nivel de `headingLevel`, y `headingId` le da un `id` para nombrar la sección con `aria-labelledby`. Es distinto de `<UIPageHeader>`, el `<h1>` único de la página: éste va dentro de ella, en cada sección, y puede repetirse. `size` fija la escala del título y el ritmo del bloque; `layout`, su disposición, y `align`, su alineación en `stacked`. Su aspecto es la receta `sectionHeaderTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus slots: `base`, `leading`, `text`, `eyebrow`, `title`, `description`, `meta`, `actions` y `aside`. Los demás atributos, como `id` o `data-*`, llegan a la raíz.",
+			"notes": "El encabezado de un bloque de una página: antetítulo, título, descripción, metadatos y acciones. Puede repetirse en cada sección; para el `<h1>` único de la página, `<UIPageHeader>`.\n\n`size` fija la escala del título y el ritmo del bloque; `layout`, su disposición, y `align`, su alineación en `stacked`. El orden en el documento es el mismo en todas las disposiciones. Los demás atributos, como `id` o `data-*`, llegan a la raíz.\n\n**Accesibilidad.** El título es un `<h2>`, o el nivel de `headingLevel`: sigue el orden de la página. `headingId` le da un `id` para nombrar la sección con `aria-labelledby`.",
 			"attributes": true,
 			"props": [
-				{"name":"title","type":"string","description":"Texto del encabezado. El snippet `title` lo sustituye; da siempre uno de los dos.","control":"text"},
+				{"name":"title","type":"string","description":"Texto del encabezado. El snippet `title` lo sustituye; pasa siempre uno de los dos.","control":"text"},
 				{"name":"eyebrow","type":"string","description":"Antetítulo breve sobre el título. El snippet `eyebrow` lo sustituye.","control":"text"},
 				{"name":"description","type":"string","description":"Texto de apoyo bajo el título, en texto atenuado y con la medida de lectura. El snippet `description` lo sustituye.","control":"text"},
 				{"name":"headingId","type":"string","description":"`id` del título, para nombrar la sección con `aria-labelledby`.","control":"text"},
@@ -3483,7 +3483,7 @@
 			"group": "forms",
 			"summary": "Segmented single choice",
 			"since": "1.10.0",
-			"notes": "Selección única compacta, como un periodo de 7, 30 o 90 días: radios nativos con el aspecto de un control segmentado, así que las flechas, el envío del formulario y la validación son los del navegador, también sin JavaScript. El valor se enlaza con `model`. Si las opciones no caben, el control se desplaza en horizontal dentro de su ancho, sin partir ninguna opción ni ensanchar la página. Necesita un nombre: `legend` (que `hideLegend` deja sólo para lectores de pantalla) o `label`. `ui` añade clases a sus slots: `base` (el `<fieldset>`), `legend`, `options` (la pista que se desplaza), `option` (cada `<label>`) e `input`.",
+			"notes": "Selección única y compacta, como un periodo de 7, 30 o 90 días. Para enlaces con el mismo aspecto, `<UINavigationTabs layout=\"segmented\">`; para opciones con descripción o en tarjetas, `UIRadioGroup`.\n\nSon radios nativos, así que las flechas, el envío del formulario y la validación son los del navegador, también sin JavaScript. El valor se enlaza con `model`. Si las opciones no caben, se desplaza en horizontal dentro de su ancho, sin partir ninguna ni ensanchar la página.\n\n**Accesibilidad.** Es un `<fieldset>` y necesita un nombre: `legend` (que `hideLegend` deja sólo para lectores de pantalla) o `label`. Se entra con el tabulador y las flechas cambian de opción.",
 			"attributes": true,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre común de los radios en el formulario; sin él, el de `field` o uno generado.","control":"text"},
@@ -3586,7 +3586,7 @@
 			"group": "structure",
 			"summary": "Divider with optional text",
 			"since": "1.15.0",
-			"notes": "Props de `<UISeparator>`, una línea que separa contenido, horizontal o vertical. Es decorativa por defecto (`role=\"none\"`); con `bind:decorative=\"false\"` es un `role=\"separator\"` con `aria-orientation`. Con `label` o el snippet por defecto lleva un texto centrado entre dos líneas. La línea lee `--ui-border` del contexto. `ui` añade clases a sus slots: `base` y `label`.",
+			"notes": "Una línea que separa contenido, horizontal o vertical, con un texto opcional en el centro, como «o continúa con».\n\nCon `label` o el snippet por defecto el texto va entre dos líneas. La vertical ocupa el alto de su contenedor flexible. La línea toma el color de borde de la superficie en la que está.\n\n**Accesibilidad.** Es decorativo (`role=\"none\"`). Con `bind:decorative=\"false\"` es un `role=\"separator\"` con `aria-orientation`, y su nombre es `label`: el texto del snippet no lo nombra.",
 			"attributes": false,
 			"props": [
 				{"name":"orientation","type":"horizontal | vertical","description":"Dirección de la línea: `horizontal` (ocupa el ancho) o `vertical` (ocupa el alto del contenedor flexible); `\"horizontal\"` por defecto.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
@@ -3738,13 +3738,13 @@
 			"group": "structure",
 			"summary": "Loading placeholder",
 			"since": "1.8.0",
-			"notes": "Marcador de carga: por defecto, líneas de texto; con `shape`, un círculo (un avatar) o un rectángulo (una imagen). Cada uno es un `role=\"status\"`; en una lista de muchos, ponles `decorative` y anuncia la carga una sola vez desde el contenedor.",
+			"notes": "El hueco de un contenido que está cargando, con su forma aproximada: líneas de texto, un círculo para un avatar o un rectángulo para una imagen. Para una espera sin forma conocida, `UISpinner` o `UIProgress`.\n\nCon `shape=\"line\"` cada línea mide lo mismo que una de texto, así la página no salta al llegar el dato. El tamaño del círculo y del rectángulo sale de `--ui-skeleton-circle-size` y `--ui-skeleton-rect-height`.\n\n**Accesibilidad.** Cada uno es un `role=\"status\"` llamado `label`. En una lista de muchos, márcalos `decorative` y anuncia la carga una sola vez desde el contenedor.",
 			"attributes": false,
 			"props": [
 				{"name":"shape","type":"circle | line | rect | text","description":"Forma: `text` (por defecto) dibuja `lines` líneas; `line` dibuja `lines` líneas (una por defecto) que miden lo que una línea de texto (`1lh`, la del texto que lo rodea) y se tocan entre sí, para que la pantalla no se mueva al llegar el dato; `circle` y `rect` dibujan un único bloque (de los tokens `--ui-skeleton-circle-size` y `--ui-skeleton-rect-height`; cámbialo con `ui.line`) e ignoran `lines` y `widths`.","default":"text","since":"1.16.0","control":"select","options":["circle","line","rect","text"]},
 				{"name":"decorative","type":"boolean","description":"Lo oculta a los lectores de pantalla (`aria-hidden`, sin `role` ni nombre), dentro de un contenedor que ya anuncia la carga.","since":"1.16.0","control":"boolean"},
-				{"name":"lines","type":"number","description":"Número de líneas con `shape=\"text\"` o `shape=\"line\"`. Tres con `text`, salvo que `class` o `ui.base` fijen una altura (`h-6`): entonces una sola barra que la llena. Una con `line`.","control":"number"},
-				{"name":"widths","type":"readonly ('full' | 'long' | 'short')[]","description":"Anchos de la escala UI por línea, sin CSS arbitrario.","control":"none"},
+				{"name":"lines","type":"number","description":"Número de líneas con `shape=\"text\"` o `shape=\"line\"`. Con `line`, una; con `text`, tres, salvo que `class` o `ui.base` lleven una clase `h-*` o `size-*`: entonces es una sola barra que llena esa altura.","control":"number"},
+				{"name":"widths","type":"readonly ('full' | 'long' | 'short')[]","description":"Ancho de cada línea, por su posición: `full`, `long` o `short`; sin él, `full`.","control":"none"},
 				{"name":"label","type":"string","description":"Nombre accesible; usa los mensajes de UI por defecto.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],

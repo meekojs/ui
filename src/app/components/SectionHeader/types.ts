@@ -35,13 +35,15 @@ export interface SectionHeaderSnippets {
 }
 
 /**
- * Props de `<UISectionHeader>`, el encabezado de un bloque de una página: un antetítulo, el título, una descripción,
- * unos metadatos y unas acciones. El título es un `<h2>`, o el nivel de `headingLevel`, y `headingId` le da un `id` para
- * nombrar la sección con `aria-labelledby`. Es distinto de `<UIPageHeader>`, el `<h1>` único de la página: éste va
- * dentro de ella, en cada sección, y puede repetirse. `size` fija la escala del título y el ritmo del bloque; `layout`,
- * su disposición, y `align`, su alineación en `stacked`. Su aspecto es la receta `sectionHeaderTheme` de
- * `@meekojs/ui/theme`; `ui` añade clases a sus slots: `base`, `leading`, `text`, `eyebrow`, `title`, `description`,
- * `meta`, `actions` y `aside`. Los demás atributos, como `id` o `data-*`, llegan a la raíz.
+ * El encabezado de un bloque de una página: antetítulo, título, descripción, metadatos y acciones. Puede repetirse en
+ * cada sección; para el `<h1>` único de la página, `<UIPageHeader>`.
+ *
+ * `size` fija la escala del título y el ritmo del bloque; `layout`, su disposición, y `align`, su alineación en
+ * `stacked`. El orden en el documento es el mismo en todas las disposiciones. Los demás atributos, como `id` o
+ * `data-*`, llegan a la raíz.
+ *
+ * **Accesibilidad.** El título es un `<h2>`, o el nivel de `headingLevel`: sigue el orden de la página. `headingId` le
+ * da un `id` para nombrar la sección con `aria-labelledby`.
  *
  * @since 1.16.0
  * @example
@@ -58,7 +60,7 @@ export type UISectionHeaderProps = Omit<ElementAttributes<'div'>, 'class' | 'tit
 	UIPartProps<
 		'base' | 'leading' | 'text' | 'eyebrow' | 'title' | 'description' | 'meta' | 'actions' | 'aside',
 		{
-			/** Texto del encabezado. El snippet `title` lo sustituye; da siempre uno de los dos. */
+			/** Texto del encabezado. El snippet `title` lo sustituye; pasa siempre uno de los dos. */
 			readonly title?: string
 			/** Antetítulo breve sobre el título. El snippet `eyebrow` lo sustituye. */
 			readonly eyebrow?: string
