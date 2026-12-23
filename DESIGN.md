@@ -196,7 +196,7 @@ Un segmento elegido se rellena con `bg-ui-accent`, sin marco. Una pestaña elegi
 
 Lo que un componente hace igual que los demás. Una regla nueva se escribe aquí antes de aplicarla en un segundo componente.
 
-- **El foco nunca cae en `<body>`.** Si una acción quita o deshabilita el elemento enfocado, el foco pasa antes a su vecino: el botón contrario de `UIPagination`, el adjunto siguiente de `UIAttachmentGroup`, el aviso siguiente de `UIToast` o lo que sigue a un `UIAlert` cerrado.
+- **El foco nunca cae en `<body>`.** Si una acción quita o deshabilita el elemento enfocado, el foco pasa antes a su vecino: el botón contrario de `UIPagination`, el adjunto siguiente de `UIAttachmentGroup`, el aviso siguiente de `UIToast` (o lo que tenía el foco antes de entrar en los avisos), también con `remove()`, `clear()` y el límite, o lo que sigue a un `UIAlert` cerrado.
 - **Cargando no es vacío.** Con `loading` y sin datos se pinta un esqueleto con un `role="status"`, nunca el texto de vacío. Con datos, el contenido se atenúa con `--ui-opacity-disabled` y no cambia de tamaño. El texto de vacío sólo aparece cuando la carga terminó.
 - **Un error dice por qué.** Un borde rojo solo no basta: un control inválido enlaza con `aria-describedby` un texto que lo explica (`UISelect` obligatorio y vacío: «Elige una opción»), y el anuncio de un fallo incluye su motivo. Si la aplicación ya muestra su error, el componente no añade otro.
 - **Un control anuncia lo que hará.** Un botón que cambia de etiqueta («Mostrar» y «Ocultar») no lleva además `aria-pressed`; un botón que no puede hacer nada se deshabilita o no se pinta (los controles de un `UICarousel` de una diapositiva).
@@ -204,7 +204,7 @@ Lo que un componente hace igual que los demás. Una regla nueva se escribe aquí
 - **Ningún landmark vacío ni repetido.** Un `<nav>` sin contenido no se pinta, y dos del mismo componente llevan nombres distintos. Una zona con `tabindex="0"` que se desplaza lleva `role="region"` y un nombre.
 - **Las listas llevan clave por posición o por destino, no por texto.** Dos elementos con la misma etiqueta son válidos.
 - **Un modal bloquea la página.** `UIModal`, `UIDrawer` y `UICommandPalette` comparten `modalScrollLock`: la página no se desplaza ni salta de lado. Lo que debe seguir usable sobre un modal (los avisos de `UIToast`) vive dentro del modal superior. Un cierre que puede perder trabajo se veta con `beforeDismiss`.
-- **Un aviso da tiempo a leerlo.** El plazo de `UIToast` se detiene con el puntero encima, con el foco dentro y con la pestaña oculta; con acciones o `color="danger"` es de 10 s. Por encima de cinco avisos se retira el más antiguo que no sea persistente.
+- **Un aviso da tiempo a leerlo.** El plazo de `UIToast` se detiene con el puntero encima, con el foco dentro y con la pestaña oculta, y con él el de toda la pila, para que ninguno se mueva bajo el puntero; con acciones o `color="danger"` es de 10 s. Por encima de cinco avisos se retira el más antiguo que no sea persistente ni se esté leyendo.
 - **El teclado respeta la escritura.** Una tecla pulsada durante una composición IME (`event.isComposing`) no elige ni cierra nada. Las flechas horizontales se invierten en RTL.
 - **Lo que se repite solo, se detiene solo.** Una petición automática que no trajo nada (el historial de `UIMessageScroller`) no se repite hasta que el lector vuelve a pedirla. Un temporizador compartido (la hora relativa de `UIMessage`) es uno para toda la página y se para con la pestaña oculta.
 - **Un modal entra cuando tiene algo que mostrar.** Mientras su contenido carga sólo se ven el fondo y un indicador en el centro, que se pueden cancelar; una vez a la vista no se vuelve a ocultar. Al cerrarse, lo que muestra no cambia hasta que termina la salida (`utils/frozen-dialog`).
@@ -288,15 +288,14 @@ Los estilos de los elementos nativos van en la base, con `:where()`: especificid
 2. Dura 250 ms o menos: los clics durante una transición se pierden.
 3. No abras un modal ni un `<select>` con View Transition: en WebKit el modal no se pinta hasta el final y el `<select>` no abre.
 
-| Tipo             | Nombre                                          | Quién                                                                                                                             |
-| ---------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-modal-close` | `ui-modal`, `ui-drawer-left`, `ui-drawer-right` | Salida de `UIModal`, `UICommandPalette` y `UIDrawer`.                                                                             |
-| `ui-tab`         | `ui-tabs-indicator`                             | Indicador de `UITabs`, sólo el grupo que cambia (`data-ui-tabs-active`).                                                          |
-| `ui-toast-close` | `ui-toast`                                      | Salida de `UIToast`. No retiene los clics, porque cierra sola.                                                                    |
-| `ui-toast-swipe` | `ui-toast-right`, `ui-toast-left`               | Salida de `UIToast` al descartarlo con el dedo, desde donde se soltó. No retiene los clics.                                       |
-| `ui-table-sort`  | `match-element`, en cada fila                   | Filas de `UIDataTable` al ordenar, sólo en esa tabla, con 50 filas como máximo y sin desplazamiento propio. No retiene los clics. |
-| `ui-theme`       | Ninguno: el fundido de la raíz                  | `UIThemeToggle`.                                                                                                                  |
-| `meeko-route`    | `ui-navigation-tabs-indicator`                  | Indicador de `UINavigationTabs`, sólo en la fila con un enlace actual.                                                            |
+| Tipo             | Nombre                                          | Quién                                                                                                                                              |
+| ---------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-modal-close` | `ui-modal`, `ui-drawer-left`, `ui-drawer-right` | Salida de `UIModal`, `UICommandPalette` y `UIDrawer`.                                                                                              |
+| `ui-tab`         | `ui-tabs-indicator`                             | Indicador de `UITabs`, sólo el grupo que cambia (`data-ui-tabs-active`).                                                                           |
+| `ui-toast-close` | `ui-toast-right`, `ui-toast-left`               | Salida de `UIToast` hacia el final de la línea, con su botón, su plazo o el dedo (desde donde se soltó). No retiene los clics, porque cierra sola. |
+| `ui-table-sort`  | `match-element`, en cada fila                   | Filas de `UIDataTable` al ordenar, sólo en esa tabla, con 50 filas como máximo y sin desplazamiento propio. No retiene los clics.                  |
+| `ui-theme`       | Ninguno: el fundido de la raíz                  | `UIThemeToggle`.                                                                                                                                   |
+| `meeko-route`    | `ui-navigation-tabs-indicator`                  | Indicador de `UINavigationTabs`, sólo en la fila con un enlace actual.                                                                             |
 
 **Sólo Chromium:** la salida de `UIPopover`, `UICombobox` y la lista de `UISelect` usa `allow-discrete`. Firefox y WebKit las cierran de golpe, porque cerrar con un clic fuera no se puede interceptar para envolverlo en una transición.
 

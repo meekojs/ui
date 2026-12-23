@@ -1,0 +1,81 @@
+<script lang="ts">
+	import type { Snippet } from '@meekojs/meeko'
+
+	import type { MessageClasses, MessageSlots } from '../../theme/base/message'
+
+	import { icons } from '../../utils/icons'
+	import { uiMessages } from '../../utils/messages'
+	import * as Icon from './Icon.meeko'
+
+	/** What goes inside the box of <UIAlert> and <UIToast>, which own the box itself: its place, its role and how it leaves. */
+	const props = defineProps<{
+		classes: MessageClasses
+		ui: MessageSlots
+		title?: string
+		description?: string
+		/** The role of the text alone, without the actions, where the box has none. */
+		textRole?: 'alert' | 'status'
+		icon?: Snippet<[]>
+		/** What follows the text. */
+		body?: Snippet<[]>
+		actions?: Snippet<[]>
+		dismiss?: boolean
+		closeLabel?: string
+	}>()
+
+	const emit = defineEmits<{ dismiss: [] }>()
+
+	const text = uiMessages().feedback
+
+	const slot = (name: keyof MessageClasses) => props.classes[name]?.({ class: props.ui[name] })
+</script>
+
+<template>
+	<span
+		if:when="props.icon"
+		aria-hidden="true"
+		bind:class="slot('icon')"
+	>
+		<render snippet="props.icon" />
+	</span>
+	<div bind:class="slot('content')">
+		<div
+			if:when="props.title || props.description"
+			bind:class="slot('message')"
+			bind:role="props.textRole"
+		>
+			<p
+				if:when="props.title"
+				bind:class="slot('title')"
+			>
+				{props.title}
+			</p>
+			<p
+				if:when="props.description"
+				bind:class="slot('description')"
+			>
+				{props.description}
+			</p>
+		</div>
+		<render
+			if:when="props.body"
+			snippet="props.body"
+		/>
+		<div
+			if:when="props.actions"
+			bind:class="slot('actions')"
+		>
+			<render snippet="props.actions" />
+		</div>
+	</div>
+	<button
+		if:when="props.dismiss"
+		type="button"
+		data-meeko-ui-message-dismiss
+		bind:class="slot('dismiss')"
+		bind:aria-label="props.closeLabel ?? text.close"
+		on:click="() => emit('dismiss')"
+	>
+		<Icon bind:path="icons.close" />
+	</button>
+</template>

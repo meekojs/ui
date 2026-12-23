@@ -62,7 +62,7 @@ test('UIAlert takes color="auto" and surface, which replaces the tone, the surfa
 	const [auto, custom, plain] = classesOf(html, 'section')
 	// The root of `auto` reads the accent of its parent and paints with it; its content declares the context.
 	assert.ok(auto.includes('tone-auto') && auto.includes('ui-paint-solid') && auto.includes('bg-tone-9') && !auto.some((name) => name.startsWith('ui-surface')))
-	assert.match(html, /<div class="[^"]*\bui-context-solid\b[^"]*"><p class="[^"]*">A<\/p>/, 'the content of the auto alert declares the context')
+	assert.match(html, /<div class="[^"]*\bui-context-solid\b[^"]*"><div><p class="[^"]*">A<\/p>/, 'the content of the auto alert declares the context')
 	for (const name of ['tone-custom', '[--ui-tone-source:var(--ui-surface-source)]', 'ui-paint-solid', 'bg-tone-9', 'text-tone-contrast']) assert.ok(custom.includes(name), name)
 	for (const name of ['tone-danger', 'ui-surface', 'ui-paint-soft', 'bg-tone-3', 'text-tone-11']) assert.ok(!custom.includes(name), `${name} gives way to the custom surface`)
 	assert.ok(plain.includes('ui-surface-neutral') && plain.includes('tone-neutral'))

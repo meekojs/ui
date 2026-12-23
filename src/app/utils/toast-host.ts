@@ -1,3 +1,4 @@
+import { toastSettled } from '../components/Toast/theme'
 import { modalTopAttribute } from './modal-dialog'
 
 /** The topmost modal dialog that is open: the one that <UIModal>, <UIDrawer> and <UICommandPalette> mark, else the last one of the document. */
@@ -31,6 +32,7 @@ export function mountToastHost(host: HTMLElement): () => void {
 		// No modal now, and none ever: the host has not moved.
 		if (!parent) return
 		if (host.parentNode !== parent) {
+			for (const toast of host.children) toast.setAttribute(toastSettled, '')
 			if (dialog) {
 				if (!home.parentNode) host.before(home)
 				dialog.append(host)

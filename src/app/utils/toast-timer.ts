@@ -4,6 +4,9 @@ export const toastDefaultDuration = 5000
 /** What a toast with `actions` or `color="danger"` stays when it has no `duration`: time to reach the action, or to read an error. */
 export const toastLongDuration = 10_000
 
+/** The longest delay of a browser timer: past it, `setTimeout` fires at once. */
+const longestDelay = 2 ** 31 - 1
+
 /** What decides how long a toast stays. */
 interface ToastDurationSource {
 	readonly duration?: number | undefined
@@ -12,9 +15,9 @@ interface ToastDurationSource {
 	readonly actions?: unknown
 }
 
-/** The milliseconds until a toast closes: its own `duration` always wins, even zero (which keeps it). */
+/** The milliseconds until a toast closes, zero if it stays: its own `duration` always wins, and one longer than a timer can count (`Infinity`) keeps it. */
 export function toastDuration({ duration, color, actions }: ToastDurationSource): number {
-	if (duration !== undefined) return Math.max(0, duration)
+	if (duration !== undefined && !Number.isNaN(duration)) return duration > longestDelay ? 0 : Math.max(0, duration)
 	return actions || color === 'danger' ? toastLongDuration : toastDefaultDuration
 }
 
@@ -22,54 +25,84 @@ export function toastDuration({ duration, color, actions }: ToastDurationSource)
 export type ToastHold = 'pointer' | 'focus' | 'swipe'
 
 export interface ToastTimer {
-	/** Holds or releases the timer for a reason: it runs only when nothing holds it and the page is visible. */
+	/** Whether the toast itself is under the pointer, has the focus or is being dragged. */
+	readonly held: boolean
+	/** Holds or releases the timers of the stack for a reason: they run only when nothing holds any of them and the page is visible. */
 	hold(reason: ToastHold, held: boolean): void
-	/** Stops the timer and releases the listener of the page; it does not start again. */
+	/** Runs or waits, by what holds the stack now. */
+	sync(): void
+	/** Stops the timer, which does not start again, and lets go of the stack and of the page. */
 	dispose(): void
 }
 
+/** What the toasts of a host share. */
+export interface ToastStack {
+	/** Their timers, by the ID of the toast. */
+	readonly timers: Map<number, ToastTimer>
+	/** What had the focus before it came into the toasts: it gets it back when the last one goes. */
+	returnTo: HTMLElement | null
+}
+
+export const createToastStack = (): ToastStack => ({ timers: new Map(), returnTo: null })
+
+interface ToastTimerOptions {
+	readonly page?: Pick<Document, 'addEventListener' | 'hidden' | 'removeEventListener'>
+	/** The timers of the stack, to which this one adds itself under `id`. */
+	readonly timers?: Map<number, ToastTimer>
+	readonly id?: number | undefined
+}
+
 /**
- * The auto-dismiss timer of a toast. It runs for `duration` ms in all, and pauses (keeping what is left) while the pointer is on
- * the toast, while it has the focus, and while the page is hidden: a reader who is in another tab does not find
- * the message gone. `duration` of zero or less never expires. `expire` runs once.
+ * The auto-dismiss timer of a toast. It runs for `duration` ms in all, and pauses (keeping what is left) while the page is
+ * hidden (a reader who is in another tab does not find the message gone) and while any toast of its stack is under the
+ * pointer, has the focus or is dragged: one that left would move the others from under the pointer. `duration` of zero or
+ * less never expires. `expire` runs once.
  */
-export function createToastTimer(duration: number, expire: () => void, page: Pick<Document, 'addEventListener' | 'hidden' | 'removeEventListener'> = document): ToastTimer {
+export function createToastTimer(duration: number, expire: () => void, { page = document, timers = new Map(), id = 0 }: ToastTimerOptions = {}): ToastTimer {
 	const holds = new Set<ToastHold>()
 	let remaining = Math.max(0, duration)
-	let timer: ReturnType<typeof setTimeout> | undefined
+	let pending: ReturnType<typeof setTimeout> | undefined
 	let started = 0
 	let disposed = false
 	const pause = (): void => {
-		if (timer === undefined) return
-		clearTimeout(timer)
-		timer = undefined
+		if (pending === undefined) return
+		clearTimeout(pending)
+		pending = undefined
 		remaining = Math.max(0, remaining - (Date.now() - started))
 	}
-	const sync = (): void => {
-		if (disposed) return
-		if (holds.size > 0 || page.hidden) return pause()
-		if (timer !== undefined || duration <= 0) return
-		started = Date.now()
-		timer = setTimeout(() => {
-			timer = undefined
-			disposed = true
-			page.removeEventListener('visibilitychange', sync)
-			expire()
-		}, remaining)
+	const syncStack = (): void => {
+		for (const other of timers.values()) other.sync()
 	}
-	page.addEventListener('visibilitychange', sync)
-	sync()
-	return {
+	const timer: ToastTimer = {
+		get held() {
+			return holds.size > 0
+		},
 		hold(reason, held) {
+			if (disposed) return
 			if (held) holds.add(reason)
 			else holds.delete(reason)
-			sync()
+			syncStack()
+		},
+		sync() {
+			if (page.hidden || [...timers.values()].some((other) => other.held)) return pause()
+			if (pending !== undefined || duration <= 0) return
+			started = Date.now()
+			pending = setTimeout(() => {
+				timer.dispose()
+				expire()
+			}, remaining)
 		},
 		dispose() {
+			if (disposed) return
 			disposed = true
-			clearTimeout(timer)
-			timer = undefined
-			page.removeEventListener('visibilitychange', sync)
+			clearTimeout(pending)
+			page.removeEventListener('visibilitychange', timer.sync)
+			timers.delete(id)
+			syncStack()
 		},
 	}
+	timers.set(id, timer)
+	page.addEventListener('visibilitychange', timer.sync)
+	timer.sync()
+	return timer
 }

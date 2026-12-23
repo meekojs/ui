@@ -55,7 +55,7 @@ async function render(context, template) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	await write('Icon', await readComponent('Icon'))
+	for (const internal of ['Icon', 'NoticeBody']) await write(internal, await readComponent(internal))
 	for (const name of components) await write(name, await readComponent(name))
 	const imports = components.map((name) => `import * as UI${name} from "./${name}.meeko"`).join('; ')
 	await write('Page', `<script lang="ts">${imports};${script}</script><template>${template}</template>`)
