@@ -13,8 +13,13 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Verificar
+  # Toda la CI sobre el commit que se publica, pruebas de navegador y Windows incluidos.
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Empaquetar
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -24,7 +29,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
@@ -36,11 +41,7 @@ jobs:
             echo "La etiqueta $GITHUB_REF_NAME no coincide con package.json ($version)." >&2
             exit 1
           fi
-      - run: bun run generate:check
-      - run: bun run build
-      - run: bun run check
-      - run: bun run lint
-      - run: bun run test:unit
+      # `prepack` construye `dist/`.
       - run: bun pm pack --destination "$RUNNER_TEMP/tarball"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -51,7 +52,7 @@ jobs:
   publish:
     name: Publicar en npm
     if: github.ref_type == 'tag'
-    needs: verify
+    needs: [ci, package]
     environment: npm
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -59,7 +60,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
@@ -76,11 +77,11 @@ jobs:
   publish-dry-run:
     name: Ensayar la publicación en npm
     if: github.ref_type != 'tag'
-    needs: verify
+    needs: [ci, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
