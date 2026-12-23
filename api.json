@@ -40,7 +40,7 @@
 			"group": "navigation",
 			"summary": "Account or workspace picker: the one in use, a panel with search, loading and a create action",
 			"since": "2.0.0",
-			"notes": "Props de `<UIAccountSwitcher>`, el selector de la cuenta u organización con la que trabaja la aplicación, para el lateral de un panel. Una fila dice cuál es la cuenta en uso (`current`: foto, nombre y una segunda línea) y abre un panel con las cuentas (`items`), la que está en uso marcada con `aria-current`. Elegir otra emite `choose` con ella y cierra el panel; cambiar de cuenta es cosa de la aplicación, que actualiza `current`. Elegir la que ya está en uso sólo cierra el panel.\n\nCon `searchFrom` cuentas o más (8 por defecto) el panel pone un campo de búsqueda, que filtra por nombre y segunda línea sin distinguir mayúsculas ni tildes. La lista puede cargarse al abrir: con `loadOnOpen`, el panel emite `load` al abrirse si aún no hay cuentas o si la carga falló, y la aplicación responde con `loading`, `items` o `error`. `loading` pinta una nota de carga mientras no hay cuentas (con cuentas, la lista se anuncia ocupada), `error` un aviso con un botón que emite `load` de nuevo, y sin cuentas dice que no hay ninguna. Con `createLabel` el panel acaba en una acción, que emite `create`. Las flechas, `Inicio` y `Fin` mueven el foco por la lista, Escape cierra el panel y devuelve el foco a la fila. `ui` añade clases a sus slots: `base`, `trigger`, `text`, `name`, `description`, `icon`, `popover`, `panel`, `search`, `list`, `item`, `option`, `check`, `status` y `action`.",
+			"notes": "El selector de la cuenta u organización con la que trabaja la aplicación, para el lateral de un panel. Una fila dice cuál está en uso (`current`) y abre un panel con las demás. Con `<UISidebar>`, usa su prop `accounts`.\n\nEl componente no cambia de cuenta: emite `choose` y la aplicación actualiza `current`. Con `searchFrom` cuentas o más (8) aparece un buscador, por nombre y segunda línea, sin distinguir mayúsculas ni tildes.\n\nLa lista puede cargarse al abrir: con `loadOnOpen` emite `load` y la aplicación responde con `loading`, `items` o `error`. Con `createLabel` el panel acaba en una acción para crear.\n\n**Accesibilidad.** La fila es un botón que nombra la cuenta en uso y para qué sirve, y la cuenta actual lleva `aria-current`. Las flechas, `Inicio` y `Fin` recorren las cuentas (en el buscador, `Inicio` y `Fin` mueven el cursor); `Esc` cierra y devuelve el foco a la fila. El error se anuncia como `alert`; la carga y la lista vacía, como `status`.",
 			"attributes": true,
 			"props": [
 				{"name":"current","type":"UIAccount","description":"La cuenta en uso, la que dice la fila; sin ella, la fila pide elegir una. No hace falta que esté en `items`, que puede cargarse al abrir.","control":"none"},
@@ -63,9 +63,9 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"choose","params":["account"]},
-				{"name":"create","params":[]},
-				{"name":"load","params":[]}
+				{"name":"choose","description":"Al elegir una cuenta distinta de la actual, con el panel ya cerrado; lleva la cuenta.","params":["account"]},
+				{"name":"create","description":"Al pulsar la acción de `createLabel`, con el panel ya cerrado.","params":[]},
+				{"name":"load","description":"Con `loadOnOpen`, al abrir el panel si no hay cuentas o la carga falló; y al pulsar el botón de reintentar del error.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-account-switcher"},
@@ -1736,14 +1736,14 @@
 			"group": "structure",
 			"summary": "Site footer",
 			"since": "1.8.0",
-			"notes": "Props de `<UIFooter>`: marca y descripción, columnas de enlaces (`groups`), una fila de enlaces (`items`) y una línea legal. Sus snippets son `brand`, `about`, `actions`, `legal` e `icon` (el icono de un enlace, con el enlace). `ui` añade clases a sus slots: `base`, `inner`, `about`, `actions`, `groups`, `title`, `groupDescription`, `list`, `link` (cada enlace de las columnas y de la fila), `icon`, `legal`, `legalText` (el contenido del snippet `legal`) y `legalNav`. Desde `1.16`, los demás atributos (`id`, `data-*`, `aria-*`…) llegan al `<footer>`.",
+			"notes": "El pie de una web: la marca y su descripción, columnas de enlaces (`groups`) y una fila final con la línea legal y más enlaces (`items`).\n\nCada parte se pinta sólo si le das contenido. Por debajo de 48rem las dos zonas se apilan. Los demás atributos (`id`, `data-*`, `aria-*`) llegan al `<footer>`.\n\n**Accesibilidad.** Las columnas son un `<nav>` llamado `label` y la fila de `items`, otro llamado `legalLabel`: dos navegaciones necesitan nombres distintos.",
 			"attributes": true,
 			"props": [
-				{"name":"brand","type":"UIBrand","description":"Marca; el snippet `brand` la sustituye.","control":"none"},
+				{"name":"brand","type":"UIBrand","description":"La marca, sobre la descripción: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.","control":"none"},
 				{"name":"description","type":"string","description":"Texto bajo la marca; el snippet `about` lo sustituye.","control":"text"},
-				{"name":"groups","type":"readonly UIFooterGroup[]","description":"Columnas de enlaces.","control":"none","shape":"{title, description?, items}[]"},
-				{"name":"items","type":"readonly UIFooterItem[]","description":"Fila de enlaces, sin columnas.","control":"none"},
-				{"name":"label","type":"string","description":"`aria-label` de la navegación de las columnas.","control":"text"},
+				{"name":"groups","type":"readonly UIFooterGroup[]","description":"Las columnas de enlaces, cada una con su `title`, sus `items` y, si quieres, una `description`.","control":"none","shape":"{title, description?, items}[]"},
+				{"name":"items","type":"readonly UIFooterItem[]","description":"Los enlaces de la fila final, junto al texto legal; no van en columnas.","control":"none"},
+				{"name":"label","type":"string","description":"Nombre accesible de la navegación de las columnas (`aria-label`); por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"legalLabel","type":"string","description":"`aria-label` de la fila de enlaces `items`, que es otra navegación y necesita su propio nombre. Por defecto, «Enlaces legales»; sin `groups`, la fila usa `label`.","since":"1.16.0","control":"text"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo del contenido, como en `<UIContainer>`; `\"2xl\"` por defecto, el de `<UILayoutDocs>`.","default":"2xl","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"size","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Nombre anterior de `width`; `width` gana.","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
@@ -1752,11 +1752,11 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"brand","params":[]},
-				{"name":"about","params":[]},
-				{"name":"actions","params":[]},
-				{"name":"legal","params":[]},
-				{"name":"icon","params":["item"],"since":"1.16.0"}
+				{"name":"brand","description":"La marca, en lugar de la prop `brand`.","params":[]},
+				{"name":"about","description":"Bajo la marca, en lugar del párrafo de `description`.","params":[]},
+				{"name":"actions","description":"Bajo la descripción: botones de contacto, redes sociales.","params":[]},
+				{"name":"legal","description":"El texto de la fila final, antes de los enlaces de `items`: el aviso de derechos o la licencia.","params":[]},
+				{"name":"icon","description":"El icono de cada enlace con `icon`, tras su texto, en lugar del trazo SVG; recibe el enlace.","params":["item"],"since":"1.16.0"}
 			],
 			"events": [],
 			"parts": [
@@ -1802,14 +1802,14 @@
 			"group": "structure",
 			"summary": "Site header",
 			"since": "1.8.0",
-			"notes": "Props de `<UIHeader>`: una barra de altura fija (`--ui-header-height`) con marca, enlaces y acciones. En una pantalla estrecha los enlaces pasan a un menú nativo con `popover`, sin JavaScript y sin mover la página, o, con `menuMode=\"drawer\"`, a un panel modal. Sus snippets son `brand`, `nav`, `actions`, `menu` e `icon` (el icono de un enlace, con el enlace y si se pinta en el menú). `ui` añade clases a sus slots: `base`, `bar`, `nav`, `link` (cada enlace de la barra y del menú), `actions`, `toggle`, `menu` y `menuNav`, y, con `menuMode=\"drawer\"`, los del panel: `menuHeading`, `menuTitle`, `menuClose` y `menuBody`. Desde `1.16`, los demás atributos (`id`, `data-*`, `aria-*`…) llegan al `<header>`: `data-theme=\"dark\"` hace de la barra y de su menú una isla del tema oscuro.",
+			"notes": "La cabecera de una web: una barra de alto fijo (`--ui-header-height`) con la marca, los enlaces y las acciones. Para la navegación de una aplicación, `<UISidebar>`.\n\nPor debajo de 48rem los enlaces pasan a un menú que se abre sin JavaScript: un desplegable o, con `menuMode=\"drawer\"`, un panel modal. Las acciones siguen en la barra. Si los enlaces no caben, se desplazan en horizontal.\n\nLos demás atributos (`id`, `data-*`, `aria-*`) llegan al `<header>`: `data-theme=\"dark\"` hace de la barra y de su menú una isla del tema oscuro.\n\n**Accesibilidad.** Es un `<header>` con un `<nav>` llamado `label`, y el enlace actual lleva `aria-current=\"page\"`. El botón del menú se llama `menuLabel`. El desplegable se cierra con `Esc` y al pulsar fuera, sin retener el foco; el panel lo retiene.",
 			"attributes": true,
 			"props": [
-				{"name":"brand","type":"UIBrand","description":"Marca; el snippet `brand` la sustituye.","control":"none"},
-				{"name":"items","type":"readonly UIHeaderItem[]","description":"Enlaces principales; el snippet `nav` los sustituye en pantallas anchas.","control":"none"},
+				{"name":"brand","type":"UIBrand","description":"La marca, al inicio de la barra: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.","control":"none"},
+				{"name":"items","type":"readonly UIHeaderItem[]","description":"Los enlaces de la barra y del menú estrecho, en orden; el snippet `nav` los sustituye sólo en la barra.","control":"none"},
 				{"name":"current","type":"string","description":"Ruta actual, para marcar el enlace con `aria-current=\"page\"`.","control":"text"},
-				{"name":"label","type":"string","description":"`aria-label` de la navegación.","control":"text"},
-				{"name":"menuLabel","type":"string","description":"`aria-label` del botón del menú en pantallas estrechas; con `menuMode=\"drawer\"`, también el título del panel.","control":"text"},
+				{"name":"label","type":"string","description":"Nombre accesible de la navegación (`aria-label`); por defecto, el de los mensajes de UI.","control":"text"},
+				{"name":"menuLabel","type":"string","description":"Nombre accesible del botón del menú y de su navegación y, con `menuMode=\"drawer\"`, título del panel; por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"menuMode","type":"dropdown | drawer","description":"Cómo se abre el menú de las pantallas estrechas: `\"dropdown\"` (por defecto) es un desplegable bajo la barra, que no retiene el foco ni lleva botón de cerrar; `\"drawer\"` lo abre en un `<UIDrawer>` modal que retiene el foco, con título (`menuLabel`), botón de cerrar (texto `header.close` de `ui.messages`) y cierre con Escape o al pulsar fuera; `menuSide` elige el lado. En un panel, las clases de `ui.menu` van al `<dialog>`, `ui.menuHeading`, `ui.menuTitle`, `ui.menuClose` y `ui.menuBody`, a sus partes, y `ui.menuNav` y `ui.link` se aplican como en el desplegable. Admite `ui.defaults.header.menuMode`.","default":"dropdown","since":"1.18.0","control":"select","options":["dropdown","drawer"]},
 				{"name":"menuSide","type":"start | end","description":"Lado por el que entra el panel con `menuMode=\"drawer\"`: `\"end\"` (por defecto, el del botón del menú) o `\"start\"`, como `side` de `<UISidebar>`.","default":"end","since":"1.18.0","control":"select","options":["start","end"]},
 				{"name":"sticky","type":"boolean","description":"Se queda fija arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
@@ -1821,11 +1821,11 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"brand","params":[]},
-				{"name":"nav","params":[]},
-				{"name":"actions","params":[]},
-				{"name":"menu","params":[]},
-				{"name":"icon","params":["item","menu"],"since":"1.16.0"}
+				{"name":"brand","description":"La marca al inicio de la barra, en lugar de la prop `brand`.","params":[]},
+				{"name":"nav","description":"La navegación de la barra en pantallas anchas, en lugar de los enlaces de `items`; el menú estrecho sigue pintando `items`.","params":[]},
+				{"name":"actions","description":"Al final de la barra, antes del botón del menú: el selector de tema, un botón de acceso.","params":[]},
+				{"name":"menu","description":"Contenido extra del menú de las pantallas estrechas, tras sus enlaces.","params":[]},
+				{"name":"icon","description":"El icono de cada enlace con `icon`, en lugar del trazo SVG; recibe el enlace y si se pinta en el menú.","params":["item","menu"],"since":"1.16.0"}
 			],
 			"events": [],
 			"parts": [
@@ -2176,10 +2176,10 @@
 			"group": "structure",
 			"summary": "Access screen shell: centered form, optional card and split aside",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutAuth>`, el armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña, verificación y un onboarding de un paso. La página mide al menos la altura de la ventana y tiene el contenido (la `<UIPage>` de cada página, que pinta el único `<main>`, con un enlace para saltar a ella) centrado, en vertical y en horizontal, en una columna estrecha; si el formulario es más alto que la ventana, la columna crece y la página se desplaza.\n\nLos snippets son `brand` (la marca sobre el formulario), `heading` (un texto común a todas las pantallas; el título de cada una va en su `<UIPage>`), el snippet por defecto (la `<UIPage>` con el formulario), `footer` (bajo el formulario: el enlace a registro o a iniciar sesión, los términos), `header` (una franja arriba de la columna, por ejemplo «Volver al sitio» y el selector de idioma o de tema; sin landmark propio) y `aside` (sólo con `layout=\"split\"`). El orden del documento es cabecera, marca, encabezado, formulario, pie y panel, sea cual sea `asideSide`.\n\nCon `layout=\"split\"`, desde el punto de ruptura `desktop` la página son dos mitades a toda la altura: el formulario centrado en la suya y, en la otra, el `<aside>` (una imagen, una cita, las ventajas del producto), que queda fijo a la altura de la ventana si el formulario es más alto. Por debajo de `desktop` el panel se oculta y la pantalla es la de `centered`. `asideSide` elige el lado del panel (`end` por defecto) sin cambiar el orden del documento.\n\n`variant=\"card\"` pone la marca, el encabezado y el formulario sobre la superficie de una `<UICard>` (su receta, `cardTheme`) y el fondo de la página en la superficie tenue de `<UISection variant=\"muted\">`; el pie queda fuera de la tarjeta, debajo. `width` es el ancho máximo de la columna del formulario, con los pasos de `<UIContainer>` (el menor, `sm`, mide 40rem); sin él es la variable `--ui-layout-auth-width`, de 26rem por defecto, que una aplicación puede declarar. `gutter` es el margen lateral mínimo y `align` la alineación de la marca, el encabezado y el pie.\n\n`mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `main`, `column` (la columna del formulario), `panel` (lo que agrupa marca, encabezado y formulario: la tarjeta con `variant=\"card\"`), `brand`, `heading`, `content`, `footer` y `aside`.",
+			"notes": "El armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña o un primer paso de bienvenida. Centra el formulario en una columna estrecha, a toda la altura de la ventana; para una web con cabecera y pie, `<UILayoutDefault>`.\n\nEl formulario es la `<UIPage>` de cada página. Con `layout=\"split\"` y el snippet `aside`, desde 75rem la pantalla son dos mitades; por debajo el panel se oculta. `asideSide` cambia su lado, no el orden del documento, y `variant=\"card\"` pone el formulario en una tarjeta.\n\nEl ancho de la columna es `--ui-layout-auth-width` (26rem) o, con `width`, el de `<UIContainer>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido, y el único `<main>` lo pinta `<UIPage>`. La franja `header` no es un landmark, y `aside` es un `<aside>`.",
 			"attributes": true,
 			"props": [
-				{"name":"layout","type":"centered | split","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["centered","split"]},
+				{"name":"layout","type":"centered | split","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde 75rem, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["centered","split"]},
 				{"name":"asideSide","type":"start | end","description":"Lado del panel `aside` con `layout=\"split\"`: `start` o `end`; `\"end\"` por defecto. Sólo cambia las columnas, no el orden del documento.","default":"end","control":"select","options":["start","end"]},
 				{"name":"variant","type":"plain | card","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["plain","card"]},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
@@ -2191,12 +2191,12 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"brand","params":[]},
-				{"name":"heading","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]},
-				{"name":"aside","params":[]}
+				{"name":"header","description":"Una franja arriba de la columna: «Volver al sitio», el selector de idioma o de tema.","params":[]},
+				{"name":"brand","description":"La marca, sobre el formulario.","params":[]},
+				{"name":"heading","description":"Un texto común a todas las pantallas, entre la marca y el formulario; el título de cada una va en su `<UIPage>`.","params":[]},
+				{"name":"default","description":"La `<UIPage>` de cada página, con el formulario.","params":[]},
+				{"name":"footer","description":"Bajo el formulario: el enlace a registrarse o a entrar, los términos.","params":[]},
+				{"name":"aside","description":"La otra mitad con `layout=\"split\"`: una imagen, una cita, las ventajas del producto.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2221,25 +2221,25 @@
 			"group": "structure",
 			"summary": "Blog or article shell: header, reading column, optional aside, footer",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutBlog>`, el armazón de las páginas de un blog o de cualquier contenido editorial: un artículo y también el listado de entradas. Es un `<UILayoutDefault>` (la zona `header`, el contenido, con un enlace para saltar a él, y la zona `footer`, que queda abajo aunque la página sea corta) cuyo contenido lleva una columna de lectura centrada y, si hay snippet `aside`, una columna lateral.\n\nLos snippets son `header` y `footer` (las zonas del sitio, `<div>` sin landmark propio: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`), el snippet por defecto (la `<UIPage>` de cada página, que pinta el único `<main>`: un `<UIBlogArticle>` o la lista de entradas, `<UIBlogPosts>`), `aside` (la columna lateral: un `<UITableOfContents>`, el autor, compartir) y `after` (lo que va tras el contenido: anterior y siguiente, relacionados, comentarios). El orden del documento es cabecera, cuerpo, lateral, `after` y pie, sea cual sea `asideSide`.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de la columna de lectura (`md`, 48rem, por defecto) y su margen lateral. Desde el punto de ruptura `desktop`, `aside` va en una columna de `--ui-page-aside-width` (la de `<UILayoutDocs>`) junto a la de lectura, a su `asideSide` (`end` por defecto), pegada bajo la cabecera con scroll propio si no cabe, y el conjunto queda centrado; por debajo de `desktop` se oculta: para enseñar ahí el índice, un `<UITableOfContents layout=\"collapsible\">` dentro de la página.\n\n`sticky`, `mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `body` (la rejilla), `content`, `aside`, `after` y `collapsible` (el plegable de `asideLabel`), y los de `<UILayoutDefault>`: `base`, `skip`, `header`, `main` y `footer`.",
+			"notes": "El armazón de un blog o de cualquier contenido editorial, para una entrada y para el listado. Es un `<UILayoutDefault>` con una columna de lectura centrada y, si quieres, una lateral. Para una documentación con navegación, `<UILayoutDocs>`.\n\nEl contenido es la `<UIPage>` de cada página, con un `<UIBlogArticle>` o un `<UIBlogPosts>`. Desde 75rem, `aside` va junto a la columna de lectura, fija bajo la cabecera; por debajo se oculta, salvo que des `asideLabel`, que la ofrece en un plegable sobre el texto.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de la columna de lectura (`md`, 48rem) y su margen. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva el enlace para saltar al contenido. Las zonas `header` y `footer` son `<div>`: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`.",
 			"attributes": true,
 			"props": [
 				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho de la columna de lectura, el de `<UIContainer>`; `\"md\"` (48rem) por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
-				{"name":"asideSide","type":"start | end","description":"Lado de la columna lateral (snippet `aside`): `start` o `end`; `\"end\"` por defecto. Por debajo del punto de ruptura `desktop` se oculta.","default":"end","control":"select","options":["start","end"]},
-				{"name":"asideLabel","type":"string","description":"Texto del resumen de un plegable con el snippet `aside` que aparece sobre la columna de lectura por debajo de `desktop`, donde la columna lateral se oculta (por ejemplo «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable), solo uno visible.","since":"2.0.0","control":"text"},
+				{"name":"asideSide","type":"start | end","description":"Lado de la columna lateral (snippet `aside`): `start` o `end`; `\"end\"` por defecto. Por debajo de 75rem se oculta.","default":"end","control":"select","options":["start","end"]},
+				{"name":"asideLabel","type":"string","description":"Texto del plegable que, por debajo de 75rem, ofrece el snippet `aside` sobre la columna de lectura (por ejemplo, «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable) y sólo se ve una.","since":"2.0.0","control":"text"},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
 				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"default","params":[]},
-				{"name":"aside","params":[]},
-				{"name":"after","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"header","description":"La cabecera del sitio, normalmente un `<UIHeader>`.","params":[]},
+				{"name":"default","description":"La `<UIPage>` de cada página: un `<UIBlogArticle>` o un `<UIBlogPosts>`.","params":[]},
+				{"name":"aside","description":"La columna lateral: un `<UITableOfContents>`, el autor, compartir.","params":[]},
+				{"name":"after","description":"Tras el contenido: anterior y siguiente, entradas relacionadas, comentarios.","params":[]},
+				{"name":"footer","description":"El pie del sitio, normalmente un `<UIFooter>`; queda abajo aunque la página sea corta.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2260,14 +2260,14 @@
 			"group": "structure",
 			"summary": "Chat app shell: `sidebar` (nav, accounts, user), list of conversations, top bar, messages, composer; one pane on phones (`model:detail`)",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutChat>`, el armazón de una pantalla de conversación, a la manera de una aplicación de mensajería: la barra lateral de la aplicación, la lista de conversaciones y la conversación. Ocupa exactamente la altura de la ventana (o la de su padre, con `embedded`) y no se desplaza por sí mismo: se desplazan la lista y los mensajes.\n\n- La barra lateral es la de `<UILayoutDashboard>`: con la prop `sidebar` el layout pinta una `<UISidebar>` con esas props (los grupos, la marca, las cuentas, el usuario) y enlaza su botón del menú, y el modelo `collapsed` la pliega. El snippet `sidebar` pinta una propia; con `sidebarId`, su `id`, la barra superior pinta el botón que abre su panel.\n- El snippet `list` es la lista de conversaciones (un `<UIConversations>`), bajo una barra con `listHeader`. Desde `lg` está junto a la conversación; por debajo sólo se ve una de las dos, la del modelo `detail`: ponlo en `true` al elegir una conversación. La barra superior lleva entonces el botón que vuelve a la lista, y el foco sigue a lo que aparece.\n- La conversación es la barra superior (`header`), la zona de mensajes (el snippet por defecto), que llena el resto de la altura, y el `composer`, anclado abajo con un relleno que respeta `env(safe-area-inset-bottom)`. La zona no tiene scroll propio: dentro va un `<UIMessageScroller>`, que la llena. Sin una conversación elegida, con `selected` en `false`, no hay `header` ni `composer`, y la zona es el sitio de un `<UIEmpty>`.\n\nPor defecto ocupa la ventana: en la zona de mensajes va una `<UIPage fill>`, que pinta el único `<main>`, y hay un enlace para saltar a ella. Con `embedded` la zona es una `<section>` (con `aria-label` si se da `label`), sin enlace para saltar ni `<UIPage>`: para ponerlo dentro de un `<UILayoutDashboard scroll=\"main\" flush>` o de un panel, que ya tienen el suyo.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de lectura de los mensajes y de la caja de envío (`md`, 48rem, por defecto). No hay un contenedor estrecho alrededor: la barra de desplazamiento queda en el borde de la columna y los dos se alinean con un margen lateral, la variable `--ui-layout-chat-margin`, que la zona de mensajes pasa a la lista de `<UIMessageScroller>` en `--ui-message-scroller-padding-inline`. La lista de conversaciones mide `--ui-layout-chat-list-width` (20rem). Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `list`, `listHeader`, `column`, `header`, `menu`, `back`, `main` y `composer`.",
+			"notes": "El armazón de una pantalla de conversación, como la de una aplicación de mensajería: la barra lateral, la lista de conversaciones y la conversación. Para una lista y un detalle dentro de una página, `<UISplitView>`.\n\nMide exactamente la ventana (o su padre, con `embedded`) y no se desplaza: se desplazan la lista (`<UIConversations>`) y los mensajes (`<UIMessageScroller>`). La barra lateral sale de la prop `sidebar`, con las props de `<UISidebar>`, o del snippet `sidebar`.\n\nDesde 64rem la lista y la conversación están juntas; por debajo se ve una, la del modelo `detail`: ponlo en `true` al elegir una conversación. Con `selected` en `false` no hay `header` ni `composer`, y la zona de mensajes queda para un `<UIEmpty>`.\n\nLa lista mide `--ui-layout-chat-list-width` (20rem). `width` y `gutter`, los de `<UIContainer>`, dan el ancho de lectura de los mensajes y de la caja de envío.\n\n**Accesibilidad.** Sin `embedded`, la zona de mensajes lleva una `<UIPage fill>`, que pinta el `<main>`, y hay un enlace para saltar a ella; con `embedded` es una `<section>` llamada `label`. Al pasar de la lista a la conversación y al volver, el foco sigue a lo que aparece.",
 			"attributes": true,
 			"props": [
 				{"name":"sidebar","type":"Omit<UISidebarProps, 'bar'>","description":"La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`… Su botón para pantallas estrechas va en la barra superior, sin `sidebarId`. El snippet `sidebar` la sustituye.","control":"none"},
 				{"name":"selected","type":"boolean","description":"Hay una conversación elegida; con `false` no se pintan `header` ni `composer`, y la zona de mensajes queda para un estado vacío. `true` por defecto.","default":"true","since":"2.0.0","control":"boolean"},
 				{"name":"listLabel","type":"string","description":"Nombre accesible de la zona `list`; por defecto, `conversations.label` de los mensajes.","since":"2.0.0","control":"text"},
 				{"name":"backLabel","type":"string","description":"Nombre accesible del botón que vuelve a la lista; por defecto, `splitView.back` de los mensajes.","since":"2.0.0","control":"text"},
-				{"name":"embedded","type":"boolean","description":"Llena a su padre (`h-full`) en vez de la ventana, con la zona de mensajes como `<section>` y sin enlace para saltar; `false` por defecto.","default":"false","control":"boolean"},
+				{"name":"embedded","type":"boolean","description":"Llena la altura de su padre en vez de la de la ventana, con la zona de mensajes como `<section>` y sin enlace para saltar; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho de lectura de los mensajes y de la caja de envío, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo de los mensajes y de la caja de envío, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"sidebarId","type":"string","description":"`id` de la `<UISidebar>` de la zona `sidebar`: la barra superior pinta, en una pantalla estrecha, el botón que abre su panel.","control":"text"},
@@ -2312,7 +2312,7 @@
 			"group": "structure",
 			"summary": "Admin panel shell: sidebar, top bar, content",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutDashboard>`, el armazón estándar de un panel de administración: la zona `sidebar` (una `<UISidebar>`) a toda la altura de la ventana, la barra superior (`header`) sobre la columna de contenido y el contenido (la `<UIPage>` de cada página, que pinta el único `<main>`) con un enlace para saltar a él. La barra superior es un `<header>` que pinta el propio layout, con el contenido del snippet `header`; la zona `sidebar` se pinta tal cual, para que la `<UISidebar>` sea hija directa de la fila.\n\nCon la prop `sidebar` (desde 2.0.0) el layout pinta la `<UISidebar>` con esas props (los grupos, la marca, las cuentas, el usuario) y enlaza su botón del menú; el modelo `collapsed` la pliega. El snippet `sidebar` pinta una propia.\n\n`scroll` decide qué se desplaza. Con `\"page\"` (por defecto) es el documento: la barra superior se queda fija (`position: sticky`) y la lateral ya lo es por sí misma, y se conserva la restauración del scroll del router, los anclajes y el comportamiento del navegador móvil. Con `\"main\"` el armazón mide exactamente la ventana y sólo se desplaza el contenido, para las pantallas que llenan la altura (tablas, chat); esa zona lleva `data-meeko-scroll`, con lo que el router la sube al navegar y le devuelve su posición al volver atrás, como a la ventana.\n\n`width` y `gutter` dan al contenido el ancho y los márgenes de `<UIContainer>` (todo el ancho, por defecto); la barra superior ocupa siempre todo el ancho, con el mismo margen de `gutter` (con `\"none\"`, el de `\"md\"`). Con `flush` no hay margen lateral ni relleno vertical y el contenido ocupa toda la altura, para tablas o paneles a sangre (con `<UIPage fill>`). El snippet `subheader` (desde 1.18.0) pinta una segunda fila a todo el ancho bajo el título, dentro de la misma barra fija, para pestañas o una subnavegación; el botón del panel lateral se queda en la primera fila y, sin el snippet `header`, la barra existe igualmente. Con `sidebarId`, el `id` de la `<UISidebar id=\"…\" bind:bar=\"false\">` de la zona `sidebar`, la barra superior pinta, sólo en una pantalla estrecha, el botón que abre su panel; sin el snippet `header`, la barra existe sólo entonces. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `column` (la columna de la barra superior y el contenido), `header`, `subheader`, `menu`, `main` y `content`.",
+			"notes": "El armazón de un panel de administración: la barra lateral a toda la altura, la barra superior y el contenido. Para una web pública, `<UILayoutDefault>`.\n\nCon la prop `sidebar` pinta la `<UISidebar>` y enlaza su botón del menú (modelo `collapsed` para plegarla); el snippet `sidebar` pone una propia, y con `sidebarId` la barra superior pinta el botón que la abre en pantallas estrechas. El contenido es la `<UIPage>` de cada página.\n\nCon `scroll=\"page\"` se desplaza el documento y la barra superior queda fija. Con `\"main\"` el armazón mide la ventana y sólo se desplaza el contenido, para tablas o chats; el router restaura igual su posición.\n\n`width` y `gutter` son los de `<UIContainer>` (por defecto, todo el ancho). `flush` quita los márgenes para paneles a sangre, con `<UIPage fill>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** La barra superior es un `<header>`, hay un enlace para saltar al contenido y el único `<main>` lo pinta `<UIPage>`.",
 			"attributes": true,
 			"props": [
 				{"name":"sidebar","type":"Omit<UISidebarProps, 'bar'>","description":"La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`… Su botón para pantallas estrechas va en la barra superior, sin `sidebarId`. El snippet `sidebar` la sustituye.","control":"none"},
@@ -2354,7 +2354,7 @@
 			"group": "structure",
 			"summary": "Site shell: sticky or overlaid header, optional sidebar, content, footer",
 			"since": "1.15.0",
-			"notes": "Props de `<UILayoutDefault>`, el armazón de una web normal a todo el ancho de la ventana (la portada, los servicios, el contacto): la zona `header`, con la barra de navegación, la zona `sidebar` (opcional: la fila de una `<UISidebar>` y el contenido, que se apilan en una pantalla estrecha), el contenido, con un enlace para saltar a él, y la zona `footer`, que queda abajo aunque la página sea corta. El contenido es la `<UIPage>` de cada página, que pinta el único `<main>`. Las zonas son `<div>`: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`, que pintan su propio `<header>` y `<footer>`. Cada página decide el ancho de su contenido, con `<UIContainer>` o `<UISection>`.\n\nDesde 2.0.0, `sticky` (por defecto) deja la zona `header` arriba al desplazarse; la fija el propio layout, así que sirve igual con `<UIHeader>` que con un `<header>` propio. `overlay` quita la cabecera del flujo y la pone, transparente y sin borde, encima del principio del contenido (el hero): sin `sticky` se va con la página, y con `sticky` queda fija, transparente mientras la página está arriba y con su fondo y borde normales en cuanto se desplaza (el estado es el atributo `data-scrolled` de la raíz, que se pone al hidratar; sin JavaScript queda transparente). Con `overlay`, la primera sección reserva el alto de la cabecera (`offsetHeader` de `<UISection>`) y, si el hero es oscuro, `<UIHeader data-theme=\"dark\">` da el texto claro.\n\nLos demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `body` (la fila de la zona `sidebar` y el contenido), `main` (la zona del contenido) y `footer`.",
+			"notes": "El armazón de una web normal a todo el ancho (portada, servicios, contacto): cabecera, contenido y pie, y una barra lateral opcional. Para una página de venta sin navegación, `<UILayoutLanding>`; para un panel, `<UILayoutDashboard>`.\n\nEl contenido es la `<UIPage>` de cada página, y su ancho lo decide ella, con `<UIContainer>` o `<UISection>`. El pie queda abajo aunque la página sea corta, y la barra lateral se apila sobre el contenido por debajo de 54rem.\n\nLa cabecera se queda arriba al desplazarse (`sticky`). Con `overlay` va transparente sobre el principio del contenido: la primera sección reserva su alto con `offsetHeader` de `<UISection>` y, sobre un fondo oscuro, `<UIHeader data-theme=\"dark\">` da el texto claro. Con las dos, recupera su fondo al desplazarse; sin JavaScript sigue transparente.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido. Las zonas son `<div>`: el landmark lo pone lo que llevan dentro.",
 			"attributes": true,
 			"props": [
 				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","since":"2.0.0","control":"boolean"},
@@ -2365,10 +2365,10 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"sidebar","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"header","description":"La cabecera del sitio, normalmente un `<UIHeader>`.","params":[]},
+				{"name":"sidebar","description":"Una `<UISidebar>`, en una fila junto al contenido.","params":[]},
+				{"name":"default","description":"La `<UIPage>` de cada página.","params":[]},
+				{"name":"footer","description":"El pie del sitio, normalmente un `<UIFooter>`.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2385,7 +2385,7 @@
 			"group": "structure",
 			"summary": "Documentation shell: navigation, article, table of contents",
 			"since": "2.0.0",
-			"notes": "Props de `<UILayoutDocs>`, el armazón de una documentación: un enlace para saltar al contenido, la navegación, el artículo y su índice. El contenido es la `<UIPage>` de cada página, que pinta el único `<main>`. Sus snippets son `header`, `notices` (avisos bajo la cabecera), `bar`, `sidebar`, `aside` y `footer`. `sidebar` y `aside` se ocultan en pantallas estrechas: `bar` es la barra que entonces lleva el `<UIDrawer>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `notices`, `bar`, `body`, `sidebar`, `main` (la columna del artículo) y `aside`.",
+			"notes": "El armazón de una documentación: la navegación, el artículo y su índice, en columnas. Para un blog, `<UILayoutBlog>`.\n\nEl contenido es la `<UIPage>` de cada página. Por debajo de 75rem se oculta `aside`, y por debajo de 54rem, `sidebar`: ahí se ve `bar`, una barra fija para el botón de un `<UIDrawer>` con la navegación. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido, el único `<main>` lo pinta `<UIPage>` y el índice va en un `<aside>`. La columna de `sidebar` es un `<div>`: pon dentro una navegación, como `<UINavigationTree>`.",
 			"attributes": true,
 			"props": [
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
@@ -2394,13 +2394,13 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"header","params":[]},
-				{"name":"notices","params":[]},
-				{"name":"bar","params":[]},
-				{"name":"sidebar","params":[]},
-				{"name":"aside","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"default","description":"La `<UIPage>` de cada página, con el artículo.","params":[]},
+				{"name":"header","description":"La cabecera del sitio.","params":[]},
+				{"name":"notices","description":"Avisos bajo la cabecera.","params":[]},
+				{"name":"bar","description":"La barra que se ve en pantallas estrechas, donde `sidebar` se oculta.","params":[]},
+				{"name":"sidebar","description":"La columna de navegación, normalmente un `<UINavigationTree>`.","params":[]},
+				{"name":"aside","description":"La columna del índice, normalmente un `<UITableOfContents>`.","params":[]},
+				{"name":"footer","description":"El pie, bajo las columnas.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2419,7 +2419,7 @@
 			"group": "structure",
 			"summary": "Sales page shell without navigation: full-bleed content, sticky action bar, footer",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutLanding>`, el armazón de una página de venta o de publicidad, a todo el ancho de la ventana. No tiene cabecera ni navegación, para que nada saque a quien la lee de su única acción: el contenido va a sangre, con un enlace para saltar a él, y la zona `footer` queda abajo aunque la página sea corta. Para una web con su barra de navegación, también sobre un hero, está `<UILayoutDefault>`.\n\nEl snippet `action` es la acción de la página en una barra que se queda al pie de la ventana y, al final, descansa sobre el pie. El contenido es la `<UIPage>` de la página, que pinta el único `<main>`, y no tiene ancho máximo ni relleno: cada sección decide el suyo con `<UISection>`. La zona `footer` es un `<div>`: el landmark lo pone lo que lleva dentro, como `<UIFooter>`.\n\nLos demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `main` (la zona del contenido), `action` y `footer`.",
+			"notes": "El armazón de una página de venta o de publicidad, a todo el ancho. No tiene cabecera ni navegación, para que nada aparte de la única acción; para una web con barra de navegación, también sobre un hero, `<UILayoutDefault>`.\n\nEl contenido es la `<UIPage>` de la página y va a sangre: cada `<UISection>` decide su ancho. El snippet `action` queda al pie de la ventana y, al final de la página, descansa sobre el pie. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido y el único `<main>` lo pinta `<UIPage>`. El `footer` es un `<div>`: el landmark lo pone lo que lleva dentro, como `<UIFooter>`.",
 			"attributes": true,
 			"props": [
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
@@ -2523,22 +2523,22 @@
 			"group": "navigation",
 			"summary": "Suggests another language",
 			"since": "1.8.0",
-			"notes": "Props de `<UILocaleSuggestion>`: un aviso flotante que ofrece otro idioma, escrito en ese idioma, sin mover la página. La aplicación decide cuándo pintarlo (tras montar, para no desajustar la hidratación) y atiende el evento `stay`, porque recordar la elección no es cosa de UI. `ui` añade clases a sus slots: `base`, `icon`, `message`, `actions`, `go` y `stay`.",
+			"notes": "Un aviso flotante que ofrece al visitante la página en otro idioma, escrito en ese idioma y sin mover la página. Para cambiar de idioma a voluntad, `<UILocaleSwitcher>`.\n\nLa aplicación decide cuándo pintarlo (mejor tras montar, para no desajustar la hidratación) y atiende `stay`: el aviso no recuerda la elección ni se oculta solo. Si no hay en `items` un idioma que ofrecer, no pinta nada.\n\n**Accesibilidad.** Es un `<aside>` llamado `label` cuyo mensaje es un `role=\"status\"`. Lleva el `lang` del idioma ofrecido cuando sus textos están en él.",
 			"attributes": false,
 			"props": [
-				{"name":"items","type":"readonly UILocaleItem[]","description":"Idiomas.","required":true,"control":"none"},
+				{"name":"items","type":"readonly UILocaleItem[]","description":"Los idiomas, cada uno con su `code`, su `label` y el destino de esta página; `current` marca el actual.","required":true,"control":"none"},
 				{"name":"suggested","type":"string","description":"Código del idioma que se ofrece; por defecto, el primero que no es el actual.","control":"text"},
-				{"name":"label","type":"string","description":"`aria-label` del aviso.","control":"text"},
-				{"name":"message","type":"string","description":"Texto del aviso.","control":"text"},
-				{"name":"goLabel","type":"string","description":"Texto del enlace.","control":"text"},
-				{"name":"stayLabel","type":"string","description":"Texto del botón para quedarse.","control":"text"},
+				{"name":"label","type":"string","description":"Nombre accesible del aviso; por defecto, el texto del idioma ofrecido en los mensajes de UI.","control":"text"},
+				{"name":"message","type":"string","description":"La frase del aviso, en el idioma ofrecido; por defecto, la de los mensajes de UI.","control":"text"},
+				{"name":"goLabel","type":"string","description":"Texto del enlace que lleva a la página en el idioma ofrecido; por defecto, el de los mensajes de UI.","control":"text"},
+				{"name":"stayLabel","type":"string","description":"Texto del botón para seguir en el idioma actual; por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el aviso es un sólido de ese color, con el texto que más contraste le da, y lo que lleva dentro toma colores derivados de él, en lugar de los de la superficie elevada. Va en `--ui-surface-source`, con la clase `ui-surface`.","since":"1.15.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [],
 			"events": [
-				{"name":"stay","params":[]}
+				{"name":"stay","description":"Al pulsar el botón para seguir en el idioma actual; la aplicación lo oculta y guarda la elección.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-locale-suggestion"},
@@ -2575,7 +2575,7 @@
 			"summary": "Markdown editor, module `@meekojs/ui/editor`",
 			"since": "1.8.0",
 			"module": "@meekojs/ui/editor",
-			"notes": "Props de `<UIMarkdownEditor>`. El texto va en `model` y el modo en `model:mode`. `ui` añade clases a los slots de su marco: `base`, `bar`, `label`, `tools`, `modes`, `mode` (cada botón), `notice`, `surface`, `marker`, `markerText`, `markerLine`, `host` (donde se monta Crepe) y `code` (el área de texto). El contenido de Crepe se viste con CSS bajo la clase `ui-markdown-editor` de la raíz.",
+			"notes": "Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.\n\nNo está en el módulo principal: registra `@meekojs/ui/editor/module` e instala sus dependencias opcionales, como `@milkdown/crepe`. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.\n\nEl modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se insertan.\n\n**Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El modo se elige con dos botones con `aria-pressed`.",
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre accesible y etiqueta visible del editor.","required":true,"control":"text"},
@@ -2591,7 +2591,7 @@
 				{"name":"model:mode","type":"UIMarkdownEditorMode","default":"visual","control":"select","options":["code","visual"]}
 			],
 			"snippets": [
-				{"name":"tools","params":[]}
+				{"name":"tools","description":"Controles propios en la barra del editor, entre la etiqueta y los botones de modo.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2926,22 +2926,22 @@
 			"group": "navigation",
 			"summary": "Grouped side navigation",
 			"since": "1.8.0",
-			"notes": "Props de `<UINavigationTree>`, la navegación lateral: grupos que se pliegan con `<details>` nativo, enlace actual, iconos, código y destacados. Sus snippets son `item`, `icon` y `empty`. `ui` añade clases a sus slots: `base`, `group`, `title`, `titleText`, `chevron`, `list`, `link`, `label` y `empty`.",
+			"notes": "La navegación lateral de una documentación: grupos de enlaces que se pliegan, con el actual marcado. Para la navegación de una aplicación, `<UISidebar>`; para los encabezados de la página, `<UITableOfContents>`.\n\nCada grupo con título es un `<details>` nativo, que funciona sin JavaScript; empieza abierto salvo con `open: false`, y el que contiene la página actual, siempre. Con `bind:collapsible=\"false\"` o sin título no se pliega.\n\n**Accesibilidad.** Es un `<nav>` llamado `label` con una lista por grupo, y el enlace actual lleva `aria-current=\"page\"`. El mensaje sin grupos es un `role=\"status\"`.",
 			"attributes": false,
 			"props": [
-				{"name":"groups","type":"readonly UINavigationTreeGroup[]","description":"Grupos de enlaces.","required":true,"control":"none","shape":"{title?, icon?, items, open?}[]"},
+				{"name":"groups","type":"readonly UINavigationTreeGroup[]","description":"Los grupos, en orden: cada uno con sus `items` y, si quieres, `title`, `icon` y `open`.","required":true,"control":"none","shape":"{title?, icon?, items, open?}[]"},
 				{"name":"current","type":"string","description":"Ruta actual, para marcar el enlace con `aria-current=\"page\"`.","control":"text"},
-				{"name":"label","type":"string","description":"`aria-label` de la navegación.","control":"text"},
+				{"name":"label","type":"string","description":"Nombre accesible de la navegación (`aria-label`); por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"collapsible","type":"boolean","description":"Los grupos se pliegan; `true` por defecto.","default":"true","control":"boolean"},
-				{"name":"featuredLabel","type":"string","description":"Etiqueta de un enlace con `featured`.","control":"text"},
+				{"name":"featuredLabel","type":"string","description":"Texto de la etiqueta de un enlace con `featured`; por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"emptyText","type":"string","description":"Mensaje sin grupos; el snippet `empty` lo sustituye.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"item","params":["item","current"]},
-				{"name":"icon","params":["entry"]},
-				{"name":"empty","params":[]}
+				{"name":"item","description":"El interior de cada enlace, en lugar de su icono, su texto y su etiqueta; recibe el enlace y si es el actual.","params":["item","current"]},
+				{"name":"icon","description":"El icono de un grupo o de un enlace con `icon`, en lugar del trazo SVG; recibe el grupo o el enlace.","params":["entry"]},
+				{"name":"empty","description":"Lo que se ve sin grupos, en lugar de `emptyText`.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -3676,10 +3676,10 @@
 			"group": "structure",
 			"summary": "App sidebar",
 			"since": "1.15.0",
-			"notes": "Props de `<UISidebar>`, la barra lateral de una aplicación: una cabecera, una zona que se desplaza con los grupos de ítems y un pie. Se pliega a una columna de iconos (`collapsible=\"icon\"`, el tooltip de cada ítem lleva su texto) o se oculta (`\"offcanvas\"`); su estado es el modelo `collapsed` (`model:collapsed`). Bajo el punto de ruptura `sidebar` el panel se sustituye por una barra con el botón de un `<UIDrawer>` que lo lleva (modelo `open`). Con `persist` guarda el estado en una cookie, que el servidor puede leer para pintarlo bien desde el primer byte; con `shortcut`, `Ctrl`/`Cmd` + `B` lo pliega. Colócala en una fila (`flex`, o la zona `sidebar` de `<UILayoutDefault>` o de `<UILayoutDashboard>`): su ancho es lo que cambia. `ui` añade clases a sus slots: `base`, `panel`, `header`, `toggle`, `body`, `nav`, `group`, `groupTitle`, `list`, `item`, `link`, `icon`, `initial`, `label`, `badge`, `action`, `footer` y `bar` y, desde 1.16.0, a los del submenú: `submenu` (el `<details>`), `summary`, `chevron`, `sublist`, `flyout` (el panel flotante de la barra plegada) y `flyoutTitle`; y, desde 2.0.0, a los de `brand`, `accounts` y `user`: `brand`, `accounts` (la fila de la cuenta en la barra plegada), `identity`, `identityText`, `identityName`, `identityDescription`, `identityIcon` e `identityMenu`. Con `bar` en `false` la barra de las pantallas estrechas desaparece y el panel se abre desde fuera.",
+			"notes": "La barra lateral de una aplicación: una cabecera con la marca o las cuentas, los grupos de ítems en una zona que se desplaza y un pie con el usuario. Para el índice de una documentación, `<UINavigationTree>`; para el armazón entero de un panel, `<UILayoutDashboard>`, que la pinta con su prop `sidebar`.\n\nVa en una fila (`display: flex`, o la zona `sidebar` de `<UILayoutDefault>`): lo que cambia es su ancho. Se pliega a una columna de iconos (`collapsible=\"icon\"`, con el texto de cada ítem en un tooltip) o se oculta (`\"offcanvas\"`), y ese estado es el modelo `collapsed`.\n\nPor debajo de 54rem el panel pasa a un `<UIDrawer>` (modelo `open`) con su botón en una barra, que también abre sin JavaScript; con `bind:bar=\"false\"` esa barra desaparece y lo abres desde fuera. Los snippets `header`, `default`, `footer` e `item` se pintan además dentro de ese panel: no les pongas un `id`.\n\n**Accesibilidad.** La navegación es un `<nav>` llamado `label`, con una lista por grupo, y el ítem actual lleva `aria-current=\"page\"`. El botón que pliega lleva `aria-expanded` y, con `shortcut`, anuncia el atajo (`Ctrl` o `Cmd` + `B`). Los submenús son `<details>` nativos.",
 			"attributes": false,
 			"props": [
-				{"name":"groups","type":"readonly UISidebarGroup[]","description":"Grupos de ítems, en orden.","control":"none","shape":"{title?, items, only?}[]"},
+				{"name":"groups","type":"readonly UISidebarGroup[]","description":"Los grupos, en orden: cada uno con sus `items` (enlaces, botones o submenús) y, si quieres, `title` y `only`.","control":"none","shape":"{title?, items, only?}[]"},
 				{"name":"brand","type":"UIBrand","description":"La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts` sólo se ve su logotipo, si lo tiene; plegada la barra, no se ve.","since":"2.0.0","control":"none"},
 				{"name":"accounts","type":"UISidebarAccounts","description":"Las cuentas entre las que se puede cambiar, en la cabecera de la barra. Plegada a iconos, la cuenta en uso queda encima de los grupos.","since":"2.0.0","control":"none"},
 				{"name":"user","type":"UISidebarUser","description":"Quien usa la aplicación, al pie de la barra, con su menú.","since":"2.0.0","control":"none"},
@@ -3691,9 +3691,9 @@
 				{"name":"persist","type":"boolean | string","description":"Guarda el estado plegado en una cookie al cambiarlo, con el nombre que se pase o, con `true`, `ui-sidebar`; su valor es `collapsed` o `expanded`. Para que el servidor pinte la barra bien, léela en la petición y pásala al modelo `collapsed`. Si no, la barra la lee al montarse, y se ve un cambio.","control":"text"},
 				{"name":"shortcut","type":"boolean | string","description":"Atajo de teclado que la pliega y despliega (en una pantalla estrecha, abre y cierra el panel): `true` es `Ctrl`/`Cmd` + `B`, y una letra es `Ctrl`/`Cmd` + esa letra. No actúa dentro de un elemento `contenteditable`, que usa esas teclas.","control":"text"},
 				{"name":"id","type":"string","description":"`id` del panel; por defecto, uno generado. Es el `aria-controls` del botón que la pliega.","control":"text"},
-				{"name":"openLabel","type":"string","description":"Texto del botón que abre el panel en una pantalla estrecha.","control":"text"},
-				{"name":"collapseLabel","type":"string","description":"Nombre del botón que pliega la barra.","control":"text"},
-				{"name":"expandLabel","type":"string","description":"Nombre del botón que despliega la barra.","control":"text"},
+				{"name":"openLabel","type":"string","description":"Nombre accesible del botón que abre el panel en una pantalla estrecha; por defecto, el de los mensajes de UI.","control":"text"},
+				{"name":"collapseLabel","type":"string","description":"Nombre accesible del botón que pliega la barra; por defecto, el de los mensajes de UI.","control":"text"},
+				{"name":"expandLabel","type":"string","description":"Nombre accesible del botón que despliega la barra; por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"bar","type":"boolean","description":"Pinta, en una pantalla estrecha, la barra con el botón que abre el panel; `true` por defecto. Con `false`, por debajo del punto de ruptura `sidebar` la barra lateral no ocupa sitio en la fila y el panel se abre desde fuera: con el modelo `open` (`model:open`) o con un botón `command=\"show-modal\"` cuyo `commandfor` es el `id` de la barra seguido de `-drawer`. Sirve para poner ese botón en la cabecera de la aplicación.","default":"true","control":"boolean"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la barra y su panel de las pantallas estrechas son un sólido de ese color. Va en `--ui-surface-source`, con la clase `ui-surface`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}

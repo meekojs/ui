@@ -13,7 +13,18 @@
 
 	const theme = uiTheme('footer', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ brand?: []; about?: []; actions?: []; legal?: []; icon?: [item: UIFooterItem] }>()
+	const snippets = defineSnippets<{
+		/** La marca, en lugar de la prop `brand`. */
+		brand?: []
+		/** Bajo la marca, en lugar del párrafo de `description`. */
+		about?: []
+		/** Bajo la descripción: botones de contacto, redes sociales. */
+		actions?: []
+		/** El texto de la fila final, antes de los enlaces de `items`: el aviso de derechos o la licencia. */
+		legal?: []
+		/** El icono de cada enlace con `icon`, tras su texto, en lugar del trazo SVG; recibe el enlace. */
+		icon?: [item: UIFooterItem]
+	}>()
 
 	const text = uiMessages().footer
 

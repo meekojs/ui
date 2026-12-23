@@ -23,7 +23,21 @@
 
 	const theme = uiTheme('header', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ brand?: []; nav?: []; actions?: []; menu?: []; icon?: [item: UIHeaderItem, menu: boolean] }>()
+	const snippets = defineSnippets<{
+		/** La marca al inicio de la barra, en lugar de la prop `brand`. */
+		brand?: []
+		/**
+		 * La navegación de la barra en pantallas anchas, en lugar de los enlaces de `items`; el menú estrecho sigue
+		 * pintando `items`.
+		 */
+		nav?: []
+		/** Al final de la barra, antes del botón del menú: el selector de tema, un botón de acceso. */
+		actions?: []
+		/** Contenido extra del menú de las pantallas estrechas, tras sus enlaces. */
+		menu?: []
+		/** El icono de cada enlace con `icon`, en lugar del trazo SVG; recibe el enlace y si se pinta en el menú. */
+		icon?: [item: UIHeaderItem, menu: boolean]
+	}>()
 
 	const id = useId()
 	const text = uiMessages().header

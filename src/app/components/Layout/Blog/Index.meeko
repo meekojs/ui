@@ -13,7 +13,18 @@
 
 	const theme = uiTheme('layoutBlog', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ header?: []; default: []; aside?: []; after?: []; footer?: [] }>()
+	const snippets = defineSnippets<{
+		/** La cabecera del sitio, normalmente un `<UIHeader>`. */
+		header?: []
+		/** La `<UIPage>` de cada página: un `<UIBlogArticle>` o un `<UIBlogPosts>`. */
+		default: []
+		/** La columna lateral: un `<UITableOfContents>`, el autor, compartir. */
+		aside?: []
+		/** Tras el contenido: anterior y siguiente, entradas relacionadas, comentarios. */
+		after?: []
+		/** El pie del sitio, normalmente un `<UIFooter>`; queda abajo aunque la página sea corta. */
+		footer?: []
+	}>()
 
 	// The columns of the grid depend on the aside, which the snippets decide.
 	const body = () => ['ui-layout-blog__body', `ui-container--width-${width}`, `ui-container--gutter-${gutter}`, snippets.aside && `ui-layout-blog__body--aside-side-${asideSide}`, theme.ui.body]

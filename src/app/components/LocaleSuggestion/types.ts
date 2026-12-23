@@ -2,10 +2,14 @@ import type { UIPartProps } from '../../types/theme'
 import type { UILocaleItem } from '../LocaleSwitcher/types'
 
 /**
- * Props de `<UILocaleSuggestion>`: un aviso flotante que ofrece otro idioma, escrito en ese idioma, sin
- * mover la página. La aplicación decide cuándo pintarlo (tras montar, para no desajustar la hidratación)
- * y atiende el evento `stay`, porque recordar la elección no es cosa de UI. `ui` añade clases a sus
- * slots: `base`, `icon`, `message`, `actions`, `go` y `stay`.
+ * Un aviso flotante que ofrece al visitante la página en otro idioma, escrito en ese idioma y sin mover la página. Para
+ * cambiar de idioma a voluntad, `<UILocaleSwitcher>`.
+ *
+ * La aplicación decide cuándo pintarlo (mejor tras montar, para no desajustar la hidratación) y atiende `stay`: el
+ * aviso no recuerda la elección ni se oculta solo. Si no hay en `items` un idioma que ofrecer, no pinta nada.
+ *
+ * **Accesibilidad.** Es un `<aside>` llamado `label` cuyo mensaje es un `role="status"`. Lleva el `lang` del idioma
+ * ofrecido cuando sus textos están en él.
  *
  * @since 1.8.0
  * @example
@@ -16,17 +20,17 @@ import type { UILocaleItem } from '../LocaleSwitcher/types'
 export type UILocaleSuggestionProps = UIPartProps<
 	'base' | 'icon' | 'message' | 'actions' | 'go' | 'stay',
 	{
-		/** Idiomas. */
+		/** Los idiomas, cada uno con su `code`, su `label` y el destino de esta página; `current` marca el actual. */
 		readonly items: readonly UILocaleItem[]
 		/** Código del idioma que se ofrece; por defecto, el primero que no es el actual. */
 		readonly suggested?: string
-		/** `aria-label` del aviso. */
+		/** Nombre accesible del aviso; por defecto, el texto del idioma ofrecido en los mensajes de UI. */
 		readonly label?: string
-		/** Texto del aviso. */
+		/** La frase del aviso, en el idioma ofrecido; por defecto, la de los mensajes de UI. */
 		readonly message?: string
-		/** Texto del enlace. */
+		/** Texto del enlace que lleva a la página en el idioma ofrecido; por defecto, el de los mensajes de UI. */
 		readonly goLabel?: string
-		/** Texto del botón para quedarse. */
+		/** Texto del botón para seguir en el idioma actual; por defecto, el de los mensajes de UI. */
 		readonly stayLabel?: string
 		/**
 		 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el aviso es un

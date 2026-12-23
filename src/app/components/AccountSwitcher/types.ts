@@ -26,19 +26,19 @@ export interface UIAccount {
 }
 
 /**
- * Props de `<UIAccountSwitcher>`, el selector de la cuenta u organización con la que trabaja la aplicación, para el lateral
- * de un panel. Una fila dice cuál es la cuenta en uso (`current`: foto, nombre y una segunda línea) y abre un panel con las
- * cuentas (`items`), la que está en uso marcada con `aria-current`. Elegir otra emite `choose` con ella y cierra el panel;
- * cambiar de cuenta es cosa de la aplicación, que actualiza `current`. Elegir la que ya está en uso sólo cierra el panel.
+ * El selector de la cuenta u organización con la que trabaja la aplicación, para el lateral de un panel. Una fila dice
+ * cuál está en uso (`current`) y abre un panel con las demás. Con `<UISidebar>`, usa su prop `accounts`.
  *
- * Con `searchFrom` cuentas o más (8 por defecto) el panel pone un campo de búsqueda, que filtra por nombre y segunda línea sin
- * distinguir mayúsculas ni tildes. La lista puede cargarse al abrir: con `loadOnOpen`, el panel emite `load` al abrirse si aún
- * no hay cuentas o si la carga falló, y la aplicación responde con `loading`, `items` o `error`. `loading` pinta una nota de
- * carga mientras no hay cuentas (con cuentas, la lista se anuncia ocupada), `error` un aviso con un botón que emite `load` de
- * nuevo, y sin cuentas dice que no hay ninguna. Con `createLabel` el panel acaba en una acción, que emite `create`. Las
- * flechas, `Inicio` y `Fin` mueven el foco por la lista, Escape cierra el panel y devuelve el foco a la fila. `ui` añade clases
- * a sus slots: `base`, `trigger`, `text`, `name`, `description`, `icon`, `popover`, `panel`, `search`, `list`, `item`, `option`, `check`,
- * `status` y `action`.
+ * El componente no cambia de cuenta: emite `choose` y la aplicación actualiza `current`. Con `searchFrom` cuentas o más
+ * (8) aparece un buscador, por nombre y segunda línea, sin distinguir mayúsculas ni tildes.
+ *
+ * La lista puede cargarse al abrir: con `loadOnOpen` emite `load` y la aplicación responde con `loading`, `items` o
+ * `error`. Con `createLabel` el panel acaba en una acción para crear.
+ *
+ * **Accesibilidad.** La fila es un botón que nombra la cuenta en uso y para qué sirve, y la cuenta actual lleva
+ * `aria-current`. Las flechas, `Inicio` y `Fin` recorren las cuentas (en el buscador, `Inicio` y `Fin` mueven el
+ * cursor); `Esc` cierra y devuelve el foco a la fila. El error se anuncia como `alert`; la carga y la lista vacía, como
+ * `status`.
  *
  * @since 2.0.0
  * @example

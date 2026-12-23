@@ -35,31 +35,23 @@ export interface UILayoutChatSnippets {
 }
 
 /**
- * Props de `<UILayoutChat>`, el armazón de una pantalla de conversación, a la manera de una aplicación de mensajería: la barra
- * lateral de la aplicación, la lista de conversaciones y la conversación. Ocupa exactamente la altura de la ventana (o la de
- * su padre, con `embedded`) y no se desplaza por sí mismo: se desplazan la lista y los mensajes.
+ * El armazón de una pantalla de conversación, como la de una aplicación de mensajería: la barra lateral, la lista de
+ * conversaciones y la conversación. Para una lista y un detalle dentro de una página, `<UISplitView>`.
  *
- * - La barra lateral es la de `<UILayoutDashboard>`: con la prop `sidebar` el layout pinta una `<UISidebar>` con esas props
- *   (los grupos, la marca, las cuentas, el usuario) y enlaza su botón del menú, y el modelo `collapsed` la pliega. El snippet
- *   `sidebar` pinta una propia; con `sidebarId`, su `id`, la barra superior pinta el botón que abre su panel.
- * - El snippet `list` es la lista de conversaciones (un `<UIConversations>`), bajo una barra con `listHeader`. Desde `lg` está
- *   junto a la conversación; por debajo sólo se ve una de las dos, la del modelo `detail`: ponlo en `true` al elegir una
- *   conversación. La barra superior lleva entonces el botón que vuelve a la lista, y el foco sigue a lo que aparece.
- * - La conversación es la barra superior (`header`), la zona de mensajes (el snippet por defecto), que llena el resto de la
- *   altura, y el `composer`, anclado abajo con un relleno que respeta `env(safe-area-inset-bottom)`. La zona no tiene scroll
- *   propio: dentro va un `<UIMessageScroller>`, que la llena. Sin una conversación elegida, con `selected` en `false`, no hay
- *   `header` ni `composer`, y la zona es el sitio de un `<UIEmpty>`.
+ * Mide exactamente la ventana (o su padre, con `embedded`) y no se desplaza: se desplazan la lista
+ * (`<UIConversations>`) y los mensajes (`<UIMessageScroller>`). La barra lateral sale de la prop `sidebar`, con las
+ * props de `<UISidebar>`, o del snippet `sidebar`.
  *
- * Por defecto ocupa la ventana: en la zona de mensajes va una `<UIPage fill>`, que pinta el único `<main>`, y hay un
- * enlace para saltar a ella. Con `embedded` la zona es una `<section>` (con `aria-label` si se da `label`), sin enlace para
- * saltar ni `<UIPage>`: para ponerlo dentro de un `<UILayoutDashboard scroll="main" flush>` o de un panel, que ya tienen el suyo.
+ * Desde 64rem la lista y la conversación están juntas; por debajo se ve una, la del modelo `detail`: ponlo en `true` al
+ * elegir una conversación. Con `selected` en `false` no hay `header` ni `composer`, y la zona de mensajes queda para un
+ * `<UIEmpty>`.
  *
- * `width` y `gutter` son los de `<UIContainer>` y dan el ancho de lectura de los mensajes y de la caja de envío (`md`,
- * 48rem, por defecto). No hay un contenedor estrecho alrededor: la barra de desplazamiento queda en el borde de la
- * columna y los dos se alinean con un margen lateral, la variable `--ui-layout-chat-margin`, que la zona de mensajes
- * pasa a la lista de `<UIMessageScroller>` en `--ui-message-scroller-padding-inline`. La lista de conversaciones mide
- * `--ui-layout-chat-list-width` (20rem). Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus
- * slots: `base`, `skip`, `list`, `listHeader`, `column`, `header`, `menu`, `back`, `main` y `composer`.
+ * La lista mide `--ui-layout-chat-list-width` (20rem). `width` y `gutter`, los de `<UIContainer>`, dan el ancho de
+ * lectura de los mensajes y de la caja de envío.
+ *
+ * **Accesibilidad.** Sin `embedded`, la zona de mensajes lleva una `<UIPage fill>`, que pinta el `<main>`, y hay un
+ * enlace para saltar a ella; con `embedded` es una `<section>` llamada `label`. Al pasar de la lista a la conversación
+ * y al volver, el foco sigue a lo que aparece.
  *
  * @since 1.16.0
  * @example
@@ -110,7 +102,10 @@ export type UILayoutChatProps = Omit<ElementAttributes<'div'>, 'class'> &
 			 * @since 2.0.0
 			 */
 			readonly backLabel?: string
-			/** Llena a su padre (`h-full`) en vez de la ventana, con la zona de mensajes como `<section>` y sin enlace para saltar; `false` por defecto. */
+			/**
+			 * Llena la altura de su padre en vez de la de la ventana, con la zona de mensajes como `<section>` y sin
+			 * enlace para saltar; `false` por defecto.
+			 */
 			readonly embedded?: boolean
 			/** Ancho de lectura de los mensajes y de la caja de envío, el de `<UIContainer>`; `"md"` por defecto. */
 			readonly width?: UIContainerSize

@@ -279,17 +279,21 @@ export interface UISidebarSnippets {
 }
 
 /**
- * Props de `<UISidebar>`, la barra lateral de una aplicación: una cabecera, una zona que se desplaza con los grupos de
- * ítems y un pie. Se pliega a una columna de iconos (`collapsible="icon"`, el tooltip de cada ítem lleva su texto) o se
- * oculta (`"offcanvas"`); su estado es el modelo `collapsed` (`model:collapsed`). Bajo el punto de ruptura `sidebar`
- * el panel se sustituye por una barra con el botón de un `<UIDrawer>` que lo lleva (modelo `open`). Con `persist`
- * guarda el estado en una cookie, que el servidor puede leer para pintarlo bien desde el primer byte; con `shortcut`,
- * `Ctrl`/`Cmd` + `B` lo pliega. Colócala en una fila (`flex`, o la zona `sidebar` de `<UILayoutDefault>` o de `<UILayoutDashboard>`): su ancho es lo
- * que cambia. `ui` añade clases a sus slots: `base`, `panel`, `header`, `toggle`, `body`, `nav`, `group`, `groupTitle`,
- * `list`, `item`, `link`, `icon`, `initial`, `label`, `badge`, `action`, `footer` y `bar` y, desde 1.16.0, a los del
- * submenú: `submenu` (el `<details>`), `summary`, `chevron`, `sublist`, `flyout` (el panel flotante de la barra plegada)
- * y `flyoutTitle`; y, desde 2.0.0, a los de `brand`, `accounts` y `user`: `brand`, `accounts` (la fila de la cuenta en la barra plegada),
- * `identity`, `identityText`, `identityName`, `identityDescription`, `identityIcon` e `identityMenu`. Con `bar` en `false` la barra de las pantallas estrechas desaparece y el panel se abre desde fuera.
+ * La barra lateral de una aplicación: una cabecera con la marca o las cuentas, los grupos de ítems en una zona que se
+ * desplaza y un pie con el usuario. Para el índice de una documentación, `<UINavigationTree>`; para el armazón entero
+ * de un panel, `<UILayoutDashboard>`, que la pinta con su prop `sidebar`.
+ *
+ * Va en una fila (`display: flex`, o la zona `sidebar` de `<UILayoutDefault>`): lo que cambia es su ancho. Se pliega a
+ * una columna de iconos (`collapsible="icon"`, con el texto de cada ítem en un tooltip) o se oculta (`"offcanvas"`), y
+ * ese estado es el modelo `collapsed`.
+ *
+ * Por debajo de 54rem el panel pasa a un `<UIDrawer>` (modelo `open`) con su botón en una barra, que también abre sin
+ * JavaScript; con `bind:bar="false"` esa barra desaparece y lo abres desde fuera. Los snippets `header`, `default`,
+ * `footer` e `item` se pintan además dentro de ese panel: no les pongas un `id`.
+ *
+ * **Accesibilidad.** La navegación es un `<nav>` llamado `label`, con una lista por grupo, y el ítem actual lleva
+ * `aria-current="page"`. El botón que pliega lleva `aria-expanded` y, con `shortcut`, anuncia el atajo (`Ctrl` o `Cmd`
+ * + `B`). Los submenús son `<details>` nativos.
  *
  * @since 1.15.0
  * @example
@@ -308,7 +312,9 @@ export interface UISidebarSnippets {
 export type UISidebarProps = UIPartProps<
 	'base' | 'panel' | 'header' | 'heading' | 'toggle' | 'body' | 'nav' | 'group' | 'groupTitle' | 'list' | 'item' | 'link' | 'icon' | 'initial' | 'label' | 'badge' | 'action' | 'footer' | 'bar' | 'submenu' | 'summary' | 'chevron' | 'sublist' | 'flyout' | 'flyoutTitle' | 'brand' | 'accounts' | 'identity' | 'identityText' | 'identityName' | 'identityDescription' | 'identityIcon' | 'identityMenu',
 	{
-		/** Grupos de ítems, en orden. */
+		/**
+		 * Los grupos, en orden: cada uno con sus `items` (enlaces, botones o submenús) y, si quieres, `title` y `only`.
+		 */
 		readonly groups?: readonly UISidebarGroup[]
 		/**
 		 * La marca, en la cabecera de la barra: un enlace con logotipo y nombre, como el de `<UIHeader>`. Con `accounts`
@@ -357,11 +363,13 @@ export type UISidebarProps = UIPartProps<
 		readonly shortcut?: boolean | string
 		/** `id` del panel; por defecto, uno generado. Es el `aria-controls` del botón que la pliega. */
 		readonly id?: string
-		/** Texto del botón que abre el panel en una pantalla estrecha. */
+		/**
+		 * Nombre accesible del botón que abre el panel en una pantalla estrecha; por defecto, el de los mensajes de UI.
+		 */
 		readonly openLabel?: string
-		/** Nombre del botón que pliega la barra. */
+		/** Nombre accesible del botón que pliega la barra; por defecto, el de los mensajes de UI. */
 		readonly collapseLabel?: string
-		/** Nombre del botón que despliega la barra. */
+		/** Nombre accesible del botón que despliega la barra; por defecto, el de los mensajes de UI. */
 		readonly expandLabel?: string
 		/**
 		 * Pinta, en una pantalla estrecha, la barra con el botón que abre el panel; `true` por defecto. Con `false`, por

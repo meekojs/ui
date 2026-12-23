@@ -16,7 +16,16 @@
 
 	const theme = uiTheme('layoutDefault', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ header?: []; sidebar?: []; default: []; footer?: [] }>()
+	const snippets = defineSnippets<{
+		/** La cabecera del sitio, normalmente un `<UIHeader>`. */
+		header?: []
+		/** Una `<UISidebar>`, en una fila junto al contenido. */
+		sidebar?: []
+		/** La `<UIPage>` de cada página. */
+		default: []
+		/** El pie del sitio, normalmente un `<UIFooter>`. */
+		footer?: []
+	}>()
 
 	const text = uiMessages().page
 	// The zone of the page makes room for a header that floats over it; without a header there is nothing to make room for.
