@@ -497,7 +497,7 @@
 	--ui-navigation-progress-delay: var(--ui-duration-fast);
 	--ui-navigation-progress-duration: 8s;
 	--ui-z-progress: 40;
-	/* How wide the fade is on the edge of a row that scrolls sideways where content is hidden (`ui-scroll-fade-x`, navigation.css). */
+	/* How wide the fade is on the edge of a row or a stack that scrolls, where content is hidden (`ui-scroll-fade-x` and `ui-scroll-fade-y`, navigation.css). */
 	--ui-scroll-fade-size: 1.5rem;
 }
 

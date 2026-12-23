@@ -4,17 +4,27 @@
 	const demo = useDemo()
 
 	const toast = useToast()
+
+	/** The toast of the template is in the same corner as the stack, so it gives way to it. */
+	const stacked = signal(false)
+
+	function show(): void {
+		stacked.value = true
+		toast.add(props.values)
+	}
 </script>
 
 <template>
 	<UIButton
 		data-demo-open
-		on:click="() => toast.add(props.values)"
+		class="self-start"
+		on:click="show"
 	>
 		Mostrar aviso
 	</UIButton>
-	<p class="m-0 text-sm text-ui-muted">Y así queda dentro de la página:</p>
+	<p class="m-0 text-sm text-ui-muted">Púlsalo varias veces para verlos apilados.</p>
 	<UIToast
+		if:when="!stacked.value"
 		bind="props.values"
 		on:dismiss="() => demo.log('dismiss')"
 	/>

@@ -313,6 +313,27 @@ test('the host of the toasts keeps clear of the safe area of the device, and sit
 	assert.deepEqual(await corner(), { bottom: '16px', right: '16px' }, 'a small inset does not take the 1rem away')
 })
 
+test('a stack that does not fit scrolls without a scrollbar, and its edge fades where there are more toasts', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(context)
+	await add(tab, ...Array.from({ length: 20 }, (_, index) => ({ text: 'Aviso ' + index, duration: 0 })))
+	const host = tab.locator('div[popover][aria-live]')
+	const state = () =>
+		host.evaluate((element) => {
+			const style = globalThis.getComputedStyle(element)
+			return { bar: element.offsetWidth - element.clientWidth, top: style.getPropertyValue('--ui-scroll-fade-start'), bottom: style.getPropertyValue('--ui-scroll-fade-end') }
+		})
+	await assert.doesNotReject(
+		tab.waitForFunction(() => globalThis.getComputedStyle(globalThis.document.querySelector('div[popover][aria-live]')).getPropertyValue('--ui-scroll-fade-start') === '24px', undefined, { timeout: 3000 }),
+		'the older toasts fade at the top',
+	)
+	assert.deepEqual(await state(), { bar: 0, top: '24px', bottom: '0px' }, 'the newest is whole')
+	await toasts(tab).last().hover()
+	await tab.mouse.wheel(0, -10_000)
+	await tab.waitForFunction(() => globalThis.document.querySelector('div[popover][aria-live]').scrollTop === 0, undefined, { timeout: 3000 })
+	await tab.waitForFunction(() => globalThis.getComputedStyle(globalThis.document.querySelector('div[popover][aria-live]')).getPropertyValue('--ui-scroll-fade-end') === '24px', undefined, { timeout: 3000 })
+	assert.deepEqual(await state(), { bar: 0, top: '0px', bottom: '24px' }, 'the wheel reaches the oldest')
+})
+
 test('a toast alone, outside of the host, is in the same corner and enters from the same side', { timeout: 300_000 }, async (context) => {
 	const alone = `<script lang="ts">
 	import { signal } from '@meekojs/meeko'

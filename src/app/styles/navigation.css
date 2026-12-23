@@ -107,4 +107,16 @@
 	.ui-scroll-fade-x:dir(rtl) {
 		mask-image: linear-gradient(to left, transparent, CanvasText var(--ui-scroll-fade-start), CanvasText calc(100% - var(--ui-scroll-fade-end)), transparent);
 	}
+	/* The same for a stack that scrolls down (the toasts of <UIApp>). */
+	.ui-scroll-fade-y {
+		mask-image: linear-gradient(to bottom, transparent, CanvasText var(--ui-scroll-fade-start), CanvasText calc(100% - var(--ui-scroll-fade-end)), transparent);
+		animation:
+			ui-scroll-fade-start linear both,
+			ui-scroll-fade-end linear both;
+		animation-timeline: scroll(self block), scroll(self block);
+		animation-range:
+			0 var(--ui-scroll-fade-size),
+			calc(100% - var(--ui-scroll-fade-size)) 100%;
+		scroll-padding-block: var(--ui-scroll-fade-size);
+	}
 }

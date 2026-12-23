@@ -7,6 +7,7 @@
 import type { ThemeVariants } from '../../utils/theme'
 
 import { messageActions, messageBox, messageCompounds, messageDismiss, messageSelection } from '../../theme/base/message'
+import { scrollFadeY } from '../../theme/base/scroll-fade'
 import { defineTheme } from '../../utils/theme'
 import { messageSurfaces } from '../Alert/theme'
 
@@ -86,6 +87,8 @@ export const toastHost = [
 	'pointer-events-none fixed inset-auto end-0 bottom-0 m-0 box-border grid gap-2',
 	'ps-4 pe-(--toast-edge) pt-[max(var(--ui-space-4),env(safe-area-inset-top))] pb-[max(var(--ui-space-4),env(safe-area-inset-bottom))]',
 	'max-h-full w-full max-w-[calc(var(--ui-toast-width)+var(--ui-space-4)+var(--toast-edge))] overflow-x-hidden overflow-y-auto',
+	// No scrollbar: it would push the toasts inward, and it takes no pointer. The edge fades where there are more.
+	`[scrollbar-width:none] ${scrollFadeY}`,
 	'[border:0] bg-transparent',
 	'[&:not(:popover-open)]:hidden',
 ].join(' ')
