@@ -16,7 +16,7 @@ test('an accordion is one <details> per item, all of the same group, with the ti
 	assert.equal(names.length, 3, 'every section carries the name of the native exclusive group')
 	assert.equal(new Set(names).size, 1)
 	assert.match(html, /^<div[^>]*aria-label="Help"/, 'the attributes reach the root')
-	assert.match(html, /<summary[^>]*class="[^"]*list-none[^"]*"[^>]*>\s*<span[^>]*>\s*Shipping\s*<\/span>/)
+	assert.match(html, /<summary[^>]*class="[^"]*\bui-fold__summary\b[^"]*"[^>]*>\s*<span[^>]*>\s*Shipping\s*<\/span>/)
 	assert.match(html, /<p data-body="returns"[^>]*>Body of Returns<\/p>/, 'the content is in the document even if folded')
 	assert.doesNotMatch(html, /<details[^>]*\sopen/, 'nothing is open without a model')
 	assert.doesNotMatch(html, /<h[2-6]/, 'without headingLevel the title is text')
@@ -40,13 +40,13 @@ test('a disabled section is out of the tab order and says so, and headingLevel w
 
 test('layout, title snippet and the classes of the instance', { timeout: 30_000 }, async (context) => {
 	const card = await renderComponent(context, 'Accordion', `<Component layout="card" class="mine" bind:ui="{ body: 'my-body' }" bind:items="${items}"><snippet name="title" params="item"><b>{item.title}!</b></snippet>${content}</Component>`)
-	assert.match(card, /^<div class="[^"]*\brounded-lg\b[^"]* mine"/)
-	assert.match(card, /class="[^"]*\bpb-4\b[^"]* my-body"/)
+	assert.match(card, /^<div class="[^"]*\bui-accordion--card\b[^"]* mine"/)
+	assert.match(card, /class="ui-accordion__body my-body"/)
 	assert.match(card, /<b[^>]*>Shipping!<\/b>/)
 	assert.doesNotMatch(card, /Shipping<\/span>/)
 	const divided = await renderComponent(context, 'Accordion', `<Component bind:items="${items}">${content}</Component>`)
-	assert.doesNotMatch(divided, /\brounded-lg\b/)
-	assert.match(divided, /^<div class="[^"]*\bborder-t-\(length:--ui-border-width\)/)
+	assert.doesNotMatch(divided, /\bui-accordion--card\b/)
+	assert.match(divided, /^<div class="[^"]*\bui-accordion--divided\b/)
 })
 
 test('the summary of an accordion is that of a disclosure, with the focus inside the row', () => {

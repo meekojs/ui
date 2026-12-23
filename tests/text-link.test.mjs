@@ -68,7 +68,8 @@ test('ui.defaults.textLink gives class, ui, color and underline, the prop of the
 	assert.throws(() => validateDefaults({ textLink: { ui: { label: 'x' } } }), /unknown slot label/)
 })
 
-const notice = /<span class="sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span>/
+// UILinkCard still writes the utility of its recipe.
+const notice = /<span class="(?:ui-)?sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span>/
 const newTabLinks = [
 	['UILink', '<UILink href="https://example.com" target="_blank">Docs</UILink>', '<UILink href="/docs">Docs</UILink>', '<UILink href="https://example.com" target="_blank" aria-label="Documentación">Docs</UILink>'],
 	['UILinkCard', '<UILinkCard href="https://example.com" target="_blank" title="Docs" />', '<UILinkCard href="/docs" title="Docs" />', '<UILinkCard href="https://example.com" target="_blank" title="Docs" aria-label="Documentación" />'],

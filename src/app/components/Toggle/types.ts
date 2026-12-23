@@ -1,9 +1,19 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { toggleTheme, UIToggleColor, UIToggleElevation, UIToggleRadius, UIToggleSize, UIToggleVariant, UIToggleWidth } from './theme'
+import type { UIColor, UIElevation, UIRadius, UISize } from '../../utils/look'
 
-export type { UIToggleColor, UIToggleElevation, UIToggleRadius, UIToggleSize, UIToggleVariant, UIToggleWidth }
+/** Tratamiento visual de un conmutador: los de un botón. */
+export type UIToggleVariant = 'solid' | 'soft' | 'surface' | 'outline' | 'subtle' | 'ghost' | 'link'
+/** Color de un conmutador: los de un botón, `auto` incluido. */
+export type UIToggleColor = UIColor
+/** Tamaño de un conmutador, de `xs` a `xl`. */
+export type UIToggleSize = UISize
+/** Radio del contorno de un conmutador, de `none` a `full`. */
+export type UIToggleRadius = UIRadius
+/** Ancho de un conmutador: `auto` o `full`. */
+export type UIToggleWidth = 'auto' | 'full'
+/** Sombra de un conmutador, de `none` a `2xl`. */
+export type UIToggleElevation = UIElevation
 
 /** Los atributos del `<button>` que `<UIToggle>` reenvía; el estado y el tipo son suyos. */
 type UIToggleAttributes = Omit<ElementAttributes<'button'>, 'aria-label' | 'aria-pressed' | 'class' | 'disabled' | 'type'>
@@ -26,44 +36,39 @@ type UIToggleAttributes = Omit<ElementAttributes<'button'>, 'aria-label' | 'aria
  * </UIToggle>
  * ```
  */
-export type UIToggleProps = UIToggleAttributes &
-	UIThemeProps<
-		typeof toggleTheme,
-		{
-			/** Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `"ghost"` por defecto. */
-			variant?: UIToggleVariant
-			/**
-			 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la
-			 * superficie en la que está; `"neutral"` por defecto. Pulsado, un conmutador neutro toma el acento de su
-			 * superficie.
-			 */
-			color?: UIToggleColor
-			/** Tamaño del control, de `xs` a `xl`; `"md"` por defecto. */
-			size?: UIToggleSize
-			/** Radio del contorno, de `none` a `full`; `"md"` por defecto. */
-			radius?: UIToggleRadius
-			/** Ancho: `auto` (el de su contenido) o `full` (el de su contenedor). */
-			width?: UIToggleWidth
-			/** Sombra, de `none` a `2xl`. */
-			elevation?: UIToggleElevation
-			/** Desactiva el botón: no recibe foco ni clics y no cambia. */
-			disabled?: boolean
-			/** Clases adicionales del botón, fusionadas tras las de la receta: ganan en un conflicto. */
-			class?: string
-			/** Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`). */
-			iconOnly?: boolean
-			/**
-			 * Nombre accesible; obligatorio con `iconOnly`, y sin él, el texto del botón.
-			 *
-			 * @since 2.0.0
-			 */
-			label?: string
-			/**
-			 * Nombre anterior de `label`; `label` gana.
-			 *
-			 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
-			 */
-			ariaLabel?: string
-		}
-	> &
-	({ iconOnly?: false } | { iconOnly: true; label: string } | { iconOnly: true; ariaLabel: string })
+export type UIToggleProps = UIToggleAttributes & {
+	/** Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `"ghost"` por defecto. */
+	variant?: UIToggleVariant
+	/**
+	 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la
+	 * superficie en la que está; `"neutral"` por defecto. Pulsado, un conmutador neutro toma el acento de su
+	 * superficie.
+	 */
+	color?: UIToggleColor
+	/** Tamaño del control, de `xs` a `xl`; `"md"` por defecto. */
+	size?: UIToggleSize
+	/** Radio del contorno, de `none` a `full`; `"md"` por defecto. */
+	radius?: UIToggleRadius
+	/** Ancho: `auto` (el de su contenido) o `full` (el de su contenedor). */
+	width?: UIToggleWidth
+	/** Sombra, de `none` a `2xl`. */
+	elevation?: UIToggleElevation
+	/** Desactiva el botón: no recibe foco ni clics y no cambia. */
+	disabled?: boolean
+	/** Clases adicionales del botón, ganan a las del componente. */
+	class?: string
+	/** Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`); `false` por defecto. */
+	iconOnly?: boolean
+	/**
+	 * Nombre accesible; obligatorio con `iconOnly`, y sin él, el texto del botón.
+	 *
+	 * @since 2.0.0
+	 */
+	label?: string
+	/**
+	 * Nombre anterior de `label`; `label` gana.
+	 *
+	 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
+	 */
+	ariaLabel?: string
+} & ({ iconOnly?: false } | { iconOnly: true; label: string } | { iconOnly: true; ariaLabel: string })

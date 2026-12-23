@@ -1,0 +1,23 @@
+/* The messages of a failed submission: a list of links inside a danger alert. */
+@layer ui.components {
+	.ui-form-errors__list {
+		display: grid;
+		gap: var(--ui-space-1);
+		margin: var(--ui-space-1) 0 0;
+		padding-inline-start: var(--ui-space-5);
+		list-style-type: disc;
+	}
+
+	.ui-form-errors__link {
+		border-radius: var(--ui-radius-xs);
+		color: inherit;
+		text-decoration-line: underline;
+		text-underline-offset: var(--ui-underline-offset);
+	}
+
+	@media (hover: hover) {
+		.ui-form-errors__link:hover {
+			text-decoration-thickness: 2px;
+		}
+	}
+}

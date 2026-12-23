@@ -1,6 +1,6 @@
 <script lang="ts">
 	// <UIToggle>: a button of two states. A <button type="button"> with `aria-pressed` that the model `pressed` flips on
-	// every click, painted with the recipe of <UIButton> (Toggle/theme), whose pressed state it reads from `aria-pressed`.
+	// every click, painted with the look of <UIButton>, whose pressed state it reads from `aria-pressed`.
 	// Without the script it is still a button with the right `aria-pressed`, which cannot change.
 	import { computed } from '@meekojs/meeko'
 
@@ -8,7 +8,7 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { warnDeprecatedProp } from '../../utils/deprecated'
-	import { toggleTheme } from './theme'
+	import { buttonClass, look } from '../../utils/look'
 
 	const { disabled = false, iconOnly, label, ariaLabel, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIToggleProps>()
 
@@ -23,18 +23,13 @@
 
 	const snippets = defineSnippets<{ default: [] }>()
 
-	const classes = computed(() =>
-		toggleTheme({
-			variant: variant ?? theme.defaults?.variant,
-			color: color ?? theme.defaults?.color,
-			size: size ?? theme.defaults?.size,
-			radius: radius ?? theme.defaults?.radius,
-			width,
-			elevation,
-			iconOnly: Boolean(iconOnly),
-			class: theme.class,
-		}),
-	)
+	const classes = computed(() => [
+		buttonClass,
+		'ui-toggle',
+		look({ variant, color, size, radius, elevation }, theme.defaults, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md', elevation: undefined }),
+		{ 'ui-button--icon': iconOnly, 'ui-button--width-full': width === 'full' },
+		theme.class,
+	])
 
 	function toggle(event: MouseEvent): void {
 		pressed.value = !pressed.value

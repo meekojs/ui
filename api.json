@@ -5,7 +5,7 @@
 			"group": "data",
 			"summary": "`<details>` sections",
 			"since": "1.15.0",
-			"slots": ["base","item","summary","title","icon","body"],
+			"slots": ["base","body","summary","title","item","icon"],
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIAccordionItem[]","description":"Las secciones, en orden.","required":true,"control":"none","shape":"{value, title, disabled?}[]"},
@@ -63,13 +63,13 @@
 			"group": "feedback",
 			"summary": "Inline notice",
 			"since": "1.8.0",
-			"slots": ["base","icon","container","content","title","description","actions","dismiss"],
+			"slots": ["base","title","description","content","icon","container","actions","dismiss"],
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el aviso es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: el aviso se pinta como `variant=\"solid\"` con el tono `tone-custom`.","since":"1.12.0","control":"text"},
-				{"name":"layout","type":"box | banner","description":"Disposición: `box`, una caja con borde y esquinas redondeadas, o `banner`, una franja de lado a lado con sólo el borde inferior, cuyo contenido (icono, texto y cierre) va en un contenedor del ancho de la página (`ui.container`); `\"box\"` por defecto.","default":"box","since":"2.2.0","control":"select","options":["box","banner"]},
+				{"name":"layout","type":"banner | box","description":"Disposición: `box`, una caja con borde y esquinas redondeadas, o `banner`, una franja de lado a lado con sólo el borde inferior, cuyo contenido (icono, texto y cierre) va en un contenedor del ancho de la página (`ui.container`); `\"box\"` por defecto.","default":"box","since":"2.2.0","control":"select","options":["banner","box"]},
 				{"name":"title","type":"string","description":"Título visible.","control":"text"},
 				{"name":"description","type":"string","description":"Contenido breve del aviso.","control":"text"},
 				{"name":"icon","type":"Snippet<[]>","description":"Snippet de icono decorativo, sin depender de una biblioteca.","control":"none"},
@@ -139,7 +139,7 @@
 				{"name":"bytes","type":"number","description":"Tamaño del archivo en bytes; se muestra con el formato del idioma del documento (`482 kB`).","control":"number"},
 				{"name":"src","type":"string","description":"URL de la miniatura: una imagen en lugar del icono.","control":"text"},
 				{"name":"alt","type":"string","description":"Texto alternativo de la miniatura; vacío por defecto, porque el nombre ya está en el adjunto.","control":"text"},
-				{"name":"state","type":"done | error | idle | uploading | processing","description":"Estado del archivo: `idle`, `uploading`, `processing`, `error` o `done`; `\"idle\"` por defecto.","default":"idle","control":"select","options":["done","error","idle","uploading","processing"]},
+				{"name":"state","type":"error | idle | uploading | processing | done","description":"Estado del archivo: `idle`, `uploading`, `processing`, `error` o `done`; `\"idle\"` por defecto.","default":"idle","control":"select","options":["error","idle","uploading","processing","done"]},
 				{"name":"progress","type":"number","description":"Avance de la subida, de 0 a 1, en `uploading`. Sin él, la barra es indeterminada.","control":"number"},
 				{"name":"error","type":"string","description":"Mensaje de un fallo, en `error`; por defecto, el texto `attachment.failed` de los mensajes de UI.","control":"text"},
 				{"name":"orientation","type":"card | row","description":"Disposición: `row`, una fila con el medio a un lado, o `card`, una tarjeta con la miniatura arriba; `\"row\"` por defecto.","default":"row","control":"select","options":["card","row"]},
@@ -422,8 +422,8 @@
 				{"name":"label","type":"string","description":"Nombre accesible del grupo: su `aria-label`.","control":"text"},
 				{"name":"labelledBy","type":"string","description":"`id` de un título visible que nombra al grupo: su `aria-labelledby`.","control":"text"},
 				{"name":"orientation","type":"horizontal | vertical","description":"Dirección: `horizontal` (por defecto) o `vertical`.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
-				{"name":"divided","type":"boolean","description":"Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`).","default":"false","control":"boolean"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"}
+				{"name":"divided","type":"boolean","description":"Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`); `false` por defecto.","default":"false","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, ganan a las del componente.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -476,12 +476,12 @@
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"description","type":"string","description":"Descripción de la sección.","control":"text"},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
-				{"name":"headingLevel","type":"2 | 3 | 4 | 5 | 6","description":"Nivel del encabezado del título, de `2` a `6`; `2` por defecto. Elige el que sigue al de la sección donde está la card: una card dentro de un `<h2>` lleva `3`. La card sigue nombrada por su título con `aria-labelledby`.","default":"2","since":"1.16.0","control":"select","options":[2,3,4,5,6]},
+				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la card es un sólido de ese color, con el texto que más contraste le da, y su contenido toma colores derivados de él. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: la card se pinta como `variant=\"solid\"` con el tono `tone-custom`. En un contenedor propio, la clase `ui-surface` con la misma variable.","since":"1.12.0","control":"text"},
 				{"name":"variant","type":"soft | surface | outline | solid | subtle | plain | glass","description":"Tratamiento visual: `surface`, `outline`, `soft`, `subtle`, `solid`, `glass` o `plain`; `\"surface\"` por defecto. `plain` no pinta fondo, borde ni color.","default":"surface","control":"select","options":["soft","surface","outline","solid","subtle","plain","glass"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"lg\"` por defecto.","default":"lg","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`; sin ella, ninguna.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"density","type":"compact | normal | comfortable","description":"Espacio predeterminado entre el contenido y el borde.","control":"select","options":["compact","normal","comfortable"]},
-				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la card es un sólido de ese color, con el texto que más contraste le da, y su contenido toma colores derivados de él. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: la card se pinta como `variant=\"solid\"` con el tono `tone-custom`. En un contenedor propio, la clase `ui-surface` con la misma variable.","since":"1.12.0","control":"text"},
+				{"name":"headingLevel","type":"2 | 3 | 4 | 5 | 6","description":"Nivel del encabezado del título, de `2` a `6`; `2` por defecto. Elige el que sigue al de la sección donde está la card: una card dentro de un `<h2>` lleva `3`. La card sigue nombrada por su título con `aria-labelledby`.","default":"2","since":"1.16.0","control":"select","options":[2,3,4,5,6]},
 				{"name":"padding","type":"none | sm | md | lg","description":"Padding explícito; gana sobre density.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"actionsWrap","type":"auto | inline | below","description":"Dónde van las acciones del snippet `actions` respecto al título: `inline` (por defecto) a su lado, `below` siempre debajo y `auto` debajo cuando la cabecera es más estrecha que el tamaño de contenedor `card-narrow` del tema (24rem). Es CSS puro, con una container query sobre la cabecera, así que no salta al hidratar, y el orden del DOM no cambia: título, descripción y acciones. Con `auto` la cabecera no aporta ancho intrínseco a la card. Admite `ui.defaults.card.actionsWrap`.","default":"inline","since":"1.10.0","control":"select","options":["auto","inline","below"]},
 				{"name":"headingId","type":"string","description":"`id` del título, que también recibe `tabindex=\"-1\"`: sirve para llevarle el foco desde código.","control":"text"}
@@ -511,7 +511,7 @@
 				{"name":"indicators","type":"boolean","description":"Dibuja un indicador por cada posición del carrusel, que lleva a ella; el activo lleva `aria-current`.","control":"boolean"},
 				{"name":"by","type":"string | ((item: Item, index: number) => string | number)","description":"Qué hace de clave de cada diapositiva: el nombre de una propiedad del elemento (`\"id\"`) o una función que la devuelve. Con una clave, reordenar o quitar elementos mueve las diapositivas con su contenido (un campo escrito, un vídeo en marcha); sin ella, la clave es la posición y las diapositivas se reciclan por sitio. Un elemento sin esa propiedad usa su posición. Las claves deben ser únicas.","control":"text"},
 				{"name":"buttons","type":"boolean","description":"`false` quita los botones anterior y siguiente; `true` por defecto.","default":"true","control":"boolean"},
-				{"name":"perView","type":"UICarouselPerView | `${UICarouselPerView}`","description":"Cuántas diapositivas caben a la vez: `1` (por defecto), `2` o `3`. Con `2` y `3`, una pantalla estrecha muestra una, y una media, dos.","default":"1","control":"select","options":[1,"1","2","3",2,3]}
+				{"name":"perView","type":"UICarouselPerView | `${UICarouselPerView}`","description":"Cuántas diapositivas caben a la vez: `1` (por defecto), `2` o `3`. Con `2` y `3`, una pantalla estrecha muestra una, y una media, dos.","default":"1","control":"select","options":[1,2,3,"1","2","3"]}
 			],
 			"models": [
 				{"name":"model:index","type":"number","default":"0","control":"number"}
@@ -1067,7 +1067,7 @@
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIDescriptionItem[]","description":"Datos en orden de lectura.","required":true,"control":"none","shape":"{label, value, detail?, code?, title?, labelLang?}[]"},
-				{"name":"columns","type":"1 | 2 | 3 | '1' | '2' | '3'","description":"Columnas en espacios amplios; una en móvil. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.","default":"1","control":"select","options":[1,"1","2","3",2,3]},
+				{"name":"columns","type":"1 | 2 | 3 | '1' | '2' | '3'","description":"Columnas en espacios amplios; una en móvil. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
@@ -1096,7 +1096,7 @@
 			"group": "data",
 			"summary": "One `<details>`; the same `name` makes an exclusive group",
 			"since": "1.8.0",
-			"slots": ["base","summary","body"],
+			"slots": ["base","body","summary"],
 			"attributes": false,
 			"props": [
 				{"name":"summary","type":"string","description":"Texto del elemento que lo abre.","required":true,"control":"text"},
@@ -1207,11 +1207,11 @@
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"disabled","type":"boolean","description":"Desactiva todos los controles del grupo: la raíz pasa a ser un `<fieldset disabled>`, con o sin leyenda.","control":"boolean"},
 				{"name":"description","type":"string","description":"Texto de ayuda bajo la leyenda; en un `<fieldset>` se enlaza con `aria-describedby`.","control":"text"},
-				{"name":"layout","type":"horizontal | stacked","description":"Dónde va la etiqueta de cada `<UIField>`: encima del control (`stacked`, por defecto) o a su lado desde `sm` (`horizontal`), para una página de ajustes; se combina con `divided`. En pantallas estrechas va siempre encima.","default":"stacked","since":"2.1.0","control":"select","options":["horizontal","stacked"]},
 				{"name":"divided","type":"boolean","description":"Filas de ajustes: el grupo anula el relleno del cuerpo de la `<UICard>` que lo contiene para llegar a sus bordes, y cada hijo pasa a ser una fila con ese mismo relleno (`--card-padding`) y una línea entre filas. Úsalo como cuerpo de una card con relleno (no `padding=\"none\"`), normalmente con la leyenda oculta o sin ella.","default":"false","control":"boolean"},
+				{"name":"layout","type":"horizontal | stacked","description":"Dónde va la etiqueta de cada `<UIField>`: encima del control (`stacked`, por defecto) o a su lado desde `sm` (`horizontal`), para una página de ajustes; se combina con `divided`. En pantallas estrechas va siempre encima.","default":"stacked","since":"2.1.0","control":"select","options":["horizontal","stacked"]},
 				{"name":"gap","type":"sm | md | lg","description":"Separación entre la cabecera, los campos y el pie: `sm`, `md` o `lg`; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
 				{"name":"hideLegend","type":"boolean","description":"Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo.","default":"false","control":"boolean"},
-				{"name":"columns","type":"UIFieldGroupColumns | 1 | 2 | 3","description":"Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa dos con `sm:col-span-2`. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `\"1\"` por defecto, y siempre con `layout=\"horizontal\"`.","default":"1","control":"select","options":[1,"1","2","3",2,3]}
+				{"name":"columns","type":"UIFieldGroupColumns | 1 | 2 | 3","description":"Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa dos con `sm:col-span-2`. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `\"1\"` por defecto, y siempre con `layout=\"horizontal\"`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]}
 			],
 			"models": [],
 			"snippets": [
@@ -1280,7 +1280,7 @@
 			"group": "forms",
 			"summary": "Summary of the errors of a useForm after a failed submit, with a link to each field",
 			"since": "2.1.0",
-			"slots": ["base","list","link"],
+			"slots": ["base","link","list"],
 			"attributes": true,
 			"props": [
 				{"name":"form","type":"UIErrorsForm","description":"El formulario de `useForm`.","required":true,"control":"none"},
@@ -1512,7 +1512,7 @@
 				{"name":"description","type":"string","description":"Texto de apoyo, bajo el título. El snippet `description` lo sustituye.","control":"text"},
 				{"name":"variant","type":"muted | default | outline","description":"Tratamiento: `default`, sin fondo ni borde, `outline`, con borde, o `muted`, con un fondo discreto; `\"default\"` por defecto.","default":"default","control":"select","options":["muted","default","outline"]},
 				{"name":"size","type":"sm | md | lg","description":"Tamaño: `sm` (compacto), `md` o `lg`, la fila holgada de una lista editorial; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
-				{"name":"orientation","type":"split | row","description":"Disposición del texto: `row`, en una columna, o `split`, el título a la izquierda y la descripción, el contenido libre y el pie a la derecha desde `sm`; `\"row\"` por defecto.","default":"row","since":"1.16.0","control":"select","options":["split","row"]},
+				{"name":"orientation","type":"row | split","description":"Disposición del texto: `row`, en una columna, o `split`, el título a la izquierda y la descripción, el contenido libre y el pie a la derecha desde `sm`; `\"row\"` por defecto.","default":"row","since":"1.16.0","control":"select","options":["row","split"]},
 				{"name":"mediaVariant","type":"default | icon | plain | avatar","description":"Aspecto del medio: `default`, una caja del tamaño de `size` en texto atenuado; `plain`, a su tamaño y en el color del texto; `icon`, un chip cuadrado con borde, para un número o un icono, o `avatar`, un recorte redondo; `\"default\"` por defecto.","default":"default","since":"1.16.0","control":"select","options":["default","icon","plain","avatar"]},
 				{"name":"selected","type":"boolean","description":"Marca la fila como la elegida, con el fondo de la selección. Con `href` o `to` el enlace lleva `aria-current=\"true\"`, y con `type=\"button\"` el botón lleva `aria-pressed`; sin la prop, ninguno de los dos.","default":"false","since":"1.16.0","control":"boolean"},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color de la selección: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`. Sin él, una fila elegida usa el fondo neutro de la selección.","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
@@ -1583,8 +1583,8 @@
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"align","type":"start | center","description":"Alineación del texto de la marca, el encabezado y el pie: `start` o `center`; `\"center\"` por defecto.","default":"center","control":"select","options":["start","center"]},
 				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
-				{"name":"layout","type":"split | centered","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["split","centered"]},
 				{"name":"variant","type":"card | plain","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["card","plain"]},
+				{"name":"layout","type":"split | centered","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["split","centered"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"asideSide","type":"start | end","description":"Lado del panel `aside` con `layout=\"split\"`: `start` o `end`; `\"end\"` por defecto. Sólo cambia las columnas, no el orden del documento.","default":"end","control":"select","options":["start","end"]},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
@@ -2891,10 +2891,10 @@
 				{"name":"label","type":"string","description":"Nombre accesible de la región que desplaza la tabla cuando no hay `caption`: la región lleva `role=\"region\"` y este `aria-label`. Con `caption` (o el snippet `caption`), éste nombra la región y `label` no se usa.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales de la `<table>`; las del contenedor que la desplaza van en `ui.base`.","control":"text"},
 				{"name":"rows","type":"readonly T[]","description":"Filas de datos.","required":true,"control":"none"},
-				{"name":"layout","type":"grid | native","description":"Layout nativo o subgrid progresivo.","default":"native","control":"select","options":["grid","native"]},
 				{"name":"emptyText","type":"string","description":"Texto sin filas.","control":"text"},
-				{"name":"density","type":"compact | normal | comfortable","description":"Densidad de celdas.","default":"normal","control":"select","options":["compact","normal","comfortable"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la tabla es un sólido de ese color, con el texto que más contraste le da. Sustituye a la superficie neutra. Va en `--ui-surface-source`, con la clase `ui-surface`.","since":"1.15.0","control":"text"},
+				{"name":"density","type":"compact | normal | comfortable","description":"Densidad de celdas.","default":"normal","control":"select","options":["compact","normal","comfortable"]},
+				{"name":"layout","type":"grid | native","description":"Layout nativo o subgrid progresivo.","default":"native","control":"select","options":["grid","native"]},
 				{"name":"columns","type":"readonly TableColumn<T>[]","description":"Columnas correlacionadas con la fila.","required":true,"control":"none"},
 				{"name":"rowKey","type":"TableRowKey<T>","description":"Identidad estable de cada fila.","required":true,"control":"none"},
 				{"name":"hideCaption","type":"boolean","description":"Oculta el título a la vista, cuando un encabezado ya lo dice; sigue nombrando la tabla y su región.","default":"false","control":"boolean"},
@@ -2943,7 +2943,7 @@
 			"group": "navigation",
 			"summary": "In-page tabs",
 			"since": "1.8.0",
-			"slots": ["base","list","tab","indicator","panel"],
+			"slots": ["base","list","panel","indicator","tab"],
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UITabsItem<Value>[]","description":"Las pestañas, en orden.","required":true,"control":"none","shape":"{value, label, disabled?}[]"},
@@ -3054,7 +3054,7 @@
 			"group": "actions",
 			"summary": "Light/dark/system switch (needs `theme: true`)",
 			"since": "1.8.0",
-			"slots": ["base","button","group","icon"],
+			"slots": ["base","button","icon","group"],
 			"attributes": false,
 			"props": [
 				{"name":"mode","type":"select | cycle","description":"`\"cycle\"` (por defecto), un botón que pasa al tema siguiente; `\"select\"`, un grupo de radios.","default":"cycle","control":"select","options":["select","cycle"]},
@@ -3080,7 +3080,7 @@
 			"group": "feedback",
 			"summary": "Notice, via `useToast().add({ text, color, duration })`",
 			"since": "1.8.0",
-			"slots": ["base","content","message","title","description","actions","dismiss"],
+			"slots": ["base","title","description","content","actions","dismiss","message"],
 			"attributes": false,
 			"props": [
 				{"name":"text","type":"string","description":"Mensaje de la notificación: atajo de `title`. Si llegan `text` y `title`, gana `title` y `text` se ignora. Hace falta `text` o `title`.","control":"text"},
@@ -3115,8 +3115,8 @@
 				{"name":"width","type":"auto | full","description":"Ancho: `auto` (el de su contenido) o `full` (el de su contenedor).","control":"select","options":["auto","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"disabled","type":"boolean","description":"Desactiva el botón: no recibe foco ni clics y no cambia.","default":"false","control":"boolean"},
-				{"name":"class","type":"string","description":"Clases adicionales del botón, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"},
-				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`).","default":"false","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del botón, ganan a las del componente.","control":"text"},
+				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`); `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible; obligatorio con `iconOnly`, y sin él, el texto del botón.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
 			],

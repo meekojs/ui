@@ -1,0 +1,56 @@
+/*
+ * A <details> that folds, shared by UIDisclosure and UIAccordion. `ui-fold` animates its height where the browser
+ * animates to `auto`; `ui-fold__summary` drops the marker of the browser, which `ui-chevron` replaces. The focus ring is
+ * not here: a lone summary draws it outside, and a row that touches the next one, inside.
+ */
+@layer ui.pieces {
+	.ui-fold {
+		@supports (interpolate-size: allow-keywords) {
+			interpolate-size: allow-keywords;
+
+			/* Clipped and without height while closed. The clip lifts once the height is done; closing clips at once. */
+			&::details-content {
+				transition:
+					block-size var(--ui-duration-base) var(--ui-ease-out),
+					content-visibility var(--ui-duration-base) allow-discrete;
+				block-size: 0;
+				overflow: clip;
+			}
+			&[open]::details-content {
+				transition:
+					block-size var(--ui-duration-base) var(--ui-ease-out),
+					overflow 0s var(--ui-duration-base) allow-discrete;
+				block-size: auto;
+				overflow: visible;
+			}
+		}
+	}
+
+	.ui-fold__summary {
+		align-items: center;
+		gap: var(--ui-space-1);
+		transition: color var(--ui-duration-fast) ease;
+		cursor: pointer;
+		border-radius: var(--ui-radius-sm);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-md);
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--ui-foreground);
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-fold::details-content,
+		.ui-fold[open]::details-content,
+		.ui-fold__summary {
+			transition: none;
+		}
+	}
+}

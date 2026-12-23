@@ -5,7 +5,6 @@
 	import type { ElementAttributes, Snippet } from '@meekojs/meeko'
 
 	import { useContentBoundary } from '../../composables/useContentBoundary'
-	import { contentCovered } from '../../theme/base/covered'
 	import * as ContentStatus from './ContentStatus.meeko'
 
 	const {
@@ -55,7 +54,7 @@
 	<div
 		ref:body
 		bind:aria-busy="boundary.pending.value ? 'true' : undefined"
-		bind:class="boundary.covered.value ? [className, contentCovered].filter(Boolean).join(' ') : className"
+		bind:class="boundary.covered.value ? [className, 'ui-pending'].filter(Boolean).join(' ') : className"
 		bind="rest"
 	>
 		<render

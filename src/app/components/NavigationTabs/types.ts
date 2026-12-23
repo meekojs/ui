@@ -1,7 +1,7 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIParts } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
 import type { UIBadgeColor } from '../Badge/types'
-import type { navigationTabsTheme, UINavigationTabsRadius } from './theme'
 
 /**
  * Una pestaña de `<UINavigationTabs>`: un enlace con un contador opcional junto al texto.
@@ -36,28 +36,25 @@ export type UINavigationTabsItem = UINavigationLink & {
  * <UINavigationTabs layout="segmented" label="Rango" bind:items="[{ label: '7 días', href: '?days=7', current: true }]" />
  * ```
  */
-export type UINavigationTabsProps = UIThemeProps<
-	typeof navigationTabsTheme,
-	{
-		/** Enlaces. */
-		readonly items: readonly UINavigationTabsItem[]
-		/**
-		 * Disposición: una fila subrayada (`underline`, por defecto) o un control segmentado (`segmented`).
-		 *
-		 * @since 1.12.0 sustituye a `variant`, que queda para el tratamiento visual del catálogo.
-		 */
-		readonly layout?: 'underline' | 'segmented'
-		/**
-		 * Radio de la pista de `layout="segmented"`, de `none` a `full`, que heredan los enlaces; `"lg"` por defecto.
-		 *
-		 * @since 1.18.0
-		 */
-		readonly radius?: UINavigationTabsRadius
-		/** Ruta actual, para marcar el enlace con `aria-current="page"`. */
-		readonly current?: string
-		/** `aria-label` de la navegación. */
-		readonly label?: string
-		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-		readonly class?: string
-	}
->
+export type UINavigationTabsProps = UIParts<'base' | 'link' | 'indicator'> & {
+	/** Enlaces. */
+	readonly items: readonly UINavigationTabsItem[]
+	/**
+	 * Disposición: una fila subrayada (`underline`, por defecto) o un control segmentado (`segmented`).
+	 *
+	 * @since 1.12.0 sustituye a `variant`, que queda para el tratamiento visual del catálogo.
+	 */
+	readonly layout?: 'underline' | 'segmented'
+	/**
+	 * Radio de la pista de `layout="segmented"`, de `none` a `full`, que heredan los enlaces; `"lg"` por defecto.
+	 *
+	 * @since 1.18.0
+	 */
+	readonly radius?: UIRadius
+	/** Ruta actual, para marcar el enlace con `aria-current="page"`. */
+	readonly current?: string
+	/** `aria-label` de la navegación. */
+	readonly label?: string
+	/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+	readonly class?: string
+}

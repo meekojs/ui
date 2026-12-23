@@ -1,8 +1,7 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { ToggleGroupModel, ToggleGroupType } from '../../utils/toggle-group'
 import type { UIIconName } from '../IconButton/types'
-import type { UIToggleColor, UIToggleRadius, UIToggleSize, UIToggleVariant } from '../Toggle/theme'
-import type { toggleGroupTheme } from './theme'
+import type { UIToggleColor, UIToggleRadius, UIToggleSize, UIToggleVariant } from '../Toggle/types'
 
 export type { ToggleGroupModel, ToggleGroupType }
 
@@ -74,7 +73,7 @@ type UIToggleGroupName =
  * `single` lo suelta, salvo con `required`. Lanza `change` con el modelo nuevo. Es una barra de herramientas
  * (`Tab` entra al grupo, que tiene una sola parada, y las flechas de su `orientation`, `Inicio` y `Fin` mueven el
  * foco; `Espacio` e `Intro` pulsan), no un campo de formulario: no tiene `name` ni se envía. Para elegir una
- * opción en un formulario, `<UISegmentedControl>`. Cada conmutador se pinta con la receta de `<UIToggle>`
+ * opción en un formulario, `<UISegmentedControl>`. Cada conmutador se pinta con la aspecto de `<UIToggle>`
  * (`variant`, `color`, `size` y `radius`) y sin ellas es `outline` y `neutral`; pulsado toma el acento de su
  * superficie. Necesita un nombre: `label` o `labelledBy`. `ui` añade clases a sus slots: `base`, `item`, `icon` y `count`.
  *
@@ -85,8 +84,8 @@ type UIToggleGroupName =
  * <UIToggleGroup label="Vista" required orientation="vertical" model:value="view" bind:items="views" on:change="save" />
  * ```
  */
-export type UIToggleGroupProps<Value extends string = string, Type extends ToggleGroupType = 'single'> = UIThemeProps<
-	typeof toggleGroupTheme,
+export type UIToggleGroupProps<Value extends string = string, Type extends ToggleGroupType = 'single'> = UIPartProps<
+	'base' | 'item' | 'icon' | 'count',
 	{
 		/** Los conmutadores, en orden. */
 		readonly items: readonly UIToggleGroupItem<Value>[]

@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { tabsTheme } from './theme'
+import type { UIParts } from '../../types/theme'
 
 /**
  * Una pestaña de `<UITabs>`.
@@ -68,33 +67,30 @@ export interface TabsSnippets<Value extends string = string> {
  * </UITabs>
  * ```
  */
-export type UITabsProps<Value extends string = string> = UIThemeProps<
-	typeof tabsTheme,
-	{
-		/** Las pestañas, en orden. */
-		readonly items: readonly UITabsItem<Value>[]
-		/** `aria-label` de la lista de pestañas. */
-		readonly label?: string
-		/** `aria-labelledby` de la lista de pestañas, si un título visible ya la nombra. */
-		readonly labelledBy?: string
-		/** Clases del elemento raíz; equivale a `ui.base`. */
-		readonly class?: string
-		/** `id` del elemento raíz. */
-		readonly id?: string
-		/**
-		 * Monta el contenido de cada panel la primera vez que se visita, en lugar de con la página, y lo conserva al cambiar
-		 * de pestaña. Lo que carga (`await useApi(…)` en un componente del panel) se pide entonces, con el snippet `loading`
-		 * mientras llega. Sin ella, todos los paneles van en el HTML del servidor.
-		 *
-		 * @since 2.2.0
-		 * @example `<UITabs model="tab" lazy bind:items="items"><snippet name="panel-team"><TeamMembers /></snippet></UITabs>`
-		 */
-		readonly lazy?: boolean
-		/**
-		 * Milisegundos que espera antes de pintar `loading`, para que una carga rápida no parpadee; 0 por defecto.
-		 *
-		 * @since 2.2.0
-		 */
-		readonly loadingDelay?: number
-	}
->
+export type UITabsProps<Value extends string = string> = UIParts<'base' | 'list' | 'tab' | 'indicator' | 'panel'> & {
+	/** Las pestañas, en orden. */
+	readonly items: readonly UITabsItem<Value>[]
+	/** `aria-label` de la lista de pestañas. */
+	readonly label?: string
+	/** `aria-labelledby` de la lista de pestañas, si un título visible ya la nombra. */
+	readonly labelledBy?: string
+	/** Clases del elemento raíz; equivale a `ui.base`. */
+	readonly class?: string
+	/** `id` del elemento raíz. */
+	readonly id?: string
+	/**
+	 * Monta el contenido de cada panel la primera vez que se visita, en lugar de con la página, y lo conserva al cambiar
+	 * de pestaña. Lo que carga (`await useApi(…)` en un componente del panel) se pide entonces, con el snippet `loading`
+	 * mientras llega. Sin ella, todos los paneles van en el HTML del servidor.
+	 *
+	 * @since 2.2.0
+	 * @example `<UITabs model="tab" lazy bind:items="items"><snippet name="panel-team"><TeamMembers /></snippet></UITabs>`
+	 */
+	readonly lazy?: boolean
+	/**
+	 * Milisegundos que espera antes de pintar `loading`, para que una carga rápida no parpadee; 0 por defecto.
+	 *
+	 * @since 2.2.0
+	 */
+	readonly loadingDelay?: number
+}

@@ -58,11 +58,6 @@
 		white-space: nowrap;
 	}
 
-	/* A body that waits for its content: the loading or the error state takes its place, and the content is mounted but hidden. */
-	.ui-pending > :not([data-meeko-ui-content-status]) {
-		display: none;
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.ui-spinner-ring {
 			animation: none;
@@ -70,6 +65,13 @@
 		.ui-chevron {
 			transition: none;
 		}
+	}
+}
+
+/* A body that waits for its content: the loading or the error state takes its place, and the content is mounted but hidden. */
+@layer ui.compose {
+	.ui-pending > :not([data-meeko-ui-content-status]) {
+		display: none;
 	}
 }
 

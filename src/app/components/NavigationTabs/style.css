@@ -1,0 +1,117 @@
+/* Links with the look of tabs, a row that scrolls sideways. A row clips its overflow, so the focus ring goes inside. */
+@layer ui.components {
+	.ui-navigation-tabs {
+		position: relative;
+		anchor-scope: --tabs-current;
+		overflow-x: auto;
+		scrollbar-width: none;
+		font-family: var(--ui-font-sans);
+	}
+
+	.ui-navigation-tabs__link {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-2);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		text-decoration: none currentcolor;
+		white-space: nowrap;
+
+		@media (hover: hover) {
+			&:hover:not([aria-current]) {
+				color: var(--ui-foreground);
+			}
+		}
+	}
+
+	/* `underline`: the indicator follows the current link by anchor positioning; without it, the link marks itself. */
+	.ui-navigation-tabs--underline {
+		display: flex;
+		gap: var(--ui-space-1);
+
+		& .ui-navigation-tabs__link {
+			transition: color var(--ui-duration-fast) ease;
+			border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+			padding: var(--ui-control-padding-md);
+			min-height: var(--ui-control-height-lg);
+
+			&[aria-current] {
+				--_elevation: inset 0 calc(var(--ui-tabs-indicator-height) * -1) var(--ui-accent-9);
+				color: var(--ui-accent-11);
+			}
+		}
+	}
+
+	.ui-navigation-tabs__indicator {
+		display: none;
+	}
+
+	@supports (anchor-name: --tabs-current) {
+		.ui-navigation-tabs--underline {
+			& .ui-navigation-tabs__link[aria-current] {
+				--_elevation: 0 0 #0000;
+				anchor-name: --tabs-current;
+			}
+
+			& > .ui-navigation-tabs__indicator {
+				position: absolute;
+				position-anchor: --tabs-current;
+				top: calc(anchor(bottom) - var(--ui-tabs-indicator-height));
+				left: anchor(left);
+				transition-duration: var(--ui-duration-base);
+				transition-property: left, width;
+				transition-timing-function: var(--ui-ease-out);
+				background-color: var(--ui-accent-9);
+				width: anchor-size(width);
+				height: var(--ui-tabs-indicator-height);
+				pointer-events: none;
+			}
+		}
+		.ui-navigation-tabs--underline:has(a[aria-current]) > .ui-navigation-tabs__indicator {
+			display: block;
+		}
+		/*
+		 * A navigation moves it with its View Transition, also when each page mounts its own tabs: the `left` transition
+		 * would still be at the old place when the new page is captured.
+		 */
+		html:active-view-transition-type(meeko-route) .ui-navigation-tabs--underline:has(a[aria-current]) > .ui-navigation-tabs__indicator {
+			view-transition-name: ui-navigation-tabs-indicator;
+			transition: none;
+		}
+	}
+
+	/* `segmented`: the track of a segmented UIRadioGroup, whose links inherit its radius. */
+	.ui-navigation-tabs--segmented {
+		display: inline-flex;
+		gap: var(--ui-space-0-5);
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: transparent;
+		background-color: color-mix(in oklab, var(--ui-control) 90%, var(--ui-surface));
+		padding: var(--ui-space-0-5);
+		max-width: 100%;
+
+		& .ui-navigation-tabs__link {
+			transition:
+				background-color var(--ui-duration-fast) ease,
+				color var(--ui-duration-fast) ease;
+			border-radius: inherit;
+			padding: 0 var(--ui-space-3);
+			min-height: var(--ui-control-height-sm);
+
+			&[aria-current] {
+				background-color: var(--ui-accent-9);
+				color: var(--ui-accent-contrast);
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		/* As specific as the rules that add each transition. */
+		.ui-navigation-tabs.ui-navigation-tabs > :is(.ui-navigation-tabs__link, .ui-navigation-tabs__indicator) {
+			transition: none;
+		}
+	}
+}

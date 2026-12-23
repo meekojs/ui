@@ -3,12 +3,10 @@
 	// reader toggling the <details> (or the browser closing it when another of its `name` opens) updates it.
 	import type { UIDisclosureProps } from './types'
 
-	import { chevron } from '../../theme/base/chevron'
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
 	import * as ContentBody from '../internal/ContentBody.meeko'
 	import * as Icon from '../internal/Icon.meeko'
-	import { disclosureTheme } from './theme'
 
 	const { summary, name, lazy, loadingDelay, ui: ownUi, class: ownClass } = defineProps<UIDisclosureProps>()
 
@@ -17,8 +15,6 @@
 	const model = defineModel<boolean>('open', { default: false })
 
 	const snippets = defineSnippets<{ default: []; loading?: []; error?: [error: Error, retry: () => void] }>()
-
-	const classes = disclosureTheme()
 
 	/** What the reader does: the browser already opened or closed the <details>, and the model follows. */
 	function toggled(event: Event): void {
@@ -29,20 +25,20 @@
 
 <template>
 	<details
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-disclosure ui-fold', theme.ui.base, theme.class]"
 		bind:open="model.value"
 		bind:name="name"
 		on:toggle="toggled"
 	>
-		<summary bind:class="classes.summary({ class: theme.ui.summary })">
+		<summary bind:class="['ui-disclosure__summary ui-fold__summary ui-focus-ring', theme.ui.summary]">
 			{summary}
 			<Icon
-				bind:class="chevron"
+				class="ui-chevron"
 				bind:path="icons.chevron"
 			/>
 		</summary>
 		<ContentBody
-			bind:class="classes.body({ class: theme.ui.body })"
+			bind:class="['ui-disclosure__body', theme.ui.body].filter(Boolean).join(' ')"
 			bind:visible="model.value"
 			bind:lazy="lazy"
 			bind:loadingDelay="loadingDelay"

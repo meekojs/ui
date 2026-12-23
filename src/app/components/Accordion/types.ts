@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { accordionTheme } from './theme'
+import type { UIParts } from '../../types/theme'
 
 /**
  * Una sección de `<UIAccordion>`.
@@ -89,40 +88,37 @@ export interface AccordionSnippets {
  * ```
  */
 export type UIAccordionProps<Multiple extends boolean = false> = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof accordionTheme,
-		{
-			/** Las secciones, en orden. */
-			readonly items: readonly UIAccordionItem[]
-			/** Varias secciones abiertas a la vez; el modelo `open` pasa a ser la lista de las abiertas. `false` por defecto: sólo se abre una. */
-			readonly multiple?: Multiple
-			/**
-			 * Disposición: `divided`, filas separadas por líneas, o `card`, dentro de una caja con borde; `"divided"`
-			 * por defecto.
-			 */
-			readonly layout?: 'divided' | 'card'
-			/**
-			 * Nivel del encabezado (`2` a `6`) que envuelve el título dentro del `<summary>`, para que cada sección
-			 * aparezca en la lista de encabezados. Sin él, el título es texto: elige el nivel que sigue al de la
-			 * sección donde está el acordeón.
-			 */
-			readonly headingLevel?: 2 | 3 | 4 | 5 | 6
-			/**
-			 * Monta el contenido de cada sección la primera vez que se abre, en lugar de con la página, y lo conserva al
-			 * cerrarla. Lo que carga (`await useApi(…)` en un componente de la sección) se pide entonces, con el snippet
-			 * `loading` mientras llega. Sin ella, todas las secciones van en el HTML del servidor.
-			 *
-			 * @since 2.2.0
-			 * @example `<UIAccordion lazy bind:items="items"><snippet name="item" params="item"><Answers bind:id="item.value" /></snippet></UIAccordion>`
-			 */
-			readonly lazy?: boolean
-			/**
-			 * Milisegundos que espera antes de pintar `loading`, para que una carga rápida no parpadee; 0 por defecto.
-			 *
-			 * @since 2.2.0
-			 */
-			readonly loadingDelay?: number
-			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-			readonly class?: string
-		}
-	>
+	UIParts<'base' | 'item' | 'summary' | 'title' | 'icon' | 'body'> & {
+		/** Las secciones, en orden. */
+		readonly items: readonly UIAccordionItem[]
+		/** Varias secciones abiertas a la vez; el modelo `open` pasa a ser la lista de las abiertas. `false` por defecto: sólo se abre una. */
+		readonly multiple?: Multiple
+		/**
+		 * Disposición: `divided`, filas separadas por líneas, o `card`, dentro de una caja con borde; `"divided"`
+		 * por defecto.
+		 */
+		readonly layout?: 'divided' | 'card'
+		/**
+		 * Nivel del encabezado (`2` a `6`) que envuelve el título dentro del `<summary>`, para que cada sección
+		 * aparezca en la lista de encabezados. Sin él, el título es texto: elige el nivel que sigue al de la
+		 * sección donde está el acordeón.
+		 */
+		readonly headingLevel?: 2 | 3 | 4 | 5 | 6
+		/**
+		 * Monta el contenido de cada sección la primera vez que se abre, en lugar de con la página, y lo conserva al
+		 * cerrarla. Lo que carga (`await useApi(…)` en un componente de la sección) se pide entonces, con el snippet
+		 * `loading` mientras llega. Sin ella, todas las secciones van en el HTML del servidor.
+		 *
+		 * @since 2.2.0
+		 * @example `<UIAccordion lazy bind:items="items"><snippet name="item" params="item"><Answers bind:id="item.value" /></snippet></UIAccordion>`
+		 */
+		readonly lazy?: boolean
+		/**
+		 * Milisegundos que espera antes de pintar `loading`, para que una carga rápida no parpadee; 0 por defecto.
+		 *
+		 * @since 2.2.0
+		 */
+		readonly loadingDelay?: number
+		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+		readonly class?: string
+	}
