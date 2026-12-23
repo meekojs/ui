@@ -2,18 +2,17 @@
 	// <UIMenu>: the Menu Button pattern of the APG on top of <UIPopover role="menu">, which already has the
 	// keys of a menu (arrows, Home, End, typeahead, Esc, Tab), closes it when an item is chosen and gives the
 	// focus back to the trigger. This component only paints the trigger, through the `anchor` snippet of the
-	// popover, and the items of `items`; their look is ./theme.ts.
+	// popover, and the items of `items`; their look is ./style.css.
 	import { computed } from '@meekojs/meeko'
 
 	import type { MenuSnippets, UIMenuItem, UIMenuLink, UIMenuProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
 	import { iconPath, icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
-	import { buttonTheme } from '../Button/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
-	import { menuTheme } from './theme'
 
 	const props = defineProps<UIMenuProps>()
 
@@ -26,8 +25,6 @@
 	const snippets = defineSnippets<MenuSnippets>()
 
 	const text = uiMessages().menu
-
-	const classes = menuTheme()
 
 	/** An entry of `items` ready for the template: every field is there, whatever its kind. */
 	interface Row {
@@ -64,17 +61,18 @@
 	const iconOnly = computed(() => props.triggerLabel === undefined && !snippets.trigger)
 
 	// The trigger is a neutral button: a surface one with text, a ghost one with only the icon.
-	const triggerClass = computed(() =>
-		buttonTheme({
-			variant: props.variant ?? (iconOnly.value ? 'ghost' : 'surface'),
-			color: props.color ?? 'neutral',
-			size: props.size,
-			iconOnly: iconOnly.value,
-			class: [classes.trigger(), theme.ui.trigger],
-		}),
-	)
+	const triggerClass = computed(() => [
+		buttonClass,
+		look({}, undefined, { variant: props.variant ?? (iconOnly.value ? 'ghost' : 'surface'), color: props.color ?? 'neutral', size: props.size ?? 'md', radius: 'md' }),
+		{ 'ui-button--icon': iconOnly.value },
+		'ui-menu__trigger',
+		theme.ui.trigger,
+	])
 
 	const ariaLabel = computed(() => props.ariaLabel ?? (iconOnly.value ? text.trigger : undefined))
+
+	/** A `danger` or `auto` item takes the scale of its tone. */
+	const tinted = (color: UIMenuItem['color']): string | undefined => (color === 'danger' || color === 'auto' ? `ui-menu__item--tinted tone-${color}` : undefined)
 
 	/** Choosing an item: its `onSelect` and then the event. <UIPopover> closes the menu and focuses the trigger. */
 	function choose(row: Row, event: MouseEvent): void {
@@ -99,7 +97,7 @@
 		bind:tooltipPlacement="props.tooltipPlacement"
 		bind:offset="props.offset ?? 4"
 		bind:triggerId="props.triggerId"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-menu', theme.ui.base, theme.class].filter(Boolean).join(' ')"
 		bind:surface="props.surface"
 		on:close="() => emit('close')"
 		><snippet
@@ -130,7 +128,7 @@
 					}<Icon
 						size="sm"
 						bind:path="icons.chevron"
-						bind:class="classes.chevron({ class: theme.ui.chevron })" /></template
+						bind:class="['ui-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></template
 				><Icon
 					if:when="iconOnly.value"
 					bind:path="icons.dots"
@@ -158,7 +156,7 @@
 			bind:lang="row.link?.lang"
 			bind:title="row.link?.title"
 			bind:data-value="row.item.value"
-			bind:class="row.separator ? classes.separator({ class: theme.ui.separator }) : classes.item({ color: row.item.color, class: theme.ui.item })"
+			bind:class="row.separator ? ['ui-menu__separator', theme.ui.separator] : ['ui-menu__item', tinted(row.item.color), theme.ui.item]"
 			on:click="(event) => choose(row, event)"
 			><render
 				if:when="!row.separator && snippets.item"
@@ -170,21 +168,21 @@
 					args="row.item" /><Icon
 					if:when="!snippets.icon && row.item.icon"
 					bind:path="iconPath(row.item.icon, 'UIMenu') ?? ''"
-					bind:class="classes.icon({ class: theme.ui.icon })" /><span bind:class="classes.label({ class: theme.ui.label })"
+					bind:class="['ui-menu__icon', theme.ui.icon].filter(Boolean).join(' ')" /><span bind:class="['ui-menu__label', theme.ui.label]"
 					>{row.item.label
 					}<span
 						if:when="row.item.description"
-						bind:class="classes.description({ class: theme.ui.description })"
+						bind:class="['ui-menu__description', theme.ui.description]"
 						>{row.item.description}</span
 					></span
 				><kbd
 					if:when="row.item.shortcut"
-					bind:class="classes.shortcut({ class: theme.ui.shortcut })"
+					bind:class="['ui-menu__shortcut', theme.ui.shortcut]"
 					>{row.item.shortcut}</kbd
 				><Icon
 					if:when="row.item.checked !== undefined"
 					bind:path="icons.check"
-					bind:class="classes.check({ class: [row.item.checked ? undefined : 'invisible', theme.ui.check] })" /></template></component
+					bind:class="['ui-menu__check', theme.ui.check].filter(Boolean).join(' ')" /></template></component
 		><render
 			if:when="snippets.default"
 			snippet="snippets.default"

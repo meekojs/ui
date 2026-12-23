@@ -3,8 +3,6 @@ import test from 'node:test'
 
 import { buttonTheme } from '../dist/app/components/Button/theme.js'
 import { cardTheme } from '../dist/app/components/Card/theme.js'
-import { menuTheme } from '../dist/app/components/Menu/theme.js'
-import { popoverTheme } from '../dist/app/components/Popover/theme.js'
 import { statTheme } from '../dist/app/components/Stat/theme.js'
 import { tableTheme } from '../dist/app/components/Table/theme.js'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
@@ -54,11 +52,12 @@ test('UIButton reads --ui-button-text-transform and --ui-button-tracking', () =>
 	assert.match(base, /\[text-transform:var\(--ui-button-text-transform,none\)\]/)
 })
 
-test('UIMenu reads --ui-menu-* and its panel reads --ui-menu-min-width', () => {
-	assert.match(popoverTheme({ role: 'menu' }), /min-w-\[var\(--ui-menu-min-width,var\(--ui-page-aside-width\)\)\]/)
-	assert.match(menuTheme().item(), /var\(--ui-menu-gap,var\(--ui-space-2\)\)/)
-	assert.match(menuTheme().item(), /var\(--ui-menu-font-size,inherit\)/)
-	assert.match(menuTheme().icon(), /var\(--ui-menu-icon-color,inherit\)/)
+test('UIMenu reads --ui-menu-* and its panel reads --ui-menu-min-width', async () => {
+	const menu = await sheetRules('components/Menu/style.css')
+	assert.equal(styleOf(menu, '.ui-menu__item').gap, 'var(--ui-menu-gap, var(--ui-space-2))')
+	assert.equal(styleOf(menu, '.ui-menu__item')['font-size'], 'var(--ui-menu-font-size, inherit)')
+	assert.equal(styleOf(menu, '.ui-menu__icon').color, 'var(--ui-menu-icon-color, inherit)')
+	assert.equal(styleOf(await sheetRules('components/Popover/style.css'), '.ui-popover--role-menu')['min-width'], 'var(--ui-menu-min-width, var(--ui-page-aside-width))')
 })
 
 test('UIToggleGroup underline reads --ui-toggle-group-gap; the joined looks do not', async () => {

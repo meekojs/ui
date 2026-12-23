@@ -2665,18 +2665,22 @@
 				{"name":"close","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"trigger"},
-				{"name":"chevron"},
-				{"name":"item"},
-				{"name":"icon"},
-				{"name":"label"},
-				{"name":"description"},
-				{"name":"check"},
-				{"name":"shortcut"},
-				{"name":"separator"}
+				{"name":"base","class":"ui-menu"},
+				{"name":"label","class":"ui-menu__label"},
+				{"name":"description","class":"ui-menu__description"},
+				{"name":"item","class":"ui-menu__item"},
+				{"name":"icon","class":"ui-menu__icon"},
+				{"name":"check","class":"ui-menu__check"},
+				{"name":"trigger","class":"ui-menu__trigger"},
+				{"name":"chevron","class":"ui-menu__chevron"},
+				{"name":"separator","class":"ui-menu__separator"},
+				{"name":"shortcut","class":"ui-menu__shortcut"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-menu-font-size","default":"inherit"},
+				{"name":"--ui-menu-gap","default":"var(--ui-space-2)"},
+				{"name":"--ui-menu-icon-color","default":"inherit"}
+			]
 		},
 		"UIMenubar": {
 			"group": "navigation",
