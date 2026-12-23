@@ -14,12 +14,11 @@
 		--toast-shift: calc(100% + var(--toast-edge));
 		display: grid;
 		position: fixed;
-		bottom: 0;
 		gap: var(--ui-space-2);
 		box-sizing: border-box;
 		margin: 0;
-		inset: auto;
-		inset-inline-end: 0;
+		inset-block: auto 0;
+		inset-inline: auto 0;
 		border: 0;
 		background-color: transparent;
 		padding-inline: var(--ui-space-4) var(--toast-edge);
