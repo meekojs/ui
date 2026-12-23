@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/theme'
-import type { numberInputTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 
 /**
  * Qué guarda el modelo de `<UINumberInput>`: `number` (por defecto) o `string`.
@@ -37,9 +36,9 @@ export type NumberInputModel<As extends UINumberInputModelAs = 'number'> = As ex
  * para un valor guardado como texto sin convertirlo en cada cambio. Los botones no entran en el orden del tabulador (el campo ya se maneja con el teclado), no quitan el foco del
  * campo al pulsarlos con un puntero preciso, se desactivan al llegar a `min` o `max`, y esperan invisibles hasta hidratar
  * porque sin JavaScript no podrían hacer nada. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`:
- * `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. Su aspecto es la receta `inputTheme`
+ * `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. Su aspecto es el de `<UIInput>`
  * (`variant`, `color`, `size` y `radius`), así que mide lo mismo que un `<UIInput>` del mismo tamaño y también va dentro
- * de `<UIInputGroup>`. `class` llega al `<input>`; `ui` añade clases a sus slots: `base` (la caja, para el ancho),
+ * de `<UIInputGroup>`. `class` llega al `<input>`; `ui` añade clases a sus partes: `base` (la caja, para el ancho),
  * `input`, `stepper` (la pareja de botones) y `button`.
  *
  * @since 1.18.0
@@ -54,8 +53,8 @@ export type NumberInputModel<As extends UINumberInputModelAs = 'number'> = As ex
  * ```
  */
 export type UINumberInputProps<As extends UINumberInputModelAs = 'number'> = Omit<ElementAttributes<'input'>, 'class' | 'inputmode' | 'max' | 'min' | 'step' | 'type' | 'value'> &
-	UIThemeProps<
-		typeof numberInputTheme,
+	UIPartProps<
+		'base' | 'input' | 'stepper' | 'button',
 		{
 			/** Valor mínimo; desactiva «Disminuir» al alcanzarlo. */
 			min?: number

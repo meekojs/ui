@@ -11,14 +11,13 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { useFormControl } from '../../utils/form-control'
 	import { uiMessages } from '../../utils/messages'
-	import { inputTheme } from '../Input/theme'
-	import { dateFieldTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const props = defineProps<UIDateFieldProps>()
 
 	const theme = uiTheme('dateField', () => props)
 	// A date field is a text field: it takes its look from the defaults of <UIInput>.
-	const look = uiTheme('input', () => ({}))
+	const inputDefaults = uiTheme('input', () => ({}))
 
 	const emit = defineEmits<{ change: [value: string] }>()
 
@@ -55,25 +54,20 @@
 	const tabindex = computed(() => (date.ready.value && props.disabled !== true ? '0' : undefined))
 	const editable = computed(() => (date.editable.value ? 'true' : undefined))
 
-	const classes = dateFieldTheme()
-	const fieldSize = computed(() => props.size ?? look.defaults?.size ?? 'md')
-	const fieldClass = computed(() =>
-		inputTheme({
-			variant: props.variant ?? look.defaults?.variant,
-			color: props.color ?? look.defaults?.color,
-			size: fieldSize.value,
-			radius: props.radius ?? look.defaults?.radius,
-			class: classes.field({ class: [theme.ui.field, theme.class] }),
-		}),
-	)
-	const segmentClass = computed(() => classes.segment({ class: theme.ui.segment }))
-	const literalClass = computed(() => classes.literal({ class: theme.ui.literal }))
+	const fieldClass = computed(() => [
+		'ui-component ui-input ui-focus-ring ui-date-field__field',
+		look(props, inputDefaults.defaults, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }),
+		theme.ui.field,
+		theme.class,
+	])
+	const segmentClass = computed(() => ['ui-date-field__segment', theme.ui.segment])
+	const literalClass = computed(() => ['ui-date-field__literal', theme.ui.literal])
 </script>
 
 <template>
 	<div
 		data-meeko-date-field
-		bind:class="classes.base({ class: theme.ui.base })"
+		bind:class="['ui-component ui-date-field', theme.ui.base]"
 		><div
 			ref:root
 			role="group"
@@ -145,7 +139,7 @@
 			if:when="date.showError.value"
 			role="alert"
 			bind:id="errorId"
-			bind:class="classes.error({ class: theme.ui.error })"
+			bind:class="['ui-date-field__error ui-field-error tone-danger', theme.ui.error]"
 			>{date.message.value}</p
 		></div
 	>

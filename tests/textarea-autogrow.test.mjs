@@ -5,22 +5,24 @@ import { fileURLToPath } from 'node:url'
 
 import { tsc } from '../scripts/meeko-package.mjs'
 import { classes, hydrateGroup, renderGroup, tag } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/Textarea/style.css')
 
 test('UITextarea autoGrow sizes the area to its text and stops it from being resized by hand; without it, nothing changes', async (context) => {
 	const grows = classes(tag(await renderGroup(context, ['Textarea'], '<UITextarea autoGrow />'), /^<textarea\b/))
 	const plain = classes(tag(await renderGroup(context, ['Textarea'], '<UITextarea />'), /^<textarea\b/))
-	assert.ok(grows.includes('field-sizing-content') && grows.includes('resize-none'))
-	assert.ok(!plain.includes('field-sizing-content'))
+	assert.ok(grows.includes('ui-textarea--auto-grow'))
+	assert.ok(!plain.includes('ui-textarea--auto-grow'))
+	assert.deepEqual(styleOf(sheet, '.ui-input.ui-textarea--auto-grow'), { resize: 'none', 'field-sizing': 'content' })
 })
 
 test('UITextarea maxRows stops the growth at that many lines, only with autoGrow', async (context) => {
 	const style = async (template) => /\sstyle="([^"]*)"/.exec(tag(await renderGroup(context, ['Textarea'], template), /^<textarea\b/))?.[1]
 	const limited = tag(await renderGroup(context, ['Textarea'], '<UITextarea autoGrow bind:maxRows="6.9" />'), /^<textarea\b/)
-	assert.ok(
-		classes(limited).some((name) => name.startsWith('max-h-(--ui-textarea-max)')),
-		'a maximum height in lines',
-	)
-	assert.equal(await style('<UITextarea autoGrow bind:maxRows="6.9" />'), '--ui-textarea-max-rows: 6', 'whole lines')
+	assert.ok(classes(limited).includes('ui-textarea--max-rows'))
+	assert.match(styleOf(sheet, '.ui-input.ui-textarea--max-rows')['--_max'], /var\(--_max-rows\) \* 1lh/, 'a maximum height in lines')
+	assert.equal(await style('<UITextarea autoGrow bind:maxRows="6.9" />'), '--_max-rows: 6', 'whole lines')
 	assert.equal(await style('<UITextarea bind:maxRows="6" />'), undefined, 'without autoGrow it does nothing')
 	assert.equal(await style('<UITextarea autoGrow />'), undefined, 'without maxRows the height is free')
 })

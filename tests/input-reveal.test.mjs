@@ -9,6 +9,7 @@ import { icons } from '../dist/app/utils/icons.js'
 import { builtinMessages, resolveUIMessages, uiMessagesKey } from '../dist/app/utils/messages.js'
 import { validateOptions } from '../dist/options.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
@@ -46,13 +47,12 @@ function element(html, pattern) {
 	return { tag, attributes, classes: (attributes.class ?? '').split(' ') }
 }
 
-test('UIInput without reveal is only the <input>, with the end padding of always', async (context) => {
+test('UIInput without reveal is only the <input>, with the padding of always', async (context) => {
 	for (const template of ['<UIInput name="q" class="mine" />', '<UIInput type="password" name="secret" />', '<UIInput type="email" bind:reveal="true" />']) {
 		const html = await render(context, template)
 		assert.match(html, /^<input [^>]*\/?>$/, template)
 		const input = element(html, 'input')
-		assert.ok(input.classes.includes('pe-3'), template)
-		assert.ok(!input.classes.includes('pe-(--ui-control-height-md)'), template)
+		assert.ok(input.classes.includes('ui-input') && input.classes.includes('ui-size-md'), template)
 		assert.equal(input.attributes.reveal, undefined, 'reveal does not reach the <input>')
 	}
 })
@@ -60,21 +60,25 @@ test('UIInput without reveal is only the <input>, with the end padding of always
 test('UIInput type="password" reveal adds a button that does not submit, named by input.show, with no pressed state, invisible until hydration', async (context) => {
 	const html = await render(context, '<UIInput id="secret" type="password" name="secret" autocomplete="current-password" reveal model="signal(\'abc\')" />')
 	const box = element(html, 'span')
-	assert.ok(box.classes.includes('relative'))
+	assert.ok(box.classes.includes('ui-input__box') && box.classes.includes('ui-size-md'), box.tag)
 	const input = element(html, 'input')
 	assert.equal(input.attributes.type, 'password')
 	assert.equal(input.attributes.name, 'secret')
 	assert.equal(input.attributes.autocomplete, 'current-password')
 	assert.equal(input.attributes.value, 'abc')
-	assert.ok(input.classes.includes('pe-(--ui-control-height-md)'))
-	assert.ok(!input.classes.includes('pe-3'))
+	const sheet = await sheetRules('components/Input/style.css')
+	// The field leaves room at its end for the button, a square as tall as the field.
+	assert.equal(styleOf(sheet, '.ui-input__box > .ui-input')['padding-inline-end'], 'var(--_size-height)')
+	assert.equal(styleOf(sheet, '.ui-input__toggle').width, 'var(--_size-height)')
+	assert.equal(styleOf(sheet, '.ui-input__toggle[data-waiting]').visibility, 'hidden')
 	const button = element(html, 'button')
 	assert.equal(button.attributes.type, 'button')
 	// The label already says what it does («Mostrar» / «Ocultar»): `aria-pressed` on top would read «Ocultar contraseña, pulsado».
 	assert.equal(button.attributes['aria-pressed'], undefined)
 	assert.equal(button.attributes['aria-label'], 'Mostrar contraseña')
 	assert.equal(button.attributes['aria-controls'], 'secret')
-	assert.ok(button.classes.includes('invisible'), button.tag)
+	assert.ok(button.classes.includes('ui-input__toggle'), button.tag)
+	assert.equal(button.attributes['data-waiting'], '', button.tag)
 	assert.match(html, new RegExp(`<path d="${icons.eye}"`))
 	assert.doesNotMatch(html, /undefined/)
 })

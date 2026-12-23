@@ -1,0 +1,84 @@
+/* A number field, a `ui-input`, with its two buttons laid over its end, or one at each side of the number. */
+@import '../Input/style.css';
+
+@layer ui.components {
+	.ui-number-input {
+		--_step: calc(var(--_size-height) - var(--ui-space-2));
+		display: block;
+		position: relative;
+		width: 100%;
+	}
+	/* The buttons replace the spinner of the browser. */
+	.ui-input.ui-number-input__input {
+		appearance: textfield;
+		padding-inline-end: calc(var(--_step) * 2 + var(--ui-space-2) + var(--ui-space-0-5));
+
+		&::-webkit-inner-spin-button,
+		&::-webkit-outer-spin-button {
+			appearance: none;
+		}
+	}
+	.ui-number-input__stepper {
+		display: flex;
+		position: absolute;
+		align-items: center;
+		gap: var(--ui-space-0-5);
+		inset-block: 0;
+		inset-inline-end: var(--ui-space-1);
+	}
+	.ui-number-input__button {
+		display: inline-flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background-color: transparent;
+		padding: 0;
+		width: var(--_step);
+		height: var(--_step);
+		color: var(--ui-foreground-muted);
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		/* Until hydration they could do nothing: they wait without moving anything. */
+		&[data-waiting] {
+			visibility: hidden;
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-number-input__button:not(:disabled):hover {
+			background-color: var(--ui-control-active);
+			color: var(--ui-foreground);
+		}
+	}
+
+	/* The stepper spans the field and lets the pointer through, so that only the buttons catch it. */
+	.ui-number-input--split {
+		.ui-number-input__input {
+			padding-inline: calc(var(--_step) + var(--ui-space-2));
+			text-align: center;
+		}
+		.ui-number-input__stepper {
+			justify-content: space-between;
+			inset-inline: var(--ui-space-1);
+			pointer-events: none;
+		}
+		.ui-number-input__button {
+			pointer-events: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-number-input__button {
+			transition: none;
+		}
+	}
+}

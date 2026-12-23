@@ -1,12 +1,10 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/theme'
-import type { textareaTheme } from './theme'
+import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 
 /**
- * Área de texto nativa con `model`. Su aspecto es el de `UIInput` (receta `textareaTheme` de `@meekojs/ui/theme`):
+ * Área de texto nativa con `model`. Su aspecto es el de `UIInput`:
  * `variant`, `color`, `size` y `radius`, y sin ellas (ni `ui.defaults.textarea`) es el campo de siempre, `outline` y
  * `neutral`, de tamaño `md` y radio `md`. El tamaño da el relleno y el texto de un campo de ese tamaño, no su alto: ése
  * lo dan `rows` o `min-h-24`, y el usuario puede alargarla, salvo con `autoGrow`, que la hace crecer con su texto.
@@ -14,9 +12,7 @@ import type { textareaTheme } from './theme'
  * @example `<UITextarea name="comment" variant="soft" size="sm" radius="lg" />`
  */
 export type UITextareaProps = Omit<ElementAttributes<'textarea'>, 'value' | 'class'> &
-	UIThemeProps<
-		typeof textareaTheme,
-		{
+	{
 			/**
 			 * Tratamiento visual: `outline` (el campo de siempre), `surface`, `soft` o `ghost` (sin caja hasta el puntero o el foco);
 			 * `"outline"` por defecto.
@@ -73,5 +69,4 @@ export type UITextareaProps = Omit<ElementAttributes<'textarea'>, 'value' | 'cla
 			field?: UIFormField<string>
 			/** Clases adicionales. */
 			class?: string
-		}
-	>
+	}

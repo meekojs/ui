@@ -24,6 +24,7 @@ import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { markdownEditorTheme } from '../dist/editor/components/MarkdownEditor/theme.js'
 import { meekoUrl } from '../scripts/meeko-package.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const components = ['Input', 'Textarea']
@@ -55,6 +56,13 @@ async function render(context, template, defaults) {
 
 /** The classes of each element `tag` of the HTML, in order. */
 const classesOf = (html, tag) => [...html.matchAll(new RegExp(`<${tag}\\b[^>]*?class="([^"]*)"`, 'g'))].map(([, value]) => value.replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(' '))
+
+const input = await sheetRules('components/Input/style.css')
+const textarea = await sheetRules('components/Textarea/style.css')
+const fieldSize = await sheetRules('styles/shared/field-size.css')
+
+/** The classes of a text field with these axes, in the order it writes them. */
+const look = ({ variant = 'outline', color = 'neutral', size = 'md', radius = 'md', own = 'ui-input' } = {}) => ['ui-component', ...own.split(' '), 'ui-focus-ring', `ui-variant-${variant}`, `tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
 
 const sorted = (classes) => [...new Set(typeof classes === 'string' ? classes.split(' ') : classes)].sort()
 
@@ -95,18 +103,22 @@ const before = {
 const treatments = ['outline', 'surface', 'soft', 'ghost']
 const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger', 'auto']
 
-test('without props UIInput, UITextarea and the trigger of a select keep the look they had before the migration', async (context) => {
+test('without props UIInput and UITextarea are the field of always', async (context) => {
 	const html = await render(context, '<UIInput name="q" /><UITextarea name="t" />')
-	const [field] = classesOf(html, 'input')
-	const [area] = classesOf(html, 'textarea')
-	// A single-line field writes on the natural line of its font, which the browser centers between its borders.
-	const singleLine = (structure) => structure.replace('leading-snug', 'leading-[normal]')
-	assert.deepEqual(sorted(field), sorted(`${singleLine(before.structure)} ${before.readOnly} min-h-(--ui-control-height-md) ${before.disabled} pe-3 tone-neutral`), 'and the tone of its color')
-	assert.deepEqual(sorted(field), sorted(inputTheme()), 'the component paints the default recipe')
-	assert.deepEqual(sorted(area), sorted(`${before.structure} ${before.readOnly} min-h-24 resize-y pe-3 ${before.disabled} tone-neutral`), 'and, like the field, the tone of its color')
-	assert.deepEqual(sorted(area), sorted(textareaTheme()))
-	assert.deepEqual(sorted(inputControlTheme()), sorted(`${singleLine(before.structure)} ${before.readOnly} min-h-(--ui-control-height-md) pe-3`))
-	assert.deepEqual(sorted(inputControlTheme({ clearable: true, multiline: true })), sorted(`${before.structure} ${before.readOnly} min-h-24 resize-y pe-(--ui-control-height-md)`))
+	assert.deepEqual(classesOf(html, 'input')[0], look())
+	assert.deepEqual(classesOf(html, 'textarea')[0], look({ own: 'ui-input ui-textarea' }))
+	assert.ok(underApp(input) && underApp(textarea), 'a utility of the app wins over the field')
+	const field = styleOf(input, '.ui-input')
+	assert.equal(field['border-color'], 'var(--ui-border-strong)')
+	assert.equal(field['line-height'], 'normal', 'a single-line field writes on the natural line of its font')
+	assert.equal(styleOf(input, '.ui-input.ui-variant-outline.tone-neutral')['background-color'], 'var(--ui-field)')
+	assert.equal(styleOf(input, ".ui-input[aria-invalid='true']")['border-color'], 'var(--ui-invalid)')
+	assert.equal(styleOf(input, ".ui-input:focus-visible:not([aria-invalid='true'])")['border-color'], 'var(--ui-focus)')
+	assert.equal(styleOf(input, '.ui-input::placeholder').color, 'var(--ui-placeholder)')
+	assert.equal(styleOf(input, '.ui-input:autofill')['--_elevation'], 'inset 0 0 0 100vmax var(--ui-autofill)')
+	assert.equal(styleOf(input, '.ui-input:disabled').opacity, 'var(--ui-opacity-disabled)')
+	const area = styleOf(textarea, '.ui-input.ui-textarea')
+	assert.deepEqual(area, { resize: 'vertical', 'min-height': 'var(--ui-space-24)', 'line-height': 'var(--ui-line-height-snug)' })
 })
 
 test('every pair of variant and color paints the background and the text of the catalog, on the border of the controls', async (context) => {
@@ -114,25 +126,12 @@ test('every pair of variant and color paints the background and the text of the 
 	const html = await render(context, template)
 	const rendered = classesOf(html, 'input')
 	let index = 0
-	for (const variant of treatments) {
-		for (const color of colors) {
-			const classes = rendered[index++]
-			const label = `${variant}/${color}`
-			const treatment = catalog.variant[variant].split(' ')
-			const painted = [...treatment.filter((name) => !name.startsWith('border-') && !name.startsWith('not-disabled:hover:border-') && !name.startsWith('not-disabled:active:') && !(color === 'neutral' && name === 'text-tone-11')), `tone-${color}`]
-			if (variant === 'outline' && color === 'neutral') {
-				for (const name of ['bg-ui-field', 'not-disabled:hover:bg-ui-field-hover', 'text-ui-foreground']) assert.ok(classes.includes(name), `${label}: ${name}`)
-				assert.ok(!classes.includes('not-disabled:hover:bg-tone-2'), `${label}: the field of always`)
-			} else for (const name of painted) assert.ok(classes.includes(name), `${label}: ${name}`)
-			// A ghost field has no box at rest; the border of the focus and of an invalid field still show.
-			const resting = variant === 'ghost' ? 'border-transparent' : 'border-ui-border-strong'
-			assert.ok(classes.includes(resting) && classes.includes('aria-[invalid=true]:border-ui-invalid') && classes.includes('focus-visible:not-aria-[invalid=true]:border-ui-focus'), `${label}: ${resting} at rest, the invalid border of its context when invalid and the one of the focus`)
-			assert.ok(!classes.some((name) => /^(?:not-disabled:hover:)?border-(?:tone|primary|secondary|neutral|success|info|warning|danger)/.test(name)), `${label}: no border of the scale in ${classes.join(' ')}`)
-			if (variant !== 'ghost') assert.ok(!classes.includes('border-transparent'), `${label}: a box of its own`)
-			assert.ok(!classes.some((name) => name.startsWith('not-disabled:active:')), `${label}: a click does not flash the field`)
-			if (color === 'neutral') assert.ok(classes.includes('text-ui-foreground') && !classes.includes('text-tone-11'), `${label}: a neutral field writes with the text of its context`)
-		}
-	}
+	for (const variant of treatments) for (const color of colors) assert.deepEqual(rendered[index++], look({ variant, color }), `${variant}/${color}`)
+	assert.equal(styleOf(input, '.ui-input.ui-variant-outline')['background-color'], 'transparent')
+	assert.equal(styleOf(input, '.ui-input.ui-variant-ghost')['background-color'], 'transparent')
+	assert.equal(styleOf(input, '.ui-input.ui-variant-ghost')['border-color'], 'transparent', 'a ghost field has no box at rest')
+	assert.equal(styleOf(input, '.ui-input.tone-neutral').color, 'var(--ui-foreground)', 'a neutral field writes with the text of its context')
+	assert.ok(!input.some(({ selector }) => selector.includes(':active')), 'a click does not flash the field')
 	assert.doesNotMatch(html, /\s(?:variant|color)=/, 'the look is classes, not attributes')
 })
 
@@ -144,6 +143,9 @@ test('a read-only field takes the panel background, shows the arrow and does not
 		}
 	}
 	for (const [name, classes] of Object.entries({ textarea: textareaTheme(), 'trigger of a select': inputControlTheme() })) for (const wanted of readOnly) assert.ok(classes.split(' ').includes(wanted), `${name}: ${wanted}`)
+	const plain = input.find(({ selector }) => selector === '.ui-input[class]:is([readonly]:not(:disabled), [data-readonly])')
+	assert.deepEqual(plain.declarations, { cursor: 'default', 'background-color': 'var(--ui-panel)' })
+	assert.ok(input.filter(({ media, selector }) => media && selector.includes(':hover.ui-')).every(({ selector }) => selector.includes('[readonly]')), 'the pointer does not repaint it')
 	// It is the attribute, not `:read-only`, which a button (the trigger of a select) and a disabled field also match.
 	assert.ok(
 		!inputTheme()
@@ -174,15 +176,11 @@ test('every pair of variant and color has exactly one resting background, transp
 test('size and radius are classes, and the button of reveal is as wide as the field of its size is tall', async (context) => {
 	const html = await render(context, '<UIInput size="xs" radius="none" /><UIInput size="xl" radius="full" /><UIInput type="password" reveal size="lg" />')
 	const [small, large, secret] = classesOf(html, 'input')
-	for (const name of ['min-h-(--ui-control-height-xs)', 'ps-1.5', 'pe-1.5', 'rounded-none']) assert.ok(small.includes(name), name)
-	for (const name of ['min-h-(--ui-control-height-xl)', 'ps-5', 'pe-5', 'text-control-xl', 'rounded-full']) assert.ok(large.includes(name), name)
-	assert.ok(!small.includes('rounded-md') && !small.includes('min-h-(--ui-control-height-md)'))
-	assert.ok(!large.includes('text-(length:--ui-input-font-size)'), 'xl sets its own font size')
-	for (const name of ['min-h-(--ui-control-height-lg)', 'ps-4', 'pe-(--ui-control-height-lg)']) assert.ok(secret.includes(name), name)
-	assert.ok(!secret.includes('pe-4'), 'reveal replaces the end padding of the size')
-	const [toggle] = classesOf(html, 'button')
-	assert.ok(toggle.includes('w-(--ui-control-height-lg)') && !toggle.includes('w-(--ui-control-height-md)'), toggle.join(' '))
-	assert.ok(inputRevealTheme().toggle().includes('w-(--ui-control-height-md)'), 'md by default')
+	assert.deepEqual(small, look({ size: 'xs', radius: 'none' }))
+	assert.deepEqual(large, look({ size: 'xl', radius: 'full' }))
+	assert.deepEqual(secret, look({ size: 'lg' }))
+	assert.deepEqual(classesOf(html, 'span')[0], ['ui-input__box', 'ui-size-lg'], 'the button takes its height from the box')
+	assert.ok(classesOf(html, 'button')[0].includes('ui-input__toggle'))
 	assert.doesNotMatch(html, /\s(?:size|radius)=/)
 })
 
@@ -197,7 +195,8 @@ test('xs and sm read the text of a field from tokens that a coarse pointer raise
 	const merged = inputTheme({ size: 'xs', class: 'text-lg' }).split(' ')
 	assert.ok(merged.includes('text-lg') && !merged.some((name) => name.startsWith('text-(length:')), merged.join(' '))
 	const html = await render(context, '<UIInput size="sm" />')
-	assert.ok(classesOf(html, 'input')[0].includes('text-(length:--ui-input-font-size-sm)'))
+	assert.ok(classesOf(html, 'input')[0].includes('ui-size-sm'))
+	for (const size of ['xs', 'sm']) assert.equal(styleOf(fieldSize, `:where(.ui-input, .ui-input-group).ui-size-${size}`)['--_field-font'], `var(--ui-input-font-size-${size})`)
 })
 
 test('each size fits its line, padding and border in the height of its token, the one of a button of that size', () => {
@@ -232,9 +231,9 @@ test('the class of the instance is merged with Tailwind Merge and wins over the 
 	const html = await render(context, '<UIInput variant="surface" color="primary" class="bg-red-500 rounded-none ps-8 my-field" /><UITextarea class="min-h-40 bg-red-500" />')
 	const [field] = classesOf(html, 'input')
 	const [area] = classesOf(html, 'textarea')
-	for (const name of ['bg-red-500', 'rounded-none', 'ps-8', 'my-field', 'pe-3', 'text-tone-11', 'tone-primary', 'not-disabled:hover:bg-tone-3']) assert.ok(field.includes(name), name)
-	for (const name of ['bg-tone-2', 'rounded-md', 'ps-3']) assert.ok(!field.includes(name), `${name} gives way to the class`)
-	assert.ok(area.includes('min-h-40') && !area.includes('min-h-24') && area.includes('bg-red-500') && !area.includes('bg-ui-field'), area.join(' '))
+	// The sheet is under the utilities of the app (`underApp`), so the class only has to reach the element.
+	assert.deepEqual(field.slice(-4), ['bg-red-500', 'rounded-none', 'ps-8', 'my-field'])
+	assert.deepEqual(area.slice(-2), ['min-h-40', 'bg-red-500'])
 	// The recipes with slots merge the class of each slot too.
 	const slotted = [
 		[checkboxTheme().input({ class: 'size-6' }), 'size-6', 'size-4'],
@@ -258,9 +257,8 @@ test('ui.defaults.input gives the base variant, color, size and radius, and the 
 	validateDefaults(defaults)
 	const html = await render(context, '<UIInput /><UIInput variant="outline" color="neutral" size="lg" radius="sm" class="mine" />', defaults)
 	const [fromDefaults, own] = classesOf(html, 'input')
-	for (const name of ['bg-tone-3', 'text-tone-11', 'tone-primary', 'min-h-(--ui-control-height-sm)', 'rounded-full', 'app-field']) assert.ok(fromDefaults.includes(name), name)
-	for (const name of ['bg-ui-field', 'text-ui-foreground', 'tone-neutral', 'min-h-(--ui-control-height-lg)', 'rounded-sm', 'app-field', 'mine']) assert.ok(own.includes(name), name)
-	assert.ok(!own.includes('bg-tone-3') && !own.includes('tone-primary') && !own.includes('rounded-full'))
+	assert.deepEqual(fromDefaults, [...look({ variant: 'soft', color: 'primary', size: 'sm', radius: 'full' }), 'app-field'])
+	assert.deepEqual(own, [...look({ size: 'lg', radius: 'sm' }), 'app-field', 'mine'])
 	assert.throws(() => validateDefaults({ input: { variant: 'solid' } }), /defaults\.input\.variant/)
 	assert.throws(() => validateDefaults({ input: { appearance: { color: 'danger' } } }), /defaults\.input\.appearance/)
 })
@@ -322,19 +320,12 @@ test('the controls paint with the colors of their context, and none of the utili
 // A textarea takes the variant, color, size and radius of a field, and its size pads and writes as the same size of an input does.
 test('UITextarea takes variant, color, size and radius as classes, with the padding and the text of the same size of an input', async (context) => {
 	const sizes = ['xs', 'sm', 'md', 'lg', 'xl']
-	const html = await render(context, sizes.map((size) => `<UIInput size="${size}" /><UITextarea size="${size}" />`).join(''))
-	const fields = classesOf(html, 'input')
+	const html = await render(context, sizes.map((size) => `<UITextarea size="${size}" />`).join(''))
 	const areas = classesOf(html, 'textarea')
-	// What a size sets besides the height: the inline and vertical padding and the text.
-	const look = (classes) => sorted(classes.filter((name) => /^(?:ps|pe|py|pt|pb)-|^text-(?:control|\(length)/.test(name)))
-	sizes.forEach((size, index) => {
-		assert.deepEqual(look(areas[index]), look(fields[index]), `${size}: the same padding and text as an input`)
-		assert.ok(!areas[index].some((name) => name.startsWith('min-h-(')), `${size}: the height is the one of the box of text`)
-		assert.ok(areas[index].includes('min-h-24') && areas[index].includes('resize-y'), `${size}: still a box the user can make taller`)
-	})
+	// The same classes as an input of that size, so the same padding and text; only the height is its own.
+	sizes.forEach((size, index) => assert.deepEqual(areas[index], look({ size, own: 'ui-input ui-textarea' }), size))
 	const [themed] = classesOf(await render(context, '<UITextarea variant="soft" color="danger" radius="full" />'), 'textarea')
-	for (const name of ['bg-tone-3', 'text-tone-11', 'tone-danger', 'rounded-full', 'border-ui-border-strong']) assert.ok(themed.includes(name), name)
-	for (const name of ['bg-ui-field', 'rounded-md']) assert.ok(!themed.includes(name), `${name} gives way to the variant`)
+	assert.deepEqual(themed, look({ variant: 'soft', color: 'danger', radius: 'full', own: 'ui-input ui-textarea' }))
 	assert.doesNotMatch(html, /\s(?:variant|color|size|radius)=/, 'the look is classes, not attributes')
 })
 
@@ -343,8 +334,8 @@ test('ui.defaults.textarea gives the base variant, color, size and radius, and t
 	validateDefaults(defaults)
 	const html = await render(context, '<UITextarea /><UITextarea variant="outline" color="neutral" size="lg" radius="sm" class="mine" />', defaults)
 	const [fromDefaults, own] = classesOf(html, 'textarea')
-	for (const name of ['bg-tone-3', 'tone-primary', 'ps-2', 'py-0.5', 'rounded-full', 'app-area']) assert.ok(fromDefaults.includes(name), name)
-	for (const name of ['bg-ui-field', 'tone-neutral', 'ps-4', 'rounded-sm', 'app-area', 'mine']) assert.ok(own.includes(name), name)
-	assert.ok(!own.includes('bg-tone-3') && !own.includes('tone-primary') && !own.includes('rounded-full'))
+	const area = 'ui-input ui-textarea'
+	assert.deepEqual(fromDefaults, [...look({ variant: 'soft', color: 'primary', size: 'sm', radius: 'full', own: area }), 'app-area'])
+	assert.deepEqual(own, [...look({ size: 'lg', radius: 'sm', own: area }), 'app-area', 'mine'])
 	assert.throws(() => validateDefaults({ textarea: { variant: 'solid' } }), /defaults\.textarea\.variant/)
 })

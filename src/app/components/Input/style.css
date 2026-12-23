@@ -1,0 +1,146 @@
+/*
+ * A text field, also the box of the ones that are not a `UIInput` (textarea, date, number). It goes with
+ * `ui-component ui-input ui-focus-ring` and `look()`. Whatever its variant and color, its border is the one of the
+ * controls of its context.
+ */
+@import '../../styles/shared/field-size.css';
+
+@layer ui.components {
+	.ui-input {
+		display: block;
+		transition: background-color var(--ui-duration-fast) ease;
+		box-sizing: border-box;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border-strong);
+		padding: var(--_field-pad) var(--_field-inset);
+		width: 100%;
+		min-height: var(--_size-height);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--_field-font);
+		/* The browser centers this line in the field; with a taller leading Chromium moves the text off center. */
+		line-height: normal;
+		font-family: var(--ui-font-sans);
+
+		/* The catalog gives these no resting background, and a field would keep the one of the browser. */
+		&.ui-variant-outline,
+		&.ui-variant-ghost {
+			background-color: transparent;
+		}
+		&.tone-neutral {
+			color: var(--ui-foreground);
+		}
+		/* The field of always: the background of the fields of its context. */
+		&.ui-variant-outline.tone-neutral {
+			background-color: var(--ui-field);
+		}
+		/* No box at rest; the focus and the error still draw their border, since they say something. */
+		&.ui-variant-ghost {
+			border-color: transparent;
+		}
+		&::placeholder {
+			color: var(--ui-placeholder);
+		}
+		&[aria-invalid='true'] {
+			border-color: var(--ui-invalid);
+		}
+		&:focus-visible:not([aria-invalid='true']) {
+			border-color: var(--ui-focus);
+		}
+		/*
+		 * The browser forces the background and the text of an autofilled field: an inset shadow paints over the first,
+		 * and `-webkit-text-fill-color` is not forced.
+		 */
+		&:autofill {
+			--_elevation: inset 0 0 0 100vmax var(--ui-autofill);
+			-webkit-text-fill-color: var(--ui-foreground);
+			caret-color: var(--ui-foreground);
+		}
+		&:disabled,
+		&[data-disabled] {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		&::-webkit-date-and-time-value {
+			text-align: start;
+		}
+		/* Digits of the same width, which do not dance while typing or stepping. */
+		&:is([type='number'], [type='time'], [type='month'], [type='date'], [type='datetime-local']) {
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-input:not(:disabled, [readonly], [data-disabled], [data-readonly]):hover {
+			&.ui-variant-outline {
+				background-color: var(--ui-tone-2);
+			}
+			&.ui-variant-surface,
+			&.ui-variant-ghost {
+				background-color: var(--ui-tone-3);
+			}
+			&.ui-variant-soft {
+				background-color: var(--ui-tone-4);
+			}
+			&.ui-variant-outline.tone-neutral {
+				background-color: var(--ui-field-hover);
+			}
+		}
+	}
+
+	/*
+	 * A read-only field does not invite to type. The attribute marks it: `:read-only` also matches a button and a
+	 * disabled field. `[class]` puts it over the neutral outline.
+	 */
+	.ui-input[class]:is([readonly]:not(:disabled), [data-readonly]) {
+		cursor: default;
+		background-color: var(--ui-panel);
+	}
+
+	/* The field of a password with the button that shows it, a square as tall as the field, at its end. */
+	.ui-input__box {
+		display: block;
+		position: relative;
+		width: 100%;
+
+		> .ui-input {
+			padding-inline-end: var(--_size-height);
+		}
+	}
+	.ui-input__toggle {
+		display: inline-flex;
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		inset-block: 0;
+		inset-inline-end: 0;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0;
+		width: var(--_size-height);
+		color: var(--ui-foreground-muted);
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		/* Until hydration it could do nothing: it waits without moving anything. */
+		&[data-waiting] {
+			visibility: hidden;
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-input__toggle:not(:disabled):hover {
+			color: var(--ui-foreground);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-input {
+			transition: none;
+		}
+	}
+}

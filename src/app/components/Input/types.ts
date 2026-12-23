@@ -1,14 +1,20 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { inputTheme, UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from './theme'
+import type { UIColor, UIRadius, UISize } from '../../utils/look'
 
-export type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant }
+/** Tratamiento visual de un campo: `outline`, `surface`, `soft` o `ghost`. */
+export type UIInputVariant = 'outline' | 'surface' | 'soft' | 'ghost'
+/** Color de un campo: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UIInputColor = UIColor
+/** Tamaño de un campo, de `xs` a `xl`, sobre los tokens `--ui-control-*`. */
+export type UIInputSize = UISize
+/** Radio del contorno de un campo, de `none` a `full`. */
+export type UIInputRadius = UIRadius
 
 /**
  * Campo de texto nativo; el valor se enlaza con `model`. Con `type="password"` y `reveal`, un botón al final
- * del campo muestra u oculta la contraseña. Su aspecto es la receta `inputTheme` de `@meekojs/ui/theme`:
+ * del campo muestra u oculta la contraseña. Su aspecto lo dan
  * `variant`, `color`, `size` y `radius`, y sin ellas (ni `ui.defaults.input`) es el campo de siempre, `outline` y
  * `neutral`, de tamaño `md` y radio `md`. El borde es siempre el de los controles, salvo con `invalid`.
  * @example `<UIInput type="date" name="date" />`
@@ -16,9 +22,7 @@ export type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant }
  * @example `<UIInput name="q" variant="soft" color="primary" size="lg" radius="full" />`
  */
 export type UIInputProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | 'class'> &
-	UIThemeProps<
-		typeof inputTheme,
-		{
+	{
 			/**
 			 * Tipo nativo del campo. Con `number`, `time` y `month`, el modelo sigue siendo el texto del control
 			 * (`'42'`, `'09:30'`, `'2026-11'`, o `''` vacío o a medio escribir), como el `model` de un `<input>`:
@@ -59,7 +63,7 @@ export type UIInputProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | '
 			field?: UIFormField<string>
 			/**
 			 * Con `type="password"`, un botón (`type="button"`) al final del campo que lo cambia entre contraseña y texto;
-			 * su nombre accesible cambia con el estado y no lleva `aria-pressed`. Espera invisible hasta hidratar. Con otro `type` no hace nada.
+			 * su nombre accesible cambia con el estado y no lleva `aria-pressed`. Espera invisible hasta hidratar. Con otro `type` no hace nada; `false` por defecto.
 			 *
 			 * @since 1.10.0
 			 */
@@ -78,5 +82,4 @@ export type UIInputProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | '
 			hideLabel?: string
 			/** Clases adicionales del `<input>`. */
 			class?: string
-		}
-	>
+	}

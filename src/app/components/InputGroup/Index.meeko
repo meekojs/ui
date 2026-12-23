@@ -1,5 +1,5 @@
 <script lang="ts">
-	// <UIInputGroup>: a field with complements. The box is the field (InputGroup/theme): it paints the border, the
+	// <UIInputGroup>: a field with complements. The box is the field (./style.css): it paints the border, the
 	// background and the focus ring, and the control inside it, which does not know it is in a group, gives up its own. The
 	// label comes from the <UIField> that wraps it, which points at the id of the control.
 	import { computed } from '@meekojs/meeko'
@@ -7,7 +7,7 @@
 	import type { UIInputGroupProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { inputGroupAfterStart, inputGroupTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const { size, radius, class: ownClass, ui: ownUi, ...rest } = defineProps<UIInputGroupProps>()
 
@@ -15,38 +15,38 @@
 
 	const snippets = defineSnippets<{ default: []; start?: []; end?: []; top?: []; bottom?: [] }>()
 
-	const classes = computed(() => inputGroupTheme({ size, radius }))
+	const rootClass = computed(() => ['ui-component ui-input-group ui-focus-ring', look({ size, radius }, undefined, { size: 'md', radius: 'md' }), theme.ui.base, theme.class])
 </script>
 
 <template>
 	<div
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="rootClass.value"
 		bind="rest"
 	>
 		<div
 			if:when="snippets.top"
-			bind:class="classes.value.top({ class: theme.ui.top })"
+			bind:class="['ui-input-group__top', theme.ui.top]"
 		>
 			<render snippet="snippets.top" />
 		</div>
 		<div
 			if:when="snippets.start"
-			bind:class="classes.value.start({ class: theme.ui.start })"
+			bind:class="['ui-input-group__start', theme.ui.start]"
 		>
 			<render snippet="snippets.start" />
 		</div>
-		<div bind:class="classes.value.control({ class: [snippets.start ? inputGroupAfterStart : undefined, theme.ui.control] })">
+		<div bind:class="['ui-input-group__control', theme.ui.control]">
 			<render snippet="snippets.default" />
 		</div>
 		<div
 			if:when="snippets.end"
-			bind:class="classes.value.end({ class: theme.ui.end })"
+			bind:class="['ui-input-group__end', theme.ui.end]"
 		>
 			<render snippet="snippets.end" />
 		</div>
 		<div
 			if:when="snippets.bottom"
-			bind:class="classes.value.bottom({ class: theme.ui.bottom })"
+			bind:class="['ui-input-group__bottom', theme.ui.bottom]"
 		>
 			<render snippet="snippets.bottom" />
 		</div>

@@ -247,7 +247,7 @@ test('UIDateRange renders on the server without reading the clock: a named group
 			['hasta', '2026-11-24', true],
 		],
 	)
-	for (const name of ['bg-ui-field', 'border-ui-border-strong']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
+	for (const name of ['ui-input', 'ui-variant-outline', 'tone-neutral']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
 	assert.ok(classes(fields[1]).includes('pe-(--ui-control-height-md)'), 'the last field leaves room for the button')
 	// The button opens a popover with the shortcuts and a calendar of two months in range mode.
 	const trigger = tags(html, /data-date-range-trigger/)[0]
@@ -296,7 +296,7 @@ test('an invalid range marks its dates and describes them with a message; a date
 	assert.match(order, /role="alert"[^>]*>\s*La fecha «Desde» no puede ser posterior a la fecha «Hasta»\.\s*<\/p>/)
 	for (const field of fieldsOf(order)) assert.equal(attribute(field, 'aria-invalid'), 'true')
 	assert.ok(tags(order, /role="spinbutton"/).every((segment) => attribute(segment, 'aria-describedby') === `help ${id}`))
-	assert.ok(classes(fieldsOf(order)[0]).includes('aria-[invalid=true]:border-ui-invalid'), 'the look of an invalid field')
+	assert.ok(classes(fieldsOf(order)[0]).includes('ui-input'), 'the look of an invalid field, which the sheet of <UIInput> reads from aria-invalid')
 	const long = await render(context, `<UIDateRange bind:maxDays="366" model:from="signal('2024-01-01')" model:to="signal('2025-01-01')" />`)
 	assert.match(long, /El rango no puede tener más de 366 días\./)
 	const below = await render(context, `<UIDateRange min="2026-01-01" model:from="signal('2025-12-31')" />`)

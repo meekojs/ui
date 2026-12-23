@@ -960,7 +960,7 @@
 			"group": "forms",
 			"summary": "Segmented date field (day, month, year), the same in every browser",
 			"since": "1.18.0",
-			"slots": ["base","field","segment","literal","error"],
+			"slots": ["base","error","field","segment","literal"],
 			"attributes": false,
 			"props": [
 				{"name":"id","type":"string","description":"`id` del grupo. Dentro de `UIField`, el grupo toma su nombre de la etiqueta del campo (`aria-labelledby=\"<id>-label\"`) y pulsarla lleva el foco al campo.","control":"text"},
@@ -1434,7 +1434,7 @@
 				{"name":"invalid","type":"boolean","description":"Marca el campo como inválido.","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda.","control":"text"},
 				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","since":"1.15.0","control":"none"},
-				{"name":"reveal","type":"boolean","description":"Con `type=\"password\"`, un botón (`type=\"button\"`) al final del campo que lo cambia entre contraseña y texto; su nombre accesible cambia con el estado y no lleva `aria-pressed`. Espera invisible hasta hidratar. Con otro `type` no hace nada.","default":"false","since":"1.10.0","control":"boolean"},
+				{"name":"reveal","type":"boolean","description":"Con `type=\"password\"`, un botón (`type=\"button\"`) al final del campo que lo cambia entre contraseña y texto; su nombre accesible cambia con el estado y no lleva `aria-pressed`. Espera invisible hasta hidratar. Con otro `type` no hace nada; `false` por defecto.","default":"false","since":"1.10.0","control":"boolean"},
 				{"name":"showLabel","type":"string","description":"Nombre accesible del botón de `reveal` con la contraseña oculta; por defecto, el mensaje `input.show`.","since":"1.10.0","control":"text"},
 				{"name":"hideLabel","type":"string","description":"Nombre accesible del botón de `reveal` con la contraseña a la vista; por defecto, el mensaje `input.hide`.","since":"1.10.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del `<input>`.","control":"text"}
@@ -1449,7 +1449,7 @@
 			"group": "forms",
 			"summary": "Field with text, icons or buttons around it; wraps `UIInput`, `UITextarea` or `<select>`",
 			"since": "1.15.0",
-			"slots": ["base","top","start","control","end","bottom"],
+			"slots": ["base","start","top","bottom","end","control"],
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño de los complementos, de `xs` a `xl`; `\"md\"` por defecto. Usa el mismo en el control.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
@@ -2126,7 +2126,7 @@
 			"group": "forms",
 			"summary": "Native number input with decrease/increase buttons; `model` is `number | null` (`string` with `modelAs=\"string\"`)",
 			"since": "1.16.0",
-			"slots": ["base","input","stepper","button"],
+			"slots": ["base","button","input","stepper"],
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Alto del campo y lado de los botones, de `xs` a `xl`, como en `<UIInput>`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},

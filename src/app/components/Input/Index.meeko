@@ -13,8 +13,8 @@
 	import { useFormControl } from '../../utils/form-control'
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
+	import { look } from '../../utils/look'
 	import * as Icon from '../internal/Icon.meeko'
-	import { inputNumeric, inputRevealTheme, inputRevealWaiting, inputTheme } from './theme'
 
 	const { variant, color, size, radius, invalid, describedBy, field, spellcheck, reveal, showLabel, hideLabel, class: ownClass, type = 'text', ...rest } = defineProps<UIInputProps>()
 
@@ -28,19 +28,14 @@
 
 	const text = uiMessages().input
 
-	const fieldSize = () => size ?? theme.defaults?.size
-	const numericTypes = new Set(['number', 'time', 'month', 'date', 'datetime-local'])
-	const fieldClass = (reveal: boolean) => {
-		const className = [numericTypes.has(type) ? inputNumeric : undefined, theme.class].filter(Boolean).join(' ')
-		return inputTheme({ variant: variant ?? theme.defaults?.variant, color: color ?? theme.defaults?.color, size: fieldSize(), radius: radius ?? theme.defaults?.radius, reveal, class: className })
-	}
-	const inputClass = computed(() => fieldClass(false))
+	const axes = computed(() => look({ variant, color, size, radius }, theme.defaults, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }))
+	const inputClass = computed(() => ['ui-component ui-input ui-focus-ring', axes.value, theme.class])
+	// The box of `reveal` and its button take the size of the field.
+	const boxClass = computed(() => ['ui-input__box', look({ size }, theme.defaults, { size: 'md' })])
 
 	const revealable = computed(() => reveal === true && type === 'password')
 	const shown = signal(false)
 	const ready = signal(false)
-	const revealClasses = computed(() => inputRevealTheme({ size: fieldSize() }))
-	const toggleClass = computed(() => revealClasses.value.toggle({ class: ready.value ? undefined : inputRevealWaiting }))
 	const toggleLabel = computed(() => (shown.value ? (hideLabel ?? text.hide) : (showLabel ?? text.show)))
 
 	function toggle(): void {
@@ -65,7 +60,7 @@
 		bind="rest"
 	/><span
 		if:when="revealable.value"
-		bind:class="revealClasses.value.base()"
+		bind:class="boxClass.value"
 		><input
 			model="control.value.value"
 			bind:spellcheck="spellcheck === undefined ? undefined : String(spellcheck)"
@@ -74,10 +69,11 @@
 			bind:name="control.name.value"
 			bind:aria-invalid="control.ariaInvalid.value"
 			bind:aria-describedby="control.describedBy.value"
-			bind:class="fieldClass(true)"
+			bind:class="inputClass.value"
 			bind="rest" /><button
 			type="button"
-			bind:class="toggleClass.value"
+			class="ui-input__toggle ui-focus-ring ui-focus-ring--inset"
+			bind:data-waiting="ready.value ? undefined : ''"
 			bind:aria-label="toggleLabel.value"
 			bind:aria-controls="control.id.value"
 			bind:disabled="rest.disabled"
