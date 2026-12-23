@@ -131,6 +131,14 @@
 		margin-block-start: var(--ui-space-1-5);
 	}
 
+	/* Forced colors drop the background and the ring of the active option: an outline of a system color says which it is. */
+	@media (forced-colors: active) {
+		.ui-listbox__option[data-active] {
+			outline: var(--ui-border-width) solid Highlight;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ui-listbox__chevron {
 			transition: none;

@@ -810,6 +810,11 @@ test('SSR: a searchable combobox has a polite status region of its own, outside 
 	assert.doesNotMatch(/<section id="plain">(.*?)<\/section>/s.exec(html)[1], /data-meeko-select-status/, 'a list of fixed options needs none')
 })
 
+test('the active option of a list stays marked with forced colors', async () => {
+	const forced = (await sheetRules('styles/shared/listbox.css')).find(({ selector, media }) => selector === '.ui-listbox__option[data-active]' && media === '(forced-colors: active)')
+	assert.equal(forced?.declarations.outline, 'var(--ui-border-width) solid Highlight')
+})
+
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl']
 
 test('size, variant, color and radius paint the trigger as UIInput does, and the clear button and the chevron follow the size', async (context) => {
