@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **`meeko dev` ya no pierde el último de varios guardados seguidos de la hoja de la app.** Si un guardado llegaba mientras Tailwind compilaba el anterior, la página se quedaba con el CSS viejo hasta el siguiente. Una app que registra su propio `@tailwindcss/vite` sigue dependiendo de ese plugin ([#748](https://github.com/meekojs/meeko/issues/748)).
+- **`meeko dev` ya no deja la página sin estilos al guardar la hoja con el equipo cargado.** Guardar un archivo lo vacía antes de escribirlo: si la página pedía la hoja justo entonces, la recibía vacía y Vite descartaba el aviso siguiente. Ahora se espera a su texto. Por lo mismo, un nombre nuevo en el `@theme` podía no recargar la página ([#764](https://github.com/meekojs/meeko/issues/764)).
 
 ## 2.8.0 — 2026-12-23
 

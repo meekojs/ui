@@ -227,6 +227,8 @@ for (const tokens of [undefined, { primary: 'rgb(10, 120, 30)' }]) {
 			const reloaded = tab.waitForEvent('framenavigated', { timeout: 20_000 })
 			await writeFile(join(root, 'app/styles/main.css'), `${appStyles('rgb(9, 60, 70)')}\n@theme { --text-hero: 4rem; }\n`)
 			await reloaded
+			// The next edit or reload needs this one finished.
+			await tab.waitForLoadState('networkidle')
 		})
 
 		await t.test('a reload after the edits keeps every stylesheet', async () => {

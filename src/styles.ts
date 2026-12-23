@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 
 /** Lo mínimo que este módulo lee de un plugin de Vite: Meeko los pasa tal cual a Vite. */
 type VitePlugin = Record<string, unknown> & { readonly name: string }
@@ -51,13 +52,34 @@ export function guardTailwind(plugins: readonly VitePlugin[]): VitePlugin[] {
 /** Un hook `transform` de Vite, escrito como objeto con su filtro. */
 type TransformHook = { readonly handler: (this: unknown, code: string, id: string) => unknown }
 
+/** Cuánto se espera el texto de una hoja leída vacía: más que los 50 ms en que Vite descarta los avisos repetidos de un archivo. */
+const emptySheetWait = 100
+
+/**
+ * El texto de una hoja que Vite leyó vacía. Guardar un archivo lo vacía y después lo escribe: leído entre ambas
+ * cosas, la página se queda sin estilos, porque Vite avisa del vaciado y descarta el aviso de la escritura.
+ *
+ * @returns El texto en cuanto llega al disco, o `undefined` si la hoja sigue vacía o no es un archivo CSS.
+ */
+async function writtenText(id: string): Promise<string | undefined> {
+	const path = id.replace(/\?.*$/, '')
+	if (!path.endsWith('.css')) return undefined
+	const deadline = Date.now() + emptySheetWait
+	for (;;) {
+		const text = readText(path)
+		if (text?.trim()) return text
+		if (text === undefined || Date.now() >= deadline) return undefined
+		await delay(5)
+	}
+}
+
 /**
  * Los plugins de `@tailwindcss/vite`, sin perder un guardado en `meeko dev`. Tailwind decide si vuelve a
  * compilar una hoja por la fecha del archivo, no por el código que recibe: si un guardado llega entre la
  * lectura de Vite y esa consulta, anota la fecha nueva con el código anterior y el último guardado no se
  * ve hasta el siguiente. Aquí cada código distinto de una hoja estrena su instancia, que cuesta lo mismo
  * porque Tailwind ya rehace su compilador en cada cambio; con el mismo código se conserva, y sigue las
- * fechas de lo que la hoja importa.
+ * fechas de lo que la hoja importa. Una hoja leída a medio guardar se compila con su texto ({@link writtenText}).
  *
  * @param create - Crea una instancia: `tailwindcss()` de `@tailwindcss/vite`.
  */
@@ -84,11 +106,15 @@ function recompileOnChange(create: () => VitePlugin[]): VitePlugin[] {
 			...plugin,
 			transform: {
 				...(plugin.transform as TransformHook),
-				async handler(this: { readonly environment?: { readonly name: string } }, code: string, id: string) {
+				async handler(this: { readonly environment?: { readonly name: string } }, read: string, id: string) {
+					const written = read.trim() ? undefined : await writtenText(id)
+					const code = written ?? read
 					const key = `${this.environment?.name}:${id}`
 					let sheet = sheets.get(key)
 					if (sheet?.code !== code) sheets.set(key, (sheet = { code, handler: compiler(plugin.name) }))
-					return (await sheet!.handler).call(this, code, id)
+					const compiled = await (await sheet!.handler).call(this, code, id)
+					// Tailwind leaves a sheet without its syntax alone, and Vite would go on with the empty text.
+					return compiled || written === undefined ? compiled : { code: written, map: null }
 				},
 			},
 		}

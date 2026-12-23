@@ -158,8 +158,10 @@ export default defineMeekoModule<UIOptions>({
 			},
 			// The names come from the sheet: when they change the recipes must compile again, and a module already in the page
 			// cannot. Any other edit of the sheet is left to the hot update of its styles.
-			handleHotUpdate(context: { file: string; server: { moduleGraph: { getModulesByFile(file: string): Set<unknown> | undefined; invalidateModule(module: unknown): void }; ws: { send(payload: { type: 'full-reload' }): void } } }) {
+			async handleHotUpdate(context: { file: string; read(): string | Promise<string>; server: { moduleGraph: { getModulesByFile(file: string): Set<unknown> | undefined; invalidateModule(module: unknown): void }; ws: { send(payload: { type: 'full-reload' }): void } } }) {
 				if (!extname(context.file).startsWith('.css')) return
+				// A save empties the sheet before it writes it, and Vite announces the first of the two: `read` waits for the text.
+				await context.read()
 				const { files, code } = projectNames()
 				if (code === servedNames || !files.includes(sheetPath(context.file))) return
 				const { moduleGraph, ws } = context.server
