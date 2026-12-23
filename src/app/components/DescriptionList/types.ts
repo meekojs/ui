@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { descriptionListTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /** Elemento de una lista de descripciones. @example const item: UIDescriptionItem = { label: 'Estado', value: 'Activo' } */
 export interface UIDescriptionItem {
@@ -18,17 +17,17 @@ export interface UIDescriptionItem {
 }
 
 /**
- * Lista semántica de datos. `ui` añade clases a sus slots: `base`, `item`, `label`, `value`, `code` y `detail`.
+ * Lista semántica de datos. `ui` añade clases a sus partes: `base`, `item`, `label`, `value`, `code` y `detail`.
  *
  * @example `<UIDescriptionList bind:items="facts" bind:columns="2" />`
  */
-export type UIDescriptionListProps = UIThemeProps<
-	typeof descriptionListTheme,
+export type UIDescriptionListProps = UIPartProps<
+	'base' | 'item' | 'label' | 'value' | 'code' | 'detail',
 	{
 		/** Datos en orden de lectura. */
 		items: readonly UIDescriptionItem[]
 		/**
-		 * Columnas en espacios amplios; una en móvil. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.
+		 * Columnas en espacios amplios, una en móvil; `1` por defecto. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.
 		 *
 		 * @since 2.2.0 Acepta también la cadena.
 		 */

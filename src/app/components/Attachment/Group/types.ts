@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { attachmentGroupTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
  * Props de `<UIAttachmentGroup>`, la lista de adjuntos `<UIAttachment>`: un `<ul role="list">` cuyos adjuntos son `<li>`.
@@ -21,8 +20,8 @@ import type { attachmentGroupTheme } from './theme'
  * ```
  */
 export type UIAttachmentGroupProps = Omit<ElementAttributes<'ul'>, 'class'> &
-	UIThemeProps<
-		typeof attachmentGroupTheme,
+	UIPartProps<
+		'base' | 'scroller',
 		{
 			/** Disposición: `list`, una columna, `grid`, una rejilla, o `scroll`, una fila que desplaza; `"list"` por defecto. */
 			readonly layout?: 'list' | 'grid' | 'scroll'

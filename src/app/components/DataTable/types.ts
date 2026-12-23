@@ -1,7 +1,6 @@
 import type { UIDensity } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { TableCellValue, TableRowKey } from '../Table/types'
-import type { dataTableTheme } from './theme'
 
 /**
  * El valor con que una columna se ordena: un número, un texto, una fecha o un booleano; `null` y `undefined` van siempre
@@ -88,7 +87,7 @@ export type DataTableRowId = string | number
  * paginación y columnas ocultables. Los estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter`
  * (el texto), `model:selected` (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas
  * ocultas). Con `manual`, la tabla no ordena, filtra ni pagina nada: pinta `rows` tal cual, usa `total` para el recuento y
- * deja que quien la usa reaccione a los modelos, por ejemplo con una consulta al servidor. `ui` añade clases a sus slots:
+ * deja que quien la usa reaccione a los modelos, por ejemplo con una consulta al servidor. `ui` añade clases a sus partes:
  * `base`, `toolbar`, `filter`, `tools`, `table`, `bodyRow`, `rowButton`, `sortButton`, `sortIcon`, `selectLabel`, `select`, `columns`, `column`,
  * `footer`, `selection` y `pagination`.
  *
@@ -113,8 +112,8 @@ export type DataTableRowId = string | number
  * />
  * ```
  */
-export type UIDataTableProps<T extends object> = UIThemeProps<
-	typeof dataTableTheme,
+export type UIDataTableProps<T extends object> = UIPartProps<
+	'base' | 'toolbar' | 'filter' | 'tools' | 'table' | 'bodyRow' | 'rowButton' | 'sortButton' | 'sortIcon' | 'selectLabel' | 'select' | 'columns' | 'column' | 'footer' | 'selection' | 'pagination',
 	{
 		/** Filas de datos; con `manual`, sólo las de la página actual. */
 		rows: readonly T[]

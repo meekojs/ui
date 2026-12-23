@@ -1,0 +1,30 @@
+/*
+ * The question and its two answers in one row that wraps, and the comment under them. It paints no surface: it reads the
+ * one of the page it ends.
+ */
+@layer ui.components {
+	.ui-page-feedback {
+		display: grid;
+		gap: var(--ui-space-3);
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-page-feedback__question {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-3) var(--ui-space-5);
+	}
+	.ui-page-feedback__title {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-lg);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-page-feedback__answers {
+		display: flex;
+		gap: var(--ui-space-2);
+	}
+}

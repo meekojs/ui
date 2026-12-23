@@ -1,0 +1,132 @@
+@import '../ScrollArea/style.css';
+
+/*
+ * The scroll box of a conversation, with the thin native scrollbar of <UIScrollArea>. With `position="end"` (the default)
+ * it is a `column-reverse` flex box with a single child, the list: the browser makes the end of such a box the origin of
+ * its scroll, so the page paints already scrolled to the last message, with no script, a short conversation sits at the
+ * bottom, and what is added at the top of the list does not move what the reader sees. The reading order stays the one of
+ * the document, because the list is the only child and keeps `column`.
+ */
+@layer ui.components {
+	.ui-message-scroller {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-message-scroller--max-height-none {
+		height: 100%;
+	}
+	.ui-message-scroller--max-height-sm {
+		max-height: var(--ui-scroll-area-max-height-sm);
+	}
+	.ui-message-scroller--max-height-md {
+		max-height: var(--ui-scroll-area-max-height-md);
+	}
+	.ui-message-scroller--max-height-lg {
+		max-height: var(--ui-scroll-area-max-height-lg);
+	}
+	.ui-message-scroller--max-height-xl {
+		max-height: var(--ui-scroll-area-max-height-xl);
+	}
+	.ui-message-scroller__scroller {
+		display: flex;
+		flex: 1;
+		width: 100%;
+		min-height: 0;
+	}
+	.ui-message-scroller--position-end > .ui-message-scroller__scroller {
+		flex-direction: column-reverse;
+	}
+	.ui-message-scroller--position-start > .ui-message-scroller__scroller {
+		flex-direction: column;
+	}
+	.ui-message-scroller__list {
+		display: flex;
+		position: relative;
+		flex-shrink: 0;
+		flex-direction: column;
+		gap: var(--ui-message-scroller-gap);
+		/* The side padding can be set apart, as <UILayoutChat> does to line the messages up with its composer. */
+		padding: var(--ui-message-scroller-padding) var(--ui-message-scroller-padding-inline, var(--ui-message-scroller-padding));
+		width: 100%;
+		min-width: 0;
+
+		> * {
+			transition:
+				background-color var(--ui-duration-slow) ease,
+				color var(--ui-duration-slow) ease;
+			min-width: 0;
+		}
+		> [data-highlighted] {
+			border-radius: var(--ui-radius-md);
+			background-color: var(--ui-selected);
+		}
+	}
+	/* A line at the top of the list: where it is seen, the reader has reached the oldest message that is loaded. */
+	.ui-message-scroller__sentinel {
+		position: absolute;
+		top: 0;
+		inset-inline: 0;
+		height: var(--ui-border-width);
+		pointer-events: none;
+	}
+	.ui-message-scroller__controls,
+	.ui-message-scroller__loading {
+		display: flex;
+		position: absolute;
+		justify-content: center;
+		inset-inline: 0;
+		pointer-events: none;
+	}
+	.ui-message-scroller__controls {
+		bottom: var(--ui-space-3);
+	}
+	.ui-message-scroller__loading {
+		top: var(--ui-space-2);
+	}
+	/* The anchor of the «go to the end» button and of its counter. */
+	.ui-message-scroller__button {
+		position: relative;
+		pointer-events: auto;
+	}
+	.ui-message-scroller__count {
+		position: absolute;
+		top: calc(var(--ui-space-1) * -2);
+		inset-inline-end: calc(var(--ui-space-1) * -2);
+		pointer-events: none;
+	}
+	/* What the `empty` snippet shows: over the empty box, outside the log, so it is not announced as a message. */
+	.ui-message-scroller__empty {
+		display: flex;
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		inset: 0;
+		padding: var(--ui-message-scroller-padding);
+		pointer-events: none;
+		text-align: center;
+
+		> * {
+			pointer-events: auto;
+		}
+	}
+	/* The pill that holds the spinner of `loading`. */
+	.ui-message-scroller__indicator {
+		box-shadow: var(--ui-shadow-sm);
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-surface);
+		padding: var(--ui-space-1-5);
+		color: var(--ui-accent-11);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-message-scroller__list > * {
+			transition: none;
+		}
+	}
+}

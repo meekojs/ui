@@ -1,8 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { UIBubbleAlign } from '../theme'
-import type { bubbleGroupTheme } from './theme'
+import type { UIBubbleAlign } from '../types'
 
 /**
  * Props de `<UIBubbleGroup>`, varias burbujas seguidas del mismo autor: un `<div role="group">` que las apila con un hueco
@@ -19,13 +17,9 @@ import type { bubbleGroupTheme } from './theme'
  * </UIBubbleGroup>
  * ```
  */
-export type UIBubbleGroupProps = Omit<ElementAttributes<'div'>, 'class' | 'role'> &
-	UIThemeProps<
-		typeof bubbleGroupTheme,
-		{
-			/** Lado del autor: `start` o `end`; `"start"` por defecto. */
-			readonly align?: UIBubbleAlign
-			/** Clases adicionales del `<div>`. */
-			readonly class?: string
-		}
-	>
+export type UIBubbleGroupProps = Omit<ElementAttributes<'div'>, 'class' | 'role'> & {
+	/** Lado del autor: `start` o `end`; `"start"` por defecto. */
+	readonly align?: UIBubbleAlign
+	/** Clases adicionales del `<div>`. */
+	readonly class?: string
+}

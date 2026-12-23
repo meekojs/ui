@@ -11,16 +11,14 @@
 	import type { UILinkTarget } from '../../types/navigation'
 	import type { TraceSnippets, UITraceItem, UITraceProps } from './types'
 
-	import { chevron } from '../../theme/base/chevron'
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import { traceIconPath, traceIcons, traceStatusText, traceSummary } from '../../utils/trace'
-	import { iconButtonTheme } from '../IconButton/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
-	import { traceMarkerPulse, traceStatusTheme, traceTheme } from './theme'
 
 	const { items, label, labelledBy, announce = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UITraceProps>()
 
@@ -32,10 +30,11 @@
 
 	const text = uiMessages().trace
 
-	const classes = traceTheme()
-
 	/** The button that opens the destination of a step that folds: the look of a small <UIIconButton>, without its tooltip. */
-	const opener = iconButtonTheme({ size: 'xs' }).base()
+	const opener = `${buttonClass} ui-button--icon ui-trace__opener ${look({}, undefined, { variant: 'ghost', color: 'neutral', size: 'xs', radius: 'md' })}`
+
+	/** The tone of the marker of each status; a pending step and one without status are neutral. */
+	const tones = { running: 'tone-primary', done: 'tone-success', error: 'tone-danger' } as const
 
 	/** What the template needs of each step: its status as text, the glyph of its marker, its destination and its colors. */
 	const rows = computed(() =>
@@ -45,11 +44,11 @@
 			return {
 				item,
 				status,
-				look: traceStatusTheme({ status: status ?? 'none' }),
+				tone: status === undefined || status === 'pending' ? undefined : tones[status],
 				spoken: traceStatusText(status, text),
 				// A running step turns the spinner; with an icon of its own it pulses instead.
 				spinner: status === 'running' && own === undefined,
-				pulse: status === 'running' && own !== undefined ? traceMarkerPulse : undefined,
+				pulse: status === 'running' && own !== undefined,
 				glyph: own ?? (status === 'done' ? traceIcons.done : status === 'error' ? traceIcons.error : traceIcons.dot),
 				foldable: item.detail !== undefined,
 				linked: item.to !== undefined || item.href !== undefined,
@@ -74,23 +73,24 @@
 
 <template>
 	<div
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-trace', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<ol
 			bind:aria-label="labelledBy ? undefined : (label ?? text.label)"
 			bind:aria-labelledby="labelledBy"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-trace__list', theme.ui.list]"
 		>
 			<li
 				each:of="rows.value"
 				each:as="row"
 				each:key="row.item.id"
 				bind:aria-current="row.status === 'running' ? 'step' : undefined"
-				bind:class="classes.item({ class: theme.ui.item })"
+				bind:data-status="row.status"
+				bind:class="['ui-trace__item', theme.ui.item]"
 			>
-				<div bind:class="classes.rail({ class: theme.ui.rail })">
-					<span bind:class="classes.marker({ class: [row.look.marker(), row.pulse, theme.ui.marker] })">
+				<div bind:class="['ui-trace__rail', theme.ui.rail]">
+					<span bind:class="['ui-trace__marker', row.tone, row.pulse && 'ui-trace__marker--pulse', theme.ui.marker]">
 						<Spinner
 							if:when="row.spinner"
 							decorative
@@ -104,43 +104,43 @@
 					</span>
 					<span
 						aria-hidden="true"
-						bind:class="classes.line({ class: theme.ui.line })"
+						bind:class="['ui-trace__line', theme.ui.line]"
 					/>
 				</div>
-				<div bind:class="classes.body({ class: theme.ui.body })">
+				<div bind:class="['ui-trace__body', theme.ui.body]">
 					<div
 						if:when="row.foldable"
-						bind:class="classes.row({ class: theme.ui.row })"
+						bind:class="['ui-trace__row', theme.ui.row]"
 					>
 						<details
-							class="min-w-0 flex-1"
+							class="ui-trace__fold"
 							bind:open="isOpen(row.item)"
 							on:toggle="(event) => toggled(row.item, event)"
 						>
-							<summary bind:class="classes.summary({ class: theme.ui.summary })">
-								<span class="min-w-0 flex-1">
-									<span bind:class="classes.title({ class: [row.look.title(), theme.ui.title] })">
+							<summary bind:class="['ui-trace__summary ui-focus-ring', theme.ui.summary]">
+								<span class="ui-trace__heading">
+									<span bind:class="['ui-trace__title', row.status === 'error' && 'tone-danger', theme.ui.title]">
 										{row.item.title}
 										<span
 											if:when="row.spoken"
-											class="sr-only"
+											class="ui-sr-only"
 										>
 											, {row.spoken}
 										</span>
 									</span>
 									<span
 										if:when="row.item.description"
-										bind:class="classes.description({ class: theme.ui.description })"
+										bind:class="['ui-trace__description', theme.ui.description]"
 									>
 										{row.item.description}
 									</span>
 								</span>
 								<Icon
-									bind:class="[chevron, classes.chevron({ class: theme.ui.chevron })].join(' ')"
+									bind:class="['ui-chevron ui-trace__chevron', theme.ui.chevron].filter(Boolean).join(' ')"
 									bind:path="icons.chevron"
 								/>
 							</summary>
-							<div bind:class="classes.detail({ class: theme.ui.detail })">
+							<div bind:class="['ui-trace__detail', theme.ui.detail]">
 								<render
 									if:when="row.item.detail === true && snippets.detail"
 									snippet="snippets.detail"
@@ -151,7 +151,7 @@
 						</details>
 						<div
 							if:when="row.linked || row.item.openable"
-							bind:class="classes.action({ class: theme.ui.action })"
+							bind:class="['ui-trace__action', theme.ui.action]"
 						>
 							<ItemLink
 								if:when="row.linked"
@@ -173,18 +173,18 @@
 						</div>
 					</div>
 					<template if:when="!row.foldable">
-						<p bind:class="classes.title({ class: [row.look.title(), theme.ui.title] })">
+						<p bind:class="['ui-trace__title', row.status === 'error' && 'tone-danger', theme.ui.title]">
 							<ItemLink
 								if:when="row.linked"
 								bind:link="row.link"
-								bind:class="classes.link({ class: theme.ui.link })"
+								bind:class="['ui-trace__link', theme.ui.link].filter(Boolean).join(' ')"
 							>
 								{row.item.title}
 							</ItemLink>
 							<button
 								if:when="!row.linked && row.item.openable"
 								type="button"
-								bind:class="classes.link({ class: theme.ui.link })"
+								bind:class="['ui-trace__link', theme.ui.link].filter(Boolean).join(' ')"
 								on:click="() => emit('open', row.item)"
 							>
 								{row.item.title}
@@ -192,14 +192,14 @@
 							<template if:when="!row.linked && !row.item.openable">{row.item.title}</template>
 							<span
 								if:when="row.spoken"
-								class="sr-only"
+								class="ui-sr-only"
 							>
 								, {row.spoken}
 							</span>
 						</p>
 						<p
 							if:when="row.item.description"
-							bind:class="classes.description({ class: theme.ui.description })"
+							bind:class="['ui-trace__description', theme.ui.description]"
 						>
 							{row.item.description}
 						</p>
@@ -210,7 +210,7 @@
 		<p
 			if:when="announce"
 			role="status"
-			bind:class="classes.live({ class: theme.ui.live })"
+			bind:class="['ui-trace__live ui-sr-only', theme.ui.live]"
 		>
 			{summary.value}
 		</p>

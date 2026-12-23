@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { messageScrollerTheme } from '../dist/app/components/MessageScroller/theme.js'
 import { messageScrollerArrived, messageScrollerAtEnd, messageScrollerDistance, messageScrollerEnd, messageScrollerFirstVisible, messageScrollerRearm, messageScrollerShift, messageScrollerStart } from '../dist/app/utils/message-scroller.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
+
+const sheet = () => sheetRules('components/MessageScroller/style.css')
 
 const script = `const messages = [{ id: 'm1', text: 'Hola' }, { id: 'm2', text: 'Qué tal' }, { id: 'm3', text: 'Bien' }]`
 const item = `<snippet name="item" params="message, index"><p bind:data-index="index">{message.text}</p></snippet>`
@@ -22,9 +24,9 @@ test('the box is a named log that the keyboard reaches, and paints the history i
 	assert.match(log, /\saria-live="polite"/)
 	assert.match(log, /\stabindex="0"/)
 	assert.match(log, /\sdata-position="end"/)
-	assert.match(log, /class="[^"]*\bflex-col-reverse\b/, 'at the end: the box whose scroll starts at the end, with no script')
-	assert.match(log, /class="[^"]*\boverflow-y-auto\b/, 'the overflow of UIScrollArea')
-	assert.match(log, /\[scrollbar-width:thin\]/, 'and its thin scrollbar')
+	assert.match(html, /class="[^"]*\bui-message-scroller--position-end\b/)
+	assert.equal(styleOf(await sheet(), '.ui-message-scroller--position-end > .ui-message-scroller__scroller')['flex-direction'], 'column-reverse', 'at the end: the box whose scroll starts at the end, with no script')
+	assert.match(log, /class="[^"]*\bui-scroll-area ui-focus-ring ui-scroll-area--orientation-vertical\b/, 'the overflow and the thin scrollbar of UIScrollArea')
 	assert.match(html, /^<div[^>]*\sid="chat"/, 'the attributes go to the root')
 	assert.match(html, /^<div[^>]*class="[^"]*\bh-96\b/, 'the class of the instance goes to the root')
 	const order = [...html.matchAll(/data-message-id="(\w+)"/g)].map((match) => match[1])
@@ -32,7 +34,7 @@ test('the box is a named log that the keyboard reaches, and paints the history i
 	assert.match(html, /<p[^>]*data-index="1"[^>]*>Qué tal<\/p>/)
 	assert.match(tagWith(html, 'data-message-id="m1"') ?? '', /^<div/)
 	// The list is the single child of the box, and the sentinel does not take part in the reading.
-	assert.match(html, /<div[^>]*aria-hidden="true"[^>]*class="[^"]*\babsolute\b/)
+	assert.match(html, /<div[^>]*aria-hidden="true"[^>]*class="ui-message-scroller__sentinel"/)
 	assert.doesNotMatch(html, /data-message-scroller-end|<button/, 'without the script there is no «go to the end» button')
 	assert.doesNotMatch(html, /role="status"/, 'nor a loading indicator')
 })
@@ -40,8 +42,7 @@ test('the box is a named log that the keyboard reaches, and paints the history i
 test('position="start" begins at the top, labelledBy replaces the label, and the children are the messages', { timeout: 60_000 }, async (context) => {
 	const start = await render(context, 'position="start" labelledBy="title"')
 	const log = tagWith(start, 'role="log"')
-	assert.match(log, /class="[^"]*\bflex-col\b/)
-	assert.doesNotMatch(log, /flex-col-reverse/)
+	assert.match(start, /class="[^"]*\bui-message-scroller--position-start\b/)
 	assert.match(log, /\saria-labelledby="title"/)
 	assert.doesNotMatch(log, /aria-label=/)
 	const children = await renderComponent(context, 'MessageScroller', `<Component label="Soporte"><snippet name="default"><p data-message-id="a">Uno</p><p data-message-id="b">Dos</p></snippet></Component>`, { also })
@@ -61,7 +62,7 @@ test('busy marks the log as busy while a response streams, and an empty snippet 
 	const empty = await renderComponent(context, 'MessageScroller', `<Component bind:items="[]">${emptyBody}</Component>`, { also, script })
 	const log = empty.slice(empty.indexOf('role="log"'), empty.indexOf('</div></div>', empty.indexOf('role="log"')))
 	assert.doesNotMatch(log, /Escribe algo/, 'the hint is not part of the log: it would be announced as a message')
-	assert.match(empty, /<div[^>]*class="[^"]*\binset-0\b[^"]*"[^>]*><p id="hint">Escribe algo<\/p><\/div>/)
+	assert.match(empty, /<div[^>]*class="ui-message-scroller__empty"[^>]*><p id="hint">Escribe algo<\/p><\/div>/)
 	assert.doesNotMatch(await render(context, '', emptyBody), /Escribe algo/, 'with messages it is not painted')
 })
 
@@ -81,19 +82,17 @@ test('the key of an item is a property or a function, and loading shows its stat
 	assert.match(loading, /role="status"[^>]*aria-label="Cargando mensajes anteriores"/)
 })
 
-test('the recipe has the box, the list and the tokens', () => {
-	const slots = messageScrollerTheme()
-	assert.match(slots.scroller(), /\bflex-col-reverse\b/)
-	assert.match(slots.list(), /gap-\(--ui-message-scroller-gap\)/)
-	assert.match(slots.list(), /py-\(--ui-message-scroller-padding\)/)
+test('the sheet has the box, the list and the tokens, and the class of the instance wins', async () => {
+	const rules = await sheet()
+	const list = styleOf(rules, '.ui-message-scroller__list')
+	assert.equal(list.gap, 'var(--ui-message-scroller-gap)')
 	// The sides read their own variable and fall back to the padding of the other sides.
-	assert.match(slots.list(), /px-\[var\(--ui-message-scroller-padding-inline,var\(--ui-message-scroller-padding\)\)\]/)
-	assert.match(slots.list(), /data-highlighted\]\]:bg-ui-selected/)
-	assert.match(messageScrollerTheme({ position: 'start' }).scroller(), /\bflex-col\b/)
-	assert.match(messageScrollerTheme({ maxHeight: 'md' }).base(), /max-h-\(--ui-scroll-area-max-height-md\)/)
-	assert.match(slots.base(), /\bh-full\b/)
-	assert.match(slots.base({ class: 'h-96' }), /\bh-96\b/)
-	assert.doesNotMatch(slots.base({ class: 'h-96' }), /\bh-full\b/, 'the class of the instance wins')
+	assert.equal(list.padding, 'var(--ui-message-scroller-padding) var(--ui-message-scroller-padding-inline, var(--ui-message-scroller-padding))')
+	assert.equal(styleOf(rules, '.ui-message-scroller__list > [data-highlighted]')['background-color'], 'var(--ui-selected)')
+	assert.equal(styleOf(rules, '.ui-message-scroller--position-start > .ui-message-scroller__scroller')['flex-direction'], 'column')
+	assert.equal(styleOf(rules, '.ui-message-scroller--max-height-md')['max-height'], 'var(--ui-scroll-area-max-height-md)')
+	assert.equal(styleOf(rules, '.ui-message-scroller--max-height-none').height, '100%')
+	assert.ok(underApp(rules), 'a utility of the instance wins over the sheet')
 })
 
 test('the distance from the end, in a normal box and in a reversed one', () => {

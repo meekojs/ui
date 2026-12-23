@@ -1,9 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { messageScrollerTheme, UIMessageScrollerPosition } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIMessageScrollerPosition }
+/** Dónde empieza un `UIMessageScroller`: en el último mensaje (`end`) o en el primero (`start`). */
+export type UIMessageScrollerPosition = 'end' | 'start'
 
 /**
  * Snippets de `<UIMessageScroller>`: `item` pinta cada elemento de `items`, y `default` es el contenido de un
@@ -83,8 +83,8 @@ export interface MessageScrollerExposed {
  * corrige, un ajuste manual sobre el primer mensaje a la vista. `loading` pausa `top`, anuncia la carga y silencia el
  * `aria-live` mientras se insertan los mensajes antiguos; `hasMore="false"` deja de pedir historial.
  *
- * Su aspecto es la receta `messageScrollerTheme` de `@meekojs/ui/theme` y la barra, la fina de `UIScrollArea`. `ui` añade clases a
- * sus slots: `base`, `scroller`, `list`, `sentinel`, `controls`, `button`, `count`, `loading`, `empty` e `indicator`. Por una `ref:` expone
+ * La barra es la fina de `UIScrollArea`. `ui` añade clases a
+ * sus partes: `base`, `scroller`, `list`, `sentinel`, `controls`, `button`, `count`, `loading`, `empty` e `indicator`. Por una `ref:` expone
  * `scrollToMessage(id)`, `scrollToEnd()` y `scrollToStart()`.
  *
  * @since 1.15.0
@@ -96,8 +96,8 @@ export interface MessageScrollerExposed {
  * ```
  */
 export type UIMessageScrollerProps<Item = unknown> = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof messageScrollerTheme,
+	UIPartProps<
+		'base' | 'scroller' | 'list' | 'sentinel' | 'controls' | 'button' | 'count' | 'loading' | 'empty' | 'indicator',
 		{
 			/** Los mensajes, que pinta el snippet `item`. Sin ellos, los hijos del snippet por defecto son los mensajes. */
 			items?: readonly Item[]

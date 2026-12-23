@@ -1,0 +1,42 @@
+/*
+ * The list of attachments, in a column, in a grid or in a row that scrolls. The group gives the width to the attachments
+ * that it holds with `--ui-attachment-width`, which each one reads.
+ */
+@layer ui.components {
+	.ui-attachment-group {
+		display: flex;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+		list-style: none;
+	}
+	.ui-attachment-group--layout-list {
+		flex-direction: column;
+		gap: var(--ui-space-2);
+	}
+	.ui-attachment-group--layout-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(var(--ui-attachment-grid-min), 1fr));
+		gap: var(--ui-space-2);
+		width: 100%;
+		--ui-attachment-width: 100%;
+	}
+	.ui-attachment-group--layout-scroll {
+		flex-direction: row;
+		gap: var(--ui-space-2);
+		width: max-content;
+		--ui-attachment-width: var(--ui-attachment-scroll-width);
+
+		> * {
+			flex: none;
+		}
+	}
+}
+
+/* The <UIScrollArea> that holds the row. */
+@layer ui.compose {
+	.ui-attachment-group__scroller {
+		padding-block-end: var(--ui-space-2);
+		width: 100%;
+	}
+}

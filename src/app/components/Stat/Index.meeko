@@ -14,7 +14,6 @@
 	import * as Hint from '../Hint/Index.meeko'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Sparkline from '../Sparkline/Index.meeko'
-	import { statTheme } from './theme'
 
 	const props = defineProps<UIStatProps>()
 
@@ -35,8 +34,6 @@
 	const spoken = computed(() => (change.value ? fillMessage(text[change.value.direction], { change: change.value.magnitude }) : ''))
 	const linked = computed(() => props.href !== undefined || props.to !== undefined)
 	const kpi = computed(() => change.value !== undefined || unknown.value || Boolean(props.period) || props.trend !== undefined || linked.value)
-	// Without the props of a key figure, the classes of always: tv() with its default variants.
-	const classes = computed(() => (kpi.value ? statTheme({ kpi: true, chart: props.trend !== undefined, color: tone.value, direction: direction.value }) : statTheme()))
 	const linkText = computed(() => props.linkLabel ?? text.link)
 	// The default text says nothing alone: its name adds the label, as the list of links of a screen reader shows it.
 	const linkName = computed(() => (props.linkLabel ? undefined : fillMessage(text.linkName, { link: text.link, label: props.label })))
@@ -44,69 +41,69 @@
 </script>
 
 <template>
-	<dl bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })">
-		<dt bind:class="classes.value.label({ class: theme.ui.label })"
+	<dl bind:class="['ui-component ui-stat ui-data-list', { 'ui-stat--kpi': kpi.value, 'ui-stat--trend': props.trend !== undefined }, theme.ui.base, theme.class]">
+		<dt bind:class="['ui-stat__label ui-data-term', theme.ui.label]"
 			><render
 				if:when="snippets.label"
 				snippet="snippets.label" /><template if:when="!snippets.label">{props.label}</template
 			><Hint
 				if:when="props.hint"
 				bind:text="props.hint"
-				bind:class="classes.value.hint({ class: theme.ui.hint })"
+				bind:class="['ui-stat__hint', theme.ui.hint].filter(Boolean).join(' ')"
 		/></dt>
 		<dd
 			if:when="snippets.value"
-			bind:class="classes.value.value({ class: theme.ui.value })"
+			bind:class="['ui-stat__value ui-data-value', theme.ui.value]"
 		>
 			<render snippet="snippets.value" />
 		</dd>
 		<template if:when="!snippets.value">
-			<dd bind:class="classes.value.value({ class: theme.ui.value })">{props.value}</dd>
+			<dd bind:class="['ui-stat__value ui-data-value', theme.ui.value]">{props.value}</dd>
 		</template>
 		<dd
 			if:when="change.value || unknown.value || props.period"
-			bind:class="classes.value.change({ class: theme.ui.change })"
+			bind:class="['ui-stat__change', theme.ui.change]"
 		>
 			<span
 				if:when="change.value"
-				bind:class="classes.value.delta({ class: theme.ui.delta })"
+				bind:class="['ui-stat__delta', tone.value !== 'neutral' && `tone-${tone.value}`, theme.ui.delta]"
 			>
 				<Icon
 					size="sm"
 					bind:path="arrows[direction.value]"
-					bind:class="classes.value.icon({ class: theme.ui.icon })"
+					bind:class="['ui-stat__icon', direction.value === 'flat' && 'ui-stat__icon--flat', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
 				<span aria-hidden="true">{change.value?.shown}</span>
-				<span class="sr-only">{spoken.value}</span>
+				<span class="ui-sr-only">{spoken.value}</span>
 			</span>
 			<span
 				if:when="unknown.value"
-				bind:class="classes.value.delta({ class: theme.ui.delta })"
+				bind:class="['ui-stat__delta', theme.ui.delta]"
 			>
 				<span aria-hidden="true">{props.noChangeLabel ?? text.noChange}</span>
-				<span class="sr-only">{text.noBase}</span>
+				<span class="ui-sr-only">{text.noBase}</span>
 			</span>
 			<span
 				if:when="props.period"
-				bind:class="classes.value.period({ class: theme.ui.period }) || undefined"
+				bind:class="['ui-stat__period', theme.ui.period]"
 				>{props.period}</span
 			>
 		</dd>
 		<dd
 			if:when="snippets.detail"
-			bind:class="classes.value.detail({ class: theme.ui.detail })"
+			bind:class="['ui-stat__detail ui-data-value ui-data-term', theme.ui.detail]"
 		>
 			<render snippet="snippets.detail" />
 		</dd>
 		<dd
 			if:when="!snippets.detail && props.detail"
-			bind:class="classes.value.detail({ class: theme.ui.detail })"
+			bind:class="['ui-stat__detail ui-data-value ui-data-term', theme.ui.detail]"
 		>
 			{props.detail}
 		</dd>
 		<dd
 			if:when="props.trend"
-			bind:class="classes.value.trend({ class: theme.ui.trend })"
+			bind:class="['ui-stat__trend', theme.ui.trend]"
 		>
 			<Sparkline
 				area
@@ -117,7 +114,7 @@
 		</dd>
 		<dd
 			if:when="linked.value"
-			bind:class="classes.value.action({ class: theme.ui.action })"
+			bind:class="['ui-stat__action', theme.ui.action]"
 		>
 			<component
 				is="props.to !== undefined ? 'MeekoLink' : 'a'"
@@ -129,7 +126,7 @@
 				bind:target="props.target"
 				bind:rel="linkRel.value"
 				bind:aria-label="linkName.value"
-				bind:class="classes.value.link({ class: theme.ui.link })"
+				bind:class="['ui-stat__link ui-data-link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 				>{linkText.value}</component
 			>
 		</dd>

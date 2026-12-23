@@ -168,7 +168,7 @@
 			"group": "conversation",
 			"summary": "File or image with upload state",
 			"since": "1.15.0",
-			"notes": "Props de `<UIAttachment>`, un archivo o una imagen adjunto a un mensaje: su medio, el nombre con sus metadatos, el estado de su subida y sus acciones. El medio es la miniatura (`src`, con su `alt`), el snippet `media` o el icono del tipo de archivo, que sale del tipo MIME (`type`) o, sin él, de la extensión del nombre. El nombre se corta con puntos suspensivos en el medio, y siempre se ve su final, la extensión. Los metadatos son el tamaño (`bytes`, con el formato del idioma del documento: `1,2 MB`) y el tipo (`PDF`).\n\n`state` cuenta qué pasa con el archivo: `idle` (en reposo), `uploading` (con una barra `<progress>`, determinada con `progress` de 0 a 1 o indeterminada sin él), `processing` (con un `<UISpinner>`), `error` (con `error`, el mensaje, y el botón de reintentar) o `done`. Cada estado tiene su texto visible y, al terminar la subida o fallar, un anuncio discreto en una región `role=\"status\"` oculta, no el cambio de cada porcentaje. `removable` añade el botón «Quitar nombre», que emite `remove`; en `error`, el de «Reintentar nombre» emite `retry` (con `retryable=\"false\"` se quita), y `downloadHref` añade un enlace de descarga.\n\nCon `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados) el nombre es un enlace que se extiende sobre todo el adjunto, y con `openable`, un botón que emite `open`: en los dos casos las acciones quedan por encima, fuera, así que no se anidan interactivos. Es un `<div>`, o un `<li>` con `as=\"li\"`, que va dentro de un `<UIAttachmentGroup>`. Su aspecto es la receta `attachmentTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus slots: `base`, `media`, `icon`, `content`, `name`, `nameStart`, `nameEnd`, `link`, `meta`, `status`, `progress`, `actions` y `live`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz.",
+			"notes": "Props de `<UIAttachment>`, un archivo o una imagen adjunto a un mensaje: su medio, el nombre con sus metadatos, el estado de su subida y sus acciones. El medio es la miniatura (`src`, con su `alt`), el snippet `media` o el icono del tipo de archivo, que sale del tipo MIME (`type`) o, sin él, de la extensión del nombre. El nombre se corta con puntos suspensivos en el medio, y siempre se ve su final, la extensión. Los metadatos son el tamaño (`bytes`, con el formato del idioma del documento: `1,2 MB`) y el tipo (`PDF`).\n\n`state` cuenta qué pasa con el archivo: `idle` (en reposo), `uploading` (con una barra `<progress>`, determinada con `progress` de 0 a 1 o indeterminada sin él), `processing` (con un `<UISpinner>`), `error` (con `error`, el mensaje, y el botón de reintentar) o `done`. Cada estado tiene su texto visible y, al terminar la subida o fallar, un anuncio discreto en una región `role=\"status\"` oculta, no el cambio de cada porcentaje. `removable` añade el botón «Quitar nombre», que emite `remove`; en `error`, el de «Reintentar nombre» emite `retry` (con `retryable=\"false\"` se quita), y `downloadHref` añade un enlace de descarga.\n\nCon `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados) el nombre es un enlace que se extiende sobre todo el adjunto, y con `openable`, un botón que emite `open`: en los dos casos las acciones quedan por encima, fuera, así que no se anidan interactivos. Es un `<div>`, o un `<li>` con `as=\"li\"`, que va dentro de un `<UIAttachmentGroup>`. `ui` añade clases a sus partes: `base`, `media`, `icon`, `content`, `name`, `nameStart`, `nameEnd`, `link`, `meta`, `status`, `progress`, `actions` y `live`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz.",
 			"attributes": true,
 			"props": [
 				{"name":"href","type":"string","description":"La URL del enlace, interna o externa.","control":"text"},
@@ -183,11 +183,11 @@
 				{"name":"bytes","type":"number","description":"Tamaño del archivo en bytes; se muestra con el formato del idioma del documento (`482 kB`).","control":"number"},
 				{"name":"src","type":"string","description":"URL de la miniatura: una imagen en lugar del icono.","control":"text"},
 				{"name":"alt","type":"string","description":"Texto alternativo de la miniatura; vacío por defecto, porque el nombre ya está en el adjunto.","control":"text"},
-				{"name":"state","type":"done | error | idle | processing | uploading","description":"Estado del archivo: `idle`, `uploading`, `processing`, `error` o `done`; `\"idle\"` por defecto.","default":"idle","control":"select","options":["done","error","idle","processing","uploading"]},
+				{"name":"state","type":"idle | uploading | processing | done | error","description":"Estado del archivo: `idle`, `uploading`, `processing`, `error` o `done`; `\"idle\"` por defecto.","default":"idle","control":"select","options":["idle","uploading","processing","done","error"]},
 				{"name":"progress","type":"number","description":"Avance de la subida, de 0 a 1, en `uploading`. Sin él, la barra es indeterminada.","control":"number"},
 				{"name":"error","type":"string","description":"Mensaje de un fallo, en `error`; por defecto, el texto `attachment.failed` de los mensajes de UI.","control":"text"},
-				{"name":"orientation","type":"card | row","description":"Disposición: `row`, una fila con el medio a un lado, o `card`, una tarjeta con la miniatura arriba; `\"row\"` por defecto.","default":"row","control":"select","options":["card","row"]},
-				{"name":"size","type":"md | sm","description":"Tamaño: `sm` (compacto) o `md`; `\"md\"` por defecto.","default":"md","control":"select","options":["md","sm"]},
+				{"name":"orientation","type":"row | card","description":"Disposición: `row`, una fila con el medio a un lado, o `card`, una tarjeta con la miniatura arriba; `\"row\"` por defecto.","default":"row","control":"select","options":["row","card"]},
+				{"name":"size","type":"sm | md","description":"Tamaño: `sm` (compacto) o `md`; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md"]},
 				{"name":"as","type":"div | li","description":"Elemento de la raíz: `div` o `li`; `\"div\"` por defecto. Dentro de un `<UIAttachmentGroup>`, `li`.","default":"div","control":"select","options":["div","li"]},
 				{"name":"openable","type":"boolean","description":"El nombre es un botón que se extiende sobre el adjunto y emite `open`. Con `href` o `to`, el nombre es un enlace.","control":"boolean"},
 				{"name":"removable","type":"boolean","description":"Añade el botón de quitar, con el nombre accesible «Quitar nombre», que emite `remove`.","control":"boolean"},
@@ -209,21 +209,30 @@
 				{"name":"retry","params":[]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"media"},
-				{"name":"icon"},
-				{"name":"content"},
-				{"name":"name"},
-				{"name":"nameStart"},
-				{"name":"nameEnd"},
-				{"name":"link"},
-				{"name":"meta"},
-				{"name":"status"},
-				{"name":"progress"},
-				{"name":"actions"},
-				{"name":"live"}
+				{"name":"base","class":"ui-attachment"},
+				{"name":"link","class":"ui-attachment__link"},
+				{"name":"meta","class":"ui-attachment__meta"},
+				{"name":"progress","class":"ui-attachment__progress"},
+				{"name":"live","class":"ui-attachment__live"},
+				{"name":"name","class":"ui-attachment__name"},
+				{"name":"media","class":"ui-attachment__media"},
+				{"name":"content","class":"ui-attachment__content"},
+				{"name":"icon","class":"ui-attachment__icon"},
+				{"name":"status","class":"ui-attachment__status"},
+				{"name":"actions","class":"ui-attachment__actions"},
+				{"name":"nameStart","class":"ui-attachment__name-start"},
+				{"name":"nameEnd","class":"ui-attachment__name-end"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-attachment-card-ratio","default":"4 / 3"},
+				{"name":"--ui-attachment-card-width-md","default":"10rem"},
+				{"name":"--ui-attachment-card-width-sm","default":"8rem"},
+				{"name":"--ui-attachment-grid-min","default":"10rem"},
+				{"name":"--ui-attachment-media-size-md","default":"2.5rem"},
+				{"name":"--ui-attachment-media-size-sm","default":"2rem"},
+				{"name":"--ui-attachment-scroll-width","default":"16rem"},
+				{"name":"--ui-attachment-width"}
+			]
 		},
 		"UIAttachmentGroup": {
 			"group": "conversation",
@@ -241,8 +250,8 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"scroller"}
+				{"name":"base","class":"ui-attachment-group"},
+				{"name":"scroller","class":"ui-attachment-group__scroller"}
 			],
 			"variables": []
 		},
@@ -350,30 +359,30 @@
 			"group": "data",
 			"summary": "Total shared out in rows: label, value as text and a bar proportional to the largest",
 			"since": "2.4.0",
-			"notes": "Props de `<UIBarList>`, una lista que reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una barra tan larga como el valor frente al mayor (o frente a `max`). Es una lista (`<ul>`) con el nombre `label`, y cada fila se lee como texto («Directo: 4.200»): la barra es decorativa (`aria-hidden`) y el valor no depende del color. Con la receta `barListTheme` de `@meekojs/ui/theme`: `color`, `size` y `variant`, los de `<UIProgress>`. Una lista sin filas no pinta nada. Con `prefers-reduced-motion` las barras no crecen con transición. `ui` añade clases a sus slots: `base`, `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`. Los demás atributos llegan al `<ul>`.",
+			"notes": "Props de `<UIBarList>`, una lista que reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una barra tan larga como el valor frente al mayor (o frente a `max`). Es una lista (`<ul>`) con el nombre `label`, y cada fila se lee como texto («Directo: 4.200»): la barra es decorativa (`aria-hidden`) y el valor no depende del color. Admite `color`, `size` y `variant`, los de `<UIProgress>`. Una lista sin filas no pinta nada. Con `prefers-reduced-motion` las barras no crecen con transición. `ui` añade clases a sus partes: `base`, `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`. Los demás atributos llegan al `<ul>`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIBarListItem[]","description":"Filas en orden de lectura; cada una necesita una `key` única.","required":true,"control":"none","shape":"{key, label, value, note?, to?, href?}[]"},
 				{"name":"label","type":"string","description":"Nombre accesible de la lista: «Ventas por canal».","required":true,"control":"text"},
 				{"name":"format","type":"(value: number) => string","description":"Cómo se escribe cada valor. Sin ella, `Intl.NumberFormat` con el idioma del documento.","control":"none"},
 				{"name":"max","type":"number","description":"Valor que corresponde a la barra llena. Sin él (o con uno que no es mayor que 0), el de la fila mayor; un valor por encima se queda en el final de la barra.","control":"number"},
-				{"name":"color","type":"auto | danger | info | neutral | primary | secondary | success | warning","description":"Color de las barras: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"primary\"` por defecto.","default":"primary","control":"select","options":["auto","danger","info","neutral","primary","secondary","success","warning"]},
-				{"name":"size","type":"lg | md | sm","description":"Altura de las barras, de `--ui-progress-height`: `sm` (la mitad), `md` o `lg` (una vez y media); `\"md\"` por defecto.","default":"md","control":"select","options":["lg","md","sm"]},
-				{"name":"variant","type":"soft | solid","description":"Tratamiento: `solid` (pista y barra de los pasos 4 y 9 del tono) o `soft` (3 y 8); `\"solid\"` por defecto.","default":"solid","control":"select","options":["soft","solid"]},
+				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color de las barras: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"primary\"` por defecto.","default":"primary","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
+				{"name":"size","type":"sm | md | lg","description":"Altura de las barras, de `--ui-progress-height`: `sm` (la mitad), `md` o `lg` (una vez y media); `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
+				{"name":"variant","type":"solid | soft","description":"Tratamiento: `solid` (pista y barra de los pasos 4 y 9 del tono) o `soft` (3 y 8); `\"solid\"` por defecto.","default":"solid","control":"select","options":["solid","soft"]},
 				{"name":"class","type":"string","description":"Clases adicionales de la lista; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"item"},
-				{"name":"label"},
-				{"name":"link"},
-				{"name":"value"},
-				{"name":"note"},
-				{"name":"bar"},
-				{"name":"indicator"}
+				{"name":"base","class":"ui-bar-list"},
+				{"name":"label","class":"ui-bar-list__label"},
+				{"name":"link","class":"ui-bar-list__link"},
+				{"name":"value","class":"ui-bar-list__value"},
+				{"name":"item","class":"ui-bar-list__item"},
+				{"name":"note","class":"ui-bar-list__note"},
+				{"name":"bar","class":"ui-bar-list__bar"},
+				{"name":"indicator","class":"ui-bar-list__indicator"}
 			],
 			"variables": []
 		},
@@ -482,11 +491,11 @@
 			"group": "conversation",
 			"summary": "Message bubble",
 			"since": "1.15.0",
-			"notes": "Props de `<UIBubble>`, la superficie visible de un mensaje de una conversación. `variant` la pinta: `default` es un relleno neutro con borde, `primary` un sólido del color principal para los mensajes propios, `soft` y `danger` rellenos suaves, `outline` sólo el borde y `ghost` nada. Una burbuja con color es una superficie (`ui-paint-*` y `ui-context-*`): el texto, los enlaces y el código de dentro conservan su contraste. `align` cuadra la esquina inferior del lado del autor (la cola): `start` para los demás, `end` para el propio mensaje. El contenido es texto o un `<UIProse>`; el snippet `reactions` cuelga chips del borde inferior. Con `collapsible`, un contenido más largo que `maxLines` líneas se pliega con puntos suspensivos y un botón «Ver más» (`aria-expanded` y `aria-controls`); sin JavaScript, o si cabe, se ve entero y sin botón. Es un `<div>`: la semántica del mensaje la pone `<UIMessage>`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `content`, `toggle` y `reactions`.",
+			"notes": "Props de `<UIBubble>`, la superficie visible de un mensaje de una conversación. `variant` la pinta: `default` es un relleno neutro con borde, `primary` un sólido del color principal para los mensajes propios, `soft` y `danger` rellenos suaves, `outline` sólo el borde y `ghost` nada. Una burbuja con color es una superficie (`ui-paint-*` y `ui-context-*`): el texto, los enlaces y el código de dentro conservan su contraste. `align` cuadra la esquina inferior del lado del autor (la cola): `start` para los demás, `end` para el propio mensaje. El contenido es texto o un `<UIProse>`; el snippet `reactions` cuelga chips del borde inferior. Con `collapsible`, un contenido más largo que `maxLines` líneas se pliega con puntos suspensivos y un botón «Ver más» (`aria-expanded` y `aria-controls`); sin JavaScript, o si cabe, se ve entero y sin botón. Es un `<div>`: la semántica del mensaje la pone `<UIMessage>`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus partes: `base`, `content`, `toggle` y `reactions`.",
 			"attributes": true,
 			"props": [
-				{"name":"variant","type":"danger | default | ghost | outline | primary | soft","description":"Tratamiento visual: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`; `\"default\"` por defecto.","default":"default","control":"select","options":["danger","default","ghost","outline","primary","soft"]},
-				{"name":"align","type":"end | start","description":"Lado del autor, cuya esquina inferior queda cuadrada: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["end","start"]},
+				{"name":"variant","type":"default | primary | soft | outline | ghost | danger","description":"Tratamiento visual: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`; `\"default\"` por defecto.","default":"default","control":"select","options":["default","primary","soft","outline","ghost","danger"]},
+				{"name":"align","type":"start | end","description":"Lado del autor, cuya esquina inferior queda cuadrada: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["start","end"]},
 				{"name":"collapsible","type":"boolean","description":"Pliega un contenido más largo que `maxLines` líneas, con un botón para desplegarlo.","control":"boolean"},
 				{"name":"maxLines","type":"number","description":"Líneas visibles con `collapsible`; por defecto, las de `--ui-bubble-lines` (6).","control":"number"},
 				{"name":"moreLabel","type":"string","description":"Texto del botón que despliega; por defecto, `bubble.more`.","control":"text"},
@@ -502,12 +511,15 @@
 				{"name":"toggle","params":["expanded"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"content"},
-				{"name":"toggle"},
-				{"name":"reactions"}
+				{"name":"base","class":"ui-bubble"},
+				{"name":"content","class":"ui-bubble__content"},
+				{"name":"toggle","class":"ui-bubble__toggle"},
+				{"name":"reactions","class":"ui-bubble__reactions"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-bubble-lines","default":"6"},
+				{"name":"--ui-bubble-max-width","default":"42rem"}
+			]
 		},
 		"UIBubbleGroup": {
 			"group": "conversation",
@@ -516,7 +528,7 @@
 			"notes": "Props de `<UIBubbleGroup>`, varias burbujas seguidas del mismo autor: un `<div role=\"group\">` que las apila con un hueco pequeño, las alinea a un lado y encadena sus esquinas, de modo que las que tocan a otra cuadran la del lado del autor y el conjunto se lee como una sola intervención. Cada `<UIBubble>` conserva su `align`: el del grupo es el mismo. Los demás atributos, como `aria-label`, llegan al `<div>`.",
 			"attributes": true,
 			"props": [
-				{"name":"align","type":"end | start","description":"Lado del autor: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["end","start"]},
+				{"name":"align","type":"start | end","description":"Lado del autor: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["start","end"]},
 				{"name":"class","type":"string","description":"Clases adicionales del `<div>`.","control":"text"}
 			],
 			"models": [],
@@ -691,18 +703,18 @@
 			"group": "data",
 			"summary": "Scroll-snap carousel",
 			"since": "1.15.0",
-			"notes": "Props de `<UICarousel>`, un carrusel con CSS scroll-snap nativo: sin JavaScript se desplaza con el dedo, la rueda y la barra, y la diapositiva se queda alineada. Con el script, los botones anterior y siguiente (`<UIIconButton>`) desplazan una diapositiva y se deshabilitan en los extremos, y los indicadores (`indicators`) llevan a cada una; todos esperan invisibles hasta hidratar. Sigue el patrón de carrusel de WAI-ARIA: una región con `aria-roledescription=\"carrusel\"` y diapositivas `role=\"group\"` con `aria-roledescription=\"diapositiva\"` y `aria-label=\"3 de 8\"` (los textos están en `carousel` de `ui.messages`, en español e inglés). No se reproduce solo: no hay reproducción automática. Las diapositivas son los `items` con el snippet `item`, o los hijos directos del snippet por defecto, que reciben su `role` y sus etiquetas al hidratar. `perView` fija cuántas caben (dos y tres bajan a una y a dos en pantallas estrechas) y `orientation=\"vertical\"` apila las diapositivas en una caja de la altura de `--ui-carousel-vertical-height`. `loop` no duplica nodos: al llegar a un extremo, el botón vuelve al otro recorriendo todas las diapositivas. La diapositiva en la que está va en el modelo `index` (`model:index`, desde 0): asignarlo desplaza hasta ella (sin animación si se pide menos movimiento, y al hidratar) y desplazarse, con el dedo, la rueda, los botones o los indicadores, lo actualiza; un valor fuera de rango se queda en el extremo. Sólo cuenta las posiciones en las que puede detenerse: con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus slots: `base`, `viewport`, `slide`, `controls`, `button`, `indicators` e `indicator`; `slide` sólo llega a las diapositivas de `items`.",
+			"notes": "Props de `<UICarousel>`, un carrusel con CSS scroll-snap nativo: sin JavaScript se desplaza con el dedo, la rueda y la barra, y la diapositiva se queda alineada. Con el script, los botones anterior y siguiente (`<UIIconButton>`) desplazan una diapositiva y se deshabilitan en los extremos, y los indicadores (`indicators`) llevan a cada una; todos esperan invisibles hasta hidratar. Sigue el patrón de carrusel de WAI-ARIA: una región con `aria-roledescription=\"carrusel\"` y diapositivas `role=\"group\"` con `aria-roledescription=\"diapositiva\"` y `aria-label=\"3 de 8\"` (los textos están en `carousel` de `ui.messages`, en español e inglés). No se reproduce solo: no hay reproducción automática. Las diapositivas son los `items` con el snippet `item`, o los hijos directos del snippet por defecto, que reciben su `role` y sus etiquetas al hidratar. `perView` fija cuántas caben (dos y tres bajan a una y a dos en pantallas estrechas) y `orientation=\"vertical\"` apila las diapositivas en una caja de la altura de `--ui-carousel-vertical-height`. `loop` no duplica nodos: al llegar a un extremo, el botón vuelve al otro recorriendo todas las diapositivas. La diapositiva en la que está va en el modelo `index` (`model:index`, desde 0): asignarlo desplaza hasta ella (sin animación si se pide menos movimiento, y al hidratar) y desplazarse, con el dedo, la rueda, los botones o los indicadores, lo actualiza; un valor fuera de rango se queda en el extremo. Sólo cuenta las posiciones en las que puede detenerse: con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus partes: `base`, `viewport`, `slide`, `controls`, `button`, `indicators` e `indicator`; `slide` sólo llega a las diapositivas de `items`.",
 			"attributes": true,
 			"props": [
+				{"name":"items","type":"readonly Item[]","description":"Los elementos del carrusel, uno por diapositiva, que pinta el snippet `item`. Sin ellos, los hijos son las diapositivas.","control":"none"},
+				{"name":"by","type":"string | ((item: Item, index: number) => string | number)","description":"Qué hace de clave de cada diapositiva: el nombre de una propiedad del elemento (`\"id\"`) o una función que la devuelve. Con una clave, reordenar o quitar elementos mueve las diapositivas con su contenido (un campo escrito, un vídeo en marcha); sin ella, la clave es la posición y las diapositivas se reciclan por sitio. Un elemento sin esa propiedad usa su posición. Las claves deben ser únicas.","control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible de la región (`aria-label`); por defecto, el mensaje `carousel.label`.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
+				{"name":"labelledBy","type":"string","description":"`aria-labelledby` de la región, si un título visible ya la nombra; sustituye a `label`.","control":"text"},
 				{"name":"orientation","type":"horizontal | vertical","description":"Disposición: `horizontal` (por defecto) o `vertical`, con los botones al lado.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
 				{"name":"loop","type":"boolean","description":"Los botones llevan de un extremo al otro: al final, el de siguiente vuelve a la primera diapositiva. Sin duplicar nodos.","control":"boolean"},
-				{"name":"items","type":"readonly Item[]","description":"Los elementos del carrusel, uno por diapositiva, que pinta el snippet `item`. Sin ellos, los hijos son las diapositivas.","control":"none"},
-				{"name":"labelledBy","type":"string","description":"`aria-labelledby` de la región, si un título visible ya la nombra; sustituye a `label`.","control":"text"},
 				{"name":"indicators","type":"boolean","description":"Dibuja un indicador por cada posición del carrusel, que lleva a ella; el activo lleva `aria-current`.","control":"boolean"},
-				{"name":"by","type":"string | ((item: Item, index: number) => string | number)","description":"Qué hace de clave de cada diapositiva: el nombre de una propiedad del elemento (`\"id\"`) o una función que la devuelve. Con una clave, reordenar o quitar elementos mueve las diapositivas con su contenido (un campo escrito, un vídeo en marcha); sin ella, la clave es la posición y las diapositivas se reciclan por sitio. Un elemento sin esa propiedad usa su posición. Las claves deben ser únicas.","control":"text"},
 				{"name":"buttons","type":"boolean","description":"`false` quita los botones anterior y siguiente; `true` por defecto.","default":"true","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"perView","type":"UICarouselPerView | `${UICarouselPerView}`","description":"Cuántas diapositivas caben a la vez: `1` (por defecto), `2` o `3`. Con `2` y `3`, una pantalla estrecha muestra una, y una media, dos.","default":"1","control":"select","options":[1,2,3,"1","2","3"]}
 			],
 			"models": [
@@ -715,21 +727,24 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"viewport"},
-				{"name":"slide"},
-				{"name":"controls"},
-				{"name":"button"},
-				{"name":"indicators"},
-				{"name":"indicator"}
+				{"name":"base","class":"ui-carousel"},
+				{"name":"button","class":"ui-carousel__button"},
+				{"name":"controls","class":"ui-carousel__controls"},
+				{"name":"indicator","class":"ui-carousel__indicator"},
+				{"name":"viewport","class":"ui-carousel__viewport"},
+				{"name":"slide","class":"ui-carousel__slide"},
+				{"name":"indicators","class":"ui-carousel__indicators"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-carousel-gap","default":"var(--ui-space-4)"},
+				{"name":"--ui-carousel-vertical-height","default":"20rem"}
+			]
 		},
 		"UIChart": {
 			"group": "data",
 			"summary": "SVG bar/line/area/pie, no library",
 			"since": "1.15.0",
-			"notes": "Un gráfico de barras (verticales u horizontales, agrupadas o apiladas), líneas, áreas (apiladas si se pide) o circular (o de anillo con `donut`), dibujado en SVG en el servidor: se ve completo sin JavaScript. Ocupa el ancho de su contenedor y la altura de `size`; el texto de los ejes es HTML y nunca se estira. Los ejes llevan marcas redondas (1, 2 o 5 por una potencia de diez) y los números y fechas se escriben con `Intl` en el idioma del documento. Es una imagen (`role=\"img\"`) con un resumen por nombre, y la tabla de sus datos queda en un `<UIDisclosure>` «Ver datos». Al hidratar, el cursor y las flechas del teclado muestran los valores de cada categoría en un tooltip, y la leyenda resalta la serie que señala el puntero. Las líneas se distinguen también por su trazo y sus marcadores. La entrada respeta `prefers-reduced-motion`. Sin valores que dibujar muestra `emptyText` (o el snippet `empty`, `@since 1.16.0`) en lugar de los ejes, y con `loading` un esqueleto de la misma altura. Con un toque, el punto elegido sigue visible al levantar el dedo hasta tocar fuera del área, pulsar Escape o tocar otro punto. `ui` añade clases a sus slots (véase `chartTheme`).",
+			"notes": "Un gráfico de barras (verticales u horizontales, agrupadas o apiladas), líneas, áreas (apiladas si se pide) o circular (o de anillo con `donut`), dibujado en SVG en el servidor: se ve completo sin JavaScript. Ocupa el ancho de su contenedor y la altura de `size`; el texto de los ejes es HTML y nunca se estira. Los ejes llevan marcas redondas (1, 2 o 5 por una potencia de diez) y los números y fechas se escriben con `Intl` en el idioma del documento. Es una imagen (`role=\"img\"`) con un resumen por nombre, y la tabla de sus datos queda en un `<UIDisclosure>` «Ver datos». Al hidratar, el cursor y las flechas del teclado muestran los valores de cada categoría en un tooltip, y la leyenda resalta la serie que señala el puntero. Las líneas se distinguen también por su trazo y sus marcadores. La entrada respeta `prefers-reduced-motion`. Sin valores que dibujar muestra `emptyText` (o el snippet `empty`, `@since 1.16.0`) en lugar de los ejes, y con `loading` un esqueleto de la misma altura. Con un toque, el punto elegido sigue visible al levantar el dedo hasta tocar fuera del área, pulsar Escape o tocar otro punto. `ui` añade clases a sus partes: `base`, `frame`, `yAxis`, `xAxis`, `tick`, `plot`, `svg`, `grid`, `baseline`, `band`, `bar`, `area`, `line`, `marker`, `cursor`, `slice`, `tooltip`, `tooltipTitle`, `tooltipRow`, `swatch`, `legend`, `legendItem`, `empty`, `loading`, `table`.",
 			"attributes": false,
 			"props": [
 				{"name":"data","type":"readonly T[]","description":"Filas de datos, una por categoría, en el orden en que se dibujan.","required":true,"control":"none"},
@@ -739,7 +754,7 @@
 				{"name":"stacked","type":"boolean","description":"Apila las series de barras o áreas: las positivas hacia arriba y las negativas hacia abajo.","control":"boolean"},
 				{"name":"orientation","type":"vertical | horizontal","description":"Barras verticales (`vertical`, por defecto) u horizontales, con las categorías en el eje izquierdo.","default":"vertical","control":"select","options":["vertical","horizontal"]},
 				{"name":"donut","type":"boolean","description":"Con `type=\"pie\"`, un anillo en lugar de un círculo lleno.","control":"boolean"},
-				{"name":"size","type":"lg | md | sm","description":"Altura del área del gráfico, de los tokens `--ui-chart-height-*`: `sm`, `md` (por defecto) o `lg`.","default":"md","control":"select","options":["lg","md","sm"]},
+				{"name":"size","type":"sm | md | lg","description":"Altura del área del gráfico, de los tokens `--ui-chart-height-*`: `sm`, `md` (por defecto) o `lg`.","default":"md","control":"select","options":["sm","md","lg"]},
 				{"name":"min","type":"number","description":"Mínimo del eje de valores; por defecto, el menor valor redondeado (y 0 en barras y áreas).","control":"number"},
 				{"name":"max","type":"number","description":"Máximo del eje de valores; por defecto, el mayor valor redondeado.","control":"number"},
 				{"name":"ticks","type":"number","description":"Número aproximado de intervalos del eje de valores; 5 por defecto.","default":"5","control":"number"},
@@ -762,33 +777,52 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"frame"},
-				{"name":"yAxis"},
-				{"name":"xAxis"},
-				{"name":"tick"},
-				{"name":"plot"},
-				{"name":"svg"},
-				{"name":"grid"},
-				{"name":"baseline"},
-				{"name":"band"},
-				{"name":"bar"},
-				{"name":"area"},
-				{"name":"line"},
-				{"name":"marker"},
-				{"name":"cursor"},
-				{"name":"slice"},
-				{"name":"tooltip"},
-				{"name":"tooltipTitle"},
-				{"name":"tooltipRow"},
-				{"name":"swatch"},
-				{"name":"legend"},
-				{"name":"legendItem"},
-				{"name":"empty"},
-				{"name":"loading"},
-				{"name":"table"}
+				{"name":"area","class":"ui-chart__area"},
+				{"name":"base","class":"ui-chart"},
+				{"name":"legend","class":"ui-chart__legend"},
+				{"name":"table","class":"ui-chart__table"},
+				{"name":"line","class":"ui-chart__line"},
+				{"name":"marker","class":"ui-chart__marker"},
+				{"name":"svg","class":"ui-chart__svg"},
+				{"name":"loading","class":"ui-chart__loading"},
+				{"name":"grid","class":"ui-chart__grid"},
+				{"name":"bar","class":"ui-chart__bar"},
+				{"name":"empty","class":"ui-chart__empty"},
+				{"name":"slice","class":"ui-chart__slice"},
+				{"name":"frame","class":"ui-chart__frame"},
+				{"name":"yAxis","class":"ui-chart__y-axis"},
+				{"name":"xAxis","class":"ui-chart__x-axis"},
+				{"name":"tick","class":"ui-chart__tick"},
+				{"name":"plot","class":"ui-chart__plot"},
+				{"name":"baseline","class":"ui-chart__baseline"},
+				{"name":"band","class":"ui-chart__band"},
+				{"name":"cursor","class":"ui-chart__cursor"},
+				{"name":"tooltip","class":"ui-chart__tooltip"},
+				{"name":"tooltipTitle","class":"ui-chart__tooltip-title"},
+				{"name":"tooltipRow","class":"ui-chart__tooltip-row"},
+				{"name":"swatch","class":"ui-chart__swatch"},
+				{"name":"legendItem","class":"ui-chart__legend-item"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-chart-area-opacity","default":"0.16"},
+				{"name":"--ui-chart-bar-radius","default":"var(--ui-radius-sm)"},
+				{"name":"--ui-chart-category-width","default":"9rem"},
+				{"name":"--ui-chart-dash-2","default":"7 4"},
+				{"name":"--ui-chart-dash-3","default":"0 5"},
+				{"name":"--ui-chart-dash-4","default":"12 4 0 4"},
+				{"name":"--ui-chart-dim-opacity","default":"0.2"},
+				{"name":"--ui-chart-duration","default":"600ms"},
+				{"name":"--ui-chart-gap","default":"2px"},
+				{"name":"--ui-chart-height-lg","default":"22rem"},
+				{"name":"--ui-chart-height-md","default":"16rem"},
+				{"name":"--ui-chart-height-sm","default":"10rem"},
+				{"name":"--ui-chart-marker-active-ring","default":"15"},
+				{"name":"--ui-chart-marker-active-size","default":"11"},
+				{"name":"--ui-chart-marker-ring","default":"11"},
+				{"name":"--ui-chart-marker-size","default":"7"},
+				{"name":"--ui-chart-series"},
+				{"name":"--ui-chart-stroke-width","default":"2"}
+			]
 		},
 		"UICheckbox": {
 			"group": "forms",
@@ -1054,14 +1088,14 @@
 			"group": "conversation",
 			"summary": "Chat message box: grows with its text, actions, attachments, send/stop",
 			"since": "1.16.0",
-			"notes": "Props de `<UIComposer>`, la caja de envío de una conversación (con personas o con un modelo): un `<form>` con aspecto de campo único, con un `<textarea>` nativo que crece con el texto, una fila de acciones y el botón de enviar. Es la zona `composer` de `<UILayoutChat>`.\n\nEl valor es el `model` (un `string`), o el campo sin modelo, y con `name` el formulario se envía sin JavaScript. El campo crece de `rows` (`1`) a `maxRows` (`8`) líneas y a partir de ahí se desplaza, sin redimensionado manual: los navegadores que conocen `field-sizing: content` lo hacen sin script y, en los demás, el componente fija la altura tras hidratar. Con `submitOn=\"enter\"` (por defecto) `Enter` envía y `Mayús`+`Enter` salta de línea; con `\"mod-enter\"` envía `Ctrl`/`Cmd`+`Enter`. Nunca envía mientras un método de entrada (IME) compone texto, y con un puntero grueso (`pointer: coarse`: un teléfono, una tableta) `Enter` salta de línea y se envía con el botón. No envía un texto vacío o de espacios (salvo `allowEmpty`, para enviar sólo adjuntos), ni con `disabled` o `loading`.\n\nAl enviar emite `submit` con el texto recortado, vacía el campo (`clearOnSubmit`, `true` por defecto) y conserva el foco en él. Con `loading` (llega una respuesta) el botón pasa a «Detener» y emite `stop`; el campo sigue editable, pero no envía. Con `action` el formulario es nativo: emite `submit` y lo deja enviarse, sin vaciarlo ni retener el evento. `disabled` desactiva el campo y los botones. El botón de enviar espera, activo, hasta hidratar: sólo entonces se desactiva cuando no se puede enviar, para que sin JavaScript el formulario nativo funcione.\n\nLos textos son `composer.label`, `composer.send` y `composer.stop` de `ui.messages`, o `label`, `sendLabel` y `stopLabel`. `placeholder`, `name`, `maxlength`, `minlength`, `required`, `readonly`, `spellcheck` y `autofocus` llegan al `<textarea>`, y `action`, `method`, `id` y el resto de atributos del `<form>`, a la raíz. Con el snippet `footer`, el campo apunta a él con `aria-describedby`. `ui` añade clases a sus slots: `base`, `field`, `attachments`, `input`, `toolbar`, `actions`, `submit` y `footer`. Por una `ref:` expone `focus()` y `clear()`.",
+			"notes": "Props de `<UIComposer>`, la caja de envío de una conversación (con personas o con un modelo): un `<form>` con aspecto de campo único, con un `<textarea>` nativo que crece con el texto, una fila de acciones y el botón de enviar. Es la zona `composer` de `<UILayoutChat>`.\n\nEl valor es el `model` (un `string`), o el campo sin modelo, y con `name` el formulario se envía sin JavaScript. El campo crece de `rows` (`1`) a `maxRows` (`8`) líneas y a partir de ahí se desplaza, sin redimensionado manual: los navegadores que conocen `field-sizing: content` lo hacen sin script y, en los demás, el componente fija la altura tras hidratar. Con `submitOn=\"enter\"` (por defecto) `Enter` envía y `Mayús`+`Enter` salta de línea; con `\"mod-enter\"` envía `Ctrl`/`Cmd`+`Enter`. Nunca envía mientras un método de entrada (IME) compone texto, y con un puntero grueso (`pointer: coarse`: un teléfono, una tableta) `Enter` salta de línea y se envía con el botón. No envía un texto vacío o de espacios (salvo `allowEmpty`, para enviar sólo adjuntos), ni con `disabled` o `loading`.\n\nAl enviar emite `submit` con el texto recortado, vacía el campo (`clearOnSubmit`, `true` por defecto) y conserva el foco en él. Con `loading` (llega una respuesta) el botón pasa a «Detener» y emite `stop`; el campo sigue editable, pero no envía. Con `action` el formulario es nativo: emite `submit` y lo deja enviarse, sin vaciarlo ni retener el evento. `disabled` desactiva el campo y los botones. El botón de enviar espera, activo, hasta hidratar: sólo entonces se desactiva cuando no se puede enviar, para que sin JavaScript el formulario nativo funcione.\n\nLos textos son `composer.label`, `composer.send` y `composer.stop` de `ui.messages`, o `label`, `sendLabel` y `stopLabel`. `placeholder`, `name`, `maxlength`, `minlength`, `required`, `readonly`, `spellcheck` y `autofocus` llegan al `<textarea>`, y `action`, `method`, `id` y el resto de atributos del `<form>`, a la raíz. Con el snippet `footer`, el campo apunta a él con `aria-describedby`. `ui` añade clases a sus partes: `base`, `field`, `attachments`, `input`, `toolbar`, `actions`, `submit` y `footer`. Por una `ref:` expone `focus()` y `clear()`.",
 			"attributes": true,
 			"props": [
 				{"name":"autofocus","type":"boolean","description":"Pone el foco en el campo al cargar.","control":"boolean"},
 				{"name":"spellcheck","type":"boolean","description":"Corrección ortográfica del navegador; la del documento por defecto.","control":"boolean"},
 				{"name":"name","type":"string","description":"Nombre del campo en el envío del formulario.","control":"text"},
-				{"name":"size","type":"lg | md | sm","description":"Tamaño de la caja: `sm`, `md` (por defecto) o `lg`.","default":"md","control":"select","options":["lg","md","sm"]},
-				{"name":"radius","type":"2xl | 3xl | full | lg | md | none | sm | xl | xs","description":"Radio del contorno, de `none` a `full`; `\"lg\"` por defecto.","default":"lg","control":"select","options":["2xl","3xl","full","lg","md","none","sm","xl","xs"]},
+				{"name":"size","type":"sm | md | lg","description":"Tamaño de la caja: `sm`, `md` (por defecto) o `lg`.","default":"md","control":"select","options":["sm","md","lg"]},
+				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"lg\"` por defecto.","default":"lg","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"rows","type":"number","description":"Líneas con las que empieza el campo; `1` por defecto.","default":"1","control":"number"},
 				{"name":"maxRows","type":"number","description":"Líneas a las que deja de crecer; a partir de ahí se desplaza. `8` por defecto.","default":"8","control":"number"},
 				{"name":"submitOn","type":"enter | mod-enter","description":"Qué tecla envía: `enter` (por defecto; `Mayús`+`Enter` salta de línea) o `mod-enter` (`Ctrl`/`Cmd`+`Enter`).","default":"enter","control":"select","options":["enter","mod-enter"]},
@@ -1093,16 +1127,20 @@
 				{"name":"stop","params":[]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"field"},
-				{"name":"attachments"},
-				{"name":"input"},
-				{"name":"toolbar"},
-				{"name":"actions"},
-				{"name":"submit"},
-				{"name":"footer"}
+				{"name":"base","class":"ui-composer"},
+				{"name":"footer","class":"ui-composer__footer"},
+				{"name":"input","class":"ui-composer__input"},
+				{"name":"actions","class":"ui-composer__actions"},
+				{"name":"field","class":"ui-composer__field"},
+				{"name":"submit","class":"ui-composer__submit"},
+				{"name":"attachments","class":"ui-composer__attachments"},
+				{"name":"toolbar","class":"ui-composer__toolbar"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-composer-max-rows","default":"8"},
+				{"name":"--ui-composer-pad-y"},
+				{"name":"--ui-composer-rows","default":"1"}
+			]
 		},
 		"UIContainer": {
 			"group": "structure",
@@ -1181,7 +1219,7 @@
 			"group": "conversation",
 			"summary": "Chat list: picture, name, time, last message, unread count, search",
 			"since": "2.0.0",
-			"notes": "Props de `<UIConversations>`, la lista de conversaciones de un chat. Cada fila lleva la foto, el nombre, la hora, el último mensaje y los mensajes sin leer, y es entera un enlace o un botón. La elegida, con `aria-current`, es el modelo (`model`), que cambian los botones; sin él, la de la ruta activa. Cada vez que se pulsa una fila, aunque ya sea la elegida, emite `select` con la conversación. Llena la altura de su padre: la búsqueda queda fija y se desplaza la lista. Va en el snippet `list` de `<UILayoutChat>`.\n\n`filterable` añade un campo que busca en el nombre y en el último mensaje, sin distinguir mayúsculas ni tildes; su texto es el modelo `filter`. Con `manual` la lista no filtra: la aplicación busca con ese modelo y pasa los `items`. `loading`, sin `items`, pinta unas filas de carga. El servidor escribe las horas como fecha en UTC (o en `timeZone`) y el navegador las corrige al hidratar. El snippet `actions` pinta, al final de cada fila y fuera de su control, las acciones de esa conversación; `hidePicture` quita la foto. Los demás atributos llegan a la raíz. `ui` añade clases a sus slots: `base`, `search`, `list`, `item`, `row`, `actions`, `picture`, `online`, `text`, `line`, `name`, `time`, `preview`, `marks`, `mark` y `empty`.",
+			"notes": "Props de `<UIConversations>`, la lista de conversaciones de un chat. Cada fila lleva la foto, el nombre, la hora, el último mensaje y los mensajes sin leer, y es entera un enlace o un botón. La elegida, con `aria-current`, es el modelo (`model`), que cambian los botones; sin él, la de la ruta activa. Cada vez que se pulsa una fila, aunque ya sea la elegida, emite `select` con la conversación. Llena la altura de su padre: la búsqueda queda fija y se desplaza la lista. Va en el snippet `list` de `<UILayoutChat>`.\n\n`filterable` añade un campo que busca en el nombre y en el último mensaje, sin distinguir mayúsculas ni tildes; su texto es el modelo `filter`. Con `manual` la lista no filtra: la aplicación busca con ese modelo y pasa los `items`. `loading`, sin `items`, pinta unas filas de carga. El servidor escribe las horas como fecha en UTC (o en `timeZone`) y el navegador las corrige al hidratar. El snippet `actions` pinta, al final de cada fila y fuera de su control, las acciones de esa conversación; `hidePicture` quita la foto. Los demás atributos llegan a la raíz. `ui` añade clases a sus partes: `base`, `search`, `list`, `item`, `row`, `actions`, `picture`, `online`, `text`, `line`, `name`, `time`, `preview`, `marks`, `mark` y `empty`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIConversation[]","description":"Las conversaciones, en orden.","required":true,"control":"none"},
@@ -1208,22 +1246,22 @@
 				{"name":"select","params":["conversation"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"search"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"row"},
-				{"name":"actions"},
-				{"name":"picture"},
-				{"name":"online"},
-				{"name":"text"},
-				{"name":"line"},
-				{"name":"name"},
-				{"name":"time"},
-				{"name":"preview"},
-				{"name":"marks"},
-				{"name":"mark"},
-				{"name":"empty"}
+				{"name":"base","class":"ui-conversations"},
+				{"name":"mark","class":"ui-conversations__mark"},
+				{"name":"picture","class":"ui-conversations__picture"},
+				{"name":"search","class":"ui-conversations__search"},
+				{"name":"time","class":"ui-conversations__time"},
+				{"name":"line","class":"ui-conversations__line"},
+				{"name":"text","class":"ui-conversations__text"},
+				{"name":"name","class":"ui-conversations__name"},
+				{"name":"list","class":"ui-conversations__list"},
+				{"name":"item","class":"ui-conversations__item"},
+				{"name":"actions","class":"ui-conversations__actions"},
+				{"name":"row","class":"ui-conversations__row"},
+				{"name":"empty","class":"ui-conversations__empty"},
+				{"name":"online","class":"ui-conversations__online"},
+				{"name":"preview","class":"ui-conversations__preview"},
+				{"name":"marks","class":"ui-conversations__marks"}
 			],
 			"variables": []
 		},
@@ -1267,7 +1305,7 @@
 			"group": "data",
 			"summary": "Sort, filter, select, page and hide columns",
 			"since": "1.15.0",
-			"notes": "Props de `<UIDataTable>`, una tabla de datos sobre `<UITable>`: ordenación, filtro de texto, selección de filas, paginación y columnas ocultables. Los estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter` (el texto), `model:selected` (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas ocultas). Con `manual`, la tabla no ordena, filtra ni pagina nada: pinta `rows` tal cual, usa `total` para el recuento y deja que quien la usa reaccione a los modelos, por ejemplo con una consulta al servidor. `ui` añade clases a sus slots: `base`, `toolbar`, `filter`, `tools`, `table`, `bodyRow`, `rowButton`, `sortButton`, `sortIcon`, `selectLabel`, `select`, `columns`, `column`, `footer`, `selection` y `pagination`.\n\nSus snippets son los de `<UITable>` con las claves de la fila: `cell-<clave>` y `header-<clave>` pintan la celda o el texto de la cabecera de una columna (el valor tiene el tipo de su propiedad), `cell` y `header` los de cualquier columna, `actions` pinta una última columna con las acciones de cada fila, `toolbar` añade controles a la barra, `empty` y `caption` son los de `<UITable>` y `loading` sustituye a las filas esqueleto que se pintan sin filas mientras `loading`. Con `on:rowClick` cada fila se pulsa, como en `<UITable>`: un botón en la celda del encabezado de fila, estirado sobre ella.",
+			"notes": "Props de `<UIDataTable>`, una tabla de datos sobre `<UITable>`: ordenación, filtro de texto, selección de filas, paginación y columnas ocultables. Los estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter` (el texto), `model:selected` (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas ocultas). Con `manual`, la tabla no ordena, filtra ni pagina nada: pinta `rows` tal cual, usa `total` para el recuento y deja que quien la usa reaccione a los modelos, por ejemplo con una consulta al servidor. `ui` añade clases a sus partes: `base`, `toolbar`, `filter`, `tools`, `table`, `bodyRow`, `rowButton`, `sortButton`, `sortIcon`, `selectLabel`, `select`, `columns`, `column`, `footer`, `selection` y `pagination`.\n\nSus snippets son los de `<UITable>` con las claves de la fila: `cell-<clave>` y `header-<clave>` pintan la celda o el texto de la cabecera de una columna (el valor tiene el tipo de su propiedad), `cell` y `header` los de cualquier columna, `actions` pinta una última columna con las acciones de cada fila, `toolbar` añade controles a la barra, `empty` y `caption` son los de `<UITable>` y `loading` sustituye a las filas esqueleto que se pintan sin filas mientras `loading`. Con `on:rowClick` cada fila se pulsa, como en `<UITable>`: un botón en la celda del encabezado de fila, estirado sobre ella.",
 			"attributes": false,
 			"props": [
 				{"name":"rows","type":"readonly T[]","description":"Filas de datos; con `manual`, sólo las de la página actual.","required":true,"control":"none"},
@@ -1317,22 +1355,22 @@
 				{"name":"rowClick","params":["row"],"since":"2.2.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"toolbar"},
-				{"name":"filter"},
-				{"name":"tools"},
-				{"name":"bodyRow"},
-				{"name":"rowButton"},
-				{"name":"table"},
-				{"name":"sortButton"},
-				{"name":"sortIcon"},
-				{"name":"selectLabel"},
-				{"name":"select"},
-				{"name":"columns"},
-				{"name":"column"},
-				{"name":"footer"},
-				{"name":"selection"},
-				{"name":"pagination"}
+				{"name":"base","class":"ui-data-table"},
+				{"name":"footer","class":"ui-data-table__footer"},
+				{"name":"select","class":"ui-data-table__select"},
+				{"name":"table","class":"ui-data-table__table"},
+				{"name":"filter","class":"ui-data-table__filter"},
+				{"name":"toolbar","class":"ui-data-table__toolbar"},
+				{"name":"tools","class":"ui-data-table__tools"},
+				{"name":"bodyRow","class":"ui-data-table__body-row"},
+				{"name":"rowButton","class":"ui-data-table__row-button"},
+				{"name":"sortButton","class":"ui-data-table__sort-button"},
+				{"name":"sortIcon","class":"ui-data-table__sort-icon"},
+				{"name":"selectLabel","class":"ui-data-table__select-label"},
+				{"name":"columns","class":"ui-data-table__columns"},
+				{"name":"column","class":"ui-data-table__column"},
+				{"name":"selection","class":"ui-data-table__selection"},
+				{"name":"pagination","class":"ui-data-table__pagination"}
 			],
 			"variables": []
 		},
@@ -1473,23 +1511,23 @@
 			"group": "data",
 			"summary": "Label/value pairs",
 			"since": "1.8.0",
-			"notes": "Lista semántica de datos. `ui` añade clases a sus slots: `base`, `item`, `label`, `value`, `code` y `detail`.",
+			"notes": "Lista semántica de datos. `ui` añade clases a sus partes: `base`, `item`, `label`, `value`, `code` y `detail`.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIDescriptionItem[]","description":"Datos en orden de lectura.","required":true,"control":"none","shape":"{label, value, detail?, code?, title?, labelLang?}[]"},
-				{"name":"columns","type":"1 | 2 | 3 | '1' | '2' | '3'","description":"Columnas en espacios amplios; una en móvil. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]},
+				{"name":"columns","type":"1 | 2 | 3 | '1' | '2' | '3'","description":"Columnas en espacios amplios, una en móvil; `1` por defecto. Acepta número o cadena, como `columns` de `<UIFieldGroup>`.","default":"1","control":"select","options":[1,2,3,"1","2","3"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"item"},
-				{"name":"label"},
-				{"name":"value"},
-				{"name":"code"},
-				{"name":"detail"}
+				{"name":"base","class":"ui-description-list"},
+				{"name":"code","class":"ui-description-list__code"},
+				{"name":"label","class":"ui-description-list__label"},
+				{"name":"value","class":"ui-description-list__value"},
+				{"name":"item","class":"ui-description-list__item"},
+				{"name":"detail","class":"ui-description-list__detail"}
 			],
 			"variables": []
 		},
@@ -2735,17 +2773,17 @@
 			"group": "conversation",
 			"summary": "Message layout",
 			"since": "1.15.0",
-			"notes": "Props de `<UIMessage>`, el diseño de un mensaje de una conversación: un avatar, una cabecera con el nombre y la hora, el contenido (normalmente una o varias `<UIBubble>`) y un pie con el estado de entrega y las acciones. `align` lo pone en el lado de su autor: `start` para los demás y `end` para el propio mensaje.\n\nSemántica: es un `<article>`, la unidad autocontenida que pide el patrón _feed_ de WAI-ARIA, nombrado por su autor (`aria-labelledby`) o por `label` si no hay nombre. No añade `role=\"list\"` ni `role=\"log\"`: el historial es un único `role=\"log\"` (una región viva educada que anuncia lo que se añade al final), que va en el contenedor —`<UIMessageScroller>`—, no en cada mensaje. Con `continued` el mensaje sigue a otro del mismo autor: no repite el avatar y deja la cabecera sólo para los lectores de pantalla. La hora es un `<time datetime>` formateado con `Intl` en el idioma del documento (`timeFormat`: `time`, `date`, `datetime` o `relative`); el servidor la escribe en UTC (o en `timeZone`) y el navegador la corrige al hidratar, así que pasa `timeZone` si importa verla bien antes. Las acciones esperan invisibles pero alcanzables hasta que el puntero o el foco entran en el mensaje. Los demás atributos, como `id` o `aria-posinset`, llegan al `<article>`. `ui` añade clases a sus slots: `base`, `avatar`, `body`, `header`, `author`, `time`, `content`, `footer`, `status` y `actions`.",
+			"notes": "Props de `<UIMessage>`, el diseño de un mensaje de una conversación: un avatar, una cabecera con el nombre y la hora, el contenido (normalmente una o varias `<UIBubble>`) y un pie con el estado de entrega y las acciones. `align` lo pone en el lado de su autor: `start` para los demás y `end` para el propio mensaje.\n\nSemántica: es un `<article>`, la unidad autocontenida que pide el patrón _feed_ de WAI-ARIA, nombrado por su autor (`aria-labelledby`) o por `label` si no hay nombre. No añade `role=\"list\"` ni `role=\"log\"`: el historial es un único `role=\"log\"` (una región viva educada que anuncia lo que se añade al final), que va en el contenedor —`<UIMessageScroller>`—, no en cada mensaje. Con `continued` el mensaje sigue a otro del mismo autor: no repite el avatar y deja la cabecera sólo para los lectores de pantalla. La hora es un `<time datetime>` formateado con `Intl` en el idioma del documento (`timeFormat`: `time`, `date`, `datetime` o `relative`); el servidor la escribe en UTC (o en `timeZone`) y el navegador la corrige al hidratar, así que pasa `timeZone` si importa verla bien antes. Las acciones esperan invisibles pero alcanzables hasta que el puntero o el foco entran en el mensaje. Los demás atributos, como `id` o `aria-posinset`, llegan al `<article>`. `ui` añade clases a sus partes: `base`, `avatar`, `body`, `header`, `author`, `time`, `content`, `footer`, `status` y `actions`.",
 			"attributes": true,
 			"props": [
-				{"name":"align","type":"end | start","description":"Lado del autor: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["end","start"]},
+				{"name":"align","type":"start | end","description":"Lado del autor: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["start","end"]},
 				{"name":"author","type":"string","description":"Nombre del autor: se ve en la cabecera, da las iniciales del avatar y nombra el artículo.","control":"text"},
 				{"name":"avatar","type":"string","description":"URL de la foto del avatar; sin ella, las iniciales de `author`.","control":"text"},
 				{"name":"time","type":"string | Date","description":"Fecha y hora del mensaje, en ISO 8601 (`2026-12-04T14:03:00Z`) o un `Date`.","control":"text"},
 				{"name":"timeFormat","type":"time | date | datetime | relative","description":"Cómo se escribe `time`: `time` (por defecto), `date`, `datetime` o `relative` («hace 5 minutos»; se calcula al hidratar).","default":"time","control":"select","options":["time","date","datetime","relative"]},
 				{"name":"timeZone","type":"string","description":"Zona horaria IANA con la que se escribe `time` (`Europe/Madrid`); sin ella, UTC en el servidor y la del navegador al hidratar.","control":"text"},
 				{"name":"status","type":"sending | sent | delivered | read | failed","description":"Estado de entrega, para el propio mensaje: `sending`, `sent`, `delivered`, `read` o `failed`. Se escribe en el pie.","control":"select","options":["sending","sent","delivered","read","failed"]},
-				{"name":"continued","type":"boolean","description":"Mensaje que sigue a otro del mismo autor: sin avatar (deja su hueco) y con la cabecera sólo para los lectores de pantalla.","default":"false","control":"boolean"},
+				{"name":"continued","type":"boolean","description":"Mensaje que sigue a otro del mismo autor: sin avatar (deja su hueco) y con la cabecera sólo para los lectores de pantalla; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible del artículo cuando no hay `author`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del `<article>`; equivale a `ui.base`.","control":"text"}
 			],
@@ -2759,16 +2797,16 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"avatar"},
-				{"name":"body"},
-				{"name":"header"},
-				{"name":"author"},
-				{"name":"time"},
-				{"name":"content"},
-				{"name":"footer"},
-				{"name":"status"},
-				{"name":"actions"}
+				{"name":"base","class":"ui-message"},
+				{"name":"body","class":"ui-message__body"},
+				{"name":"footer","class":"ui-message__footer"},
+				{"name":"header","class":"ui-message__header"},
+				{"name":"time","class":"ui-message__time"},
+				{"name":"content","class":"ui-message__content"},
+				{"name":"status","class":"ui-message__status"},
+				{"name":"actions","class":"ui-message__actions"},
+				{"name":"author","class":"ui-message__author"},
+				{"name":"avatar","class":"ui-message__avatar"}
 			],
 			"variables": []
 		},
@@ -2776,7 +2814,7 @@
 			"group": "conversation",
 			"summary": "Conversation box (`role=\"log\"`)",
 			"since": "1.15.0",
-			"notes": "Props de `<UIMessageScroller>`, el contenedor con desplazamiento de una conversación: un `role=\"log\"` (un `aria-live=\"polite\"` implícito: los lectores de pantalla anuncian los mensajes nuevos, no los que ya estaban) con `aria-label` (por defecto, el mensaje `messageScroller.label`) y `tabindex=\"0\"`, para que el teclado lo desplace. Los mensajes son los `items` con el snippet `item`, o los hijos directos del snippet por defecto; cada uno lleva `data-message-id` con su clave (`by`, `id` por defecto) para `scrollToMessage`.\n\nCon `position=\"end\"` (por defecto) el desplazador es una caja `column-reverse` con un solo hijo, la lista: el navegador hace del final el origen del desplazamiento, así que sin JavaScript la página sale ya en el último mensaje, una conversación corta queda abajo y lo que se añade arriba no mueve lo que se lee. Con `position=\"start\"` empieza arriba. Con JavaScript, si el lector estaba al final (a menos de unos píxeles), sigue las respuestas que crecen o llegan (`ResizeObserver`); si subió a leer, no salta y un botón flotante «Ir al final» (`UIIconButton`, con el contador de mensajes nuevos si `counter`) lo devuelve al final. Al llegar arriba emite `top` (con `IntersectionObserver`) para cargar más historial, y la posición visual se conserva sin saltos: el anclaje de desplazamiento del navegador y, si éste no corrige, un ajuste manual sobre el primer mensaje a la vista. `loading` pausa `top`, anuncia la carga y silencia el `aria-live` mientras se insertan los mensajes antiguos; `hasMore=\"false\"` deja de pedir historial.\n\nSu aspecto es la receta `messageScrollerTheme` de `@meekojs/ui/theme` y la barra, la fina de `UIScrollArea`. `ui` añade clases a sus slots: `base`, `scroller`, `list`, `sentinel`, `controls`, `button`, `count`, `loading`, `empty` e `indicator`. Por una `ref:` expone `scrollToMessage(id)`, `scrollToEnd()` y `scrollToStart()`.",
+			"notes": "Props de `<UIMessageScroller>`, el contenedor con desplazamiento de una conversación: un `role=\"log\"` (un `aria-live=\"polite\"` implícito: los lectores de pantalla anuncian los mensajes nuevos, no los que ya estaban) con `aria-label` (por defecto, el mensaje `messageScroller.label`) y `tabindex=\"0\"`, para que el teclado lo desplace. Los mensajes son los `items` con el snippet `item`, o los hijos directos del snippet por defecto; cada uno lleva `data-message-id` con su clave (`by`, `id` por defecto) para `scrollToMessage`.\n\nCon `position=\"end\"` (por defecto) el desplazador es una caja `column-reverse` con un solo hijo, la lista: el navegador hace del final el origen del desplazamiento, así que sin JavaScript la página sale ya en el último mensaje, una conversación corta queda abajo y lo que se añade arriba no mueve lo que se lee. Con `position=\"start\"` empieza arriba. Con JavaScript, si el lector estaba al final (a menos de unos píxeles), sigue las respuestas que crecen o llegan (`ResizeObserver`); si subió a leer, no salta y un botón flotante «Ir al final» (`UIIconButton`, con el contador de mensajes nuevos si `counter`) lo devuelve al final. Al llegar arriba emite `top` (con `IntersectionObserver`) para cargar más historial, y la posición visual se conserva sin saltos: el anclaje de desplazamiento del navegador y, si éste no corrige, un ajuste manual sobre el primer mensaje a la vista. `loading` pausa `top`, anuncia la carga y silencia el `aria-live` mientras se insertan los mensajes antiguos; `hasMore=\"false\"` deja de pedir historial.\n\nLa barra es la fina de `UIScrollArea`. `ui` añade clases a sus partes: `base`, `scroller`, `list`, `sentinel`, `controls`, `button`, `count`, `loading`, `empty` e `indicator`. Por una `ref:` expone `scrollToMessage(id)`, `scrollToEnd()` y `scrollToStart()`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly Item[]","description":"Los mensajes, que pinta el snippet `item`. Sin ellos, los hijos del snippet por defecto son los mensajes.","control":"none"},
@@ -2803,18 +2841,22 @@
 				{"name":"top","params":[]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"scroller"},
-				{"name":"list"},
-				{"name":"sentinel"},
-				{"name":"controls"},
-				{"name":"button"},
-				{"name":"count"},
-				{"name":"loading"},
-				{"name":"empty"},
-				{"name":"indicator"}
+				{"name":"base","class":"ui-message-scroller"},
+				{"name":"button","class":"ui-message-scroller__button"},
+				{"name":"controls","class":"ui-message-scroller__controls"},
+				{"name":"loading","class":"ui-message-scroller__loading"},
+				{"name":"list","class":"ui-message-scroller__list"},
+				{"name":"scroller","class":"ui-message-scroller__scroller"},
+				{"name":"indicator","class":"ui-message-scroller__indicator"},
+				{"name":"empty","class":"ui-message-scroller__empty"},
+				{"name":"sentinel","class":"ui-message-scroller__sentinel"},
+				{"name":"count","class":"ui-message-scroller__count"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-message-scroller-gap","default":"var(--ui-space-4)"},
+				{"name":"--ui-message-scroller-padding","default":"var(--ui-space-4)"},
+				{"name":"--ui-message-scroller-padding-inline","default":"var(--ui-message-scroller-padding)"}
+			]
 		},
 		"UIModal": {
 			"group": "feedback",
@@ -3020,7 +3062,7 @@
 			"group": "feedback",
 			"summary": "'Was this helpful?' with yes, no and an optional comment",
 			"since": "2.0.0",
-			"notes": "Props de `<UIPageFeedback>`: «¿Te ha sido útil?» al final de una página, con sí, no y un comentario opcional. Sin `send` envía la respuesta con `sendFeedback` de `@meekojs/meeko/analytics`, que necesita su plugin. Los textos son los mensajes de UI (`pageFeedback`). `ui` añade clases a sus slots: `base`, `question`, `title` y `answers`.",
+			"notes": "Props de `<UIPageFeedback>`: «¿Te ha sido útil?» al final de una página, con sí, no y un comentario opcional. Sin `send` envía la respuesta con `sendFeedback` de `@meekojs/meeko/analytics`, que necesita su plugin. Los textos son los mensajes de UI (`pageFeedback`). `ui` añade clases a sus partes: `base`, `question`, `title` y `answers`.",
 			"attributes": false,
 			"props": [
 				{"name":"title","type":"string","description":"La pregunta.","control":"text"},
@@ -3032,10 +3074,10 @@
 			"snippets": [],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"question"},
-				{"name":"title"},
-				{"name":"answers"}
+				{"name":"base","class":"ui-page-feedback"},
+				{"name":"title","class":"ui-page-feedback__title"},
+				{"name":"question","class":"ui-page-feedback__question"},
+				{"name":"answers","class":"ui-page-feedback__answers"}
 			],
 			"variables": []
 		},
@@ -3267,7 +3309,7 @@
 			"group": "forms",
 			"summary": "Multi-step form, native without JS",
 			"since": "1.15.0",
-			"notes": "Props de `<UIQuestionnaire>`, un cuestionario de varios pasos, un asistente que pregunta. Plataforma antes que JavaScript: sin script es un `<form>` con todas las preguntas a la vista, cada una con su encabezado, su ayuda y su control (`UIRadioGroup`, un `fieldset` de `UICheckbox`, `UIInput` o `UITextarea` dentro de un `UIField`), y se envía de forma nativa a `action` con `method` (los atributos del `<form>` pasan tal cual), con la validación nativa de `required`. Con JavaScript muestra una pregunta cada vez, con una barra de progreso (`<progress>`) y el texto «Pregunta 2 de 5» (un `role=\"status\"`, que se anuncia), y los botones Anterior, Saltar (sólo en una pregunta `skippable`), Siguiente y, en la última, Enviar. Al avanzar el foco va al encabezado de la pregunta nueva. Una pregunta `required` sin responder no deja avanzar: su `UIField` (o un mensaje `role=\"alert\"` unido al grupo con `aria-describedby`) muestra el error y el foco va a su primer control; Enter en un campo avanza igual que Siguiente.\n\n`model:answers` es el objeto de respuestas, por `name`, y `model:step` el paso actual (empieza en `0`; con `summary`, el resumen es el paso `items.length`). El evento `submit` entrega las respuestas de las preguntas contestadas; sin `action`, el componente cancela el envío nativo, y con `action`, lo deja seguir tras validar. Con `summary`, el último paso es un resumen editable (una lista con un botón «Editar» por pregunta) antes de enviar. Los textos accesibles son `questionnaire` de `ui.messages`. Su aspecto es la receta `questionnaireTheme` y `ui` añade clases a sus slots: `base`, `progress`, `status`, `bar`, `question`, `title`, `optional`, `description`, `options`, `error`, `actions`, `end`, `summary`, `summaryList`, `summaryItem`, `summaryTerm` y `summaryAnswer`.",
+			"notes": "Props de `<UIQuestionnaire>`, un cuestionario de varios pasos, un asistente que pregunta. Plataforma antes que JavaScript: sin script es un `<form>` con todas las preguntas a la vista, cada una con su encabezado, su ayuda y su control (`UIRadioGroup`, un `fieldset` de `UICheckbox`, `UIInput` o `UITextarea` dentro de un `UIField`), y se envía de forma nativa a `action` con `method` (los atributos del `<form>` pasan tal cual), con la validación nativa de `required`. Con JavaScript muestra una pregunta cada vez, con una barra de progreso (`<progress>`) y el texto «Pregunta 2 de 5» (un `role=\"status\"`, que se anuncia), y los botones Anterior, Saltar (sólo en una pregunta `skippable`), Siguiente y, en la última, Enviar. Al avanzar el foco va al encabezado de la pregunta nueva. Una pregunta `required` sin responder no deja avanzar: su `UIField` (o un mensaje `role=\"alert\"` unido al grupo con `aria-describedby`) muestra el error y el foco va a su primer control; Enter en un campo avanza igual que Siguiente.\n\n`model:answers` es el objeto de respuestas, por `name`, y `model:step` el paso actual (empieza en `0`; con `summary`, el resumen es el paso `items.length`). El evento `submit` entrega las respuestas de las preguntas contestadas; sin `action`, el componente cancela el envío nativo, y con `action`, lo deja seguir tras validar. Con `summary`, el último paso es un resumen editable (una lista con un botón «Editar» por pregunta) antes de enviar. Los textos accesibles son `questionnaire` de `ui.messages`. `ui` añade clases a sus partes: `base`, `progress`, `status`, `bar`, `question`, `title`, `optional`, `description`, `options`, `error`, `actions`, `end`, `summary`, `summaryList`, `summaryItem`, `summaryTerm` y `summaryAnswer`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIQuestionnaireItem[]","description":"Las preguntas, en el orden en que se hacen.","required":true,"control":"none","shape":"{name, title, description?, type, options?, required?, …}[]"},
@@ -3285,25 +3327,27 @@
 				{"name":"submit","params":["answers"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"progress"},
-				{"name":"status"},
-				{"name":"bar"},
-				{"name":"question"},
-				{"name":"title"},
-				{"name":"optional"},
-				{"name":"description"},
-				{"name":"options"},
-				{"name":"error"},
-				{"name":"actions"},
-				{"name":"end"},
-				{"name":"summary"},
-				{"name":"summaryList"},
-				{"name":"summaryItem"},
-				{"name":"summaryTerm"},
-				{"name":"summaryAnswer"}
+				{"name":"base","class":"ui-questionnaire"},
+				{"name":"progress","class":"ui-questionnaire__progress"},
+				{"name":"summary","class":"ui-questionnaire__summary"},
+				{"name":"title","class":"ui-questionnaire__title"},
+				{"name":"description","class":"ui-questionnaire__description"},
+				{"name":"status","class":"ui-questionnaire__status"},
+				{"name":"error","class":"ui-questionnaire__error"},
+				{"name":"actions","class":"ui-questionnaire__actions"},
+				{"name":"bar","class":"ui-questionnaire__bar"},
+				{"name":"end","class":"ui-questionnaire__end"},
+				{"name":"question","class":"ui-questionnaire__question"},
+				{"name":"optional","class":"ui-questionnaire__optional"},
+				{"name":"options","class":"ui-questionnaire__options"},
+				{"name":"summaryList","class":"ui-questionnaire__summary-list"},
+				{"name":"summaryItem","class":"ui-questionnaire__summary-item"},
+				{"name":"summaryTerm","class":"ui-questionnaire__summary-term"},
+				{"name":"summaryAnswer","class":"ui-questionnaire__summary-answer"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-questionnaire-gap","default":"var(--ui-space-6)"}
+			]
 		},
 		"UIRadioGroup": {
 			"group": "forms",
@@ -3843,8 +3887,8 @@
 				{"name":"line","class":"ui-sparkline__line"},
 				{"name":"svg","class":"ui-sparkline__svg"},
 				{"name":"dot","class":"ui-sparkline__dot"},
-				{"name":"tooltip","class":"ui-sparkline__tooltip"},
-				{"name":"frame","class":"ui-sparkline__frame"}
+				{"name":"frame","class":"ui-sparkline__frame"},
+				{"name":"tooltip","class":"ui-sparkline__tooltip"}
 			],
 			"variables": [
 				{"name":"--ui-sparkline-area-opacity","default":"0.14"},
@@ -3884,18 +3928,18 @@
 			"group": "structure",
 			"summary": "List and detail of the chosen row over a `UICard`",
 			"since": "1.16.0",
-			"notes": "Props de `<UISplitView>`, una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Desde `lg` los dos paneles están uno junto al otro (`columns` reparte el ancho); por debajo se ve uno solo, el que dice el modelo `detail` (`model:detail`): la página lo pone en `true` al elegir una fila y el botón «volver» del detalle lo devuelve a `false`, y el foco sigue al panel que aparece. Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`); el detalle lleva `aria-busy` mientras carga (`loading`). Dale altura con `class` (`h-[…]`, `flex-1`): sus cuerpos se desplazan y sus cabeceras y su pie quedan fijos. `ui` añade clases a sus slots: `base` y `body` (los de la card), `list`, `listHeader`, `listBody`, `detail`, `detailHeader`, `detailBody`, `detailFooter`, `empty` y `back`.",
+			"notes": "Props de `<UISplitView>`, una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Desde `lg` los dos paneles están uno junto al otro (`columns` reparte el ancho); por debajo se ve uno solo, el que dice el modelo `detail` (`model:detail`): la página lo pone en `true` al elegir una fila y el botón «volver» del detalle lo devuelve a `false`, y el foco sigue al panel que aparece. Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`); el detalle lleva `aria-busy` mientras carga (`loading`). Dale altura con `class` (`h-[…]`, `flex-1`): sus cuerpos se desplazan y sus cabeceras y su pie quedan fijos. `ui` añade clases a sus partes: `base` y `body` (los de la card), `list`, `listHeader`, `listBody`, `detail`, `detailHeader`, `detailBody`, `detailFooter`, `empty` y `back`.",
 			"attributes": false,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, la card, como su altura; equivale a `ui.base`.","control":"text"},
+				{"name":"listLabel","type":"string","description":"Nombre accesible del panel de la lista, una `<section>`.","required":true,"control":"text"},
+				{"name":"detailLabel","type":"string","description":"Nombre accesible del panel del detalle, una `<section>`.","required":true,"control":"text"},
+				{"name":"backLabel","type":"string","description":"Texto del botón que vuelve a la lista cuando sólo se ve un panel; por defecto, el texto `splitView.back` de los mensajes.","control":"text"},
+				{"name":"backIconOnly","type":"boolean","description":"Muestra sólo la flecha del botón que vuelve a la lista, con el texto de `backLabel` como nombre accesible y como `title`. Sirve en una pantalla estrecha, donde el texto quita sitio a la cabecera del detalle. `false` por defecto.","default":"false","since":"2.0.0","control":"boolean"},
 				{"name":"selected","type":"boolean","description":"Hay algo elegido: el detalle pinta `detailHeader`, `detail` y `detailFooter`. Con `false`, pinta `empty`. `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"loading","type":"boolean","description":"El detalle está cargando: lleva `aria-busy` y pinta el snippet `loading` o, sin él, unos marcadores de `<UISkeleton>`.","default":"false","control":"boolean"},
-				{"name":"padding","type":"sm | md | lg","description":"Espacio de las cabeceras, el cuerpo del detalle y el pie: `\"sm\"`, `\"md\"` o `\"lg\"`, el `padding` de la card; por defecto, el de la card (`\"md\"`, o el de `ui.defaults.card`).","control":"select","options":["sm","md","lg"]},
 				{"name":"columns","type":"balanced | list-narrow | list-wide","description":"Reparto del ancho desde `lg`: `\"balanced\"`, `\"list-narrow\"` (por defecto) o `\"list-wide\"`.","default":"list-narrow","control":"select","options":["balanced","list-narrow","list-wide"]},
-				{"name":"listLabel","type":"string","description":"Nombre accesible del panel de la lista, una `<section>`.","required":true,"control":"text"},
-				{"name":"backLabel","type":"string","description":"Texto del botón que vuelve a la lista cuando sólo se ve un panel; por defecto, el texto `splitView.back` de los mensajes.","control":"text"},
-				{"name":"detailLabel","type":"string","description":"Nombre accesible del panel del detalle, una `<section>`.","required":true,"control":"text"},
-				{"name":"backIconOnly","type":"boolean","description":"Muestra sólo la flecha del botón que vuelve a la lista, con el texto de `backLabel` como nombre accesible y como `title`. Sirve en una pantalla estrecha, donde el texto quita sitio a la cabecera del detalle. `false` por defecto.","default":"false","since":"2.0.0","control":"boolean"}
+				{"name":"padding","type":"sm | md | lg","description":"Espacio de las cabeceras, el cuerpo del detalle y el pie: `\"sm\"`, `\"md\"` o `\"lg\"`, el `padding` de la card; por defecto, el de la card (`\"md\"`, o el de `ui.defaults.card`).","control":"select","options":["sm","md","lg"]},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, la card, como su altura; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [
 				{"name":"model:detail","type":"boolean","default":"false","control":"boolean"}
@@ -3911,25 +3955,28 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"body"},
-				{"name":"list"},
-				{"name":"listHeader"},
-				{"name":"listBody"},
-				{"name":"detail"},
-				{"name":"detailHeader"},
-				{"name":"detailBody"},
-				{"name":"detailFooter"},
-				{"name":"empty"},
-				{"name":"back"}
+				{"name":"base","class":"ui-split-view"},
+				{"name":"body","class":"ui-split-view__body"},
+				{"name":"list","class":"ui-split-view__list"},
+				{"name":"empty","class":"ui-split-view__empty"},
+				{"name":"detail","class":"ui-split-view__detail"},
+				{"name":"listHeader","class":"ui-split-view__list-header"},
+				{"name":"back","class":"ui-split-view__back"},
+				{"name":"listBody","class":"ui-split-view__list-body"},
+				{"name":"detailHeader","class":"ui-split-view__detail-header"},
+				{"name":"detailBody","class":"ui-split-view__detail-body"},
+				{"name":"detailFooter","class":"ui-split-view__detail-footer"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-split-view-detail-min-width","default":"28rem"},
+				{"name":"--ui-split-view-list-min-width","default":"20rem"}
+			]
 		},
 		"UIStat": {
 			"group": "data",
 			"summary": "Key figure",
 			"since": "1.8.0",
-			"notes": "Dato con etiqueta y detalle opcional. Los snippets `value` y `detail` admiten marcado, como un enlace. `ui` añade clases a sus slots: `base`, `label`, `value` y `detail`; y, en una cifra clave, `change`, `delta`, `icon`, `period`, `trend`, `action` y `link`.\n\nCon `change` (también `null`), `period`, `trend`, `href` o `to` es una cifra clave («KPI»): la variación con su flecha y su tono, el periodo, un sparkline y un enlace al detalle. Su `<dl>` es entonces un contenedor (container query): por debajo del tamaño de contenedor `stat-narrow` del tema (20rem) el valor se reduce y el sparkline baja bajo la variación. Sin esas props, el marcado y las clases son los de siempre.",
+			"notes": "Dato con etiqueta y detalle opcional. Los snippets `value` y `detail` admiten marcado, como un enlace. `ui` añade clases a sus partes: `base`, `label`, `value` y `detail`; y, en una cifra clave, `change`, `delta`, `icon`, `period`, `trend`, `action` y `link`.\n\nCon `change` (también `null`), `period`, `trend`, `href` o `to` es una cifra clave («KPI»): la variación con su flecha y su tono, el periodo, un sparkline y un enlace al detalle. Su `<dl>` es entonces un contenedor (container query): por debajo del tamaño de contenedor `stat-narrow` del tema (20rem) el valor se reduce y el sparkline baja bajo la variación. Sin esas props, el marcado y las clases son los de siempre.",
 			"attributes": false,
 			"props": [
 				{"name":"href","type":"string","description":"URL del detalle; pinta un `<a>` con su texto propio.","since":"1.10.0","control":"text"},
@@ -3941,18 +3988,18 @@
 				{"name":"rel","type":"string","description":"Relación con el destino; gana sobre el valor por defecto de `target=\"_blank\"`.","since":"1.10.0","control":"text"},
 				{"name":"linkLabel","type":"string","description":"Texto del enlace. Sin él, el mensaje `stat.link` («Ver detalle»), y su nombre accesible añade la etiqueta del dato (`stat.linkName`: «Ver detalle: Visitas»), para que se distinga en la lista de enlaces. Un texto propio es el nombre tal cual: hazlo distinguible, como «Ver todas las visitas».","since":"1.10.0","control":"text"},
 				{"name":"label","type":"string","description":"Nombre del dato. El snippet `label` sustituye su texto en pantalla (por ejemplo, con un icono); el nombre sigue sirviendo para el enlace y el sparkline.","required":true,"control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"value","type":"string | number","description":"Valor presentado por la aplicación; el snippet `value` lo sustituye.","control":"text"},
 				{"name":"hint","type":"string","description":"Ayuda junto a la etiqueta: un `UIHint` (ⓘ) con este texto, que se abre con el puntero, el foco o al pulsarlo. Su clase extra va en `ui.hint`.","since":"1.10.0","control":"text"},
-				{"name":"good","type":"up | down","description":"Qué dirección es buena: `\"up\"` (por defecto) o `\"down\"`, como en un tiempo de respuesta. Con la dirección de `change` da el tono: la buena, de éxito; la otra, de peligro; sin cambio, neutro.","default":"up","since":"1.10.0","control":"select","options":["up","down"]},
+				{"name":"value","type":"string | number","description":"Valor presentado por la aplicación; el snippet `value` lo sustituye.","control":"text"},
 				{"name":"detail","type":"string","description":"Contexto del valor; el snippet `detail` lo sustituye.","control":"text"},
 				{"name":"change","type":"number | string | null","description":"Variación del valor. Un número se formatea con `Intl.NumberFormat` en el idioma del documento, con signo y según `changeFormat`: `12.5` es «+12,5 %». Un texto ya formateado se pinta tal cual, y su signo inicial da la dirección (`-` o `−` baja, `+` o cualquier cifra distinta de cero sube); si no basta, usa `changeDirection`. Pinta una flecha y un texto accesible («Sube 12,5 %»). `null` dice que no hay base de comparación (el periodo anterior vale 0): pinta un guion, o `noChangeLabel`, sin flecha ni color, con un texto accesible («Sin base de comparación») y el sparkline en tono neutro; `undefined` no pinta variación.","since":"1.10.0","control":"text"},
-				{"name":"period","type":"string","description":"Periodo de la comparación, tras la variación: «frente a los 30 días anteriores».","since":"1.10.0","control":"text"},
-				{"name":"trend","type":"readonly number[]","description":"Serie para un `<UISparkline>` junto al valor, de la más antigua a la más reciente. Toma el tono de `change` (sin él, el de acento) y su resumen accesible.","since":"1.10.0","control":"none"},
 				{"name":"noChangeLabel","type":"string","description":"Texto que sustituye a la variación cuando `change` es `null`; por defecto, el mensaje `stat.noChange` («—»).","since":"2.0.0","control":"text"},
 				{"name":"changeFormat","type":"percent | number","description":"Cómo se formatea un `change` numérico: `\"percent\"` (por defecto), en puntos porcentuales sobre 100 (`12.5` es «12,5 %»), o `\"number\"`, el número tal cual.","default":"percent","since":"1.10.0","control":"select","options":["percent","number"]},
 				{"name":"changeDirection","type":"up | down | flat","description":"Dirección de la variación cuando su signo no la dice, como en un texto sin signo; gana sobre el signo.","since":"1.10.0","control":"select","options":["up","down","flat"]},
-				{"name":"trendLabel","type":"string","description":"Nombre accesible del sparkline, en lugar del resumen del mensaje `sparkline.label`.","since":"1.10.0","control":"text"}
+				{"name":"good","type":"up | down","description":"Qué dirección es buena: `\"up\"` (por defecto) o `\"down\"`, como en un tiempo de respuesta. Con la dirección de `change` da el tono: la buena, de éxito; la otra, de peligro; sin cambio, neutro.","default":"up","since":"1.10.0","control":"select","options":["up","down"]},
+				{"name":"period","type":"string","description":"Periodo de la comparación, tras la variación: «frente a los 30 días anteriores».","since":"1.10.0","control":"text"},
+				{"name":"trend","type":"readonly number[]","description":"Serie para un `<UISparkline>` junto al valor, de la más antigua a la más reciente. Toma el tono de `change` (sin él, el de acento) y su resumen accesible.","since":"1.10.0","control":"none"},
+				{"name":"trendLabel","type":"string","description":"Nombre accesible del sparkline, en lugar del resumen del mensaje `sparkline.label`.","since":"1.10.0","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -3962,20 +4009,28 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"label"},
-				{"name":"hint"},
-				{"name":"value"},
-				{"name":"detail"},
-				{"name":"change"},
-				{"name":"delta"},
-				{"name":"icon"},
-				{"name":"period"},
-				{"name":"trend"},
-				{"name":"action"},
-				{"name":"link"}
+				{"name":"base","class":"ui-stat"},
+				{"name":"label","class":"ui-stat__label"},
+				{"name":"link","class":"ui-stat__link"},
+				{"name":"value","class":"ui-stat__value"},
+				{"name":"action","class":"ui-stat__action"},
+				{"name":"icon","class":"ui-stat__icon"},
+				{"name":"hint","class":"ui-stat__hint"},
+				{"name":"detail","class":"ui-stat__detail"},
+				{"name":"change","class":"ui-stat__change"},
+				{"name":"delta","class":"ui-stat__delta"},
+				{"name":"period","class":"ui-stat__period"},
+				{"name":"trend","class":"ui-stat__trend"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-stat-detail-size","default":"var(--ui-font-size-sm)"},
+				{"name":"--ui-stat-gap","default":"var(--ui-space-1)"},
+				{"name":"--ui-stat-intrinsic-width","default":"12rem"},
+				{"name":"--ui-stat-label-size","default":"var(--ui-font-size-sm)"},
+				{"name":"--ui-stat-trend-width","default":"7rem"},
+				{"name":"--ui-stat-value-size","default":"var(--ui-font-size-2xl)"},
+				{"name":"--ui-stat-value-weight","default":"var(--ui-font-weight-semibold)"}
+			]
 		},
 		"UIStatusDot": {
 			"group": "data",
@@ -4513,7 +4568,7 @@
 			"group": "conversation",
 			"summary": "Process steps as a timeline (agent/tool steps)",
 			"since": "1.15.0",
-			"notes": "Props de `<UITrace>`, la lista de pasos de un proceso en forma de línea de tiempo: el razonamiento de un asistente, las llamadas a herramientas, las fuentes consultadas o las etapas de un despliegue. Es un `<ol>`, porque el orden importa, y cada paso tiene su marcador (un icono según su `status` o el suyo propio, `icon`), su título, su descripción, y una línea que lo une con el siguiente. El estado es también texto accesible: cada título lleva «Completado» o «Error» oculto, no sólo un color o un icono, y el paso en curso tiene `aria-current=\"step\"`. Una región `role=\"status\"` oculta resume el proceso cuando cambia (el paso en curso, el que falla o que ha terminado), no cada línea. Con `prefers-reduced-motion` el paso en curso no gira.\n\nUn paso con `detail` se pliega: es un `<details>` nativo, que se abre con el teclado y sin JavaScript, con el texto del detalle o, con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con `openable`, un botón que emite `open`; si además tiene detalle, el título es el resumen y el destino pasa a un botón de icono a su lado. Su aspecto es la receta `traceTheme` de `@meekojs/ui/theme`; `ui` añade clases a sus slots: `base`, `list`, `item`, `rail`, `marker`, `line`, `body`, `row`, `title`, `link`, `description`, `summary`, `chevron`, `detail`, `action` y `live`. Los demás atributos, como `id`, llegan a la raíz.",
+			"notes": "Props de `<UITrace>`, la lista de pasos de un proceso en forma de línea de tiempo: el razonamiento de un asistente, las llamadas a herramientas, las fuentes consultadas o las etapas de un despliegue. Es un `<ol>`, porque el orden importa, y cada paso tiene su marcador (un icono según su `status` o el suyo propio, `icon`), su título, su descripción, y una línea que lo une con el siguiente. El estado es también texto accesible: cada título lleva «Completado» o «Error» oculto, no sólo un color o un icono, y el paso en curso tiene `aria-current=\"step\"`. Una región `role=\"status\"` oculta resume el proceso cuando cambia (el paso en curso, el que falla o que ha terminado), no cada línea. Con `prefers-reduced-motion` el paso en curso no gira.\n\nUn paso con `detail` se pliega: es un `<details>` nativo, que se abre con el teclado y sin JavaScript, con el texto del detalle o, con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con `openable`, un botón que emite `open`; si además tiene detalle, el título es el resumen y el destino pasa a un botón de icono a su lado. `ui` añade clases a sus partes: `base`, `list`, `item`, `rail`, `marker`, `line`, `body`, `row`, `title`, `link`, `description`, `summary`, `chevron`, `detail`, `action` y `live`. Los demás atributos, como `id`, llegan a la raíz.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UITraceItem[]","description":"Los pasos, en orden. Cada uno lleva `id`, `title` y, opcionalmente, `description`, `status`, `icon`, `detail`, `open`, `openable` y un destino (`href` o `to`).","required":true,"control":"none"},
@@ -4531,24 +4586,26 @@
 				{"name":"toggle","params":["item","open"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"rail"},
-				{"name":"marker"},
-				{"name":"line"},
-				{"name":"body"},
-				{"name":"row"},
-				{"name":"title"},
-				{"name":"link"},
-				{"name":"description"},
-				{"name":"summary"},
-				{"name":"chevron"},
-				{"name":"detail"},
-				{"name":"action"},
-				{"name":"live"}
+				{"name":"base","class":"ui-trace"},
+				{"name":"body","class":"ui-trace__body"},
+				{"name":"link","class":"ui-trace__link"},
+				{"name":"summary","class":"ui-trace__summary"},
+				{"name":"title","class":"ui-trace__title"},
+				{"name":"line","class":"ui-trace__line"},
+				{"name":"marker","class":"ui-trace__marker"},
+				{"name":"live","class":"ui-trace__live"},
+				{"name":"description","class":"ui-trace__description"},
+				{"name":"action","class":"ui-trace__action"},
+				{"name":"list","class":"ui-trace__list"},
+				{"name":"item","class":"ui-trace__item"},
+				{"name":"row","class":"ui-trace__row"},
+				{"name":"chevron","class":"ui-trace__chevron"},
+				{"name":"detail","class":"ui-trace__detail"},
+				{"name":"rail","class":"ui-trace__rail"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-trace-marker-size","default":"1.5rem"}
+			]
 		}
 	}
 }

@@ -1,9 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { carouselTheme, UICarouselOrientation } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UICarouselOrientation }
+/** Disposición de las diapositivas de un `UICarousel`: en fila o en columna. */
+export type UICarouselOrientation = 'horizontal' | 'vertical'
 
 /** Cuántas diapositivas caben a la vez en un `UICarousel` ancho: una, dos o tres. */
 export type UICarouselPerView = 1 | 2 | 3
@@ -50,7 +50,7 @@ export interface CarouselSnippets<Item = unknown> {
  * todas las diapositivas. La diapositiva en la que está va en el modelo `index` (`model:index`, desde 0): asignarlo desplaza
  * hasta ella (sin animación si se pide menos movimiento, y al hidratar) y desplazarse, con el dedo, la rueda, los botones o los
  * indicadores, lo actualiza; un valor fuera de rango se queda en el extremo. Sólo cuenta las posiciones en las que puede detenerse:
- * con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus slots: `base`, `viewport`, `slide`, `controls`, `button`,
+ * con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus partes: `base`, `viewport`, `slide`, `controls`, `button`,
  * `indicators` e `indicator`; `slide` sólo llega a las diapositivas de `items`.
  *
  * @since 1.15.0 `model:index` y el snippet `indicator`, desde 2.2.0.
@@ -58,39 +58,36 @@ export interface CarouselSnippets<Item = unknown> {
  * @example `<UICarousel bind:perView="3" indicators loop bind:items="products" label="Productos"><snippet name="item" params="product">{product.name}</snippet></UICarousel>`
  */
 export type UICarouselProps<Item = unknown> = Omit<ElementAttributes<'div'>, 'class'> &
-	Omit<
-		UIThemeProps<
-			typeof carouselTheme,
-			{
-				/** Los elementos del carrusel, uno por diapositiva, que pinta el snippet `item`. Sin ellos, los hijos son las diapositivas. */
-				items?: readonly Item[]
-				/**
-				 * Qué hace de clave de cada diapositiva: el nombre de una propiedad del elemento (`"id"`) o una función que la
-				 * devuelve. Con una clave, reordenar o quitar elementos mueve las diapositivas con su contenido (un campo escrito,
-				 * un vídeo en marcha); sin ella, la clave es la posición y las diapositivas se reciclan por sitio. Un elemento sin
-				 * esa propiedad usa su posición. Las claves deben ser únicas.
-				 *
-				 * @since 1.16.0
-				 * @example `<UICarousel bind:items="products" by="id" label="Productos">…</UICarousel>`
-				 */
-				by?: string | ((item: Item, index: number) => string | number)
-				/** Nombre accesible de la región (`aria-label`); por defecto, el mensaje `carousel.label`. */
-				label?: string
-				/** `aria-labelledby` de la región, si un título visible ya la nombra; sustituye a `label`. */
-				labelledBy?: string
-				/** Disposición: `horizontal` (por defecto) o `vertical`, con los botones al lado. */
-				orientation?: UICarouselOrientation
-				/** Los botones llevan de un extremo al otro: al final, el de siguiente vuelve a la primera diapositiva. Sin duplicar nodos. */
-				loop?: boolean
-				/** Dibuja un indicador por cada posición del carrusel, que lleva a ella; el activo lleva `aria-current`. */
-				indicators?: boolean
-				/** `false` quita los botones anterior y siguiente; `true` por defecto. */
-				buttons?: boolean
-				/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-				class?: string
-			}
-		>,
-		'perView'
+	UIPartProps<
+		'base' | 'viewport' | 'slide' | 'controls' | 'button' | 'indicators' | 'indicator',
+		{
+			/** Los elementos del carrusel, uno por diapositiva, que pinta el snippet `item`. Sin ellos, los hijos son las diapositivas. */
+			items?: readonly Item[]
+			/**
+			 * Qué hace de clave de cada diapositiva: el nombre de una propiedad del elemento (`"id"`) o una función que la
+			 * devuelve. Con una clave, reordenar o quitar elementos mueve las diapositivas con su contenido (un campo escrito,
+			 * un vídeo en marcha); sin ella, la clave es la posición y las diapositivas se reciclan por sitio. Un elemento sin
+			 * esa propiedad usa su posición. Las claves deben ser únicas.
+			 *
+			 * @since 1.16.0
+			 * @example `<UICarousel bind:items="products" by="id" label="Productos">…</UICarousel>`
+			 */
+			by?: string | ((item: Item, index: number) => string | number)
+			/** Nombre accesible de la región (`aria-label`); por defecto, el mensaje `carousel.label`. */
+			label?: string
+			/** `aria-labelledby` de la región, si un título visible ya la nombra; sustituye a `label`. */
+			labelledBy?: string
+			/** Disposición: `horizontal` (por defecto) o `vertical`, con los botones al lado. */
+			orientation?: UICarouselOrientation
+			/** Los botones llevan de un extremo al otro: al final, el de siguiente vuelve a la primera diapositiva. Sin duplicar nodos. */
+			loop?: boolean
+			/** Dibuja un indicador por cada posición del carrusel, que lleva a ella; el activo lleva `aria-current`. */
+			indicators?: boolean
+			/** `false` quita los botones anterior y siguiente; `true` por defecto. */
+			buttons?: boolean
+			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+			class?: string
+		}
 	> & {
 		/**
 		 * Cuántas diapositivas caben a la vez: `1` (por defecto), `2` o `3`. Con `2` y `3`, una pantalla estrecha

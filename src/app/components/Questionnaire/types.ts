@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { questionnaireTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Una opción de una pregunta `single` o `multiple`: el texto basta, o un objeto con su `value` (lo que se envía) y su
@@ -86,7 +85,7 @@ export type UIQuestionnaireAnswers = Readonly<Record<string, UIQuestionnaireAnsw
  * resumen es el paso `items.length`). El evento `submit` entrega las respuestas de las preguntas contestadas; sin `action`,
  * el componente cancela el envío nativo, y con `action`, lo deja seguir tras validar. Con `summary`, el último paso es un
  * resumen editable (una lista con un botón «Editar» por pregunta) antes de enviar. Los textos accesibles son `questionnaire`
- * de `ui.messages`. Su aspecto es la receta `questionnaireTheme` y `ui` añade clases a sus slots: `base`, `progress`,
+ * de `ui.messages`. `ui` añade clases a sus partes: `base`, `progress`,
  * `status`, `bar`, `question`, `title`, `optional`, `description`, `options`, `error`, `actions`, `end`, `summary`, `summaryList`,
  * `summaryItem`, `summaryTerm` y `summaryAnswer`.
  *
@@ -97,8 +96,8 @@ export type UIQuestionnaireAnswers = Readonly<Record<string, UIQuestionnaireAnsw
  * ```
  */
 export type UIQuestionnaireProps = Omit<ElementAttributes<'form'>, 'class'> &
-	UIThemeProps<
-		typeof questionnaireTheme,
+	UIPartProps<
+		'base' | 'progress' | 'status' | 'bar' | 'question' | 'title' | 'optional' | 'description' | 'options' | 'error' | 'actions' | 'end' | 'summary' | 'summaryList' | 'summaryItem' | 'summaryTerm' | 'summaryAnswer',
 		{
 			/** Las preguntas, en el orden en que se hacen. */
 			items: readonly UIQuestionnaireItem[]

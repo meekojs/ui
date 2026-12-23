@@ -14,7 +14,6 @@
 	import * as Disclosure from '../Disclosure/Index.meeko'
 	import * as Field from '../Field/Index.meeko'
 	import * as Textarea from '../Textarea/Index.meeko'
-	import { pageFeedbackTheme } from './theme'
 
 	/** The longest comment that `@meekojs/meeko/analytics/server` accepts. */
 	const maxComment = 2000
@@ -22,7 +21,6 @@
 	const props = defineProps<UIPageFeedbackProps>()
 
 	const theme = uiTheme('pageFeedback', () => props)
-	const classes = pageFeedbackTheme()
 	const text = uiMessages().pageFeedback
 
 	const titleId = useId()
@@ -57,12 +55,12 @@
 	<section
 		data-pagefind-ignore
 		bind:aria-labelledby="titleId"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-page-feedback', theme.ui.base, theme.class]"
 	>
-		<div bind:class="classes.question({ class: theme.ui.question })">
+		<div bind:class="['ui-page-feedback__question', theme.ui.question]">
 			<h2
 				bind:id="titleId"
-				bind:class="classes.title({ class: theme.ui.title })"
+				bind:class="['ui-page-feedback__title', theme.ui.title]"
 			>
 				{props.title ?? text.title}
 			</h2>
@@ -70,7 +68,7 @@
 				if:when="status.value !== 'sent'"
 				role="group"
 				bind:aria-labelledby="titleId"
-				bind:class="classes.answers({ class: theme.ui.answers })"
+				bind:class="['ui-page-feedback__answers', theme.ui.answers]"
 			>
 				<Button
 					each:of="answers"

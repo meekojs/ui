@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { composerTheme } from '../dist/app/components/Composer/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
@@ -22,14 +22,18 @@ test('SSR: <UIComposer> is a form with a named textarea of one row and the text 
 	assert.equal(attribute(area, 'rows'), '1')
 	assert.match(html, /<textarea[^>]*>Hola<\/textarea>/)
 	// The box grows with its text, from the rows to the maximum, and the area does not resize by hand.
-	for (const name of ['field-sizing-content', 'resize-none']) assert.ok(classes(area).includes(name), name)
-	assert.match(attribute(area, 'class'), /min-h-\[calc\(var\(--ui-composer-rows,1\)\*1lh_\+_var\(--ui-composer-pad-y\)\*2\)\]/)
-	assert.match(attribute(area, 'class'), /max-h-\[calc\(var\(--ui-composer-max-rows,8\)\*1lh_\+_var\(--ui-composer-pad-y\)\*2\)\]/)
+	assert.ok(classes(area).includes('ui-composer__input'))
+	const rules = await sheetRules('components/Composer/style.css')
+	const sized = styleOf(rules, '.ui-composer__field > .ui-composer__input')
+	assert.deepEqual([sized['field-sizing'], sized.resize], ['content', 'none'])
+	assert.equal(sized['min-height'], 'calc(var(--ui-composer-rows, 1) * 1lh + var(--ui-composer-pad-y) * 2)')
+	assert.equal(sized['max-height'], 'calc(var(--ui-composer-max-rows, 8) * 1lh + var(--ui-composer-pad-y) * 2)')
 	// The field is the box of a <UIInputGroup>: its border and focus ring, and the area gives up its own.
 	const box = tags(html, /^<div/)[0]
-	assert.ok(classes(box).includes('border-ui-border-strong') && classes(box).includes('grid'))
+	assert.ok(classes(box).includes('ui-input-group') && classes(box).includes('ui-focus-ring'))
 	assert.equal(attribute(box, 'style'), '--ui-composer-rows: 1; --ui-composer-max-rows: 8')
-	assert.ok(classes(area).includes('border-0') && classes(area).includes('focus-visible:outline-none'))
+	assert.equal(sized['border-width'], '0')
+	assert.equal(styleOf(rules, '.ui-composer__field > .ui-composer__input:focus-visible').outline, 'none')
 })
 
 test('SSR: rows and maxRows set the limits of the growth, and a maximum below the minimum is the minimum', async (context) => {
@@ -125,10 +129,11 @@ test('SSR: class and ui go to the root and the slots, and size and radius change
 			name,
 		)
 	const box = tags(html, /^<div/)[0]
-	assert.ok(classes(box).includes('rounded-full') && classes(box).includes('min-h-(--ui-control-height-lg)'))
-	assert.ok(classes(box).includes('[--ui-composer-pad-y:var(--ui-space-3)]'))
-	assert.ok(classes(tags(await render(context, ''), /^<div/)[0]).includes('rounded-lg'), 'the radius is large by default')
-	for (const size of ['sm', 'md', 'lg']) assert.ok(composerTheme({ size }).field().includes('--ui-composer-pad-y'), size)
+	assert.ok(classes(box).includes('ui-radius-full') && classes(box).includes('ui-size-lg'))
+	assert.ok(classes(tags(html, /^<form/)[0]).includes('ui-composer--size-lg'))
+	assert.ok(classes(tags(await render(context, ''), /^<div/)[0]).includes('ui-radius-lg'), 'the radius is large by default')
+	const rules = await sheetRules('components/Composer/style.css')
+	for (const size of ['sm', 'md', 'lg']) assert.ok(styleOf(rules, `.ui-composer--size-${size}`)['--ui-composer-pad-y'], size)
 })
 
 test('the texts of the composer are in every language of the package', () => {
