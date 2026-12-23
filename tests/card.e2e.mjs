@@ -13,7 +13,7 @@ test('UICard hydrates snippets, changes variant and color and supports both them
 	await ssr.goto(`${origin}/components/card`)
 	// A card is the <section> that groups its parts for the table in its body: the demo, the four of the grid, the
 	// two of the snippets, the frame of the preview and its four, the three of the actions and the three of the titles.
-	assert.equal(await ssr.locator('section[class~="group/card"]').count(), 18)
+	assert.equal(await ssr.locator('section.ui-card').count(), 18)
 	assert.equal(await ssr.getByRole('region', { name: 'Tu espacio de trabajo', exact: true }).getByRole('button', { name: 'Guardar cambio' }).count(), 1)
 	await ssr.close()
 	const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, colorScheme: 'light' })
@@ -29,12 +29,11 @@ test('UICard hydrates snippets, changes variant and color and supports both them
 	assert.match(await card.getByRole('status').innerText(), /1/)
 	const styles = {}
 	// The treatment and the color are two selects: each pair paints the root with the classes of the catalog.
-	const backgrounds = { surface: 'bg-ui-surface', soft: 'bg-ui-control-hover', solid: 'bg-tone-9', glass: 'bg-gray-a3', plain: null }
-	for (const variant of Object.keys(backgrounds)) {
+	const painted = ['surface', 'soft', 'solid', 'glass', 'plain']
+	for (const variant of painted) {
 		await chooseOption(page, page.getByLabel('Variante', { exact: true }), variant)
 		const classes = (await card.getAttribute('class')).split(' ')
-		if (backgrounds[variant]) assert.ok(classes.includes(backgrounds[variant]), variant)
-		else assert.ok(!classes.some((name) => name.startsWith('bg-')), 'plain does not paint')
+		assert.ok(classes.includes(`ui-variant-${variant}`), variant)
 		styles[variant] = await card.evaluate((element) => {
 			const css = globalThis.getComputedStyle(element)
 			return { background: css.backgroundColor, color: css.color, shadow: css.boxShadow }
@@ -44,7 +43,7 @@ test('UICard hydrates snippets, changes variant and color and supports both them
 	await chooseOption(page, page.getByLabel('Color', { exact: true }), 'primary')
 	const primary = (await card.getAttribute('class')).split(' ')
 	assert.ok(
-		['tone-primary', 'bg-tone-9', 'ui-paint-solid'].every((name) => primary.includes(name)),
+		['tone-primary', 'ui-variant-solid', 'ui-paint-solid'].every((name) => primary.includes(name)),
 		'solid primary',
 	)
 	styles.primary = await card.evaluate((element) => globalThis.getComputedStyle(element).backgroundColor)
