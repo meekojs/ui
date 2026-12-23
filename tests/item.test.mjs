@@ -51,6 +51,12 @@ test('variant and size choose the recipe, and ui and class add to it', { timeout
 	assert.match(html, /<p[^>]*class="[^"]*\bui-item__title\b[^"]* my-title"/)
 })
 
+test('reduced motion stops the transition of a linked row, with the selector that starts it', () => {
+	const moving = sheet.filter(({ declarations }) => declarations['transition-property'])
+	assert.ok(moving.length)
+	for (const { selector } of moving) assert.ok(sheet.some((rule) => rule.selector === selector && /reduced-motion/.test(rule.media ?? '') && rule.declarations.transition === 'none'), selector)
+})
+
 test('a group is a list of rows: a <ul role="list"> whose items are <li>, and rows that touch lose their corners', { timeout: 30_000 }, async (context) => {
 	const html = await renderComponent(context, 'ItemGroup', '<Component aria-label="Team"><Item as="li" title="Ana" /><Item as="li" title="Luis" href="/luis" /></Component>', { also: ['Item'] })
 	assert.match(html, /^<ul(?=[^>]*\srole="list")(?=[^>]*\saria-label="Team")[^>]*class="[^"]*\bui-item-group\b/)

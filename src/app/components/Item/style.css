@@ -225,7 +225,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ui-item--linked {
+		/* The selector of the rule with the transition: a weaker one would lose to it. */
+		.ui-item--linked:is(:not(.ui-item--selected), .ui-item--tinted) {
 			transition: none;
 		}
 	}
