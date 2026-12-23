@@ -1155,7 +1155,7 @@
 				{"name":"items","type":"readonly UIMenuEntry[]","description":"Ítems y separadores, en orden: los mismos que los de `<UIMenu>`.","control":"none"},
 				{"name":"label","type":"string","description":"`aria-label` de la lista; por defecto, el texto `contextMenu.label` de los mensajes («Menú contextual»).","control":"text"},
 				{"name":"disabled","type":"boolean","description":"Con `true`, el menú no se abre y el clic derecho conserva el del navegador.","control":"boolean"},
-				{"name":"focusable","type":"boolean","description":"Con `true`, la zona entra en el orden de tabulación (`tabindex=\"0\"`) y muestra el foco, para llegar al menú con el teclado aunque su contenido no tenga nada enfocable.","default":"false","control":"boolean"},
+				{"name":"focusable","type":"boolean","description":"Con `true`, la zona entra en el orden de tabulación (`tabindex=\"0\"`) y muestra el foco, para llegar al menú con el teclado aunque su contenido no tenga nada enfocable.","control":"boolean"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) en lugar de la superficie elevada de la lista; véase `UIMenu`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales de la zona; equivale a `ui.base`.","control":"text"}
 			],
@@ -1171,9 +1171,9 @@
 				{"name":"close","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"anchor"},
-				{"name":"menu"}
+				{"name":"base","class":"ui-context-menu"},
+				{"name":"menu","class":"ui-context-menu__menu"},
+				{"name":"anchor","class":"ui-context-menu__anchor"}
 			],
 			"variables": []
 		},
@@ -2702,21 +2702,21 @@
 				{"name":"select","params":["item"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"wrapper"},
-				{"name":"trigger"},
-				{"name":"menu"},
-				{"name":"submenu"},
-				{"name":"item"},
-				{"name":"icon"},
-				{"name":"label"},
-				{"name":"shortcut"},
-				{"name":"separator"},
-				{"name":"group"},
-				{"name":"groupLabel"},
-				{"name":"indicator"},
-				{"name":"dot"},
-				{"name":"chevron"}
+				{"name":"base","class":"ui-menubar"},
+				{"name":"label","class":"ui-menubar__label"},
+				{"name":"menu","class":"ui-menubar__menu"},
+				{"name":"item","class":"ui-menubar__item"},
+				{"name":"icon","class":"ui-menubar__icon"},
+				{"name":"trigger","class":"ui-menubar__trigger"},
+				{"name":"dot","class":"ui-menubar__dot"},
+				{"name":"indicator","class":"ui-menubar__indicator"},
+				{"name":"chevron","class":"ui-menubar__chevron"},
+				{"name":"group","class":"ui-menubar__group"},
+				{"name":"groupLabel","class":"ui-menubar__group-label"},
+				{"name":"separator","class":"ui-menubar__separator"},
+				{"name":"submenu","class":"ui-menubar__submenu"},
+				{"name":"shortcut","class":"ui-menubar__shortcut"},
+				{"name":"wrapper","class":"ui-menubar__wrapper"}
 			],
 			"variables": []
 		},
@@ -2870,20 +2870,22 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"link"},
-				{"name":"trigger"},
-				{"name":"chevron"},
-				{"name":"panel"},
-				{"name":"grid"},
-				{"name":"entry"},
-				{"name":"icon"},
-				{"name":"title"},
-				{"name":"description"}
+				{"name":"base","class":"ui-navigation-menu"},
+				{"name":"link","class":"ui-navigation-menu__link"},
+				{"name":"title","class":"ui-navigation-menu__title"},
+				{"name":"description","class":"ui-navigation-menu__description"},
+				{"name":"list","class":"ui-navigation-menu__list"},
+				{"name":"item","class":"ui-navigation-menu__item"},
+				{"name":"icon","class":"ui-navigation-menu__icon"},
+				{"name":"panel","class":"ui-navigation-menu__panel"},
+				{"name":"trigger","class":"ui-navigation-menu__trigger"},
+				{"name":"grid","class":"ui-navigation-menu__grid"},
+				{"name":"chevron","class":"ui-navigation-menu__chevron"},
+				{"name":"entry","class":"ui-navigation-menu__entry"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-navigation-menu-column-width","default":"17rem"}
+			]
 		},
 		"UINavigationTabs": {
 			"group": "navigation",

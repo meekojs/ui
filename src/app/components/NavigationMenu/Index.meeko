@@ -4,7 +4,7 @@
 	// link or a <button aria-expanded aria-controls> that shows a panel of links. The panel is a native popover anchored to its
 	// button, so it opens with a click and closes with `Esc` and the click outside without a script; the script of
 	// ../../utils/navigation-menu.ts keeps `aria-expanded`, opens on hover if asked to, and closes the panel when the focus
-	// leaves its entry or a link is chosen. The rows of a panel have the look of <UIItem>; the bar is ./theme.ts.
+	// leaves its entry or a link is chosen. The rows of a panel have the look of <UIItem>; the bar is ./style.css.
 	import { useRoute } from '@meekojs/meeko/framework'
 
 	import type { UINavigationLink } from '../../types/navigation'
@@ -15,11 +15,9 @@
 	import { uiMessages } from '../../utils/messages'
 	import { isCurrentLink, itemKey, linkTarget } from '../../utils/navigation'
 	import { mountNavigationMenu, navigationMenuView } from '../../utils/navigation-menu'
+	import { popoverClasses } from '../../utils/popover'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { itemLinked, itemTheme } from '../Item/theme'
-	import { popoverTheme } from '../Popover/theme'
-	import { navigationMenuColumns, navigationMenuTheme } from './theme'
 
 	const props = defineProps<UINavigationMenuProps>()
 
@@ -50,29 +48,27 @@
 		}
 	})
 
-	const classes = navigationMenuTheme()
-	const row = itemTheme({ size: 'sm' })
-	const panelClass = (columns: 1 | 2 | 3): string => popoverTheme({ role: 'none', placement: 'bottom-start', class: [classes.panel({ class: [navigationMenuColumns[columns].panel, theme.ui.panel] })] })
-	const gridClass = (columns: 1 | 2 | 3): string => classes.grid({ class: [navigationMenuColumns[columns].grid, theme.ui.grid] })
+	const panelClass = (columns: 1 | 2 | 3): string => [popoverClasses(undefined, 'bottom-start'), 'ui-navigation-menu__panel', `ui-navigation-menu__panel--columns-${columns}`, theme.ui.panel].filter(Boolean).join(' ')
+	const gridClass = (columns: 1 | 2 | 3): string => ['ui-navigation-menu__grid', `ui-navigation-menu__grid--columns-${columns}`, theme.ui.grid].filter(Boolean).join(' ')
 	const current = (link: UINavigationLink & { readonly current?: boolean | undefined }): 'page' | undefined => (isCurrentLink(link, props.current) ? 'page' : undefined)
 </script>
 
 <template><nav
 		ref:root
 		bind:aria-label="props.label ?? text.label"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
-		><ul bind:class="classes.list({ class: theme.ui.list })"
+		bind:class="['ui-component ui-navigation-menu', theme.ui.base, theme.class]"
+		><ul bind:class="['ui-navigation-menu__list', theme.ui.list]"
 			><li
 				each:of="views.value"
 				each:as="view"
 				each:key="view.key"
 				data-navigation-item
-				bind:class="classes.item({ class: theme.ui.item })"
+				bind:class="['ui-navigation-menu__item', theme.ui.item]"
 				><ItemLink
 					if:when="!view.panel"
 					bind:link="linkTarget(view.item as UINavigationLink)"
 					bind:current="current(view.item as UINavigationLink)"
-					bind:class="classes.link({ class: theme.ui.link })"
+					bind:class="['ui-navigation-menu__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					>{view.item.label}</ItemLink
 				><button
 					if:when="view.panel"
@@ -82,12 +78,12 @@
 					bind:popovertarget="view.panelId"
 					bind:aria-controls="view.panelId"
 					bind:aria-expanded="opened.value.includes(view.panelId) ? 'true' : 'false'"
-					bind:class="classes.trigger({ class: theme.ui.trigger })"
+					bind:class="['ui-navigation-menu__trigger ui-focus-ring', theme.ui.trigger]"
 					>{view.item.label
 					}<Icon
 						size="sm"
 						bind:path="icons.chevron"
-						bind:class="classes.chevron({ class: theme.ui.chevron })" /></button
+						bind:class="['ui-navigation-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><div
 					if:when="view.panel"
 					popover="auto"
@@ -107,24 +103,24 @@
 							each:as="entry"
 							each:index="itemIndex"
 							each:key="itemKey(entry, itemIndex)"
-							bind:class="row.base({ class: [itemLinked, classes.entry({ class: theme.ui.entry })] })"
+							bind:class="['ui-component ui-item ui-item--size-sm ui-item--variant-default ui-item--linked ui-navigation-menu__entry', theme.ui.entry]"
 							><div
 								if:when="entry.icon"
-								bind:class="row.media()"
+								class="ui-item__media"
 								><Icon
 									bind:path="entry.icon ?? ''"
-									bind:class="classes.icon({ class: theme.ui.icon })" /></div
-							><div bind:class="row.content()"
-								><p bind:class="row.title({ class: theme.ui.title })"
+									bind:class="['ui-navigation-menu__icon', theme.ui.icon].filter(Boolean).join(' ')" /></div
+							><div class="ui-item__content"
+								><p bind:class="['ui-item__title ui-navigation-menu__title', theme.ui.title]"
 									><ItemLink
 										bind:link="linkTarget(entry)"
 										bind:current="current(entry)"
-										bind:class="row.link()"
+										class="ui-item__link"
 										>{entry.label}</ItemLink
 									></p
 								><p
 									if:when="entry.description"
-									bind:class="row.description({ class: theme.ui.description })"
+									bind:class="['ui-item__description ui-navigation-menu__description', theme.ui.description]"
 									>{entry.description}</p
 								></div
 							></li

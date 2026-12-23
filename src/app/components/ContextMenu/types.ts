@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIMenuEntry, UIMenuItem } from '../Menu/types'
-import type { contextMenuTheme } from './theme'
 
 /**
  * Snippets de `<UIContextMenu>`: `default` es la zona que abre el menú y `item` pinta el interior de cada ítem de
@@ -63,8 +62,8 @@ export interface ContextMenuExposed {
  * </UIContextMenu>
  * ```
  */
-export type UIContextMenuProps = UIThemeProps<
-	typeof contextMenuTheme,
+export type UIContextMenuProps = UIPartProps<
+	'base' | 'anchor' | 'menu',
 	{
 		/** Ítems y separadores, en orden: los mismos que los de `<UIMenu>`. */
 		items?: readonly UIMenuEntry[]

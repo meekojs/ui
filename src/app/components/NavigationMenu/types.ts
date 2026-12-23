@@ -1,6 +1,5 @@
 import type { UILinkTarget, UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { navigationMenuTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Un enlace de un panel de `<UINavigationMenu>`: un título con una descripción opcional, que es toda la fila.
@@ -94,8 +93,8 @@ export interface NavigationMenuSnippets {
  * />
  * ```
  */
-export type UINavigationMenuProps = UIThemeProps<
-	typeof navigationMenuTheme,
+export type UINavigationMenuProps = UIPartProps<
+	'base' | 'list' | 'item' | 'link' | 'trigger' | 'chevron' | 'panel' | 'grid' | 'entry' | 'icon' | 'title' | 'description',
 	{
 		/** Los elementos de la barra: enlaces y paneles, en orden. */
 		readonly items: readonly UINavigationMenuItem[]

@@ -15,6 +15,7 @@
 @import '../components/CodeBlock/style.css';
 @import '../components/ColorInput/style.css';
 @import '../components/Container/style.css';
+@import '../components/ContextMenu/style.css';
 @import '../components/DateField/style.css';
 @import '../components/Diff/style.css';
 @import '../components/Disclosure/style.css';
@@ -37,6 +38,8 @@
 @import '../components/LocaleSwitcher/style.css';
 @import '../components/Marker/style.css';
 @import '../components/Menu/style.css';
+@import '../components/Menubar/style.css';
+@import '../components/NavigationMenu/style.css';
 @import '../components/NavigationTabs/style.css';
 @import '../components/NumberInput/style.css';
 @import '../components/Page/style.css';
