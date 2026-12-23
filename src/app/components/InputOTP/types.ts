@@ -10,15 +10,19 @@ export type { InputOTPType }
 export type UIInputOTPSize = 'sm' | 'md' | 'lg'
 
 /**
- * Props de `<UIInputOTP>`, un código de un solo uso (de seis cifras por defecto) mostrado como casillas. El control es
- * **un único `<input>` real** (`autocomplete="one-time-code"`, `inputmode`, `maxlength`, `pattern` y `name`) puesto
- * sobre las casillas, que sólo son dibujo (`aria-hidden`): pegar un código, el autocompletado de un SMS, el envío
- * nativo del formulario y los lectores de pantalla funcionan como en cualquier campo. `model:value` es el texto del
- * código; `complete` se emite con el valor cuando quien escribe o pega lo llena. La casilla del cursor muestra el
- * anillo de foco y un cursor parpadeante; una selección marca las casillas que cubre. Con `<UIField>` toma su etiqueta,
- * su error y `aria-describedby` (`id`, `invalid` y `describedBy`), y con `bind:field` el campo de `useForm`. Antes de
- * hidratar, las casillas esperan invisibles y el `<input>` se ve como un campo normal del mismo ancho. `ui` añade
- * clases a sus slots: `base`, `groups`, `group`, `separator`, `slot`, `caret` e `input`.
+ * Código de un solo uso, de seis cifras por defecto, mostrado como casillas: la verificación de un correo, un SMS o una
+ * app de autenticación.
+ *
+ * El control es un único `<input>` (`autocomplete="one-time-code"`) puesto sobre las casillas, así que pegar, el
+ * autocompletado de un SMS y el envío nativo funcionan como en cualquier campo. El valor es `model:value`. Lo que no
+ * encaja con `type` o `pattern` se descarta, y al pegar `123-456` queda el código entero. Antes de hidratar se ve un
+ * campo normal del mismo ancho.
+ *
+ * Con `<UIField>` toma su etiqueta, su error y `aria-describedby` (`id`, `invalid` y `describedBy`), y con `bind:field`
+ * el campo de `useForm`.
+ *
+ * **Accesibilidad.** Los lectores de pantalla ven sólo el `<input>`: las casillas son dibujo. Dale nombre con
+ * `<UIField>`, un `<label>` o `aria-label`.
  *
  * @since 1.15.0
  * @example `<UIInputOTP model:value="code" name="code" on:complete="verify" />`

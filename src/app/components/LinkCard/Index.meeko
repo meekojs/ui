@@ -12,9 +12,9 @@
 
 	const theme = uiTheme('linkCard', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{ /** Al activar la card; lleva el `MouseEvent`. */ click: [event: MouseEvent] }>()
 
-	const snippets = defineSnippets<{ default?: [] }>()
+	const snippets = defineSnippets<{ /** Contenido extra bajo la descripción, dentro del enlace: nada interactivo. */ default?: [] }>()
 
 	// With `surface`, a solid of that color whatever `variant` and `color` say.
 	const variantOf = () => (surface ? 'solid' : (variant ?? theme.defaults?.variant ?? 'surface'))

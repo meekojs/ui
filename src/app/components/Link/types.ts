@@ -14,7 +14,7 @@ export type UILinkOptionalRouteProps = UIOptionalRouteTarget &
 
 /** `<UILink href>`: un `<a>` a cualquier URL. */
 export interface UILinkAnchorProps {
-	/** URL de destino. */
+	/** La URL del enlace, interna o externa. */
 	readonly href: string
 	readonly to?: undefined
 	readonly params?: never
@@ -23,13 +23,17 @@ export interface UILinkAnchorProps {
 }
 
 /**
- * Props de `<UILink>`, un enlace con la API visual de `<UIButton>` y los defaults de
- * `ui.defaults.link`. Recibe `href` (cualquier URL) o, desde 0.2, `to` (una ruta de la aplicación
- * con `params` y `search` tipados, que navega con `<MeekoLink>`); los dos a la vez son un error de
- * tipos. `label` es el nombre accesible y reenvía además `id`, `title`, `lang`,
- * `aria-*`, `data-*` y los atributos de `<a>` (`target`, `rel`, `download`, `hreflang`…)
- * con `to` o con `href`. Con `to`, el `href` pasa por los resolvedores de enlaces de la aplicación
- * como en `<MeekoLink>`: con `@meekojs/i18n` apunta al idioma del documento o al de `hreflang`.
+ * Enlace con el aspecto de un botón, para una llamada a la acción que navega. Para un enlace dentro de un texto,
+ * `UITextLink`; para una acción que no navega, `UIButton`.
+ *
+ * Recibe `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados, que navega con
+ * `<MeekoLink>`); los dos a la vez son un error de tipos. Usa los valores de `ui.defaults.link`. Además llegan al `<a>`
+ * `id`, `title`, `lang`, `aria-*`, `data-*` y sus atributos (`target`, `rel`, `download`, `hreflang`…). Con `to`, el
+ * `href` pasa por los resolvedores de enlaces de la aplicación: con `@meekojs/i18n` apunta al idioma del documento o al
+ * de `hreflang`.
+ *
+ * **Accesibilidad.** Es un `<a>` nativo; su nombre es el texto o `label`. Con `target="_blank"` y sin `label` ni
+ * `aria-label`, avisa a los lectores de pantalla de que abre otra pestaña.
  *
  * @since 1.8.0
  * @example

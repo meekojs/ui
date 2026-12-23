@@ -4,14 +4,15 @@ import type { UICardColor, UICardElevation, UICardRadius, UICardVariant } from '
 import type { UILinkAnchorProps, UILinkOptionalRouteProps, UILinkRouteProps } from '../Link/types'
 
 /**
- * Props de `<UILinkCard>`, una superficie enlazada. Recibe `href` (cualquier URL) o `to` (una ruta
- * de la aplicación con `params` y `search` tipados, que navega con `<MeekoLink>`), como `<UILink>`:
- * los dos a la vez son un error de tipos, y con `to` el `href` pasa por los resolvedores de enlaces
- * de la aplicación, así que con `@meekojs/i18n` apunta al idioma del documento o al de `hreflang`.
- * `title` es el texto principal de la card, no el atributo HTML; los demás atributos llegan al `<a>`.
- * Su aspecto lo dan los `variant`, `color`, `radius` y `elevation` de `<UICard>`, con sus mismos valores por
- * defecto (`surface`, `neutral` y radio `lg`), más los estados del puntero; `surface` la pinta de un color
- * cualquiera. `ui` añade clases a sus partes: `base`, `title`, `description` y `content`.
+ * Una card que es entera un enlace: un apartado de la documentación, un producto o un destino destacado. Si la card
+ * lleva además botones o enlaces propios, usa `UICard`; para una fila de lista, `UIItem`.
+ *
+ * Recibe `href` o `to`, como `<UILink>`, y los dos a la vez son un error de tipos. `title` es el texto principal, no el
+ * atributo HTML; los demás atributos llegan al `<a>`. Su aspecto lo dan los `variant`, `color`, `radius` y `elevation`
+ * de `<UICard>`, con sus mismos valores por defecto (`surface`, `neutral` y `lg`), más los estados del puntero.
+ *
+ * **Accesibilidad.** Todo su texto está dentro del `<a>`, así que forma parte de su nombre: no metas controles en el
+ * snippet. El título no es un encabezado. Con `target="_blank"` y sin `aria-label`, avisa de que abre otra pestaña.
  *
  * @since 1.8.0
  * @example
