@@ -7,11 +7,14 @@ export type UISpinnerSize = 'sm' | 'md' | 'lg'
 export type UISpinnerColor = UIColor
 
 /**
- * Props de `<UISpinner>`, un indicador de carga: el mismo anillo que pinta `UIButton` con `loading`. Se anuncia como
- * un `role="status"` con `label` (por defecto, el texto `feedback.loading` de los mensajes de UI); con `decorative`
- * queda oculto a los lectores de pantalla, para cuando el contenedor ya anuncia la carga. Sin `color` hereda el color
- * del texto (`currentColor`). Con `prefers-reduced-motion` no gira. El tamaño sale de los tokens `--ui-spinner-size-*`.
- * `ui` añade clases a su slot: `base`.
+ * Indicador de una espera corta sin progreso conocido, el mismo anillo que pinta `UIButton` con `loading`. Para un
+ * contenido con forma conocida, `UISkeleton`; si se sabe cuánto falta, `UIProgress`.
+ *
+ * Sin `color` toma el del texto que lo rodea. El tamaño sale de los tokens `--ui-spinner-size-*`. Con
+ * `prefers-reduced-motion` no gira.
+ *
+ * **Accesibilidad.** Es un `role="status"` llamado `label`. Con `decorative` queda oculto, para cuando el contenedor o
+ * el texto ya anuncian la carga.
  *
  * @since 1.15.0
  * @example `<UISpinner size="lg" color="primary" />`

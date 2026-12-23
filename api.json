@@ -3768,10 +3768,10 @@
 			"group": "forms",
 			"summary": "Range slider; `model` is a number",
 			"since": "1.8.0",
-			"notes": "Rango nativo con `model` numérico. `ui` añade clases a sus slots: `base` (el `<label>`), `header`, `label`, `value`, `input` y `bubble`.",
+			"notes": "Elegir un número dentro de un rango arrastrando, cuando importa más la posición que la cifra exacta: un volumen o una proporción. Para una cantidad exacta, `UINumberInput`.\n\nEs un `<input type=\"range\">` nativo con `model` numérico, así que funciona en formularios; `min`, `max` y `step` son los nativos, con un rango de 0 a 100. Sin valor empieza en 50, o en el extremo más cercano si el rango no lo incluye. Con `field` se conecta a `useForm`. `showValue` escribe el valor junto a la etiqueta.\n\n**Accesibilidad.** El control va dentro de su `<label>`, y el teclado es el del navegador. Con una función en `showValue`, el texto con formato se anuncia con `aria-valuetext`.",
 			"attributes": true,
 			"props": [
-				{"name":"label","type":"string","description":"Nombre visible del rango.","required":true,"control":"text"},
+				{"name":"label","type":"string","description":"Nombre del control, visible sobre la pista.","required":true,"control":"text"},
 				{"name":"showValue","type":"boolean | ((value: number) => string)","description":"Muestra el valor junto a la etiqueta: `true` para el número o una función que le da formato (`(value) => value + ' %'`), que también lo dice a los lectores de pantalla (`aria-valuetext`). Mientras se arrastra el pulgar, una burbuja (`bubble`) repite el valor sobre él.","since":"2.1.0","control":"boolean"},
 				{"name":"invalid","type":"boolean","description":"Estado de validación: pone `aria-invalid=\"true\"` en el rango, como el campo de `field` cuando es inválido.","since":"1.15.0","control":"boolean"},
 				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda: el `aria-describedby` del rango; gana al atributo y al de `field`.","since":"1.15.0","control":"text"},
@@ -3802,7 +3802,7 @@
 			"group": "data",
 			"summary": "Inline mini chart",
 			"since": "1.10.0",
-			"notes": "Una serie de números dibujada como línea, con un área opcional, en un `<svg>` sin dependencias. Ocupa el ancho de su contenedor y la altura de `--ui-sparkline-height`, sin depender de JavaScript: el trazo no se deforma al estirarse. Es una imagen (`role=\"img\"`) cuyo nombre resume la serie (mínimo, máximo y último valor, con el formato del idioma del documento) o es `label`. La línea se dibuja una vez al aparecer, salvo con `prefers-reduced-motion`. `ui` añade clases a sus slots: `base`, `area` y `line` y, con `interactive`, `frame`, `svg`, `dot` y `tooltip`.",
+			"notes": "Una serie de números dibujada como una línea pequeña, para ver la tendencia junto a una cifra o en una fila de tabla. Para leer valores con ejes y leyenda, `UIChart`.\n\nOcupa el ancho de su contenedor y la altura de `--ui-sparkline-height`, sin depender de JavaScript y sin deformar el trazo. La línea se dibuja una vez al aparecer, salvo con `prefers-reduced-motion`. Los valores que no son números finitos se omiten.\n\n**Accesibilidad.** Es una imagen (`role=\"img\"`) cuyo nombre es `label` o un resumen con el mínimo, el máximo y el último valor en el idioma del documento. Con `interactive` recibe el foco tras hidratar: las flechas, `Inicio` y `Fin` recorren los puntos, que se anuncian, y `Esc` quita la marca.",
 			"attributes": false,
 			"props": [
 				{"name":"values","type":"readonly number[]","description":"Valores en orden, del más antiguo al más reciente; los que no son números finitos se omiten.","required":true,"control":"none"},
@@ -3841,7 +3841,7 @@
 			"group": "structure",
 			"summary": "Loading ring",
 			"since": "1.15.0",
-			"notes": "Props de `<UISpinner>`, un indicador de carga: el mismo anillo que pinta `UIButton` con `loading`. Se anuncia como un `role=\"status\"` con `label` (por defecto, el texto `feedback.loading` de los mensajes de UI); con `decorative` queda oculto a los lectores de pantalla, para cuando el contenedor ya anuncia la carga. Sin `color` hereda el color del texto (`currentColor`). Con `prefers-reduced-motion` no gira. El tamaño sale de los tokens `--ui-spinner-size-*`. `ui` añade clases a su slot: `base`.",
+			"notes": "Indicador de una espera corta sin progreso conocido, el mismo anillo que pinta `UIButton` con `loading`. Para un contenido con forma conocida, `UISkeleton`; si se sabe cuánto falta, `UIProgress`.\n\nSin `color` toma el del texto que lo rodea. El tamaño sale de los tokens `--ui-spinner-size-*`. Con `prefers-reduced-motion` no gira.\n\n**Accesibilidad.** Es un `role=\"status\"` llamado `label`. Con `decorative` queda oculto, para cuando el contenedor o el texto ya anuncian la carga.",
 			"attributes": false,
 			"props": [
 				{"name":"size","type":"sm | md | lg","description":"Lado, de `--ui-spinner-size-sm`, `-md` o `-lg`; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
@@ -3963,13 +3963,13 @@
 			"group": "data",
 			"summary": "Status dot, decorative unless it has `label`",
 			"since": "1.16.0",
-			"notes": "Props de `<UIStatusDot>`, un punto de color que indica un estado (en línea, en curso, con error) junto a un texto, en la barra de una ventana o como señal de una cabecera. Con la receta `statusDotTheme` de `@meekojs/ui/theme`: color (`color`), tamaño (`size`), halo (`glow`) y anillo animado (`pulse`). Sin ellas, es un punto `success` de tamaño `md`, sin halo ni animación. Es decorativo (`aria-hidden`) salvo que lleve `label`, un texto sólo para lectores de pantalla; en ese caso el estado no debe depender del color. Con `prefers-reduced-motion`, `pulse` no se anima. Los demás atributos, como `id` o `title`, llegan a la raíz. `ui` añade clases a sus slots: `base` y `ping`.",
+			"notes": "Un punto de color que indica un estado (en línea, en curso, con error) junto a un texto, en la barra de una ventana o en una cabecera. Para un estado escrito, `UIBadge`.\n\nSin props es un punto `success` de tamaño `md`, sin halo ni animación. Con `prefers-reduced-motion`, `pulse` no se anima. Los demás atributos, como `id` o `title`, llegan a la raíz.\n\n**Accesibilidad.** Es decorativo (`aria-hidden`) salvo con `label`, un texto sólo para lectores de pantalla. El estado no debe depender sólo del color: escríbelo al lado o da `label`.",
 			"attributes": true,
 			"props": [
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color del punto: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"success\"` por defecto.","default":"success","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"size","type":"sm | md | lg","description":"Diámetro: `sm` (0.375rem), `md` (0.5rem) o `lg` (0.625rem); `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
 				{"name":"glow","type":"boolean","description":"Halo difuso del color del punto; `false` por defecto.","default":"false","control":"boolean"},
-				{"name":"pulse","type":"boolean","description":"Anillo que se expande, sólo con `motion-safe` (quieto con `prefers-reduced-motion`); `false` por defecto.","default":"false","control":"boolean"},
+				{"name":"pulse","type":"boolean","description":"Anillo que se expande desde el punto, quieto con `prefers-reduced-motion`; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Texto sólo para lectores de pantalla (por ejemplo, «En línea»). Sin él, el punto es decorativo y se oculta con `aria-hidden`: el estado debe estar entonces en el texto visible cercano.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales de la raíz; equivale a `ui.base`.","control":"text"}
 			],
