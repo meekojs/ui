@@ -23,8 +23,16 @@ for (const [name, components] of Object.entries(layouts)) {
 	})
 
 	test(`UILayout${name}: the shell is at least as tall as the window`, async (context) => {
+		const root = classes(tag(await render(context), /^<div\b/))
 		// A chat is exactly that tall: its messages scroll, not the document.
-		assert.ok(classes(tag(await render(context), /^<div\b/)).includes(name === 'Chat' ? 'h-(--ui-viewport-height)' : 'min-h-(--ui-viewport-height)'))
+		if (name === 'Chat') {
+			assert.ok(root.includes('ui-window-shell'))
+			assert.equal(styleOf(await sheetRules('styles/shared/window-shell.css'), '.ui-window-shell').height, 'var(--ui-viewport-height)')
+			return
+		}
+		const shell = name === 'Dashboard' ? 'ui-layout-dashboard--scroll-page' : `ui-layout-${name === 'Blog' ? 'default' : name.toLowerCase()}`
+		assert.ok(root.includes(shell))
+		assert.equal(styleOf(await sheetRules(`components/Layout/${name === 'Blog' ? 'Default' : name}/style.css`), `.${shell}`)['min-height'], 'var(--ui-viewport-height)')
 	})
 
 	test(`UILayout${name}: mainId and skipLabel change the skip link`, async (context) => {
