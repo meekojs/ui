@@ -191,7 +191,7 @@ export interface UIPopoverProps {
 	readonly triggerClass?: string
 	/** `id` del disparador; por defecto, uno de `useId`. Con un disparador propio, el `id` que lleva. */
 	readonly triggerId?: string
-	/** Con `true`, el contenido mide al menos lo que el disparador (`anchor-size(width)`). */
+	/** Con `true`, el contenido mide al menos lo que el disparador (`anchor-size(width)`); `false` por defecto. */
 	readonly matchWidth?: boolean
 	/**
 	 * Monta el contenido la primera vez que se abre, en lugar de con la página, y lo conserva al cerrar. Lo que carga

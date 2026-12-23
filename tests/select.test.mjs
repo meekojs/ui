@@ -14,6 +14,7 @@ import { builtinMessages, selectStatusText } from '../dist/app/utils/messages.js
 import { createSelect } from '../dist/app/utils/select.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Select', 'Combobox']
 
@@ -53,10 +54,12 @@ test('SSR: the trigger is a button with the combobox pattern, and a closed list 
 	const popover = tag(html, /data-meeko-popover[\s>=]/)
 	assert.equal(attribute(popover, 'popover'), 'auto')
 	assert.equal(attribute(trigger, 'popovertarget'), attribute(popover, 'id'), 'the declarative popover')
-	assert.ok(classes(popover).includes('min-w-[anchor-size(width)]'), 'at least as wide as its trigger')
-	assert.ok(classes(popover).includes('[position-area:bottom_span-right]'), 'bottom-start by default')
+	for (const name of ['ui-popover', 'ui-popover--match-width', 'ui-popover--placement-bottom-start']) assert.ok(classes(popover).includes(name), name)
+	const sheet = await sheetRules('components/Popover/style.css')
+	assert.equal(styleOf(sheet, '.ui-popover--match-width:not(.ui-popover--role-menu)')['min-width'], 'anchor-size(width)', 'at least as wide as its trigger')
+	assert.equal(styleOf(sheet, '.ui-popover--placement-bottom-start')['position-area'], 'bottom span-right', 'bottom-start by default')
 	assert.ok(
-		classes(popover).some((name) => name.startsWith('motion-reduce:')),
+		sheet.some((rule) => rule.selector === '.ui-popover' && rule.media === '(prefers-reduced-motion: reduce)' && rule.declarations.transition === 'none'),
 		'reduced motion',
 	)
 	assert.match(html, new RegExp(`<div[^>]*\\bid="${attribute(list, 'id')}"[^>]*></div>`), 'the listbox is there, empty')
@@ -144,7 +147,7 @@ test('SSR: the value snippet paints the trigger in every browser, and placement,
 	const html = await render(context, `<UISelect by="id" labelBy="name" placement="top-end" listClass="my-list" bind:modelValue="people[0]" bind:options="people"><snippet name="value" params="person"><b>{person.name.toUpperCase()}</b> <i>{person.team}</i></snippet><snippet name="option" params="person, state"><b>{person.name}</b></snippet></UISelect>`)
 	assert.match(html, /<span[^>]*data-meeko-select-value[^>]*><span[^>]*><b>ANA<\/b> <i>Diseño<\/i><\/span><\/span>/)
 	const popover = tag(html, /data-meeko-popover[\s>=]/)
-	assert.ok(classes(popover).includes('[position-area:top_span-left]'))
+	assert.ok(classes(popover).includes('ui-popover--placement-top-end'))
 	assert.ok(classes(popover).includes('my-list'))
 	assert.equal((html.match(/role="option"/g) ?? []).length, 0, 'the option snippet waits for the list to open')
 	// With only an option snippet, the trigger shows the label of the option, not its rich content.

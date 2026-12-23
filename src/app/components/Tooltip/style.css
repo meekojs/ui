@@ -1,0 +1,11 @@
+/* The button that <UITooltip> paints: it keeps the text around it, and the pointer says there is help. Its content is a popover. */
+@layer ui.components {
+	.ui-tooltip__trigger {
+		cursor: help;
+		border: 0;
+		background-color: transparent;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+	}
+}
