@@ -49,14 +49,19 @@ type UIStatRouteLink = UIRouteTarget &
 	}
 
 /**
- * Dato con etiqueta y detalle opcional. Los snippets `value` y `detail` admiten marcado, como un enlace.
- * `ui` añade clases a sus partes: `base`, `label`, `value` y `detail`; y, en una cifra clave, `change`,
- * `delta`, `icon`, `period`, `trend`, `action` y `link`.
+ * Una cifra con su nombre y, si hace falta, su contexto. Los snippets `value` y `detail` admiten marcado, como un
+ * enlace. Para varios datos de una misma ficha usa `<UIDescriptionList>`.
  *
- * Con `change` (también `null`), `period`, `trend`, `href` o `to` es una cifra clave («KPI»): la variación con su flecha y su
- * tono, el periodo, un sparkline y un enlace al detalle. Su `<dl>` es entonces un contenedor (container query):
- * por debajo del tamaño de contenedor `stat-narrow` del tema (20rem) el valor se reduce y el sparkline baja
- * bajo la variación. Sin esas props, el marcado y las clases son los de siempre.
+ * Con `change` (también `null`), `period`, `trend`, `href` o `to` pasa a ser una cifra clave: la variación con su
+ * flecha y su tono, el periodo, un sparkline y un enlace al detalle. Entonces sigue su propio ancho: por debajo de
+ * 20rem el valor se reduce y el sparkline baja bajo la variación. El enlace es sólo el texto del final, no la cifra
+ * entera.
+ *
+ * **Accesibilidad.** Es un `<dl>` con el nombre en `<dt>` y lo demás en `<dd>`. La variación no depende del color:
+ * lleva flecha, signo y una frase para lectores de pantalla («Sube 12,5 %»).
+ *
+ * Se ajusta con las variables `--ui-stat-gap`, `--ui-stat-label-size`, `--ui-stat-value-size`,
+ * `--ui-stat-value-weight`, `--ui-stat-detail-size`, `--ui-stat-intrinsic-width` y `--ui-stat-trend-width`.
  *
  * @since 1.10.0 `change`, `changeFormat`, `changeDirection`, `good`, `period`, `trend`, `trendLabel`, `href`, `to`, `linkLabel`, `hint` y el snippet `label`.
  * @example `<UIStat label="Ingresos" hint="Ventas cobradas, sin impuestos" value="12 400 €" />`

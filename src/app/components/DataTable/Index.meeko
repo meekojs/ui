@@ -39,7 +39,10 @@
 
 	const theme = uiTheme('dataTable', () => props)
 
-	const emit = defineEmits<{ rowClick: [row: T] }>()
+	const emit = defineEmits<{
+		/** Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables. */
+		rowClick: [row: T]
+	}>()
 
 	const sort = defineModel<DataTableSort<T> | null>('sort', { default: null })
 
@@ -53,15 +56,31 @@
 
 	// `cell-<clave>` and `header-<clave>` come from the keys of T, as in <UITable>; the others are the ones of the table.
 	const snippets = defineSnippets<
-		{ [K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]] } & {
+		{
+			/** Las celdas de la columna `<key>`, con la fila y su valor; gana a `cell` y al texto. */
+			[K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]]
+		} & {
+			/** El texto de la cabecera de la columna `<key>`, con la columna; gana a `header`. */
 			[K in Extract<keyof T, string> as `header-${K}`]?: [column: DataTableColumn<T>]
 		} & {
+			/**
+			 * El texto de la cabecera de las columnas sin `header-<key>`, en lugar de su `header`; recibe la columna.
+			 */
 			header?: [column: DataTableColumn<T>]
+			/**
+			 * Las celdas de las columnas sin `cell-<key>`, en lugar del texto; recibe la fila, la columna, el valor y la
+			 * posición de la fila en la página.
+			 */
 			cell?: [row: T, column: DataTableColumn<T>, value: T[keyof T], index: number]
+			/** Una última columna con las acciones de cada fila; recibe la fila y su posición en la página. */
 			actions?: [row: T, index: number]
+			/** Controles propios en la barra de herramientas, junto al menú de columnas. */
 			toolbar?: []
+			/** Lo que ocupa la tabla cuando no hay filas y no está cargando, en lugar de `emptyText`. */
 			empty?: []
+			/** Lo que ocupa la tabla mientras `loading` y sin filas, en lugar de las filas esqueleto. */
 			loading?: []
+			/** El título de la tabla con marcado, en su `<caption>`, en lugar de `caption`. */
 			caption?: []
 		}
 	>()

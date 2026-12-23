@@ -359,7 +359,7 @@
 			"group": "data",
 			"summary": "Total shared out in rows: label, value as text and a bar proportional to the largest",
 			"since": "2.4.0",
-			"notes": "Props de `<UIBarList>`, una lista que reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una barra tan larga como el valor frente al mayor (o frente a `max`). Es una lista (`<ul>`) con el nombre `label`, y cada fila se lee como texto («Directo: 4.200»): la barra es decorativa (`aria-hidden`) y el valor no depende del color. Admite `color`, `size` y `variant`, los de `<UIProgress>`. Una lista sin filas no pinta nada. Con `prefers-reduced-motion` las barras no crecen con transición. `ui` añade clases a sus partes: `base`, `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`. Los demás atributos llegan al `<ul>`.",
+			"notes": "Reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una barra tan larga como ese valor frente al mayor, o frente a `max`. Para el avance de una sola tarea usa `<UIProgress>`, y para series o categorías con ejes, `<UIChart>`.\n\nNo ordena las filas: pásalas en el orden en que quieras leerlas. Una lista sin filas no pinta nada, y los atributos que no son props llegan al `<ul>`.\n\n**Accesibilidad.** Es un `<ul>` con el nombre `label`, y cada fila se lee como texto («Directo: 4.200»). La barra es decorativa (`aria-hidden`): el valor no depende de ella ni del color. Con colores forzados las barras siguen viéndose, y con movimiento reducido cambian de largo sin transición.\n\nEl grosor de las barras sale de `--ui-progress-height`, la misma variable de `<UIProgress>`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIBarListItem[]","description":"Filas en orden de lectura; cada una necesita una `key` única.","required":true,"control":"none","shape":"{key, label, value, note?, to?, href?}[]"},
@@ -703,7 +703,7 @@
 			"group": "data",
 			"summary": "Scroll-snap carousel",
 			"since": "1.15.0",
-			"notes": "Props de `<UICarousel>`, un carrusel con CSS scroll-snap nativo: sin JavaScript se desplaza con el dedo, la rueda y la barra, y la diapositiva se queda alineada. Con el script, los botones anterior y siguiente (`<UIIconButton>`) desplazan una diapositiva y se deshabilitan en los extremos, y los indicadores (`indicators`) llevan a cada una; todos esperan invisibles hasta hidratar. Sigue el patrón de carrusel de WAI-ARIA: una región con `aria-roledescription=\"carrusel\"` y diapositivas `role=\"group\"` con `aria-roledescription=\"diapositiva\"` y `aria-label=\"3 de 8\"` (los textos están en `carousel` de `ui.messages`, en español e inglés). No se reproduce solo: no hay reproducción automática. Las diapositivas son los `items` con el snippet `item`, o los hijos directos del snippet por defecto, que reciben su `role` y sus etiquetas al hidratar. `perView` fija cuántas caben (dos y tres bajan a una y a dos en pantallas estrechas) y `orientation=\"vertical\"` apila las diapositivas en una caja de la altura de `--ui-carousel-vertical-height`. `loop` no duplica nodos: al llegar a un extremo, el botón vuelve al otro recorriendo todas las diapositivas. La diapositiva en la que está va en el modelo `index` (`model:index`, desde 0): asignarlo desplaza hasta ella (sin animación si se pide menos movimiento, y al hidratar) y desplazarse, con el dedo, la rueda, los botones o los indicadores, lo actualiza; un valor fuera de rango se queda en el extremo. Sólo cuenta las posiciones en las que puede detenerse: con `perView` 3, las últimas diapositivas comparten parada. El snippet `indicator` pinta una miniatura en lugar del punto. `ui` añade clases a sus partes: `base`, `viewport`, `slide`, `controls`, `button`, `indicators` e `indicator`; `slide` sólo llega a las diapositivas de `items`.",
+			"notes": "Carrusel con el desplazamiento y el ajuste nativos del navegador (CSS scroll-snap): sin JavaScript se recorre con el dedo, la rueda y la barra. Para elegir entre vistas de contenido usa `<UITabs>`.\n\nLas diapositivas son los `items` con el snippet `item` o, sin `items`, los hijos directos del snippet por defecto. Los botones y los indicadores aparecen al hidratar, y no se pintan si no hay a dónde ir. No se reproduce solo.\n\nLa diapositiva en la que está va en el modelo `index` (`model:index`, desde 0): al asignarlo se desplaza hasta ella, y al desplazarse se actualiza. Un valor fuera de rango se queda en el extremo, y con varias diapositivas a la vista las últimas comparten parada. Cuántas caben depende del ancho de la pantalla: con `perView` 2 o 3 hay una por debajo de 40rem, y la tercera llega desde 48rem.\n\n**Accesibilidad.** Sigue el patrón de carrusel de WAI-ARIA: una región con nombre y diapositivas `role=\"group\"` llamadas «3 de 8». Con el foco en la zona que se desplaza, las flechas pasan de diapositiva (arriba y abajo en vertical), e Inicio y Fin van a los extremos. Los botones se deshabilitan en los extremos, sin perder el foco, salvo con `loop`. El indicador activo lleva `aria-current` y se ve también con colores forzados; con movimiento reducido el salto es inmediato.\n\nSe ajusta con `--ui-carousel-gap`, `--ui-carousel-vertical-height` (la altura en vertical), `--ui-scroll-area-thumb` y `--ui-scroll-area-track`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly Item[]","description":"Los elementos del carrusel, uno por diapositiva, que pinta el snippet `item`. Sin ellos, los hijos son las diapositivas.","control":"none"},
@@ -744,7 +744,7 @@
 			"group": "data",
 			"summary": "SVG bar/line/area/pie, no library",
 			"since": "1.15.0",
-			"notes": "Un gráfico de barras (verticales u horizontales, agrupadas o apiladas), líneas, áreas (apiladas si se pide) o circular (o de anillo con `donut`), dibujado en SVG en el servidor: se ve completo sin JavaScript. Ocupa el ancho de su contenedor y la altura de `size`; el texto de los ejes es HTML y nunca se estira. Los ejes llevan marcas redondas (1, 2 o 5 por una potencia de diez) y los números y fechas se escriben con `Intl` en el idioma del documento. Es una imagen (`role=\"img\"`) con un resumen por nombre, y la tabla de sus datos queda en un `<UIDisclosure>` «Ver datos». Al hidratar, el cursor y las flechas del teclado muestran los valores de cada categoría en un tooltip, y la leyenda resalta la serie que señala el puntero. Las líneas se distinguen también por su trazo y sus marcadores. La entrada respeta `prefers-reduced-motion`. Sin valores que dibujar muestra `emptyText` (o el snippet `empty`, `@since 1.16.0`) en lugar de los ejes, y con `loading` un esqueleto de la misma altura. Con un toque, el punto elegido sigue visible al levantar el dedo hasta tocar fuera del área, pulsar Escape o tocar otro punto. `ui` añade clases a sus partes: `base`, `frame`, `yAxis`, `xAxis`, `tick`, `plot`, `svg`, `grid`, `baseline`, `band`, `bar`, `area`, `line`, `marker`, `cursor`, `slice`, `tooltip`, `tooltipTitle`, `tooltipRow`, `swatch`, `legend`, `legendItem`, `empty`, `loading`, `table`.",
+			"notes": "Gráfico de barras (verticales u horizontales, agrupadas o apiladas), líneas, áreas o circular (de anillo con `donut`), dibujado en SVG en el servidor: se ve completo sin JavaScript. Para una tendencia junto a una cifra usa `<UIStat>` o `<UISparkline>`, y para repartir un total en pocas filas, `<UIBarList>`.\n\nOcupa el ancho de su contenedor y la altura de `size`; un gráfico circular es tan ancho como su círculo y su leyenda. En contenedores estrechos se muestran menos etiquetas de categoría. Los números y las fechas se escriben con `Intl` en el idioma del documento. Con un toque, el punto elegido sigue visible al levantar el dedo, hasta tocar fuera del área, pulsar Escape o tocar otro punto.\n\n**Accesibilidad.** El área es una imagen (`role=\"img\"`) con un resumen como nombre, y los datos están además en una tabla dentro de un `<UIDisclosure>`. Al hidratar se llega con Tab: las flechas, Inicio y Fin recorren las categorías, cada valor se anuncia y Escape cierra el tooltip. Las series de líneas se distinguen también por el trazo y los marcadores, la leyenda conserva sus colores con colores forzados y con movimiento reducido no hay animaciones.\n\nSe ajusta con `--ui-chart-height-sm`, `-md` y `-lg`, la paleta `--ui-chart-1` a `--ui-chart-8` y los colores `--ui-chart-<color>`, además de `--ui-chart-bar-radius`, `--ui-chart-stroke-width`, `--ui-chart-area-opacity`, `--ui-chart-dim-opacity`, `--ui-chart-category-width` y `--ui-chart-duration`.",
 			"attributes": false,
 			"props": [
 				{"name":"data","type":"readonly T[]","description":"Filas de datos, una por categoría, en el orden en que se dibujan.","required":true,"control":"none"},
@@ -761,9 +761,9 @@
 				{"name":"valueFormat","type":"Intl.NumberFormatOptions","description":"Formato de los valores, opciones de `Intl.NumberFormat`, como `{ style: 'currency', currency: 'EUR' }`.","control":"none"},
 				{"name":"locale","type":"string","description":"Idioma (etiqueta BCP 47, como `es-BO`) con el que se escriben los números, los porcentajes y las fechas del gráfico (`valueFormat` y `xFormat`); por defecto, el idioma de la app. Importa cuando el símbolo de una moneda depende de la región: con `es`, `BOB` sale como `250 BOB` y con `es-BO`, como `Bs 250`. No cambia los textos del gráfico.","control":"text"},
 				{"name":"xFormat","type":"Intl.DateTimeFormatOptions | Intl.NumberFormatOptions","description":"Formato de las categorías: opciones de `Intl.DateTimeFormat` si son fechas (`{ month: 'short' }`) o de `Intl.NumberFormat` si son números.","control":"none"},
-				{"name":"legend","type":"boolean","description":"Muestra la leyenda; por defecto, con dos series o más, y siempre en un gráfico circular.","control":"boolean"},
+				{"name":"legend","type":"boolean","description":"Muestra la leyenda; por defecto, con dos series o más y en los gráficos circulares.","control":"boolean"},
 				{"name":"grid","type":"boolean","description":"Dibuja la rejilla de los valores; `true` por defecto.","default":"true","control":"boolean"},
-				{"name":"markers","type":"boolean","description":"Marca cada punto de las líneas; por defecto, con varias series o hasta 16 puntos.","control":"boolean"},
+				{"name":"markers","type":"boolean","description":"Marca cada punto de líneas y áreas; por defecto, sólo en líneas, con varias series o hasta 16 puntos.","control":"boolean"},
 				{"name":"table","type":"boolean","description":"Ofrece la tabla de los datos en un `<UIDisclosure>` bajo el gráfico; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"xLabel","type":"string","description":"Cabecera de la columna de las categorías en la tabla; por defecto, el mensaje `chart.category`.","control":"text"},
 				{"name":"emptyText","type":"string","description":"Texto visible cuando no hay valores que dibujar, en lugar de los ejes; por defecto, el mensaje `chart.noData`. El snippet `empty` lo sustituye por contenido propio.","since":"1.16.0","control":"text"},
@@ -773,7 +773,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"empty","params":[]}
+				{"name":"empty","description":"Lo que ocupa el área cuando no hay valores que dibujar, en lugar de `emptyText`; no se pinta mientras `loading`.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -1305,7 +1305,7 @@
 			"group": "data",
 			"summary": "Sort, filter, select, page and hide columns",
 			"since": "1.15.0",
-			"notes": "Props de `<UIDataTable>`, una tabla de datos sobre `<UITable>`: ordenación, filtro de texto, selección de filas, paginación y columnas ocultables. Los estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter` (el texto), `model:selected` (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas ocultas). Con `manual`, la tabla no ordena, filtra ni pagina nada: pinta `rows` tal cual, usa `total` para el recuento y deja que quien la usa reaccione a los modelos, por ejemplo con una consulta al servidor. `ui` añade clases a sus partes: `base`, `toolbar`, `filter`, `tools`, `table`, `bodyRow`, `rowButton`, `sortButton`, `sortIcon`, `selectLabel`, `select`, `columns`, `column`, `footer`, `selection` y `pagination`.\n\nSus snippets son los de `<UITable>` con las claves de la fila: `cell-<clave>` y `header-<clave>` pintan la celda o el texto de la cabecera de una columna (el valor tiene el tipo de su propiedad), `cell` y `header` los de cualquier columna, `actions` pinta una última columna con las acciones de cada fila, `toolbar` añade controles a la barra, `empty` y `caption` son los de `<UITable>` y `loading` sustituye a las filas esqueleto que se pintan sin filas mientras `loading`. Con `on:rowClick` cada fila se pulsa, como en `<UITable>`: un botón en la celda del encabezado de fila, estirado sobre ella.",
+			"notes": "Tabla de datos sobre `<UITable>`, con ordenación, filtro de texto, selección de filas, paginación y columnas ocultables. Si sólo vas a mostrar filas, usa `<UITable>`.\n\nLos estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter` (el texto), `model:selected` (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas ocultas). Ninguno va en la URL: enlázalos tú si quieres conservarlos. Sin JavaScript se ve la primera página con el orden inicial. Con `manual` la tabla no ordena, filtra ni pagina: pinta `rows` tal cual, cuenta con `total` y deja que reacciones a los modelos, por ejemplo con una consulta al servidor.\n\nEl filtro ignora mayúsculas y acentos, busca cada palabra en las columnas visibles y la selección cuenta sobre todas las filas, también las que el filtro esconde. No se puede ocultar la última columna visible, y ocultar la columna ordenada quita el orden.\n\n**Accesibilidad.** Una cabecera ordenable es un botón, que pasa de ascendente a descendente y a sin orden, y su columna lleva `aria-sort`. Cada casilla se nombra con su fila, la cabecera marca las filas de la página y el recuento de seleccionadas se anuncia. Con colores forzados la fila elegida se sigue distinguiendo. Al ordenar en el navegador las filas se desplazan a su sitio, salvo que se pida menos movimiento.\n\nEn pantallas estrechas la barra de herramientas pasa a varias líneas y la tabla se desplaza en horizontal. No tiene variables `--ui-data-table-*` propias: el aspecto de las celdas es el de `<UITable>`.",
 			"attributes": false,
 			"props": [
 				{"name":"rows","type":"readonly T[]","description":"Filas de datos; con `manual`, sólo las de la página actual.","required":true,"control":"none"},
@@ -1316,7 +1316,7 @@
 				{"name":"hideCaption","type":"boolean","description":"Oculta el título a la vista, cuando un encabezado ya lo dice; sigue nombrando la tabla.","control":"boolean"},
 				{"name":"density","type":"compact | normal | comfortable","description":"Densidad de las celdas, como en `<UITable>`.","control":"select","options":["compact","normal","comfortable"]},
 				{"name":"layout","type":"grid | native","description":"Distribución nativa o en cuadrícula, como en `<UITable>`.","control":"select","options":["grid","native"]},
-				{"name":"emptyText","type":"string","description":"Texto sin filas; con un filtro activo, por defecto, el de «ningún resultado».","control":"text"},
+				{"name":"emptyText","type":"string","description":"Texto sin filas; sin él, el de tabla vacía, o el de «ningún resultado» con un filtro activo y sin `manual`.","control":"text"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) para la tabla; véase `UITable`.","control":"text"},
 				{"name":"pageSize","type":"number","description":"Filas por página; `10` por defecto.","default":"10","control":"number"},
 				{"name":"paginate","type":"boolean","description":"Pagina las filas; `true` por defecto. Con `false`, la tabla pinta todas y no hay pie de páginas.","default":"true","control":"boolean"},
@@ -1328,7 +1328,7 @@
 				{"name":"manual","type":"boolean","description":"Modo servidor: la tabla no ordena, filtra ni pagina, sólo emite los modelos y pinta `rows` como llegan.","control":"boolean"},
 				{"name":"total","type":"number","description":"Con `manual`, el total de filas para el recuento y el número de páginas; por defecto, `rows.length`.","control":"number"},
 				{"name":"loading","type":"boolean","description":"Hay una carga en curso (con `manual`): la tabla se anuncia ocupada (`aria-busy`), lleva `data-loading`, atenúa sus filas sin mover el diseño y la paginación ignora los clics. Si además no hay filas, no dice que está vacía: pinta filas esqueleto (o el snippet `loading`) y un `role=\"status\"` con el texto de carga, sólo para lectores de pantalla.","control":"boolean"},
-				{"name":"rowLabel","type":"(row: T) => string","description":"El nombre de una fila: el de su casilla («Seleccionar Ana») y el de su botón con `on:rowClick` («Ver Ana», si lo escribes así); por defecto, el texto de su primera columna visible.","control":"none"},
+				{"name":"rowLabel","type":"(row: T) => string","description":"El nombre de una fila: el de su casilla («Seleccionar Ana») y el de su botón con `on:rowClick`; por defecto, el texto de la primera columna visible en la casilla, y en el botón, el valor de la celda que lo contiene.","control":"none"},
 				{"name":"actionsLabel","type":"string","description":"Cabecera, sólo para lectores de pantalla, de la columna del snippet `actions`.","control":"text"},
 				{"name":"columnsLabel","type":"string","description":"Texto del botón del menú de columnas.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
@@ -1341,18 +1341,18 @@
 				{"name":"model:hidden","type":"readonly string[]","default":"[]","control":"none"}
 			],
 			"snippets": [
-				{"name":"cell-<key>","params":["row","value"]},
-				{"name":"header-<key>","params":["column"]},
-				{"name":"header","params":["column"]},
-				{"name":"cell","params":["row","column","value","index"]},
-				{"name":"actions","params":["row","index"]},
-				{"name":"toolbar","params":[]},
-				{"name":"empty","params":[]},
-				{"name":"loading","params":[]},
-				{"name":"caption","params":[]}
+				{"name":"cell-<key>","description":"Las celdas de la columna `<key>`, con la fila y su valor; gana a `cell` y al texto.","params":["row","value"]},
+				{"name":"header-<key>","description":"El texto de la cabecera de la columna `<key>`, con la columna; gana a `header`.","params":["column"]},
+				{"name":"header","description":"El texto de la cabecera de las columnas sin `header-<key>`, en lugar de su `header`; recibe la columna.","params":["column"]},
+				{"name":"cell","description":"Las celdas de las columnas sin `cell-<key>`, en lugar del texto; recibe la fila, la columna, el valor y la posición de la fila en la página.","params":["row","column","value","index"]},
+				{"name":"actions","description":"Una última columna con las acciones de cada fila; recibe la fila y su posición en la página.","params":["row","index"]},
+				{"name":"toolbar","description":"Controles propios en la barra de herramientas, junto al menú de columnas.","params":[]},
+				{"name":"empty","description":"Lo que ocupa la tabla cuando no hay filas y no está cargando, en lugar de `emptyText`.","params":[]},
+				{"name":"loading","description":"Lo que ocupa la tabla mientras `loading` y sin filas, en lugar de las filas esqueleto.","params":[]},
+				{"name":"caption","description":"El título de la tabla con marcado, en su `<caption>`, en lugar de `caption`.","params":[]}
 			],
 			"events": [
-				{"name":"rowClick","params":["row"],"since":"2.2.0"}
+				{"name":"rowClick","description":"Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables.","params":["row"],"since":"2.2.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-data-table"},
@@ -1511,7 +1511,7 @@
 			"group": "data",
 			"summary": "Label/value pairs",
 			"since": "1.8.0",
-			"notes": "Lista semántica de datos. `ui` añade clases a sus partes: `base`, `item`, `label`, `value`, `code` y `detail`.",
+			"notes": "Lista de datos: cada uno con su término, su valor y un detalle opcional. Sirve para la ficha de algo concreto. Para una cifra destacada usa `<UIStat>`, y para varias filas con las mismas columnas, `<UITable>`.\n\nLas columnas dependen del ancho de la pantalla: por debajo de 40rem hay siempre una. Sin JavaScript se ve igual, y no tiene variables `--ui-description-list-*` propias.\n\n**Accesibilidad.** Es un `<dl>` con un grupo por dato: el término en `<dt>`, y el valor y el detalle en sendos `<dd>`. Con `code`, el valor va en `<code>`; su `title` es una ayuda que sólo se ve con el puntero, así que no pongas ahí nada imprescindible.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UIDescriptionItem[]","description":"Datos en orden de lectura.","required":true,"control":"none","shape":"{label, value, detail?, code?, title?, labelLang?}[]"},
@@ -3928,7 +3928,7 @@
 			"group": "structure",
 			"summary": "List and detail of the chosen row over a `UICard`",
 			"since": "1.16.0",
-			"notes": "Props de `<UISplitView>`, una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Desde `lg` los dos paneles están uno junto al otro (`columns` reparte el ancho); por debajo se ve uno solo, el que dice el modelo `detail` (`model:detail`): la página lo pone en `true` al elegir una fila y el botón «volver» del detalle lo devuelve a `false`, y el foco sigue al panel que aparece. Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`); el detalle lleva `aria-busy` mientras carga (`loading`). Dale altura con `class` (`h-[…]`, `flex-1`): sus cuerpos se desplazan y sus cabeceras y su pie quedan fijos. `ui` añade clases a sus partes: `base` y `body` (los de la card), `list`, `listHeader`, `listBody`, `detail`, `detailHeader`, `detailBody`, `detailFooter`, `empty` y `back`.",
+			"notes": "Una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Para un detalle que se abre encima de la página usa `<UIDrawer>`.\n\nDesde 64rem de ancho de pantalla los dos paneles están uno junto al otro, y `columns` reparte el espacio. Por debajo se ve sólo uno, el que dice el modelo `detail` (`model:detail`): la página lo pone en `true` al elegir una fila, y el botón que vuelve a la lista, en `false`. El componente no sabe qué está elegido: díselo con `selected`.\n\nDale una altura con una clase propia: los cuerpos se desplazan, y las cabeceras y el pie quedan fijos.\n\n**Accesibilidad.** Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`), y el del detalle lleva `aria-busy` mientras carga. Cuando sólo se ve uno y cambia, el foco pasa al panel que aparece. Las filas de la lista las pones tú: han de ser botones o enlaces para llegar con el teclado.\n\nEl ancho mínimo de cada panel sale de `--ui-split-view-list-min-width` y `--ui-split-view-detail-min-width`, y el relleno, de `--card-padding`.",
 			"attributes": false,
 			"props": [
 				{"name":"listLabel","type":"string","description":"Nombre accesible del panel de la lista, una `<section>`.","required":true,"control":"text"},
@@ -3947,7 +3947,7 @@
 			"snippets": [
 				{"name":"list","description":"Las filas de la lista, de borde a borde y en la zona que se desplaza.","params":[]},
 				{"name":"listHeader","description":"La cabecera fija de la lista: un título, filtros o acciones.","params":[]},
-				{"name":"detail","description":"El contenido del detalle, en la zona que se desplaza; `ui.detailBody` ajusta su relleno (`p-0` para uno propio).","params":[]},
+				{"name":"detail","description":"El contenido del detalle, en la zona que se desplaza y con el relleno de la card.","params":[]},
 				{"name":"detailHeader","description":"La cabecera fija del detalle, bajo el botón que vuelve a la lista.","params":[]},
 				{"name":"detailFooter","description":"El pie fijo del detalle, por ejemplo un formulario de respuesta.","params":[]},
 				{"name":"empty","description":"El detalle sin nada elegido (`selected` en `false`), por ejemplo un `<UIEmpty>`.","params":[]},
@@ -3976,7 +3976,7 @@
 			"group": "data",
 			"summary": "Key figure",
 			"since": "1.8.0",
-			"notes": "Dato con etiqueta y detalle opcional. Los snippets `value` y `detail` admiten marcado, como un enlace. `ui` añade clases a sus partes: `base`, `label`, `value` y `detail`; y, en una cifra clave, `change`, `delta`, `icon`, `period`, `trend`, `action` y `link`.\n\nCon `change` (también `null`), `period`, `trend`, `href` o `to` es una cifra clave («KPI»): la variación con su flecha y su tono, el periodo, un sparkline y un enlace al detalle. Su `<dl>` es entonces un contenedor (container query): por debajo del tamaño de contenedor `stat-narrow` del tema (20rem) el valor se reduce y el sparkline baja bajo la variación. Sin esas props, el marcado y las clases son los de siempre.",
+			"notes": "Una cifra con su nombre y, si hace falta, su contexto. Los snippets `value` y `detail` admiten marcado, como un enlace. Para varios datos de una misma ficha usa `<UIDescriptionList>`.\n\nCon `change` (también `null`), `period`, `trend`, `href` o `to` pasa a ser una cifra clave: la variación con su flecha y su tono, el periodo, un sparkline y un enlace al detalle. Entonces sigue su propio ancho: por debajo de 20rem el valor se reduce y el sparkline baja bajo la variación. El enlace es sólo el texto del final, no la cifra entera.\n\n**Accesibilidad.** Es un `<dl>` con el nombre en `<dt>` y lo demás en `<dd>`. La variación no depende del color: lleva flecha, signo y una frase para lectores de pantalla («Sube 12,5 %»).\n\nSe ajusta con las variables `--ui-stat-gap`, `--ui-stat-label-size`, `--ui-stat-value-size`, `--ui-stat-value-weight`, `--ui-stat-detail-size`, `--ui-stat-intrinsic-width` y `--ui-stat-trend-width`.",
 			"attributes": false,
 			"props": [
 				{"name":"href","type":"string","description":"URL del detalle; pinta un `<a>` con su texto propio.","since":"1.10.0","control":"text"},
@@ -4003,9 +4003,9 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"label","params":[]},
-				{"name":"value","params":[]},
-				{"name":"detail","params":[]}
+				{"name":"label","description":"El nombre del dato en pantalla, en lugar del texto de `label`, por ejemplo con un icono; `label` sigue nombrando el enlace.","params":[]},
+				{"name":"value","description":"El valor con marcado propio, en lugar de la prop `value`.","params":[]},
+				{"name":"detail","description":"El contexto con marcado propio, como un enlace, en lugar de la prop `detail`.","params":[]}
 			],
 			"events": [],
 			"parts": [

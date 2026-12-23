@@ -17,7 +17,15 @@ export interface UIDescriptionItem {
 }
 
 /**
- * Lista semántica de datos. `ui` añade clases a sus partes: `base`, `item`, `label`, `value`, `code` y `detail`.
+ * Lista de datos: cada uno con su término, su valor y un detalle opcional. Sirve para la ficha de algo concreto. Para
+ * una cifra destacada usa `<UIStat>`, y para varias filas con las mismas columnas, `<UITable>`.
+ *
+ * Las columnas dependen del ancho de la pantalla: por debajo de 40rem hay siempre una. Sin JavaScript se ve igual, y no
+ * tiene variables `--ui-description-list-*` propias.
+ *
+ * **Accesibilidad.** Es un `<dl>` con un grupo por dato: el término en `<dt>`, y el valor y el detalle en sendos
+ * `<dd>`. Con `code`, el valor va en `<code>`; su `title` es una ayuda que sólo se ve con el puntero, así que no pongas
+ * ahí nada imprescindible.
  *
  * @example `<UIDescriptionList bind:items="facts" bind:columns="2" />`
  */
