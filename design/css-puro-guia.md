@@ -65,3 +65,5 @@ Compara también los componentes que contienen a los tuyos. Una diferencia sólo
 - Las e2e de tus componentes: `mise exec -- node --test tests/<archivo>.e2e.mjs`. Ejecuta las que toquen tus componentes.
 
 Al final: `bun run check`, `bun run playground:check`, Prettier y ESLint sobre lo tocado.
+
+- Tras un `:has()` con combinador, el sujeto lleva clase o etiqueta (`.a:has(> .b) > .c`): con `> :not(…)` o `> *`, Chromium recalcula toda la página al insertar un nodo.

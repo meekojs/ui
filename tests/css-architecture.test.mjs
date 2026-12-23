@@ -123,6 +123,22 @@ test('a shorthand comes before its longhands, which it would undo', () => {
 	assert.deepEqual(undone, [])
 })
 
+/** A selector without what is in its parentheses: `.a:has(> b) > :not(.c)` is `.a:has > :not`. */
+const outline = (selector) => {
+	let depth = 0
+	return [...selector].filter((char) => (char === '(' ? depth++ < 0 : char === ')' ? depth-- < 0 : depth === 0)).join('')
+}
+// In Chromium, a node that enters such a parent restyles the whole page: 23 ms instead of 1 in a page of 5000 nodes.
+test('what a rule with :has() paints beside or inside its subject has a class or a tag', () => {
+	const slow = [...sheets, ...shared].flatMap((sheet) =>
+		rulesOf(sheet)
+			.flatMap(({ prelude }) => selectorsOf(prelude))
+			.filter((selector) => /:has\b.*[\s>+~]+(?:\*|(?::[\w-]+)+)$/.test(outline(selector)))
+			.map((selector) => `${sheet.path} ${selector}`),
+	)
+	assert.deepEqual(slow, [])
+})
+
 test('a sheet that moves something says what it does with reduced motion, and names its animations', () => {
 	for (const { path, css, tree } of [...sheets, ...shared]) {
 		const blocks = [...walkCss(tree)]

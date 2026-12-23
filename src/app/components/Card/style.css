@@ -95,7 +95,7 @@
 			padding: 0;
 		}
 	}
-	.ui-card:has(> div > :only-child > table[role='table']) > .ui-card__header {
+	.ui-card:has(> .ui-card__body > :only-child > table[role='table']) > .ui-card__header {
 		padding-block-end: var(--ui-space-3);
 	}
 	.ui-card__footer {
@@ -145,8 +145,11 @@
 }
 
 @layer ui.compose {
-	/* With actions, whatever else the header holds stays in the first column. */
-	.ui-card__header:has(> .ui-card__actions) > :not(:last-child) {
+	/*
+	 * With actions, whatever else the header holds stays in the first column. By the class of the card, not by `:has()`:
+	 * with a universal subject, Chromium would restyle the whole page each time that a node enters it.
+	 */
+	:is(.ui-card--actions-inline, .ui-card--actions-auto) > .ui-card__header > :not(.ui-card__actions) {
 		grid-column: 1;
 	}
 	:is(.ui-card__body, .ui-card__footer) > :first-child {
