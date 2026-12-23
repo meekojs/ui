@@ -237,7 +237,7 @@ function componentModels(checker: ts.TypeChecker, source: ts.SourceFile): Source
 			name: name === undefined ? 'model' : `model:${name}`,
 			type: type?.getText() ?? 'unknown',
 			...(initial ? { default: literalText(initial) } : {}),
-			...(type ? editing(checker, checker.getTypeFromTypeNode(type)) : { control: 'none' as const }),
+			...(type ? editing(checker, checker.getTypeFromTypeNode(type), type) : { control: 'none' as const }),
 		}
 	})
 }
@@ -345,6 +345,42 @@ function propFields(checker: ts.TypeChecker, type: ts.Type, path: string, outer:
 	return [...new Set(fields)]
 }
 
+/** The literals that a type writes, as JSON and in the order of its source, also those of the types that it names. */
+function writtenLiterals(checker: ts.TypeChecker, node: ts.Node | undefined, seen: ReadonlySet<ts.Node> = new Set()): string[] {
+	if (!node || seen.has(node)) return []
+	const inside = new Set([...seen, node])
+	if (ts.isLiteralTypeNode(node)) return [ts.isStringLiteral(node.literal) ? JSON.stringify(node.literal.text) : node.literal.getText()]
+	if (ts.isTypeReferenceNode(node)) {
+		const symbol = checker.getSymbolAtLocation(node.typeName)
+		const named = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+		const alias = named?.getDeclarations()?.find(ts.isTypeAliasDeclaration)
+		return [...writtenLiterals(checker, alias?.type, inside), ...(node.typeArguments ?? []).flatMap((argument) => writtenLiterals(checker, argument, inside))]
+	}
+	if (ts.isUnionTypeNode(node) || ts.isIntersectionTypeNode(node)) return node.types.flatMap((type) => writtenLiterals(checker, type, inside))
+	if (ts.isParenthesizedTypeNode(node)) return writtenLiterals(checker, node.type, inside)
+	// `(typeof sizes)[number]`: the elements of the constant.
+	const list = ts.isIndexedAccessTypeNode(node) ? checker.getTypeFromTypeNode(node.objectType) : undefined
+	return list && checker.isTupleType(list) ? checker.getTypeArguments(list as ts.TypeReference).map((element) => JSON.stringify(literalValue(checker, element))) : []
+}
+
+/**
+ * Puts the literals of a union in the order in which the sources write them. TypeScript lists them by when it first saw
+ * each one, so a literal of another component would move those of this one. The literals that a type computes go last.
+ */
+function inWrittenOrder(checker: ts.TypeChecker, types: readonly ts.Type[], written: ts.TypeNode | undefined): readonly ts.Type[] {
+	if (!written) return types
+	const literals = writtenLiterals(checker, written)
+	const ranked = types.map((type) => {
+		const name = JSON.stringify(literalValue(checker, type)) ?? ''
+		const index = literals.indexOf(name)
+		return { type, name, rank: index < 0 ? literals.length : index }
+	})
+	return ranked.sort((left, right) => left.rank - right.rank || left.name.localeCompare(right.name, 'en', { numeric: true })).map(({ type }) => type)
+}
+
+/** The type that the declaration of a prop writes. */
+const writtenType = (declaration: ts.Declaration): ts.TypeNode | undefined => (ts.isPropertySignature(declaration) ? declaration.type : undefined)
+
 /** The alternatives of a type, without the `undefined` of an optional one. */
 const definedTypes = (type: ts.Type): ts.Type[] => (type.isUnion() ? type.types : [type]).filter((member) => !(member.flags & ts.TypeFlags.Undefined))
 
@@ -353,7 +389,7 @@ const definedTypes = (type: ts.Type): ts.Type[] => (type.isUnion() ? type.types 
  * its declaration writes it (`UIBrand`, `readonly UINavigationLink[]`), without the `undefined` of an optional prop.
  */
 function typeText(checker: ts.TypeChecker, type: ts.Type, declaration: ts.Declaration): string {
-	const members = definedTypes(type)
+	const members = inWrittenOrder(checker, definedTypes(type), writtenType(declaration))
 	if (members.length && members.every((member) => member.isStringLiteral())) return members.map(({ value }) => value).join(' | ')
 	if (members.length && members.every((member) => member.flags & ts.TypeFlags.BooleanLiteral)) return 'boolean'
 	const written = ts.isPropertySignature(declaration) ? declaration.type?.getText().replace(/\s*\|\s*undefined$/, '') : undefined
@@ -377,11 +413,12 @@ const isText = (type: ts.Type): boolean => Boolean(type.flags & ts.TypeFlags.Str
  * else (`string | UIBrand`): what the control writes is always valid. A single literal has nothing to choose, and a
  * literal among types with no control would hide the rest: both are `none`.
  */
-export function editing(checker: ts.TypeChecker, type: ts.Type): Editing {
+export function editing(checker: ts.TypeChecker, type: ts.Type, written?: ts.TypeNode): Editing {
 	// A type parameter takes what its constraint does: `Multiple extends boolean` is a check box.
-	const members = definedTypes(type)
+	const alternatives = definedTypes(type)
 		.flatMap((member) => (member.isTypeParameter() ? definedTypes(checker.getBaseConstraintOfType(member) ?? member) : [member]))
 		.filter((member) => !(member.flags & ts.TypeFlags.Null))
+	const members = inWrittenOrder(checker, alternatives, written)
 	const values = members.map((member) => literalValue(checker, member))
 	const options = values.filter((value) => value !== undefined)
 	const isBoolean = options.includes(true) && options.includes(false)
@@ -446,7 +483,7 @@ export function readComponents(): Record<string, SourceComponent> {
 				continue
 			}
 			const description = ts.displayPartsToString(property.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim()
-			const edited = editing(checker, propertyType)
+			const edited = editing(checker, propertyType, writtenType(declaration))
 			const value = defaults.get(property.name) ?? describedDefault(description, edited, name) ?? fitting(look.get(property.name), edited)
 			const shape = arrayShape(checker, propertyType)
 			objects.push({ name: property.name, type: propertyType })

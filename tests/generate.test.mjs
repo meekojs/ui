@@ -6,12 +6,13 @@ import { catalogText, packageCatalog } from '../scripts/generate/catalog.ts'
 import { metadataProblems } from '../scripts/generate/metadata.ts'
 import { componentSymbols, entryExports, sinceIndex, sinceText } from '../scripts/generate/since.ts'
 import { describedDefault, readComponents } from '../scripts/generate/sources.ts'
+import { colors } from '../src/app/utils/look.ts'
 
 const components = readComponents()
 const prop = (component, name) => components[component].props.find((entry) => entry.name === name)
 
 test('a prop has the type, the default and the description that the sources declare', () => {
-	assert.equal(prop('UIPage', 'as').type, 'div | main', 'a union of literals is written out, not by the name of its alias')
+	assert.equal(prop('UIPage', 'as').type, 'main | div', 'a union of literals is written out, not by the name of its alias')
 	assert.equal(prop('UIPage', 'as').default, 'main', 'the default of a destructuring in defineProps')
 	assert.equal(prop('UIPage', 'id').default, 'contenido', 'a constant gives its value, not its name')
 	assert.equal(prop('UIHeader', 'sticky').default, 'true', 'the default of the argument of defineProps')
@@ -100,7 +101,8 @@ test('the variables of a component are those of its sheet, with a default when i
 })
 
 const controls = [
-	['a union of literals', 'UIPage', 'as', { control: 'select', options: ['div', 'main'] }],
+	['a union of literals', 'UIPage', 'as', { control: 'select', options: ['main', 'div'] }],
+	['a union of the elements of a constant, in its order', 'UIAlert', 'color', { control: 'select', options: [...colors] }],
 	['a union of numbers keeps them as numbers', 'UIAccordion', 'headingLevel', { control: 'select', options: [2, 3, 4, 5, 6] }],
 	['a boolean', 'UIHeader', 'sticky', { control: 'boolean' }],
 	['a type parameter takes its constraint', 'UIAccordion', 'multiple', { control: 'boolean' }],
