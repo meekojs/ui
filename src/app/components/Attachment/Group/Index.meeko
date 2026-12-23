@@ -14,7 +14,10 @@
 
 	const theme = uiTheme('attachmentGroup', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** Los adjuntos, cada uno un `<UIAttachment as="li">`. */
+		default: []
+	}>()
 
 	const mode = computed(() => layout ?? theme.defaults?.layout ?? 'list')
 

@@ -84,20 +84,21 @@ export interface TraceSnippets {
 }
 
 /**
- * Props de `<UITrace>`, la lista de pasos de un proceso en forma de línea de tiempo: el razonamiento de un asistente, las
- * llamadas a herramientas, las fuentes consultadas o las etapas de un despliegue. Es un `<ol>`, porque el orden importa, y
- * cada paso tiene su marcador (un icono según su `status` o el suyo propio, `icon`), su título, su descripción, y una línea
- * que lo une con el siguiente. El estado es también texto accesible: cada título lleva «Completado» o «Error» oculto, no
- * sólo un color o un icono, y el paso en curso tiene `aria-current="step"`. Una región `role="status"` oculta resume el
- * proceso cuando cambia (el paso en curso, el que falla o que ha terminado), no cada línea. Con `prefers-reduced-motion`
- * el paso en curso no gira.
+ * Los pasos de un proceso como línea de tiempo: el razonamiento de un asistente, las llamadas a herramientas, las
+ * fuentes consultadas o las etapas de un despliegue. Para los pasos que rellena el usuario usa `<UIStepper>` o
+ * `<UIQuestionnaire>`.
  *
- * Un paso con `detail` se pliega: es un `<details>` nativo, que se abre con el teclado y sin JavaScript, con el texto del
- * detalle o, con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con
- * `openable`, un botón que emite `open`; si además tiene detalle, el título es el resumen y el destino pasa a un botón de
- * icono a su lado. `ui` añade clases a sus partes: `base`,
- * `list`, `item`, `rail`, `marker`, `line`, `body`, `row`, `title`, `link`, `description`, `summary`, `chevron`, `detail`,
- * `action` y `live`. Los demás atributos, como `id`, llegan a la raíz.
+ * Un paso con `detail` se pliega: es un `<details>` nativo, que funciona sin JavaScript, con el texto del detalle o,
+ * con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con `openable`, un
+ * botón que emite `open`. Si además tiene detalle, el título lo despliega y el destino pasa a un botón de icono a su
+ * lado.
+ *
+ * **Accesibilidad.** Es un `<ol>` con nombre, porque el orden importa. El estado también es texto («Completado»,
+ * «Error») y el paso en curso lleva `aria-current="step"`. Una región `role="status"` oculta resume el proceso cuando
+ * cambia, no cada línea. Con movimiento reducido el marcador no se mueve, y con colores forzados la línea que une los
+ * pasos sigue viéndose.
+ *
+ * El tamaño de los marcadores sale de `--ui-trace-marker-size`.
  *
  * @since 1.15.0
  * @example

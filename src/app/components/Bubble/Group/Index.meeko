@@ -9,7 +9,10 @@
 
 	const theme = uiTheme('bubbleGroup', () => ({ class: ownClass }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** Las burbujas del grupo, en orden. */
+		default: []
+	}>()
 </script>
 
 <template>

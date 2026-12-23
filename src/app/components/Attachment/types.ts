@@ -33,32 +33,30 @@ interface UIAttachmentStaticProps {
  * ```
  */
 export interface AttachmentSnippets {
-	/** El medio del adjunto, en lugar de la miniatura o del icono: un `<UIAvatar>`, un `<svg>` o una `<img>` propios. */
+	/**
+	 * El medio del adjunto, en lugar del icono del tipo de archivo, como un `<UIAvatar>` o un `<svg>`; la miniatura de
+	 * `src` gana, salvo que no cargue.
+	 */
 	media?: []
 	/** Acciones propias, antes de las que pinta el componente: botones o enlaces, por encima del enlace del adjunto. */
 	actions?: []
 }
 
 /**
- * Props de `<UIAttachment>`, un archivo o una imagen adjunto a un mensaje: su medio, el nombre con sus metadatos, el estado
- * de su subida y sus acciones. El medio es la miniatura (`src`, con su `alt`), el snippet `media` o el icono del tipo de
- * archivo, que sale del tipo MIME (`type`) o, sin él, de la extensión del nombre. El nombre se corta con puntos suspensivos
- * en el medio, y siempre se ve su final, la extensión. Los metadatos son el tamaño (`bytes`, con el formato del idioma del
- * documento: `1,2 MB`) y el tipo (`PDF`).
+ * Un archivo o una imagen de un mensaje: su medio, el nombre con el tamaño y el tipo, el estado de la subida y sus
+ * acciones. Para elegir archivos usa `<UIFileUpload>`, y para varios adjuntos juntos, `<UIAttachmentGroup>`.
  *
- * `state` cuenta qué pasa con el archivo: `idle` (en reposo), `uploading` (con una barra `<progress>`, determinada con
- * `progress` de 0 a 1 o indeterminada sin él), `processing` (con un `<UISpinner>`), `error` (con `error`, el mensaje, y el
- * botón de reintentar) o `done`. Cada estado tiene su texto visible y, al terminar la subida o fallar, un anuncio
- * discreto en una región `role="status"` oculta, no el cambio de cada porcentaje. `removable` añade el botón «Quitar
- * nombre», que emite `remove`; en `error`, el de «Reintentar nombre» emite `retry` (con `retryable="false"` se quita), y
- * `downloadHref` añade un enlace de descarga.
+ * El medio es la miniatura de `src`; sin ella, o si no carga, el snippet `media` o el icono del tipo de archivo. El
+ * nombre se corta por en medio y siempre se ve su final, la extensión. `state` cuenta qué pasa con el archivo:
+ * `uploading` (con una barra, determinada si hay `progress`), `processing`, `done` o `error`. Con `href` o `to` el
+ * nombre es un enlace que cubre todo el adjunto, y con `openable`, un botón que emite `open`.
  *
- * Con `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados) el nombre es un enlace
- * que se extiende sobre todo el adjunto, y con `openable`, un botón que emite `open`: en los dos casos las acciones
- * quedan por encima, fuera, así que no se anidan interactivos. Es un `<div>`, o un `<li>` con `as="li"`, que va dentro de
- * un `<UIAttachmentGroup>`. `ui` añade clases a sus
- * partes: `base`, `media`, `icon`, `content`, `name`, `nameStart`, `nameEnd`, `link`, `meta`, `status`, `progress`,
- * `actions` y `live`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz.
+ * **Accesibilidad.** Las acciones quedan por encima del enlace, sin anidar un control en otro, y se nombran con el
+ * archivo («Quitar informe.pdf»). Cada estado tiene texto visible, y sólo se anuncia que la subida terminó o falló, no
+ * cada porcentaje.
+ *
+ * Se ajusta con `--ui-attachment-width`, `--ui-attachment-media-size-sm` y `-md`, `--ui-attachment-card-width-sm` y
+ * `-md`, y `--ui-attachment-card-ratio`.
  *
  * @since 1.15.0
  * @example

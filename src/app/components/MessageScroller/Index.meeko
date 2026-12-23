@@ -23,7 +23,12 @@
 
 	const theme = uiTheme('messageScroller', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ top: [] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando el lector se acerca al primer mensaje cargado, si `hasMore` no es `false` y no hay una carga en curso.
+		 */
+		top: []
+	}>()
 
 	const atEnd = defineModel<boolean>('atEnd', { default: true })
 

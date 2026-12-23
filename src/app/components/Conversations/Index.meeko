@@ -23,7 +23,10 @@
 
 	const theme = uiTheme('conversations', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ select: [conversation: UIConversation] }>()
+	const emit = defineEmits<{
+		/** Cada vez que se elige una fila, también la ya elegida; lleva la conversación. */
+		select: [conversation: UIConversation]
+	}>()
 
 	/** The `value` of the chosen conversation; empty, none. */
 	const current = defineModel<string>({ default: '' })

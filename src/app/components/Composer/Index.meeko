@@ -20,7 +20,12 @@
 
 	const theme = uiTheme('composer', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ submit: [text: string]; stop: [] }>()
+	const emit = defineEmits<{
+		/** Al enviar; lleva el texto sin los espacios de los extremos. */
+		submit: [text: string]
+		/** Al pulsar el botón de detener, mientras `loading`. */
+		stop: []
+	}>()
 
 	const draft = defineModel<string>({ default: '' })
 

@@ -168,7 +168,7 @@
 			"group": "conversation",
 			"summary": "File or image with upload state",
 			"since": "1.15.0",
-			"notes": "Props de `<UIAttachment>`, un archivo o una imagen adjunto a un mensaje: su medio, el nombre con sus metadatos, el estado de su subida y sus acciones. El medio es la miniatura (`src`, con su `alt`), el snippet `media` o el icono del tipo de archivo, que sale del tipo MIME (`type`) o, sin él, de la extensión del nombre. El nombre se corta con puntos suspensivos en el medio, y siempre se ve su final, la extensión. Los metadatos son el tamaño (`bytes`, con el formato del idioma del documento: `1,2 MB`) y el tipo (`PDF`).\n\n`state` cuenta qué pasa con el archivo: `idle` (en reposo), `uploading` (con una barra `<progress>`, determinada con `progress` de 0 a 1 o indeterminada sin él), `processing` (con un `<UISpinner>`), `error` (con `error`, el mensaje, y el botón de reintentar) o `done`. Cada estado tiene su texto visible y, al terminar la subida o fallar, un anuncio discreto en una región `role=\"status\"` oculta, no el cambio de cada porcentaje. `removable` añade el botón «Quitar nombre», que emite `remove`; en `error`, el de «Reintentar nombre» emite `retry` (con `retryable=\"false\"` se quita), y `downloadHref` añade un enlace de descarga.\n\nCon `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados) el nombre es un enlace que se extiende sobre todo el adjunto, y con `openable`, un botón que emite `open`: en los dos casos las acciones quedan por encima, fuera, así que no se anidan interactivos. Es un `<div>`, o un `<li>` con `as=\"li\"`, que va dentro de un `<UIAttachmentGroup>`. `ui` añade clases a sus partes: `base`, `media`, `icon`, `content`, `name`, `nameStart`, `nameEnd`, `link`, `meta`, `status`, `progress`, `actions` y `live`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz.",
+			"notes": "Un archivo o una imagen de un mensaje: su medio, el nombre con el tamaño y el tipo, el estado de la subida y sus acciones. Para elegir archivos usa `<UIFileUpload>`, y para varios adjuntos juntos, `<UIAttachmentGroup>`.\n\nEl medio es la miniatura de `src`; sin ella, o si no carga, el snippet `media` o el icono del tipo de archivo. El nombre se corta por en medio y siempre se ve su final, la extensión. `state` cuenta qué pasa con el archivo: `uploading` (con una barra, determinada si hay `progress`), `processing`, `done` o `error`. Con `href` o `to` el nombre es un enlace que cubre todo el adjunto, y con `openable`, un botón que emite `open`.\n\n**Accesibilidad.** Las acciones quedan por encima del enlace, sin anidar un control en otro, y se nombran con el archivo («Quitar informe.pdf»). Cada estado tiene texto visible, y sólo se anuncia que la subida terminó o falló, no cada porcentaje.\n\nSe ajusta con `--ui-attachment-width`, `--ui-attachment-media-size-sm` y `-md`, `--ui-attachment-card-width-sm` y `-md`, y `--ui-attachment-card-ratio`.",
 			"attributes": true,
 			"props": [
 				{"name":"href","type":"string","description":"La URL del enlace, interna o externa.","control":"text"},
@@ -200,13 +200,13 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"media","description":"El medio del adjunto, en lugar de la miniatura o del icono: un `<UIAvatar>`, un `<svg>` o una `<img>` propios.","params":[]},
+				{"name":"media","description":"El medio del adjunto, en lugar del icono del tipo de archivo, como un `<UIAvatar>` o un `<svg>`; la miniatura de `src` gana, salvo que no cargue.","params":[]},
 				{"name":"actions","description":"Acciones propias, antes de las que pinta el componente: botones o enlaces, por encima del enlace del adjunto.","params":[]}
 			],
 			"events": [
-				{"name":"open","params":[]},
-				{"name":"remove","params":[]},
-				{"name":"retry","params":[]}
+				{"name":"open","description":"Al pulsar el nombre de un adjunto `openable` sin `href` ni `to`.","params":[]},
+				{"name":"remove","description":"Al pulsar el botón de quitar; quita el adjunto de tu lista.","params":[]},
+				{"name":"retry","description":"Al pulsar el botón de reintentar, en `error`.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-attachment"},
@@ -238,7 +238,7 @@
 			"group": "conversation",
 			"summary": "List of attachments",
 			"since": "1.15.0",
-			"notes": "Props de `<UIAttachmentGroup>`, la lista de adjuntos `<UIAttachment>`: un `<ul role=\"list\">` cuyos adjuntos son `<li>`. `layout` elige `list` (una columna), `grid` (una rejilla de columnas de `--ui-attachment-grid-min` o más, en la que las tarjetas ocupan toda su columna) o `scroll` (una fila que se desplaza hacia los lados dentro de un `<UIScrollArea>`, con cada adjunto de `--ui-attachment-scroll-width`; el teclado la desplaza porque dentro hay botones y enlaces, o con las flechas si el navegador hace enfocables las cajas que desplazan). Cada adjunto lleva `as=\"li\"`. Los demás atributos, como `id` o `aria-label`, llegan al `<ul>`.",
+			"notes": "La lista de adjuntos `<UIAttachment>`. `layout` los pone en una columna (`list`), en una rejilla (`grid`) o en una fila que se desplaza de lado (`scroll`). Cada adjunto lleva `as=\"li\"`.\n\n**Accesibilidad.** Es un `<ul role=\"list\">`: nómbralo con `aria-label` si hace falta. Al quitar el adjunto que tiene el foco, éste pasa al siguiente, al anterior o a la lista. Los demás atributos llegan al `<ul>`.\n\nEl ancho mínimo de una columna de la rejilla sale de `--ui-attachment-grid-min`, y el de cada adjunto en fila, de `--ui-attachment-scroll-width`.",
 			"attributes": true,
 			"props": [
 				{"name":"layout","type":"list | grid | scroll","description":"Disposición: `list`, una columna, `grid`, una rejilla, o `scroll`, una fila que desplaza; `\"list\"` por defecto.","default":"list","control":"select","options":["list","grid","scroll"]},
@@ -246,7 +246,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Los adjuntos, cada uno un `<UIAttachment as=\"li\">`.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -491,7 +491,7 @@
 			"group": "conversation",
 			"summary": "Message bubble",
 			"since": "1.15.0",
-			"notes": "Props de `<UIBubble>`, la superficie visible de un mensaje de una conversación. `variant` la pinta: `default` es un relleno neutro con borde, `primary` un sólido del color principal para los mensajes propios, `soft` y `danger` rellenos suaves, `outline` sólo el borde y `ghost` nada. Una burbuja con color es una superficie (`ui-paint-*` y `ui-context-*`): el texto, los enlaces y el código de dentro conservan su contraste. `align` cuadra la esquina inferior del lado del autor (la cola): `start` para los demás, `end` para el propio mensaje. El contenido es texto o un `<UIProse>`; el snippet `reactions` cuelga chips del borde inferior. Con `collapsible`, un contenido más largo que `maxLines` líneas se pliega con puntos suspensivos y un botón «Ver más» (`aria-expanded` y `aria-controls`); sin JavaScript, o si cabe, se ve entero y sin botón. Es un `<div>`: la semántica del mensaje la pone `<UIMessage>`. Los demás atributos, como `id` o `aria-*`, llegan a la raíz. `ui` añade clases a sus partes: `base`, `content`, `toggle` y `reactions`.",
+			"notes": "La superficie visible de un mensaje: texto o un `<UIProse>`. El autor, la hora y el estado los pone `<UIMessage>`, y varias burbujas seguidas del mismo autor se juntan con `<UIBubbleGroup>`.\n\n`variant` la pinta: `default` es un panel con borde, `primary` un sólido del color principal para los mensajes propios, `soft` y `danger` rellenos suaves, `outline` sólo el borde y `ghost` nada. En una burbuja con color, el texto, los enlaces y el código conservan su contraste. `align` marca la esquina inferior del lado del autor.\n\nCon `collapsible`, un contenido más largo que `maxLines` líneas se pliega con un botón «Ver más». Sin JavaScript, o si cabe, se ve entero y sin botón.\n\n**Accesibilidad.** Es un `<div>` sin papel propio. El botón lleva `aria-expanded` y `aria-controls`. Los demás atributos, como `id` o `aria-label`, llegan a la raíz.\n\nEl ancho máximo sale de `--ui-bubble-max-width`, y las líneas visibles, de `--ui-bubble-lines`.",
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"default | primary | soft | outline | ghost | danger","description":"Tratamiento visual: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`; `\"default\"` por defecto.","default":"default","control":"select","options":["default","primary","soft","outline","ghost","danger"]},
@@ -508,7 +508,7 @@
 				{"name":"reactions","description":"Chips pequeñas (un emoji con su contador) colocadas sobre el borde inferior, medio dentro y medio fuera.","params":[]}
 			],
 			"events": [
-				{"name":"toggle","params":["expanded"]}
+				{"name":"toggle","description":"Al pulsar el botón que despliega o pliega; lleva `true` si queda desplegada.","params":["expanded"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-bubble"},
@@ -525,7 +525,7 @@
 			"group": "conversation",
 			"summary": "Bubbles from one author",
 			"since": "1.15.0",
-			"notes": "Props de `<UIBubbleGroup>`, varias burbujas seguidas del mismo autor: un `<div role=\"group\">` que las apila con un hueco pequeño, las alinea a un lado y encadena sus esquinas, de modo que las que tocan a otra cuadran la del lado del autor y el conjunto se lee como una sola intervención. Cada `<UIBubble>` conserva su `align`: el del grupo es el mismo. Los demás atributos, como `aria-label`, llegan al `<div>`.",
+			"notes": "Varias burbujas seguidas del mismo autor: las apila con un hueco pequeño, las alinea a un lado y encadena las esquinas de ese lado, para que se lean como una sola intervención. Da a cada `<UIBubble>` el mismo `align` que al grupo.\n\n**Accesibilidad.** Es un `<div role=\"group\">`: nómbralo con `aria-label` si hace falta saber de quién son. Los demás atributos llegan al `<div>`.",
 			"attributes": true,
 			"props": [
 				{"name":"align","type":"start | end","description":"Lado del autor: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["start","end"]},
@@ -533,7 +533,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Las burbujas del grupo, en orden.","params":[]}
 			],
 			"events": [],
 			"parts": [],
@@ -1088,7 +1088,7 @@
 			"group": "conversation",
 			"summary": "Chat message box: grows with its text, actions, attachments, send/stop",
 			"since": "1.16.0",
-			"notes": "Props de `<UIComposer>`, la caja de envío de una conversación (con personas o con un modelo): un `<form>` con aspecto de campo único, con un `<textarea>` nativo que crece con el texto, una fila de acciones y el botón de enviar. Es la zona `composer` de `<UILayoutChat>`.\n\nEl valor es el `model` (un `string`), o el campo sin modelo, y con `name` el formulario se envía sin JavaScript. El campo crece de `rows` (`1`) a `maxRows` (`8`) líneas y a partir de ahí se desplaza, sin redimensionado manual: los navegadores que conocen `field-sizing: content` lo hacen sin script y, en los demás, el componente fija la altura tras hidratar. Con `submitOn=\"enter\"` (por defecto) `Enter` envía y `Mayús`+`Enter` salta de línea; con `\"mod-enter\"` envía `Ctrl`/`Cmd`+`Enter`. Nunca envía mientras un método de entrada (IME) compone texto, y con un puntero grueso (`pointer: coarse`: un teléfono, una tableta) `Enter` salta de línea y se envía con el botón. No envía un texto vacío o de espacios (salvo `allowEmpty`, para enviar sólo adjuntos), ni con `disabled` o `loading`.\n\nAl enviar emite `submit` con el texto recortado, vacía el campo (`clearOnSubmit`, `true` por defecto) y conserva el foco en él. Con `loading` (llega una respuesta) el botón pasa a «Detener» y emite `stop`; el campo sigue editable, pero no envía. Con `action` el formulario es nativo: emite `submit` y lo deja enviarse, sin vaciarlo ni retener el evento. `disabled` desactiva el campo y los botones. El botón de enviar espera, activo, hasta hidratar: sólo entonces se desactiva cuando no se puede enviar, para que sin JavaScript el formulario nativo funcione.\n\nLos textos son `composer.label`, `composer.send` y `composer.stop` de `ui.messages`, o `label`, `sendLabel` y `stopLabel`. `placeholder`, `name`, `maxlength`, `minlength`, `required`, `readonly`, `spellcheck` y `autofocus` llegan al `<textarea>`, y `action`, `method`, `id` y el resto de atributos del `<form>`, a la raíz. Con el snippet `footer`, el campo apunta a él con `aria-describedby`. `ui` añade clases a sus partes: `base`, `field`, `attachments`, `input`, `toolbar`, `actions`, `submit` y `footer`. Por una `ref:` expone `focus()` y `clear()`.",
+			"notes": "La caja para escribir el siguiente mensaje de una conversación, con personas o con un modelo: un `<form>` con aspecto de un solo campo, un `<textarea>` que crece con el texto, una fila de acciones y el botón de enviar. Para un texto largo dentro de un formulario usa `<UITextarea>`. En `<UILayoutChat>` va en el snippet `composer`.\n\nEl valor es el `model`. El campo crece de `rows` a `maxRows` líneas y luego se desplaza. Al enviar emite `submit` con el texto recortado y vacía el campo; no envía un texto vacío (salvo `allowEmpty`), ni con `disabled` o `loading`. Con `loading` el botón pasa a detener y emite `stop`.\n\nCon `name` y `action` el formulario es nativo y funciona sin JavaScript: emite `submit` y lo deja enviarse sin vaciarlo. Los atributos del campo, como `maxlength` o `required`, llegan al `<textarea>`, y los demás, al `<form>`. Por una `ref:` expone `focus()` y `clear()`.\n\n**Accesibilidad.** Con `submitOn=\"enter\"` Enter envía y Mayús+Enter salta de línea; con `mod-enter` envía Ctrl o Cmd+Enter. En una pantalla táctil, con `enter`, Enter salta de línea y se envía con el botón. No envía mientras un método de entrada compone texto. El campo se llama con `label` y lo describe el snippet `footer`.",
 			"attributes": true,
 			"props": [
 				{"name":"autofocus","type":"boolean","description":"Pone el foco en el campo al cargar.","control":"boolean"},
@@ -1123,8 +1123,8 @@
 				{"name":"footer","description":"Texto tenue bajo la caja, fuera del borde: un aviso legal o la ayuda del teclado.","params":[]}
 			],
 			"events": [
-				{"name":"submit","params":["text"]},
-				{"name":"stop","params":[]}
+				{"name":"submit","description":"Al enviar; lleva el texto sin los espacios de los extremos.","params":["text"]},
+				{"name":"stop","description":"Al pulsar el botón de detener, mientras `loading`.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-composer"},
@@ -1219,7 +1219,7 @@
 			"group": "conversation",
 			"summary": "Chat list: picture, name, time, last message, unread count, search",
 			"since": "2.0.0",
-			"notes": "Props de `<UIConversations>`, la lista de conversaciones de un chat. Cada fila lleva la foto, el nombre, la hora, el último mensaje y los mensajes sin leer, y es entera un enlace o un botón. La elegida, con `aria-current`, es el modelo (`model`), que cambian los botones; sin él, la de la ruta activa. Cada vez que se pulsa una fila, aunque ya sea la elegida, emite `select` con la conversación. Llena la altura de su padre: la búsqueda queda fija y se desplaza la lista. Va en el snippet `list` de `<UILayoutChat>`.\n\n`filterable` añade un campo que busca en el nombre y en el último mensaje, sin distinguir mayúsculas ni tildes; su texto es el modelo `filter`. Con `manual` la lista no filtra: la aplicación busca con ese modelo y pasa los `items`. `loading`, sin `items`, pinta unas filas de carga. El servidor escribe las horas como fecha en UTC (o en `timeZone`) y el navegador las corrige al hidratar. El snippet `actions` pinta, al final de cada fila y fuera de su control, las acciones de esa conversación; `hidePicture` quita la foto. Los demás atributos llegan a la raíz. `ui` añade clases a sus partes: `base`, `search`, `list`, `item`, `row`, `actions`, `picture`, `online`, `text`, `line`, `name`, `time`, `preview`, `marks`, `mark` y `empty`.",
+			"notes": "La lista de conversaciones de un chat: cada fila lleva la foto, el nombre, la hora, el último mensaje y los mensajes sin leer, y es entera un enlace o un botón. Para otras listas usa `<UIItemGroup>`. En `<UILayoutChat>` va en el snippet `list`.\n\nLa elegida es el modelo (`model`), que cambian los botones; con enlaces y sin modelo, la de la ruta activa. `filterable` añade un campo que busca en el nombre y el último mensaje, sin distinguir mayúsculas ni tildes, con su texto en `model:filter`; con `manual` la lista no filtra. Llena la altura de su contenedor: la búsqueda queda fija y la lista se desplaza. Las horas salen como fecha hasta hidratar.\n\n**Accesibilidad.** Es un `<ul>` con nombre, y la fila elegida lleva `aria-current` y se distingue también con colores forzados. Estar en línea, silenciada, fijada y los mensajes sin leer se dicen con texto. Las acciones de una fila están fuera de su enlace o botón, y se alcanzan con el teclado aunque no se vean.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIConversation[]","description":"Las conversaciones, en orden.","required":true,"control":"none"},
@@ -1243,7 +1243,7 @@
 				{"name":"actions","description":"Las acciones de cada fila, como un menú con «Cambiar el nombre» y «Borrar»: recibe la conversación. Van al final de la fila, a su lado y no dentro del botón o enlace que la elige, y usarlas no elige la conversación ni emite `select`. Se ven al apuntar a la fila o con el foco dentro, y siempre en una pantalla táctil.","params":["item"],"since":"2.4.0"}
 			],
 			"events": [
-				{"name":"select","params":["conversation"]}
+				{"name":"select","description":"Cada vez que se elige una fila, también la ya elegida; lleva la conversación.","params":["conversation"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-conversations"},
@@ -2773,7 +2773,7 @@
 			"group": "conversation",
 			"summary": "Message layout",
 			"since": "1.15.0",
-			"notes": "Props de `<UIMessage>`, el diseño de un mensaje de una conversación: un avatar, una cabecera con el nombre y la hora, el contenido (normalmente una o varias `<UIBubble>`) y un pie con el estado de entrega y las acciones. `align` lo pone en el lado de su autor: `start` para los demás y `end` para el propio mensaje.\n\nSemántica: es un `<article>`, la unidad autocontenida que pide el patrón _feed_ de WAI-ARIA, nombrado por su autor (`aria-labelledby`) o por `label` si no hay nombre. No añade `role=\"list\"` ni `role=\"log\"`: el historial es un único `role=\"log\"` (una región viva educada que anuncia lo que se añade al final), que va en el contenedor —`<UIMessageScroller>`—, no en cada mensaje. Con `continued` el mensaje sigue a otro del mismo autor: no repite el avatar y deja la cabecera sólo para los lectores de pantalla. La hora es un `<time datetime>` formateado con `Intl` en el idioma del documento (`timeFormat`: `time`, `date`, `datetime` o `relative`); el servidor la escribe en UTC (o en `timeZone`) y el navegador la corrige al hidratar, así que pasa `timeZone` si importa verla bien antes. Las acciones esperan invisibles pero alcanzables hasta que el puntero o el foco entran en el mensaje. Los demás atributos, como `id` o `aria-posinset`, llegan al `<article>`. `ui` añade clases a sus partes: `base`, `avatar`, `body`, `header`, `author`, `time`, `content`, `footer`, `status` y `actions`.",
+			"notes": "El diseño de un mensaje de una conversación: un avatar, una cabecera con el nombre y la hora, el contenido (normalmente una o varias `<UIBubble>`) y un pie con el estado de entrega y las acciones. `align` lo pone en el lado de su autor. No pinta superficie: eso lo hace la burbuja. Para la lista entera usa `<UIMessageScroller>`.\n\nLa hora es un `<time datetime>` escrito con `Intl` en el idioma del documento. El servidor la escribe en UTC, o en `timeZone`, y el navegador la cambia a su zona al hidratar. Con `continued` el mensaje sigue a otro del mismo autor: no repite el avatar y deja la cabecera sólo para lectores de pantalla.\n\n**Accesibilidad.** Es un `<article>` nombrado por su autor, o por `label` si no lo hay. No añade `role=\"log\"`: ése lo pone el contenedor. Las acciones están invisibles pero alcanzables con el teclado hasta que el puntero o el foco entran en el mensaje, y en una pantalla táctil se ven siempre. Los demás atributos, como `id` o `aria-posinset`, llegan al `<article>`.",
 			"attributes": true,
 			"props": [
 				{"name":"align","type":"start | end","description":"Lado del autor: `start` o `end`; `\"start\"` por defecto.","default":"start","control":"select","options":["start","end"]},
@@ -2814,13 +2814,13 @@
 			"group": "conversation",
 			"summary": "Conversation box (`role=\"log\"`)",
 			"since": "1.15.0",
-			"notes": "Props de `<UIMessageScroller>`, el contenedor con desplazamiento de una conversación: un `role=\"log\"` (un `aria-live=\"polite\"` implícito: los lectores de pantalla anuncian los mensajes nuevos, no los que ya estaban) con `aria-label` (por defecto, el mensaje `messageScroller.label`) y `tabindex=\"0\"`, para que el teclado lo desplace. Los mensajes son los `items` con el snippet `item`, o los hijos directos del snippet por defecto; cada uno lleva `data-message-id` con su clave (`by`, `id` por defecto) para `scrollToMessage`.\n\nCon `position=\"end\"` (por defecto) el desplazador es una caja `column-reverse` con un solo hijo, la lista: el navegador hace del final el origen del desplazamiento, así que sin JavaScript la página sale ya en el último mensaje, una conversación corta queda abajo y lo que se añade arriba no mueve lo que se lee. Con `position=\"start\"` empieza arriba. Con JavaScript, si el lector estaba al final (a menos de unos píxeles), sigue las respuestas que crecen o llegan (`ResizeObserver`); si subió a leer, no salta y un botón flotante «Ir al final» (`UIIconButton`, con el contador de mensajes nuevos si `counter`) lo devuelve al final. Al llegar arriba emite `top` (con `IntersectionObserver`) para cargar más historial, y la posición visual se conserva sin saltos: el anclaje de desplazamiento del navegador y, si éste no corrige, un ajuste manual sobre el primer mensaje a la vista. `loading` pausa `top`, anuncia la carga y silencia el `aria-live` mientras se insertan los mensajes antiguos; `hasMore=\"false\"` deja de pedir historial.\n\nLa barra es la fina de `UIScrollArea`. `ui` añade clases a sus partes: `base`, `scroller`, `list`, `sentinel`, `controls`, `button`, `count`, `loading`, `empty` e `indicator`. Por una `ref:` expone `scrollToMessage(id)`, `scrollToEnd()` y `scrollToStart()`.",
+			"notes": "La caja que desplaza una conversación y la mantiene en el último mensaje. Para otro contenido que se desplaza usa `<UIScrollArea>`, y para cargar más al llegar al final de una lista, `<UIInfiniteScroll>`.\n\nLos mensajes son los `items` con el snippet `item` o, sin ellos, los hijos del snippet por defecto. Con `position=\"end\"` la página sale ya en el último mensaje, sin JavaScript, y lo que se añade arriba no mueve lo que se lee. Con JavaScript, quien está al final sigue lo que llega; quien ha subido no se mueve y ve un botón para volver, con el número de mensajes nuevos. Al llegar arriba emite `top` para cargar historial. Por una `ref:` expone `scrollToMessage(id)`, `scrollToEnd()` y `scrollToStart()`.\n\n**Accesibilidad.** Es un `role=\"log\"` con nombre, que anuncia los mensajes nuevos, y el teclado llega con Tab y lo desplaza. Mientras `loading` inserta historial, el anuncio se silencia. Con movimiento reducido los saltos son inmediatos.\n\nSe ajusta con `--ui-message-scroller-gap`, `--ui-message-scroller-padding` y `--ui-message-scroller-padding-inline`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly Item[]","description":"Los mensajes, que pinta el snippet `item`. Sin ellos, los hijos del snippet por defecto son los mensajes.","control":"none"},
 				{"name":"by","type":"string | ((item: Item, index: number) => string | number)","description":"Qué hace de clave de cada elemento: el nombre de una propiedad (`\"id\"` por defecto) o una función que la devuelve.","default":"id","control":"text"},
 				{"name":"position","type":"end | start","description":"Dónde empieza: `end` (por defecto), en el último mensaje, con una caja `column-reverse` que lo logra sin JavaScript; o `start`, en el primero.","default":"end","control":"select","options":["end","start"]},
-				{"name":"maxHeight","type":"none | sm | md | lg | xl","description":"Alto máximo de la escala de tokens de `UIScrollArea`: `sm`, `md`, `lg`, `xl` o `none`, que llena a su contenedor (`h-full`: necesita que éste tenga alto) o toma el de una clase; `\"none\"` por defecto.","default":"none","control":"select","options":["none","sm","md","lg","xl"]},
+				{"name":"maxHeight","type":"none | sm | md | lg | xl","description":"Alto máximo de la escala de `UIScrollArea`: `sm`, `md`, `lg`, `xl` o `none`, que ocupa todo el alto de su contenedor (éste necesita tenerlo) o el de una clase; `\"none\"` por defecto.","default":"none","control":"select","options":["none","sm","md","lg","xl"]},
 				{"name":"label","type":"string","description":"Nombre accesible del registro (`aria-label`); por defecto, el mensaje `messageScroller.label`.","control":"text"},
 				{"name":"labelledBy","type":"string","description":"`aria-labelledby` del registro, si un título visible ya lo nombra; sustituye a `label`.","control":"text"},
 				{"name":"loading","type":"boolean","description":"Hay un historial que cargar: se está pidiendo. Pausa el evento `top`, muestra un indicador y silencia el anuncio de lo que se inserta.","control":"boolean"},
@@ -2838,7 +2838,7 @@
 				{"name":"empty","description":"Lo que se ve cuando `items` está vacío (y no se está cargando): un texto o unas sugerencias, centrados en la caja. Va fuera del `role=\"log\"`, así que un lector de pantalla no lo anuncia como un mensaje.","params":[],"since":"1.16.0"}
 			],
 			"events": [
-				{"name":"top","params":[]}
+				{"name":"top","description":"Cuando el lector se acerca al primer mensaje cargado, si `hasMore` no es `false` y no hay una carga en curso.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-message-scroller"},
@@ -3062,7 +3062,7 @@
 			"group": "feedback",
 			"summary": "'Was this helpful?' with yes, no and an optional comment",
 			"since": "2.0.0",
-			"notes": "Props de `<UIPageFeedback>`: «¿Te ha sido útil?» al final de una página, con sí, no y un comentario opcional. Sin `send` envía la respuesta con `sendFeedback` de `@meekojs/meeko/analytics`, que necesita su plugin. Los textos son los mensajes de UI (`pageFeedback`). `ui` añade clases a sus partes: `base`, `question`, `title` y `answers`.",
+			"notes": "«¿Te ha sido útil?» al final de una página, con sí, no y un comentario opcional. Para recoger otras opiniones monta tu propio formulario.\n\nSin `send` envía la respuesta con `sendFeedback` de `@meekojs/meeko/analytics`, que necesita su plugin. El comentario se escribe antes de responder, porque viaja con el sí o el no, y admite hasta 2000 caracteres. Sin JavaScript los botones quedan desactivados. Los textos salen de los mensajes de UI (`pageFeedback`).\n\n**Accesibilidad.** Es una `<section>` nombrada por la pregunta, un `<h2>`. El agradecimiento o el fallo se anuncian en una región `role=\"status\"`, y tras un fallo se puede volver a responder.",
 			"attributes": false,
 			"props": [
 				{"name":"title","type":"string","description":"La pregunta.","control":"text"},
@@ -3309,7 +3309,7 @@
 			"group": "forms",
 			"summary": "Multi-step form, native without JS",
 			"since": "1.15.0",
-			"notes": "Props de `<UIQuestionnaire>`, un cuestionario de varios pasos, un asistente que pregunta. Plataforma antes que JavaScript: sin script es un `<form>` con todas las preguntas a la vista, cada una con su encabezado, su ayuda y su control (`UIRadioGroup`, un `fieldset` de `UICheckbox`, `UIInput` o `UITextarea` dentro de un `UIField`), y se envía de forma nativa a `action` con `method` (los atributos del `<form>` pasan tal cual), con la validación nativa de `required`. Con JavaScript muestra una pregunta cada vez, con una barra de progreso (`<progress>`) y el texto «Pregunta 2 de 5» (un `role=\"status\"`, que se anuncia), y los botones Anterior, Saltar (sólo en una pregunta `skippable`), Siguiente y, en la última, Enviar. Al avanzar el foco va al encabezado de la pregunta nueva. Una pregunta `required` sin responder no deja avanzar: su `UIField` (o un mensaje `role=\"alert\"` unido al grupo con `aria-describedby`) muestra el error y el foco va a su primer control; Enter en un campo avanza igual que Siguiente.\n\n`model:answers` es el objeto de respuestas, por `name`, y `model:step` el paso actual (empieza en `0`; con `summary`, el resumen es el paso `items.length`). El evento `submit` entrega las respuestas de las preguntas contestadas; sin `action`, el componente cancela el envío nativo, y con `action`, lo deja seguir tras validar. Con `summary`, el último paso es un resumen editable (una lista con un botón «Editar» por pregunta) antes de enviar. Los textos accesibles son `questionnaire` de `ui.messages`. `ui` añade clases a sus partes: `base`, `progress`, `status`, `bar`, `question`, `title`, `optional`, `description`, `options`, `error`, `actions`, `end`, `summary`, `summaryList`, `summaryItem`, `summaryTerm` y `summaryAnswer`.",
+			"notes": "Un cuestionario de varios pasos, que pregunta de una en una. Para un formulario que se ve entero usa `<UIForm>` con sus campos.\n\nSin JavaScript es un `<form>` con todas las preguntas a la vista, que se envía a `action` con `method` y la validación nativa. Con JavaScript muestra una cada vez, con una barra de progreso y los botones Anterior, Saltar (sólo en una `skippable` que no sea `required`), Siguiente y, al final, Enviar. Una `required` sin responder no deja avanzar. La validación del script sólo mira `required`: el formato de un `email` o una `url` compruébalo en el servidor.\n\n`model:answers` son las respuestas por `name`, y `model:step`, el paso actual desde 0; con `summary` hay un último paso, el resumen, con un botón para editar cada respuesta. Sin `action` el envío nativo se cancela y las respuestas llegan en `submit`; con `action`, el formulario se envía tras validar.\n\n**Accesibilidad.** Cada pregunta tiene su encabezado, que recibe el foco al aparecer, y su control lleva el enunciado como nombre. «Pregunta 2 de 5» se anuncia, y el error se une a su control y lo recibe el foco. Enter en un campo hace lo mismo que Siguiente.\n\nEl espacio entre sus partes sale de `--ui-questionnaire-gap`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIQuestionnaireItem[]","description":"Las preguntas, en el orden en que se hacen.","required":true,"control":"none","shape":"{name, title, description?, type, options?, required?, …}[]"},
@@ -3324,7 +3324,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"submit","params":["answers"]}
+				{"name":"submit","description":"Al enviar con todas las preguntas obligatorias respondidas; lleva sólo las respuestas contestadas. Sin JavaScript no se emite.","params":["answers"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-questionnaire"},
@@ -4568,7 +4568,7 @@
 			"group": "conversation",
 			"summary": "Process steps as a timeline (agent/tool steps)",
 			"since": "1.15.0",
-			"notes": "Props de `<UITrace>`, la lista de pasos de un proceso en forma de línea de tiempo: el razonamiento de un asistente, las llamadas a herramientas, las fuentes consultadas o las etapas de un despliegue. Es un `<ol>`, porque el orden importa, y cada paso tiene su marcador (un icono según su `status` o el suyo propio, `icon`), su título, su descripción, y una línea que lo une con el siguiente. El estado es también texto accesible: cada título lleva «Completado» o «Error» oculto, no sólo un color o un icono, y el paso en curso tiene `aria-current=\"step\"`. Una región `role=\"status\"` oculta resume el proceso cuando cambia (el paso en curso, el que falla o que ha terminado), no cada línea. Con `prefers-reduced-motion` el paso en curso no gira.\n\nUn paso con `detail` se pliega: es un `<details>` nativo, que se abre con el teclado y sin JavaScript, con el texto del detalle o, con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con `openable`, un botón que emite `open`; si además tiene detalle, el título es el resumen y el destino pasa a un botón de icono a su lado. `ui` añade clases a sus partes: `base`, `list`, `item`, `rail`, `marker`, `line`, `body`, `row`, `title`, `link`, `description`, `summary`, `chevron`, `detail`, `action` y `live`. Los demás atributos, como `id`, llegan a la raíz.",
+			"notes": "Los pasos de un proceso como línea de tiempo: el razonamiento de un asistente, las llamadas a herramientas, las fuentes consultadas o las etapas de un despliegue. Para los pasos que rellena el usuario usa `<UIStepper>` o `<UIQuestionnaire>`.\n\nUn paso con `detail` se pliega: es un `<details>` nativo, que funciona sin JavaScript, con el texto del detalle o, con `detail: true`, el snippet `detail`. Un paso con `href` o `to` tiene un enlace en el título, y con `openable`, un botón que emite `open`. Si además tiene detalle, el título lo despliega y el destino pasa a un botón de icono a su lado.\n\n**Accesibilidad.** Es un `<ol>` con nombre, porque el orden importa. El estado también es texto («Completado», «Error») y el paso en curso lleva `aria-current=\"step\"`. Una región `role=\"status\"` oculta resume el proceso cuando cambia, no cada línea. Con movimiento reducido el marcador no se mueve, y con colores forzados la línea que une los pasos sigue viéndose.\n\nEl tamaño de los marcadores sale de `--ui-trace-marker-size`.",
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UITraceItem[]","description":"Los pasos, en orden. Cada uno lleva `id`, `title` y, opcionalmente, `description`, `status`, `icon`, `detail`, `open`, `openable` y un destino (`href` o `to`).","required":true,"control":"none"},
@@ -4582,8 +4582,8 @@
 				{"name":"detail","description":"El detalle de un paso con `detail: true`, dentro de su `<details>`: una llamada, una respuesta, un texto largo.","params":["item"]}
 			],
 			"events": [
-				{"name":"open","params":["item"]},
-				{"name":"toggle","params":["item","open"]}
+				{"name":"open","description":"Al pulsar el título, o el botón de al lado, de un paso `openable` sin `href` ni `to`; lleva el paso.","params":["item"]},
+				{"name":"toggle","description":"Al abrirse o cerrarse el detalle de un paso; lleva el paso y si queda abierto.","params":["item","open"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-trace"},

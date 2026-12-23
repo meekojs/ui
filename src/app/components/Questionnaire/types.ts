@@ -71,23 +71,24 @@ export type UIQuestionnaireAnswer = string | readonly string[]
 export type UIQuestionnaireAnswers = Readonly<Record<string, UIQuestionnaireAnswer>>
 
 /**
- * Props de `<UIQuestionnaire>`, un cuestionario de varios pasos, un asistente que pregunta. Plataforma antes que
- * JavaScript: sin script es un `<form>` con todas las preguntas a la vista, cada una con su encabezado, su ayuda y su
- * control (`UIRadioGroup`, un `fieldset` de `UICheckbox`, `UIInput` o `UITextarea` dentro de un `UIField`), y se envía de
- * forma nativa a `action` con `method` (los atributos del `<form>` pasan tal cual), con la validación nativa de
- * `required`. Con JavaScript muestra una pregunta cada vez, con una barra de progreso (`<progress>`) y el texto
- * «Pregunta 2 de 5» (un `role="status"`, que se anuncia), y los botones Anterior, Saltar (sólo en una pregunta
- * `skippable`), Siguiente y, en la última, Enviar. Al avanzar el foco va al encabezado de la pregunta nueva. Una pregunta
- * `required` sin responder no deja avanzar: su `UIField` (o un mensaje `role="alert"` unido al grupo con
- * `aria-describedby`) muestra el error y el foco va a su primer control; Enter en un campo avanza igual que Siguiente.
+ * Un cuestionario de varios pasos, que pregunta de una en una. Para un formulario que se ve entero usa `<UIForm>` con
+ * sus campos.
  *
- * `model:answers` es el objeto de respuestas, por `name`, y `model:step` el paso actual (empieza en `0`; con `summary`, el
- * resumen es el paso `items.length`). El evento `submit` entrega las respuestas de las preguntas contestadas; sin `action`,
- * el componente cancela el envío nativo, y con `action`, lo deja seguir tras validar. Con `summary`, el último paso es un
- * resumen editable (una lista con un botón «Editar» por pregunta) antes de enviar. Los textos accesibles son `questionnaire`
- * de `ui.messages`. `ui` añade clases a sus partes: `base`, `progress`,
- * `status`, `bar`, `question`, `title`, `optional`, `description`, `options`, `error`, `actions`, `end`, `summary`, `summaryList`,
- * `summaryItem`, `summaryTerm` y `summaryAnswer`.
+ * Sin JavaScript es un `<form>` con todas las preguntas a la vista, que se envía a `action` con `method` y la
+ * validación nativa. Con JavaScript muestra una cada vez, con una barra de progreso y los botones Anterior, Saltar
+ * (sólo en una `skippable` que no sea `required`), Siguiente y, al final, Enviar. Una `required` sin responder no deja
+ * avanzar. La validación del script sólo mira `required`: el formato de un `email` o una `url` compruébalo en el
+ * servidor.
+ *
+ * `model:answers` son las respuestas por `name`, y `model:step`, el paso actual desde 0; con `summary` hay un último
+ * paso, el resumen, con un botón para editar cada respuesta. Sin `action` el envío nativo se cancela y las respuestas
+ * llegan en `submit`; con `action`, el formulario se envía tras validar.
+ *
+ * **Accesibilidad.** Cada pregunta tiene su encabezado, que recibe el foco al aparecer, y su control lleva el enunciado
+ * como nombre. «Pregunta 2 de 5» se anuncia, y el error se une a su control y lo recibe el foco. Enter en un campo hace
+ * lo mismo que Siguiente.
+ *
+ * El espacio entre sus partes sale de `--ui-questionnaire-gap`.
  *
  * @since 1.15.0
  * @example

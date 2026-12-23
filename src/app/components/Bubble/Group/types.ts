@@ -3,10 +3,12 @@ import type { ElementAttributes } from '@meekojs/meeko'
 import type { UIBubbleAlign } from '../types'
 
 /**
- * Props de `<UIBubbleGroup>`, varias burbujas seguidas del mismo autor: un `<div role="group">` que las apila con un hueco
- * pequeño, las alinea a un lado y encadena sus esquinas, de modo que las que tocan a otra cuadran la del lado del autor y
- * el conjunto se lee como una sola intervención. Cada `<UIBubble>` conserva su `align`: el del grupo es el mismo. Los demás
- * atributos, como `aria-label`, llegan al `<div>`.
+ * Varias burbujas seguidas del mismo autor: las apila con un hueco pequeño, las alinea a un lado y encadena las
+ * esquinas de ese lado, para que se lean como una sola intervención. Da a cada `<UIBubble>` el mismo `align` que al
+ * grupo.
+ *
+ * **Accesibilidad.** Es un `<div role="group">`: nómbralo con `aria-label` si hace falta saber de quién son. Los demás
+ * atributos llegan al `<div>`.
  *
  * @since 1.15.0
  * @example

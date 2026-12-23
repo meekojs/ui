@@ -26,7 +26,14 @@
 
 	const theme = uiTheme('attachment', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ open: []; remove: []; retry: [] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el nombre de un adjunto `openable` sin `href` ni `to`. */
+		open: []
+		/** Al pulsar el botón de quitar; quita el adjunto de tu lista. */
+		remove: []
+		/** Al pulsar el botón de reintentar, en `error`. */
+		retry: []
+	}>()
 
 	const snippets = defineSnippets<AttachmentSnippets>()
 

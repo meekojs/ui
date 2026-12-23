@@ -25,7 +25,13 @@
 
 	const theme = uiTheme('questionnaire', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ submit: [answers: UIQuestionnaireAnswers] }>()
+	const emit = defineEmits<{
+		/**
+		 * Al enviar con todas las preguntas obligatorias respondidas; lleva sólo las respuestas contestadas. Sin JavaScript
+		 * no se emite.
+		 */
+		submit: [answers: UIQuestionnaireAnswers]
+	}>()
 
 	const answers = defineModel<UIQuestionnaireAnswers>('answers', { default: {} })
 
