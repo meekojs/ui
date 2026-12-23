@@ -4259,19 +4259,19 @@
 			"group": "forms",
 			"summary": "Multiline input",
 			"since": "1.8.0",
-			"notes": "Área de texto nativa con `model`. Su aspecto es el de `UIInput`: `variant`, `color`, `size` y `radius`, y sin ellas (ni `ui.defaults.textarea`) es el campo de siempre, `outline` y `neutral`, de tamaño `md` y radio `md`. El tamaño da el relleno y el texto de un campo de ese tamaño, no su alto: ése lo dan `rows` o `min-h-24`, y el usuario puede alargarla, salvo con `autoGrow`, que la hace crecer con su texto.",
+			"notes": "Campo de texto de varias líneas, para comentarios o descripciones. Para una sola línea, `<UIInput>`.\n\nEs un `<textarea>` nativo con `model` y el aspecto de `<UIInput>`: sin props, `outline`, `neutral`, tamaño y radio `md`. El tamaño da el relleno y el texto, no el alto: el mínimo sale de `--ui-space-24` y de `rows`, y el usuario puede alargarla, salvo con `autoGrow`, que la hace crecer con su texto. Con `field` se conecta a `useForm`. Los demás atributos llegan al `<textarea>`.\n\n**Accesibilidad.** No pinta etiqueta: nómbralo con `<UIField>`, un `<label>` o `aria-label`. `invalid` pone `aria-invalid` y `describedBy`, `aria-describedby`.",
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"soft | surface | outline | ghost","description":"Tratamiento visual: `outline` (el campo de siempre), `surface`, `soft` o `ghost` (sin caja hasta el puntero o el foco); `\"outline\"` por defecto.","default":"outline","since":"1.12.0","control":"select","options":["soft","surface","outline","ghost"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color del fondo y del texto: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está el campo; `\"neutral\"` por defecto. El borde sigue siendo el de los controles de su contexto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Relleno y texto de un campo de ese tamaño, de `xs` a `xl`, sobre los tokens `--ui-control-*`, sin su alto; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["xs","sm","md","lg","xl"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
-				{"name":"autoGrow","type":"boolean","description":"Hace que el área crezca con su texto, sin barra de desplazamiento, y que no pueda alargarse a mano. Usa `field-sizing: content` donde el navegador lo conoce y, donde no, mide el texto con script; `rows` y `min-h-*` siguen dando el alto mínimo y `max-h-*` el máximo, a partir del cual se desplaza; `false` por defecto.","default":"false","since":"1.18.0","control":"boolean"},
-				{"name":"maxRows","type":"number","description":"Con `autoGrow`, las líneas a las que deja de crecer; a partir de ahí se desplaza. Un entero de al menos uno; sin él, el alto sólo lo limita un `max-h-*`.","since":"2.0.0","control":"number"},
-				{"name":"invalid","type":"boolean","description":"Estado de validación.","control":"boolean"},
-				{"name":"describedBy","type":"string","description":"Identificadores de ayuda.","control":"text"},
+				{"name":"autoGrow","type":"boolean","description":"Hace que el área crezca con su texto, sin barra de desplazamiento, y que no pueda alargarse a mano. Usa `field-sizing: content` donde el navegador lo conoce y, donde no, mide el texto con script; `rows` y `min-height` siguen dando el alto mínimo y `maxRows` o `max-height` el máximo, a partir del cual se desplaza; `false` por defecto.","default":"false","since":"1.18.0","control":"boolean"},
+				{"name":"maxRows","type":"number","description":"Con `autoGrow`, las líneas a las que deja de crecer; a partir de ahí se desplaza. Un entero de al menos uno; sin él, el alto sólo lo limita un `max-height`.","since":"2.0.0","control":"number"},
+				{"name":"invalid","type":"boolean","description":"Estado de validación: pone `aria-invalid=\"true\"`.","control":"boolean"},
+				{"name":"describedBy","type":"string","description":"Identificadores de los mensajes de ayuda o de error: el `aria-describedby` del área; gana al atributo y al de `field`.","control":"text"},
 				{"name":"field","type":"UIFormField<string>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props.","since":"1.15.0","control":"none"},
-				{"name":"class","type":"string","description":"Clases adicionales.","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del `<textarea>`.","control":"text"}
 			],
 			"models": [
 				{"name":"model","type":"string","default":"","control":"text"}
@@ -4285,7 +4285,7 @@
 			"group": "actions",
 			"summary": "Light/dark/system switch (needs `theme: true`)",
 			"since": "1.8.0",
-			"notes": "Props de `<UIThemeToggle>`, el selector de tema claro/oscuro: un botón que pasa al tema siguiente (`mode=\"cycle\"`) o un grupo de radios (`mode=\"select\"`). Necesita `theme` en `meeko.config.ts` y cambia el tema sin JavaScript con el formulario de `POST /_meeko/theme`. `variant`, `color`, `size` y `radius` son los de `<UIIconButton>`; sin ellos tiene el aspecto de un control de formulario. `ui` añade clases a sus partes: `base` (el `<form>`), `button` (el botón o cada radio), `group` (el grupo de radios) e `icon` (cada icono).",
+			"notes": "El selector de tema claro u oscuro: un botón que pasa al tema siguiente (`mode=\"cycle\"`) o un grupo de radios con todas las elecciones (`mode=\"select\"`). Necesita `theme` en `meeko.config.ts`.\n\nFunciona sin JavaScript: es un formulario a `POST /_meeko/theme`; hidratado, cambia al momento, sin navegar. `variant`, `color`, `size` y `radius` son los de `<UIIconButton>`; sin ellos tiene el aspecto de un control de formulario. Un snippet con el nombre de una elección cambia lo que pinta.\n\n**Accesibilidad.** El botón se llama con el tema actual y el siguiente. El grupo es un `radiogroup` en el que las flechas, `Inicio` y `Fin` mueven el foco y eligen; una elección que sólo pinta un icono lleva su nombre en `aria-label`.",
 			"attributes": false,
 			"props": [
 				{"name":"mode","type":"select | cycle","description":"`\"cycle\"` (por defecto), un botón que pasa al tema siguiente; `\"select\"`, un grupo de radios.","default":"cycle","control":"select","options":["select","cycle"]},
@@ -4318,18 +4318,18 @@
 			"group": "feedback",
 			"summary": "Notice, via `useToast().add({ text, color, duration })`",
 			"since": "1.8.0",
-			"notes": "Notificación breve presentada por el host de UIApp, con los `variant` y `color` de `UIAlert`. Sin ellos es `soft` y `neutral`, la superficie elevada.",
+			"notes": "Aviso breve que aparece en una esquina y se cierra solo. Lo normal es crearlo con `useToast().add()`, que pinta el host de `<UIApp>`. Para un aviso que se queda junto a su contenido, `<UIAlert>`.\n\nSin `variant` ni `color` es la superficie elevada (`soft` y `neutral`). Dura 5 segundos, o 10 con acciones o `color=\"danger\"`, y su tiempo se detiene bajo el puntero, con el foco y con la pestaña oculta. También se cierra deslizándolo hacia el final de la línea. No se puede llamar a `useToast().add()` en el servidor.\n\n**Accesibilidad.** El host de `<UIApp>` es una región `aria-live` y un aviso `danger` es un `role=\"alert\"`; suelto, el texto es un `role=\"status\"`. No roba el foco, y si se cierra con el foco dentro, lo pasa a otro aviso o a donde estaba. No pongas en un aviso que se va solo la única forma de hacer algo.",
 			"attributes": false,
 			"props": [
 				{"name":"text","type":"string","description":"Mensaje de la notificación: atajo de `title`. Si llegan `text` y `title`, gana `title` y `text` se ignora. Hace falta `text` o `title`.","control":"text"},
 				{"name":"title","type":"string","description":"Título de la notificación, en negrita cuando lleva `description`. Se anuncia junto a la descripción, en un mismo mensaje.","since":"2.4.0","control":"text"},
 				{"name":"description","type":"string","description":"Texto secundario bajo el título. Se anuncia con él, en un mismo mensaje.","since":"2.4.0","control":"text"},
-				{"name":"actions","type":"Snippet<[]>","description":"Acciones opcionales del aviso.","control":"none"},
+				{"name":"actions","type":"Snippet<[]>","description":"Las acciones del aviso como snippet, para `useToast().add()`; en `<UIToast>` basta el snippet `actions`, que gana a la prop.","control":"none"},
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"neutral\"` por defecto. `danger` se anuncia con `role=\"alert\"`. El host de `UIApp` pinta la notificación, así que `auto` es el acento del contexto de la app, no el de donde se llamó a `useToast().add()`.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la notificación es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`. Va en `--ui-surface-source`: la notificación se pinta como `variant=\"solid\"` con el tono `tone-custom`.","since":"1.12.0","control":"text"},
 				{"name":"duration","type":"number","description":"Milisegundos hasta cerrar; `0` e `Infinity` conservan el aviso. Se pausa con hover, con foco y mientras la pestaña está oculta; en `UIApp`, con toda la pila. Sin `duration` son 5000, o 10000 si lleva `actions` o `color=\"danger\"`; una `duration` explícita gana siempre.","control":"number"},
-				{"name":"closeLabel","type":"string","description":"Nombre accesible del cierre.","control":"text"}
+				{"name":"closeLabel","type":"string","description":"Nombre accesible del botón de cerrar; por defecto, el de los mensajes de UI.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
