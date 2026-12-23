@@ -23,6 +23,20 @@ export function popoverPlacement(value: unknown): PopoverPlacement {
 }
 
 /**
+ * The classes of a content in the top layer, anchored to its trigger (components/Popover/style.css): the one of
+ * `<UIPopover>`, and of what is one without being it. `surface`, a CSS color in --ui-surface-source, replaces the
+ * raised surface with one of that color.
+ *
+ * @example
+ * ```ts
+ * popoverClasses('menu', 'right-start')
+ * ```
+ */
+export function popoverClasses(role: PopoverRole | undefined, placement: PopoverPlacement, surface?: string): string {
+	return `ui-component ui-popover ui-popover--role-${role ?? 'none'} ui-popover--placement-${placement} ${surface ? 'ui-surface ui-custom-surface' : 'ui-surface-raised'}`
+}
+
+/**
  * Whether a key belongs to an input method: the Enter that accepts a composition or its Escape are not the
  * component's. Safari ends a composition with a keydown that is no longer `isComposing` but still has the key code 229.
  */

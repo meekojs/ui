@@ -39,7 +39,7 @@ test('UICopyButton with iconOnly is a ghost UIIconButton named by its label, wit
 	const button = element(html, 'button')
 	assert.equal(button.attributes['aria-label'], 'Copiar el token')
 	assert.equal(button.attributes['data-copy-state'], 'idle')
-	for (const name of ['bg-transparent', 'text-tone-11', 'tone-neutral', 'p-0', 'invisible']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-icon-button', 'ui-button--icon', 'ui-variant-ghost', 'tone-neutral', 'invisible']) assert.ok(button.classes.includes(name), name)
 	assert.match(html, new RegExp(`<path d="${icons.copy}"`))
 	assert.match(html, /role="tooltip"[^>]*>Copiar el token<\/span>/)
 	// The text of the result is the tone of the result unless a token of the app replaces it.
@@ -73,7 +73,7 @@ test('UICopyButton takes variant, color, size, radius, disabled, attributes, cla
 	assert.throws(() => validateDefaults({ copyButton: { variant: 'link' } }), /invalid defaults\.copyButton\.variant/)
 	assert.throws(() => validateDefaults({ copyButton: { shape: 'pill' } }), /unknown option defaults\.copyButton\.shape/)
 	const tinted = element(await render(context, '<UICopyButton value="x" iconOnly label="Copiar" />', { defaults: { copyButton: { color: 'primary', variant: 'soft' } } }), 'button')
-	for (const name of ['bg-tone-3', 'tone-primary', 'text-tone-11', 'p-0']) assert.ok(tinted.classes.includes(name), name)
+	for (const name of ['ui-variant-soft', 'tone-primary', 'ui-button--icon']) assert.ok(tinted.classes.includes(name), name)
 	assert.throws(() => validateDefaults({ copyButton: { ui: { icon: 'x' } } }), /unknown slot icon in defaults\.copyButton\.ui/)
 })
 
@@ -81,9 +81,9 @@ test('UICopyButton passes a font size of the instance to the button it paints', 
 	const text = element(await render(context, '<UICopyButton value="x" class="text-sm" />'), 'button')
 	// Breaking in 3.0: on the text button `text-sm` also changes the line height, since that of the sheet is under the utilities.
 	assert.ok(text.classes.includes('text-sm') && text.classes.includes('ui-button'), text.classes.join(' '))
-	// The icon button still paints with its recipe, merged with Tailwind Merge.
+	// The icon button too.
 	const icon = element(await render(context, '<UICopyButton value="x" iconOnly label="Copiar" class="text-sm" />'), 'button')
-	assert.ok(icon.classes.includes('text-sm') && icon.classes.includes('leading-tight'), icon.classes.join(' '))
+	assert.ok(icon.classes.includes('text-sm') && icon.classes.includes('ui-button--icon'), icon.classes.join(' '))
 })
 
 test('canCopy is false on the server and the feedback lasts as long as that of a code block', () => {

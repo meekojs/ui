@@ -284,11 +284,12 @@ async function componentSheets() {
 }
 
 // The only raw values of a sheet, each with its reason: the hairline box of a text for screen readers, the ring of a
-// spinner and the offset of an underline. reset.css is that of Tailwind, adapted, with its own values.
+// spinner, the offset of an underline and the ring that cuts a badge out from what is below it. reset.css is that of Tailwind, adapted, with its own values.
 const rawValues = {
 	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
 	'shared/axes.css': ['text-underline-offset: 4px;'],
 	'Button/style.css': ['border: 2px solid currentColor;'],
+	'IconButton/style.css': ['box-shadow: 0 0 0 2px var(--ui-surface);'],
 	'shared/fold.css': ['overflow 0s'],
 	'FormErrors/style.css': ['text-decoration-thickness: 2px;'],
 	'Pagination/style.css': ['border: 2px solid currentColor;'],
@@ -364,7 +365,7 @@ test('inline code reads as a chip, so that its padding is not taken for a space 
 test('every --ui-* variable a component sheet reads is declared', async () => {
 	const declared = new Set([...Object.keys(sources.light), ...Object.keys(sources.dark), ...Object.keys(derived), ...Object.keys(declarations(tokensCss)), ...Object.keys(declarations(await read('tones.css'))), ...Object.keys(declarations(await read('surfaces.css')))])
 	// Hooks a consumer can set: they always go with a fallback in the sheets.
-	const local = new Set(['--ui-button-color', '--ui-button-tracking', '--ui-button-text-transform', '--ui-container-size', '--ui-container-padding', '--ui-container-max-width', '--ui-container-gutter', '--ui-aspect-ratio', '--ui-resizable-template', '--ui-scroll-area-thumb', '--ui-scroll-area-track', '--ui-link-card-padding', '--ui-modal-depth', '--ui-markdown-editor-height', '--ui-toggle-group-gap', '--ui-surface-source', '--ui-swipe', '--ui-card-padding', '--ui-card-header-gap', '--ui-card-title-size', '--ui-card-description-size', '--ui-table-font-size', '--ui-table-cell-padding-x', '--ui-table-cell-padding-y', '--ui-table-header-background', '--ui-table-header-color', '--ui-table-footer-background', '--ui-item-radius', '--ui-item-padding-x'])
+	const local = new Set(['--ui-button-color', '--ui-button-tracking', '--ui-button-text-transform', '--ui-container-size', '--ui-container-padding', '--ui-container-max-width', '--ui-container-gutter', '--ui-aspect-ratio', '--ui-resizable-template', '--ui-scroll-area-thumb', '--ui-scroll-area-track', '--ui-link-card-padding', '--ui-modal-depth', '--ui-markdown-editor-height', '--ui-toggle-group-gap', '--ui-surface-source', '--ui-swipe', '--ui-card-padding', '--ui-card-header-gap', '--ui-card-title-size', '--ui-card-description-size', '--ui-table-font-size', '--ui-table-cell-padding-x', '--ui-table-cell-padding-y', '--ui-table-header-background', '--ui-table-header-color', '--ui-table-footer-background', '--ui-item-radius', '--ui-item-padding-x', '--ui-menu-min-width'])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.
 		const own = new Set(Object.keys(declarations(css)))
