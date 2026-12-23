@@ -27,11 +27,17 @@ export interface UIBlogArticleSnippets {
 }
 
 /**
- * Props de `<UIBlogArticle>`, una entrada de blog completa: un `<article>` que se llama como su título, con el resumen, el
- * autor, la fecha, el tiempo de lectura, la portada, el cuerpo y las etiquetas. Va en la `<UIPage>` de la página, dentro de
- * `<UILayoutBlog>`; su título es el `<h1>`, así que no lleva `<UIPageHeader>`. Los datos son los de una entrada de
- * `<UIBlogPosts>`. Los demás atributos (`id`, `lang`, `data-*`) llegan a la raíz. `ui` añade clases a sus slots: `base`,
- * `header`, `title`, `description`, `details`, `actions`, `image`, `body`, `footer`, `meta`, `author` y `tags`.
+ * Una entrada de blog completa: título, resumen, autor, fecha, tiempo de lectura, portada, cuerpo y etiquetas. Para el
+ * listado de entradas, `<UIBlogPosts>`, que usa los mismos datos.
+ *
+ * Va en la `<UIPage>` de la página, dentro de `<UILayoutBlog>`. Su título es el `<h1>`, así que no le pongas un
+ * `<UIPageHeader>`; con `bind:headingLevel="2"` es un `<h2>`. El cuerpo va en el snippet por defecto, normalmente un
+ * `<UIProse>`. Los demás atributos (`id`, `lang`, `data-*`) llegan a la raíz.
+ *
+ * **Accesibilidad.** Es un `<article>` que se llama como su título. La fecha va en un `<time>`. Da `alt` a la portada
+ * sólo si dice algo que el texto no.
+ *
+ * @since 2.0.0
  *
  * @since 2.0.0
  * @example

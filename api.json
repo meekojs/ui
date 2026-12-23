@@ -381,7 +381,7 @@
 			"group": "structure",
 			"summary": "Whole blog entry: title, author, date, cover, body, tags",
 			"since": "2.0.0",
-			"notes": "Props de `<UIBlogArticle>`, una entrada de blog completa: un `<article>` que se llama como su título, con el resumen, el autor, la fecha, el tiempo de lectura, la portada, el cuerpo y las etiquetas. Va en la `<UIPage>` de la página, dentro de `<UILayoutBlog>`; su título es el `<h1>`, así que no lleva `<UIPageHeader>`. Los datos son los de una entrada de `<UIBlogPosts>`. Los demás atributos (`id`, `lang`, `data-*`) llegan a la raíz. `ui` añade clases a sus slots: `base`, `header`, `title`, `description`, `details`, `actions`, `image`, `body`, `footer`, `meta`, `author` y `tags`.",
+			"notes": "Una entrada de blog completa: título, resumen, autor, fecha, tiempo de lectura, portada, cuerpo y etiquetas. Para el listado de entradas, `<UIBlogPosts>`, que usa los mismos datos.\n\nVa en la `<UIPage>` de la página, dentro de `<UILayoutBlog>`. Su título es el `<h1>`, así que no le pongas un `<UIPageHeader>`; con `bind:headingLevel=\"2\"` es un `<h2>`. El cuerpo va en el snippet por defecto, normalmente un `<UIProse>`. Los demás atributos (`id`, `lang`, `data-*`) llegan a la raíz.\n\n**Accesibilidad.** Es un `<article>` que se llama como su título. La fecha va en un `<time>`. Da `alt` a la portada sólo si dice algo que el texto no.",
 			"attributes": true,
 			"props": [
 				{"name":"title","type":"string","description":"Título de la entrada.","required":true,"control":"text"},
@@ -423,7 +423,7 @@
 			"group": "structure",
 			"summary": "List of blog entries in rows or cards, with date, author, tags, empty state",
 			"since": "2.0.0",
-			"notes": "Props de `<UIBlogPosts>`, el listado de entradas de un blog. Cada entrada es un `<article>` con su imagen, fecha, autor, tiempo de lectura, título, resumen y etiquetas, y toda ella lleva a su página: el enlace es el título, así que un lector de pantalla oye sólo su texto, y las etiquetas y el autor con destino siguen siendo enlaces propios. `layout` las pone en filas separadas por una línea (`list`) o en tarjetas (`grid`), y `featured` destaca la primera. Las columnas dependen del ancho del listado, no del de la ventana. `ui` añade clases a sus slots: `base`, `list`, `item`, `image`, `text`, `title`, `link`, `description` y `empty`, y a los de la línea de datos y las etiquetas: `meta`, `author` y `tags`.",
+			"notes": "El listado de entradas de un blog, con la imagen, los datos, el título, el resumen y las etiquetas de cada una. Para la entrada entera, `<UIBlogArticle>`.\n\nToda la entrada lleva a su página, y el autor y las etiquetas con destino siguen siendo enlaces propios. `layout` las pone en filas (`list`) o en tarjetas (`grid`) y `featured` destaca la primera. La disposición depende del ancho del listado, no del de la ventana.\n\n**Accesibilidad.** Es una lista de `<article>`. El enlace de cada entrada es su título, así que un lector de pantalla oye sólo ese texto como nombre; `label` nombra la lista y `headingLevel` ajusta el nivel de los títulos.",
 			"attributes": false,
 			"props": [
 				{"name":"posts","type":"readonly UIBlogPost[]","description":"Las entradas, en orden.","required":true,"control":"none"},
