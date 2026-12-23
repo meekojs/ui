@@ -804,7 +804,7 @@
 			"props": [
 				{"name":"as","type":"article | aside | div | footer | header | main | nav | section","description":"Etiqueta del elemento; `\"div\"` por defecto.","default":"div","control":"select","options":["article","aside","div","footer","header","main","nav","section"]},
 				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho máximo; `\"xl\"` por defecto.","default":"xl","since":"1.10.0","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
-				{"name":"size","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Nombre anterior de `width`; `width` gana.","default":"xl","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
+				{"name":"size","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Nombre anterior de `width`; `width` gana. Sin ninguno, `\"xl\"` por defecto.","default":"xl","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"center","type":"padding | margin","description":"Cómo se centra el contenido: `\"margin\"` (por defecto) limita el ancho de la caja con `width` y la centra con `margin: auto`; `\"padding\"` deja la caja tan ancha como su padre y centra el contenido con un relleno lateral, el de `gutter` o la mitad de lo que el padre tiene de más sobre `width` si es mayor. Sirve para una columna que se desplaza por sí misma: su barra de desplazamiento queda en el borde de la columna, no pegada al contenido.","default":"margin","since":"1.18.0","control":"select","options":["padding","margin"]},
 				{"name":"label","type":"string","description":"Nombre accesible, para una región con nombre.","control":"text"},
@@ -2588,10 +2588,10 @@
 			"slots": ["base","label"],
 			"attributes": false,
 			"props": [
-				{"name":"label","type":"string","description":"Texto centrado entre las dos líneas. El snippet por defecto lo sustituye.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
 				{"name":"orientation","type":"horizontal | vertical","description":"Dirección de la línea: `horizontal` (ocupa el ancho) o `vertical` (ocupa el alto del contenedor flexible); `\"horizontal\"` por defecto.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
-				{"name":"decorative","type":"boolean","description":"Si es `true` (por defecto) no se expone a los lectores de pantalla; con `false` es un `role=\"separator\"`.","default":"true","control":"boolean"}
+				{"name":"decorative","type":"boolean","description":"Si es `true` (por defecto) no se expone a los lectores de pantalla; con `false` es un `role=\"separator\"`.","default":"true","control":"boolean"},
+				{"name":"label","type":"string","description":"Texto centrado entre las dos líneas. El snippet por defecto lo sustituye.","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -2977,14 +2977,14 @@
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"abbr | blockquote | caption | cite | code | dd | del | div | dt | em | figcaption | h1 | h2 | h3 | h4 | h5 | h6 | ins | label | legend | li | mark | output | p | pre | q | s | small | span | strong | sub | sup | time","description":"Elemento HTML del texto, el que da semántica a su contenido; `\"span\"` por defecto.","default":"span","control":"select","options":["abbr","blockquote","caption","cite","code","dd","del","div","dt","em","figcaption","h1","h2","h3","h4","h5","h6","ins","label","legend","li","mark","output","p","pre","q","s","small","span","strong","sub","sup","time"]},
-				{"name":"size","type":"body | xs | sm | md | lg | xl | 2xl | 3xl | 6xl | heading-sm | heading-md | heading-lg | heading-xl | display | lead | 4xl | 5xl","description":"Tamaño: un paso de la escala (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `5xl`, `6xl`) o un papel (`body`, `lead`, `heading-sm`, `heading-md`, `heading-lg`, `heading-xl`, `display`) con sus tokens `--ui-text-<papel>-*`. Sin él, el del texto que lo rodea.","control":"select","options":["body","xs","sm","md","lg","xl","2xl","3xl","6xl","heading-sm","heading-md","heading-lg","heading-xl","display","lead","4xl","5xl"]},
+				{"name":"size","type":"body | xs | sm | md | lg | xl | 2xl | 3xl | 6xl | heading-sm | heading-md | heading-lg | heading-xl | display | 4xl | 5xl | lead","description":"Tamaño: un paso de la escala (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `5xl`, `6xl`) o un papel (`body`, `lead`, `heading-sm`, `heading-md`, `heading-lg`, `heading-xl`, `display`) con sus tokens `--ui-text-<papel>-*`. Sin él, el del texto que lo rodea.","control":"select","options":["body","xs","sm","md","lg","xl","2xl","3xl","6xl","heading-sm","heading-md","heading-lg","heading-xl","display","4xl","5xl","lead"]},
 				{"name":"color","type":"muted | default | primary | secondary | success | info | warning | danger | auto","description":"Color: `default` (el texto del contexto), `muted` (el texto atenuado) o el paso 11 de un tono (`auto`, el acento de la superficie, `primary`, `secondary`, `success`, `info`, `warning` o `danger`). Sin él, el del texto que lo rodea.","control":"select","options":["muted","default","primary","secondary","success","info","warning","danger","auto"]},
 				{"name":"weight","type":"bold | normal | medium | semibold","description":"Peso: `normal`, `medium`, `semibold` o `bold`. Sin él, el del texto que lo rodea.","control":"select","options":["bold","normal","medium","semibold"]},
 				{"name":"font","type":"display | sans | mono","description":"Familia: `sans`, `mono` o `display` (`--ui-font-display`, la de los títulos de marca). Sin ella, la del texto que lo rodea.","control":"select","options":["display","sans","mono"]},
 				{"name":"align","type":"start | end | center | justify","description":"Alineación: `start`, `center`, `end` o `justify`. Sin ella, la del bloque que lo contiene.","control":"select","options":["start","end","center","justify"]},
 				{"name":"wrap","type":"normal | balance | pretty","description":"Reparto de las líneas: `normal` (por defecto), `balance` (líneas de longitud parecida, para títulos) o `pretty` (sin viudas, para párrafos).","default":"normal","control":"select","options":["normal","balance","pretty"]},
 				{"name":"truncate","type":"boolean","description":"Corta el texto en una línea con puntos suspensivos. Necesita un elemento de bloque o con ancho, como un `<p>`.","control":"boolean"},
-				{"name":"class","type":"string","description":"Clases adicionales, fusionadas con Tailwind Merge: ganan a las de la receta.","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del elemento.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -2996,7 +2996,7 @@
 			"group": "actions",
 			"summary": "Text link inside a paragraph (`UILink` is the button-looking one)",
 			"since": "1.16.0",
-			"slots": ["base","start","end","icon"],
+			"slots": ["base","start","icon","end"],
 			"attributes": true,
 			"props": [
 				{"name":"href","type":"string","description":"URL de destino: otra web, un ancla de la página, un `mailto:` o un `tel:`.","control":"text"},
@@ -3014,7 +3014,7 @@
 				{"name":"size","type":"xs | sm | md | lg | inherit","description":"Tamaño: `inherit` (el del texto que lo rodea, por defecto) o un paso de la escala, `xs`, `sm`, `md` o `lg`.","default":"inherit","control":"select","options":["xs","sm","md","lg","inherit"]},
 				{"name":"weight","type":"inherit | medium | semibold","description":"Peso: `inherit` (el del texto que lo rodea, por defecto), `medium` o `semibold`.","default":"inherit","control":"select","options":["inherit","medium","semibold"]},
 				{"name":"externalLabel","type":"string","description":"Aviso para lectores de pantalla de un enlace externo, tras el texto; por defecto, el de `ui.messages` (`textLink.external`).","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales de la raíz, fusionadas con Tailwind Merge; equivale a `ui.base`.","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales de la raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [

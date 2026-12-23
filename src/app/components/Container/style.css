@@ -1,0 +1,62 @@
+/* A centered column with a side margin. The application widens or narrows every one with --ui-container-max-width and --ui-container-gutter. */
+@layer ui.components {
+	.ui-container {
+		margin-inline: auto;
+		padding-inline: var(--ui-container-padding);
+		width: 100%;
+		min-width: 0;
+		max-width: var(--ui-container-size);
+	}
+
+	.ui-container--width-xs {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-xs));
+	}
+	.ui-container--width-sm {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-sm));
+	}
+	.ui-container--width-md {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-md));
+	}
+	.ui-container--width-lg {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-lg));
+	}
+	.ui-container--width-6xl {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-6xl));
+	}
+	.ui-container--width-xl {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-xl));
+	}
+	.ui-container--width-2xl {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-2xl));
+	}
+	.ui-container--width-3xl {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-3xl));
+	}
+	.ui-container--width-4k {
+		--ui-container-size: var(--ui-container-max-width, var(--ui-container-4k));
+	}
+	.ui-container--width-full {
+		--ui-container-size: var(--ui-container-max-width, 100%);
+	}
+
+	/* `none` is a length and not a bare `0`, which `max()` does not compare with a length. */
+	.ui-container--gutter-none {
+		--ui-container-padding: var(--ui-container-gutter, calc(var(--ui-space-1) * 0));
+	}
+	.ui-container--gutter-sm {
+		--ui-container-padding: var(--ui-container-gutter, var(--ui-container-gutter-sm));
+	}
+	.ui-container--gutter-md {
+		--ui-container-padding: var(--ui-container-gutter, var(--ui-container-gutter-md));
+	}
+	.ui-container--gutter-lg {
+		--ui-container-padding: var(--ui-container-gutter, var(--ui-container-gutter-lg));
+	}
+
+	/* The box is as wide as its parent and the side padding centers the content, so a scroll bar stays at the edge. */
+	.ui-container--center-padding {
+		margin-inline: 0;
+		padding-inline: max(var(--ui-container-padding), calc((100% - var(--ui-container-size)) / 2));
+		max-width: none;
+	}
+}
