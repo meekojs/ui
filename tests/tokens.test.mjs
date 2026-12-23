@@ -284,11 +284,12 @@ async function componentSheets() {
 }
 
 // The only raw values of a sheet, each with its reason: the hairline box of a text for screen readers, the ring of a
-// spinner and the offset of an underline. reset.css is that of Tailwind, adapted, with its own values.
+// spinner, the offset of an underline and the ring that cuts a badge out from what is below it. reset.css is that of Tailwind, adapted, with its own values.
 const rawValues = {
 	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
 	'shared/axes.css': ['text-underline-offset: 4px;'],
 	'Button/style.css': ['border: 2px solid currentColor;'],
+	'IconButton/style.css': ['box-shadow: 0 0 0 2px var(--ui-surface);'],
 	'shared/fold.css': ['overflow 0s'],
 	'FormErrors/style.css': ['text-decoration-thickness: 2px;'],
 	'Pagination/style.css': ['border: 2px solid currentColor;'],
@@ -400,6 +401,7 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-stat-value-weight',
 		'--ui-stat-detail-size',
 		'--ui-chart-series',
+		'--ui-menu-min-width',
 	])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.

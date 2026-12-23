@@ -28,6 +28,7 @@
 @import '../components/FieldGroup/style.css';
 @import '../components/FileInput/style.css';
 @import '../components/FormErrors/style.css';
+@import '../components/IconButton/style.css';
 @import '../components/Input/style.css';
 @import '../components/InputGroup/style.css';
 @import '../components/InputOTP/style.css';
@@ -48,6 +49,7 @@
 @import '../components/PageHeader/style.css';
 @import '../components/PageNavigation/style.css';
 @import '../components/Pagination/style.css';
+@import '../components/Popover/style.css';
 @import '../components/PostMeta/style.css';
 @import '../components/Progress/style.css';
 @import '../components/Questionnaire/style.css';
@@ -76,4 +78,5 @@
 @import '../components/Toast/style.css';
 @import '../components/Toggle/style.css';
 @import '../components/ToggleGroup/style.css';
+@import '../components/Tooltip/style.css';
 @import '../components/Trace/style.css';

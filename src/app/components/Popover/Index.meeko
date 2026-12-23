@@ -1,17 +1,14 @@
 <script lang="ts">
-	// <UIPopover>: content in the top layer, anchored to its trigger. The behavior lives in ../utils/popover.ts and the look in ./theme.ts.
+	// <UIPopover>: content in the top layer, anchored to its trigger. The behavior lives in ../utils/popover.ts and the look in ./style.css.
 	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
 
 	import type { PopoverSnippets, PopoverToggleEvent, UIPopoverProps } from './types'
 
 	import { useOverlayContent } from '../../composables/useOverlayContent'
-	import { contentCovered } from '../../theme/base/covered'
 	import { uiTheme } from '../../utils/defaults'
 	import { warnDeprecatedProp } from '../../utils/deprecated'
-	import { createPopover, withHint } from '../../utils/popover'
-	import { customSurface } from '../Card/theme'
+	import { createPopover, popoverClasses, withHint } from '../../utils/popover'
 	import * as ContentStatus from '../internal/ContentStatus.meeko'
-	import { popoverTheme, popoverTriggerTheme } from './theme'
 
 	const props = defineProps<UIPopoverProps>()
 
@@ -63,10 +60,10 @@
 	const hint = createPopover(hintProps, signal(false), useId(), () => {})
 	onMounted(() => hint.mount(hintContent.value))
 	const trigger = computed(() => (props.tooltip === undefined ? popover.trigger.value : withHint(popover.trigger.value, hint.trigger.value)))
-	const hintClass = computed(() => popoverTheme({ role: 'tooltip', placement: hint.placement.value, matchWidth: false, class: undefined }))
+	const hintClass = computed(() => popoverClasses('tooltip', hint.placement.value))
 
-	const contentClass = computed(() => popoverTheme({ role: popover.role.value ?? 'none', placement: popover.placement.value, matchWidth: props.matchWidth === true, class: [props.surface ? customSurface : undefined, boundary.covered.value ? contentCovered : undefined, theme.ui.base, theme.class] }))
-	const triggerClass = computed(() => popoverTriggerTheme({ class: [theme.ui.trigger, props.triggerClass] }))
+	const contentClass = computed(() => [popoverClasses(popover.role.value, popover.placement.value, props.surface), { 'ui-popover--match-width': props.matchWidth === true, 'ui-pending': boundary.covered.value }, theme.ui.base, theme.class])
+	const triggerClass = computed(() => ['ui-popover__trigger ui-focus-ring', theme.ui.trigger, props.triggerClass])
 	defineExpose({ show: popover.show, hide: popover.hide, toggle: popover.toggle })
 </script>
 
