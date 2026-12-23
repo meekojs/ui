@@ -42,11 +42,20 @@ function readFolder(folder: string, extension: string): string {
 		.replace(/\/\*[\s\S]*?\*\//g, '')
 }
 
-/** The templates of a component: those of its folder and the internal ones that they import. */
+/** The templates of a component: those of its folder and the internal ones that they import, also through another. */
 function readTemplates(folder: string): string {
-	const own = readFolder(folder, '.meeko')
-	const shared = new Set([...own.matchAll(/from '(?:\.\.\/)+internal\/(\w+)\.meeko'/g)].map(([, name]) => `${root}/src/app/components/internal/${name}.meeko`))
-	return [own, ...[...shared].filter((path) => existsSync(path)).map((path) => readFileSync(path, 'utf8'))].join('\n')
+	const texts = [readFolder(folder, '.meeko')]
+	const shared = new Set<string>()
+	// The list grows while it is walked: an internal component imports its neighbours with `./`.
+	for (const [index, text] of texts.entries()) {
+		for (const [, name] of text.matchAll(index ? /from '\.\/(\w+)\.meeko'/g : /from '(?:\.\.\/)+internal\/(\w+)\.meeko'/g)) {
+			const path = `${root}/src/app/components/internal/${name}.meeko`
+			if (shared.has(path) || !existsSync(path)) continue
+			shared.add(path)
+			texts.push(readFileSync(path, 'utf8'))
+		}
+	}
+	return texts.join('\n')
 }
 
 /** The list that a position is in, from its bracket: `['ui-card__title', `. */
@@ -97,6 +106,24 @@ function fallback(text: string, start: number): string | undefined {
 	return undefined
 }
 
+/** The classes of the parts of `<UIField>`, which `<UIAutoField>` hands all of its own to. */
+const fieldParts = Object.fromEntries(['label', 'meta', 'description', 'content', 'error', 'hint', 'counter'].map((part) => [part, `ui-field__${part}`]))
+
+/**
+ * The parts whose element the templates of the component do not name: another component paints it, or a util gives it
+ * its class. Each one says the class that its element has there.
+ */
+const borrowedParts: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+	UIAutoField: { base: 'ui-field', ...fieldParts },
+	UIHint: { icon: 'ui-icon', tooltip: 'ui-popover--role-tooltip' },
+	UIIconButton: { icon: 'ui-icon', tooltip: 'ui-popover--role-tooltip' },
+	UILayoutBlog: { base: 'ui-layout-default', header: 'ui-layout-default__header', main: 'ui-layout-default__main', footer: 'ui-layout-default__footer', skip: 'ui-skip-link' },
+	UIModal: { base: 'ui-modal' },
+	UIPopover: { base: 'ui-popover' },
+	UISettingsModal: { title: 'ui-modal__title', description: 'ui-modal__description', close: 'ui-modal__close' },
+	UITooltip: { base: 'ui-popover--role-tooltip' },
+}
+
 let tokens: Map<string, string> | undefined
 
 /** What can be styled of the component of a file. */
@@ -116,7 +143,7 @@ export function componentStyles(name: string, path: string, slots: readonly stri
 	}
 	return {
 		parts: slots.map((part) => {
-			const own = partClass(source, word, part)
+			const own = borrowedParts[name]?.[part] ?? partClass(source, word, part)
 			return own ? { name: part, class: own } : { name: part }
 		}),
 		variables: [...fallbacks].sort(([left], [right]) => (left < right ? -1 : 1)).map(([variable, [value, ...others]]) => (value && !others.length ? { name: variable, default: value } : { name: variable })),

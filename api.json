@@ -282,14 +282,14 @@
 			"snippets": [],
 			"events": [],
 			"parts": [
-				{"name":"base"},
-				{"name":"label"},
-				{"name":"meta"},
-				{"name":"description"},
-				{"name":"content"},
-				{"name":"error"},
-				{"name":"hint"},
-				{"name":"counter"}
+				{"name":"base","class":"ui-field"},
+				{"name":"label","class":"ui-field__label"},
+				{"name":"meta","class":"ui-field__meta"},
+				{"name":"description","class":"ui-field__description"},
+				{"name":"content","class":"ui-field__content"},
+				{"name":"error","class":"ui-field__error"},
+				{"name":"hint","class":"ui-field__hint"},
+				{"name":"counter","class":"ui-field__counter"}
 			],
 			"variables": []
 		},
@@ -1906,8 +1906,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-hint"},
-				{"name":"icon"},
-				{"name":"tooltip"}
+				{"name":"icon","class":"ui-icon"},
+				{"name":"tooltip","class":"ui-popover--role-tooltip"}
 			],
 			"variables": [
 				{"name":"--ui-hint-hit-area","default":"0.25em"}
@@ -1998,8 +1998,8 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-icon-button"},
-				{"name":"icon"},
-				{"name":"tooltip"},
+				{"name":"icon","class":"ui-icon"},
+				{"name":"tooltip","class":"ui-popover--role-tooltip"},
 				{"name":"badge","class":"ui-icon-button__badge"},
 				{"name":"badgeCount","class":"ui-icon-button__badge-count"},
 				{"name":"badgeDot","class":"ui-icon-button__badge-dot"}
@@ -2284,14 +2284,14 @@
 			"events": [],
 			"parts": [
 				{"name":"aside","class":"ui-layout-blog__aside"},
-				{"name":"base"},
+				{"name":"base","class":"ui-layout-default"},
 				{"name":"body","class":"ui-layout-blog__body"},
-				{"name":"footer"},
-				{"name":"header"},
-				{"name":"main"},
+				{"name":"footer","class":"ui-layout-default__footer"},
+				{"name":"header","class":"ui-layout-default__header"},
+				{"name":"main","class":"ui-layout-default__main"},
 				{"name":"content","class":"ui-layout-blog__content"},
 				{"name":"collapsible","class":"ui-layout-blog__collapsible"},
-				{"name":"skip"},
+				{"name":"skip","class":"ui-skip-link"},
 				{"name":"after","class":"ui-layout-blog__after"}
 			],
 			"variables": []
@@ -2898,7 +2898,7 @@
 				{"name":"ready","description":"Cuando está abierto y su contenido listo: en cada apertura, y otra vez si el contenido vuelve a cargar mientras sigue abierto.","params":[],"since":"2.1.0"}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-modal"},
 				{"name":"body","class":"ui-modal__body"},
 				{"name":"footer","class":"ui-modal__footer"},
 				{"name":"title","class":"ui-modal__title"},
@@ -3237,7 +3237,7 @@
 				{"name":"close","description":"Cada vez que el contenido se cierra, después de `toggle`.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-popover"},
 				{"name":"trigger","class":"ui-popover__trigger"}
 			],
 			"variables": [
@@ -3713,14 +3713,14 @@
 				{"name":"label","class":"ui-settings-modal__label"},
 				{"name":"link","class":"ui-settings-modal__link"},
 				{"name":"nav","class":"ui-settings-modal__nav"},
-				{"name":"title"},
-				{"name":"description"},
+				{"name":"title","class":"ui-modal__title"},
+				{"name":"description","class":"ui-modal__description"},
 				{"name":"list","class":"ui-settings-modal__list"},
 				{"name":"item","class":"ui-settings-modal__item"},
 				{"name":"icon","class":"ui-settings-modal__icon"},
 				{"name":"panel","class":"ui-settings-modal__panel"},
 				{"name":"group","class":"ui-settings-modal__group"},
-				{"name":"close"},
+				{"name":"close","class":"ui-modal__close"},
 				{"name":"heading","class":"ui-settings-modal__heading"},
 				{"name":"groupTitle","class":"ui-settings-modal__group-title"},
 				{"name":"panelHeading","class":"ui-settings-modal__panel-heading"},
@@ -3801,9 +3801,9 @@
 				{"name":"flyoutTitle","class":"ui-sidebar__flyout-title"},
 				{"name":"accounts","class":"ui-sidebar__accounts"},
 				{"name":"identity","class":"ui-sidebar__identity"},
-				{"name":"identityText"},
-				{"name":"identityName"},
-				{"name":"identityDescription"},
+				{"name":"identityText","class":"ui-sidebar__identity-text"},
+				{"name":"identityName","class":"ui-sidebar__identity-name"},
+				{"name":"identityDescription","class":"ui-sidebar__identity-description"},
 				{"name":"identityIcon","class":"ui-sidebar__identity-icon"},
 				{"name":"identityMenu","class":"ui-sidebar__identity-menu"}
 			],
@@ -4543,7 +4543,7 @@
 				{"name":"close","description":"Cada vez que el tooltip se cierra.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
-				{"name":"base"},
+				{"name":"base","class":"ui-popover--role-tooltip"},
 				{"name":"trigger","class":"ui-tooltip__trigger"}
 			],
 			"variables": []

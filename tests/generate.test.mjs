@@ -79,6 +79,11 @@ test('a component has its notes, with a paragraph per blank line of its JSDoc', 
 	assert.doesNotMatch(components.UITable.notes, /@since|@example/)
 })
 
+test('every part of `ui` has its class', () => {
+	const missing = Object.entries(components).flatMap(([name, { parts }]) => parts.filter((part) => !part.class?.startsWith('ui-')).map((part) => `${name}.${part.name}`))
+	assert.deepEqual(missing, [])
+})
+
 const partClasses = [
 	['the root', 'UICard', 'base', 'ui-card'],
 	['a part of the component', 'UICard', 'title', 'ui-card__title'],
