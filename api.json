@@ -112,7 +112,7 @@
 				{"name":"actions","description":"Botones o enlaces del aviso, debajo de su contenido.","params":[]}
 			],
 			"events": [
-				{"name":"dismiss","params":[]}
+				{"name":"dismiss","description":"Al pulsar el botón de cerrar, cuando el aviso se quita; no lleva datos.","params":[]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-alert"},
@@ -335,7 +335,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El texto de la etiqueta, después del punto de `dot`.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -560,10 +560,10 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido del botón: su texto y, si quieres, un icono; con `iconOnly`, sólo el icono.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"En cada activación del botón o del enlace, con ratón o teclado, salvo con `loading`; lleva el `MouseEvent`.","params":["event"]}
 			],
 			"parts": [],
 			"variables": [
@@ -586,7 +586,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Los botones o campos que se unen, como hijos directos y en orden.","params":[]}
 			],
 			"events": [],
 			"parts": [],
@@ -869,7 +869,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Marcado propio en lugar del `<pre>` de `code`; no se pinta si hay `html`.","params":[]}
 			],
 			"events": [
 				{"name":"copy","description":"Después de copiar al portapapeles con el botón; lleva el texto copiado.","params":["value"],"since":"2.4.0"},
@@ -1122,7 +1122,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido que se centra.","params":[]}
 			],
 			"events": [],
 			"parts": [],
@@ -1942,10 +1942,10 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El icono propio, un `<svg aria-hidden=\"true\">`, cuando no se pasa `icon`.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"En cada activación del botón o del enlace, salvo con `loading`; lleva el `MouseEvent`.","params":["event"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-icon-button"},
@@ -1998,11 +1998,11 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"start","params":[]},
-				{"name":"end","params":[]},
-				{"name":"top","params":[]},
-				{"name":"bottom","params":[]}
+				{"name":"default","description":"El control, en el centro de la caja: un `<UIInput>`, un `<UITextarea>`, un `<select>` o un `<UISelect>`.","params":[]},
+				{"name":"start","description":"El complemento al inicio de la línea, antes del control: un texto, un icono o un botón.","params":[]},
+				{"name":"end","description":"El complemento al final de la línea, después del control: un texto, un icono o un botón.","params":[]},
+				{"name":"top","description":"Una fila de todo el ancho encima del control.","params":[]},
+				{"name":"bottom","description":"Una fila de todo el ancho debajo del control, como la barra de acciones de un área de texto.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2037,7 +2037,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"complete","params":["value"]}
+				{"name":"complete","description":"Cuando lo que se escribe, pega o autocompleta llena el código; lleva su valor.","params":["value"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-input-otp"},
@@ -2092,7 +2092,7 @@
 				{"name":"actions","description":"Las acciones de la fila: botones o enlaces, fuera del enlace de la fila.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"],"since":"1.16.0"}
+				{"name":"click","description":"Al pulsar la fila con `type=\"button\"`; lleva el `MouseEvent`.","params":["event"],"since":"1.16.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-item"},
@@ -2131,7 +2131,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Las filas de la lista: `<UIItem as=\"li\">`.","params":[]}
 			],
 			"events": [],
 			"parts": [],
@@ -2456,10 +2456,10 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido del enlace.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"Al activar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación.","params":["event"]}
 			],
 			"parts": [],
 			"variables": []
@@ -2490,10 +2490,10 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Contenido extra bajo la descripción, dentro del enlace: nada interactivo.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"Al activar la card; lleva el `MouseEvent`.","params":["event"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-link-card"},
@@ -2899,7 +2899,7 @@
 			"models": [],
 			"snippets": [],
 			"events": [
-				{"name":"select","params":["event","item"]}
+				{"name":"select","description":"Al pulsar un enlace; lleva el clic y la pestaña, y `preventDefault()` cancela la navegación.","params":["event","item"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-navigation-tabs"},
@@ -2994,7 +2994,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido de la página.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -3110,7 +3110,7 @@
 				{"name":"model:page","type":"number","default":"1","since":"1.10.0","control":"number"}
 			],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Contenido propio entre el recuento y los controles.","params":[]}
 			],
 			"events": [
 				{"name":"loadMore","description":"Al pulsar la acción de cargar más sin `moreLink` y sin `busy`; la aplicación carga y actualiza `shown`.","params":[]},
@@ -3243,7 +3243,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El marcado que se viste, cuando no se pasa `html`.","params":[]}
 			],
 			"events": [],
 			"parts": [],
@@ -3353,7 +3353,7 @@
 				{"name":"panel-<id>","description":"El contenido del panel con ese `id`.","params":["panel","size"]}
 			],
 			"events": [
-				{"name":"change","params":["sizes"]}
+				{"name":"change","description":"Al soltar un separador o al moverlo con el teclado; lleva los tamaños de todos los paneles.","params":["sizes"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-resizable"},
@@ -3382,7 +3382,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido que se desplaza.","params":[]}
 			],
 			"events": [],
 			"parts": [],
@@ -3415,7 +3415,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido de la banda, dentro del contenedor centrado.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -4097,7 +4097,7 @@
 				{"name":"rowEnd","description":"Una celda extra al final de cada fila, como sus acciones; recibe la fila y su posición.","params":["row","index"],"since":"1.15.0"}
 			],
 			"events": [
-				{"name":"rowClick","params":["row"],"since":"2.2.0"}
+				{"name":"rowClick","description":"Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables.","params":["row"],"since":"2.2.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-table"},
@@ -4245,7 +4245,7 @@
 				{"name":"end","description":"Contenido decorativo después del texto, como una flecha; va antes del icono de un enlace externo.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"Al pulsar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación.","params":["event"]}
 			],
 			"parts": [
 				{"name":"base","class":"ui-text-link"},
@@ -4333,7 +4333,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[]}
+				{"name":"actions","description":"Los botones o enlaces del aviso, bajo el texto; sustituye a la prop `actions`.","params":[]}
 			],
 			"events": [
 				{"name":"dismiss","description":"Cuando el aviso se cierra solo, con su botón o deslizándolo, después de su animación de salida. No se emite con `remove()`, `clear()` ni al superar `toastMax`.","params":[]}
@@ -4374,7 +4374,7 @@
 				{"name":"model:pressed","type":"boolean","default":"false","control":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"El contenido del botón: su texto o su icono.","params":[]}
 			],
 			"events": [
 				{"name":"change","description":"Cuando una pulsación invierte el estado; lleva el valor nuevo. No se emite si el modelo cambia desde código.","params":["pressed"]},
@@ -4450,7 +4450,7 @@
 				{"name":"anchor","description":"Un disparador propio: recibe en {@link PopoverTrigger} su `id`, su `aria-describedby` y su `interestfor`.","params":["trigger"]}
 			],
 			"events": [
-				{"name":"close","params":[],"since":"1.18.0"}
+				{"name":"close","description":"Cada vez que el tooltip se cierra.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
 				{"name":"base"},

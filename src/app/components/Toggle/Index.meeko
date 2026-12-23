@@ -28,7 +28,10 @@
 
 	const pressed = defineModel<boolean>('pressed', { default: false })
 
-	const snippets = defineSnippets<{ /** El contenido del botón: su texto o su icono. */ default: [] }>()
+	const snippets = defineSnippets<{
+		/** El contenido del botón: su texto o su icono. */
+		default: []
+	}>()
 
 	const classes = computed(() => [
 		buttonClass,

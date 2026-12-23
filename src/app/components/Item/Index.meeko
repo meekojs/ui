@@ -15,7 +15,10 @@
 
 	const theme = uiTheme('item', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ /** Al pulsar la fila con `type="button"`; lleva el `MouseEvent`. */ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{
+		/** Al pulsar la fila con `type="button"`; lleva el `MouseEvent`. */
+		click: [event: MouseEvent]
+	}>()
 
 	const snippets = defineSnippets<ItemSnippets>()
 

@@ -12,7 +12,10 @@
 
 	const theme = uiTheme('alert', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ /** Al pulsar el botón de cerrar, cuando el aviso se quita; no lleva datos. */ dismiss: [] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el botón de cerrar, cuando el aviso se quita; no lleva datos. */
+		dismiss: []
+	}>()
 
 	const snippets = defineSnippets<{
 		/** Contenido libre debajo del título y la descripción, antes de las acciones. */

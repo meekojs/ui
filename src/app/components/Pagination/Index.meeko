@@ -41,7 +41,10 @@
 
 	const page = defineModel<number>('page', { default: 1 })
 
-	const snippets = defineSnippets<{ /** Contenido propio entre el recuento y los controles. */ default?: [] }>()
+	const snippets = defineSnippets<{
+		/** Contenido propio entre el recuento y los controles. */
+		default?: []
+	}>()
 
 	const messages = uiMessages()
 	const text = messages.pagination

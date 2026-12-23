@@ -22,7 +22,10 @@
 		copyError: [error: unknown]
 	}>()
 
-	const snippets = defineSnippets<{ /** Marcado propio en lugar del `<pre>` de `code`; no se pinta si hay `html`. */ default?: [] }>()
+	const snippets = defineSnippets<{
+		/** Marcado propio en lugar del `<pre>` de `code`; no se pinta si hay `html`. */
+		default?: []
+	}>()
 
 	const text = uiMessages().code
 	const root = useElementRef('root')

@@ -25,7 +25,10 @@
 		dismiss: []
 	}>()
 
-	const snippets = defineSnippets<{ /** Los botones o enlaces del aviso, bajo el texto; sustituye a la prop `actions`. */ actions?: [] }>()
+	const snippets = defineSnippets<{
+		/** Los botones o enlaces del aviso, bajo el texto; sustituye a la prop `actions`. */
+		actions?: []
+	}>()
 
 	const element = useElementRef('element')
 

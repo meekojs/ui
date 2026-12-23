@@ -23,9 +23,15 @@
 
 	const theme = uiTheme('iconButton', () => ({ class: ownClass, ui }))
 
-	const emit = defineEmits<{ /** En cada activación del botón o del enlace, salvo con `loading`; lleva el `MouseEvent`. */ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{
+		/** En cada activación del botón o del enlace, salvo con `loading`; lleva el `MouseEvent`. */
+		click: [event: MouseEvent]
+	}>()
 
-	const snippets = defineSnippets<{ /** El icono propio, un `<svg aria-hidden="true">`, cuando no se pasa `icon`. */ default?: [] }>()
+	const snippets = defineSnippets<{
+		/** El icono propio, un `<svg aria-hidden="true">`, cuando no se pasa `icon`. */
+		default?: []
+	}>()
 
 	const classes = computed(() => [
 		'ui-icon-button ui-button--icon',

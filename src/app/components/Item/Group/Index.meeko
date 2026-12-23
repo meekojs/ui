@@ -12,7 +12,10 @@
 
 	const theme = uiTheme('itemGroup', () => ({ class: ownClass }))
 
-	const snippets = defineSnippets<{ /** Las filas de la lista: `<UIItem as="li">`. */ default: [] }>()
+	const snippets = defineSnippets<{
+		/** Las filas de la lista: `<UIItem as="li">`. */
+		default: []
+	}>()
 
 	const tag = computed(() => as ?? 'ul')
 </script>

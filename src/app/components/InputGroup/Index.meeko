@@ -13,7 +13,18 @@
 
 	const theme = uiTheme('inputGroup', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default: []; start?: []; end?: []; top?: []; bottom?: [] }>()
+	const snippets = defineSnippets<{
+		/** El control, en el centro de la caja: un `<UIInput>`, un `<UITextarea>`, un `<select>` o un `<UISelect>`. */
+		default: []
+		/** El complemento al inicio de la línea, antes del control: un texto, un icono o un botón. */
+		start?: []
+		/** El complemento al final de la línea, después del control: un texto, un icono o un botón. */
+		end?: []
+		/** Una fila de todo el ancho encima del control. */
+		top?: []
+		/** Una fila de todo el ancho debajo del control, como la barra de acciones de un área de texto. */
+		bottom?: []
+	}>()
 
 	const rootClass = computed(() => ['ui-component ui-input-group ui-focus-ring', look({ size, radius }, undefined, { size: 'md', radius: 'md' }), theme.ui.base, theme.class])
 </script>

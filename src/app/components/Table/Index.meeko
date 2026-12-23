@@ -9,14 +9,18 @@
 
 	const theme = uiTheme('table', () => props)
 
-	const emit = defineEmits<{ /** Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables. */ rowClick: [row: T] }>()
+	const emit = defineEmits<{
+		/** Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables. */
+		rowClick: [row: T]
+	}>()
 
 	// `cell-<clave>` y `header-<clave>` salen de las claves de T: `value` tiene el tipo de esa columna.
 	const snippets = defineSnippets<
-		/** Las celdas de la columna `<key>`, con la fila y su valor; gana a `cell` y al texto. */
 		{
+			/** Las celdas de la columna `<key>`, con la fila y su valor; gana a `cell` y al texto. */
 			[K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]]
-		} /** La cabecera de la columna `<key>`, con la columna; gana a `header` y a su `label`. */ & {
+		} & {
+			/** La cabecera de la columna `<key>`, con la columna; gana a `header` y a su `label`. */
 			[K in Extract<keyof T, string> as `header-${K}`]?: [column: TableColumn<T>]
 		} & {
 			/** La cabecera de las columnas sin `header-<key>`, en lugar de su `label`. */
