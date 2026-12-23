@@ -79,27 +79,25 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 
 ## Probar un cambio en la documentación antes de publicar
 
-La documentación vive en [meekojs/meeko](https://github.com/meekojs/meeko) e instala `@meekojs/ui` desde npm. Para verla con tu copia, añade allí un `overrides` en `pnpm-workspace.yaml` (con rutas absolutas), ejecuta `pnpm install` y arranca la app con `meeko dev`. No subas ese cambio: deshazlo al terminar, junto con el del lockfile.
+La documentación vive en [meekojs/meeko](https://github.com/meekojs/meeko) e instala `@meekojs/ui` desde npm. Para verla con tu copia, añade las líneas de abajo a los `overrides` del `package.json` de su raíz (con rutas absolutas), ejecuta allí `bun install` y `bun run build:packages`, y arranca la app con `meeko dev`. No subas ese cambio: deshazlo al terminar, junto con el de `bun.lock`.
 
-**Enlace, para editar y ver.** `meeko dev` sirve `src/` directamente, sin construir; `meeko build` usa `dist/`, así que necesita `bun run build`.
+**Enlace, para editar y ver.** `meeko dev` sirve `src/` directamente, sin construir; `meeko build` usa `dist/`, así que necesita `bun run build`. En Windows, los dos repositorios tienen que estar en el mismo disco.
 
-```yaml
-overrides:
-  '@meekojs/ui': link:/ruta/a/ui
-  '@meekojs/meeko': link:/ruta/a/ui/node_modules/@meekojs/meeko
+```json
+"@meekojs/ui": "link:/ruta/a/ui",
+"@meekojs/meeko": "link:/ruta/a/ui/node_modules/@meekojs/meeko"
 ```
 
 La segunda línea es obligatoria: sin ella hay dos copias del núcleo y la página falla con `Missing Meeko context`. A cambio, la web usa el `@meekojs/meeko` instalado aquí, no el de su repositorio.
 
-**Tarball, para la comprobación final.** Es lo que publicaría npm, con el núcleo de aquel repositorio. Tras cada cambio, repite `bun pm pack` y el `pnpm install` de allí.
+**Tarball, para la comprobación final.** Es lo que publicaría npm, con el núcleo de aquel repositorio. Tras cada cambio, repite `bun pm pack` y, allí, `git checkout bun.lock` antes de `bun install`: con el lockfile anterior, Bun conserva el tarball viejo, incluso con `--force`.
 
 ```sh
 bun pm pack --destination /ruta/temporal
 ```
 
-```yaml
-overrides:
-  '@meekojs/ui': file:/ruta/temporal/meekojs-ui-<versión>.tgz
+```json
+"@meekojs/ui": "file:/ruta/temporal/meekojs-ui-<versión>.tgz"
 ```
 
 ## Git
