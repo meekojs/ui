@@ -57,9 +57,10 @@ Compara también los componentes que contienen a los tuyos. Una diferencia sólo
 
 ## Probar
 
-`mise exec -- bun run build` y después `mise exec -- bun test tests/<archivo>.test.mjs --timeout 120000`. Siempre `tests/css-architecture.test.mjs` y `tests/tokens.test.mjs`, y las que mencionen tus componentes (`grep -l`).
+`mise exec -- bun run build` y después `mise exec -- bun test --parallel --timeout 120000 tests/<archivo>.test.mjs`. Sin `--parallel` los archivos comparten proceso y se contaminan: verás fallos en cadena que no son tuyos. Siempre `tests/css-architecture.test.mjs` y `tests/tokens.test.mjs`, y las que mencionen tus componentes (`grep -l`).
 
 - En el HTML se comprueba la clase nueva. El aspecto, en la hoja, con `tests/helpers/ui-sheets.mjs` (`sheetRules`, `styleOf`, `underApp`).
+- Al cambiar una prueba, borra las tablas y auxiliares que dejen de usarse (ESLint los marca).
 - Se conserva la intención de cada prueba. Ninguna se borra sin sustituta. Si una falla por un error del CSS, se arregla el CSS.
 - Las e2e de tus componentes: `mise exec -- node --test tests/<archivo>.e2e.mjs`. Ejecuta las que toquen tus componentes.
 
