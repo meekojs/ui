@@ -176,9 +176,11 @@ void [badgeDefaults, coloredBadge, coloredAlert, coloredToast, coloredLine, colo
 /** The `ui` of each component in ui.defaults is exactly the `ui` prop of the component. */
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Slots<K extends keyof UIDefaults> = NonNullable<UIDefaults[K]>['ui' & keyof NonNullable<UIDefaults[K]>]
+/** The parts of a component in plain CSS are read-only, the slots of a recipe are not: the names and types are what has to match. */
+type Parts<T> = Readonly<NonNullable<T>>
 type SameSlots = [
 	Equal<Slots<'alert'>, UIAlertProps['ui']>,
-	Equal<Slots<'avatar'>, UIAvatarProps['ui']>,
+	Equal<Parts<Slots<'avatar'>>, Parts<UIAvatarProps['ui']>>,
 	Equal<Slots<'badge'>, UIBadgeProps['ui']>,
 	Equal<Slots<'breadcrumb'>, UIBreadcrumbProps['ui']>,
 	Equal<Slots<'card'>, UICardProps['ui']>,
@@ -220,7 +222,7 @@ type SameSlots = [
 	Equal<Slots<'segmentedControl'>, UISegmentedControlProps['ui']>,
 	Equal<Slots<'select'>, UISelectProps<string>['ui']>,
 	Equal<Slots<'settingsModal'>, UISettingsModalProps['ui']>,
-	Equal<Slots<'skeleton'>, UISkeletonProps['ui']>,
+	Equal<Parts<Slots<'skeleton'>>, Parts<UISkeletonProps['ui']>>,
 	Equal<Slots<'slider'>, UISliderProps['ui']>,
 	Equal<Slots<'sparkline'>, UISparklineProps['ui']>,
 	Equal<Slots<'stat'>, UIStatProps['ui']>,

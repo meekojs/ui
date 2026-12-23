@@ -1559,13 +1559,13 @@
 			"group": "actions",
 			"summary": "Key or key combination",
 			"since": "1.15.0",
-			"slots": ["base","key","separator"],
+			"slots": ["base","separator","key"],
 			"attributes": false,
 			"props": [
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"},
-				{"name":"size","type":"sm | md","description":"Tamaño del texto: `sm` o `md`; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md"]},
 				{"name":"keys","type":"readonly string[]","description":"Las teclas de una combinación, por ejemplo `['⌘', 'K']`. Sustituyen al snippet por defecto.","control":"none"},
-				{"name":"separator","type":"string","description":"Texto entre las teclas de una combinación; `\"+\"` por defecto.","default":"+","control":"text"}
+				{"name":"size","type":"sm | md","description":"Tamaño del texto: `sm` o `md`; `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md"]},
+				{"name":"separator","type":"string","description":"Texto entre las teclas de una combinación; `\"+\"` por defecto.","default":"+","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -2324,17 +2324,17 @@
 			"slots": ["base","indicator"],
 			"attributes": true,
 			"props": [
+				{"name":"value","type":"number","description":"Progreso actual, entre 0 y `max` (se acota a ese rango). Sin valor, o con uno que no es finito, la barra es indeterminada.","control":"number"},
+				{"name":"max","type":"number","description":"Valor que corresponde a la barra llena; `100` por defecto. Un valor que no es mayor que 0 se ignora.","default":"100","control":"number"},
+				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto` (el acento de la superficie en la que está); `\"primary\"` por defecto.","default":"primary","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
+				{"name":"thresholds","type":"readonly UIProgressThreshold[]","description":"Colores según el valor: gana el de la `at` más alta que el valor alcanza (`value >= at`), y `color` queda como el de respaldo por debajo del primero y en una barra indeterminada. Sirve para pasar a `warning` o `danger` sin calcular el color fuera.","since":"1.18.0","control":"none","shape":"{at, color}[]"},
+				{"name":"size","type":"sm | md | lg","description":"Altura, de `--ui-progress-height`: `sm` (la mitad), `md` o `lg` (una vez y media); `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
+				{"name":"variant","type":"soft | solid","description":"Tratamiento: `solid` (pista y barra de los pasos 4 y 9 del tono) o `soft` (3 y 8); `\"solid\"` por defecto.","default":"solid","control":"select","options":["soft","solid"]},
 				{"name":"label","type":"string","description":"Nombre accesible de la barra: se pone en su `aria-label` y gana a `aria-label`. Una barra indeterminada que no tiene `label`, `aria-label` ni `aria-labelledby` se llama como el texto de carga integrado.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales de la pista; equivale a `ui.base`.","control":"text"},
 				{"name":"aria-label","type":"string","description":"Nombre accesible de la barra; usa `aria-labelledby` si hay una etiqueta visible.","control":"text"},
 				{"name":"aria-labelledby","type":"string","description":"Identificador del elemento que nombra la barra.","control":"text"},
 				{"name":"aria-valuetext","type":"string","description":"Texto legible del progreso, por ejemplo «3 de 10 archivos».","control":"text"},
-				{"name":"value","type":"number","description":"Progreso actual, entre 0 y `max` (se acota a ese rango). Sin valor, o con uno que no es finito, la barra es indeterminada.","control":"number"},
-				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto` (el acento de la superficie en la que está); `\"primary\"` por defecto.","default":"primary","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
-				{"name":"size","type":"sm | md | lg","description":"Altura, de `--ui-progress-height`: `sm` (la mitad), `md` o `lg` (una vez y media); `\"md\"` por defecto.","default":"md","control":"select","options":["sm","md","lg"]},
-				{"name":"max","type":"number","description":"Valor que corresponde a la barra llena; `100` por defecto. Un valor que no es mayor que 0 se ignora.","default":"100","control":"number"},
-				{"name":"variant","type":"soft | solid","description":"Tratamiento: `solid` (pista y barra de los pasos 4 y 9 del tono) o `soft` (3 y 8); `\"solid\"` por defecto.","default":"solid","control":"select","options":["soft","solid"]},
-				{"name":"thresholds","type":"readonly UIProgressThreshold[]","description":"Colores según el valor: gana el de la `at` más alta que el valor alcanza (`value >= at`), y `color` queda como el de respaldo por debajo del primero y en una barra indeterminada. Sirve para pasar a `warning` o `danger` sin calcular el color fuera.","since":"1.18.0","control":"none","shape":"{at, color}[]"}
+				{"name":"class","type":"string","description":"Clases adicionales de la pista; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [],
@@ -2675,7 +2675,7 @@
 			"group": "structure",
 			"summary": "Loading placeholder",
 			"since": "1.8.0",
-			"slots": ["base","row","line"],
+			"slots": ["base","line","row"],
 			"attributes": false,
 			"props": [
 				{"name":"shape","type":"circle | line | rect | text","description":"Forma: `text` (por defecto) dibuja `lines` líneas; `line` dibuja `lines` líneas (una por defecto) que miden lo que una línea de texto (`1lh`, la del texto que lo rodea) y se tocan entre sí, para que la pantalla no se mueva al llegar el dato; `circle` y `rect` dibujan un único bloque (de los tokens `--ui-skeleton-circle-size` y `--ui-skeleton-rect-height`; cámbialo con `ui.line`) e ignoran `lines` y `widths`.","default":"text","since":"1.16.0","control":"select","options":["circle","line","rect","text"]},

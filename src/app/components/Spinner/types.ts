@@ -1,7 +1,10 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { spinnerTheme, UISpinnerColor, UISpinnerSize } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 
-export type { UISpinnerColor, UISpinnerSize }
+/** Tamaño de un spinner: `sm`, `md` o `lg`. */
+export type UISpinnerSize = 'sm' | 'md' | 'lg'
+/** Color de un spinner: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UISpinnerColor = UIColor
 
 /**
  * Props de `<UISpinner>`, un indicador de carga: el mismo anillo que pinta `UIButton` con `loading`. Se anuncia como
@@ -13,8 +16,8 @@ export type { UISpinnerColor, UISpinnerSize }
  * @since 1.15.0
  * @example `<UISpinner size="lg" color="primary" />`
  */
-export type UISpinnerProps = UIThemeProps<
-	typeof spinnerTheme,
+export type UISpinnerProps = UIPartProps<
+	'base',
 	{
 		/** Lado, de `--ui-spinner-size-sm`, `-md` o `-lg`; `"md"` por defecto. */
 		size?: UISpinnerSize

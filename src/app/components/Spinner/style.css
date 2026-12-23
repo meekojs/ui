@@ -1,0 +1,22 @@
+/* The ring of a busy button on its own (`ui-spinner-ring`). It takes the color of the text around it unless it has a tone. */
+@layer ui.components {
+	.ui-spinner {
+		display: inline-block;
+		vertical-align: middle;
+	}
+	.ui-spinner--size-sm {
+		width: var(--ui-spinner-size-sm);
+		height: var(--ui-spinner-size-sm);
+	}
+	.ui-spinner--size-md {
+		width: var(--ui-spinner-size-md);
+		height: var(--ui-spinner-size-md);
+	}
+	.ui-spinner--size-lg {
+		width: var(--ui-spinner-size-lg);
+		height: var(--ui-spinner-size-lg);
+	}
+	.ui-spinner--color-tone {
+		color: var(--ui-tone-9);
+	}
+}

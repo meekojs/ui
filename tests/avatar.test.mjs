@@ -10,6 +10,7 @@ import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { icons } from '../dist/app/utils/icons.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
@@ -65,8 +66,11 @@ test('UIAvatar without src paints the initials as an image named by name, with t
 	assert.equal(box.attributes.role, 'img')
 	assert.equal(box.attributes['aria-label'], 'Ana Pérez')
 	assert.equal(box.attributes['aria-hidden'], undefined)
-	for (const name of ['size-(--ui-avatar-size-md)', 'text-(length:--ui-avatar-font-size-md)', 'rounded-full', 'bg-tone-3', 'text-tone-11', 'tone-primary']) assert.ok(box.classes.includes(name), name)
-	assert.ok(!box.classes.some((name) => name.startsWith('not-disabled:')), 'an avatar does not react to the pointer')
+	assert.deepEqual(box.classes, ['ui-component', 'ui-avatar', 'ui-variant-soft', 'tone-primary', 'ui-radius-full', 'ui-avatar--size-md'], 'and no ui-interactive: it does not react to the pointer')
+	const rules = await sheetRules('components/Avatar/style.css')
+	assert.ok(underApp(rules))
+	const size = styleOf(rules, '.ui-avatar--size-md')
+	assert.deepEqual([size.width, size.height, size['font-size']], ['var(--ui-avatar-size-md)', 'var(--ui-avatar-size-md)', 'var(--ui-avatar-font-size-md)'])
 	assert.match(html, /<span[^>]*>AP<\/span>$/)
 	assert.doesNotMatch(html, /<img|<svg|undefined/)
 })
@@ -75,8 +79,8 @@ test('UIAvatar of an email shows one letter; label wins as the accessible name; 
 	const html = await render(context, '<UIAvatar name="ana@example.com" label="Tu cuenta" size="sm" radius="md" variant="solid" color="success" class="mine" bind:ui="{ base: \'my-base\' }" />')
 	const box = element(html, 'span')
 	assert.equal(box.attributes['aria-label'], 'Tu cuenta')
-	for (const name of ['size-(--ui-avatar-size-sm)', 'rounded-md', 'bg-tone-9', 'text-tone-contrast', 'tone-success', 'my-base', 'mine']) assert.ok(box.classes.includes(name), name)
-	for (const name of ['rounded-full', 'bg-tone-3', 'tone-primary']) assert.ok(!box.classes.includes(name), name)
+	for (const name of ['ui-avatar--size-sm', 'ui-radius-md', 'ui-variant-solid', 'tone-success', 'my-base', 'mine']) assert.ok(box.classes.includes(name), name)
+	for (const name of ['ui-radius-full', 'ui-variant-soft', 'tone-primary']) assert.ok(!box.classes.includes(name), name)
 	assert.match(html, />A<\/span>$/)
 })
 
@@ -85,10 +89,10 @@ test('UIAvatar without name paints the person glyph, hidden, or the fallback sni
 	const box = element(glyph, 'span')
 	assert.equal(box.attributes.role, undefined)
 	assert.equal(box.attributes['aria-label'], undefined)
-	assert.ok(box.classes.includes('size-(--ui-avatar-size-lg)'))
+	assert.ok(box.classes.includes('ui-avatar--size-lg'))
 	const svg = element(glyph, 'svg')
 	assert.equal(svg.attributes['aria-hidden'], 'true')
-	assert.ok(svg.classes.includes('size-3/5'))
+	assert.ok(svg.classes.includes('ui-avatar__glyph'))
 	assert.match(glyph, new RegExp(`<path d="${icons.person}"`))
 	const fallback = await render(context, '<UIAvatar label="Invitado"><snippet name="fallback"><b>?</b></snippet></UIAvatar>')
 	assert.equal(element(fallback, 'span').attributes['aria-label'], 'Invitado')
@@ -108,7 +112,7 @@ test('UIAvatar with src paints an <img> whose alt is the name, without a role on
 	const image = element(html, 'img')
 	assert.equal(image.attributes.src, '/ana.webp')
 	assert.equal(image.attributes.alt, 'Ana Pérez')
-	for (const name of ['object-cover', 'size-full', 'my-image']) assert.ok(image.classes.includes(name), name)
+	for (const name of ['ui-avatar__image', 'my-image']) assert.ok(image.classes.includes(name), name)
 	// Las iniciales sólo llegan si la imagen falla, al hidratar.
 	assert.doesNotMatch(html, />AP</)
 	const nameless = await render(context, '<UIAvatar src="/x.webp" />')
@@ -132,12 +136,12 @@ test('ui.defaults.avatar gives size, radius, variant, color, class and ui; the i
 	validateDefaults(defaults)
 	const themed = await render(context, '<UIAvatar />', { defaults })
 	const box = element(themed, 'span')
-	for (const name of ['size-(--ui-avatar-size-lg)', 'rounded-md', 'bg-tone-2', 'border-tone-6', 'tone-neutral', 'app-avatar']) assert.ok(box.classes.includes(name), name)
+	for (const name of ['ui-avatar--size-lg', 'ui-radius-md', 'ui-variant-surface', 'tone-neutral', 'app-avatar']) assert.ok(box.classes.includes(name), name)
 	assert.ok(element(themed, 'svg').classes.includes('app-glyph'))
 	const own = await render(context, '<UIAvatar name="Ana" size="sm" radius="full" color="danger" />', { defaults })
-	assert.ok(element(own, 'span').classes.includes('size-(--ui-avatar-size-sm)'))
-	assert.ok(element(own, 'span').classes.includes('rounded-full'))
-	assert.ok(element(own, 'span').classes.includes('bg-tone-2') && element(own, 'span').classes.includes('tone-danger'), 'the color of the instance with the variant of ui.defaults')
+	assert.ok(element(own, 'span').classes.includes('ui-avatar--size-sm'))
+	assert.ok(element(own, 'span').classes.includes('ui-radius-full'))
+	assert.ok(element(own, 'span').classes.includes('ui-variant-surface') && element(own, 'span').classes.includes('tone-danger'), 'the color of the instance with the variant of ui.defaults')
 	assert.throws(() => validateDefaults({ avatar: { shape: 'rounded' } }), /unknown option defaults\.avatar\.shape/)
 	assert.throws(() => validateDefaults({ avatar: { size: 'xl' } }), /invalid defaults\.avatar\.size/)
 	assert.throws(() => validateDefaults({ avatar: { ui: { initials: 'x' } } }), /unknown slot initials in defaults\.avatar\.ui/)

@@ -1,12 +1,11 @@
 <script lang="ts">
 	// <UIKbd>: a key (the default snippet) or a combination (`keys`). A combination is the correct HTML: a <kbd>
-	// that holds one <kbd> per key, with a separator that is hidden from assistive technology. Its look is Kbd/theme.
+	// that holds one <kbd> per key, with a separator that is hidden from assistive technology. Its look is style.css.
 	import { computed } from '@meekojs/meeko'
 
 	import type { KbdSnippets, UIKbdProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { kbdTheme } from './theme'
 
 	const props = defineProps<UIKbdProps>()
 
@@ -15,17 +14,11 @@
 	const snippets = defineSnippets<KbdSnippets>()
 
 	const combo = computed(() => (props.keys?.length ?? 0) > 0)
-	const classes = computed(() =>
-		kbdTheme({
-			size: props.size ?? theme.defaults?.size,
-			combo: combo.value,
-		}),
-	)
 	// One entry per key, with the separator that goes before it: the first one has none.
 	const keys = computed(() => (props.keys ?? []).map((key, index) => ({ key, index })))
 </script>
 
-<template><kbd bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+<template><kbd bind:class="['ui-component ui-kbd', `ui-kbd--size-${props.size ?? theme.defaults?.size ?? 'md'}`, combo.value && 'ui-kbd--combo', theme.ui.base, theme.class]"
 		><template if:when="combo.value"
 			><template
 				each:of="keys.value"
@@ -34,9 +27,9 @@
 				><span
 					if:when="entry.index > 0"
 					aria-hidden="true"
-					bind:class="classes.value.separator({ class: theme.ui.separator })"
+					bind:class="['ui-kbd__separator', theme.ui.separator]"
 					>{props.separator ?? '+'}</span
-				><kbd bind:class="classes.value.key({ class: theme.ui.key })">{entry.key}</kbd></template
+				><kbd bind:class="['ui-kbd__key', theme.ui.key]">{entry.key}</kbd></template
 			></template
 		><render
 			if:when="!combo.value && snippets.default"

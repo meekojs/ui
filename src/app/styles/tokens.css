@@ -356,6 +356,9 @@
 	--ui-skeleton-circle-size: var(--ui-avatar-size-lg);
 	--ui-skeleton-rect-height: 6rem;
 	--ui-kbd-min-width: 1.5em;
+	/* <UIStatusDot pulse>: the ring that spreads from the dot. */
+	--ui-status-dot-ping-duration: 1s;
+	--ui-status-dot-ping-opacity: 0.75;
 	--ui-spinner-size-sm: var(--ui-icon-size-sm);
 	--ui-spinner-size-md: var(--ui-icon-size);
 	--ui-spinner-size-lg: 1.5rem;
@@ -466,6 +469,8 @@
 	--ui-progress-track: var(--ui-color-control-active);
 	--ui-progress-color: var(--ui-color-primary);
 	--ui-progress-indeterminate-width: 40%;
+	/* <UIProgress> without a value and with reduced motion: a full, faded bar. */
+	--ui-progress-still-opacity: 0.5;
 	--ui-progress-duration: 1.4s;
 	/* <meter>: its height, corners and track, and the bar by region: optimum, suboptimum and the worst (even less good) */
 	--ui-meter-height: var(--ui-space-2);

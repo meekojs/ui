@@ -144,7 +144,7 @@ test('a marker is static text, a live status or a separator with a label, and it
 	assert.match(live, /^<div[^>]*\srole="status"/)
 	assert.match(live, /<span[^>]*aria-hidden="true"[^>]*>\s*<span[^>]*><\/span>\s*<span[^>]*><\/span>\s*<span[^>]*><\/span>/)
 	const spinner = await renderComponent(context, 'Marker', '<Component status indicator="spinner" label="Pensando…" />', { also: ['Spinner'] })
-	assert.match(spinner, /<span[^>]*aria-hidden="true"[^>]*class="[^"]*animate/, 'the spinner is decorative')
+	assert.match(spinner, /<span[^>]*aria-hidden="true"[^>]*class="[^"]*ui-spinner-ring/, 'the spinner is decorative')
 	assert.equal([...spinner.matchAll(/role="status"/g)].length, 1, 'one live region, not two')
 	const separator = classesOf(markerTheme({ variant: 'separator' }).base())
 	assert.ok(separator.includes('before:flex-1') && separator.includes('after:flex-1'), 'the recipe of the separator with a label')

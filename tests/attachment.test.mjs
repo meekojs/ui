@@ -150,7 +150,7 @@ test('uploading shows a native <progress> that is determinate with progress, and
 
 test('processing shows a spinner without its own name, and the text of the state', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, 'state="processing"')
-	assert.match(html, /<span aria-hidden="true" class="[^"]*\banimate-spin\b[^"]*"/)
+	assert.match(html, /<span aria-hidden="true" class="[^"]*\bui-spinner-ring\b[^"]*"/)
 	assert.doesNotMatch(html, /role="status"[^>]*aria-label/, 'the spinner is decorative: the text of the state names it')
 	assert.match(html, /<span[^>]*>Procesando…<\/span>/)
 	assert.match(html, /aria-busy="true"/)

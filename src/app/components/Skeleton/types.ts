@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { skeletonTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Marcador de carga: por defecto, líneas de texto; con `shape`, un círculo (un avatar) o un rectángulo (una imagen).
@@ -7,8 +6,8 @@ import type { skeletonTheme } from './theme'
  *
  * @example `<UISkeleton bind:lines="3" bind:widths="['full', 'long', 'short']" />`
  */
-export type UISkeletonProps = UIThemeProps<
-	typeof skeletonTheme,
+export type UISkeletonProps = UIPartProps<
+	'base' | 'row' | 'line',
 	{
 		/**
 		 * Forma: `text` (por defecto) dibuja `lines` líneas; `line` dibuja `lines` líneas (una por defecto) que miden lo que una

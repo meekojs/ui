@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { progressTheme } from '../dist/app/components/Progress/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['Progress'], template, options)
 
@@ -22,8 +22,14 @@ test('UIProgress with a value is a determinate progressbar: its range, its value
 	assert.equal(track.attributes['aria-label'], 'Subida')
 	assert.equal(track.attributes['aria-busy'], undefined)
 	assert.equal(bar.attributes.style, 'width: 42%')
-	for (const name of ['relative', 'w-full', 'overflow-hidden', 'rounded-full', 'tone-primary', 'h-(--ui-progress-height)', 'bg-tone-4']) assert.ok(track.classes.includes(name), name)
-	for (const name of ['h-full', 'rounded-full', 'bg-tone-9', 'transition-[width]', 'motion-reduce:transition-none']) assert.ok(bar.classes.includes(name), name)
+	assert.deepEqual(track.classes, ['ui-component', 'ui-progress', 'tone-primary', 'ui-progress--size-md', 'ui-progress--variant-solid'])
+	assert.deepEqual(bar.classes, ['ui-progress__indicator'])
+	const rules = await sheetRules('components/Progress/style.css')
+	assert.ok(underApp(rules))
+	assert.equal(styleOf(rules, '.ui-progress')['background-color'], 'var(--ui-tone-4)')
+	assert.equal(styleOf(rules, '.ui-progress--size-md').height, 'var(--ui-progress-height)')
+	const moved = styleOf(rules, '.ui-progress__indicator')
+	assert.deepEqual([moved['background-color'], moved.transition], ['var(--ui-tone-9)', 'width var(--ui-duration-base) var(--ui-ease-out)'])
 })
 
 test('UIProgress keeps the value inside 0 and max and ignores a max that is not positive', async (context) => {
@@ -47,18 +53,28 @@ test('UIProgress without a value, or with one that is not a number, is indetermi
 		assert.equal(track.attributes['aria-busy'], 'true')
 		assert.equal(track.attributes['aria-labelledby'], 'title')
 		assert.equal(bar.attributes.style, undefined)
-		for (const name of ['w-(--ui-progress-indeterminate-width)', 'animate-[ui-progress-slide_var(--ui-progress-duration)_var(--ui-ease-in-out)_infinite]']) assert.ok(bar.classes.includes(name), name)
-		for (const name of ['motion-reduce:animate-none', 'motion-reduce:w-full', 'motion-reduce:opacity-50']) assert.ok(bar.classes.includes(name), `${name}: it stands still with reduced motion`)
-		assert.ok(!bar.classes.includes('transition-[width]'))
 	}
+})
+
+test('the indeterminate bar slides, and stands still and faded with reduced motion', async () => {
+	const rules = await sheetRules('components/Progress/style.css')
+	const selector = '.ui-progress[aria-busy] > .ui-progress__indicator'
+	const bar = styleOf(rules, selector)
+	assert.deepEqual([bar.width, bar.transition], ['var(--ui-progress-indeterminate-width)', 'none'])
+	assert.match(bar.animation, /^ui-progress-slide /)
+	const still = rules.find((rule) => rule.selector === selector && rule.media === '(prefers-reduced-motion: reduce)').declarations
+	assert.deepEqual([still.animation, still.width, still.opacity], ['none', '100%', 'var(--ui-progress-still-opacity)'])
 })
 
 test('UIProgress color, size and variant paint the track and the bar with the steps of the tone', async (context) => {
 	const soft = parts(await page(context, '<UIProgress aria-label="x" bind:value="10" color="success" size="lg" variant="soft" />'))
-	for (const name of ['tone-success', 'bg-tone-3', 'h-[calc(var(--ui-progress-height)*1.5)]']) assert.ok(soft.track.classes.includes(name), name)
-	assert.ok(soft.bar.classes.includes('bg-tone-8'))
+	for (const name of ['tone-success', 'ui-progress--variant-soft', 'ui-progress--size-lg']) assert.ok(soft.track.classes.includes(name), name)
+	const rules = await sheetRules('components/Progress/style.css')
+	assert.equal(styleOf(rules, '.ui-progress--variant-soft')['background-color'], 'var(--ui-tone-3)')
+	assert.equal(styleOf(rules, '.ui-progress--variant-soft > .ui-progress__indicator')['background-color'], 'var(--ui-tone-8)')
+	assert.equal(styleOf(rules, '.ui-progress--size-lg').height, 'calc(var(--ui-progress-height) * 1.5)')
 	const small = parts(await page(context, '<UIProgress aria-label="x" bind:value="10" size="sm" color="auto" />'))
-	for (const name of ['tone-auto', 'h-[calc(var(--ui-progress-height)/2)]']) assert.ok(small.track.classes.includes(name), name)
+	for (const name of ['tone-auto', 'ui-progress--size-sm']) assert.ok(small.track.classes.includes(name), name)
 })
 
 test('UIProgress sends the other attributes to the track and merges class, ui.base and ui.indicator', async (context) => {
@@ -82,18 +98,11 @@ test('UIProgress thresholds take the color of the highest `at` the value reaches
 	}
 })
 
-test('the recipe has the slots base and indicator and the indeterminate variant is not a prop', () => {
-	const { base, indicator } = progressTheme({ indeterminate: true })
-	assert.ok(base().includes('overflow-hidden'))
-	assert.ok(indicator().includes('animate-[ui-progress-slide_'))
-	assert.ok(progressTheme().indicator().includes('transition-[width]'))
-})
-
 test('ui.defaults.progress gives color, size, variant, class and ui, the instance wins, and it is validated', async (context) => {
 	const defaults = { progress: { color: 'info', size: 'sm', variant: 'soft', class: 'app-progress', ui: { indicator: 'app-bar' } } }
 	validateDefaults(defaults)
 	const themed = parts(await page(context, '<UIProgress aria-label="x" bind:value="5" />', { defaults }))
-	for (const name of ['tone-info', 'bg-tone-3', 'app-progress']) assert.ok(themed.track.classes.includes(name), name)
+	for (const name of ['tone-info', 'ui-progress--variant-soft', 'app-progress']) assert.ok(themed.track.classes.includes(name), name)
 	assert.ok(themed.bar.classes.includes('app-bar'))
 	assert.ok(parts(await page(context, '<UIProgress aria-label="x" bind:value="5" color="danger" />', { defaults })).track.classes.includes('tone-danger'))
 	assert.throws(() => validateDefaults({ progress: { size: 'xl' } }), /invalid defaults\.progress\.size/)

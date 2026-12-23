@@ -1,0 +1,56 @@
+/* Bars that pulse while the content loads. The keyframes are in styles/feedback.css. */
+@layer ui.components {
+	.ui-skeleton {
+		display: grid;
+		gap: var(--ui-space-3);
+	}
+
+	.ui-skeleton__line {
+		animation: ui-skeleton-pulse var(--ui-skeleton-duration) var(--ui-ease-in-out) infinite alternate;
+		border-radius: var(--ui-radius-sm);
+		background-color: var(--ui-control-active);
+		height: var(--ui-space-4);
+	}
+	.ui-skeleton__line--width-full {
+		width: 100%;
+	}
+	.ui-skeleton__line--width-long {
+		width: var(--ui-skeleton-width-long);
+	}
+	.ui-skeleton__line--width-short {
+		width: var(--ui-skeleton-width-short);
+	}
+	/* The height that its root was given, instead of the one of a line. */
+	.ui-skeleton__line--fill {
+		height: 100%;
+	}
+	.ui-skeleton__line--circle {
+		border-radius: var(--ui-radius-full);
+		width: var(--ui-skeleton-circle-size);
+		height: var(--ui-skeleton-circle-size);
+	}
+	.ui-skeleton__line--rect {
+		border-radius: var(--ui-radius-md);
+		height: var(--ui-skeleton-rect-height);
+	}
+
+	/* `shape="line"`: each row is as tall as a line of the text around it, and they touch. */
+	.ui-skeleton--shape-line {
+		gap: 0;
+	}
+	.ui-skeleton__row {
+		display: flex;
+		align-items: center;
+		height: 1lh;
+	}
+	.ui-skeleton--shape-line .ui-skeleton__line {
+		height: 0.75lh;
+		max-height: 100%;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-skeleton__line {
+			animation: none;
+		}
+	}
+}

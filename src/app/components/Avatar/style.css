@@ -1,0 +1,44 @@
+/* The photo of a person or, without it, their initials or a glyph, in a box of the size of --ui-avatar-size-*. */
+@layer ui.components {
+	.ui-avatar {
+		display: inline-flex;
+		position: relative;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		vertical-align: middle;
+		overflow: hidden;
+		font-weight: var(--ui-font-weight-semibold);
+		line-height: var(--ui-line-height-none);
+		font-family: var(--ui-font-sans);
+		user-select: none;
+		white-space: nowrap;
+	}
+	.ui-avatar--size-sm {
+		width: var(--ui-avatar-size-sm);
+		height: var(--ui-avatar-size-sm);
+		font-size: var(--ui-avatar-font-size-sm);
+	}
+	.ui-avatar--size-md {
+		width: var(--ui-avatar-size-md);
+		height: var(--ui-avatar-size-md);
+		font-size: var(--ui-avatar-font-size-md);
+	}
+	.ui-avatar--size-lg {
+		width: var(--ui-avatar-size-lg);
+		height: var(--ui-avatar-size-lg);
+		font-size: var(--ui-avatar-font-size-lg);
+	}
+
+	.ui-avatar__image {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* The generic person, in proportion to its box. */
+	.ui-avatar__glyph {
+		width: 60%;
+		height: 60%;
+	}
+}
