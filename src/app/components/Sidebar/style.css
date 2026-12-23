@@ -1,0 +1,546 @@
+@import '../../styles/shared/brand.css';
+@import '../../styles/shared/fold.css';
+@import '../../styles/shared/initial-scroll.css';
+@import '../Button/style.css';
+@import '../Avatar/style.css';
+@import '../Spinner/style.css';
+
+/*
+ * The panel of an application shell: it stays under its header and scrolls on its own. Folded it is a rail of icons
+ * (`--collapsible-icon`) or nothing (`--collapsible-offcanvas`), and its width is what changes. Below the `sidebar`
+ * breakpoint the panel leaves and a bar with the button of a <UIDrawer> takes its place. The parts of the rail carry
+ * `--rail`: the drawer and the flyouts are inside the panel too, and they are never folded.
+ */
+@layer ui.components {
+	.ui-sidebar {
+		display: flex;
+		position: sticky;
+		top: var(--ui-sidebar-top);
+		flex-shrink: 0;
+		align-self: flex-start;
+		transition-duration: var(--ui-duration-slow);
+		transition-property: width, visibility;
+		transition-timing-function: var(--ui-ease-out);
+		background-color: var(--ui-surface);
+		width: var(--ui-sidebar-width);
+		height: calc(var(--ui-viewport-height) - var(--ui-sidebar-top));
+		overflow-x: clip;
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-md);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-sidebar--side-start {
+		justify-content: flex-start;
+		border-inline-end: var(--ui-border-width) solid var(--ui-border);
+	}
+	/* After the content in the row, whatever its place in the document: it is the end of the line. */
+	.ui-sidebar--side-end {
+		order: 9999;
+		justify-content: flex-end;
+		border-inline-start: var(--ui-border-width) solid var(--ui-border);
+	}
+	.ui-sidebar--collapsed.ui-sidebar--collapsible-icon {
+		width: var(--ui-sidebar-width-icon);
+	}
+	/* Nothing: the panel leaves the tab order and the reading, and what is beside it takes the room. */
+	.ui-sidebar--collapsed.ui-sidebar--collapsible-offcanvas {
+		visibility: hidden;
+		border-width: 0;
+		width: 0;
+	}
+
+	.ui-sidebar__panel {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		width: var(--ui-sidebar-width);
+		min-width: 0;
+		height: 100%;
+	}
+	.ui-sidebar__panel--rail {
+		width: 100%;
+		overflow: hidden;
+	}
+
+	.ui-sidebar__header {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-2);
+		border-bottom: var(--ui-border-width) solid var(--ui-border);
+		padding-inline: var(--ui-space-3);
+		min-height: var(--ui-header-height);
+
+		&:not(:has(*)) {
+			display: none;
+		}
+	}
+	.ui-sidebar__header--rail {
+		flex-direction: column;
+		justify-content: center;
+		padding: var(--ui-space-2) 0;
+	}
+
+	/* What the app puts in `header`, before the button that folds the panel. */
+	.ui-sidebar__heading {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+	}
+	.ui-sidebar__heading--rail {
+		flex: none;
+	}
+
+	/* The brand and the account share the row with the button that folds the panel. */
+	.ui-sidebar__brand {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: var(--ui-space-1);
+		min-width: 0;
+	}
+	.ui-sidebar__brand--drawer {
+		margin-bottom: var(--ui-space-3);
+	}
+	/* On the rail the account has a row of its own, so the header stays as tall as the top bar. */
+	.ui-sidebar__accounts {
+		display: flex;
+		justify-content: center;
+		padding: var(--ui-space-3) var(--ui-space-2) 0;
+	}
+
+	/* An account or the person who uses the app: the whole row is the trigger of its menu, when it has one. */
+	.ui-sidebar__identity {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color;
+		transition-timing-function: ease;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: var(--ui-space-1) var(--ui-space-2);
+		width: 100%;
+		min-width: 0;
+		min-height: var(--ui-control-height-lg);
+		color: var(--ui-foreground);
+		font-family: inherit;
+		text-align: start;
+
+		&:is(button) {
+			cursor: pointer;
+		}
+		@media (hover: hover) {
+			&:is(button):hover {
+				background-color: var(--ui-hover);
+			}
+		}
+		&[aria-expanded='true'] {
+			background-color: var(--ui-hover);
+		}
+	}
+	.ui-sidebar__identity--rail {
+		flex: none;
+		justify-content: center;
+		padding: 0;
+		width: var(--ui-control-height-lg);
+		height: var(--ui-control-height-lg);
+	}
+	.ui-sidebar__identity-text {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+	.ui-sidebar__identity-name,
+	.ui-sidebar__identity-description {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-sidebar__identity-name {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-sidebar__identity-description {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+	}
+	.ui-sidebar__identity-icon {
+		flex: none;
+		color: var(--ui-foreground-muted);
+	}
+	.ui-sidebar__identity-icon.ui-sidebar__identity-icon--rail {
+		display: none;
+	}
+
+	.ui-sidebar__toggle {
+		display: inline-flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		margin-inline-start: auto;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0;
+		width: var(--ui-control-height-md);
+		height: var(--ui-control-height-md);
+		color: var(--ui-foreground-muted);
+
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--ui-hover);
+				color: var(--ui-foreground);
+			}
+		}
+		@media (pointer: coarse) {
+			width: var(--ui-control-height-lg);
+			height: var(--ui-control-height-lg);
+		}
+		/* The arrow of the icon points the way the panel goes, in both directions of the text. */
+		&:dir(rtl) > svg {
+			scale: -1 1;
+		}
+	}
+	.ui-sidebar__toggle--rail {
+		margin-inline-start: 0;
+	}
+
+	.ui-sidebar__body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-color: transparent transparent;
+		scrollbar-gutter: stable;
+		scrollbar-width: thin;
+
+		&:focus-within {
+			scrollbar-color: var(--ui-color-border-strong) transparent;
+		}
+		@media (hover: hover) {
+			&:hover {
+				scrollbar-color: var(--ui-color-border-strong) transparent;
+			}
+		}
+	}
+
+	.ui-sidebar__nav {
+		display: grid;
+		gap: var(--ui-space-4);
+		padding: var(--ui-space-3);
+	}
+	.ui-sidebar__nav--rail {
+		justify-items: center;
+		padding-inline: var(--ui-space-2);
+	}
+	.ui-sidebar__nav--drawer {
+		padding: 0;
+	}
+
+	.ui-sidebar__group {
+		display: grid;
+		gap: var(--ui-space-1);
+	}
+	.ui-sidebar__group--rail {
+		justify-items: center;
+		width: 100%;
+
+		&:not(:first-child) {
+			border-top: var(--ui-border-width) solid var(--ui-border);
+			padding-top: var(--ui-space-3);
+		}
+	}
+
+	.ui-sidebar__group-title,
+	.ui-sidebar__flyout-title {
+		margin: 0;
+		overflow: hidden;
+		padding: var(--ui-space-1) var(--ui-space-2);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.ui-sidebar__list {
+		display: grid;
+		gap: var(--ui-space-0-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ui-sidebar__list--rail {
+		justify-items: center;
+	}
+
+	.ui-sidebar__item {
+		display: flex;
+		position: relative;
+	}
+
+	.ui-sidebar__link {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: var(--ui-space-2);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: var(--ui-space-1) var(--ui-space-2);
+		min-width: 0;
+		min-height: var(--ui-control-height-md);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+		font-family: inherit;
+		text-align: start;
+		text-decoration: none currentcolor;
+
+		@media (pointer: coarse) {
+			min-height: var(--ui-control-height-lg);
+		}
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--ui-hover);
+				color: var(--ui-foreground);
+			}
+		}
+		&[aria-current] {
+			background-color: var(--ui-accent-3);
+			color: var(--ui-accent-11);
+		}
+	}
+	/* Room for the second action of the row, which sits over its end. */
+	.ui-sidebar__link--action {
+		padding-inline-end: var(--ui-space-8);
+	}
+	.ui-sidebar__link--rail {
+		flex: none;
+		justify-content: center;
+		padding-inline: 0;
+		width: var(--ui-control-height-md);
+		height: var(--ui-control-height-md);
+
+		@media (pointer: coarse) {
+			width: var(--ui-control-height-lg);
+			height: var(--ui-control-height-lg);
+		}
+	}
+
+	/* An item without icon shows its first letter, so that the rail has something to point at. */
+	.ui-sidebar__initial {
+		display: inline-flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		width: var(--ui-icon-size);
+		height: var(--ui-icon-size);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-none);
+		text-transform: uppercase;
+	}
+
+	.ui-sidebar__label {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.ui-sidebar__badge {
+		flex: none;
+		margin-inline-start: auto;
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-control);
+		padding-inline: var(--ui-space-1-5);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-normal);
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-sidebar__badge--rail {
+		display: none;
+	}
+
+	/* A second action of the row (add, more). */
+	.ui-sidebar__action {
+		display: inline-flex;
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-end: var(--ui-space-1);
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		translate: 0 -50%;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background-color: transparent;
+		padding: 0;
+		width: var(--ui-space-6);
+		height: var(--ui-space-6);
+		color: var(--ui-foreground-muted);
+
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--ui-control-hover);
+				color: var(--ui-foreground);
+			}
+		}
+		@media (pointer: coarse) {
+			width: var(--ui-space-8);
+			height: var(--ui-space-8);
+		}
+	}
+	.ui-sidebar__footer {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: var(--ui-space-1);
+		border-top: var(--ui-border-width) solid var(--ui-border);
+		padding: var(--ui-space-3);
+
+		& > :first-child {
+			border-top-width: 0;
+		}
+		&:not(:has(*)) {
+			display: none;
+		}
+	}
+	.ui-sidebar__footer--rail {
+		align-items: center;
+		padding-inline: var(--ui-space-2);
+	}
+
+	/* The bar of the narrow screens, with the button of the drawer. */
+	.ui-sidebar__bar {
+		display: none;
+	}
+
+	/* A submenu: a native <details>. */
+	.ui-sidebar__submenu {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	/* The <summary> of a submenu, or the button of its flyout: the row that holds the current page is in the color of the text. */
+	.ui-sidebar__link.ui-sidebar__summary {
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+		&[data-current] {
+			color: var(--ui-foreground);
+		}
+		&[aria-expanded='true'] {
+			background-color: var(--ui-hover);
+			color: var(--ui-foreground);
+		}
+	}
+	.ui-sidebar__chevron {
+		flex: none;
+		margin-inline-start: auto;
+	}
+	/* The children of an open submenu, under a line that ties them to their parent. */
+	.ui-sidebar__sublist {
+		display: grid;
+		gap: var(--ui-space-0-5);
+		margin: var(--ui-space-0-5) 0 0;
+		margin-inline-start: var(--ui-space-4);
+		border-inline-start: var(--ui-border-width) solid var(--ui-border);
+		padding: 0;
+		padding-inline-start: var(--ui-space-2);
+		list-style: none;
+	}
+
+	.ui-sidebar__flyout {
+		gap: var(--ui-space-0-5);
+		padding: var(--ui-space-1);
+		min-width: var(--ui-sidebar-width);
+
+		&:popover-open {
+			display: grid;
+		}
+	}
+
+	@media (width < 54rem) {
+		/* As specific as the width and the borders of its states. */
+		.ui-sidebar.ui-sidebar.ui-sidebar {
+			display: block;
+			position: static;
+			visibility: visible;
+			border-width: 0;
+			background-color: transparent;
+			width: 100%;
+			height: auto;
+			overflow: visible;
+		}
+		.ui-sidebar__panel {
+			display: none;
+		}
+		.ui-sidebar__bar {
+			display: flex;
+			align-items: center;
+			gap: var(--ui-space-3);
+			border-bottom: var(--ui-border-width) solid var(--ui-border);
+			padding-inline: var(--ui-container-gutter-md);
+			min-height: var(--ui-control-height-lg);
+
+			&:not(:has(*)) {
+				display: none;
+			}
+		}
+		/* Without the bar, a narrow screen keeps nothing of the sidebar in the row: only the drawer, opened from outside. */
+		.ui-sidebar.ui-sidebar.ui-sidebar:not(.ui-sidebar--bar),
+		.ui-sidebar:not(.ui-sidebar--bar) > .ui-sidebar__bar {
+			display: contents;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-sidebar.ui-sidebar,
+		.ui-sidebar__identity.ui-sidebar__identity,
+		.ui-sidebar__toggle.ui-sidebar__toggle,
+		.ui-sidebar__link.ui-sidebar__link,
+		.ui-sidebar__action.ui-sidebar__action {
+			transition: none;
+		}
+	}
+}
+
+/* Below the breakpoint the sidebar paints nothing, also with a `surface` of its own. */
+@layer ui.compose {
+	@media (width < 54rem) {
+		.ui-sidebar.ui-custom-surface {
+			background-color: transparent;
+		}
+	}
+}
+
+/* The menu of an account or of the person is wider and shorter than others, while <UIMenu> reads these variables. */
+@layer ui.compose {
+	.ui-sidebar__identity-menu {
+		--ui-menu-min-width: calc(var(--ui-space-1) * 56);
+		--ui-popover-max-height: calc(var(--ui-space-1) * 80);
+	}
+}

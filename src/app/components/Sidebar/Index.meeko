@@ -9,20 +9,17 @@
 	import type { UISidebarProps, UISidebarSnippets } from './types'
 
 	import { useCurrentPlace } from '../../composables/useCurrentPlace'
-	import { initialScrollMargin } from '../../theme/base/initial-scroll'
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
+	import { buttonClass, look } from '../../utils/look'
 	import { closeWhenWide, offcanvasSidebarWarning, revealCurrentLink, revealCurrentOnChange } from '../../utils/navigation'
-	import { buttonTheme } from '../Button/theme'
-	import { customSurface } from '../Card/theme'
 	import * as Drawer from '../Drawer/Index.meeko'
 	import * as Brand from '../internal/Brand.meeko'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as SidebarAccounts from '../internal/SidebarAccounts.meeko'
 	import * as SidebarGroups from '../internal/SidebarGroups.meeko'
 	import * as SidebarIdentity from '../internal/SidebarIdentity.meeko'
-	import { sidebarTheme } from './theme'
 
 	const props = defineProps<UISidebarProps>({ side: 'start', collapsible: 'icon' })
 
@@ -43,23 +40,27 @@
 	/** Folded for what it looks like: a sidebar that does not fold is never folded, whatever its model says. */
 	const folded = computed(() => collapsed.value && props.collapsible !== 'none')
 	const rail = computed(() => folded.value && props.collapsible === 'icon')
-	const classes = computed(() => sidebarTheme({ side: props.side, collapsed: folded.value, collapsible: props.collapsible, bar: props.bar !== false }))
-	/** The drawer is never folded, whatever the wide panel is. */
-	const drawerClasses = sidebarTheme()
+	const rootClasses = computed(() => [
+		'ui-component ui-sidebar',
+		`ui-sidebar--side-${props.side}`,
+		`ui-sidebar--collapsible-${props.collapsible}`,
+		folded.value && 'ui-sidebar--collapsed',
+		props.bar !== false && 'ui-sidebar--bar',
+	])
 	/** The drawer scrolls its own body, not the one of the sidebar: the margin under the current link goes there too. */
-	const drawerUi = { body: initialScrollMargin }
+	const drawerUi = { body: 'ui-initial-scroll-box' }
 	const label = computed(() => props.label ?? text.label)
 	const toggleLabel = computed(() => (folded.value ? (props.expandLabel ?? text.expand) : (props.collapseLabel ?? text.collapse)))
 	// A group with `only` is in the wide panel (`bar`) or in the narrow drawer (`drawer`), not in both.
 	const panelGroups = computed(() => (props.groups ?? []).filter((group) => group.only !== 'drawer'))
 	const drawerGroups = computed(() => (props.groups ?? []).filter((group) => group.only !== 'bar'))
-	const custom = (): string | undefined => (props.surface ? customSurface : undefined)
+	const custom = (): string => (props.surface ? 'ui-surface ui-custom-surface' : 'ui-surface-neutral')
 
 	// The shortcut: `true` is Ctrl or Cmd + B, a letter is Ctrl or Cmd + that letter.
 	const shortcutKey = computed(() => (props.shortcut === true ? 'b' : typeof props.shortcut === 'string' && props.shortcut !== '' ? props.shortcut.toLowerCase() : undefined))
 	const keyShortcuts = computed(() => (shortcutKey.value ? 'Control+' + shortcutKey.value.toUpperCase() + ' Meta+' + shortcutKey.value.toUpperCase() : undefined))
 
-	// The panel of the wide screens is `max-sidebar:hidden`: whether it is shown says which of the two modes the window is
+	// The panel of the wide screens is hidden below the `sidebar` breakpoint: whether it is shown says which of the two modes the window is
 	// in, with the breakpoint that the stylesheet has and without a copy of it here.
 	const panel = useElementRef('panel')
 
@@ -172,7 +173,7 @@
 	)
 
 	// The button of the bar of the narrow screens: a ghost button with the icon of the menu.
-	const triggerClass = (): string => buttonTheme({ variant: 'ghost', color: 'neutral', size: 'md', iconOnly: true })
+	const triggerClass = (): string => `${buttonClass} ${look(undefined, undefined, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md' })} ui-button--icon`
 
 	/** Until the script loads the button opens it natively, by `command`. From then on the model does, alone: the command would open it again. */
 	function show(event: MouseEvent): void {
@@ -185,7 +186,7 @@
 
 <template>
 	<div
-		bind:class="classes.value.base({ class: [custom(), theme.ui.base, theme.class] })"
+		bind:class="[rootClasses.value, custom(), theme.ui.base, theme.class]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:data-state="folded.value ? 'collapsed' : 'expanded'"
 		bind:data-side="props.side"
@@ -194,12 +195,12 @@
 		<div
 			ref:panel
 			bind:id="panelId()"
-			bind:class="classes.value.panel({ class: theme.ui.panel })"
+			bind:class="['ui-sidebar__panel', rail.value && 'ui-sidebar__panel--rail', theme.ui.panel]"
 		>
-			<div bind:class="classes.value.header({ class: theme.ui.header })">
+			<div bind:class="['ui-sidebar__header', rail.value && 'ui-sidebar__header--rail', theme.ui.header]">
 				<div
 					if:when="snippets.header"
-					bind:class="classes.value.heading({ class: theme.ui.heading })"
+					bind:class="['ui-sidebar__heading', rail.value && 'ui-sidebar__heading--rail', theme.ui.heading]"
 				>
 					<render
 						snippet="snippets.header"
@@ -208,7 +209,7 @@
 				</div>
 				<div
 					if:when="!snippets.header && !folded.value && (props.brand || props.accounts)"
-					bind:class="classes.value.brand({ class: theme.ui.brand })"
+					bind:class="['ui-sidebar__brand', theme.ui.brand]"
 				>
 					<Brand
 						if:when="props.brand && (!props.accounts || props.brand.image)"
@@ -224,7 +225,7 @@
 				<button
 					if:when="props.collapsible !== 'none'"
 					type="button"
-					bind:class="classes.value.toggle({ class: theme.ui.toggle })"
+					bind:class="['ui-sidebar__toggle ui-focus-ring', rail.value && 'ui-sidebar__toggle--rail', theme.ui.toggle]"
 					bind:aria-label="toggleLabel.value"
 					bind:aria-expanded="folded.value ? 'false' : 'true'"
 					bind:aria-controls="panelId()"
@@ -236,7 +237,7 @@
 			</div>
 			<div
 				if:when="!snippets.header && rail.value && props.accounts"
-				bind:class="classes.value.accounts({ class: theme.ui.accounts })"
+				bind:class="['ui-sidebar__accounts', theme.ui.accounts]"
 			>
 				<SidebarAccounts
 					rail
@@ -245,11 +246,11 @@
 					bind:ui="theme.ui"
 				/>
 			</div>
-			<div bind:class="classes.value.body({ class: theme.ui.body })">
+			<div bind:class="['ui-sidebar__body ui-initial-scroll-box', theme.ui.body]">
 				<nav
 					ref:nav
 					bind:aria-label="label.value"
-					bind:class="classes.value.nav({ class: theme.ui.nav })"
+					bind:class="['ui-sidebar__nav ui-initial-scroll', rail.value && 'ui-sidebar__nav--rail', theme.ui.nav]"
 				>
 					<SidebarGroups
 						bind:groups="panelGroups.value"
@@ -288,7 +289,7 @@
 			</div>
 			<div
 				if:when="snippets.footer || props.user"
-				bind:class="classes.value.footer({ class: theme.ui.footer })"
+				bind:class="['ui-sidebar__footer', rail.value && 'ui-sidebar__footer--rail', theme.ui.footer]"
 			>
 				<render
 					if:when="snippets.footer"
@@ -308,7 +309,7 @@
 				/>
 			</div>
 		</div>
-		<div bind:class="classes.value.bar({ class: theme.ui.bar })">
+		<div bind:class="['ui-sidebar__bar', theme.ui.bar]">
 			<Drawer
 				model="open"
 				bind:id="drawerId()"
@@ -366,7 +367,7 @@
 				/>
 				<div
 					if:when="!snippets.header && (props.brand || props.accounts)"
-					bind:class="drawerClasses.brand({ class: ['mb-3', theme.ui.brand] })"
+					bind:class="['ui-sidebar__brand ui-sidebar__brand--drawer', theme.ui.brand]"
 				>
 					<Brand
 						if:when="props.brand && (!props.accounts || props.brand.image)"
@@ -382,7 +383,7 @@
 				<nav
 					bind:id="drawerNavId()"
 					bind:aria-label="label.value"
-					bind:class="drawerClasses.nav({ class: ['p-0', theme.ui.nav] })"
+					bind:class="['ui-sidebar__nav ui-sidebar__nav--drawer ui-initial-scroll', theme.ui.nav]"
 				>
 					<SidebarGroups
 						bind:groups="drawerGroups.value"

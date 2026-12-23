@@ -7,6 +7,7 @@ import { offcanvasSidebarHint } from '../dist/app/utils/navigation.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, tag, tags, wrapperOf } from './helpers/group-render.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const script = `
 	const groups = [
@@ -20,6 +21,9 @@ const script = `
 	const folded = signal(true)
 `
 const desktop = (html) => html.split('<dialog')[0]
+const rules = await sheetRules('components/Sidebar/style.css')
+/** The declarations of a selector below the `sidebar` breakpoint. */
+const narrow = (selector) => Object.assign({}, ...rules.filter((rule) => rule.media === '(width < 54rem)' && rule.selector.includes(selector)).map((rule) => rule.declarations))
 
 test('UISidebar paints a navigation with a titled list per group, aria-current and the buttons of the items', async (context) => {
 	const html = await renderComponent(context, 'Sidebar', '<Component bind:groups="groups" current="/projects" label="Principal" />', { script })
@@ -46,13 +50,14 @@ test('UISidebar paints a navigation with a titled list per group, aria-current a
 	assert.match(desktop(html), /<span[^>]*>\s*12\s*<\/span>/)
 })
 
-test('UISidebar expanded: state, fold button with aria-expanded and aria-controls, and the width of the recipe', async (context) => {
+test('UISidebar expanded: state, fold button with aria-expanded and aria-controls, and the width of an open panel', async (context) => {
 	const html = await renderComponent(context, 'Sidebar', '<Component bind:groups="groups" shortcut />', { script })
 	const root = tag(html, /^<div[^>]*data-state=/)
 	assert.equal(attribute(root, 'data-state'), 'expanded')
 	assert.equal(attribute(root, 'data-side'), 'start')
 	assert.equal(attribute(root, 'data-collapsible'), 'icon')
-	assert.ok(classes(root).includes('w-(--ui-sidebar-width)'))
+	assert.ok(!classes(root).includes('ui-sidebar--collapsed'))
+	assert.equal(styleOf(rules, '.ui-sidebar').width, 'var(--ui-sidebar-width)')
 	const toggle = tag(html, /aria-controls=/)
 	assert.equal(attribute(toggle, 'aria-expanded'), 'true')
 	assert.equal(attribute(toggle, 'aria-label'), 'Plegar la barra lateral')
@@ -66,8 +71,8 @@ test('UISidebar collapsed is a rail the server paints: icons with a tooltip each
 	const html = await renderComponent(context, 'Sidebar', '<Component bind:groups="groups" model:collapsed="folded" />', { script, also: [] })
 	const root = tag(html, /^<div[^>]*data-state=/)
 	assert.equal(attribute(root, 'data-state'), 'collapsed')
-	assert.ok(classes(root).includes('w-(--ui-sidebar-width-icon)'))
-	assert.ok(!classes(root).includes('w-(--ui-sidebar-width)'))
+	assert.ok(classes(root).includes('ui-sidebar--collapsed') && classes(root).includes('ui-sidebar--collapsible-icon'))
+	assert.equal(styleOf(rules, '.ui-sidebar--collapsed.ui-sidebar--collapsible-icon').width, 'var(--ui-sidebar-width-icon)')
 	const toggle = tag(html, /aria-controls=/)
 	assert.equal(attribute(toggle, 'aria-expanded'), 'false')
 	assert.equal(attribute(toggle, 'aria-label'), 'Desplegar la barra lateral')
@@ -87,7 +92,9 @@ test('UISidebar `collapsible`: offcanvas leaves the tab order, none never folds 
 	const off = await renderComponent(context, 'Sidebar', '<Component collapsible="offcanvas" bind:groups="groups" model:collapsed="folded" />', { script })
 	const root = tag(off, /^<div[^>]*data-state=/)
 	assert.equal(attribute(root, 'data-state'), 'collapsed')
-	assert.ok(classes(root).includes('invisible') && classes(root).includes('w-0'))
+	assert.ok(classes(root).includes('ui-sidebar--collapsed') && classes(root).includes('ui-sidebar--collapsible-offcanvas'))
+	const hidden = styleOf(rules, '.ui-sidebar--collapsed.ui-sidebar--collapsible-offcanvas')
+	assert.deepEqual([hidden.visibility, hidden.width], ['hidden', '0'])
 	assert.doesNotMatch(desktop(off), /role="tooltip"/, 'it is not a rail: nothing to point at')
 	const none = await renderComponent(context, 'Sidebar', '<Component collapsible="none" bind:groups="groups" model:collapsed="folded" />', { script })
 	assert.equal(attribute(tag(none, /^<div[^>]*data-state=/), 'data-state'), 'expanded', 'a sidebar that does not fold is never folded')
@@ -98,8 +105,10 @@ test('UISidebar on the end side: the border, the order and the side of the drawe
 	const html = await renderComponent(context, 'Sidebar', '<Component side="end" bind:groups="groups" />', { script })
 	const root = tag(html, /^<div[^>]*data-state=/)
 	assert.equal(attribute(root, 'data-side'), 'end')
-	assert.ok(classes(root).includes('order-last'))
-	assert.ok(classes(root).includes('border-s-ui-border'))
+	assert.ok(classes(root).includes('ui-sidebar--side-end'))
+	const end = styleOf(rules, '.ui-sidebar--side-end')
+	assert.equal(end.order, '9999')
+	assert.equal(end['border-inline-start'], 'var(--ui-border-width) solid var(--ui-border)')
 })
 
 test('UISidebar carries its narrow screens in a UIDrawer with the button that opens it', async (context) => {
@@ -114,19 +123,18 @@ test('UISidebar carries its narrow screens in a UIDrawer with the button that op
 	assert.equal((html.match(/<b[^>]*>Marca<\/b>/g) ?? []).length, 2)
 	assert.equal((html.match(/<i[^>]*>Ana<\/i>/g) ?? []).length, 2)
 	// The bar is only for narrow screens, and the panel only for wide ones.
-	assert.equal(tags(html, /^<div[^>]*class="[^"]*\bmax-sidebar:flex\b/).length, 1)
-	assert.ok(tags(html, /^<div[^>]*class="[^"]*\bmax-sidebar:hidden\b/).length >= 1, 'the panel leaves below the breakpoint')
+	assert.equal(tags(html, /^<div[^>]*class="ui-sidebar__bar\b/).length, 1)
+	assert.equal(tags(html, /^<div[^>]*class="ui-sidebar__panel\b/).length, 1)
+	assert.equal(styleOf(rules, '.ui-sidebar__bar').display, 'none')
+	assert.equal(narrow('.ui-sidebar__bar').display, 'contents')
+	assert.equal(narrow('.ui-sidebar__panel').display, 'none', 'the panel leaves below the breakpoint')
 })
 
 test('the footer of UISidebar draws the only line over it: the first thing in it loses its own top border', async (context) => {
 	const html = await renderComponent(context, 'Sidebar', '<Component bind:groups="groups"><snippet name="footer" params="collapsed"><div class="border-t">Ana</div></snippet></Component>', { script })
-	const footer = tags(html, /^<div[^>]*class="[^"]*\bborder-t-ui-border\b/)[0]
-	assert.ok(classes(footer).includes('border-t-(length:--ui-border-width)'))
-	assert.ok(
-		classes(footer)
-			.map((value) => value.replaceAll('&gt;', '>').replaceAll('&amp;', '&'))
-			.includes('[&>:first-child]:border-t-0'),
-	)
+	assert.equal(tags(html, /^<div[^>]*class="ui-sidebar__footer\b/).length, 1)
+	assert.equal(styleOf(rules, '.ui-sidebar__footer')['border-top'], 'var(--ui-border-width) solid var(--ui-border)')
+	assert.equal(styleOf(rules, '.ui-sidebar__footer > :first-child')['border-top-width'], '0')
 })
 
 test('UISidebar: the icon of an item is a name of the package or a stroke, and a name of a collection draws nothing', async (context) => {
@@ -209,7 +217,8 @@ test('UISidebar submenus are native <details>: open with `open` or with the curr
 	assert.equal(attribute(tag(html, /href="\/profile"/), 'aria-current'), 'page')
 	assert.match(html, /<button[^>]*>\s*<span[^>]*>\s*Salir\s*<\/span>/)
 	assert.ok(tags(html, /^<ul\b/).length >= 4, 'each submenu has a list of its own')
-	assert.ok(classes(tags(html, /^<ul\b/)[1]).includes('border-s-ui-border'))
+	assert.ok(classes(tags(html, /^<ul\b/)[1]).includes('ui-sidebar__sublist'))
+	assert.equal(styleOf(rules, '.ui-sidebar__sublist')['border-inline-start'], 'var(--ui-border-width) solid var(--ui-border)')
 })
 
 test('UISidebar submenus on the rail: a button that opens their children in a popover, without tooltip', async (context) => {
@@ -222,14 +231,15 @@ test('UISidebar submenus on the rail: a button that opens their children in a po
 	assert.equal(attribute(first, 'aria-expanded'), 'false')
 	const flyout = tag(html, new RegExp(`^<span[^>]*id="${attribute(first, 'popovertarget')}"`))
 	assert.equal(attribute(flyout, 'popover'), 'auto')
-	assert.ok(classes(flyout).includes('min-w-(--ui-sidebar-width)'))
+	assert.ok(classes(flyout).includes('ui-sidebar__flyout'))
+	assert.equal(styleOf(rules, '.ui-sidebar__flyout')['min-width'], 'var(--ui-sidebar-width)')
 	// A closed panel must keep the UA display: none of [popover], so the grid only applies while it is open.
-	assert.ok(classes(flyout).includes('open:grid'))
-	assert.ok(!classes(flyout).includes('grid'))
+	assert.equal(styleOf(rules, '.ui-sidebar__flyout:popover-open').display, 'grid')
+	assert.equal(styleOf(rules, '.ui-sidebar__flyout').display, undefined)
 	// Its text stays for a reader on the button, and the flyout repeats it as a title; its children are expanded rows.
 	assert.match(html, /popovertarget=[^>]*>[\s\S]*?<span[^>]*sr-only[^>]*>\s*Ajustes\s*<\/span>/)
 	assert.match(html, /<p aria-hidden="true"[^>]*>\s*Ajustes\s*<\/p>/)
-	assert.ok(!classes(tag(html, /href="\/profile"/)).includes('sr-only'))
+	assert.ok(!classes(tag(html, /href="\/profile"/)).includes('ui-sidebar__link--rail'))
 	assert.match(html, /<span[^>]*>\s*Perfil\s*<\/span>/)
 	// One tooltip per plain item only.
 	assert.equal(tags(html, /role="tooltip"/).length, 1)
@@ -248,11 +258,9 @@ test('UISidebar `bar` false: no button in the row and nothing of the sidebar the
 	assert.doesNotMatch(html, /command="show-modal"/)
 	assert.equal(attribute(tag(html, /^<dialog\b/), 'id'), 'menu-drawer', 'the drawer that a button of the app opens')
 	const root = tag(html, /^<div[^>]*data-state=/)
-	assert.ok(classes(root).includes('max-sidebar:contents'))
-	assert.ok(!classes(root).includes('max-sidebar:block'))
-	const bar = tag(html, /^<div[^>]*class="[^"]*\bnot-has-\[\*\]:max-sidebar:hidden\b/)
-	assert.ok(classes(bar).includes('max-sidebar:contents'))
-	assert.ok(!classes(bar).includes('max-sidebar:flex'))
+	assert.ok(!classes(root).includes('ui-sidebar--bar'))
+	assert.equal(narrow('.ui-sidebar:not(.ui-sidebar--bar) > .ui-sidebar__bar').display, 'contents')
+	assert.equal(narrow('.ui-sidebar.ui-sidebar.ui-sidebar:not(.ui-sidebar--bar)').display, 'contents')
 	assert.ok(sidebarTheme({ bar: false }).base().includes('max-sidebar:contents'))
 	assert.ok(!sidebarTheme().base().includes('max-sidebar:contents'))
 })
@@ -261,7 +269,7 @@ test('an item of UISidebar that opens a new tab carries a notice for screen read
 	const html = await renderComponent(context, 'Sidebar', '<Component bind:groups="groups" />', { script: "const groups = [{ items: [{ label: 'Docs', href: 'https://example.com', target: '_blank' }, { label: 'Inicio', href: '/' }] }]" })
 	const links = tags(desktop(html), /^<a\b/)
 	assert.equal(links.length, 2)
-	assert.match(desktop(html), /Docs<\/span>\s*<span class="sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span><\/a>/)
+	assert.match(desktop(html), /Docs<\/span>\s*<span class="ui-sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span><\/a>/)
 	assert.equal((desktop(html).match(/sr-only/g) ?? []).length, 1)
 })
 
@@ -318,7 +326,7 @@ for (const [name, attributes, seen] of [
 	test(`UISidebar \`brand\` ${name}`, async (context) => {
 		const html = await renderIdentity(context, attributes)
 		assert.ok(html.includes('/logo.svg'))
-		assert.equal(classes(wrapperOf(html, 'Meeko</span>')).includes('sr-only'), !seen)
+		assert.equal(classes(wrapperOf(html, 'Meeko</span>')).includes('ui-sr-only'), !seen)
 	})
 }
 
@@ -337,5 +345,5 @@ test('UISidebar `header` takes the place of the brand and the accounts', async (
 test('UISidebar: the drawer of the narrow screens is never folded, even with the panel folded', async (context) => {
 	const html = await renderComponent(context, 'Sidebar', '<Component model:collapsed="folded" bind:groups="groups" />', { script })
 	const [panel, drawer] = tags(html, /^<nav\b/).map(classes)
-	assert.ok(panel.includes('justify-items-center') && !drawer.includes('justify-items-center'))
+	assert.ok(panel.includes('ui-sidebar__nav--rail') && !drawer.includes('ui-sidebar__nav--rail'))
 })

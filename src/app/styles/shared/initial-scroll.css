@@ -1,0 +1,17 @@
+/*
+ * A navigation that scrolls is first painted with the current link in view, before any script runs: waiting for the
+ * hydration would make the list jump. The selectors are those of `revealCurrentLink`, which does the same in the browsers
+ * without `scroll-initial-target`. The list starts at its top, so aligning the link to the end of its box moves it only
+ * when it would not fit; the box takes `ui-initial-scroll-box` to leave room under the link then.
+ */
+@layer ui.pieces {
+	.ui-initial-scroll a[aria-current]:not([popover] *),
+	.ui-initial-scroll button[data-current] {
+		scroll-initial-target: nearest;
+		scroll-snap-align: end none;
+	}
+
+	.ui-initial-scroll-box {
+		scroll-padding-block-end: var(--ui-space-16);
+	}
+}
