@@ -1,5 +1,4 @@
-import type { UIVariantSlots } from '../../types/theme'
-import type { commandPaletteTheme } from './theme'
+import type { UIParts } from '../../types/theme'
 
 /**
  * En qué punto está la búsqueda de `<UICommandPalette>`. El componente no busca: quien lo usa cambia
@@ -74,7 +73,7 @@ type CommandPaletteKey<T> = T extends object ? keyof T & string : never
  * />
  * ```
  */
-export interface UICommandPaletteProps<T> extends UIVariantSlots<typeof commandPaletteTheme> {
+export interface UICommandPaletteProps<T> extends UIParts<'trigger' | 'base' | 'field' | 'icon' | 'input' | 'close' | 'status' | 'list' | 'row'> {
 	/** Las filas de primer nivel, en orden. */
 	readonly results: readonly T[]
 	/** Estado de la búsqueda; sin él, `ready` con resultados e `idle` sin ellos. */

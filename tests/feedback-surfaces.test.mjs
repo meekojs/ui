@@ -2,14 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { alertTheme } from '../dist/app/components/Alert/theme.js'
-import { commandPaletteTheme } from '../dist/app/components/CommandPalette/theme.js'
-import { drawerTheme } from '../dist/app/components/Drawer/theme.js'
 import { emptyTheme } from '../dist/app/components/Empty/theme.js'
 import { hintTheme } from '../dist/app/components/Hint/theme.js'
 import { localeSuggestionTheme } from '../dist/app/components/LocaleSuggestion/theme.js'
 import { localeSwitcherTheme } from '../dist/app/components/LocaleSwitcher/theme.js'
 import { menuTheme } from '../dist/app/components/Menu/theme.js'
-import { modalTheme } from '../dist/app/components/Modal/theme.js'
 import { popoverTheme } from '../dist/app/components/Popover/theme.js'
 import { tableTheme } from '../dist/app/components/Table/theme.js'
 import { toastTheme } from '../dist/app/components/Toast/theme.js'
@@ -131,30 +128,50 @@ test('the items of a menu: danger and auto are a tone with its steps, neutral re
 	assert.ok(classes(menuTheme().separator()).includes('bg-ui-border') && classes(menuTheme().shortcut()).includes('text-ui-muted'))
 })
 
-test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table is a neutral one', () => {
-	for (const [name, base] of [
-		['modal', modalTheme().base()],
-		['drawer', drawerTheme().base()],
-		['palette', commandPaletteTheme().base()],
-		['suggestion', localeSuggestionTheme().base()],
+test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table is a neutral one', async (context) => {
+	const html = await renderGroup(context, ['Modal', 'Drawer', 'CommandPalette'], '<UIModal title="T" /><UIDrawer title="T" /><UICommandPalette bind:results="[]" />')
+	const dialogs = classesOf(html, 'dialog')
+	assert.equal(dialogs.length, 3)
+	for (const names of dialogs) assert.deepEqual(surfacesOf(names), ['ui-surface-raised'], names.join(' '))
+
+	const [dialog, drawer, palette, modal] = await Promise.all(['styles/shared/dialog.css', 'components/Drawer/style.css', 'components/CommandPalette/style.css', 'components/Modal/style.css'].map(sheetRules))
+	for (const [name, rules, selector] of [
+		['modal and palette', dialog, '.ui-dialog'],
+		['drawer', drawer, '.ui-drawer'],
 	]) {
-		const names = classes(base)
-		assert.deepEqual(surfacesOf(names), ['ui-surface-raised'], name)
-		for (const token of ['bg-ui-surface', 'text-ui-foreground']) assert.ok(names.includes(token), `${name}: ${token}`)
+		const style = styleOf(rules, selector)
+		assert.deepEqual([style['background-color'], style.color], ['var(--ui-surface)', 'var(--ui-foreground)'], name)
 	}
+
+	const suggestion = classes(localeSuggestionTheme().base())
+	assert.deepEqual(surfacesOf(suggestion), ['ui-surface-raised'], 'suggestion')
+	for (const token of ['bg-ui-surface', 'text-ui-foreground']) assert.ok(suggestion.includes(token), `suggestion: ${token}`)
 	assert.deepEqual(surfacesOf(classes(tableTheme().table())), ['ui-surface-neutral'])
 	assert.ok(classes(tableTheme().table()).includes('bg-ui-surface') && classes(tableTheme().bodyRow()).includes('hover:bg-ui-hover'))
 	// The close buttons and the rows read the context, and the options mark the active one with the ring of the context.
-	assert.ok(classes(modalTheme().close()).includes('hover:bg-ui-active') && classes(drawerTheme().close()).includes('hover:bg-ui-hover'))
-	assert.ok(classes(commandPaletteTheme().row()).includes('aria-selected:[box-shadow:var(--ui-option-active-ring)]'))
-	assert.ok(classes(commandPaletteTheme().base()).includes('[&_mark]:bg-ui-accent-soft'))
+	assert.equal(
+		styleOf(
+			modal.filter((rule) => rule.media?.includes('hover')).map(({ media, ...rule }) => rule),
+			'.ui-modal__close:hover',
+		)['background-color'],
+		'var(--ui-active)',
+	)
+	assert.equal(
+		styleOf(
+			drawer.filter((rule) => rule.media?.includes('hover')).map(({ media, ...rule }) => rule),
+			'.ui-drawer__close:hover',
+		)['background-color'],
+		'var(--ui-hover)',
+	)
+	assert.equal(styleOf(palette, ".ui-command-palette__row[aria-selected='true']")['box-shadow'], 'var(--ui-option-active-ring)')
+	assert.equal(styleOf(palette, '.ui-command-palette mark')['background-color'], 'var(--ui-accent-3)')
 	assert.ok(classes(localeSwitcherTheme().link()).includes('[&[aria-current]]:bg-ui-active') && classes(localeSwitcherTheme().base()).includes('border-ui-border'))
 	assert.ok(classes(hintTheme().base()).includes('text-ui-muted'))
 })
 
 test('the recipes of the batch keep no utility of the colors that the context replaced', () => {
 	const old = /(?:^|:)(?:text-text(?:-soft)?|border-border(?:-strong)?|border-control-border|bg-control(?:-hover|-active)?|bg-surface(?:-raised)?|bg-bg(?:-subtle)?|text-primary-text|bg-primary-soft|border-primary|bg-border|outline-ring|outline-\(color:--ui-focus-ring-color\))$/
-	const recipes = { alertTheme: alertTheme(), toastTheme: toastTheme(), modalTheme: modalTheme(), drawerTheme: drawerTheme(), commandPaletteTheme: commandPaletteTheme(), menuTheme: menuTheme(), tableTheme: tableTheme(), emptyTheme: emptyTheme({ layout: 'panel' }), localeSuggestionTheme: localeSuggestionTheme(), localeSwitcherTheme: localeSwitcherTheme(), hintTheme: hintTheme() }
+	const recipes = { alertTheme: alertTheme(), toastTheme: toastTheme(), menuTheme: menuTheme(), tableTheme: tableTheme(), emptyTheme: emptyTheme({ layout: 'panel' }), localeSuggestionTheme: localeSuggestionTheme(), localeSwitcherTheme: localeSwitcherTheme(), hintTheme: hintTheme() }
 	for (const [name, slots] of Object.entries(recipes)) {
 		for (const slot of Object.values(slots)) for (const token of String(slot()).split(' ')) assert.ok(!old.test(token), `${name}: ${token}`)
 	}

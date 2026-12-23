@@ -1072,15 +1072,15 @@
 				{"name":"choose","params":["item"]}
 			],
 			"parts": [
-				{"name":"trigger"},
-				{"name":"base"},
-				{"name":"field"},
-				{"name":"icon"},
-				{"name":"input"},
-				{"name":"close"},
-				{"name":"status"},
-				{"name":"list"},
-				{"name":"row"}
+				{"name":"base","class":"ui-command-palette"},
+				{"name":"input","class":"ui-command-palette__input"},
+				{"name":"list","class":"ui-command-palette__list"},
+				{"name":"icon","class":"ui-command-palette__icon"},
+				{"name":"trigger","class":"ui-command-palette__trigger"},
+				{"name":"status","class":"ui-command-palette__status"},
+				{"name":"row","class":"ui-command-palette__row"},
+				{"name":"field","class":"ui-command-palette__field"},
+				{"name":"close","class":"ui-command-palette__close"}
 			],
 			"variables": []
 		},
@@ -1620,16 +1620,18 @@
 				{"name":"ready","params":[],"since":"2.1.0"}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"trigger"},
-				{"name":"panel"},
-				{"name":"heading"},
-				{"name":"title"},
-				{"name":"close"},
-				{"name":"body"},
-				{"name":"footer"}
+				{"name":"base","class":"ui-drawer"},
+				{"name":"body","class":"ui-drawer__body"},
+				{"name":"footer","class":"ui-drawer__footer"},
+				{"name":"title","class":"ui-drawer__title"},
+				{"name":"trigger","class":"ui-drawer__trigger"},
+				{"name":"panel","class":"ui-drawer__panel"},
+				{"name":"close","class":"ui-drawer__close"},
+				{"name":"heading","class":"ui-drawer__heading"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-drawer-width","default":"19rem"}
+			]
 		},
 		"UIEmpty": {
 			"group": "structure",
@@ -2893,14 +2895,19 @@
 			],
 			"parts": [
 				{"name":"base"},
-				{"name":"heading"},
-				{"name":"title"},
-				{"name":"description"},
-				{"name":"close"},
-				{"name":"body"},
-				{"name":"footer"}
+				{"name":"body","class":"ui-modal__body"},
+				{"name":"footer","class":"ui-modal__footer"},
+				{"name":"title","class":"ui-modal__title"},
+				{"name":"description","class":"ui-modal__description"},
+				{"name":"close","class":"ui-modal__close"},
+				{"name":"heading","class":"ui-modal__heading"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-modal-spinner-from","default":"var(--ui-opacity-hidden)"},
+				{"name":"--ui-modal-width-lg","default":"48rem"},
+				{"name":"--ui-modal-width-md","default":"34rem"},
+				{"name":"--ui-modal-width-sm","default":"26rem"}
+			]
 		},
 		"UINavigationMenu": {
 			"group": "navigation",
@@ -3695,26 +3702,30 @@
 				{"name":"close","params":["reason"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"heading"},
+				{"name":"base","class":"ui-settings-modal"},
+				{"name":"body","class":"ui-settings-modal__body"},
+				{"name":"label","class":"ui-settings-modal__label"},
+				{"name":"link","class":"ui-settings-modal__link"},
+				{"name":"nav","class":"ui-settings-modal__nav"},
 				{"name":"title"},
 				{"name":"description"},
+				{"name":"list","class":"ui-settings-modal__list"},
+				{"name":"item","class":"ui-settings-modal__item"},
+				{"name":"icon","class":"ui-settings-modal__icon"},
+				{"name":"panel","class":"ui-settings-modal__panel"},
+				{"name":"group","class":"ui-settings-modal__group"},
 				{"name":"close"},
-				{"name":"body"},
-				{"name":"nav"},
-				{"name":"group"},
-				{"name":"groupTitle"},
-				{"name":"list"},
-				{"name":"item"},
-				{"name":"link"},
-				{"name":"icon"},
-				{"name":"label"},
-				{"name":"panel"},
-				{"name":"panelHeading"},
-				{"name":"panelTitle"},
-				{"name":"panelDescription"}
+				{"name":"heading","class":"ui-settings-modal__heading"},
+				{"name":"groupTitle","class":"ui-settings-modal__group-title"},
+				{"name":"panelHeading","class":"ui-settings-modal__panel-heading"},
+				{"name":"panelTitle","class":"ui-settings-modal__panel-title"},
+				{"name":"panelDescription","class":"ui-settings-modal__panel-description"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-settings-modal-height","default":"44rem"},
+				{"name":"--ui-settings-modal-nav-width","default":"14rem"},
+				{"name":"--ui-settings-modal-width","default":"60rem"}
+			]
 		},
 		"UISidebar": {
 			"group": "structure",
@@ -4535,7 +4546,7 @@
 			"group": "feedback",
 			"summary": "Guided tour for onboarding: highlights elements of the page one by one with an anchored panel, skips the hidden ones, `storageKey` shows it once",
 			"since": "2.1.0",
-			"notes": "Props de `<UITour>`, un recorrido guiado que resalta, uno tras otro, elementos de la pantalla. Es un `<dialog>` modal: el resto de la página queda inerte y se oscurece, salvo el elemento del paso, que se lleva a la vista si hace falta. `model` lo abre y `model:step` es el paso actual, su posición en `items`; al cerrarse vuelve a `0`. Al abrirse deja fuera los pasos cuyo elemento no está o no se ve (una barra lateral plegada en el móvil), y si no queda ninguno no se abre. `close` dice cómo terminó y en qué paso. El título de cada paso recibe el foco, Escape lo cierra y un clic fuera no. Los textos de los botones son `tour` de `ui.messages`. Su aspecto es la receta `tourTheme` y `ui` añade clases a sus slots: `base`, `highlight`, `panel`, `title`, `description`, `footer`, `progress` y `actions`.",
+			"notes": "Props de `<UITour>`, un recorrido guiado que resalta, uno tras otro, elementos de la pantalla. Es un `<dialog>` modal: el resto de la página queda inerte y se oscurece, salvo el elemento del paso, que se lleva a la vista si hace falta. `model` lo abre y `model:step` es el paso actual, su posición en `items`; al cerrarse vuelve a `0`. Al abrirse deja fuera los pasos cuyo elemento no está o no se ve (una barra lateral plegada en el móvil), y si no queda ninguno no se abre. `close` dice cómo terminó y en qué paso. El título de cada paso recibe el foco, Escape lo cierra y un clic fuera no. Los textos de los botones son `tour` de `ui.messages`. Su aspecto es `style.css` y `ui` añade clases a sus slots: `base`, `highlight`, `panel`, `title`, `description`, `footer`, `progress` y `actions`.",
 			"attributes": false,
 			"props": [
 				{"name":"items","type":"readonly UITourItem[]","description":"Los pasos, en orden.","required":true,"control":"none","shape":"{target?, title, description?, placement?}[]"},
@@ -4553,16 +4564,18 @@
 				{"name":"close","params":["reason","step"]}
 			],
 			"parts": [
-				{"name":"base"},
-				{"name":"highlight"},
-				{"name":"panel"},
-				{"name":"title"},
-				{"name":"description"},
-				{"name":"footer"},
-				{"name":"progress"},
-				{"name":"actions"}
+				{"name":"base","class":"ui-tour"},
+				{"name":"footer","class":"ui-tour__footer"},
+				{"name":"progress","class":"ui-tour__progress"},
+				{"name":"title","class":"ui-tour__title"},
+				{"name":"description","class":"ui-tour__description"},
+				{"name":"panel","class":"ui-tour__panel"},
+				{"name":"actions","class":"ui-tour__actions"},
+				{"name":"highlight","class":"ui-tour__highlight"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-tour-width","default":"22rem"}
+			]
 		},
 		"UITrace": {
 			"group": "conversation",

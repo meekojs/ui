@@ -234,6 +234,7 @@ test('orientation, size and as are classes of the root, and ui and class add to 
 test('the actions of a card are surface buttons and the ones of a row ghost buttons', { timeout: 30_000 }, async (context) => {
 	assert.match(await render(context, 'orientation="card" removable'), /<button[^>]*class="[^"]*\bui-variant-surface\b/)
 	assert.doesNotMatch(await render(context, 'removable'), /<button[^>]*class="[^"]*\bui-variant-surface\b/)
+	assert.match(await render(context, 'removable'), /<button[^>]*class="[^"]*\bui-variant-ghost\b/)
 })
 
 test('a group is a list of attachments: a <ul role="list"> in a column, a grid or a row in a scroll area', { timeout: 30_000 }, async (context) => {

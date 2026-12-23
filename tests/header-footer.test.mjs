@@ -161,9 +161,9 @@ test('UIHeader menuMode="drawer" opens a modal dialog with a title, a close butt
 	// A custom menuLabel names the toggle, the title and the navigation.
 	assert.match(await render(context, '<UIHeader menuMode="drawer" menuLabel="Secciones" bind:items="items" />'), /<h2 [^>]*>Secciones<\/h2>/)
 	// The panel enters by the side of the menu button unless menuSide says otherwise, and ui.menu goes to the dialog.
-	assert.ok(classes(dialog).includes('end-0'), 'menuSide="end" by default')
+	assert.ok(classes(dialog).includes('ui-drawer--side-end'), 'menuSide="end" by default')
 	const start = tag(await render(context, '<UIHeader menuMode="drawer" menuSide="start" bind:ui="{ menu: \'max-w-xs\' }" bind:items="items" />'), /^<dialog/)
-	assert.ok(classes(start).includes('start-0'))
+	assert.ok(classes(start).includes('ui-drawer--side-start'))
 	assert.ok(classes(start).includes('max-w-xs'))
 })
 

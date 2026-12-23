@@ -1,8 +1,7 @@
 import type { ComponentArgs, ComponentName, ReadonlySignal, ResolvedComponent } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIButtonColor } from '../Button/theme'
-import type { modalTheme } from './theme'
 
 /** Nombres de componentes de aplicación que pueden abrirse como modales. */
 export type ModalName = Extract<ComponentName, `Modal${string}`>
@@ -132,8 +131,8 @@ export type ModalDismissReason = 'escape' | 'backdrop' | 'button' | 'native'
  * <UIModal model="open" title="Renombrar" size="sm"><p>Contenido</p></UIModal>
  * ```
  */
-export type UIModalProps = UIThemeProps<
-	typeof modalTheme,
+export type UIModalProps = UIPartProps<
+	'base' | 'heading' | 'title' | 'description' | 'close' | 'body' | 'footer',
 	{
 		/** Nombre accesible del diálogo. */
 		title: string

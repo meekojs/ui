@@ -11,9 +11,7 @@
 	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { icons } from '../../utils/icons'
 	import { commandPaletteCountText, commandPaletteStatusText, uiMessages } from '../../utils/messages'
-	import { customSurface } from '../Card/theme'
 	import * as Icon from '../internal/Icon.meeko'
-	import { commandPaletteTheme } from './theme'
 
 	const props = defineProps<UICommandPaletteProps<T>>()
 
@@ -40,14 +38,13 @@
 	const palette = createCommandPalette<T>(props, { open, query, active }, useId(), { open: () => emit('open'), close: () => emit('close'), choose: (item) => emit('choose', item) })
 	onMounted(() => palette.mount(dialog.value, input.value))
 
-	const classes = commandPaletteTheme()
 	defineExpose({ show: palette.show, hide: palette.hide })
 </script>
 
 <template><button
 		if:when="props.trigger !== false"
 		type="button"
-		bind:class="classes.trigger({ class: [theme.ui.trigger, props.triggerClass] })"
+		bind:class="['ui-command-palette__trigger ui-focus-ring', theme.ui.trigger, props.triggerClass]"
 		bind:aria-label="props.label ?? text.label"
 		on:click="palette.show"
 		><render
@@ -71,15 +68,15 @@
 	><dialog
 		ref:dialog
 		closedby="any"
-		bind:class="classes.base({ class: [props.surface ? customSurface : undefined, theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-command-palette ui-dialog ui-dialog-lock ui-dialog-page', props.surface ? 'ui-surface ui-custom-surface' : 'ui-surface-raised', theme.ui.base, theme.class]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:aria-label="props.label ?? text.label"
 		on:keydown="palette.keydown"
-		><div bind:class="classes.field({ class: theme.ui.field })"
+		><div bind:class="['ui-command-palette__field', theme.ui.field]"
 			><svg
 				viewBox="0 0 24 24"
 				aria-hidden="true"
-				bind:class="classes.icon({ class: theme.ui.icon })"
+				bind:class="['ui-command-palette__icon', theme.ui.icon]"
 				><circle
 					cx="11"
 					cy="11"
@@ -99,15 +96,15 @@
 				bind:aria-expanded="palette.showing.value ? 'true' : 'false'"
 				bind:aria-controls="palette.listId"
 				bind:aria-activedescendant="palette.activeId.value"
-				bind:class="classes.input({ class: theme.ui.input })" /><button
+				bind:class="['ui-command-palette__input', theme.ui.input]" /><button
 				type="button"
-				bind:class="classes.close({ class: theme.ui.close })"
+				bind:class="['ui-command-palette__close ui-focus-ring', theme.ui.close]"
 				bind:aria-label="props.closeLabel ?? text.close"
 				on:click="palette.hide"
 				><kbd aria-hidden="true">Esc</kbd><Icon bind:path="icons.close" /></button></div
 		><div
 			role="status"
-			bind:class="classes.status({ class: theme.ui.status })"
+			bind:class="['ui-command-palette__status', theme.ui.status]"
 			><render
 				if:when="snippets.status && palette.status.value !== 'ready'"
 				snippet="snippets.status"
@@ -115,11 +112,11 @@
 			/><template if:when="!snippets.status && palette.status.value !== 'ready'">{commandPaletteStatusText(text, palette.status.value, query.value.trim())}</template></div
 		><div
 			role="status"
-			class="sr-only"
+			class="ui-sr-only"
 			>{palette.showing.value ? commandPaletteCountText(text, palette.rows.value.length) : ''}</div
 		><ul
 			role="listbox"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-command-palette__list', theme.ui.list]"
 			bind:id="palette.listId"
 			bind:aria-label="props.label ?? text.label"
 			bind:hidden="!palette.showing.value"
@@ -132,7 +129,7 @@
 					is="row.href === undefined ? 'button' : 'a'"
 					role="option"
 					tabindex="-1"
-					bind:class="classes.row({ class: theme.ui.row })"
+					bind:class="['ui-command-palette__row', theme.ui.row]"
 					bind:id="palette.rowId(row.index)"
 					bind:href="row.href"
 					bind:type="row.href === undefined ? 'button' : undefined"

@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { createCommandPalette } from '../dist/app/utils/command-palette.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules } from './helpers/ui-sheets.mjs'
 
 /** A palette with two results, and what its keyboard handler did to the models. */
 function palette() {
@@ -56,8 +57,12 @@ test('the palette closes with Esc or, with a coarse pointer or on a phone, a cro
 	const html = await render('status="ready"')
 	const close = html.match(/<button[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>/g).find((button) => button.includes('Cerrar la búsqueda'))
 	assert.match(close, /<kbd[^>]*>Esc<\/kbd>[\s\S]*<svg/, 'both are in the markup, so nothing flickers on hydration: the style chooses')
-	assert.match(close, /pointer-coarse:\[&amp;&gt;kbd\]:hidden|pointer-coarse:\[&>kbd\]:hidden/)
-	assert.match(close, /max-compact:\[&amp;&gt;kbd\]:hidden|max-compact:\[&>kbd\]:hidden/)
-	assert.match(html, /<div[^>]*role="status"[^>]*class="sr-only"[^>]*>2 resultados<\/div>/)
-	assert.match(await render('status="loading"'), /<div[^>]*role="status"[^>]*class="sr-only"[^>]*><\/div>/, 'nothing to count while it is not ready')
+	assert.match(close, /class="ui-command-palette__close /)
+	const sheet = await sheetRules('components/CommandPalette/style.css')
+	for (const media of ['(pointer: coarse)', '(width < 40rem)']) {
+		const found = sheet.find((rule) => rule.media === media && rule.selector === '.ui-command-palette__close > kbd')
+		assert.equal(found?.declarations.display, 'none', media)
+	}
+	assert.match(html, /<div[^>]*role="status"[^>]*class="ui-sr-only"[^>]*>2 resultados<\/div>/)
+	assert.match(await render('status="loading"'), /<div[^>]*role="status"[^>]*class="ui-sr-only"[^>]*><\/div>/, 'nothing to count while it is not ready')
 })

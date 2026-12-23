@@ -289,6 +289,8 @@ const rawValues = {
 	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
 	'shared/axes.css': ['text-underline-offset: 4px;'],
 	'Button/style.css': ['border: 2px solid currentColor;'],
+	// The group titles of its navigation are only for screen readers on a phone.
+	'SettingsModal/style.css': ['margin: -1px;', 'width: 1px;', 'height: 1px;'],
 	'IconButton/style.css': ['box-shadow: 0 0 0 2px var(--ui-surface);'],
 	'shared/fold.css': ['overflow 0s'],
 	'HoverCard/style.css': ['text-underline-offset: 4px;'],
@@ -380,6 +382,8 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-scroll-area-track',
 		'--ui-link-card-padding',
 		'--ui-modal-depth',
+		'--ui-modal-backdrop-from',
+		'--ui-modal-spinner-from',
 		'--ui-markdown-editor-height',
 		'--ui-toggle-group-gap',
 		'--ui-surface-source',

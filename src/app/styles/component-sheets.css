@@ -2,6 +2,7 @@
 @import '../components/Accordion/style.css';
 @import '../components/AccountSwitcher/style.css';
 @import '../components/Alert/style.css';
+@import '../components/App/style.css';
 @import '../components/AspectRatio/style.css';
 @import '../components/Attachment/Group/style.css';
 @import '../components/Attachment/style.css';
@@ -22,6 +23,7 @@
 @import '../components/Code/style.css';
 @import '../components/CodeBlock/style.css';
 @import '../components/ColorInput/style.css';
+@import '../components/CommandPalette/style.css';
 @import '../components/Composer/style.css';
 @import '../components/Container/style.css';
 @import '../components/Conversations/style.css';
@@ -31,6 +33,7 @@
 @import '../components/DescriptionList/style.css';
 @import '../components/Diff/style.css';
 @import '../components/Disclosure/style.css';
+@import '../components/Drawer/style.css';
 @import '../components/Empty/style.css';
 @import '../components/Field/style.css';
 @import '../components/FieldGroup/style.css';
@@ -61,6 +64,7 @@
 @import '../components/Marker/style.css';
 @import '../components/Message/style.css';
 @import '../components/MessageScroller/style.css';
+@import '../components/Modal/style.css';
 @import '../components/NavigationTabs/style.css';
 @import '../components/NavigationTree/style.css';
 @import '../components/NumberInput/style.css';
@@ -80,6 +84,7 @@
 @import '../components/SectionHeader/style.css';
 @import '../components/SegmentedControl/style.css';
 @import '../components/Separator/style.css';
+@import '../components/SettingsModal/style.css';
 @import '../components/Sidebar/style.css';
 @import '../components/Skeleton/style.css';
 @import '../components/Slider/style.css';
@@ -101,4 +106,5 @@
 @import '../components/Toggle/style.css';
 @import '../components/ToggleGroup/style.css';
 @import '../components/Tooltip/style.css';
+@import '../components/Tour/style.css';
 @import '../components/Trace/style.css';
