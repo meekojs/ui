@@ -9,7 +9,6 @@
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import * as Avatar from '../Avatar/Index.meeko'
 	import * as Badge from '../Badge/Index.meeko'
-	import { conversationsTheme, typingPreview, unreadRow } from '../Conversations/theme'
 	import * as StatusDot from '../StatusDot/Index.meeko'
 	import * as Icon from './Icon.meeko'
 
@@ -25,13 +24,14 @@
 	const unreadLabel = (): string => (unread() === 1 ? text.unreadOne : fillMessage(text.unreadOther, { count: String(unread()) }))
 	/** A muted conversation does not call for attention. */
 	const waiting = (): boolean => unread() > 0 && !props.item.muted
-	const classes = conversationsTheme()
+	/** The classes of a part for a component that takes a string. */
+	const part = (name: string, own: string | undefined): string => (own ? `${name} ${own}` : name)
 </script>
 
 <template>
 	<span
 		if:when="props.picture !== false"
-		bind:class="classes.picture({ class: props.ui?.picture })"
+		bind:class="['ui-conversations__picture', props.ui?.picture]"
 	>
 		<Avatar
 			decorative
@@ -41,43 +41,43 @@
 		<StatusDot
 			if:when="props.item.online"
 			size="lg"
-			bind:class="classes.online({ class: props.ui?.online })"
+			bind:class="part('ui-conversations__online', props.ui?.online)"
 		/>
 	</span>
-	<span bind:class="classes.text({ class: props.ui?.text })">
-		<span bind:class="classes.line({ class: props.ui?.line })">
-			<span bind:class="classes.name({ class: props.ui?.name })">{props.item.label}</span>
+	<span bind:class="['ui-conversations__text', props.ui?.text]">
+		<span bind:class="['ui-conversations__line', props.ui?.line]">
+			<span bind:class="['ui-conversations__name', props.ui?.name]">{props.item.label}</span>
 			<span
 				if:when="props.item.online"
-				class="sr-only"
+				class="ui-sr-only"
 				>{text.online}</span
 			>
 			<time
 				if:when="props.item.time !== undefined"
 				bind:datetime="messageDateTime(props.item.time ?? '')"
-				bind:class="classes.time({ class: [waiting() ? unreadRow.time : undefined, props.ui?.time] })"
+				bind:class="['ui-conversations__time', waiting() && 'ui-conversations__time--unread', props.ui?.time]"
 				>{props.time}</time
 			>
 		</span>
-		<span bind:class="classes.line({ class: props.ui?.line })">
-			<span bind:class="classes.preview({ class: [props.item.typing ? typingPreview : waiting() ? unreadRow.preview : undefined, props.ui?.preview] })">{props.item.typing ? text.typing : (props.item.preview ?? '')}</span>
+		<span bind:class="['ui-conversations__line', props.ui?.line]">
+			<span bind:class="['ui-conversations__preview', props.item.typing ? 'ui-conversations__preview--typing' : waiting() && 'ui-conversations__preview--unread', props.ui?.preview]">{props.item.typing ? text.typing : (props.item.preview ?? '')}</span>
 			<span
 				if:when="props.item.muted || props.item.pinned || unread() > 0"
-				bind:class="classes.marks({ class: props.ui?.marks })"
+				bind:class="['ui-conversations__marks', props.ui?.marks]"
 			>
 				<template if:when="props.item.muted">
 					<Icon
 						bind:path="icons.muted"
-						bind:class="classes.mark({ class: props.ui?.mark })"
+						bind:class="part('ui-conversations__mark', props.ui?.mark)"
 					/>
-					<span class="sr-only">{text.muted}</span>
+					<span class="ui-sr-only">{text.muted}</span>
 				</template>
 				<template if:when="props.item.pinned">
 					<Icon
 						bind:path="icons.pin"
-						bind:class="classes.mark({ class: props.ui?.mark })"
+						bind:class="part('ui-conversations__mark', props.ui?.mark)"
 					/>
-					<span class="sr-only">{text.pinned}</span>
+					<span class="ui-sr-only">{text.pinned}</span>
 				</template>
 				<template if:when="unread() > 0">
 					<span aria-hidden="true">
@@ -88,7 +88,7 @@
 							{shownUnread()}
 						</Badge>
 					</span>
-					<span class="sr-only">{unreadLabel()}</span>
+					<span class="ui-sr-only">{unreadLabel()}</span>
 				</template>
 			</span>
 		</span>

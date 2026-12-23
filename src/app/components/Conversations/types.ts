@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { conversationsTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Una conversación de `<UIConversations>`. Con `href`, o con `to` para una ruta de la aplicación, la fila es un enlace; sin
@@ -84,7 +83,7 @@ export interface UIConversationsSnippets {
  * el modelo `filter`. Con `manual` la lista no filtra: la aplicación busca con ese modelo y pasa los `items`. `loading`, sin
  * `items`, pinta unas filas de carga. El servidor escribe las horas como fecha en UTC (o en `timeZone`) y el navegador las
  * corrige al hidratar. El snippet `actions` pinta, al final de cada fila y fuera de su control, las acciones de esa
- * conversación; `hidePicture` quita la foto. Los demás atributos llegan a la raíz. `ui` añade clases a sus slots: `base`, `search`, `list`, `item`,
+ * conversación; `hidePicture` quita la foto. Los demás atributos llegan a la raíz. `ui` añade clases a sus partes: `base`, `search`, `list`, `item`,
  * `row`, `actions`, `picture`, `online`, `text`, `line`, `name`, `time`, `preview`, `marks`, `mark` y `empty`.
  *
  * @since 2.0.0
@@ -100,8 +99,8 @@ export interface UIConversationsSnippets {
  * ```
  */
 export type UIConversationsProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof conversationsTheme,
+	UIPartProps<
+		'base' | 'search' | 'list' | 'item' | 'row' | 'actions' | 'picture' | 'online' | 'text' | 'line' | 'name' | 'time' | 'preview' | 'marks' | 'mark' | 'empty',
 		{
 			/** Las conversaciones, en orden. */
 			readonly items: readonly UIConversation[]

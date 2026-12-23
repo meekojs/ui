@@ -3,6 +3,9 @@ import test from 'node:test'
 
 import { formatConversationTime } from '../dist/app/utils/message-time.js'
 import { attribute, classes, hydrateGroup, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = () => sheetRules('components/Conversations/style.css')
 
 const items = [
 	{ value: 'ana', label: 'Ana Pérez', preview: '¿Nos vemos a las cinco?', time: '2026-12-04T14:03:00Z', unread: 2 },
@@ -96,9 +99,10 @@ const linkedItems = `[{ value: 'ana', label: 'Ana Pérez', href: '/chats/ana' },
 test('UIConversations: without actions nor `hidePicture` a row keeps its markup and classes', async (context) => {
 	const html = await renderGroup(context, ['Conversations'], list())
 	const [item] = tags(html, /^<li\b/)
-	assert.deepEqual(classes(item), ['flex', 'flex-none', '[contain-intrinsic-block-size:auto_4rem]', '[content-visibility:auto]'])
+	assert.deepEqual(classes(item), ['ui-conversations__item'])
+	assert.equal(styleOf(await sheet(), '.ui-conversations__item')['content-visibility'], 'auto', 'a long list does not paint the rows out of sight')
 	const row = tag(html, /^<button\b/)
-	assert.ok(!classes(row).some((name) => name.includes('conversation')), 'the row does not know about actions')
+	assert.ok(!classes(row).some((name) => name.includes('actions')), 'the row does not know about actions')
 	assert.equal(tags(html, /data-conversation-actions/).length, 0)
 	assert.equal([...html.matchAll(/<li\b[\s\S]*?<\/li>/g)].filter(([row]) => row.includes('Ana Pérez')).length, 1)
 	assert.ok(html.includes('AP'), 'the initials of the picture are painted')
@@ -128,9 +132,15 @@ for (const [name, source] of [
 
 test('UIConversations: the actions show with the pointer, with the focus inside and always on a touch screen', async (context) => {
 	const html = await renderGroup(context, ['Conversations'], list('', actionsSnippet), { script: "const log = signal('')" })
-	const actions = classes(tag(html, /data-conversation-actions/))
-	for (const name of ['opacity-0', 'group-hover/conversation:opacity-100', 'group-focus-within/conversation:opacity-100', 'pointer-coarse:opacity-100', 'motion-reduce:transition-none']) assert.ok(actions.includes(name), name)
-	assert.ok(classes(tag(html, /^<li\b/)).includes('group/conversation'))
+	assert.ok(classes(tag(html, /data-conversation-actions/)).includes('ui-conversations__actions'))
+	assert.ok(classes(tag(html, /^<li\b/)).includes('ui-conversations__item--actions'))
+	const rules = await sheet()
+	const opacity = (selector, media) => rules.find((rule) => rule.selector === selector && rule.media === media)?.declarations.opacity
+	assert.equal(opacity('.ui-conversations__actions'), 'var(--ui-opacity-hidden)')
+	assert.equal(opacity('.ui-conversations__item:hover > .ui-conversations__actions', '(hover: hover)'), 'var(--ui-opacity-visible)')
+	assert.equal(opacity('.ui-conversations__item:focus-within > .ui-conversations__actions'), 'var(--ui-opacity-visible)')
+	assert.equal(opacity('.ui-conversations__actions', '(pointer: coarse)'), 'var(--ui-opacity-visible)')
+	assert.ok(rules.some((rule) => rule.media === '(prefers-reduced-motion: reduce)' && rule.selector.includes('.ui-conversations__actions') && rule.declarations.transition === 'none'))
 })
 
 test('UIConversations: using an action does not choose the conversation nor emit `select`', async (context) => {
@@ -157,7 +167,7 @@ test('UIConversations: an action that is a link of its own does not count as cho
 test('UIConversations: `hidePicture` leaves out the picture and the dot, and the row keeps its name and its marks', async (context) => {
 	const html = await renderGroup(context, ['Conversations'], list('hidePicture'))
 	assert.ok(!html.includes('AP</span>'), 'no initials')
-	assert.equal(tags(html, /class="[^"]*\brelative\b[^"]*\bflex-none\b/).length, 0, 'no box of the picture')
+	assert.equal(tags(html, /class="ui-conversations__picture/).length, 0, 'no box of the picture')
 	const [ana, , luis] = rows(html)
 	assert.match(ana, /^Ana Pérez .*2 mensajes sin leer$/)
 	assert.match(luis, /^Luis En línea .*Escribiendo…$/, 'who is online is still said to a screen reader')

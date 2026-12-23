@@ -847,7 +847,7 @@
 			"group": "conversation",
 			"summary": "Chat list: picture, name, time, last message, unread count, search",
 			"since": "2.0.0",
-			"slots": ["base","search","list","item","row","actions","picture","online","text","line","name","time","preview","marks","mark","empty"],
+			"slots": ["base","mark","picture","search","time","line","text","name","list","item","actions","row","empty","online","preview","marks"],
 			"attributes": true,
 			"props": [
 				{"name":"items","type":"readonly UIConversation[]","description":"Las conversaciones, en orden.","required":true,"control":"none"},
