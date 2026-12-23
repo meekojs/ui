@@ -48,6 +48,53 @@ export function guardTailwind(plugins: readonly VitePlugin[]): VitePlugin[] {
 	})
 }
 
+/** Un hook `transform` de Vite, escrito como objeto con su filtro. */
+type TransformHook = { readonly handler: (this: unknown, code: string, id: string) => unknown }
+
+/**
+ * Los plugins de `@tailwindcss/vite`, sin perder un guardado en `meeko dev`. Tailwind decide si vuelve a
+ * compilar una hoja por la fecha del archivo, no por el código que recibe: si un guardado llega entre la
+ * lectura de Vite y esa consulta, anota la fecha nueva con el código anterior y el último guardado no se
+ * ve hasta el siguiente. Aquí cada código distinto de una hoja estrena su instancia, que cuesta lo mismo
+ * porque Tailwind ya rehace su compilador en cada cambio; con el mismo código se conserva, y sigue las
+ * fechas de lo que la hoja importa.
+ *
+ * @param create - Crea una instancia: `tailwindcss()` de `@tailwindcss/vite`.
+ */
+function recompileOnChange(create: () => VitePlugin[]): VitePlugin[] {
+	const sheets = new Map<string, { readonly code: string; readonly handler: Promise<TransformHook['handler']> }>()
+	let config: unknown
+	const compiler = async (name: string): Promise<TransformHook['handler']> => {
+		const plugins = create()
+		for (const { configResolved } of plugins) if (typeof configResolved === 'function') await configResolved(config)
+		return (plugins.find((plugin) => plugin.name === name)!.transform as TransformHook).handler
+	}
+	return create().map((plugin) => {
+		if (plugin.name === `${tailwindPrefix}scan`)
+			return {
+				...plugin,
+				configResolved(resolved: unknown) {
+					config = resolved
+					sheets.clear()
+					return (plugin.configResolved as (config: unknown) => unknown)(resolved)
+				},
+			}
+		if (plugin.name !== `${tailwindPrefix}generate:serve`) return plugin
+		return {
+			...plugin,
+			transform: {
+				...(plugin.transform as TransformHook),
+				async handler(this: { readonly environment?: { readonly name: string } }, code: string, id: string) {
+					const key = `${this.environment?.name}:${id}`
+					let sheet = sheets.get(key)
+					if (sheet?.code !== code) sheets.set(key, (sheet = { code, handler: compiler(plugin.name) }))
+					return (await sheet!.handler).call(this, code, id)
+				},
+			},
+		}
+	})
+}
+
 /**
  * Los plugins de `@tailwindcss/vite`, protegidos con {@link guardTailwind}, como una entrada de `plugins`
  * que Vite espera: el paquete y sus binarios nativos se cargan sólo cuando Vite resuelve una
@@ -58,7 +105,7 @@ export function guardTailwind(plugins: readonly VitePlugin[]): VitePlugin[] {
 export function tailwindPlugins(): PromiseLike<VitePlugin[]> {
 	return {
 		then(resolve, reject) {
-			return import('@tailwindcss/vite').then(({ default: tailwind }) => guardTailwind(tailwind() as unknown as VitePlugin[])).then(resolve, reject)
+			return import('@tailwindcss/vite').then(({ default: tailwind }) => guardTailwind(recompileOnChange(() => tailwind() as unknown as VitePlugin[]))).then(resolve, reject)
 		},
 	}
 }
