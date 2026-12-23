@@ -2,9 +2,9 @@ import { createRoot } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { toastTheme } from '../dist/app/components/Toast/theme.js'
 import { createToastManager, installToastPlugin, resolveToastMax, toastMax, useToast, useToastHost } from '../dist/app/composables/useToast.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
+import { sheetRules } from './helpers/ui-sheets.mjs'
 
 function app(side = 'client') {
 	const values = new Map()
@@ -143,9 +143,11 @@ test('add keeps title, description and the text shortcut in the entry as they ca
 	})
 })
 
-test('the toast recipe has title and description slots, and bolds the title only when a description follows it', () => {
-	const { message, title, description } = toastTheme()
-	assert.ok(message() && title() && description())
-	assert.ok(title().includes('[&:has(+p)]:font-semibold'))
-	assert.ok(!description().includes('font-semibold'))
+test('a toast bolds its title only when a description follows it', async () => {
+	const rules = await sheetRules('components/Toast/style.css')
+	const bold = rules.filter(({ declarations }) => declarations['font-weight'])
+	assert.deepEqual(
+		bold.map(({ selector }) => selector),
+		['.ui-toast .ui-notice__title:has(+ p)'],
+	)
 })

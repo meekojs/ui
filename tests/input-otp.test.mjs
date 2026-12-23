@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { inputOtpTheme } from '../dist/app/components/InputOTP/theme.js'
 import { otpAccepts, otpClean, otpClickSelection, otpGroups, otpInputMode, otpLength, otpNativePattern, otpPaste, otpSelection, otpSlotAt } from '../dist/app/utils/input-otp.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
+const sheet = await sheetRules('components/InputOTP/style.css')
 const page = (context, template, options) => render(context, ['InputOTP'], template, options)
 const count = (html, pattern) => [...html.matchAll(pattern)].length
 
@@ -115,10 +116,11 @@ test('the control is one real input with the attributes of a one-time code, and 
 	assert.match(html, /<div aria-hidden="true"/, 'the boxes are hidden from assistive technology')
 	assert.equal(count(html, /data-otp-slot/g), 6)
 	// Before hydrating the input is a plain field as wide as the boxes, which wait invisible.
-	for (const name of ['absolute', 'inset-0', 'size-full', 'text-center', 'bg-ui-field', 'border-ui-border-strong']) assert.ok(input.classes.includes(name), name)
-	assert.ok(!input.classes.includes('opacity-0'))
-	assert.ok(element(html, 'div').classes.includes('relative'))
-	assert.match(html, /<div aria-hidden="true" class="[^"]*\binvisible\b/)
+	for (const name of ['ui-input-otp__input', 'ui-input', 'ui-variant-outline', 'ui-tone-neutral']) assert.ok(input.classes.includes(name), name)
+	assert.ok(element(html, 'div').classes.includes('ui-input-otp'))
+	assert.doesNotMatch(element(html, 'div').tag, /data-ready/)
+	assert.equal(styleOf(sheet, '.ui-input-otp:not([data-ready]) .ui-input-otp__groups').visibility, 'hidden')
+	assert.equal(styleOf(sheet, '.ui-input-otp[data-ready] .ui-input-otp__input').opacity, 'var(--ui-opacity-hidden)', 'once hydrated the input is transparent and the boxes show the value')
 })
 
 test('the value is in the input and in the boxes, one character each, and a full code has no caret', async (context) => {
@@ -138,8 +140,8 @@ test('`groups` draw a line between the groups and set the length, and `alphanume
 	assert.equal(input.attributes.maxlength, '5')
 	assert.equal(input.attributes.inputmode, 'text')
 	assert.equal(input.attributes.pattern, '[A-Za-z0-9]{5}')
-	assert.equal(count(html, /\bw-3\b[^"]*"/g), 1, 'one separator between two groups')
-	assert.equal(count(html, /class="flex items-center gap-2(?: invisible)?"/g), 3, 'the box of the groups and the two groups')
+	assert.equal(count(html, /class="ui-input-otp__separator"/g), 1, 'one separator between two groups')
+	assert.equal(count(html, /class="ui-input-otp__groups?"/g), 3, 'the box of the groups and the two groups')
 	const own = await page(context, `<UIInputOTP bind:length="4" pattern="[A-F0-9]" />`)
 	assert.equal(count(own, /data-otp-slot/g), 4)
 	assert.equal(element(own, 'input').attributes.pattern, '[A-F0-9]{4}')
@@ -153,18 +155,16 @@ test('`invalid` marks the input and the boxes, `describedBy` and the native attr
 	assert.equal(input.attributes['aria-describedby'], 'otp-error')
 	assert.ok('required' in input.attributes && 'disabled' in input.attributes)
 	assert.equal(input.attributes.autocomplete, 'off')
-	assert.match(html, /<span[^>]*data-otp-slot[^>]*class="[^"]*\bborder-ui-invalid\b/)
-	assert.match(element(html, 'div').tag, /has-disabled:opacity-\(--ui-opacity-disabled\)/)
+	assert.equal(styleOf(sheet, ".ui-input-otp:has([aria-invalid='true']) .ui-input-otp__slot")['border-color'], 'var(--ui-invalid)')
+	assert.equal(styleOf(sheet, '.ui-input-otp:has(:disabled)').opacity, 'var(--ui-opacity-disabled)')
 })
 
-test('size sets the side of the boxes from the heights of the controls', () => {
-	assert.ok(inputOtpTheme({ size: 'sm' }).slot().includes('size-(--ui-control-height-sm)'))
-	assert.ok(inputOtpTheme().slot().includes('size-(--ui-control-height-md)'))
-	assert.ok(inputOtpTheme({ size: 'lg' }).slot().includes('size-(--ui-control-height-lg)'))
-	assert.ok(inputOtpTheme({ ready: true }).input().includes('opacity-0'), 'once hydrated the input is transparent and the boxes show the value')
-	assert.ok(!inputOtpTheme({ ready: false }).input().includes('opacity-0'))
-	assert.match(inputOtpTheme().caret(), /ui-input-otp-caret/)
-	assert.ok(inputOtpTheme().slot().includes('data-[active=true]:outline-ui-focus'), 'the active box takes the focus ring')
+test('size sets the side of the boxes from the heights of the controls', async (context) => {
+	assert.match(await page(context, '<UIInputOTP />'), /^<div class="ui-component ui-input-otp ui-size-md"/)
+	assert.match(await page(context, '<UIInputOTP size="sm" />'), /^<div class="ui-component ui-input-otp ui-size-sm"/)
+	for (const side of ['width', 'height']) assert.equal(styleOf(sheet, '.ui-input-otp__slot')[side], 'var(--_size-height)')
+	assert.match(styleOf(sheet, '.ui-input-otp__caret::after').animation, /^ui-input-otp-caret /)
+	assert.match(styleOf(sheet, ".ui-input-otp .ui-input-otp__slot[data-active='true']").outline, /var\(--ui-focus\)$/, 'the active box takes the focus ring')
 })
 
 test('ui.defaults.inputOtp gives class, ui and size, and is validated', async (context) => {
@@ -172,7 +172,8 @@ test('ui.defaults.inputOtp gives class, ui and size, and is validated', async (c
 	validateDefaults(defaults)
 	const html = await page(context, '<UIInputOTP />', { defaults })
 	assert.match(html, /^<div class="[^"]*\bapp-otp\b/)
-	assert.match(html, /<span[^>]*data-otp-slot[^>]*class="[^"]*\bsize-\(--ui-control-height-lg\)[^"]* app-slot/)
+	assert.match(html, /^<div class="[^"]*\bui-size-lg\b/)
+	assert.match(html, /<span[^>]*data-otp-slot[^>]*class="[^"]*\bui-input-otp__slot\b[^"]* app-slot/)
 	assert.throws(() => validateDefaults({ inputOtp: { size: 'huge' } }), /size/)
 	assert.throws(() => validateDefaults({ inputOtp: { ui: { nope: 'x' } } }), /nope/)
 })

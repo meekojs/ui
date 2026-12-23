@@ -1,21 +1,23 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { FirstWeekday } from '../../utils/calendar'
-import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/theme'
+import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 import type { PopoverPlacement } from '../Popover/types'
-import type { datePickerTheme } from './theme'
 
 /**
- * Props de `<UIDatePicker>`, un campo de fecha con un calendario propio: un `<UIDateField>` segmentado (se envía con `name`
- * y valida `min`, `max` y `required` en el formulario) más, al final del campo, un botón que abre un `<UICalendar>` en un
- * `<UIPopover>`. Sin JavaScript la fecha se ve pero no se edita, y el botón espera invisible. El valor es un texto
- * `YYYY-MM-DD` (o `''`), el mismo formato que el de `<UICalendar>` y `<UIDateRange>`, y se enlaza con `model`. Elegir una
- * fecha en el calendario la escribe en el campo, cierra el popover y devuelve el foco al botón; `Esc` lo cierra y también
- * lo devuelve. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor,
- * `aria-invalid` y `aria-describedby`. El aspecto del campo es la receta `inputTheme` (`variant`, `color`, `size` y `radius`).
- * Para un rango, `<UIDateRange>` o `<UICalendar mode="range">`.
+ * `<UIDatePicker>` es un campo de fecha que se escribe por segmentos, como `<UIDateField>`, con un botón que abre un
+ * `<UICalendar>`. Si basta con escribirla (una fecha de nacimiento), usa `<UIDateField>`; para un rango,
+ * `<UIDateRange>`, y para un calendario siempre a la vista, `<UICalendar>`.
+ *
+ * El valor es un texto `YYYY-MM-DD` o `''` y se enlaza con `model`, o con `bind:field` a `useForm`; con `name` se envía
+ * con el `<form>`, que valida `min`, `max` y `required`. Sin JavaScript la fecha se ve pero no se edita, y el botón
+ * espera invisible. Con `disabled` o `readonly`, el botón se desactiva. El calendario se coloca donde quepa.
+ *
+ * **Accesibilidad.** El botón abre un diálogo: el foco entra en la fecha elegida o la de partida del calendario, con su
+ * teclado. Elegir una fecha la escribe en el campo, cierra y devuelve el foco al botón; `Esc` también cierra y lo
+ * devuelve, y un clic fuera cierra. Da nombre al campo con `<UIField>` o `aria-label`.
  *
  * @since 1.15.0
  * @example
@@ -29,8 +31,8 @@ import type { datePickerTheme } from './theme'
  * ```
  */
 export type UIDatePickerProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | 'class'> &
-	UIThemeProps<
-		typeof datePickerTheme,
+	UIPartProps<
+		'base' | 'input' | 'trigger' | 'popover',
 		{
 			/** Tratamiento visual del campo: `outline` (por defecto), `surface`, `soft` o `ghost`, como en `<UIInput>`. */
 			variant?: UIInputVariant
@@ -42,7 +44,7 @@ export type UIDatePickerProps = Omit<ElementAttributes<'input'>, 'type' | 'value
 			radius?: UIInputRadius
 			/** Marca el campo como inválido. */
 			invalid?: boolean
-			/** Identificadores de los mensajes de ayuda. */
+			/** `id` de los textos que describen el campo (`aria-describedby`). */
 			describedBy?: string
 			/** El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props. */
 			field?: UIFormField<string>

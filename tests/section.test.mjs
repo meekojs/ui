@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 /** Renders <UISection> with `attributes`, in SSR, and returns its root and its container box. */
 async function render(context, attributes = '', defaults) {
@@ -38,51 +39,54 @@ test('UISection: padding sets the vertical space for both edges, md by default',
 		['padding="xl"', 'xl'],
 	]) {
 		const { root } = await render(context, attributes)
-		const own = classes(root)
-		for (const [prefix, screen] of [
-			['', 'phone'],
-			['tablet:', 'tablet'],
-			['desktop:', 'desktop'],
+		assert.ok(classes(root).includes(`ui-section--padding-${step}`), attributes)
+		const rules = await sheetRules('components/Section/style.css')
+		assert.ok(underApp(rules))
+		const values = rules.filter(({ selector }) => selector === `.ui-section--padding-${step}`).map(({ media, declarations }) => [media, declarations['--ui-section-padding']])
+		assert.deepEqual(values, [
+			[undefined, `var(--ui-section-padding-${step}-phone)`],
+			['(min-width: 48rem)', `var(--ui-section-padding-${step}-tablet)`],
+			['(min-width: 75rem)', `var(--ui-section-padding-${step}-desktop)`],
 		])
-			assert.ok(own.includes(`${prefix}[--ui-section-padding:var(--ui-section-padding-${step}-${screen})]`), `${attributes}: ${prefix}`)
-		assert.ok(own.includes('pt-(--ui-section-padding)') && own.includes('pb-(--ui-section-padding)'), attributes)
-		assert.ok(own.includes('w-full'), 'the band is as wide as its parent')
+		const band = styleOf(rules, '.ui-section')
+		assert.deepEqual([band['padding-block'], band.width], ['var(--ui-section-padding)', '100%'], 'the band is as wide as its parent')
 	}
 	const { root } = await render(context, 'padding="none"')
-	assert.ok(classes(root).includes('[--ui-section-padding:calc(var(--ui-space-1)*0)]'))
-	assert.ok(!classes(root).some((value) => value.startsWith('tablet:') || value.startsWith('desktop:')), 'no step grows with the screen')
+	assert.ok(classes(root).includes('ui-section--padding-none'))
+	const rules = await sheetRules('components/Section/style.css')
+	assert.equal(rules.filter(({ selector }) => selector === '.ui-section--padding-none').length, 1, 'no step grows with the screen')
 })
 
-test('UISection: width and gutter reach the container with the classes of containerTheme', async (context) => {
+test('UISection: width and gutter reach the container with the classes of <UIContainer>', async (context) => {
 	const defaults = (await render(context)).container
-	assert.deepEqual(
-		['mx-auto', 'w-full', '[--ui-container-size:var(--ui-container-max-width,var(--ui-container-xl))]', '[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-md))]'].filter((value) => !classes(defaults).includes(value)),
-		[],
-	)
+	assert.deepEqual(classes(defaults), ['ui-container', 'ui-container--width-xl', 'ui-container--gutter-md', 'ui-section__container'])
 	for (const [attributes, size, gutter] of [
-		['width="2xl"', '[--ui-container-size:var(--ui-container-max-width,var(--ui-container-2xl))]', '[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-md))]'],
-		['width="sm" gutter="lg"', '[--ui-container-size:var(--ui-container-max-width,var(--ui-container-sm))]', '[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-lg))]'],
-		['gutter="none"', '[--ui-container-size:var(--ui-container-max-width,var(--ui-container-xl))]', '[--ui-container-padding:var(--ui-container-gutter,calc(var(--ui-space-1)*0))]'],
+		['width="2xl"', '2xl', 'md'],
+		['width="sm" gutter="lg"', 'sm', 'lg'],
+		['gutter="none"', 'xl', 'none'],
 	]) {
 		const { root, container } = await render(context, attributes)
-		assert.ok(classes(container).includes(size) && classes(container).includes(gutter), attributes)
-		assert.ok(!classes(root).some((value) => value.startsWith('max-w-') || value.startsWith('px-')), 'the band has no width or side margin')
+		assert.ok(classes(container).includes(`ui-container--width-${size}`) && classes(container).includes(`ui-container--gutter-${gutter}`), attributes)
+		assert.ok(!classes(root).some((value) => value.startsWith('ui-container')), 'the band has no width or side margin')
 	}
 })
 
 test('UISection: variant paints the band, and surface takes over with its own source', async (context) => {
 	for (const [attributes, present, absent] of [
-		['', [], ['ui-surface-neutral', 'tone-primary', 'ui-surface-solid', 'ui-surface']],
+		['', [], ['ui-surface-neutral', 'ui-tone-primary', 'ui-surface-solid', 'ui-surface']],
 		['variant="muted"', ['ui-surface-neutral'], ['ui-surface-solid', 'ui-surface']],
-		['variant="accent"', ['tone-primary', 'ui-surface-solid'], ['ui-surface-neutral', 'ui-surface']],
-		['variant="inverse"', ['ui-surface', 'bg-ui-surface', '[--ui-surface-source:var(--ui-color-text)]'], ['ui-surface-neutral', 'ui-surface-solid']],
-		['variant="muted" surface="#0f172a"', ['ui-surface', 'bg-ui-surface'], ['ui-surface-neutral', 'ui-surface-solid']],
-		['variant="accent" surface="oklch(0.4 0.1 250)"', ['ui-surface'], ['ui-surface-solid', 'tone-primary']],
+		['variant="accent"', ['ui-tone-primary', 'ui-surface-solid'], ['ui-surface-neutral', 'ui-surface']],
+		['variant="inverse"', ['ui-surface', 'ui-section--variant-inverse'], ['ui-surface-neutral', 'ui-surface-solid']],
+		['variant="muted" surface="#0f172a"', ['ui-surface'], ['ui-surface-solid']],
+		['variant="accent" surface="oklch(0.4 0.1 250)"', ['ui-surface'], ['ui-surface-solid', 'ui-tone-primary']],
 	]) {
 		const { root } = await render(context, attributes)
 		for (const value of present) assert.ok(classes(root).includes(value), `${attributes}: ${value}`)
 		for (const value of absent) assert.ok(!classes(root).includes(value), `${attributes}: no ${value}`)
 	}
+	const rules = await sheetRules('components/Section/style.css')
+	assert.equal(styleOf(rules, '.ui-section--variant-inverse')['--ui-surface-source'], 'var(--ui-color-text)')
+	assert.equal(styleOf(rules, '.ui-section.ui-surface')['background-color'], 'var(--ui-surface)')
 	assert.equal(attribute((await render(context, 'surface="#0f172a"')).root, 'style'), '--ui-surface-source: #0f172a')
 	assert.equal(attribute((await render(context, 'variant="muted"')).root, 'style'), undefined)
 })
@@ -94,26 +98,25 @@ test('UISection: headingId names the band with aria-labelledby, and an explicit 
 })
 
 test('UISection: divided draws the top border', async (context) => {
-	assert.ok(!classes((await render(context)).root).includes('border-t-ui-border'))
-	const own = classes((await render(context, 'divided')).root)
-	assert.ok(own.includes('border-t-ui-border') && own.includes('border-t-(length:--ui-border-width)'))
+	assert.ok(!classes((await render(context)).root).includes('ui-section--divided'))
+	assert.ok(classes((await render(context, 'divided')).root).includes('ui-section--divided'))
+	const rules = await sheetRules('components/Section/style.css')
+	assert.equal(styleOf(rules, '.ui-section--divided')['border-top'], 'var(--ui-border-width) solid var(--ui-border)')
 })
 
 test('UISection: offsetHeader adds the height of the header to the top space, also without padding', async (context) => {
-	for (const attributes of ['offsetHeader', 'offsetHeader padding="none"']) {
-		const own = classes((await render(context, attributes)).root)
-		assert.ok(own.includes('pt-[calc(var(--ui-section-padding)+var(--ui-header-height))]'), attributes)
-		assert.ok(!own.includes('pt-(--ui-section-padding)'), attributes)
-		assert.ok(own.includes('pb-(--ui-section-padding)'), 'the bottom keeps the plain space')
-	}
+	for (const attributes of ['offsetHeader', 'offsetHeader padding="none"']) assert.ok(classes((await render(context, attributes)).root).includes('ui-section--offset-header-true'), attributes)
+	const rules = await sheetRules('components/Section/style.css')
+	assert.equal(styleOf(rules, '.ui-section--offset-header-true')['padding-block-start'], 'calc(var(--ui-section-padding) + var(--ui-header-height))')
 })
 
 test('UISection: without offsetHeader the first band makes room for an overlay header by itself, and false never does', async (context) => {
-	const automatic = classes((await render(context)).root)
-	assert.ok(automatic.includes('pt-(--ui-section-padding)') && automatic.includes('first:pt-[calc(var(--ui-section-padding)+var(--ui-header-offset,calc(var(--ui-space-1)*0)))]'))
-	assert.ok(classes((await render(context)).container).includes('[--ui-header-offset:calc(var(--ui-space-1)*0)]'), 'a band inside it does not repeat the offset')
-	const never = classes((await render(context, 'bind:offsetHeader="false"')).root)
-	assert.ok(never.includes('pt-(--ui-section-padding)') && !never.some((value) => value.includes('--ui-header-offset')))
+	assert.ok(classes((await render(context)).root).includes('ui-section--offset-header-auto'))
+	assert.ok(classes((await render(context, 'bind:offsetHeader="false"')).root).includes('ui-section--offset-header-false'))
+	const rules = await sheetRules('components/Section/style.css')
+	assert.equal(styleOf(rules, '.ui-section--offset-header-auto:first-child')['padding-block-start'], 'calc(var(--ui-section-padding) + var(--ui-header-offset, calc(var(--ui-space-1) * 0)))')
+	assert.equal(styleOf(rules, '.ui-section__container')['--ui-header-offset'], 'calc(var(--ui-space-1) * 0)', 'a band inside it does not repeat the offset')
+	assert.ok(!rules.some(({ selector }) => selector.includes('offset-header-false')))
 })
 
 test('UISection: class, ui and ui.defaults reach their slots, the instance last', async (context) => {
@@ -122,5 +125,5 @@ test('UISection: class, ui and ui.defaults reach their slots, the instance last'
 	const band = classes(root)
 	assert.ok(band.includes('site-band') && band.includes('mine') && band.indexOf('site-band') < band.indexOf('mine'))
 	assert.ok(classes(container).includes('site-inner') && classes(container).includes('my-inner'))
-	assert.ok(classes(container).includes('mx-auto'))
+	assert.ok(classes(container).includes('ui-section__container'))
 })

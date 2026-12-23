@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { toggleGroupTheme } from '../dist/app/theme/index.js'
 import { nextToggleGroupModel, toggleGroupKeyTarget, toggleGroupStop, toggleGroupValues } from '../dist/app/utils/toggle-group.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/ToggleGroup/style.css')
+const joined = await sheetRules('styles/shared/joined.css')
 
 const items = [
 	{ value: 'a', label: 'A' },
@@ -61,8 +64,8 @@ test('UIToggleGroup renders a labelled group of aria-pressed buttons, with the m
 	const groups = tags(html, /^<div role="group"/)
 	assert.equal(groups.length, 2)
 	assert.equal(attribute(groups[0], 'aria-label'), 'Alineación')
-	assert.ok(classes(groups[0]).includes('flex-row'))
-	assert.ok(classes(groups[1]).includes('flex-col'))
+	assert.ok(classes(groups[0]).includes('ui-joined') && !classes(groups[0]).includes('ui-joined--vertical'))
+	assert.ok(classes(groups[1]).includes('ui-joined--vertical'))
 	const buttons = tags(html, /^<button/)
 	assert.equal(buttons.length, 6)
 	assert.deepEqual(
@@ -73,11 +76,8 @@ test('UIToggleGroup renders a labelled group of aria-pressed buttons, with the m
 	assert.match(buttons[1], /\sdisabled/)
 	// Before hydrating every item enters the Tab order: the roving tabindex needs the script.
 	assert.ok(buttons.every((button) => attribute(button, 'tabindex') === undefined))
-	// An item has the look of a UIToggle: the recipe of UIButton, outline by default.
-	assert.ok(
-		classes(buttons[0]).some((entry) => entry.startsWith('border')),
-		buttons[0],
-	)
+	// An item has the look of a UIToggle: that of UIButton, outline by default.
+	for (const name of ['ui-button', 'ui-variant-outline', 'ui-tone-neutral', 'ui-toggle-group__item']) assert.ok(classes(buttons[0]).includes(name), name)
 })
 
 test('UIToggleGroup names an iconOnly item with its label', async (context) => {
@@ -93,7 +93,8 @@ test('UIToggleGroup draws the count of an item apart and says it in the name of 
 	const html = await renderGroup(context, ['Toggle', 'ToggleGroup'], '<UIToggleGroup label="Canal" model:value="value" bind:items="items" />', { script })
 	const [web, physical] = tags(html, /^<button/)
 	assert.equal(attribute(web, 'aria-label'), 'Tienda web, 4')
-	assert.match(html, /<span class="[^"]*tabular-nums[^"]*">4<\/span>/)
+	assert.match(html, /<span class="ui-toggle-group__count">4<\/span>/)
+	assert.equal(styleOf(sheet, '.ui-toggle-group__count')['font-variant-numeric'], 'tabular-nums')
 	assert.equal(attribute(physical, 'aria-label'), undefined)
 })
 
@@ -107,28 +108,21 @@ test('ui.defaults.toggleGroup chooses the look of the items, and its variants ar
 	assert.notDeepEqual(classes(tag(html, /^<button/)), classes(tag(await solid, /^<button/)))
 })
 
-test('the recipe of UIToggleGroup joins the items by orientation without painting them', () => {
-	assert.match(toggleGroupTheme({ orientation: 'horizontal' }).base(), /flex-row/)
-	assert.match(toggleGroupTheme({ orientation: 'vertical' }).base(), /flex-col/)
-	assert.equal(typeof toggleGroupTheme().item(), 'string')
-})
-
 test('the underline variant of UIToggleGroup marks the chosen item with a line and paints no background on any state', async (context) => {
-	const base = toggleGroupTheme({ variant: 'underline' }).base()
-	// A row of tabs, not one piece: no shared border, no flattened radius.
-	assert.match(base, /flex-row/)
-	// A narrow screen wraps the tabs instead of cutting the last one.
-	assert.match(base, /flex-wrap/)
-	assert.doesNotMatch(base, /-ms-px|rounded-s-none/)
-	assert.match(toggleGroupTheme({ variant: 'outline' }).base(), /-ms-px/)
 	const script = `const items = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]; const value = signal('a')`
 	const html = await renderGroup(context, ['Toggle', 'ToggleGroup'], '<UIToggleGroup label="Categoría" variant="underline" required model:value="value" bind:items="items" />', { script })
-	const item = classes(tag(html, /^<button/))
-	// The hover, the press and the pressed state replace the ones of the button: the last class of each state wins.
-	for (const state of ['not-disabled:hover:bg-transparent', 'not-disabled:active:bg-transparent', 'aria-pressed:bg-transparent', 'aria-pressed:not-disabled:hover:bg-transparent', 'aria-pressed:border-b-ui-accent']) {
-		assert.ok(item.includes(state), `${state} in ${item.join(' ')}`)
-	}
-	for (const leaked of ['not-disabled:hover:bg-tone-3', 'not-disabled:active:bg-tone-4', 'aria-pressed:bg-ui-accent-soft', 'aria-pressed:not-disabled:hover:bg-ui-accent-soft-hover', 'aria-pressed:not-disabled:hover:bg-tone-4']) {
-		assert.ok(!item.includes(leaked), `${leaked} leaked in ${item.join(' ')}`)
-	}
+	// A row of tabs, not one piece, that wraps on a narrow screen instead of cutting the last one.
+	assert.deepEqual(classes(tag(html, /^<div role="group"/)), ['ui-component', 'ui-toggle-group', 'ui-toggle-group--variant-underline'])
+	assert.equal(styleOf(sheet, '.ui-toggle-group--variant-underline')['flex-wrap'], 'wrap')
+	assert.ok(!joined.some(({ selector }) => selector.includes('ui-toggle-group')))
+	const item = '.ui-toggle-group--variant-underline > .ui-toggle-group__item'
+	// In `ui.compose`, so that its transparent background wins over every state of the button.
+	const rules = sheet.filter(({ selector }) => selector.startsWith(item))
+	assert.ok(rules.length > 0 && rules.every(({ layer }) => layer === 'ui.compose'))
+	assert.deepEqual(
+		rules.filter(({ declarations }) => 'background-color' in declarations).map(({ selector, declarations }) => [selector, declarations['background-color']]),
+		[[item, 'transparent']],
+	)
+	assert.equal(styleOf(sheet, `${item}[aria-pressed='true']`)['border-block-end-color'], 'var(--ui-tone-9)')
+	assert.equal(styleOf(sheet, `${item}[aria-pressed='true'].ui-tone-neutral`)['border-block-end-color'], 'var(--ui-accent-9)')
 })

@@ -1,68 +1,75 @@
 import type { Snippet } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { UIMessageColor, UIMessageVariant } from '../Alert/theme'
-import type { toastTheme } from './theme'
+import type { UIParts } from '../../types/theme'
+import type { UIMessageColor, UIMessageVariant } from '../Alert/types'
 
 /**
- * Notificación breve presentada por el host de UIApp, con los `variant` y `color` de `UIAlert` (receta `toastTheme`).
- * Sin ellos es `soft` y `neutral`, la superficie elevada.
+ * Aviso breve que aparece en una esquina y se cierra solo. Lo normal es crearlo con `useToast().add()`, que pinta el
+ * host de `<UIApp>`. Para un aviso que se queda junto a su contenido, `<UIAlert>`.
+ *
+ * Sin `variant` ni `color` es la superficie elevada (`soft` y `neutral`). Dura 5 segundos, o 10 con acciones o
+ * `color="danger"`, y su tiempo se detiene bajo el puntero, con el foco y con la pestaña oculta. También se cierra
+ * deslizándolo hacia el final de la línea. No se puede llamar a `useToast().add()` en el servidor.
+ *
+ * **Accesibilidad.** El host de `<UIApp>` es una región `aria-live` y un aviso `danger` es un `role="alert"`; suelto,
+ * el texto es un `role="status"`. No roba el foco, y si se cierra con el foco dentro, lo pasa a otro aviso o a donde
+ * estaba. No pongas en un aviso que se va solo la única forma de hacer algo.
  *
  * @since 1.12.0 `variant` y `color` sustituyen a `tone`.
  * @example `<UIToast text="Cambios guardados" color="success" />`
  */
-export type UIToastProps = UIThemeProps<
-	typeof toastTheme,
-	{
-		/**
-		 * Mensaje de la notificación: atajo de `title`. Si llegan `text` y `title`, gana `title` y `text` se ignora.
-		 * Hace falta `text` o `title`.
-		 */
-		text?: string
-		/**
-		 * Título de la notificación, en negrita cuando lleva `description`. Se anuncia junto a la descripción, en un
-		 * mismo mensaje.
-		 *
-		 * @since 2.4.0
-		 * @example `useToast().add({ title: 'Plan activado', description: 'Ya puedes invitar a tu equipo', color: 'success' })`
-		 */
-		title?: string
-		/**
-		 * Texto secundario bajo el título. Se anuncia con él, en un mismo mensaje.
-		 *
-		 * @since 2.4.0
-		 */
-		description?: string
-		/** Acciones opcionales del aviso. */
-		actions?: Snippet<[]>
-		/** Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `"soft"` por defecto. */
-		variant?: UIMessageVariant
-		/**
-		 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `"neutral"` por
-		 * defecto. `danger` se anuncia con `role="alert"`. El host de `UIApp` pinta la notificación, así que `auto` es el
-		 * acento del contexto de la app, no el de donde se llamó a `useToast().add()`.
-		 */
-		color?: UIMessageColor
-		/**
-		 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la notificación es
-		 * un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`. Va en
-		 * `--ui-surface-source`: la notificación se pinta como `variant="solid"` con el tono `tone-custom`.
-		 *
-		 * @since 1.15.0
-		 * @example `useToast().add({ text: 'Plan activado', surface: '#7c3aed' })`
-		 */
-		surface?: string
-		/**
-		 * Milisegundos hasta cerrar; `0` e `Infinity` conservan el aviso. Se pausa con hover, con foco y mientras la pestaña
-		 * está oculta; en `UIApp`, con toda la pila. Sin `duration` son 5000, o 10000 si lleva `actions` o `color="danger"`; una `duration` explícita gana siempre.
-		 *
-		 * @since 1.16.0 el valor por defecto es mayor con acciones o `danger`, y el tiempo se detiene con la pestaña oculta.
-		 */
-		duration?: number
-		/** Nombre accesible del cierre. */
-		closeLabel?: string
-	}
->
+export type UIToastProps = UIParts<'base' | 'content' | 'message' | 'title' | 'description' | 'actions' | 'dismiss'> & {
+	/**
+	 * Mensaje de la notificación: atajo de `title`. Si llegan `text` y `title`, gana `title` y `text` se ignora.
+	 * Hace falta `text` o `title`.
+	 */
+	text?: string
+	/**
+	 * Título de la notificación, en negrita cuando lleva `description`. Se anuncia junto a la descripción, en un
+	 * mismo mensaje.
+	 *
+	 * @since 2.4.0
+	 * @example `useToast().add({ title: 'Plan activado', description: 'Ya puedes invitar a tu equipo', color: 'success' })`
+	 */
+	title?: string
+	/**
+	 * Texto secundario bajo el título. Se anuncia con él, en un mismo mensaje.
+	 *
+	 * @since 2.4.0
+	 */
+	description?: string
+	/**
+	 * Las acciones del aviso como snippet, para `useToast().add()`; en `<UIToast>` basta el snippet `actions`, que gana
+	 * a la prop.
+	 */
+	actions?: Snippet<[]>
+	/** Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `"soft"` por defecto. */
+	variant?: UIMessageVariant
+	/**
+	 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `"neutral"` por
+	 * defecto. `danger` se anuncia con `role="alert"`. El host de `UIApp` pinta la notificación, así que `auto` es el
+	 * acento del contexto de la app, no el de donde se llamó a `useToast().add()`.
+	 */
+	color?: UIMessageColor
+	/**
+	 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la notificación es
+	 * un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`. Va en
+	 * `--ui-surface-source`: la notificación se pinta como `variant="solid"` con el tono `ui-tone-custom`.
+	 *
+	 * @since 1.15.0
+	 * @example `useToast().add({ text: 'Plan activado', surface: '#7c3aed' })`
+	 */
+	surface?: string
+	/**
+	 * Milisegundos hasta cerrar; `0` e `Infinity` conservan el aviso. Se pausa con hover, con foco y mientras la pestaña
+	 * está oculta; en `UIApp`, con toda la pila. Sin `duration` son 5000, o 10000 si lleva `actions` o `color="danger"`; una `duration` explícita gana siempre.
+	 *
+	 * @since 1.16.0 el valor por defecto es mayor con acciones o `danger`, y el tiempo se detiene con la pestaña oculta.
+	 */
+	duration?: number
+	/** Nombre accesible del botón de cerrar; por defecto, el de los mensajes de UI. */
+	closeLabel?: string
+}
 
 /** Entrada del host de notificaciones. @example const entry: UIToastEntry = { id: 1, text: 'Guardado' } */
 export interface UIToastEntry extends UIToastProps {

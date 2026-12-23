@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { pageTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Etiqueta de `<UIPage>`: `main`, el landmark único del documento, o `div`, para una página que se muestra dentro de
@@ -10,9 +9,14 @@ import type { pageTheme } from './theme'
 export type UIPageTag = 'main' | 'div'
 
 /**
- * Props de `<UIPage>`, la raíz de cada página de `app/pages`: pinta el único `<main>` del documento, enfocable, y es
- * el destino del enlace para saltar al contenido que pintan los `UILayout*`. No fija ancho ni márgenes: los pone
- * `<UIContainer>` o `<UISection>` dentro. Los demás atributos, como `lang`, llegan al elemento.
+ * La raíz de cada página de `app/pages`: pinta el `<main>` del documento. No fija ancho ni márgenes; los ponen
+ * `<UIContainer>` o `<UISection>` dentro.
+ *
+ * Su `id` es el destino del enlace para saltar al contenido que pintan los `UILayout*`. Con `fill` ocupa la altura que
+ * deja el layout. Los demás atributos, como `lang`, llegan al elemento.
+ *
+ * **Accesibilidad.** Debe haber un solo `<main>` por documento: en una página que se muestra dentro de otra usa
+ * `as="div"`. Puede recibir el foco (`tabindex="-1"`) para que el salto funcione.
  *
  * @since 2.0.0
  * @example
@@ -25,8 +29,8 @@ export type UIPageTag = 'main' | 'div'
  * ```
  */
 export type UIPageProps = Omit<ElementAttributes<'main'>, 'class' | 'id'> &
-	UIThemeProps<
-		typeof pageTheme,
+	UIPartProps<
+		'base',
 		{
 			/** Etiqueta: `main`, o `div` si la página se muestra dentro de otra que ya tiene su `<main>`; `"main"` por defecto. */
 			readonly as?: UIPageTag

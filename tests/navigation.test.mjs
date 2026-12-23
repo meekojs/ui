@@ -56,17 +56,17 @@ test('the navigation components render on the server with their semantics', { ti
 
 	await t.test('UILayoutDocs: the zones of its snippets around the page, with the skip link in the language of the document', () => {
 		// The wrapper of the notices is the one that hides when it is empty.
-		assert.ok(block(es, 'not-has-[*]:hidden', '</section>').includes('Aviso de la página'), 'the notices have their place under the header')
-		assert.ok(!dashboard.includes('not-has-[*]:hidden'), 'without the snippet there is no wrapper')
+		assert.ok(block(es, 'ui-layout-docs__notices', '</section>').includes('Aviso de la página'), 'the notices have their place under the header')
+		assert.ok(!dashboard.includes('ui-layout-docs__notices'), 'without the snippet there is no wrapper')
 		assert.ok(en.includes('Skip to content'), 'the skip link follows the locale of the document')
 		// The column of the article sets the padding, not the page.
-		assert.match(es, /<div\b[^>]*pt-10 pb-20[^>]*>(?:<!--.*?-->|\s)*<main\b/)
-		const custom = tag(dashboard, /class="group\/page /)
+		assert.match(es, /<div\b[^>]*ui-layout-docs__main[^>]*>(?:<!--.*?-->|\s)*<main\b/)
+		const custom = tag(dashboard, /class="ui-component ui-layout-docs\b/)
 		assert.equal(attribute(custom, 'lang'), 'es')
 		assert.equal(attribute(tag(dashboard, /<main\b/), 'lang'), 'en')
 		assert.ok(dashboard.includes('Ir al panel'))
 		// The sidebar hides below `sidebar`, where the bar shows.
-		assert.equal(count(dashboard, /<aside\b|max-sidebar:hidden|max-sidebar:sticky/g), 0, 'a zone without its snippet paints nothing')
+		assert.equal(count(dashboard, /<aside\b|ui-layout-docs__sidebar|ui-layout-docs__bar/g), 0, 'a zone without its snippet paints nothing')
 		for (const html of [es, dashboard, landing]) {
 			assert.equal(count(html, /<main\b/g), 1)
 			assert.equal(count(html, /<h1\b/g), 1)
@@ -74,13 +74,13 @@ test('the navigation components render on the server with their semantics', { ti
 	})
 
 	await t.test('UIPageHeader: title, description, breadcrumb and actions', () => {
-		const pageHeader = '<header class="grid gap-4 '
+		const pageHeader = '<header class="ui-component ui-page-header '
 		const header = block(es, pageHeader, '</header>')
 		assert.match(header, /<h1[^>]*><span>Navegación<\/span><\/h1>/)
 		assert.ok(header.includes('Todos los componentes de navegación juntos.'))
 		assert.ok(header.includes('aria-label="Ruta de navegación"'))
 		assert.ok(header.includes('Editar'))
-		assert.match(block(dashboard, pageHeader, '</header>'), /^<header class="[^"]*mb-6 pb-0/, 'a dashboard header has no border')
+		assert.match(block(dashboard, pageHeader, '</header>'), /^<header class="[^"]*\bui-page-header--layout-dashboard\b/, 'a dashboard header has no border')
 		const landingHeader = block(landing, pageHeader, '</header>')
 		assert.equal(attribute(tag(landingHeader, /<h1\b/), 'id'), 'portada')
 		assert.match(landingHeader, /Portada<code>\.meeko<\/code>/)
@@ -90,8 +90,8 @@ test('the navigation components render on the server with their semantics', { ti
 		const header = block(landing, '<header', '</header>')
 		// The brand is the first link of the bar.
 		assert.equal(attribute(tag(header, /<a\b/), 'aria-label'), 'Meeko, inicio')
-		assert.match(header, /<span class="[^"]*max-phone:hidden[^"]*"[^>]*>Meeko<\/span>/)
-		assert.doesNotMatch(block(es, '<header', '</header>'), /<span(?![^>]*max-phone:hidden)[^>]*>Meeko<\/span>\s*<strong/, 'a product still has its hidden name')
+		assert.match(header, /<a [^>]*class="ui-brand ui-focus-ring ui-brand--yields"[^>]*><span class="ui-brand__name">Meeko<\/span>/)
+		assert.match(block(es, '<header', '</header>'), /class="ui-brand ui-focus-ring ui-brand--yields"[^>]*>(?:<img[^>]*>)?<span class="ui-brand__name">[^<]*<\/span><strong class="ui-brand__product"/, 'a product still has its hidden name')
 	})
 
 	await t.test('UIHeader: brand, links with to and href, current page and a native menu', () => {
@@ -145,7 +145,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(count(tree, /<summary/g), 3)
 		assert.ok(tag(tree, /<details/).includes(' open'), 'open by default')
 		assert.equal(attribute(tag(tree, /aria-current="/), 'href'), '/current-page')
-		assert.match(tree, /<span class="[^"]*font-mono[^"]*"/, 'code goes in monospace')
+		assert.match(tree, /<span class="ui-navigation-tree__label ui-navigation-tree__label--code"/, 'code goes in monospace')
 		assert.ok(tree.includes('Destacado'))
 		assert.match(tree, /<path d="M2\.5 4\.5h11M2\.5 8h11M2\.5 11\.5h7"/)
 		const closed = [...tree.matchAll(/<details[^>]*>/g)].map(([value]) => value)
@@ -161,7 +161,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(attribute(dialog, 'id'), 'menu')
 		assert.equal(attribute(dialog, 'closedby'), 'any')
 		assert.equal(attribute(dialog, 'data-side'), undefined, 'the side is in its classes')
-		assert.match(attribute(dialog, 'class'), /start-0/)
+		assert.match(attribute(dialog, 'class'), /ui-drawer--side-start/)
 		assert.equal(attribute(dialog, 'aria-labelledby'), 'menu-title')
 		assert.doesNotMatch(dialog, /\sopen(?=[\s=>])/)
 		const trigger = tag(es, /command="show-modal"/)
@@ -179,7 +179,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(count(tabs, /role="tab/g), 0)
 		assert.equal(attribute(tag(tabs, /aria-current="/), 'href'), '#one')
 		assert.match(tabs, /href="\/about"/)
-		assert.match(tabs, /<span aria-hidden="true" class="[^"]*position-anchor/, 'the indicator')
+		assert.match(tabs, /<span aria-hidden="true" class="[^"]*ui-navigation-tabs__indicator/, 'the indicator')
 		assert.match(tag(es, /aria-label="Vistas"/), /^<nav\b/)
 		const section = block(child, '<nav', '</nav>')
 		assert.equal(count(section, /aria-current="/g), 1, 'match: prefix marks the section of a child route')
@@ -187,10 +187,10 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(attribute(tag(tabs, /users\/7/), 'aria-current'), undefined, 'match: prefix does not mark a route outside it')
 		assert.equal(attribute(tag(es, /aria-label="Vistas"/), 'data-variant'), undefined, 'the variant is in its classes')
 		const filter = block(es, 'aria-label="Filtro"', '</nav>')
-		assert.ok(!filter.includes('position-anchor'), 'a segmented row has no indicator: its View Transition name never repeats')
+		assert.ok(!filter.includes('ui-navigation-tabs__indicator'), 'a segmented row has no indicator: its View Transition name never repeats')
 		assert.equal(attribute(tag(filter, /aria-current="/), 'href'), '#todas')
-		assert.match(filter, /Activas<span[^>]*class="[^"]*bg-tone-3[^"]*\btone-success\b/, 'the counter is a badge next to the text')
-		assert.match(filter, /<span(?=[^>]*aria-hidden="true")[^>]*class="[^"]*bg-current/)
+		assert.match(filter, /Activas<span[^>]*class="[^"]*\bui-badge ui-variant-soft ui-tone-success\b/, 'the counter is a badge next to the text')
+		assert.match(filter, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, 'with the dot of its option')
 	})
 
 	await t.test('a link with to: its own current wins over the route, and without it the route decides', () => {
@@ -289,8 +289,8 @@ test('the navigation components render on the server with their semantics', { ti
 			[...aside.matchAll(/href="([^"]*)"/g)].map((match) => match[1]),
 			['#uno', '#dos', '#dos-a', '#tres'],
 		)
-		assert.match(attribute(tag(aside, /href="#dos-a"/), 'class'), /ps-6/, 'a level 3 entry is indented')
-		assert.match(attribute(asideTag, 'class'), /\[scroll-target-group:auto\]/, 'the browser follows the active entry')
+		assert.match(attribute(tag(aside, /href="#dos-a"/), 'class'), /\bui-table-of-contents__link--nested-1\b/, 'a level 3 entry is indented')
+		assert.match(attribute(asideTag, 'class'), /\bui-table-of-contents--tracking\b/, 'the browser follows the active entry')
 		assert.ok(block(es, '<details data-pagefind-ignore', '</summary>').includes('En esta página'))
 		assert.ok(en.includes('On this page'))
 		assert.doesNotMatch(dashboard, /En esta página/)
@@ -304,7 +304,7 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.equal(attribute(english, 'title'), 'English')
 		assert.equal(attribute(tag(switcher, /hreflang="es"/), 'aria-current'), 'page')
 		assert.match(switcher, /<span aria-hidden="true">EN<\/span>/)
-		assert.match(switcher, /<span class="sr-only">English<\/span>/)
+		assert.match(switcher, /<span class="ui-sr-only">English<\/span>/)
 		assert.match(tag(es, /aria-label="Idioma"/), /^<nav\b/)
 		assert.doesNotMatch(dashboard, /aria-label="Idioma"/)
 	})
@@ -323,14 +323,14 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.ok(plain.includes('sh'))
 		assert.match(plain, /<pre[^>]*tabindex="0"[^>]*><code>pnpm add @meekojs\/ui<\/code><\/pre>/)
 		assert.ok(plain.includes('Copiar'))
-		assert.match(attribute(tag(plain, /^<button/), 'class'), /(^| )invisible( |$)/, 'the button waits for the script')
-		assert.match(highlighted, /^[^>]*tone-success[^>]*border-tone-7/, 'the frame of a good example')
+		assert.match(attribute(tag(plain, /^<button/), 'class'), /(^| )ui-code-block__copy--waiting( |$)/, 'the button waits for the script')
+		assert.match(highlighted, /^[^>]*ui-tone-success[^>]*ui-code-block--verdict/, 'the frame of a good example')
 		assert.match(highlighted, /^[^>]*ui-surface-neutral/, 'a block is a neutral surface of its own')
 		assert.ok(highlighted.includes('Correcto'))
 		assert.match(highlighted, /class="shiki"/)
 		assert.ok(bad.includes('Incorrecto'))
-		assert.match(bad, /^[^>]*tone-danger[^>]*border-tone-7/, 'the frame of a wrong example')
-		assert.match(attribute(tag(log, /^<pre/), 'class'), /(^| )whitespace-pre-wrap( |$)/, 'a log breaks its lines')
+		assert.match(bad, /^[^>]*ui-tone-danger[^>]*ui-code-block--verdict/, 'the frame of a wrong example')
+		assert.match(attribute(tag(log, /^<pre/), 'class'), /(^| )ui-code-block__code--mode-log( |$)/, 'a log breaks its lines')
 		assert.match(log, /<pre[^>]*role="log"/)
 		assert.match(log, /aria-label="Salida"/)
 		assert.doesNotMatch(log, /<button/, 'a log has no copy button by default')
@@ -338,7 +338,7 @@ test('the navigation components render on the server with their semantics', { ti
 	})
 
 	await t.test('UIProse: a tag of the given name around trusted HTML or its snippet', () => {
-		assert.match(es, /<article[^>]*class="meeko-ui-prose"[^>]*id="snapshot"|<article[^>]*id="snapshot"[^>]*class="meeko-ui-prose"/)
+		assert.match(es, /<article[^>]*class="ui-prose"[^>]*id="snapshot"|<article[^>]*id="snapshot"[^>]*class="ui-prose"/)
 		assert.match(es, /class="heading-anchor"/)
 		assert.match(es, /class="callout callout-warning"/)
 		assert.match(es, /<div[^>]*id="handwritten"/)
@@ -351,12 +351,12 @@ test('the navigation components render on the server with their semantics', { ti
 			[...diff.matchAll(/data-kind="(\w+)"/g)].map((match) => match[1]),
 			['file', 'file', 'hunk', 'context', 'remove', 'add'],
 		)
-		assert.ok(diff.includes('<span class="sr-only">Añadido:</span>+después'))
-		assert.ok(diff.includes('<span class="sr-only">Eliminado:</span>-antes'))
+		assert.ok(diff.includes('<span class="ui-sr-only">Añadido:</span>+después'))
+		assert.ok(diff.includes('<span class="ui-sr-only">Eliminado:</span>-antes'))
 		assert.match(tag(es, /aria-label="Cambios en la guía"/), /^<pre\b/)
 		assert.ok(es.includes('Sin cambios.'))
 		assert.ok(en.includes('No changes.'))
-		assert.ok(en.includes('<span class="sr-only">Added:</span>+después'))
+		assert.ok(en.includes('<span class="ui-sr-only">Added:</span>+después'))
 	})
 })
 

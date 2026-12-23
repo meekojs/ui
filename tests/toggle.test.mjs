@@ -1,31 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { toggleTheme } from '../dist/app/theme/index.js'
+import { buttonClass } from '../dist/app/utils/look.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 
-const buttonClasses = (props) => toggleTheme(props).split(' ')
+/** The classes of a toggle: those of a button with these axes, plus its own. */
+const toggleClasses = ({ variant = 'ghost', color = 'neutral', size = 'md', radius = 'md' } = {}) => [...buttonClass.split(' '), 'ui-toggle', `ui-variant-${variant}`, `ui-tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
 
-test('UIToggle is a <button type="button"> that paints aria-pressed from its model, and reuses the recipe of UIButton', async (context) => {
+test('UIToggle is a <button type="button"> that paints aria-pressed from its model, and has the look of UIButton', async (context) => {
 	const html = await renderGroup(context, ['Toggle'], '<UIToggle model:pressed="on">Negrita</UIToggle><UIToggle>Suelto</UIToggle>', { script: 'const on = signal(true)' })
 	const [pressed, idle] = tags(html, /^<button/)
 	assert.equal(attribute(pressed, 'type'), 'button')
 	assert.equal(attribute(pressed, 'aria-pressed'), 'true')
 	assert.equal(attribute(idle, 'aria-pressed'), 'false')
-	// No class of its own for the pressed state: it comes from the recipe, which reads aria-pressed.
-	assert.deepEqual(classes(pressed), buttonClasses({}))
-	assert.ok(
-		classes(pressed).some((entry) => entry.includes('aria-pressed')),
-		pressed,
-	)
+	// No class of its own for the pressed state: the sheet of the button reads aria-pressed.
+	assert.deepEqual(classes(pressed), toggleClasses())
 	assert.match(html, /Negrita/)
 })
 
 test('UIToggle is quiet by default (ghost, neutral) and takes variant, color and size like UIButton', async (context) => {
 	const html = await renderGroup(context, ['Toggle'], '<UIToggle variant="solid" color="primary" size="lg">A</UIToggle>')
-	assert.deepEqual(classes(tag(html, /^<button/)), buttonClasses({ variant: 'solid', color: 'primary', size: 'lg' }))
-	assert.notDeepEqual(buttonClasses({ variant: 'solid', color: 'primary' }), buttonClasses({}))
+	assert.deepEqual(classes(tag(html, /^<button/)), toggleClasses({ variant: 'solid', color: 'primary', size: 'lg' }))
 })
 
 test('UIToggle names an icon-only toggle with ariaLabel and keeps disabled and rest attributes', async (context) => {
@@ -44,7 +40,7 @@ test('ui.defaults.toggle sets the look of every UIToggle and its variants are va
 	assert.ok(button.includes('mine'))
 	assert.deepEqual(
 		button.filter((entry) => entry !== 'mine'),
-		buttonClasses({ variant: 'soft', color: 'primary' }),
+		toggleClasses({ variant: 'soft', color: 'primary' }),
 	)
 	assert.throws(() => validateDefaults({ toggle: { variant: 'nope' } }))
 })

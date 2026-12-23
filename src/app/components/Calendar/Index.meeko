@@ -4,7 +4,7 @@
 	// Shift, by years), Home and End to move the focus. The model `value` is a date (`single`), a { from, to } (`range`) or a
 	// list (`multiple`); `month` is the visible month. While rendering it never reads the clock: without `today`, a month
 	// and a chosen date it paints an empty grid, and the local date arrives when it is mounted, so the server and the
-	// hydration paint the same thing. The logic lives in ../../utils/calendar.ts.
+	// hydration paint the same thing. The logic lives in ../../utils/calendar.ts, and the look in ./style.css.
 	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
 
 	import type { CalendarMode, CalendarModel, UICalendarProps } from './types'
@@ -14,7 +14,6 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { uiMessages } from '../../utils/messages'
 	import * as IconButton from '../IconButton/Index.meeko'
-	import { calendarTheme } from './theme'
 
 	/** A day as the template paints it. */
 	interface DayView {
@@ -50,7 +49,13 @@
 
 	const theme = uiTheme('calendar', () => props)
 
-	const emit = defineEmits<{ change: [value: CalendarModel<Type>] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona elige o suelta una fecha, con el valor nuevo; con `range`, sólo al completar el rango. No se
+		 * emite si el modelo lo cambias tú.
+		 */
+		change: [value: CalendarModel<Type>]
+	}>()
 
 	const model = defineModel<CalendarModel<Type>>('value', { default: undefined as unknown as CalendarModel<Type> })
 
@@ -182,12 +187,11 @@
 		}))
 	})
 
-	const classes = calendarTheme()
-	const cellClass = computed(() => classes.cell({ class: theme.ui.cell }))
-	const dayClass = computed(() => classes.day({ class: theme.ui.day }))
-	const emptyClass = computed(() => classes.empty({ class: theme.ui.empty }))
-	const navClass = computed(() => classes.nav({ class: theme.ui.nav }))
-	const navUi = computed(() => ({ icon: classes.navIcon({ class: theme.ui.navIcon }) }))
+	const cellClass = computed(() => ['ui-calendar__cell', theme.ui.cell])
+	const dayClass = computed(() => ['ui-calendar__day ui-focus-ring ui-focus-ring--inset', theme.ui.day])
+	const emptyClass = computed(() => ['ui-calendar__empty', theme.ui.empty])
+	const navClass = computed(() => ['ui-calendar__nav', theme.ui.nav].filter(Boolean).join(' '))
+	const navUi = computed(() => ({ icon: ['ui-calendar__nav-icon', theme.ui.navIcon].filter(Boolean).join(' ') }))
 
 	const previousDisabled = computed(() => props.disabled === true || !ready.value || pending.value || (isDate(props.min) && monthOf(props.min) >= visible.value[0]!))
 	const nextDisabled = computed(() => props.disabled === true || !ready.value || pending.value || (isDate(props.max) && monthOf(props.max) <= visible.value[visible.value.length - 1]!))
@@ -241,16 +245,16 @@
 		bind:aria-label="props.labelledBy === undefined ? (props.label ?? text.label) : undefined"
 		bind:aria-labelledby="props.labelledBy"
 		bind:aria-busy="pending.value ? 'true' : undefined"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-calendar', theme.ui.base, theme.class]"
 	>
-		<div bind:class="classes.months({ class: theme.ui.months })">
+		<div bind:class="['ui-calendar__months', theme.ui.months]">
 			<div
 				each:of="view.value"
 				each:as="item"
 				each:key="item.key"
-				bind:class="classes.month({ class: theme.ui.month })"
+				bind:class="['ui-calendar__month', theme.ui.month]"
 			>
-				<div bind:class="classes.header({ class: theme.ui.header })">
+				<div bind:class="['ui-calendar__header', theme.ui.header]">
 					<IconButton
 						if:when="item.first"
 						icon="chevronStart"
@@ -265,12 +269,12 @@
 					<span
 						if:when="!item.first"
 						aria-hidden="true"
-						bind:class="classes.navSpacer({ class: theme.ui.navSpacer })"
+						bind:class="['ui-calendar__nav-spacer', theme.ui.navSpacer]"
 					/>
 					<div
 						aria-live="polite"
 						bind:id="item.titleId"
-						bind:class="classes.title({ class: theme.ui.title })"
+						bind:class="['ui-calendar__title', theme.ui.title]"
 						>{item.title}</div
 					>
 					<IconButton
@@ -287,14 +291,14 @@
 					<span
 						if:when="!item.last"
 						aria-hidden="true"
-						bind:class="classes.navSpacer({ class: theme.ui.navSpacer })"
+						bind:class="['ui-calendar__nav-spacer', theme.ui.navSpacer]"
 					/>
 				</div>
 				<table
 					role="grid"
 					bind:aria-labelledby="item.titleId"
 					bind:aria-multiselectable="mode.value === 'single' ? undefined : 'true'"
-					bind:class="classes.grid({ class: theme.ui.grid })"
+					bind:class="['ui-calendar__grid', theme.ui.grid]"
 					on:keydown="keydown"
 					on:focusin="() => (inside.value = true)"
 					on:focusout="() => (inside.value = false)"
@@ -308,7 +312,7 @@
 								each:key="weekday.key"
 								scope="col"
 								bind:abbr="weekday.long"
-								bind:class="classes.weekday({ class: theme.ui.weekday })"
+								bind:class="['ui-calendar__weekday', theme.ui.weekday]"
 							>
 								{weekday.short}
 							</th>

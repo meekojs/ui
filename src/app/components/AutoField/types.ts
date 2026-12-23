@@ -7,12 +7,19 @@ import type { UIFieldProps } from '../Field/types'
 export type { AutoFieldControl as UIAutoFieldControl }
 
 /**
- * Props de `<UIAutoField>`: un `<UIField>` de un campo de `useForm` que monta también su control, el que dice `control`
- * o, sin él, el que corresponde al valor inicial del campo: texto (o `null`), `input`; número, `number`; booleano,
- * `checkbox`. Con otro valor (una lista, una fecha) hay que decir `control`. Reúne la etiqueta, la ayuda, el error y el
- * control en una sola etiqueta; para un control propio o con más opciones que éstas, `<UIField>` con su snippet. Con
- * `checkbox` y `switch` la etiqueta del campo va encima y la del control queda como su nombre accesible. `label`,
- * `description`, `hint`, `counter`, `error`, `required`, `width` y `class` son los de `<UIField>`; el `error` del campo sale solo.
+ * `<UIAutoField>` es un `<UIField>` de un campo de `useForm` que monta también su control, para escribir un formulario
+ * sin repetir etiqueta, ayuda, error y control. Para un control propio, o con más opciones que las de aquí, usa
+ * `<UIField>` con su snippet.
+ *
+ * El control es el de `control` o, sin él, el que corresponde al valor inicial del campo: un número, `number`; un
+ * booleano, `checkbox`, y cualquier otro, `input`, así que una lista o una fecha necesitan `control`. Se elige al crear
+ * el componente y no cambia después. Con `checkbox` y `switch`, la etiqueta del campo va encima y la del control queda
+ * como su nombre accesible.
+ *
+ * En una pantalla estrecha el campo ocupa lo que su contenedor; `width` sólo limita el control.
+ *
+ * **Accesibilidad.** La etiqueta, la ayuda y el error quedan asociados al control como en `<UIField>`; el teclado y el
+ * foco son los del control montado.
  *
  * @since 2.0.0
  * @example

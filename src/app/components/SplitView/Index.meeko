@@ -10,12 +10,11 @@
 	import { usePaneFocus } from '../../composables/usePaneFocus'
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
-	import { buttonTheme } from '../Button/theme'
 	import * as Card from '../Card/Index.meeko'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Skeleton from '../Skeleton/Index.meeko'
-	import { splitViewTheme } from './theme'
 
 	const props = defineProps<UISplitViewProps>({ selected: true, loading: false })
 
@@ -33,11 +32,13 @@
 
 	/** The detail has a header of its own only with something chosen and loaded. */
 	const headed = computed(() => Boolean(snippets.detailHeader) && props.selected !== false && props.loading !== true)
-	const classes = computed(() => splitViewTheme({ columns: props.columns, detail: detail.value, headed: headed.value }))
 	// The card takes the root and the grid of its body; the rest of the slots are the panes inside it.
-	const cardUi = computed(() => ({ base: classes.value.base({ class: theme.ui.base }), body: classes.value.body({ class: theme.ui.body }) }))
+	const cardUi = computed(() => ({
+		base: ['ui-split-view', `ui-split-view--columns-${props.columns ?? 'list-narrow'}`, detail.value && 'ui-split-view--detail', theme.ui.base].filter(Boolean).join(' '),
+		body: ['ui-split-view__body', theme.ui.body].filter(Boolean).join(' '),
+	}))
 	const backText = computed(() => props.backLabel ?? text.back)
-	const backClass = (): string => buttonTheme({ variant: 'ghost', color: 'neutral', size: 'sm', iconOnly: props.backIconOnly === true, class: classes.value.back({ class: theme.ui.back }) })
+	const backClass = (): string => [buttonClass, look({}, undefined, { variant: 'ghost', color: 'neutral', size: 'sm', radius: 'md' }), props.backIconOnly && 'ui-button--icon', 'ui-split-view__back', theme.ui.back].filter(Boolean).join(' ')
 
 	function back(): void {
 		detail.value = false
@@ -56,15 +57,15 @@
 			tabindex="-1"
 			bind:id="listId"
 			bind:aria-label="props.listLabel"
-			bind:class="classes.value.list({ class: theme.ui.list })"
+			bind:class="['ui-split-view__list', theme.ui.list]"
 		>
 			<div
 				if:when="snippets.listHeader"
-				bind:class="classes.value.listHeader({ class: theme.ui.listHeader })"
+				bind:class="['ui-split-view__list-header', theme.ui.listHeader]"
 			>
 				<render snippet="snippets.listHeader" />
 			</div>
-			<div bind:class="classes.value.listBody({ class: theme.ui.listBody })">
+			<div bind:class="['ui-split-view__list-body', theme.ui.listBody]">
 				<render
 					if:when="snippets.list"
 					snippet="snippets.list"
@@ -76,9 +77,9 @@
 			bind:id="detailId"
 			bind:aria-label="props.detailLabel"
 			bind:aria-busy="props.loading ? 'true' : undefined"
-			bind:class="classes.value.detail({ class: theme.ui.detail })"
+			bind:class="['ui-split-view__detail', theme.ui.detail]"
 		>
-			<div bind:class="classes.value.detailHeader({ class: theme.ui.detailHeader })">
+			<div bind:class="['ui-split-view__detail-header', !headed.value && 'ui-split-view__detail-header--bare', theme.ui.detailHeader]">
 				<button
 					type="button"
 					bind:aria-controls="listId"
@@ -97,7 +98,7 @@
 			</div>
 			<div
 				if:when="props.loading"
-				bind:class="classes.value.detailBody({ class: theme.ui.detailBody })"
+				bind:class="['ui-split-view__detail-body', theme.ui.detailBody]"
 			>
 				<render
 					if:when="snippets.loading"
@@ -105,14 +106,13 @@
 				/>
 				<Skeleton
 					if:when="!snippets.loading"
-					class="gap-4"
+					class="ui-split-view__skeleton"
 					bind:lines="3"
 					bind:widths="['short', 'full', 'full']"
-					bind:ui="{ line: 'first:h-8 nth-2:h-20 last:h-40' }"
 				/>
 			</div>
 			<template if:when="!props.loading && props.selected !== false">
-				<div bind:class="classes.value.detailBody({ class: theme.ui.detailBody })">
+				<div bind:class="['ui-split-view__detail-body', theme.ui.detailBody]">
 					<render
 						if:when="snippets.detail"
 						snippet="snippets.detail"
@@ -120,14 +120,14 @@
 				</div>
 				<div
 					if:when="snippets.detailFooter"
-					bind:class="classes.value.detailFooter({ class: theme.ui.detailFooter })"
+					bind:class="['ui-split-view__detail-footer', theme.ui.detailFooter]"
 				>
 					<render snippet="snippets.detailFooter" />
 				</div>
 			</template>
 			<div
 				if:when="!props.loading && props.selected === false"
-				bind:class="classes.value.empty({ class: theme.ui.empty })"
+				bind:class="['ui-split-view__empty', theme.ui.empty]"
 			>
 				<render
 					if:when="snippets.empty"

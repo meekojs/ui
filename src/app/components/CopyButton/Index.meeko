@@ -14,13 +14,17 @@
 	import { uiMessages } from '../../utils/messages'
 	import * as Button from '../Button/Index.meeko'
 	import * as IconButton from '../IconButton/Index.meeko'
-	import { copyButtonTheme, copyButtonWaiting } from './theme'
 
 	const { value, label, copiedLabel, failedLabel, iconOnly = false, tooltip = true, placement, disabled = false, variant, color, size, radius, class: ownClass, ui, ...rest } = defineProps<UICopyButtonProps>()
 
 	const theme = uiTheme('copyButton', () => ({ class: ownClass, ui }))
 
-	const emit = defineEmits<{ copy: [value: string]; copyError: [error: unknown] }>()
+	const emit = defineEmits<{
+		/** Cuando la copia sale bien, con el texto copiado: el `value` que había al pulsar. */
+		copy: [value: string]
+		/** Cuando la copia falla, con el error. */
+		copyError: [error: unknown]
+	}>()
 
 	const text = uiMessages().copyButton
 
@@ -34,12 +38,12 @@
 		size: size ?? theme.defaults?.size,
 		radius: radius ?? theme.defaults?.radius,
 	}))
-	const classes = computed(() => copyButtonTheme(choice.value))
 	// The result of a copy turns the button into the tone of the result (`success` or `danger`), as the button of a code
 	// block does: text, border and fill are of one tone that follows the surface, so the text keeps its
 	// contrast on its own fill. On a solid the text keeps the color of the solid.
-	const resultTone = computed(() => (choice.value.variant === 'solid' ? undefined : state.value === 'copied' ? 'tone-success' : state.value === 'failed' ? 'tone-danger' : undefined))
-	const base = computed(() => classes.value.base({ class: [ready.value ? undefined : copyButtonWaiting, resultTone.value, theme.ui.base, theme.class] }))
+	// It is the `color` of the button and not one more tone class, which would compete with the one of its own color.
+	const resultColor = computed(() => (choice.value.variant === 'solid' ? undefined : state.value === 'copied' ? 'success' : state.value === 'failed' ? 'danger' : undefined))
+	const base = computed(() => ['ui-copy-button', !ready.value && 'ui-copy-button--waiting', theme.ui.base, theme.class].filter(Boolean).join(' '))
 	const name = computed(() => label ?? text.copy)
 	const result = computed(() => (state.value === 'copied' ? (copiedLabel ?? text.copied) : state.value === 'failed' ? (failedLabel ?? text.failed) : ''))
 	const icon = computed(() => (state.value === 'copied' ? 'check' : state.value === 'failed' ? 'close' : 'copy'))
@@ -63,7 +67,7 @@
 		bind:tooltip="tooltip"
 		bind:placement="placement"
 		bind:variant="choice.value.variant"
-		bind:color="choice.value.color"
+		bind:color="resultColor.value ?? choice.value.color"
 		bind:size="choice.value.size"
 		bind:radius="choice.value.radius"
 		bind:disabled="disabled"
@@ -74,7 +78,7 @@
 	/><Button
 		if:when="!iconOnly"
 		bind:variant="choice.value.variant"
-		bind:color="choice.value.color"
+		bind:color="resultColor.value ?? choice.value.color"
 		bind:size="choice.value.size"
 		bind:radius="choice.value.radius"
 		bind:disabled="disabled"
@@ -85,6 +89,6 @@
 		>{state.value === 'idle' ? name.value : result.value}</Button
 	><span
 		role="status"
-		bind:class="classes.value.status({ class: theme.ui.status })"
+		bind:class="['ui-copy-button__status ui-sr-only', theme.ui.status]"
 		>{result.value}</span
 	></template>

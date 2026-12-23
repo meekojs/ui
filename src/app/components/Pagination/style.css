@@ -1,0 +1,88 @@
+@import '../Button/style.css';
+
+/*
+ * The count and, at the end of the row, the action that loads more or the list of pages. Pages and controls are small
+ * buttons (`ui-button`): here only what the button does not decide.
+ */
+@layer ui.components {
+	.ui-pagination {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2) var(--ui-space-4);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-pagination__count {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-pagination__list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1);
+		margin-inline: auto 0;
+		margin-block: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ui-pagination__item {
+		display: flex;
+	}
+	.ui-pagination__ellipsis {
+		display: inline-flex;
+		justify-content: center;
+		min-width: var(--ui-control-height-sm);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+		user-select: none;
+	}
+}
+
+@layer ui.compose {
+	.ui-pagination__action {
+		margin-inline-start: auto;
+	}
+	/* While the next page loads, everything stays focusable and says it is busy with `aria-disabled`. */
+	:is(.ui-pagination__action, .ui-pagination__page, .ui-pagination__control)[aria-disabled='true'] {
+		cursor: progress;
+	}
+	.ui-pagination__action[aria-disabled='true']::before {
+		flex: none;
+		animation: ui-spin var(--ui-duration-spin) linear infinite;
+		box-sizing: border-box;
+		border: 2px solid currentColor;
+		border-radius: var(--ui-radius-full);
+		border-inline-end-color: transparent;
+		width: var(--ui-icon-size-sm);
+		height: var(--ui-icon-size-sm);
+		content: '';
+	}
+	/* A number is at least a square, and its figures keep their width from one page to the next. */
+	.ui-pagination__page {
+		min-width: var(--ui-control-height-sm);
+		font-variant-numeric: tabular-nums;
+	}
+	/* The arrows point the way of the reading. */
+	.ui-pagination__icon:dir(rtl) {
+		scale: -1 1;
+	}
+
+	/* The gap of the ring: a transparent border gets a color here. */
+	@media (forced-colors: active) {
+		.ui-pagination__action[aria-disabled='true']::before {
+			border-inline-end-color: Canvas;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-pagination__action[aria-disabled='true']::before {
+			animation: none;
+		}
+	}
+}

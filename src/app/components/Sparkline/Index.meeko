@@ -11,9 +11,9 @@
 
 	import { cursorKey, indexAt, pointerHold } from '../../utils/chart'
 	import { uiTheme } from '../../utils/defaults'
+	import { look } from '../../utils/look'
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import { sparklinePoints, sparklineShape } from '../../utils/sparkline'
-	import { sparklineTheme } from './theme'
 
 	const props = defineProps<UISparklineProps>()
 
@@ -31,7 +31,12 @@
 		const format = numbers.value
 		return fillMessage(text.label, { min: format.format(summary.min), max: format.format(summary.max), last: format.format(summary.last) })
 	})
-	const classes = computed(() => sparklineTheme({ color: props.color }))
+	// Without a color the line takes the one of the text around it.
+	const classes = computed(() => {
+		const color = props.color
+		const tone = color === undefined ? '' : color === 'neutral' ? 'ui-sparkline--color-neutral' : `${look({ color }, undefined, { color })} ui-sparkline--color-tone`
+		return ['ui-component ui-sparkline', tone, props.interactive && 'ui-sparkline--interactive', theme.ui.base, theme.class]
+	})
 
 	// Interactive ---------------------------------------------------------------------------------------------------
 	const ready = signal(false)
@@ -115,29 +120,29 @@
 		viewBox="0 0 100 32"
 		preserveAspectRatio="none"
 		bind:aria-label="label.value"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value"
 	>
 		<path
 			if:when="props.area && shape.value.area"
 			bind:d="shape.value.area"
-			bind:class="classes.value.area({ class: theme.ui.area })"
+			bind:class="['ui-sparkline__area', theme.ui.area]"
 		/>
 		<path
 			if:when="shape.value.line"
 			bind:d="shape.value.line"
-			bind:class="classes.value.line({ class: theme.ui.line })"
+			bind:class="['ui-sparkline__line', theme.ui.line]"
 		/>
 	</svg>
 	<span
 		else
-		bind:class="classes.value.base({ class: ['relative', theme.ui.base, theme.class] })"
+		bind:class="classes.value"
 	>
 		<span
 			ref:frame
 			role="img"
 			bind:aria-label="label.value"
 			bind:tabindex="ready.value && points.value.length ? 0 : undefined"
-			bind:class="classes.value.frame({ class: theme.ui.frame })"
+			bind:class="['ui-sparkline__frame ui-focus-ring', theme.ui.frame]"
 			on:pointermove="point"
 			on:pointerdown="point"
 			on:pointerleave="leave"
@@ -151,30 +156,30 @@
 				focusable="false"
 				viewBox="0 0 100 32"
 				preserveAspectRatio="none"
-				bind:class="classes.value.svg({ class: theme.ui.svg })"
+				bind:class="['ui-sparkline__svg', theme.ui.svg]"
 			>
 				<path
 					if:when="props.area && shape.value.area"
 					bind:d="shape.value.area"
-					bind:class="classes.value.area({ class: theme.ui.area })"
+					bind:class="['ui-sparkline__area', theme.ui.area]"
 				/>
 				<path
 					if:when="shape.value.line"
 					bind:d="shape.value.line"
-					bind:class="classes.value.line({ class: theme.ui.line })"
+					bind:class="['ui-sparkline__line', theme.ui.line]"
 				/>
 			</svg>
 			<span
 				if:when="marked.value"
 				aria-hidden="true"
 				bind:style="'left: ' + marked.value.point.x + '%; top: ' + marked.value.point.y + '%'"
-				bind:class="classes.value.dot({ class: theme.ui.dot })"
+				bind:class="['ui-sparkline__dot', theme.ui.dot]"
 			/>
 			<span
 				if:when="marked.value"
 				aria-hidden="true"
 				bind:style="'left: ' + marked.value.point.x + '%; translate: -' + marked.value.point.x + '% 0'"
-				bind:class="classes.value.tooltip({ class: theme.ui.tooltip })"
+				bind:class="['ui-mark-tooltip ui-surface-raised ui-sparkline__tooltip', theme.ui.tooltip]"
 			>
 				<span if:when="marked.value.name">{marked.value.name}</span>
 				<span>{marked.value.value}</span>
@@ -182,7 +187,7 @@
 		</span>
 		<span
 			aria-live="polite"
-			class="sr-only"
+			class="ui-sr-only"
 			>{announcement.value}</span
 		>
 	</span>

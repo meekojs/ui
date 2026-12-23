@@ -1,0 +1,31 @@
+/* A box that scrolls its content with a thin bar of the color of the context. */
+@layer ui.components {
+	.ui-scroll-area {
+		min-width: 0;
+		max-width: 100%;
+		overscroll-behavior: contain;
+		scrollbar-color: var(--ui-scroll-area-thumb, var(--ui-border-strong)) var(--ui-scroll-area-track, transparent);
+		scrollbar-width: thin;
+	}
+	.ui-scroll-area--orientation-vertical {
+		overflow: hidden auto;
+	}
+	.ui-scroll-area--orientation-horizontal {
+		overflow: auto hidden;
+	}
+	.ui-scroll-area--orientation-both {
+		overflow: auto;
+	}
+	.ui-scroll-area--max-height-sm {
+		max-height: var(--ui-scroll-area-max-height-sm);
+	}
+	.ui-scroll-area--max-height-md {
+		max-height: var(--ui-scroll-area-max-height-md);
+	}
+	.ui-scroll-area--max-height-lg {
+		max-height: var(--ui-scroll-area-max-height-lg);
+	}
+	.ui-scroll-area--max-height-xl {
+		max-height: var(--ui-scroll-area-max-height-xl);
+	}
+}

@@ -82,10 +82,11 @@ export async function copyComponents(root, folders, cli) {
 		await clean()
 		try {
 			await mkdir(dirname(target), { recursive: true })
+			// The sheets are read from `src/`, like the shared ones (styles/component-sheets.css).
 			// A `.ts` of a component's folder, such as its theme or its types, that the package built into `dist` stays that build.
 			const source = join(root, 'src', ...folder)
 			const isBuilt = (file) => /(?<!\.d)\.ts$/.test(file) && existsSync(join(target, relative(source, file).replace(/\.ts$/, '.js')))
-			await cp(source, building, { recursive: true, filter: (file) => !file.endsWith('.d.meeko.ts') && !isBuilt(file) })
+			await cp(source, building, { recursive: true, filter: (file) => !file.endsWith('.d.meeko.ts') && !file.endsWith('.css') && !isBuilt(file) })
 			// What the package built beside the components stays, and the components import it: a declaration is generated against it.
 			for (const file of await filesIn(target)) {
 				const name = relative(target, file)

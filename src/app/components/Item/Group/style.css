@@ -1,0 +1,67 @@
+/*
+ * A list of rows: divided by lines, inside a card or apart, in one column or in a grid. The line is the border of each
+ * row, transparent until here: in one column each row but the last draws its bottom one; in a grid every cell opens
+ * with its top one, so the last row does not depend on how many cells it has.
+ */
+@layer ui.components {
+	.ui-item-group {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+		list-style: none;
+	}
+	/* Rows that touch each other lose their corners. */
+	.ui-item-group--layout-divided,
+	.ui-item-group--layout-card {
+		--ui-item-radius: 0;
+	}
+	.ui-item-group--layout-card {
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		overflow: hidden;
+	}
+	.ui-item-group--layout-spaced {
+		gap: var(--ui-space-2);
+	}
+	/* The rows read the text of their surface: their side padding goes to 0 to align with the one around. */
+	.ui-item-group--flush {
+		--ui-item-padding-x: 0;
+	}
+	.ui-item-group--bordered {
+		border-width: var(--ui-border-width) 0;
+		border-style: solid;
+		border-color: var(--ui-border);
+	}
+
+	@media (width >= 48rem) {
+		.ui-item-group--columns-2,
+		.ui-item-group--columns-3 {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: var(--ui-space-8);
+		}
+	}
+	@media (width >= 64rem) {
+		.ui-item-group--columns-3 {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+}
+
+@layer ui.compose {
+	.ui-item-group--layout-card > :not(:last-child),
+	.ui-item-group--layout-divided:not(.ui-item-group--columns-2, .ui-item-group--columns-3) > :not(:last-child) {
+		border-block-end-color: var(--ui-border);
+	}
+	.ui-item-group--layout-divided:is(.ui-item-group--columns-2, .ui-item-group--columns-3) {
+		> * {
+			border-block-start-color: var(--ui-border);
+		}
+		/* The line of the first cells is the one of the list. */
+		&.ui-item-group--bordered {
+			border-block-start-width: 0;
+		}
+	}
+}

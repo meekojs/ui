@@ -10,7 +10,6 @@
 	import * as BlogMeta from '../../internal/BlogMeta.meeko'
 	import * as BlogTags from '../../internal/BlogTags.meeko'
 	import * as ItemLink from '../../internal/ItemLink.meeko'
-	import { blogPostsTheme } from './theme'
 
 	const props = defineProps<UIBlogPostsProps>()
 
@@ -20,9 +19,8 @@
 
 	const text = uiMessages().blog
 
-	const layout = () => props.layout ?? theme.defaults?.layout
+	const layout = () => props.layout ?? theme.defaults?.layout ?? 'list'
 	const isFeatured = (index: number): boolean => props.featured === true && index === 0
-	const classes = (index: number): ReturnType<typeof blogPostsTheme> => blogPostsTheme({ layout: layout(), featured: isFeatured(index) })
 	// The title is the text of the link, not its `title` attribute.
 	const target = (post: UIBlogPost): ReturnType<typeof linkTarget> => {
 		const { title: _title, ...link } = linkTarget(post)
@@ -32,20 +30,19 @@
 </script>
 
 <template>
-	<div bind:class="classes(1).base({ class: [theme.ui.base, theme.class] })">
+	<div bind:class="['ui-component ui-blog-posts', `ui-blog-posts--layout-${layout()}`, theme.ui.base, theme.class]">
 		<ul
 			if:when="props.posts.length"
 			bind:aria-label="props.label"
-			bind:class="classes(1).list({ class: theme.ui.list })"
+			bind:class="['ui-blog-posts__list', theme.ui.list]"
 		>
 			<li
 				each:of="props.posts"
 				each:as="post"
 				each:index="index"
 				each:key="itemKey({ ...post, label: post.title }, index)"
-				class="contents"
 			>
-				<article bind:class="classes(index).item({ class: theme.ui.item })">
+				<article bind:class="['ui-blog-posts__item', { 'ui-blog-posts__item--featured': isFeatured(index) }, theme.ui.item]">
 					<img
 						if:when="post.image"
 						decoding="async"
@@ -54,32 +51,32 @@
 						bind:width="post.image?.width"
 						bind:height="post.image?.height"
 						bind:loading="index === 0 ? 'eager' : 'lazy'"
-						bind:class="classes(index).image({ class: theme.ui.image })"
+						bind:class="['ui-blog-posts__image', theme.ui.image]"
 					/>
-					<div bind:class="classes(index).text({ class: theme.ui.text })">
+					<div bind:class="['ui-blog-posts__text', theme.ui.text]">
 						<BlogMeta
 							bind:post="post"
-							bind:meta="classes(index).meta({ class: theme.ui.meta })"
-							bind:author="classes(index).author({ class: theme.ui.author })"
+							bind:meta="['ui-blog-posts__meta', theme.ui.meta].filter(Boolean).join(' ')"
+							bind:author="['ui-blog-posts__author', theme.ui.author].filter(Boolean).join(' ')"
 						/>
 						<component
 							is="heading()"
-							bind:class="classes(index).title({ class: theme.ui.title })"
+							bind:class="['ui-blog-posts__title', theme.ui.title]"
 							><ItemLink
 								data-post-link=""
 								bind:link="target(post)"
-								bind:class="classes(index).link({ class: theme.ui.link })"
+								bind:class="['ui-blog-posts__link', theme.ui.link].filter(Boolean).join(' ')"
 								>{post.title}</ItemLink
 							></component
 						>
 						<p
 							if:when="post.description"
-							bind:class="classes(index).description({ class: theme.ui.description })"
+							bind:class="['ui-blog-posts__description', theme.ui.description]"
 							>{post.description}</p
 						>
 						<BlogTags
 							bind:tags="post.tags"
-							bind:class="classes(index).tags({ class: theme.ui.tags })"
+							bind:class="['ui-blog-posts__tags', theme.ui.tags].filter(Boolean).join(' ')"
 						/>
 					</div>
 				</article>
@@ -87,7 +84,7 @@
 		</ul>
 		<div
 			if:when="!props.posts.length"
-			bind:class="classes(1).empty({ class: theme.ui.empty })"
+			bind:class="['ui-blog-posts__empty', theme.ui.empty]"
 		>
 			<render
 				if:when="snippets.empty"

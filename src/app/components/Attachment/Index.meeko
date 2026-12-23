@@ -21,13 +21,19 @@
 	import * as ItemLink from '../internal/ItemLink.meeko'
 	import * as Thumbnail from '../internal/Thumbnail.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
-	import { attachmentInteractive, attachmentTheme } from './theme'
 
 	const { name, type, bytes, src, alt, state, progress, error, orientation, size, as, openable, removable, retryable, downloadHref, removeLabel, retryLabel, downloadLabel, to, params, search, resolve, href, target, rel, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAttachmentProps>()
 
 	const theme = uiTheme('attachment', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ open: []; remove: []; retry: [] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el nombre de un adjunto `openable` sin `href` ni `to`. */
+		open: []
+		/** Al pulsar el botón de quitar; quita el adjunto de tu lista. */
+		remove: []
+		/** Al pulsar el botón de reintentar, en `error`. */
+		retry: []
+	}>()
 
 	const snippets = defineSnippets<AttachmentSnippets>()
 
@@ -43,7 +49,8 @@
 	const linked = computed(() => to !== undefined || href !== undefined)
 	const link = computed(() => ({ to, params, search, resolve, href, target, rel }) as UILinkTarget)
 	const interactive = computed(() => linked.value || openable === true)
-	const classes = computed(() => attachmentTheme({ orientation: layout.value, size: size ?? theme.defaults?.size, state: current.value }))
+	/** The classes of a part that is handed to another component, which takes a string. */
+	const part = (name: string, own: string | undefined): string => (own ? `${name} ${own}` : name)
 
 	const icon = computed(() => attachmentIcons[attachmentKind(type, name)])
 	const parts = computed(() => splitFileName(name))
@@ -77,11 +84,12 @@
 <template>
 	<component
 		is="tag.value"
-		bind:class="classes.value.base({ class: [interactive.value ? attachmentInteractive : undefined, theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-attachment', `ui-attachment--orientation-${layout.value}`, `ui-attachment--size-${size ?? theme.defaults?.size ?? 'md'}`, `ui-attachment--state-${current.value}`, theme.ui.base, theme.class]"
 		bind:aria-busy="busy.value ? 'true' : undefined"
+		bind:data-interactive="interactive.value ? '' : undefined"
 		bind="rest"
 	>
-		<div bind:class="classes.value.media({ class: theme.ui.media })">
+		<div bind:class="['ui-attachment__media', theme.ui.media]">
 			<Thumbnail
 				if:when="thumbnail.shown.value"
 				bind:src="src"
@@ -96,49 +104,49 @@
 				<Icon
 					if:when="!snippets.media"
 					bind:path="icon.value"
-					bind:class="classes.value.icon({ class: theme.ui.icon })"
+					bind:class="part('ui-attachment__icon', theme.ui.icon)"
 				/>
 			</template>
 		</div>
-		<div bind:class="classes.value.content({ class: theme.ui.content })">
-			<p bind:class="classes.value.name({ class: theme.ui.name })">
+		<div bind:class="['ui-attachment__content', theme.ui.content]">
+			<p bind:class="['ui-attachment__name', theme.ui.name]">
 				<span
 					aria-hidden="true"
-					class="flex min-w-0"
+					class="ui-attachment__name-text"
 					bind:title="name"
 				>
-					<span bind:class="classes.value.nameStart({ class: theme.ui.nameStart })">{parts.value.head}</span>
+					<span bind:class="['ui-attachment__name-start', theme.ui.nameStart]">{parts.value.head}</span>
 					<span
 						if:when="parts.value.tail"
-						bind:class="classes.value.nameEnd({ class: theme.ui.nameEnd })"
+						bind:class="['ui-attachment__name-end', theme.ui.nameEnd]"
 						>{parts.value.tail}</span
 					>
 				</span>
 				<ItemLink
 					if:when="linked.value"
 					bind:link="link.value"
-					bind:class="classes.value.link({ class: theme.ui.link })"
+					bind:class="part('ui-attachment__link', theme.ui.link)"
 				>
-					<span class="sr-only">{name}</span>
+					<span class="ui-sr-only">{name}</span>
 				</ItemLink>
 				<button
 					if:when="!linked.value && openable"
 					type="button"
-					bind:class="classes.value.link({ class: theme.ui.link })"
+					bind:class="part('ui-attachment__link', theme.ui.link)"
 					on:click="() => emit('open')"
 				>
-					<span class="sr-only">{name}</span>
+					<span class="ui-sr-only">{name}</span>
 				</button>
 				<span
 					if:when="!interactive.value"
-					class="sr-only"
+					class="ui-sr-only"
 				>
 					{name}
 				</span>
 			</p>
 			<p
 				if:when="sizeText.value || kind.value"
-				bind:class="classes.value.meta({ class: theme.ui.meta })"
+				bind:class="['ui-attachment__meta', theme.ui.meta]"
 			>
 				<span if:when="sizeText.value">{sizeText.value}</span>
 				<span
@@ -154,11 +162,11 @@
 				max="1"
 				bind:value="fraction.value"
 				bind:aria-label="fillMessage(text.uploadingName, { name })"
-				bind:class="classes.value.progress({ class: theme.ui.progress })"
+				bind:class="['ui-attachment__progress', theme.ui.progress]"
 			/>
 			<p
 				if:when="current.value !== 'idle'"
-				bind:class="classes.value.status({ class: theme.ui.status })"
+				bind:class="['ui-attachment__status', current.value === 'done' && 'ui-tone-success', current.value === 'error' && 'ui-tone-danger', theme.ui.status]"
 			>
 				<Spinner
 					if:when="current.value === 'processing'"
@@ -180,7 +188,7 @@
 		</div>
 		<div
 			if:when="removable || downloadHref || snippets.actions || (current.value === 'error' && retryable !== false)"
-			bind:class="classes.value.actions({ class: theme.ui.actions })"
+			bind:class="['ui-attachment__actions', theme.ui.actions]"
 		>
 			<render
 				if:when="snippets.actions"
@@ -217,7 +225,7 @@
 		</div>
 		<span
 			role="status"
-			bind:class="classes.value.live({ class: theme.ui.live })"
+			bind:class="['ui-attachment__live ui-sr-only', theme.ui.live]"
 		>
 			{announcement.value}
 		</span>

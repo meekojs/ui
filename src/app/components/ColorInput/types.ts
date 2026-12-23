@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIInputSize } from '../Input/theme'
-import type { colorInputTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIInputSize } from '../Input/types'
 
 /**
  * Una muestra de `<UIColorInput>`: un color que se elige de un solo gesto.
@@ -22,17 +21,20 @@ export interface UIColorSwatch {
 }
 
 /**
- * Props de `<UIColorInput>`, un campo para elegir un color. Es un `<input type="color">` nativo (el selector del
- * sistema) con su valor en hexadecimal al lado y, con `swatches`, una fila de colores sugeridos que se eligen de un
- * gesto (cada una es un `<input type="radio">`: `Tab` entra al grupo y las flechas cambian de muestra, y cada una tiene
- * como nombre accesible su `label`). El `model` es un `string`: `#rrggbb` en minúsculas, o `""` si no hay color. El
- * selector del navegador no puede estar vacío (enseñaría negro), así que sin color dibuja una raya en su lugar y
- * el texto dice «Sin color»; con `clearable`, un botón vuelve a vaciarlo. Sin canal alfa. Se envía con `name`: un
- * `<input type="hidden">` lleva el valor, `""` incluido, y ni el selector ni las muestras entran en el envío. Dentro de
- * `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id` (el del selector, que es lo
- * que nombra la etiqueta), el `name`, el valor, `aria-invalid` y `aria-describedby`. `required` no valida
- * un campo sin color; exígelo en el esquema de `useForm`. `class` llega a la fila; `ui` añade clases a sus slots:
- * `base`, `swatches`, `swatch`, `custom`, `pick`, `picker`, `value` y `clear`.
+ * Campo para elegir un color: el `<input type="color">` del sistema con su valor en hexadecimal al lado y, con
+ * `swatches`, una fila de colores sugeridos. No admite canal alfa.
+ *
+ * El `model` es un `string`: `#rrggbb` en minúsculas, o `""` si no hay color. El selector del navegador no puede estar
+ * vacío (enseñaría negro), así que sin color dibuja una raya y el texto lo dice; con `clearable`, un botón vuelve a
+ * vaciarlo. Con `name` se envía un `<input type="hidden">` con el valor, `""` incluido, y ni el selector ni las
+ * muestras entran en el envío. `required` no valida un campo sin color: exígelo en el esquema de `useForm`.
+ *
+ * Dentro de `<UIField>` o con `useForm` funciona como `<UIInput>`: `bind:field` da el `id` del selector, el `name`, el
+ * valor, `aria-invalid` y `aria-describedby`.
+ *
+ * **Accesibilidad.** Las muestras son radios nativos de un grupo con nombre: el tabulador entra al grupo, las flechas
+ * cambian de muestra y cada una se llama como su `label`. El selector necesita su etiqueta (`<UIField>`, un `<label>` o
+ * `aria-label`). Al vaciar, el foco vuelve a él.
  *
  * @since 2.4.0
  * @example
@@ -46,8 +48,8 @@ export interface UIColorSwatch {
  * ```
  */
 export type UIColorInputProps = Omit<ElementAttributes<'input'>, 'class' | 'size' | 'type' | 'value'> &
-	UIThemeProps<
-		typeof colorInputTheme,
+	UIPartProps<
+		'base' | 'swatches' | 'swatch' | 'custom' | 'pick' | 'picker' | 'value' | 'clear',
 		{
 			/** Colores sugeridos, en una fila antes del selector; el que coincide con el valor queda marcado. */
 			swatches?: readonly UIColorSwatch[]

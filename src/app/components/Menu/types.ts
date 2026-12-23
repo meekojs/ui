@@ -1,11 +1,11 @@
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIVariantSlots } from '../../types/theme'
-import type { UIButtonColor, UIButtonSize, UIButtonVariant } from '../Button/theme'
+import type { UIParts } from '../../types/theme'
+import type { UIButtonColor, UIButtonSize, UIButtonVariant } from '../Button/types'
 import type { UIItemIcon } from '../IconButton/types'
 import type { PopoverPlacement, PopoverTrigger } from '../Popover/types'
-import type { menuTheme, UIMenuItemColor } from './theme'
 
-export type { UIMenuItemColor }
+/** Color de un ítem de `UIMenu`: `neutral`, `danger`, para una acción destructiva, o `auto`, el acento del contexto. */
+export type UIMenuItemColor = 'neutral' | 'danger' | 'auto'
 
 /**
  * Lo que comparten la acción y el enlace de un menú: texto, color, estado, icono y atajo.
@@ -167,8 +167,26 @@ export interface MenuSnippets {
  * ]" on:select="(item) => log(item.label)" />
  * ```
  */
-// The `color` of the recipe is the one of an item, in `items`; the prop `color` is the one of the trigger.
-export type UIMenuProps = UIVariantSlots<typeof menuTheme> & {
+// The prop `color` is the one of the trigger; an item has its own, in `items`.
+/**
+ * `<UIMenu>` es un menú de acciones detrás de un botón, con el patrón «Menu Button» del APG: acciones sobre una fila,
+ * una tarjeta o una pantalla. Para elegir el valor de un formulario usa `<UISelect>`; para la navegación de un sitio,
+ * `<UINavigationMenu>`; para el clic derecho sobre una zona, `<UIContextMenu>`, y para una barra de menús,
+ * `<UIMenubar>`.
+ *
+ * El modelo por defecto lo abre. Sin `triggerLabel` ni snippet `trigger`, el disparador es un botón de sólo icono con
+ * tres puntos. El botón abre la lista también sin JavaScript y los enlaces funcionan, pero las acciones y el teclado lo
+ * necesitan. La lista se coloca donde quepa, también en pantallas estrechas, y se desplaza si es más alta que
+ * `--ui-popover-max-height`.
+ *
+ * Se ajusta con `--ui-menu-min-width`, `--ui-menu-gap`, `--ui-menu-font-size` y `--ui-menu-icon-color`.
+ *
+ * **Accesibilidad.** Un disparador con `aria-haspopup="menu"` y una lista con `role="menu"`. Al abrirse, el foco va al
+ * primer ítem (con `↑` desde el disparador, al último). Las flechas recorren los ítems, `Inicio` y `Fin` van a los
+ * extremos y una letra salta al que empieza por ella. Elegir un ítem, `Esc` o `Mayús+Tab` cierran y devuelven el foco
+ * al disparador; `Tab` cierra y sigue adelante; un clic fuera también cierra.
+ */
+export type UIMenuProps = UIParts<'base' | 'trigger' | 'chevron' | 'item' | 'icon' | 'label' | 'description' | 'check' | 'shortcut' | 'separator'> & {
 	/** Ítems y separadores, en orden; los del snippet `default` van detrás. */
 	readonly items?: readonly UIMenuEntry[]
 	/** Texto del botón disparador, seguido de un chevron. */

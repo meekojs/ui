@@ -1,0 +1,113 @@
+@import '../InputGroup/style.css';
+@import '../Textarea/style.css';
+
+/*
+ * The box to write the next message of a conversation: one field, as the one of <UIInputGroup>, which paints the border,
+ * the background, the focus ring, the invalid border and the dimming of a disabled field. It is a grid of one column with
+ * three rows that span it: the attachments above, the text area and the toolbar below. The text area grows with its text
+ * between `--ui-composer-rows` and `--ui-composer-max-rows` lines: the browsers that know `field-sizing: content` do it
+ * with no script, and the others get the height from the component. The padding above and below the text is the same in
+ * the minimum and the maximum height (`--ui-composer-pad-y`), so that the rows are rows of text.
+ */
+@layer ui.components {
+	.ui-composer {
+		display: block;
+		width: 100%;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-composer--size-sm {
+		--ui-composer-pad-y: var(--ui-space-1-5);
+	}
+	.ui-composer--size-md {
+		--ui-composer-pad-y: var(--ui-space-2);
+	}
+	.ui-composer--size-lg {
+		--ui-composer-pad-y: var(--ui-space-3);
+	}
+	.ui-composer__attachments {
+		display: flex;
+		grid-column: 1 / -1;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+		padding: var(--ui-space-3) var(--ui-space-3) 0;
+	}
+	.ui-composer__toolbar {
+		display: flex;
+		grid-column: 1 / -1;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		padding: 0 var(--ui-space-1-5) var(--ui-space-1-5);
+	}
+	.ui-composer__actions {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1);
+		min-width: 0;
+	}
+	.ui-composer__submit {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-1);
+		margin-inline-start: auto;
+	}
+	.ui-composer__footer {
+		margin: 0;
+		margin-block-start: var(--ui-space-2);
+		padding-inline: var(--ui-space-1);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-composer--size-sm > .ui-composer__field {
+		> .ui-composer__attachments {
+			padding: var(--ui-space-2) var(--ui-space-2) 0;
+		}
+		> .ui-composer__toolbar {
+			padding: 0 var(--ui-space-1) var(--ui-space-1);
+		}
+	}
+	.ui-composer--size-lg > .ui-composer__field {
+		> .ui-composer__attachments {
+			padding: var(--ui-space-4) var(--ui-space-4) 0;
+		}
+		> .ui-composer__toolbar {
+			padding: 0 var(--ui-space-2) var(--ui-space-2);
+		}
+	}
+}
+
+/* The text area gives its border, its background and its ring to the box. */
+@layer ui.compose {
+	.ui-composer__field > .ui-composer__input {
+		grid-column: 1 / -1;
+		border-width: 0;
+		background-color: transparent;
+		padding: var(--ui-composer-pad-y) var(--ui-space-3);
+		min-width: 0;
+		min-height: calc(var(--ui-composer-rows, 1) * 1lh + var(--ui-composer-pad-y) * 2);
+		max-height: calc(var(--ui-composer-max-rows, 8) * 1lh + var(--ui-composer-pad-y) * 2);
+		field-sizing: content;
+		overflow-y: auto;
+		resize: none;
+		font-size: var(--ui-input-font-size);
+
+		&:focus-visible {
+			--_halo: 0 0 #0000;
+			outline: none;
+		}
+		&:disabled {
+			opacity: initial;
+		}
+	}
+	.ui-composer--size-sm > .ui-composer__field > .ui-composer__input {
+		padding-inline: var(--ui-space-2);
+		font-size: var(--ui-input-font-size-sm);
+	}
+	.ui-composer--size-lg > .ui-composer__field > .ui-composer__input {
+		padding-inline: var(--ui-space-4);
+	}
+}

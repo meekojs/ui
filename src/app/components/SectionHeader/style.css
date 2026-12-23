@@ -1,0 +1,207 @@
+@import '../../styles/shared/type.css';
+
+/*
+ * The heading of a section. The parts hang from the root or from one of its columns (`text` and `aside`), so the
+ * selectors do not reach a header nested in another. The title takes its size from the type scale.
+ */
+@layer ui.components {
+	.ui-section-header {
+		min-width: 0;
+		font-family: var(--ui-font-sans);
+	}
+	.ui-section-header__leading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-3);
+		min-width: 0;
+	}
+	.ui-section-header__text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	/* The right column of `split`. */
+	.ui-section-header__aside {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-6);
+		min-width: 0;
+	}
+	.ui-section-header__eyebrow {
+		margin: 0;
+		color: var(--ui-accent-11);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-section-header__title {
+		margin: 0;
+		min-width: 0;
+		max-width: var(--ui-heading-measure);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-semibold);
+		font-family: var(--ui-font-display);
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.ui-section-header__description {
+		margin: 0;
+		max-width: var(--ui-prose-measure);
+		color: var(--ui-foreground-muted);
+		text-wrap: pretty;
+		overflow-wrap: anywhere;
+	}
+	.ui-section-header__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2) var(--ui-space-4);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+	}
+	/* A column on a narrow screen and a row on a wider one. */
+	.ui-section-header__actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-3);
+	}
+
+	.ui-section-header--size-sm {
+		gap: var(--ui-space-3);
+
+		> * > .ui-section-header__eyebrow {
+			margin-block-end: var(--ui-space-1);
+		}
+		> * > .ui-section-header__description {
+			margin-block-start: var(--ui-space-1);
+			font-size: var(--ui-font-size-sm);
+			line-height: var(--ui-line-height-normal);
+		}
+		> * > .ui-section-header__meta {
+			margin-block-start: var(--ui-space-2);
+		}
+	}
+	.ui-section-header--size-md {
+		gap: var(--ui-space-4);
+
+		> * > .ui-section-header__eyebrow {
+			margin-block-end: var(--ui-space-2);
+		}
+		> * > .ui-section-header__description {
+			margin-block-start: var(--ui-space-2);
+			font-size: var(--ui-font-size-md);
+			line-height: var(--ui-line-height-normal);
+		}
+		> * > .ui-section-header__meta {
+			margin-block-start: var(--ui-space-3);
+		}
+	}
+	.ui-section-header--size-lg {
+		gap: var(--ui-space-6);
+
+		> * > .ui-section-header__eyebrow {
+			margin-block-end: var(--ui-space-3);
+		}
+		> * > .ui-section-header__description {
+			margin-block-start: var(--ui-space-3);
+		}
+		> * > .ui-section-header__meta {
+			margin-block-start: var(--ui-space-4);
+		}
+	}
+	.ui-section-header--size-xl {
+		gap: var(--ui-space-6);
+
+		> * > .ui-section-header__eyebrow {
+			margin-block-end: var(--ui-space-4);
+		}
+		> * > .ui-section-header__description {
+			margin-block-start: var(--ui-space-4);
+		}
+		> * > .ui-section-header__meta {
+			margin-block-start: var(--ui-space-5);
+		}
+	}
+	.ui-section-header--size-display {
+		gap: var(--ui-space-8);
+
+		> * > .ui-section-header__eyebrow {
+			margin-block-end: var(--ui-space-5);
+		}
+		> * > .ui-section-header__title {
+			font-weight: var(--ui-font-weight-bold);
+		}
+		> * > .ui-section-header__description {
+			margin-block-start: var(--ui-space-5);
+			font-size: var(--ui-font-size-xl);
+			line-height: var(--ui-line-height-relaxed);
+		}
+		> * > .ui-section-header__meta {
+			margin-block-start: var(--ui-space-6);
+		}
+	}
+
+	.ui-section-header--layout-stacked,
+	.ui-section-header--layout-inline {
+		display: flex;
+		flex-direction: column;
+	}
+	.ui-section-header--layout-split {
+		display: grid;
+
+		> * > .ui-section-header__description,
+		> * > .ui-section-header__meta {
+			margin-block-start: 0;
+		}
+	}
+	.ui-section-header--layout-inline > .ui-section-header__text {
+		flex: 1;
+	}
+	.ui-section-header--layout-stacked.ui-section-header--align-center {
+		align-items: center;
+		text-align: center;
+
+		> .ui-section-header__leading,
+		> * > .ui-section-header__meta {
+			justify-content: center;
+		}
+		> * > .ui-section-header__title,
+		> * > .ui-section-header__description {
+			margin-inline: auto;
+		}
+	}
+
+	@media (min-width: 40rem) {
+		.ui-section-header__actions {
+			flex-flow: row wrap;
+			align-items: center;
+		}
+		.ui-section-header--layout-inline {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: flex-end;
+
+			> .ui-section-header__actions {
+				flex: none;
+			}
+		}
+		.ui-section-header--layout-stacked.ui-section-header--align-center > .ui-section-header__actions {
+			justify-content: center;
+		}
+	}
+	@media (min-width: 64rem) {
+		.ui-section-header--layout-split {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: flex-end;
+
+			> .ui-section-header__leading {
+				grid-column: span 2 / span 2;
+			}
+			> .ui-section-header__aside {
+				padding-block-end: var(--ui-space-1);
+			}
+		}
+	}
+}

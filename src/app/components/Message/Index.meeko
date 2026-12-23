@@ -11,7 +11,6 @@
 	import { formatMessageTime, messageClock, messageDateTime, startMessageClock } from '../../utils/message-time'
 	import { uiMessages } from '../../utils/messages'
 	import * as Avatar from '../Avatar/Index.meeko'
-	import { messageFailed, messageTheme } from './theme'
 
 	const { align, author, avatar, time, timeFormat = 'time', timeZone, status, label, continued, ui: ownUi, class: ownClass, ...rest } = defineProps<UIMessageProps>()
 
@@ -27,7 +26,8 @@
 	// clock that all the relative messages of the page share: it writes the time again every minute).
 	const mounted = signal(false)
 
-	const classes = computed(() => messageTheme({ align: align ?? theme.defaults?.align, continued: continued ?? theme.defaults?.continued }))
+	const side = computed(() => align ?? theme.defaults?.align ?? 'start')
+	const following = computed(() => continued ?? false)
 	const hasAvatar = computed(() => Boolean(snippets.avatar) || Boolean(author) || Boolean(avatar))
 	const hasFooter = computed(() => Boolean(status) || Boolean(snippets.footer) || Boolean(snippets.actions))
 	const dateTime = computed(() => (time === undefined ? undefined : messageDateTime(time)))
@@ -50,39 +50,39 @@
 	<article
 		bind:aria-labelledby="author ? authorId : undefined"
 		bind:aria-label="author ? undefined : label"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-message', `ui-message--align-${side.value}`, { 'ui-message--continued': following.value }, theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<div
 			if:when="hasAvatar.value"
-			bind:class="classes.value.avatar({ class: theme.ui.avatar })"
+			bind:class="['ui-message__avatar', theme.ui.avatar]"
 		>
 			<render
-				if:when="!continued && snippets.avatar"
+				if:when="!following.value && snippets.avatar"
 				snippet="snippets.avatar"
 			/>
 			<Avatar
-				if:when="!continued && !snippets.avatar"
+				if:when="!following.value && !snippets.avatar"
 				bind:name="author"
 				bind:src="avatar"
 				bind:decorative="Boolean(author)"
 			/>
 		</div>
-		<div bind:class="classes.value.body({ class: theme.ui.body })">
+		<div bind:class="['ui-message__body', theme.ui.body]">
 			<header
 				if:when="author || time !== undefined || snippets.header"
-				bind:class="classes.value.header({ class: theme.ui.header })"
+				bind:class="['ui-message__header', following.value && 'ui-sr-only', theme.ui.header]"
 			>
 				<span
 					if:when="author"
 					bind:id="authorId"
-					bind:class="classes.value.author({ class: theme.ui.author })"
+					bind:class="['ui-message__author', theme.ui.author]"
 					>{author}</span
 				>
 				<time
 					if:when="time !== undefined"
 					bind:datetime="dateTime.value"
-					bind:class="classes.value.time({ class: theme.ui.time })"
+					bind:class="['ui-message__time', theme.ui.time]"
 					>{shownTime.value}</time
 				>
 				<render
@@ -90,17 +90,17 @@
 					snippet="snippets.header"
 				/>
 			</header>
-			<div bind:class="classes.value.content({ class: theme.ui.content })">
+			<div bind:class="['ui-message__content', theme.ui.content]">
 				<render snippet="snippets.default" />
 			</div>
 			<footer
 				if:when="hasFooter.value"
-				bind:class="classes.value.footer({ class: theme.ui.footer })"
+				bind:class="['ui-message__footer', theme.ui.footer]"
 			>
 				<span
 					if:when="status"
 					bind:data-status="status"
-					bind:class="classes.value.status({ class: [status === 'failed' ? messageFailed : undefined, theme.ui.status] })"
+					bind:class="['ui-message__status', status === 'failed' && 'ui-tone-danger', theme.ui.status]"
 					>{text[status ?? 'sent']}</span
 				>
 				<render
@@ -109,7 +109,7 @@
 				/>
 				<div
 					if:when="snippets.actions"
-					bind:class="classes.value.actions({ class: theme.ui.actions })"
+					bind:class="['ui-message__actions', theme.ui.actions]"
 				>
 					<render snippet="snippets.actions" />
 				</div>

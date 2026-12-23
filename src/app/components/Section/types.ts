@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../Container/types'
-import type { sectionTheme } from './theme'
 
 /** Etiquetas que puede tener la banda de `<UISection>`; se conservan en SSR e hidratación. */
 export type UISectionTag = 'section' | 'div' | 'article' | 'aside' | 'header' | 'footer'
@@ -17,12 +16,16 @@ export type UISectionPadding = 'none' | 'sm' | 'md' | 'lg' | 'xl'
 export type UISectionVariant = 'plain' | 'muted' | 'accent' | 'inverse'
 
 /**
- * Props de `<UISection>`, una banda de una página a sangre (landing, marketing): el fondo va de lado a lado, el
- * relleno vertical sigue una escala que crece con la pantalla y el contenido se centra dentro con el ancho y el margen
- * de `<UIContainer>`. Sustituye a `<section class="py-16"><UIContainer>…</UIContainer></section>`. Sus slots de `ui`
- * son `base` (la banda) y `container` (la caja del contenido). Los demás atributos (`id` para un ancla, `aria-label`,
- * `aria-labelledby`, `data-theme`…) llegan a la banda: `data-theme="dark"` hace de ella una isla del tema oscuro. Una
- * `<section>` es un landmark `region` sólo si tiene nombre accesible.
+ * Una banda de página de lado a lado, para una portada o una web de producto: el fondo ocupa todo el ancho, el relleno
+ * vertical crece con la pantalla y el contenido se centra con el ancho y el margen de `<UIContainer>`. Para una caja
+ * con cabecera, `UICard`; para sólo centrar, `UIContainer`.
+ *
+ * `surface` gana a `variant`. Los demás atributos (`id` para un ancla, `data-theme`…) llegan a la banda:
+ * `data-theme="dark"` hace de ella una isla del tema oscuro. Bajo una cabecera `overlay`, la primera banda deja sola el
+ * hueco de la cabecera.
+ *
+ * **Accesibilidad.** Una `<section>` es una región sólo si tiene nombre: pásale `headingId` con el `id` del encabezado,
+ * o `aria-label`.
  *
  * @since 1.16.0
  * @example
@@ -33,8 +36,8 @@ export type UISectionVariant = 'plain' | 'muted' | 'accent' | 'inverse'
  * ```
  */
 export type UISectionProps = Omit<ElementAttributes<'section'>, 'class'> &
-	UIThemeProps<
-		typeof sectionTheme,
+	UIPartProps<
+		'base' | 'container',
 		{
 			/** Etiqueta de la banda: `section`, `div`, `article`, `aside`, `header` o `footer`; `"section"` por defecto. */
 			readonly as?: UISectionTag

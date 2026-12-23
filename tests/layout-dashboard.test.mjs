@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags, wrapperOf } from './helpers/group-render.mjs'
+import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 
 /** Renders <UILayoutDashboard> with `attributes` and the zones of `zones`, in SSR. */
 const render = (context, attributes = '', zones = '', defaults) => renderGroup(context, ['LayoutDashboard'], `<UILayoutDashboard ${attributes}>${zones}<p>Body</p></UILayoutDashboard>`, { defaults })
@@ -29,8 +30,10 @@ test('UILayoutDashboard: the content comes after the sidebar and the top bar', a
 test('UILayoutDashboard: the header snippet paints a sticky <header> and without it or a sidebarId there is none', async (context) => {
 	const html = await render(context, '', header)
 	const bar = tag(html, /^<header\b/)
-	assert.ok(classes(bar).includes('sticky') && classes(bar).includes('top-0'))
-	assert.ok(!classes(bar).includes('sidebar:hidden'), 'with content, the bar is also shown on a wide screen')
+	assert.ok(classes(bar).includes('ui-layout-dashboard__header'))
+	const stuck = styleOf(await sheetRules('components/Layout/Dashboard/style.css'), '.ui-layout-dashboard__header')
+	assert.deepEqual([stuck.position, stuck['inset-block-start']], ['sticky', '0'])
+	assert.ok(!classes(bar).includes('ui-menu-only'), 'with content, the bar is also shown on a wide screen')
 	assert.match(html, /<header[^>]*>\s*<strong>Panel<\/strong>\s*<\/header>/)
 	assert.equal(tags(await render(context), /^<header\b/).length, 0)
 })
@@ -41,62 +44,73 @@ test('UILayoutDashboard: sidebarId paints the button of the drawer, only for nar
 	assert.equal(attribute(button, 'command'), 'show-modal')
 	assert.equal(attribute(button, 'commandfor'), 'menu-drawer')
 	assert.equal(attribute(button, 'aria-label'), 'Abrir la barra lateral')
-	assert.ok(classes(button).includes('sidebar:hidden'))
+	assert.ok(classes(button).includes('ui-menu-only'))
+	assert.equal(styleAt(await sheetRules('styles/shared/shell-bar.css'), '(width >= 54rem)', '.ui-menu-only').display, 'none')
 	// Without the header snippet the bar exists only for that button.
-	assert.ok(classes(tag(html, /^<header\b/)).includes('sidebar:hidden'))
+	assert.ok(classes(tag(html, /^<header\b/)).includes('ui-menu-only'))
 	const named = await render(context, 'sidebarId="menu" menuLabel="Menú"', header)
 	assert.equal(attribute(tag(named, /^<button\b/), 'aria-label'), 'Menú')
-	assert.ok(!classes(tag(named, /^<header\b/)).includes('sidebar:hidden'))
+	assert.ok(!classes(tag(named, /^<header\b/)).includes('ui-menu-only'))
 })
 
 test('UILayoutDashboard: the subheader snippet is a full-width row under the title row, inside the sticky bar', async (context) => {
 	const html = await render(context, 'sidebarId="menu"', header + subheader)
 	const bar = /<header\b[\s\S]*?<\/header>/.exec(html)[0]
 	assert.equal(tags(html, /^<header\b/).length, 1)
-	assert.ok(classes(tag(bar, /^<header\b/)).includes('flex-wrap') && classes(tag(bar, /^<header\b/)).includes('sticky'))
+	assert.ok(classes(tag(bar, /^<header\b/)).includes('ui-layout-dashboard__header--stacked'))
 	const order = ['<button', '<strong>Panel</strong>', 'Tabs'].map((text) => bar.indexOf(text))
 	assert.ok(
 		order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])),
 		`the menu button and the title come first: ${order}`,
 	)
-	assert.ok(classes(tag(bar, /<div\b[^>]*basis-full/)).includes('basis-full'), 'the row takes the whole width')
-	assert.ok(classes(tag(bar, /^<button\b/)).includes('sidebar:hidden'), 'the menu button stays in the first row')
-	assert.ok(!classes(tag(bar, /^<header\b/)).includes('sidebar:hidden'))
+	assert.ok(classes(wrapperOf(bar, '<nav>Tabs</nav>')).includes('ui-layout-dashboard__subheader'))
+	const rules = await sheetRules('components/Layout/Dashboard/style.css')
+	assert.equal(styleOf(rules, '.ui-layout-dashboard__header--stacked')['flex-wrap'], 'wrap')
+	assert.equal(styleOf(rules, '.ui-layout-dashboard__subheader')['flex-basis'], '100%', 'the row takes the whole width')
+	assert.ok(classes(tag(bar, /^<button\b/)).includes('ui-menu-only'), 'the menu button stays in the first row')
+	assert.ok(!classes(tag(bar, /^<header\b/)).includes('ui-menu-only'))
 	// Without the header snippet the bar still exists, and on a wide screen too, because it has content.
 	const alone = await render(context, '', subheader)
 	assert.match(alone, /<header[^>]*>[\s\S]*Tabs[\s\S]*<\/header>/)
-	assert.ok(!classes(tag(alone, /^<header\b/)).includes('sidebar:hidden'))
+	assert.ok(!classes(tag(alone, /^<header\b/)).includes('ui-menu-only'))
 	const onlyMenu = await render(context, 'sidebarId="menu"', subheader)
-	assert.ok(!classes(tag(onlyMenu, /^<header\b/)).includes('sidebar:hidden'))
+	assert.ok(!classes(tag(onlyMenu, /^<header\b/)).includes('ui-menu-only'))
 	// Without it the bar does not wrap.
-	assert.ok(!classes(tag(await render(context, '', header), /^<header\b/)).includes('flex-wrap'))
+	assert.ok(!classes(tag(await render(context, '', header), /^<header\b/)).includes('ui-layout-dashboard__header--stacked'))
 })
 
 test('UILayoutDashboard: scroll chooses what scrolls', async (context) => {
-	for (const [attributes, root, scrolls] of [
-		['', 'min-h-(--ui-viewport-height)', false],
-		['scroll="main"', 'h-(--ui-viewport-height)', true],
+	for (const [attributes, scrolls] of [
+		['', false],
+		['scroll="main"', true],
 	]) {
-		const html = await render(context, attributes)
-		assert.ok(classes(tag(html, /^<div\b/)).includes(root), attributes)
-		assert.equal(classes(zoneOf(html)).includes('overflow-y-auto'), scrolls, attributes)
-		assert.equal(classes(tag(html, /^<div\b/)).includes('overflow-hidden'), scrolls, attributes)
+		const root = classes(tag(await render(context, attributes), /^<div\b/))
+		assert.ok(root.includes(`ui-layout-dashboard--scroll-${scrolls ? 'main' : 'page'}`), attributes)
+		assert.equal(root.includes('ui-window-shell'), scrolls, attributes)
 	}
+	const rules = await sheetRules('components/Layout/Dashboard/style.css')
+	assert.equal(styleOf(rules, '.ui-layout-dashboard--scroll-page')['min-height'], 'var(--ui-viewport-height)')
+	assert.equal(styleOf(rules, '.ui-layout-dashboard--scroll-main > .ui-layout-dashboard__column > .ui-layout-dashboard__main')['overflow-y'], 'auto')
 })
 
 test('UILayoutDashboard: width, gutter and flush shape the content', async (context) => {
-	const content = async (attributes) => classes(wrapperOf(await render(context, attributes), '<p>Body</p>'))
-	const spaced = await content('')
-	assert.ok(spaced.includes('pt-8') && spaced.includes('pb-12'))
-	assert.ok(spaced.includes('[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-md))]'))
-	assert.ok(spaced.includes('[--ui-container-size:var(--ui-container-max-width,100%)]'), 'the content is as wide as the window by default')
-	const narrow = await content('width="lg" gutter="lg"')
-	assert.ok(narrow.includes('[--ui-container-size:var(--ui-container-max-width,var(--ui-container-lg))]'))
-	assert.ok(narrow.includes('[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-lg))]'))
-	const flush = await content('flush')
-	assert.ok(flush.includes('min-h-0'), 'a screen that fills the height does not grow over <main>')
-	assert.ok(flush.includes('flex-1') && flush.includes('[--ui-container-padding:var(--ui-container-gutter,calc(var(--ui-space-1)*0))]'))
-	assert.ok(!flush.includes('pt-8') && !flush.includes('pb-12'))
+	for (const [attributes, width, gutter, flush] of [
+		// The content is as wide as the window by default.
+		['', 'full', 'md', false],
+		['width="lg" gutter="lg"', 'lg', 'lg', false],
+		['flush', 'full', 'none', true],
+	]) {
+		const html = await render(context, attributes)
+		const content = classes(wrapperOf(html, '<p>Body</p>'))
+		assert.ok(content.includes(`ui-container--width-${width}`), `${attributes}: width`)
+		assert.ok(content.includes(`ui-container--gutter-${gutter}`), `${attributes}: gutter`)
+		assert.equal(classes(tag(html, /^<div\b/)).includes('ui-layout-dashboard--flush'), flush, attributes)
+	}
+	const rules = await sheetRules('components/Layout/Dashboard/style.css')
+	assert.equal(styleOf(rules, '.ui-layout-dashboard__content')['padding-block'], 'var(--ui-space-8) var(--ui-space-12)')
+	const filled = styleOf(rules, '.ui-layout-dashboard--flush > .ui-layout-dashboard__column > .ui-layout-dashboard__main > .ui-layout-dashboard__content')
+	// A screen that fills the height does not grow over <main>.
+	assert.deepEqual([filled.flex, filled['min-height'], filled['padding-block']], ['1', '0', '0'])
 })
 
 test('UILayoutDashboard: the top bar takes the side margin of the content', async (context) => {
@@ -109,13 +123,9 @@ test('UILayoutDashboard: the top bar takes the side margin of the content', asyn
 		['gutter="none"', 'md'],
 	]) {
 		const bar = classes(tag(await render(context, attributes, header), /^<header\b/))
-		assert.ok(bar.includes(`[--ui-container-padding:var(--ui-container-gutter,var(--ui-container-gutter-${gutter}))]`), attributes)
-		assert.deepEqual(
-			bar.filter((name) => name.startsWith('px-')),
-			['px-(--ui-container-padding)'],
-			attributes,
-		)
+		assert.ok(bar.includes(`ui-container--gutter-${gutter}`), attributes)
 	}
+	assert.equal(styleOf(await sheetRules('components/Layout/Dashboard/style.css'), '.ui-layout-dashboard__header')['padding-inline'], 'var(--ui-container-padding)')
 })
 
 test('UILayoutDashboard: class, ui and ui.defaults reach their slots, the instance last', async (context) => {
@@ -124,7 +134,7 @@ test('UILayoutDashboard: class, ui and ui.defaults reach their slots, the instan
 	const root = classes(tag(html, /^<div\b/))
 	assert.ok(root.includes('app-shell') && root.includes('mine') && root.indexOf('app-shell') < root.indexOf('mine'))
 	assert.ok(classes(zoneOf(html)).includes('app-main') && classes(zoneOf(html)).includes('my-main'))
-	assert.ok(classes(tag(html, /my-column/)).includes('flex-col'))
+	assert.ok(classes(tag(html, /my-column/)).includes('ui-layout-dashboard__column'))
 	assert.ok(classes(tag(html, /^<header\b/)).includes('app-header'))
 })
 
@@ -150,17 +160,15 @@ test('UILayoutDashboard: only with scroll="main" is the zone of the content the 
 })
 
 test('UILayoutDashboard: align="start" keeps a content with a width at the start of the column; center, the default, centers it, and ui.defaults sets it', async (context) => {
-	const zone = async (attributes, defaults) => classes(wrapperOf(await render(context, attributes, '', defaults), '<p>Body</p>'))
-	const centered = await zone('width="lg"')
-	assert.ok(centered.includes('mx-auto') && !centered.includes('mx-0'))
+	const starts = async (attributes, defaults) => classes(wrapperOf(await render(context, attributes, '', defaults), '<p>Body</p>')).includes('ui-layout-dashboard__content--align-start')
+	assert.equal(await starts('width="lg"'), false)
 	for (const [attributes, defaults] of [
 		['width="lg" align="start"', undefined],
 		['width="lg"', { layoutDashboard: { align: 'start' } }],
-	]) {
-		const start = await zone(attributes, defaults)
-		assert.ok(start.includes('mx-0') && !start.includes('mx-auto'), attributes)
-		assert.ok(start.includes('max-w-(--ui-container-size)'), 'the width still applies')
-	}
-	assert.ok((await zone('width="lg" align="center"', { layoutDashboard: { align: 'start' } })).includes('mx-auto'), 'the instance wins')
+	])
+		assert.equal(await starts(attributes, defaults), true, attributes)
+	assert.equal(await starts('width="lg" align="center"', { layoutDashboard: { align: 'start' } }), false, 'the instance wins')
+	// Without its automatic margins the container stays at the start, with its width.
+	assert.equal(styleOf(await sheetRules('components/Layout/Dashboard/style.css'), '.ui-layout-dashboard__content--align-start')['margin-inline'], '0')
 	assert.throws(() => validateDefaults({ layoutDashboard: { align: 'end' } }), /invalid defaults\.layoutDashboard\.align/)
 })

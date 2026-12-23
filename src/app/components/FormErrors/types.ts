@@ -1,7 +1,6 @@
 import type { ElementAttributes, ReadonlySignal } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { formErrorsTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Lo que `<UIFormErrors>` lee de `useForm`: los mensajes, el mensaje general, cuántos envíos hubo y el `id` de cada
@@ -25,10 +24,15 @@ export interface UIErrorsForm {
 }
 
 /**
- * Props de `<UIFormErrors>`, el resumen de los errores de un formulario de `useForm`: un aviso con un enlace por campo
- * que lleva el foco a su control, y el mensaje general del formulario. Aparece después de un envío fallido, no mientras
- * se rellena por primera vez, y cada línea desaparece al corregir su campo. `ui` añade clases a sus slots: `base` (el
- * `<UIAlert>`), `list` y `link`.
+ * Resumen de los errores de un formulario de `useForm`, para arriba del formulario: un aviso con un enlace por campo,
+ * más el mensaje general. Para el error de un solo campo ya están `<UIField>` y el propio control.
+ *
+ * Los errores de los campos aparecen tras el primer envío que se valida, no mientras se rellena, y cada línea
+ * desaparece al corregir su campo; el mensaje general se muestra siempre que lo haya. Sin nada que decir no pinta nada.
+ * Los demás atributos llegan al aviso.
+ *
+ * **Accesibilidad.** Es un `<UIAlert color="danger">`, con `role="alert"`. Cada error es un enlace real al `id` del
+ * control, que también funciona sin JavaScript; con él, pulsarlo lleva el foco al control y lo centra en la pantalla.
  *
  * @since 2.1.0
  * @example
@@ -40,10 +44,10 @@ export interface UIErrorsForm {
  * ```
  */
 export type UIFormErrorsProps = Omit<ElementAttributes<'section'>, 'class' | 'form' | 'role' | 'title'> &
-	UIThemeProps<
-		typeof formErrorsTheme,
+	UIPartProps<
+		'base' | 'list' | 'link',
 		{
-			/** El formulario de `useForm`. */
+			/** El formulario de `useForm` del que salen los mensajes y los `id` de los controles. */
 			form: UIErrorsForm
 			/** Título del aviso cuando hay campos por revisar; por defecto, el mensaje `formErrors.title`. */
 			title?: string

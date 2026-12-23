@@ -7,6 +7,7 @@ import { icons } from '../dist/app/utils/icons.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { tsc } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'IconButton', 'Hint', 'Button', 'Badge', 'StatusDot']
 
@@ -36,19 +37,21 @@ test('UIIconButton is a <button> named by its label, with its icon and a tooltip
 	assert.match(html, /role="tooltip"[^>]*>Cerrar<\/span>/)
 	// The icon of the package, hidden from the accessibility tree.
 	assert.match(html, new RegExp(`<svg[^>]*aria-hidden="true"[^>]*>\\s*<path d="${icons.close}"`))
-	// Neutral ghost by default, square, of the size md, with the primary accent when pressed.
-	for (const name of ['bg-transparent', 'border-transparent', 'text-tone-11', 'tone-neutral', 'p-0', 'rounded-md', 'min-w-(--ui-control-height-md)', 'min-h-(--ui-control-height-md)', 'leading-tight', 'aria-pressed:bg-ui-accent-soft']) assert.ok(button.classes.includes(name), name)
-	assert.ok(!button.classes.some((name) => name.startsWith('p-(')), 'no padding of a button with text')
+	// Neutral ghost by default, square, of the size md: a button with only an icon.
+	for (const name of ['ui-icon-button', 'ui-button', 'ui-button--icon', 'ui-focus-ring', 'ui-interactive', 'ui-variant-ghost', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(button.classes.includes(name), name)
+	const sheet = await sheetRules('components/Button/style.css')
+	const square = styleOf(sheet, '.ui-button--icon')
+	assert.deepEqual([square.padding, square['min-width']], ['0', 'var(--_size-height)'], 'no padding of a button with text, and as wide as tall')
 	assert.doesNotMatch(html, /undefined/)
 })
 
 test('UIIconButton variant, color, size and radius are those of UIButton', async (context) => {
 	const html = await render(context, '<UIIconButton label="Borrar" icon="close" variant="solid" color="danger" size="lg" radius="full" />')
 	const { classes } = element(html, 'button')
-	for (const name of ['bg-tone-9', 'text-tone-contrast', 'tone-danger', 'min-w-(--ui-control-height-lg)', 'min-h-(--ui-control-height-lg)', 'rounded-full', 'aria-pressed:bg-tone-10']) assert.ok(classes.includes(name), name)
-	for (const name of ['bg-transparent', 'rounded-md', 'aria-pressed:bg-ui-accent-soft']) assert.ok(!classes.includes(name), name)
+	for (const name of ['ui-variant-solid', 'ui-tone-danger', 'ui-size-lg', 'ui-radius-full']) assert.ok(classes.includes(name), name)
+	for (const name of ['ui-variant-ghost', 'ui-radius-md', 'ui-tone-neutral']) assert.ok(!classes.includes(name), name)
 	const soft = element(await render(context, '<UIIconButton label="Avisar" icon="info" variant="soft" color="warning" size="xs" />'), 'button')
-	for (const name of ['bg-tone-3', 'text-tone-11', 'tone-warning', 'min-w-(--ui-control-height-xs)', 'aria-pressed:bg-tone-3', 'aria-pressed:border-tone-7']) assert.ok(soft.classes.includes(name), name)
+	for (const name of ['ui-variant-soft', 'ui-tone-warning', 'ui-size-xs']) assert.ok(soft.classes.includes(name), name)
 })
 
 test('UIButton pressed is aria-pressed of a toggle with text, with the pressed look, and a link never takes it', async (context) => {
@@ -57,9 +60,13 @@ test('UIButton pressed is aria-pressed of a toggle with text, with the pressed l
 	assert.match(on, /aria-pressed="true"/)
 	assert.match(off, /aria-pressed="false"/)
 	assert.doesNotMatch(plain, /\saria-pressed=/, 'not a toggle without pressed')
-	// The pressed look is read from aria-pressed: the same classes as <UIIconButton>, on the tone of the button.
-	for (const name of ['tone-primary', 'aria-pressed:bg-tone-3', 'aria-pressed:border-tone-7', 'aria-pressed:not-disabled:hover:border-tone-7']) assert.ok(on.includes(name), `${name} in ${on}`)
-	assert.ok(plain.includes('aria-pressed:bg-tone-10'), 'a solid toggle takes a deeper solid')
+	// The pressed look is read from aria-pressed, on the tone of the button. Its layer wins over the hover of the variant.
+	for (const name of ['ui-button', 'ui-variant-outline', 'ui-tone-primary']) assert.match(on, new RegExp(`class="[^"]*\\b${name}\\b`), name)
+	assert.match(plain, /class="[^"]*\bui-variant-solid\b/)
+	const sheet = await sheetRules('components/Button/style.css')
+	const soft = styleOf(sheet, ".ui-button[aria-pressed='true']")
+	assert.deepEqual([soft['background-color'], soft['border-color']], ['var(--ui-tone-3)', 'var(--ui-tone-7)'])
+	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].ui-variant-solid")['background-color'], 'var(--ui-tone-10)', 'a solid toggle takes a deeper solid')
 	const link = await render(context, '<UIButton href="/docs">Docs</UIButton>')
 	assert.equal(element(link, 'a').attributes['aria-pressed'], undefined)
 })
@@ -82,17 +89,20 @@ test('UIIconButton pressed is aria-pressed of a toggle, and a link never takes i
 test('UIIconButton pressed keeps the accent border under the pointer, also in outline and surface', async (context) => {
 	const html = await render(context, '<UIIconButton label="A" icon="check" variant="outline" bind:pressed="true" /><UIIconButton label="B" icon="check" variant="surface" color="danger" bind:pressed="true" />')
 	const [outline, surface] = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map(([, value]) => value.split(' '))
-	// `not-disabled:hover:border-*` of the catalog is more specific than `aria-pressed:border-*`: the pressed hover sets it again.
-	assert.ok(outline.includes('not-disabled:hover:border-ui-border-strong') && outline.includes('aria-pressed:border-ui-accent-border'))
-	assert.ok(outline.includes('aria-pressed:not-disabled:hover:border-ui-accent-border'), outline.join(' '))
-	assert.ok(surface.includes('not-disabled:hover:border-tone-7') && surface.includes('aria-pressed:not-disabled:hover:border-tone-7') && surface.includes('tone-danger'), surface.join(' '))
+	assert.ok(outline.includes('ui-variant-outline') && outline.includes('ui-tone-neutral'), outline.join(' '))
+	assert.ok(surface.includes('ui-variant-surface') && surface.includes('ui-tone-danger'), surface.join(' '))
+	// The pressed hover is more specific than the hover of the variant, so the border stays.
+	const sheet = await sheetRules('components/Button/style.css')
+	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].ui-tone-neutral")['border-color'], 'var(--ui-accent-7)')
+	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true']")['border-color'], 'var(--ui-tone-7)')
 })
 
-test('UIIconButton keeps the line height of the recipe with a font size of the instance', async (context) => {
-	const html = await render(context, '<UIIconButton label="A" icon="check" class="text-sm" /><UIIconButton label="B" icon="check" class="leading-none" />')
-	const [sized, spaced] = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map(([, value]) => value.split(' '))
-	assert.ok(sized.includes('text-sm') && !sized.includes('text-control-md') && sized.includes('leading-tight'), sized.join(' '))
-	assert.ok(spaced.includes('leading-none') && !spaced.includes('leading-tight'), spaced.join(' '))
+test('UIIconButton takes a font size of the instance over the one of its size', async (context) => {
+	const html = await render(context, '<UIIconButton label="A" icon="check" class="text-sm" />')
+	const [[, value]] = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)]
+	// A utility of the app is over the whole layer of the sheet: it wins whatever the sheet says.
+	assert.ok(value.split(' ').includes('text-sm') && value.split(' ').includes('ui-size-md'), value)
+	assert.ok(underApp(await sheetRules('components/Button/style.css')))
 })
 
 test('UIIconButton loading and disabled: busy keeps the focus, disabled is the native state', async (context) => {
@@ -124,11 +134,11 @@ test('UIIconButton takes class, ui and the variants of ui.defaults.iconButton; t
 	validateDefaults(defaults)
 	const html = await render(context, '<UIIconButton label="Uno" icon="close" /><UIIconButton label="Dos" icon="close" variant="surface" class="mine" bind:ui="{ base: \'my-base\', icon: \'my-glyph\' }" />', { defaults })
 	const [first, second] = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map(([, value]) => value.split(' '))
-	assert.ok(first.includes('border-ui-border-strong'), 'outline of ui.defaults')
-	assert.ok(first.includes('min-w-(--ui-control-height-sm)'), 'size of ui.defaults')
+	assert.ok(first.includes('ui-variant-outline'), 'outline of ui.defaults')
+	assert.ok(first.includes('ui-size-sm'), 'size of ui.defaults')
 	assert.ok(first.includes('app-icon'))
-	assert.ok(second.includes('bg-tone-2'), 'the variant of the instance wins')
-	assert.ok(!second.includes('border-ui-border-strong'))
+	assert.ok(second.includes('ui-variant-surface'), 'the variant of the instance wins')
+	assert.ok(!second.includes('ui-variant-outline'))
 	// As in every component: the slot base first, then the class of ui.defaults and the one of the instance.
 	assert.ok(second.includes('my-base'))
 	assert.ok(second.indexOf('app-icon') < second.indexOf('mine'), second.join(' '))
@@ -151,8 +161,12 @@ test('UIHint is a button named by the UI texts and described by its help, of the
 	assert.equal(button.attributes.interestfor, tooltip.attributes.id)
 	assert.equal(button.attributes.type, 'button')
 	assert.match(html, /role="tooltip"[^>]*>Sin impuestos ni devoluciones\.<\/span>/)
-	assert.match(html, new RegExp(`<svg[^>]*class="[^"]*size-\\(--ui-icon-size-text\\)[^"]*"[^>]*>\\s*<path d="${icons.info.replace(/\./g, '\\.')}"`))
-	for (const name of ['align-(--ui-icon-text-align)', 'cursor-help', 'text-ui-muted', 'before:-inset-(--ui-hint-hit-area)']) assert.ok(button.classes.includes(name), name)
+	assert.match(html, new RegExp(`<svg[^>]*class="[^"]*ui-icon--text[^"]*"[^>]*>\\s*<path d="${icons.info.replace(/\./g, '\\.')}"`))
+	for (const name of ['ui-hint', 'ui-focus-ring']) assert.ok(button.classes.includes(name), name)
+	const sheet = await sheetRules('components/Hint/style.css')
+	const hint = styleOf(sheet, '.ui-hint')
+	assert.deepEqual([hint['vertical-align'], hint.cursor, hint.color], ['var(--ui-icon-text-align)', 'help', 'var(--ui-foreground-muted)'])
+	assert.equal(styleOf(sheet, '.ui-hint::before').inset, 'calc(var(--ui-hint-hit-area) * -1)', 'a hit area beyond the icon')
 	// Phrasing content: the heading keeps the button and the tooltip inside it.
 	assert.match(html, /^<h2>Ingresos <button[^>]*>[\s\S]*<\/button><span[^>]*>[^<]*<\/span><\/h2>$/)
 })
@@ -166,7 +180,7 @@ test('UIHint takes a label, a placement, a snippet, its id, the texts of the loc
 	assert.match(html, /<svg[^>]*class="[^"]*app-glyph"/)
 	const tooltip = element(html, 'span[^>]*role="tooltip"')
 	assert.ok(tooltip.classes.includes('my-tip'))
-	assert.ok(tooltip.classes.includes('[position-area:right]'))
+	assert.ok(tooltip.classes.includes('ui-popover--placement-right'))
 	assert.match(html, /role="tooltip"[^>]*>Ingresos menos <em>costes<\/em>\.<\/span>/)
 	const english = await render(context, '<UIHint text="Before taxes" />', { locale: 'en' })
 	assert.equal(element(english, 'button').attributes['aria-label'], 'More information')
@@ -178,7 +192,7 @@ test('UIIconButton and UIHint public types', () => {
 
 /** The decorative box of the badge (up to the end of its action), with its markup and its text. */
 function badgeBox(html) {
-	const match = html.match(/<span(?=[^>]*aria-hidden="true")(?=[^>]*pointer-events-none)[^>]*>([\s\S]*?)<\/(?:button|a)>/)
+	const match = html.match(/<span(?=[^>]*aria-hidden="true")(?=[^>]*ui-icon-button__badge)[^>]*>([\s\S]*?)<\/(?:button|a)>/)
 	return match ? { inner: match[1], text: match[1].replace(/<[^>]*>/g, '').trim() } : undefined
 }
 
@@ -192,7 +206,8 @@ for (const [badge, text, name] of [
 		const html = await render(context, `<UIIconButton label="Avisos" icon="menu" bind:badge="${badge}" />`)
 		const button = element(html, 'button')
 		assert.equal(button.attributes['aria-label'], name)
-		assert.ok(button.classes.includes('relative'), 'the badge anchors to the button')
+		assert.ok(button.classes.includes('ui-icon-button'), 'the badge anchors to the button')
+		assert.equal(styleOf(await sheetRules('components/IconButton/style.css'), '.ui-icon-button').position, 'relative')
 		const box = badgeBox(html)
 		assert.ok(box, html)
 		assert.equal(box.text, text)
@@ -214,7 +229,7 @@ for (const badge of ['0', 'false', '-2', 'NaN', 'undefined']) {
 		const html = await render(context, `<UIIconButton label="Avisos" icon="menu" bind:badge="${badge}" />`)
 		assert.equal(element(html, 'button').attributes['aria-label'], 'Avisos')
 		assert.equal(badgeBox(html), undefined, html)
-		assert.doesNotMatch(html, /pointer-events-none/)
+		assert.doesNotMatch(html, /ui-icon-button__badge/)
 	})
 }
 
@@ -239,8 +254,8 @@ test('UIIconButton badge works without tooltip, on a link, and takes badgeColor 
 	assert.ok(badgeBox(link), link)
 	const fallback = await render(context, '<UIIconButton label="Avisos" icon="menu" bind:badge="1" />')
 	const primary = await render(context, '<UIIconButton label="Avisos" icon="menu" bind:badge="1" badgeColor="primary" bind:ui="{ badge: \'my-corner\' }" />')
-	assert.match(fallback, /tone-danger/, 'danger by default')
-	assert.match(primary, /tone-primary/)
-	assert.doesNotMatch(primary.replace(/<button[^>]*>/, ''), /tone-danger/)
+	assert.match(fallback, /ui-tone-danger/, 'danger by default')
+	assert.match(primary, /ui-tone-primary/)
+	assert.doesNotMatch(primary.replace(/<button[^>]*>/, ''), /ui-tone-danger/)
 	assert.match(primary, /my-corner/)
 })

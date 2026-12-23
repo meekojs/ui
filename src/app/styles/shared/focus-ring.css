@@ -1,0 +1,21 @@
+/*
+ * The focus indicator: a solid line of the focus color of the context, 3:1 on its surface, and a soft halo of the same
+ * color outside it. The line is an `outline`, which `forced-colors` keeps; the halo is a shadow (shadow.css), which it
+ * drops.
+ *
+ * `ui-focus-ring` draws it outside, where the element has room around it. `ui-focus-ring--inset`, inside: for a row or
+ * a panel that clips its overflow, which would cut an outer one. `ui-focus-ring--open` keeps it while the list of a
+ * trigger is open: the browser does not match `:focus-visible` on a button that was pressed with the pointer.
+ */
+@layer ui.pieces {
+	.ui-focus-ring:focus-visible,
+	.ui-focus-ring--open[aria-expanded='true'] {
+		--_halo: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
+		outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+		outline-offset: var(--ui-focus-ring-offset);
+	}
+	.ui-focus-ring--inset:focus-visible {
+		--_halo: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
+		outline-offset: calc(var(--ui-focus-ring-width) * -1);
+	}
+}

@@ -9,16 +9,17 @@
 	import { createFocusKeeper } from '../../../utils/attachment'
 	import { uiTheme } from '../../../utils/defaults'
 	import * as ScrollArea from '../../ScrollArea/Index.meeko'
-	import { attachmentGroupTheme } from './theme'
 
 	const { layout, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAttachmentGroupProps>()
 
 	const theme = uiTheme('attachmentGroup', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** Los adjuntos, cada uno un `<UIAttachment as="li">`. */
+		default: []
+	}>()
 
 	const mode = computed(() => layout ?? theme.defaults?.layout ?? 'list')
-	const classes = computed(() => attachmentGroupTheme({ layout: mode.value }))
 
 	// Removing an attachment takes away the element that has focus: it goes to the next one, the previous or the list.
 	const focus = createFocusKeeper()
@@ -29,11 +30,11 @@
 	<ScrollArea
 		if:when="mode.value === 'scroll'"
 		orientation="horizontal"
-		bind:class="classes.value.scroller({ class: theme.ui.scroller })"
+		bind:class="theme.ui.scroller ? `ui-attachment-group__scroller ${theme.ui.scroller}` : 'ui-attachment-group__scroller'"
 	>
 		<ul
 			role="list"
-			bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+			bind:class="['ui-component ui-attachment-group', `ui-attachment-group--layout-${mode.value}`, theme.ui.base, theme.class]"
 			bind="rest"
 			on:focusin="(event) => focus.track(event.currentTarget, event.target)"
 			on:focusout="(event) => focus.release(event.target, event.relatedTarget)"
@@ -44,7 +45,7 @@
 	<ul
 		if:when="mode.value !== 'scroll'"
 		role="list"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-attachment-group', `ui-attachment-group--layout-${mode.value}`, theme.ui.base, theme.class]"
 		bind="rest"
 		on:focusin="(event) => focus.track(event.currentTarget, event.target)"
 		on:focusout="(event) => focus.release(event.target, event.relatedTarget)"

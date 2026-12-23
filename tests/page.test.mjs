@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 /** Each layout and the components it is made of. */
 const layouts = { Auth: ['LayoutAuth'], Blog: ['LayoutBlog', 'LayoutDefault', 'Disclosure'], Chat: ['LayoutChat'], Dashboard: ['LayoutDashboard'], Default: ['LayoutDefault'], Docs: ['LayoutDocs'], Landing: ['LayoutLanding'] }
@@ -22,8 +23,16 @@ for (const [name, components] of Object.entries(layouts)) {
 	})
 
 	test(`UILayout${name}: the shell is at least as tall as the window`, async (context) => {
+		const root = classes(tag(await render(context), /^<div\b/))
 		// A chat is exactly that tall: its messages scroll, not the document.
-		assert.ok(classes(tag(await render(context), /^<div\b/)).includes(name === 'Chat' ? 'h-(--ui-viewport-height)' : 'min-h-(--ui-viewport-height)'))
+		if (name === 'Chat') {
+			assert.ok(root.includes('ui-window-shell'))
+			assert.equal(styleOf(await sheetRules('styles/shared/window-shell.css'), '.ui-window-shell').height, 'var(--ui-viewport-height)')
+			return
+		}
+		const shell = name === 'Dashboard' ? 'ui-layout-dashboard--scroll-page' : `ui-layout-${name === 'Blog' ? 'default' : name.toLowerCase()}`
+		assert.ok(root.includes(shell))
+		assert.equal(styleOf(await sheetRules(`components/Layout/${name === 'Blog' ? 'Default' : name}/style.css`), `.${shell}`)['min-height'], 'var(--ui-viewport-height)')
 	})
 
 	test(`UILayout${name}: mainId and skipLabel change the skip link`, async (context) => {
@@ -46,10 +55,17 @@ test('UIPage: as="div" keeps the target of the skip link without a second landma
 
 test('UIPage: sets no width or padding, and fill takes the height that the layout leaves', async (context) => {
 	const plain = classes(tag(await renderPage(context, ''), /^<main\b/))
-	assert.ok(!plain.some((value) => /^(max-w|p[xytb]?-)/.test(value)))
-	assert.ok(!plain.includes('flex-1'))
+	assert.deepEqual(plain, ['ui-component', 'ui-page'])
 	const filled = classes(tag(await renderPage(context, 'fill'), /^<main\b/))
-	for (const name of ['flex', 'flex-1', 'flex-col', 'min-h-0']) assert.ok(filled.includes(name), name)
+	assert.ok(filled.includes('ui-page--fill'))
+	const rules = await sheetRules('components/Page/style.css')
+	assert.ok(underApp(rules))
+	assert.deepEqual(
+		Object.keys(styleOf(rules, '.ui-page')).filter((property) => /^(max-width|padding)/.test(property)),
+		[],
+	)
+	const fill = styleOf(rules, '.ui-page--fill')
+	assert.deepEqual([fill.display, fill.flex, fill['flex-direction'], fill['min-height']], ['flex', '1', 'column', '0'])
 })
 
 test('UIPage: the other attributes, class, ui and ui.defaults reach the element, the instance last', async (context) => {

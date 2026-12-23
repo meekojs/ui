@@ -1,5 +1,3 @@
-import { modalFrozen } from '../components/Modal/theme'
-
 /** What a copy would show empty or start again: with any of them the dialog leaves as it is. */
 const uncopyable = 'iframe,video,audio,object,embed'
 
@@ -26,7 +24,7 @@ export function freezeDialog(element: HTMLDialogElement): (() => void) | undefin
 	const styles = getComputedStyle(element)
 	const copy = element.ownerDocument.createElement('div')
 	for (const property of layout) copy.style[property] = styles[property]
-	copy.className = modalFrozen
+	copy.className = 'ui-dialog-frozen'
 	copy.inert = true
 	copy.setAttribute('aria-hidden', 'true')
 	const scrolled: Array<[Element, number, number]> = []
@@ -39,6 +37,8 @@ export function freezeDialog(element: HTMLDialogElement): (() => void) | undefin
 		for (const [index, target] of [clone, ...clone.querySelectorAll('*')].entries()) {
 			const original = originals[index]!
 			copyState(original, target)
+			// The names of View Transition of the copy would repeat the ones of the content.
+			;(target as HTMLElement).style.viewTransitionName = 'none'
 			if (original.scrollTop || original.scrollLeft) scrolled.push([target, original.scrollTop, original.scrollLeft])
 			// A copied control must not join the form or the radio group of the real one.
 			target.removeAttribute('name')

@@ -56,21 +56,33 @@ const resizablePage = `<script lang="ts">
 
 <template>
 	<main style="padding: 24px; display: grid; gap: 16px; max-width: 800px;">
-		<UIResizable id="split" model:sizes="sizes" bind:panels="panels" bind:step="5" aria-label="Editor" class="h-40 rounded-md border" on:change="() => (changes.value += 1)">
+		<UIResizable id="split" model:sizes="sizes" bind:panels="panels" bind:step="5" aria-label="Editor" class="medium" on:change="() => (changes.value += 1)">
 			<snippet name="panel" params="panel, size"><p style="padding: 8px;" bind:data-body="panel.id">{panel.id} {Math.round(size)}</p></snippet>
 		</UIResizable>
 		<p id="sizes">{(sizes.value ?? []).join('|')}</p>
 		<p id="changes">{changes.value}</p>
-		<UIResizable id="saved" bind:panels="panels" storageKey="e2e-resizable" bind:grip="true" class="h-24 rounded-md border">
+		<UIResizable id="saved" bind:panels="panels" storageKey="e2e-resizable" bind:grip="true" class="short">
 			<snippet name="panel" params="panel"><p style="padding: 8px;">{panel.id}</p></snippet>
 		</UIResizable>
-		<UIResizable id="stack" orientation="vertical" model:sizes="stackedSizes" bind:panels="stacked" class="h-64 rounded-md border">
+		<UIResizable id="stack" orientation="vertical" model:sizes="stackedSizes" bind:panels="stacked" class="tall">
 			<snippet name="panel" params="panel"><p style="padding: 8px;">{panel.id}</p></snippet>
 		</UIResizable>
 		<p id="stacked">{(stackedSizes.value ?? []).join('|')}</p>
 		<button id="after" type="button">Después</button>
 	</main>
 </template>
+
+<style>
+	.short {
+		height: 96px;
+	}
+	.medium {
+		height: 160px;
+	}
+	.tall {
+		height: 256px;
+	}
+</style>
 `
 
 const carouselPage = `<script lang="ts">
@@ -157,7 +169,7 @@ test(`UIInputOTP, UIResizable and UICarousel in ${browserName}`, { timeout: 420_
 	/** The text of each box of a code, and the index of the box that is active, from the DOM that the user sees. */
 	const boxes = (tab, id) =>
 		tab.evaluate((selector) => {
-			const root = globalThis.document.querySelector(selector).closest('div.relative')
+			const root = globalThis.document.querySelector(selector).closest('.ui-input-otp')
 			const slots = [...root.querySelectorAll('[data-otp-slot]')]
 			return { text: slots.map((slot) => slot.textContent.trim()).join(''), active: slots.findIndex((slot) => slot.dataset.active === 'true'), selected: slots.filter((slot) => slot.dataset.selected === 'true').length, caret: slots.some((slot) => slot.querySelector('span')) }
 		}, `#${id}`)
@@ -218,7 +230,7 @@ test(`UIInputOTP, UIResizable and UICarousel in ${browserName}`, { timeout: 420_
 		await tab.locator('#otp').focus()
 		await tab.keyboard.type('123456')
 		await tab.waitForFunction(() => globalThis.document.querySelector('#value')?.textContent === '123456')
-		const second = await tab.locator('#otp').evaluate((input) => [...input.closest('div.relative').querySelectorAll('[data-otp-slot]')][1].getBoundingClientRect().toJSON())
+		const second = await tab.locator('#otp').evaluate((input) => [...input.closest('.ui-input-otp').querySelectorAll('[data-otp-slot]')][1].getBoundingClientRect().toJSON())
 		await tab.mouse.click(second.x + second.width / 2, second.y + second.height / 2)
 		assert.deepEqual(await boxes(tab, 'otp'), { text: '123456', active: -1, selected: 1, caret: false }, 'the box under the pointer is selected')
 		await tab.keyboard.type('9')

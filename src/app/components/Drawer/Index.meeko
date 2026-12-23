@@ -8,28 +8,50 @@
 
 	import { claimModalInstance, modalExitRegistration, optionalModalInstance } from '../../composables/useModal'
 	import { useOverlayContent } from '../../composables/useOverlayContent'
-	import { contentCovered } from '../../theme/base/covered'
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 	import { mountModalDialog } from '../../utils/modal-dialog'
 	import { followsLink } from '../../utils/navigation'
 	import { trackSwipe } from '../../utils/swipe'
-	import { buttonTheme } from '../Button/theme'
-	import { customSurface } from '../Card/theme'
 	import * as ContentStatus from '../internal/ContentStatus.meeko'
 	import * as Icon from '../internal/Icon.meeko'
-	import { drawerTheme } from './theme'
 
 	const props = defineProps<UIDrawerProps>({ side: 'start', closedBy: 'any', closeOnNavigate: true })
 
 	const theme = uiTheme('drawer', () => props)
 
-	const emit = defineEmits<{ close: []; ready: [] }>()
+	const emit = defineEmits<{
+		/** Cada vez que el panel se cierra, por cualquier vía, también desde `model`; no dice el motivo. */
+		close: []
+		/**
+		 * Cuando está abierto y su contenido listo: en cada apertura, y otra vez si el contenido vuelve a cargar mientras
+		 * sigue abierto.
+		 */
+		ready: []
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
-	const snippets = defineSnippets<{ default: [ready: boolean]; footer?: [ready: boolean]; loading?: []; error?: [error: Error, retry: () => void]; trigger?: [id: string] }>()
+	const snippets = defineSnippets<{
+		/** El cuerpo del panel, que se desplaza. Recibe `ready`, `false` mientras carga lo que espera. */
+		default: [ready: boolean]
+		/** Pie fijo bajo el cuerpo, para las acciones. Recibe `ready`. */
+		footer?: [ready: boolean]
+		/** Lo que se pinta en el cuerpo mientras carga lo que espera el contenido; sin él, un esqueleto. */
+		loading?: []
+		/**
+		 * Lo que se pinta en lugar del contenido que no se pudo cargar, con el error y `retry`, que vuelve a cargarlo;
+		 * sin él, un aviso con «Reintentar».
+		 */
+		error?: [error: Error, retry: () => void]
+		/**
+		 * Sustituye al botón que pinta Meeko. Recibe el `id` del `<dialog>`, para un botón con `command="show-modal"` y
+		 * `commandfor`.
+		 */
+		trigger?: [id: string]
+	}>()
 
 	const generated = useId()
 	const text = uiMessages().drawer
@@ -142,9 +164,8 @@
 		}
 	})
 
-	const classes = (): ReturnType<typeof drawerTheme> => drawerTheme({ side: props.side })
 	// The trigger is a neutral outline button of Button/theme, whose gap already leaves room for the icon.
-	const triggerClass = (): string => buttonTheme({ variant: 'outline', color: 'neutral', size: 'sm', class: theme.ui.trigger })
+	const triggerClass = () => [buttonClass, 'ui-drawer__trigger', look({}, undefined, { variant: 'outline', color: 'neutral', size: 'sm', radius: 'md' }), theme.ui.trigger]
 </script>
 
 <template>
@@ -168,25 +189,25 @@
 	<dialog
 		ref:dialog
 		bind:id="dialogId()"
-		bind:class="classes().base({ class: [props.surface ? customSurface : undefined, theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-drawer ui-dialog-lock ui-dialog-page', `ui-drawer--side-${props.side ?? 'start'}`, props.surface ? 'ui-surface ui-custom-surface' : 'ui-surface-raised', theme.ui.base, theme.class]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:closedby="props.closedBy"
 		bind:aria-labelledby="dialogId() + '-title'"
 		on:click="onDialogClick"
 		on:close="onClose"
 	>
-		<div bind:class="classes().panel({ class: theme.ui.panel })">
-			<div bind:class="classes().heading({ class: theme.ui.heading })">
+		<div bind:class="['ui-drawer__panel', theme.ui.panel]">
+			<div bind:class="['ui-drawer__heading', theme.ui.heading]">
 				<h2
 					bind:id="dialogId() + '-title'"
-					bind:class="classes().title({ class: theme.ui.title })"
+					bind:class="['ui-drawer__title', theme.ui.title]"
 					>{props.title}</h2
 				>
 			</div>
 			<div
 				ref:body
 				bind:aria-busy="boundary.pending.value ? 'true' : undefined"
-				bind:class="classes().body({ class: [boundary.covered.value ? contentCovered : undefined, theme.ui.body] })"
+				bind:class="['ui-drawer__body', { 'ui-pending': boundary.covered.value }, theme.ui.body]"
 			>
 				<render
 					if:when="content.mounted.value"
@@ -201,7 +222,7 @@
 			</div>
 			<footer
 				if:when="snippets.footer"
-				bind:class="classes().footer({ class: theme.ui.footer })"
+				bind:class="['ui-drawer__footer', theme.ui.footer]"
 			>
 				<render
 					snippet="snippets.footer"
@@ -213,7 +234,7 @@
 				command="close"
 				bind:commandfor="dialogId()"
 				bind:aria-label="props.closeLabel ?? text.close"
-				bind:class="classes().close({ class: theme.ui.close })"
+				bind:class="['ui-drawer__close ui-focus-ring', theme.ui.close]"
 				on:click="onCloseClick"
 			>
 				<Icon bind:path="icons.close" />

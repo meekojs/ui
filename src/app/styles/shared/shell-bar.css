@@ -1,0 +1,27 @@
+/*
+ * The top bar of an application shell (<UILayoutDashboard>, <UILayoutChat>): a row at the height of the header with the
+ * gutter of the app, a line under it and the surface of the page. Each layout adds how it stays in place.
+ * `ui-menu-only` is what exists only where the sidebar is not in the row: the button that opens its drawer, and a bar
+ * with only that button.
+ */
+@layer ui.pieces {
+	.ui-shell-bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-3);
+		border-block-end: var(--ui-border-width) solid var(--ui-border);
+		background-color: var(--ui-surface);
+		padding-inline: var(--ui-container-gutter-md);
+		min-height: var(--ui-header-height);
+	}
+}
+
+/* Over `display` of a button and of the bar itself. */
+@layer ui.compose {
+	@media (width >= 54rem) {
+		.ui-menu-only {
+			display: none;
+		}
+	}
+}

@@ -28,8 +28,8 @@ const note = (color) => `<template><p class="note">Nota</p></template>
 .note { color: ${color}; }
 </style>
 `
-// The app compiles the entry of UI with its Tailwind, in its own sheet: each edit compiles UI again.
-const appStyles = (color) => `@import 'tailwindcss';\n@import '@meekojs/ui';\n\nbody { outline-color: ${color}; }\n`
+// An app with Tailwind and the bridge of UI, in its own sheet.
+const appStyles = (color) => `@import 'tailwindcss';\n@import '@meekojs/ui/tailwind.css';\n\nbody { outline-color: ${color}; }\n`
 
 /**
  * A module packaged as @meekojs/ui was until 1.9, with its stylesheet at `src/app/styles/main.css`: the
@@ -221,14 +221,6 @@ for (const tokens of [undefined, { primary: 'rgb(10, 120, 30)' }]) {
 			await settle('.theme-mark', 'color', expected.theme)
 			await tab.evaluate(() => globalThis.meekoUnstyled.splice(0))
 			await styled('module stylesheet')
-		})
-
-		await t.test('a new name in the @theme reloads the page, whose recipes must know it', async () => {
-			const reloaded = tab.waitForEvent('framenavigated', { timeout: 20_000 })
-			await writeFile(join(root, 'app/styles/main.css'), `${appStyles('rgb(9, 60, 70)')}\n@theme { --text-hero: 4rem; }\n`)
-			await reloaded
-			// The next edit or reload needs this one finished.
-			await tab.waitForLoadState('networkidle')
 		})
 
 		await t.test('a reload after the edits keeps every stylesheet', async () => {

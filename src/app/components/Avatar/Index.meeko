@@ -12,7 +12,7 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
 	import { imageFailure } from '../../utils/image-failure'
-	import { avatarTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const props = defineProps<UIAvatarProps>()
 
@@ -25,14 +25,7 @@
 	// La URL que falló: otra `src` vuelve a intentarlo.
 	const photo = imageFailure(() => props.src)
 
-	const classes = computed(() =>
-		avatarTheme({
-			variant: props.variant ?? theme.defaults?.variant,
-			color: props.color ?? theme.defaults?.color,
-			radius: props.radius ?? theme.defaults?.radius,
-			size: props.size ?? theme.defaults?.size,
-		}),
-	)
+	const classes = computed(() => ['ui-component ui-avatar', look(props, theme.defaults, { variant: 'soft', color: 'primary', radius: 'full' }), `ui-avatar--size-${props.size ?? theme.defaults?.size ?? 'md'}`, theme.ui.base, theme.class])
 	const showImage = photo.shown
 	const initials = computed(() => avatarInitials(props.name))
 	const accessibleName = computed(() => props.label?.trim() || props.name?.trim() || undefined)
@@ -49,7 +42,7 @@
 </script>
 
 <template><span
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value"
 		bind:role="named.value ? 'img' : undefined"
 		bind:aria-label="named.value ? accessibleName.value : undefined"
 		bind:aria-hidden="props.decorative ? 'true' : undefined"
@@ -58,7 +51,7 @@
 			if:when="showImage.value"
 			bind:src="props.src"
 			bind:alt="props.decorative ? '' : (accessibleName.value ?? '')"
-			bind:class="classes.value.image({ class: theme.ui.image })"
+			bind:class="['ui-avatar__image', theme.ui.image]"
 			on:error="fail" /><template if:when="!showImage.value && initials.value">{initials.value}</template
 		><render
 			if:when="showFallback.value"
@@ -66,6 +59,6 @@
 			if:when="showGlyph.value"
 			viewBox="0 0 16 16"
 			aria-hidden="true"
-			bind:class="classes.value.glyph({ class: theme.ui.glyph })"
+			bind:class="['ui-icon ui-avatar__glyph', theme.ui.glyph]"
 			><path bind:d="icons.person" /></svg
 	></span></template>

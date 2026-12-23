@@ -1,14 +1,19 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { skeletonTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
- * Marcador de carga: por defecto, líneas de texto; con `shape`, un círculo (un avatar) o un rectángulo (una imagen).
- * Cada uno es un `role="status"`; en una lista de muchos, ponles `decorative` y anuncia la carga una sola vez desde el contenedor.
+ * El hueco de un contenido que está cargando, con su forma aproximada: líneas de texto, un círculo para un avatar o un
+ * rectángulo para una imagen. Para una espera sin forma conocida, `UISpinner` o `UIProgress`.
+ *
+ * Con `shape="line"` cada línea mide lo mismo que una de texto, así la página no salta al llegar el dato. El tamaño del
+ * círculo y del rectángulo sale de `--ui-skeleton-circle-size` y `--ui-skeleton-rect-height`.
+ *
+ * **Accesibilidad.** Cada uno es un `role="status"` llamado `label`. En una lista de muchos, márcalos `decorative` y
+ * anuncia la carga una sola vez desde el contenedor.
  *
  * @example `<UISkeleton bind:lines="3" bind:widths="['full', 'long', 'short']" />`
  */
-export type UISkeletonProps = UIThemeProps<
-	typeof skeletonTheme,
+export type UISkeletonProps = UIPartProps<
+	'base' | 'row' | 'line',
 	{
 		/**
 		 * Forma: `text` (por defecto) dibuja `lines` líneas; `line` dibuja `lines` líneas (una por defecto) que miden lo que una
@@ -26,11 +31,11 @@ export type UISkeletonProps = UIThemeProps<
 		 */
 		decorative?: boolean
 		/**
-		 * Número de líneas con `shape="text"` o `shape="line"`. Tres con `text`, salvo que `class` o `ui.base` fijen una altura (`h-6`):
-		 * entonces una sola barra que la llena. Una con `line`.
+		 * Número de líneas con `shape="text"` o `shape="line"`. Con `line`, una; con `text`, tres, salvo que `class` o
+		 * `ui.base` lleven una clase `h-*` o `size-*`: entonces es una sola barra que llena esa altura.
 		 */
 		lines?: number
-		/** Anchos de la escala UI por línea, sin CSS arbitrario. */
+		/** Ancho de cada línea, por su posición: `full`, `long` o `short`; sin él, `full`. */
 		widths?: readonly ('full' | 'long' | 'short')[]
 		/** Nombre accesible; usa los mensajes de UI por defecto. */
 		label?: string

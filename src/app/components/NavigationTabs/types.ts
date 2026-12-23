@@ -1,7 +1,7 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIParts } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
 import type { UIBadgeColor } from '../Badge/types'
-import type { navigationTabsTheme, UINavigationTabsRadius } from './theme'
 
 /**
  * Una pestaña de `<UINavigationTabs>`: un enlace con un contador opcional junto al texto.
@@ -22,12 +22,18 @@ export type UINavigationTabsItem = UINavigationLink & {
 }
 
 /**
- * Props de `<UINavigationTabs>`: enlaces entre páginas con aspecto de pestañas, con `aria-current` y un
- * indicador que se desplaza con CSS. Son navegación, no un `tablist`: cada uno lleva a otra URL.
- * `layout="segmented"` da a la fila la forma de un `<UIRadioGroup layout="segmented">`, para filtros en
- * la URL, sin indicador: varias filas conviven en una página sin repetir su View Transition. El evento
- * `select` recibe el clic y la pestaña; `event.preventDefault()` cancela la navegación. `ui` añade
- * clases a sus slots: `base`, `link` e `indicator`.
+ * Enlaces entre las secciones de una zona, con aspecto de pestañas: cada uno lleva a otra URL. Para cambiar de vista
+ * sin salir de la página, `UITabs`; para elegir una opción en un formulario, `<UIRadioGroup layout="segmented">` o
+ * `UISegmentedControl`.
+ *
+ * `layout="underline"` es una fila subrayada con un indicador que se desplaza con CSS; donde no hay anchor positioning,
+ * el enlace actual se marca solo. `layout="segmented"` da a la fila forma de control segmentado, para filtros en la
+ * URL, sin indicador, así que varias filas conviven sin repetir su View Transition. En una pantalla estrecha la fila se
+ * desplaza en horizontal. El evento `select` permite filtrar sin navegar con `event.preventDefault()`.
+ *
+ * **Accesibilidad.** Es un `<nav>` con enlaces, no un `tablist`: se recorre con el tabulador. Su nombre es `label` o,
+ * sin él, el de los mensajes de UI. El enlace actual lleva `aria-current="page"` y el contador forma parte del nombre
+ * del enlace.
  *
  * @since 1.8.0
  * @example
@@ -36,28 +42,30 @@ export type UINavigationTabsItem = UINavigationLink & {
  * <UINavigationTabs layout="segmented" label="Rango" bind:items="[{ label: '7 días', href: '?days=7', current: true }]" />
  * ```
  */
-export type UINavigationTabsProps = UIThemeProps<
-	typeof navigationTabsTheme,
-	{
-		/** Enlaces. */
-		readonly items: readonly UINavigationTabsItem[]
-		/**
-		 * Disposición: una fila subrayada (`underline`, por defecto) o un control segmentado (`segmented`).
-		 *
-		 * @since 1.12.0 sustituye a `variant`, que queda para el tratamiento visual del catálogo.
-		 */
-		readonly layout?: 'underline' | 'segmented'
-		/**
-		 * Radio de la pista de `layout="segmented"`, de `none` a `full`, que heredan los enlaces; `"lg"` por defecto.
-		 *
-		 * @since 1.18.0
-		 */
-		readonly radius?: UINavigationTabsRadius
-		/** Ruta actual, para marcar el enlace con `aria-current="page"`. */
-		readonly current?: string
-		/** `aria-label` de la navegación. */
-		readonly label?: string
-		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-		readonly class?: string
-	}
->
+export type UINavigationTabsProps = UIParts<'base' | 'link' | 'indicator'> & {
+	/**
+	 * Los enlaces, en orden: cada uno con su `label`, su destino (`to` o `href`) y, si quieres, un contador (`badge`).
+	 */
+	readonly items: readonly UINavigationTabsItem[]
+	/**
+	 * Disposición: una fila subrayada (`underline`, por defecto) o un control segmentado (`segmented`).
+	 *
+	 * @since 1.12.0 sustituye a `variant`, que queda para el tratamiento visual del catálogo.
+	 */
+	readonly layout?: 'underline' | 'segmented'
+	/**
+	 * Radio de la pista de `layout="segmented"`, de `none` a `full`, que heredan los enlaces; `"lg"` por defecto.
+	 *
+	 * @since 1.18.0
+	 */
+	readonly radius?: UIRadius
+	/**
+	 * Ruta actual, para marcar con `aria-current="page"` el enlace con ese `href`; los enlaces con `to` siguen la ruta
+	 * activa.
+	 */
+	readonly current?: string
+	/** Nombre accesible de la navegación (`aria-label`), en lugar del de los mensajes de UI. */
+	readonly label?: string
+	/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+	readonly class?: string
+}

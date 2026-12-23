@@ -15,9 +15,9 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { useFormControl } from '../../utils/form-control'
 	import { icons } from '../../utils/icons'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 	import * as Icon from '../internal/Icon.meeko'
-	import { colorInputEmpty, colorInputTheme } from './theme'
 
 	const { swatches, clearable, size, invalid, describedBy, field, name, swatchesLabel, clearLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UIColorInputProps>()
 
@@ -37,7 +37,7 @@
 	/** The color as the picker writes it, or `undefined` for no color: empty, or a text that is not a hex color. */
 	const current = computed(() => normalizeHex(control.value.value.value))
 	const options = computed(() => colorSwatches(swatches))
-	const classes = computed(() => colorInputTheme({ size: size ?? theme.defaults?.size }))
+	const rootClass = computed(() => ['ui-component ui-color-input', look({ size }, theme.defaults, { size: 'md' }), theme.ui.base, theme.class])
 	/** What the field says: its color, or that it has none. */
 	const shown = computed(() => current.value ?? text.empty)
 	/** The `name` of the form control: the one of the props, or the field's. */
@@ -51,12 +51,15 @@
 </script>
 
 <template>
-	<div bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })">
+	<div
+		bind:class="rootClass.value"
+		bind:data-empty="current.value === undefined ? '' : undefined"
+	>
 		<div
 			if:when="options.value.length > 0"
 			role="radiogroup"
 			bind:aria-label="swatchesLabel ?? text.swatches"
-			bind:class="classes.value.swatches({ class: theme.ui.swatches })"
+			bind:class="['ui-color-input__swatches', theme.ui.swatches]"
 		>
 			<input
 				each:of="options.value"
@@ -71,11 +74,11 @@
 				bind:title="swatch.label"
 				bind:disabled="rest.disabled"
 				bind:style="'--color-input-swatch-color: ' + swatch.value"
-				bind:class="classes.value.swatch({ class: theme.ui.swatch })"
+				bind:class="['ui-color-input__swatch ui-focus-ring', theme.ui.swatch]"
 			/>
 		</div>
-		<div bind:class="classes.value.custom({ class: theme.ui.custom })">
-			<label bind:class="classes.value.pick({ class: theme.ui.pick })">
+		<div bind:class="['ui-color-input__custom', theme.ui.custom]">
+			<label bind:class="['ui-color-input__pick', theme.ui.pick]">
 				<input
 					ref:picker
 					type="color"
@@ -83,10 +86,10 @@
 					bind:id="control.id.value"
 					bind:aria-invalid="control.ariaInvalid.value"
 					bind:aria-describedby="control.describedBy.value"
-					bind:class="classes.value.picker({ class: [current.value === undefined ? colorInputEmpty.picker : undefined, theme.ui.picker] })"
+					bind:class="['ui-color-input__picker ui-focus-ring', theme.ui.picker]"
 					bind="rest"
 				/>
-				<span bind:class="classes.value.value({ class: [current.value === undefined ? colorInputEmpty.value : undefined, theme.ui.value] })">{shown.value}</span>
+				<span bind:class="['ui-color-input__value', theme.ui.value]">{shown.value}</span>
 			</label>
 			<button
 				if:when="clearable && current.value !== undefined"
@@ -94,7 +97,7 @@
 				bind:aria-label="clearLabel ?? text.clear"
 				bind:aria-controls="control.id.value"
 				bind:disabled="rest.disabled"
-				bind:class="classes.value.clear({ class: theme.ui.clear })"
+				bind:class="['ui-color-input__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
 				on:click="clear"
 			>
 				<Icon bind:path="icons.close" />

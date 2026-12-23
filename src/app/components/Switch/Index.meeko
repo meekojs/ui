@@ -5,7 +5,7 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { choiceNames, useFormControl } from '../../utils/form-control'
-	import { switchTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const { label, description, hideLabel, size, invalid, error, describedBy, field, class: ownClass, ui: ownUi, ...rest } = defineProps<UISwitchProps>()
 
@@ -29,11 +29,11 @@
 	// does not leave a space beside the control.
 	const bareLabel = computed(() => hideLabel === true && !description && !control.message.value)
 
-	const classes = switchTheme({ size: size ?? theme.defaults?.size })
+	const sizeClass = look({ size }, theme.defaults, { size: 'md' })
 </script>
 
 <template>
-	<label bind:class="classes.base({ class: [theme.ui.base, theme.class] })">
+	<label bind:class="['ui-component ui-switch ui-choice ui-choice--row ui-choice--wrap', sizeClass, theme.ui.base, theme.class]">
 		<input
 			type="checkbox"
 			role="switch"
@@ -44,10 +44,10 @@
 			bind:aria-describedby="control.describedBy.value"
 			bind:aria-labelledby="names.value['aria-labelledby']"
 			bind:aria-label="names.value['aria-label']"
-			bind:class="classes.input({ class: theme.ui.input })"
+			bind:class="['ui-switch__input ui-choice__input ui-focus-ring', theme.ui.input]"
 			bind="rest"
 		/>
-		<span bind:class="classes.content({ class: [theme.ui.content, bareLabel.value ? 'contents' : undefined] })">
+		<span bind:class="['ui-switch__content ui-choice__text', bareLabel.value ? 'ui-choice__text--bare' : undefined, theme.ui.content]">
 			<span if:when="!hideLabel"
 				><span bind:id="id + '-label'">{label}</span
 				><span
@@ -59,7 +59,7 @@
 			<span
 				if:when="description"
 				bind:id="id + '-description'"
-				bind:class="classes.description({ class: theme.ui.description })"
+				bind:class="['ui-switch__description ui-choice__description', theme.ui.description]"
 			>
 				{description}
 			</span>
@@ -67,7 +67,7 @@
 				if:when="control.message.value"
 				role="alert"
 				bind:id="control.messageId.value"
-				bind:class="classes.error({ class: theme.ui.error })"
+				bind:class="['ui-switch__error ui-choice__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>
 				{control.message.value}
 			</span>

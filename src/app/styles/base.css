@@ -8,10 +8,9 @@
  * pairs that paint their own background and their own text, so they read on any surface: the selection uses
  * semantic tokens on purpose, and the scrollbar is the chrome of the page.
  */
-/* Tailwind's preflight layer goes first, below this base and the components (see main.css). */
-@layer base, ui-base;
+@import './layers.css';
 
-@layer ui-base {
+@layer ui.base {
 	*,
 	::before,
 	::after {
@@ -53,6 +52,8 @@
 		font: var(--ui-font-weight-regular) var(--ui-font-size-lg) / var(--ui-line-height-normal) var(--ui-font-sans);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+		/* A word wider than its box (a URL, an email) breaks instead of widening the page. */
+		overflow-wrap: break-word;
 	}
 	:where(button, input, select, textarea) {
 		color: inherit;
@@ -61,6 +62,14 @@
 	}
 	:where(code, kbd, pre, samp) {
 		font-family: var(--ui-font-mono);
+	}
+	/*
+	 * Code and keys read from left to right in every language: inside a text that goes from right to left, the browser
+	 * would move their brackets and signs. An element with its own `dir` keeps it.
+	 */
+	:where(code, kbd, samp, pre):not([dir]) {
+		direction: ltr;
+		unicode-bidi: isolate;
 	}
 	/* A keycap is a panel of the surface it is on: its fill, border and text are those of that surface. */
 	:where(kbd) {
@@ -128,11 +137,11 @@
 	}
 	:where(progress)::-webkit-progress-value {
 		transition: inline-size var(--ui-duration-base) var(--ui-ease-out);
-		border-radius: inherit;
+		border-radius: var(--ui-progress-radius);
 		background: var(--ui-progress-color);
 	}
 	:where(progress)::-moz-progress-bar {
-		border-radius: inherit;
+		border-radius: var(--ui-progress-radius);
 		background: var(--ui-progress-color);
 	}
 	:where(progress:indeterminate) {
@@ -147,6 +156,19 @@
 	}
 	:where(progress:indeterminate)::-moz-progress-bar {
 		background: transparent;
+	}
+
+	@media (forced-colors: active) {
+		:where(progress) {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+		:where(progress:not(:indeterminate))::-webkit-progress-value {
+			background: Highlight;
+		}
+		:where(progress:not(:indeterminate))::-moz-progress-bar {
+			background: Highlight;
+		}
 	}
 
 	/* <meter>: the color of its bar says the region of its value, from `low`, `high` and `optimum`. */

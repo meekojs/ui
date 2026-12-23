@@ -1,11 +1,14 @@
 /*
  * <UIMarkdownEditor>: the theme of Crepe, in the sheet of `@meekojs/ui/editor`. Its frame (bar, notice,
- * surface, marker and text area) is on Tailwind, in MarkdownEditor/theme. This stays CSS because it
+ * surface, marker and text area) is in MarkdownEditor/style.css, imported here. This stays apart because it
  * dresses Milkdown's DOM, which the component does not write, under the class `ui-markdown-editor` of
  * its root. Crepe's own sheets, without a layer, arrive later with its chunk, so this sheet has no layer
  * either, and a rule that must win over one of them is more specific. Theme by tokens only: data-theme
  * changes them, without classic.css or classic-dark.css.
  */
+@import './layers.css';
+@import '../../editor/components/MarkdownEditor/style.css';
+
 .ui-markdown-editor {
 	/* The colors of the context (surfaces.css): the editor follows the surface it is on, a card, a colored panel or the page. */
 	--crepe-color-background: var(--ui-surface);
@@ -33,7 +36,7 @@
 	--crepe-font-code: var(--ui-font-mono);
 	--crepe-shadow-1: var(--ui-shadow-sm);
 	--crepe-shadow-2: var(--ui-shadow-md);
-	/* The height of the surface (MarkdownEditor/theme), from the first paint. */
+	/* The height of the surface (MarkdownEditor/style.css), from the first paint. */
 	--ui-editor-surface-height: var(--ui-markdown-editor-height, calc(var(--ui-space-24) * 5));
 }
 
@@ -159,5 +162,12 @@
 	.ui-markdown-editor .milkdown .milkdown-table-block table {
 		min-width: calc(var(--ui-space-24) * 6);
 		table-layout: auto;
+	}
+}
+
+/* The handle of a block and the line of a drop glide from one place to the next. */
+@media (prefers-reduced-motion: reduce) {
+	.ui-markdown-editor .milkdown :is(.milkdown-block-handle, .milkdown-drop-indicator) {
+		transition: none;
 	}
 }

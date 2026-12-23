@@ -1,9 +1,13 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { fieldGroupTheme, UIFieldGroupColumns, UIFieldGroupGap, UIFieldGroupLayout } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIFieldGroupColumns, UIFieldGroupGap, UIFieldGroupLayout }
+/** Columnas de los campos de un grupo. */
+export type UIFieldGroupColumns = '1' | '2' | '3'
+/** Separación entre los campos de un grupo. */
+export type UIFieldGroupGap = 'sm' | 'md' | 'lg'
+/** Dónde va la etiqueta de cada campo de un grupo. */
+export type UIFieldGroupLayout = 'stacked' | 'horizontal'
 
 /**
  * Snippets de `<UIFieldGroup>`: `default` son los campos; `legend`, una leyenda con contenido propio, y `footer`, la fila
@@ -29,14 +33,16 @@ export interface FieldGroupSnippets {
 }
 
 /**
- * Props de `<UIFieldGroup>`, un grupo de campos de formulario. Con `legend` (o el snippet `legend`) la raíz es un
- * `<fieldset>` con su `<legend>`, que nombra el grupo para las tecnologías de apoyo; sin leyenda es un `<div>` de
- * maquetación. Reúne campos envueltos en `<UIField>` (o filas de ajustes con `<UISwitch>`) y les da separación y, con
- * `columns`, dos o tres columnas; no pinta ninguna superficie: la caja la pone la `<UICard>` o el panel que lo
- * contiene. `disabled` desactiva todos los controles del grupo (es un `<fieldset disabled>`, así que no hace falta pasarlo
- * a cada control y funciona también con `useForm`: `bind:disabled="form.pending.value"`). `divided` convierte los hijos en
- * filas separadas por una línea, para el cuerpo de una `<UICard>`. `ui` añade clases a sus slots: `base`, `legend`,
- * `description`, `items` (la rejilla de campos) y `footer`.
+ * Agrupa campos de un formulario (`<UIField>` o filas de ajustes con `<UISwitch>`), les da separación y, con `columns`,
+ * dos o tres columnas. No pinta ninguna caja: la pone la `<UICard>` o el panel que lo contiene.
+ *
+ * Con `legend` (o el snippet) o con `disabled` la raíz es un `<fieldset>`; sin ellos, un `<div>` de maquetación.
+ * `disabled` desactiva todos los controles sin pasarlo a cada uno, también con `useForm`
+ * (`bind:disabled="form.pending.value"`). `divided` convierte los hijos en filas separadas por una línea, para el
+ * cuerpo de una `<UICard>`. En pantallas estrechas hay una columna y la etiqueta va encima.
+ *
+ * **Accesibilidad.** La `<legend>` nombra el grupo, también oculta con `hideLegend`, y en un `<fieldset>` la
+ * descripción se enlaza con `aria-describedby`. Un grupo sin leyenda no tiene nombre.
  *
  * @since 1.16.0
  * @example
@@ -52,44 +58,40 @@ export interface FieldGroupSnippets {
  * ```
  */
 export type UIFieldGroupProps = Omit<ElementAttributes<'fieldset'>, 'class' | 'disabled'> &
-	// `columns` is declared apart: the variant of the recipe only knows the strings, and an own prop would be narrowed by it.
-	Omit<
-		UIThemeProps<
-			typeof fieldGroupTheme,
-			{
-				/** Título del grupo; convierte la raíz en un `<fieldset>` con su `<legend>`. El snippet `legend` lo sustituye. */
-				legend?: string
-				/** Texto de ayuda bajo la leyenda; en un `<fieldset>` se enlaza con `aria-describedby`. */
-				description?: string
-				/** Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo. */
-				hideLegend?: boolean
-				/**
-				 * Dónde va la etiqueta de cada `<UIField>`: encima del control (`stacked`, por defecto) o a su lado desde `sm`
-				 * (`horizontal`), para una página de ajustes; se combina con `divided`. En pantallas estrechas va siempre encima.
-				 *
-				 * @since 2.1.0
-				 */
-				layout?: UIFieldGroupLayout
-				/** Separación entre la cabecera, los campos y el pie: `sm`, `md` o `lg`; `"md"` por defecto. */
-				gap?: UIFieldGroupGap
-				/**
-				 * Filas de ajustes: el grupo anula el relleno del cuerpo de la `<UICard>` que lo contiene para llegar a sus
-				 * bordes, y cada hijo pasa a ser una fila con ese mismo relleno (`--card-padding`) y una línea entre filas. Úsalo
-				 * como cuerpo de una card con relleno (no `padding="none"`), normalmente con la leyenda oculta o sin ella.
-				 */
-				divided?: boolean
-				/** Desactiva todos los controles del grupo: la raíz pasa a ser un `<fieldset disabled>`, con o sin leyenda. */
-				disabled?: boolean
-				/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
-				class?: string
-			}
-		>,
-		'columns'
+	UIPartProps<
+		'base' | 'legend' | 'description' | 'items' | 'footer',
+		{
+			/** Título del grupo; convierte la raíz en un `<fieldset>` con su `<legend>`. El snippet `legend` lo sustituye. */
+			legend?: string
+			/** Texto de ayuda bajo la leyenda; en un `<fieldset>` se enlaza con `aria-describedby`. */
+			description?: string
+			/** Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo; `false` por defecto. */
+			hideLegend?: boolean
+			/**
+			 * Dónde va la etiqueta de cada `<UIField>`: encima del control (`stacked`, por defecto) o a su lado desde `sm`
+			 * (`horizontal`), para una página de ajustes; se combina con `divided`. En pantallas estrechas va siempre encima.
+			 *
+			 * @since 2.1.0
+			 */
+			layout?: UIFieldGroupLayout
+			/** Separación entre la cabecera, los campos y el pie: `sm`, `md` o `lg`; `"md"` por defecto. */
+			gap?: UIFieldGroupGap
+			/**
+			 * Filas de ajustes: el grupo anula el relleno del cuerpo de la `<UICard>` que lo contiene para llegar a sus
+			 * bordes, y cada hijo pasa a ser una fila con ese mismo relleno (`--card-padding`) y una línea entre filas. Úsalo
+			 * como cuerpo de una card con relleno (no `padding="none"`), normalmente con la leyenda oculta o sin ella.
+			 */
+			divided?: boolean
+			/** Desactiva todos los controles del grupo: la raíz pasa a ser un `<fieldset disabled>`, con o sin leyenda. */
+			disabled?: boolean
+			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
+			class?: string
+		}
 	> & {
 		/**
-		 * Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa
-		 * dos con `sm:col-span-2`. Acepta número o cadena, como `columns` de `<UIDescriptionList>`; `"1"` por defecto, y
-		 * siempre con `layout="horizontal"`.
+		 * Columnas de la rejilla de campos: `1`, `2` (desde 40rem) o `3` (dos desde 40rem y tres desde 64rem); para que
+		 * un hijo ocupe dos, dale `grid-column: span 2` desde 40rem. Acepta número o cadena, como `columns` de
+		 * `<UIDescriptionList>`; `"1"` por defecto, y siempre con `layout="horizontal"`.
 		 *
 		 * @since 2.2.0 Acepta también el número.
 		 */

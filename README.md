@@ -1,6 +1,6 @@
 # @meekojs/ui
 
-Componentes visuales y estilos para [Meeko]: formularios, navegación, tablas, modales y temas, con HTML nativo y una sola entrada CSS que la aplicación compila con su Tailwind 4. Es un paquete del mismo ecosistema, con versión propia, que se activa como módulo del framework.
+Componentes visuales y estilos para [Meeko]: formularios, navegación, tablas, modales y temas, con HTML nativo y CSS puro. Es un paquete del mismo ecosistema, con versión propia, que se activa como módulo del framework.
 
 **Documentación y ejemplos: [ui.meekojs.com](https://ui.meekojs.com).** Referencia completa de la API: [meekojs.com/docs/ui-api](https://meekojs.com/docs/ui-api).
 
@@ -9,7 +9,7 @@ Componentes visuales y estilos para [Meeko]: formularios, navegación, tablas, m
 Necesitas Node.js 24 o superior y `@meekojs/meeko` `>=2.1 <3`.
 
 ```sh
-pnpm add @meekojs/ui tailwindcss
+pnpm add @meekojs/ui
 ```
 
 ```ts
@@ -22,27 +22,30 @@ export default defineMeekoConfig({
 })
 ```
 
-El módulo registra los componentes con el prefijo `UI`, la base global y `@tailwindcss/vite`. La aplicación compila los estilos de UI con su Tailwind 4, en una sola pasada con sus propias clases: empieza `app/styles/main.css` con
+El módulo registra los componentes con el prefijo `UI`, sus estilos y la base global. No hay que importar ninguna hoja. `theme: true` activa los temas del framework y es opcional.
+
+`meeko build` deja en el CSS sólo los componentes que la aplicación alcanza. Si el código compone un nombre en ejecución (`` `UIChart${tipo}` ``), conserva todos los que empiezan así y avisa. Un nombre que llega de fuera del código, como una base de datos, no se detecta: escríbelo en algún archivo.
+
+## Personalizar
+
+El aspecto se elige con `variant` y `color`, más `size` y `radius` donde aplican: `<UIBadge variant="solid" color="success">`. Para adaptarlo a tu marca, de lo general a lo concreto:
+
+1. **Tokens:** `ui.tokens` en `meeko.config.ts`, o las variables `--ui-*` en tu hoja.
+2. **Un componente:** su familia de variables (`--ui-card-title-size`).
+3. **Una parte:** su clase (`.ui-card__title`), o la prop `ui` en una instancia: `<UICard bind:ui="{ title: 'pricing-title' }">`. `class` llega a la raíz.
+
+Los estilos de UI van en capas CSS por debajo de los tuyos: cualquier regla de tu hoja gana, sin `!important`.
+
+## Con Tailwind
+
+Es opcional. Instala `tailwindcss` y `@tailwindcss/vite` 4 y empieza `app/styles/main.css` con
 
 ```css
 @import 'tailwindcss';
-@import '@meekojs/ui';
+@import '@meekojs/ui/tailwind.css';
 ```
 
-y añade, si las usa, `@import '@meekojs/ui/hues';` para las combinaciones de tonos crudos. `theme: true` activa los temas del framework y es opcional.
-
-`meeko build` deja en la hoja sólo las clases de los componentes que la aplicación alcanza. Si el código compone un nombre en ejecución (`` `UIChart${tipo}` ``), conserva todos los que empiezan así y avisa. Un nombre que llega de fuera del código, como una base de datos, no se detecta: escríbelo en algún archivo, o añade `@source '../../node_modules/@meekojs/ui/dist';` a la hoja para conservarlas todas.
-
-`@import 'tailwindcss'` trae el preflight de Tailwind, que quita los márgenes, las viñetas de las listas y el tamaño de los encabezados. UI no lo necesita: para conservar el aspecto de una aplicación que no usaba Tailwind, importa sólo su tema y sus utilidades.
-
-```css
-@layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
-@import '@meekojs/ui';
-```
-
-Para adaptarlo a tu marca, redefine los tokens `--ui-*` o usa `ui.tokens`. Para retocar un componente, `class` llega a su elemento raíz y la prop `ui` añade clases a cada parte: `<UICard bind:ui="{ title: 'pricing-title' }">`. El aspecto se elige con `variant` y `color` (`primary`, `secondary`, `neutral`, `success`, `info`, `warning` o `danger`), más `size` y `radius` donde aplican: `<UIBadge variant="solid" color="success">`; cada componente es una receta de `@meekojs/ui/theme` (`buttonTheme`, `badgeTheme`, `inputTheme`…) que puedes reutilizar. Las clases se fusionan con Tailwind Merge, así que tu utilidad sustituye a la del componente que fija la misma propiedad, y cualquier regla sin capa de tu CSS gana a la del componente. Consulta las [clases por slot](https://meekojs.com/docs/ui-api#clases-por-slot) y cómo [migrar desde las clases `.meeko-ui-*`](https://meekojs.com/docs/ui-api#migración-desde-las-clases-retiradas).
+El módulo registra el plugin de Vite. La segunda línea da nombre a los tokens en tus utilidades (`bg-ui-surface`, `text-ui-muted`, `bg-tone-3`), y todas ganan a los estilos de los componentes. Para los tonos crudos de Radix (`bg-crimson-3`), añade `@meekojs/ui/hues` y `@meekojs/ui/tailwind-hues.css`.
 
 ## Ejemplo mínimo
 

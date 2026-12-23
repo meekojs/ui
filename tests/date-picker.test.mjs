@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
@@ -11,8 +12,10 @@ test('SSR: <UIDatePicker> is a date field of segments with a button that waits i
 	assert.equal(tags(html, /type="date"/).length, 0, 'no native date field')
 	const group = tags(html, /role="group"/)[0]
 	// The field is painted as <UIInput>, with room at the end for the button, with every pointer.
-	assert.match(attribute(group, 'class'), /rounded-md/)
-	assert.match(attribute(group, 'class'), /pe-\(--ui-control-height-md\)/)
+	assert.match(attribute(group, 'class'), /\bui-input\b.*\bui-radius-md\b/)
+	assert.match(attribute(group, 'class'), /\bui-date-picker__input\b/)
+	const sheet = await sheetRules('components/DatePicker/style.css')
+	assert.equal(styleOf(sheet, '.ui-input.ui-date-picker__input')['padding-inline-end'], 'var(--_size-height)')
 	assert.deepEqual(
 		tags(html, /role="spinbutton"/).map((segment) => attribute(segment, 'aria-valuenow')),
 		['10', '12', '2026'],
@@ -25,7 +28,8 @@ test('SSR: <UIDatePicker> is a date field of segments with a button that waits i
 	assert.equal(attribute(button, 'aria-label'), 'Elegir fecha')
 	assert.equal(attribute(button, 'aria-haspopup'), 'dialog')
 	assert.equal(attribute(button, 'aria-expanded'), 'false')
-	assert.match(attribute(button, 'class'), /\binvisible\b/)
+	assert.match(button, /\sdata-waiting/, 'it waits for the script')
+	assert.equal(styleOf(await sheetRules('components/Input/style.css'), '.ui-input__toggle[data-waiting]').visibility, 'hidden')
 	assert.doesNotMatch(attribute(button, 'class'), /pointer-coarse:hidden/, 'a phone has the button too')
 	assert.equal(attribute(button, 'popovertarget'), attribute(button, 'aria-controls'))
 
@@ -43,8 +47,8 @@ test('SSR: <UIDatePicker> takes the label, the options and the field of useForm 
 	const group = tags(html, /role="group"/)[0]
 	assert.equal(attribute(group, 'id'), 'trip')
 	assert.equal(attribute(group, 'aria-invalid'), 'true')
-	assert.match(attribute(group, 'class'), /min-h-\(--ui-control-height-lg\)/)
-	assert.match(attribute(group, 'class'), /pe-\(--ui-control-height-lg\)/)
+	assert.match(attribute(group, 'class'), /\bui-size-lg\b/)
+	assert.match(attribute(group, 'class'), /\bui-date-picker__input\b/)
 	assert.ok(tags(html, /role="spinbutton"/).every((segment) => attribute(segment, 'aria-describedby') === 'help'))
 	assert.equal(attribute(tags(html, /data-date-picker-trigger/)[0], 'aria-label'), 'Abrir')
 	assert.equal(attribute(tags(html, /role="dialog"/)[0], 'aria-label'), 'Fechas')

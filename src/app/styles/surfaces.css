@@ -2,8 +2,8 @@
  * The context of color: the colors that the page and every surface declare for what is inside them. A surface is
  * a class that paints its background and its text and declares the whole set again, because a token that reads
  * another one with var() is resolved on the element that declares it: a token declared only on :root would keep
- * the colors of the page inside a colored card. The recipes read the context through theme.css (`text-ui-foreground`,
- * `border-ui-border-strong`, `bg-ui-control`, `outline-ui-focus`…) and `color="auto"` through `tone-auto`
+ * the colors of the page inside a colored card. The sheets of the components read the context (`color: var(--ui-foreground)`),
+ * an app with Tailwind also by name (`text-ui-foreground`, tailwind.css), and `color="auto"` through `ui-tone-auto`
  * (tones.css), the accent of the nearest surface.
  *
  *   --ui-surface                       the background of the surface
@@ -19,7 +19,7 @@
  *   --ui-autofill                      the tint of a field the browser filled in
  *   --ui-invalid                       the border of an invalid control (3:1): danger, mixed towards the text on a colored surface
  *
- * A text with a meaning (the change of a <UIStat>, the error of a field) is a semantic tone, `tone-danger text-tone-11`:
+ * A text with a meaning (the change of a <UIStat>, the error of a field) is a semantic tone, `ui-tone-danger text-tone-11`:
  * a tone mixes its color with the background and the text of its context (tones.css), so it reacts to the surface.
  *
  * Besides the tokens, every surface sets `accent-color` and `caret-color`, so that a native control or the caret
@@ -37,7 +37,7 @@
  * --ui-surface-source (tones.css). The mixes of a solid surface do not guarantee a contrast by themselves: the tests
  * in a real browser compute the effective one.
  *
- * main.css imports this sheet in the layer components: a utility of the instance (bg-*, text-*, [--ui-…]) wins.
+ * ui.css imports this sheet in the layer ui.context: a utility of the instance (bg-*, text-*, [--ui-…]) wins.
  */
 
 /* The neutral context: the page, any theme inside another and the neutral surfaces. */
@@ -97,8 +97,15 @@
 	--ui-panel: var(--ui-color-control);
 }
 
+/*
+ * In the dark theme what floats is already on the step of a control: its controls go one step up, or a soft neutral
+ * button, and the hover of a ghost one, would not be seen on it.
+ */
 .ui-surface-raised {
 	--ui-surface: var(--ui-color-surface-raised);
+	--ui-control: color-mix(in oklab, var(--ui-color-control-hover) calc(var(--ui-dark, 0) * 100%), var(--ui-color-control));
+	--ui-control-hover: color-mix(in oklab, var(--ui-color-control-active) calc(var(--ui-dark, 0) * 100%), var(--ui-color-control-hover));
+	--ui-control-active: color-mix(in oklab, var(--ui-color-surface-6) calc(var(--ui-dark, 0) * 100%), var(--ui-color-control-active));
 }
 
 /*
@@ -278,8 +285,8 @@
 
 /*
  * What derives from the context, declared again on every one of them so that it follows the nearest surface:
- * the accent and the caret of the native controls, the autofill tint, the focus indicator of the rules not on
- * Tailwind (--ui-focus-ring, the solid line for `outline`, and --ui-focus-halo, the soft halo for `box-shadow`) and
+ * the accent and the caret of the native controls, the autofill tint, the focus indicator
+ * (--ui-focus-ring, the solid line for `outline`, and --ui-focus-halo, the soft halo for `box-shadow`) and
  * the active option (--ui-option-active-ring). An invalid control is one too, since its focus color is its own.
  */
 :root,

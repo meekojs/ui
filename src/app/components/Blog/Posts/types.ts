@@ -1,8 +1,8 @@
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIBlogPost } from '../types'
-import type { blogPostsTheme, UIBlogPostsLayout } from './theme'
 
-export type { UIBlogPostsLayout }
+/** Disposición de `UIBlogPosts`: `list`, en filas, o `grid`, en tarjetas. */
+export type UIBlogPostsLayout = 'list' | 'grid'
 
 /**
  * Snippets de `<UIBlogPosts>`.
@@ -19,12 +19,15 @@ export interface UIBlogPostsSnippets {
 }
 
 /**
- * Props de `<UIBlogPosts>`, el listado de entradas de un blog. Cada entrada es un `<article>` con su imagen, fecha, autor,
- * tiempo de lectura, título, resumen y etiquetas, y toda ella lleva a su página: el enlace es el título, así que un lector
- * de pantalla oye sólo su texto, y las etiquetas y el autor con destino siguen siendo enlaces propios. `layout` las pone en
- * filas separadas por una línea (`list`) o en tarjetas (`grid`), y `featured` destaca la primera. Las columnas dependen del
- * ancho del listado, no del de la ventana. `ui` añade clases a sus slots: `base`, `list`, `item`, `image`, `text`, `title`,
- * `link`, `description` y `empty`, y a los de la línea de datos y las etiquetas: `meta`, `author` y `tags`.
+ * El listado de entradas de un blog, con la imagen, los datos, el título, el resumen y las etiquetas de cada una. Para
+ * la entrada entera, `<UIBlogArticle>`.
+ *
+ * Toda la entrada lleva a su página, y el autor y las etiquetas con destino siguen siendo enlaces propios. `layout` las
+ * pone en filas (`list`) o en tarjetas (`grid`) y `featured` destaca la primera. La disposición depende del ancho del
+ * listado, no del de la ventana.
+ *
+ * **Accesibilidad.** Es una lista de `<article>`. El enlace de cada entrada es su título, así que un lector de pantalla
+ * oye sólo ese texto como nombre; `label` nombra la lista y `headingLevel` ajusta el nivel de los títulos.
  *
  * @since 2.0.0
  * @example
@@ -35,8 +38,8 @@ export interface UIBlogPostsSnippets {
  * </UIPage>
  * ```
  */
-export type UIBlogPostsProps = UIThemeProps<
-	typeof blogPostsTheme,
+export type UIBlogPostsProps = UIPartProps<
+	'base' | 'list' | 'item' | 'image' | 'text' | 'title' | 'link' | 'description' | 'empty' | 'meta' | 'author' | 'tags',
 	{
 		/** Las entradas, en orden. */
 		readonly posts: readonly UIBlogPost[]

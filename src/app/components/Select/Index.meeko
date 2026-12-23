@@ -1,7 +1,7 @@
 <script lang="ts" generic="T, Multiple extends boolean = false">
 	// <UISelect>: a combobox that only selects (the pattern of the APG), a button and a list of its own on
 	// <UIPopover>, the same in every browser, with one value or, with `multiple`, several. For a search or an
-	// asynchronous filter, <UICombobox>, whose list, keyboard and recipe this one shares. The behavior lives in ../utils/select.ts and the look in ./theme.ts.
+	// asynchronous filter, <UICombobox>, whose list, keyboard and look this one shares. The behavior lives in ../utils/select.ts and the look in ./style.css.
 	import { computed, onMounted, useId } from '@meekojs/meeko'
 
 	import type { SelectModel, SelectSettings, SelectSnippets, UISelectProps } from './types'
@@ -9,18 +9,23 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { useFieldDescription } from '../../utils/field-context'
 	import { icons } from '../../utils/icons'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 	import { createSelect } from '../../utils/select'
-	import { inputTheme } from '../Input/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
-	import { selectTheme as look, selectIconSizes, selectPopover } from './theme'
 
 	const props = defineProps<UISelectProps<T, Multiple>>()
 
 	const theme = uiTheme('select', () => props)
 
-	const emit = defineEmits<{ change: [value: SelectModel<T, Multiple>] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona cambia la selección, con el valor nuevo del modelo; también al quitarla con el botón de
+		 * `clearable` y cuando un `reset` del formulario la devuelve. No se emite si el modelo lo cambias tú.
+		 */
+		change: [value: SelectModel<T, Multiple>]
+	}>()
 
 	const model = defineModel<SelectModel<T, Multiple>>({ default: null as unknown as SelectModel<T, Multiple> })
 
@@ -34,20 +39,25 @@
 	const select = createSelect<T>(props as SelectSettings<T>, model, useId(), (value) => emit('change', value as SelectModel<T, Multiple>), useFieldDescription())
 	onMounted(() => select.mount(root.value))
 
-	// The look of the field, as <UIInput> resolves it: the prop of the instance, then `ui.defaults`, then the recipe.
+	// The look of the field, as <UIInput> resolves it: the prop of the instance, then `ui.defaults`, then the default.
 	const fieldSize = computed(() => props.size ?? theme.defaults?.size ?? 'md')
-	const iconSize = computed(() => selectIconSizes[fieldSize.value])
-	// The trigger makes room for the clear button only while it shows.
-	const classes = computed(() => look({ disabled: props.disabled === true, clearable: select.showClear.value, size: fieldSize.value }))
-	const triggerClass = computed(() => inputTheme({ variant: props.variant ?? theme.defaults?.variant, color: props.color ?? theme.defaults?.color, size: fieldSize.value, radius: props.radius ?? theme.defaults?.radius, class: [classes.value.trigger(), theme.ui.trigger] }))
+	// The icon of the chevron and of the clear button grows with the text of the trigger.
+	const iconSize = computed(() => (fieldSize.value === 'xs' || fieldSize.value === 'sm' ? 'sm' : 'md'))
+	const rootClass = computed(() => ['ui-component ui-select ui-listbox', look(props, theme.defaults, { size: 'md' }), select.showClear.value && 'ui-listbox--clearable', theme.ui.base, theme.class])
+	const triggerClass = computed(() => [
+		'ui-component ui-input ui-focus-ring ui-focus-ring--open',
+		look(props, theme.defaults, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }),
+		'ui-select__trigger ui-listbox__trigger',
+		theme.ui.trigger,
+	])
 	// `listClass` goes on the box of the list, the content of the popover; `ui.list`, on the listbox inside it.
-	const popoverClass = computed(() => (props.listClass ? `${selectPopover} ${props.listClass}` : selectPopover))
+	const popoverClass = computed(() => ['ui-listbox__panel ui-select__panel', props.listClass].filter(Boolean).join(' '))
 </script>
 
 <template><div
 		ref:root
 		data-meeko-select
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="rootClass.value"
 		bind:data-disabled="props.disabled ? '' : undefined"
 		><Popover
 			matchWidth
@@ -75,13 +85,13 @@
 					><span
 						if:when="select.chosen.value"
 						data-meeko-select-value
-						bind:class="classes.value.value({ class: theme.ui.value })"
+						bind:class="['ui-select__value ui-listbox__value', theme.ui.value]"
 						><template if:when="snippets.value"
 							><span
 								each:of="select.selectedEntries.value"
 								each:as="entry"
 								each:key="entry.key"
-								bind:class="classes.value.valueItem({ class: theme.ui.valueItem })"
+								bind:class="['ui-select__value-item ui-listbox__value-item', theme.ui.valueItem]"
 								><render
 									snippet="snippets.value"
 									args="entry.option" /></span></template
@@ -89,17 +99,17 @@
 					><span
 						if:when="!select.chosen.value"
 						data-meeko-select-placeholder
-						bind:class="classes.value.placeholder({ class: theme.ui.placeholder })"
+						bind:class="['ui-select__placeholder ui-listbox__placeholder', theme.ui.placeholder]"
 						>{props.placeholder ?? ''}</span
 					><Icon
 						bind:size="iconSize.value"
 						bind:path="icons.chevronDown"
-						bind:class="classes.value.chevron({ class: theme.ui.chevron })"
+						bind:class="['ui-select__chevron ui-listbox__chevron', theme.ui.chevron].filter(Boolean).join(' ')"
 				/></button></snippet
 			><div
 				role="listbox"
 				data-meeko-select-list
-				bind:class="classes.value.list({ class: theme.ui.list })"
+				bind:class="['ui-select__list', theme.ui.list]"
 				bind:id="select.listboxId"
 				bind:aria-multiselectable="select.multiple.value ? 'true' : undefined"
 				bind:aria-label="props.label"
@@ -113,14 +123,14 @@
 						each:as="group"
 						each:key="group.key"
 						data-meeko-select-group
-						bind:class="classes.value.group({ class: theme.ui.group })"
+						bind:class="['ui-select__group ui-listbox__group', theme.ui.group]"
 						bind:role="group.name === undefined ? 'presentation' : 'group'"
 						bind:aria-labelledby="group.id"
 						><div
 							if:when="group.name !== undefined"
 							role="presentation"
 							data-meeko-select-group-label
-							bind:class="classes.value.groupLabel({ class: theme.ui.groupLabel })"
+							bind:class="['ui-select__group-label ui-listbox__group-label', theme.ui.groupLabel]"
 							bind:id="group.id"
 							><render
 								if:when="snippets.group"
@@ -132,7 +142,7 @@
 							each:as="entry"
 							each:key="entry.key"
 							role="option"
-							bind:class="classes.value.option({ class: theme.ui.option })"
+							bind:class="['ui-select__option ui-listbox__option', theme.ui.option]"
 							bind="select.listOption(entry)"
 							><render
 								if:when="snippets.option"
@@ -142,12 +152,12 @@
 								if:when="select.isSelected(entry)"
 								size="sm"
 								bind:path="icons.check"
-								bind:class="classes.value.indicator({ class: theme.ui.indicator })" /></div></div
+								bind:class="['ui-select__indicator ui-listbox__indicator', theme.ui.indicator].filter(Boolean).join(' ')" /></div></div
 					><div
 						if:when="!select.entries.value.length"
 						role="presentation"
 						data-meeko-select-empty
-						bind:class="classes.value.empty({ class: theme.ui.empty })"
+						bind:class="['ui-select__empty ui-listbox__note', theme.ui.empty]"
 						>{props.emptyText ?? text.noOptions}</div
 					></template
 				></div
@@ -156,7 +166,7 @@
 			if:when="select.showClear.value"
 			type="button"
 			data-meeko-select-clear
-			bind:class="classes.value.clear({ class: theme.ui.clear })"
+			bind:class="['ui-select__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
 			bind:aria-label="props.clearLabel ?? text.clear"
 			on:click="select.clear"
 			><Icon
@@ -185,7 +195,7 @@
 			role="alert"
 			data-meeko-select-error
 			bind:id="select.requiredId"
-			bind:class="classes.value.error({ class: theme.ui.error })"
+			bind:class="['ui-select__error ui-listbox__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>{text.required}</p
 		></div
 	></template>

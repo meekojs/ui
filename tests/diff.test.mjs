@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 /** The kind `<UIDiff>` gives each line of `diff`, in order. */
 async function kinds(context, diff) {
@@ -48,9 +49,12 @@ for (const [attributes, wraps] of [
 		const html = await render(context, ['Diff'], `<UIDiff label="Cambios" ${attributes} diff="-antes\n+después" />`)
 		const pre = element(html, 'pre')
 		const line = /<span class="([^"]*)" data-kind="remove"/.exec(html)[1].split(' ')
-		assert.equal(pre.classes.includes('whitespace-pre-wrap'), wraps)
-		assert.equal(pre.classes.includes('whitespace-pre'), !wraps, 'one rule for the white space')
-		assert.equal(pre.classes.includes('wrap-anywhere'), wraps)
-		assert.equal(line.includes('w-full'), wraps)
-		assert.equal(line.includes('w-fit'), !wraps)
+		assert.equal(pre.classes.includes('ui-diff--wrap'), wraps)
+		assert.ok(line.includes('ui-diff__line--kind-remove') && line.includes('ui-tone-danger'))
+		const rules = await sheetRules('components/Diff/style.css')
+		assert.ok(underApp(rules))
+		assert.equal(styleOf(rules, '.ui-diff')['white-space'], 'pre')
+		const wrapped = styleOf(rules, '.ui-diff--wrap')
+		assert.deepEqual([wrapped['white-space'], wrapped['overflow-wrap']], ['pre-wrap', 'anywhere'])
+		assert.deepEqual([styleOf(rules, '.ui-diff__line').width, styleOf(rules, '.ui-diff--wrap > .ui-diff__line').width], ['fit-content', '100%'])
 	})

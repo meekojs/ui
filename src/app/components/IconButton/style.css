@@ -1,0 +1,51 @@
+/*
+ * The square of an action with only an icon: its look is the one of a button (`ui-button ui-button--icon`), with a badge
+ * on its corner.
+ */
+@import '../Button/style.css';
+
+@layer ui.components {
+	/* Anchors the badge to the corner. */
+	.ui-icon-button {
+		position: relative;
+	}
+	/* The badge: a decorative box on the top corner, out of the flow and out of the pointer's way. */
+	.ui-icon-button__badge {
+		display: flex;
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		pointer-events: none;
+	}
+}
+
+/* The pill of <UIBadge> or the dot of <UIStatusDot> inside. The ring of the surface cuts it out from what is below. */
+@layer ui.compose {
+	/* The pill is centered on the corner, so a wide number (`99+`) grows over the outside, not over the icon. */
+	.ui-icon-button__badge-count {
+		justify-content: center;
+		translate: 50% -50%;
+		padding: 0 var(--ui-space-1);
+		min-width: calc(var(--ui-space-1) * 4.5);
+		line-height: var(--ui-space-4);
+		font-variant-numeric: tabular-nums;
+
+		&:dir(rtl) {
+			translate: -50% -50%;
+		}
+	}
+	.ui-icon-button__badge-count,
+	.ui-icon-button__badge-dot {
+		box-shadow: 0 0 0 2px var(--ui-surface);
+	}
+	/* The dot sits inside the corner, close to the icon, so that on a button without a border it does not float away. */
+	.ui-icon-button__badge-dot {
+		margin-inline-end: var(--ui-space-1);
+		margin-block-start: var(--ui-space-1);
+	}
+	/* On the small ones it goes to the very corner: inside it would cover the icon. */
+	.ui-icon-button:is(.ui-size-xs, .ui-size-sm) .ui-icon-button__badge-dot {
+		margin-inline-end: 0;
+		margin-block-start: 0;
+	}
+}

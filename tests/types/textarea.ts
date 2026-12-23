@@ -7,7 +7,7 @@ const textarea = (props: ComponentProps & UITextareaProps): void => void props
 
 textarea({})
 textarea({ name: 'comment', rows: 4, variant: 'soft', color: 'primary', size: 'sm', radius: 'lg', class: 'mine' })
-// `maxRows` is a number of lines, although the recipe also has a variant with that name.
+// `maxRows` is a number of lines, although it also has a class with that name.
 textarea({ autoGrow: true, maxRows: 8 })
 
 // @ts-expect-error The lines are a number.

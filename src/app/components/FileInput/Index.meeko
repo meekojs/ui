@@ -16,13 +16,20 @@
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
-	import { fileInputTheme } from './theme'
 
 	const { accept, multiple, max, label, description, loading, error, invalid, describedBy, field, compact, disabled, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFileInputProps>()
 
 	const theme = uiTheme('fileInput', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ select: [files: File[]]; reject: [files: RejectedFile[]] }>()
+	const emit = defineEmits<{
+		/** Al elegir o soltar archivos que cumplen `accept` y `max`; lleva los `File` admitidos. */
+		select: [files: File[]]
+		/**
+		 * Al elegir o soltar archivos que no cumplen `accept` o superan `max`; lleva los rechazados. Si hay de los dos,
+		 * se emite antes que `select`.
+		 */
+		reject: [files: RejectedFile[]]
+	}>()
 
 	const text = uiMessages().fileInput
 
@@ -38,7 +45,8 @@
 	const rejection = signal('')
 
 	const blocked = computed(() => disabled === true || loading === true)
-	const classes = computed(() => fileInputTheme({ compact: compact === true }))
+	// A square zone keeps its texts for a screen reader.
+	const hidden = () => (compact === true ? 'ui-sr-only' : undefined)
 	const zoneText = computed(() => (dragging.value ? text.drop : loading ? text.loading : (label ?? (multiple ? text.chooseMany : text.chooseOne))))
 
 	/** Whether a drag carries files, and not text or a link. */
@@ -94,9 +102,9 @@
 </script>
 
 <template>
-	<div bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })">
+	<div bind:class="['ui-component ui-file-input', { 'ui-file-input--compact': compact === true }, theme.ui.base, theme.class]">
 		<label
-			bind:class="classes.value.zone({ class: theme.ui.zone })"
+			bind:class="['ui-file-input__zone', theme.ui.zone]"
 			bind:data-dragging="dragging.value ? '' : undefined"
 		>
 			<input
@@ -110,7 +118,7 @@
 				bind:aria-busy="loading ? 'true' : undefined"
 				bind:aria-invalid="control.ariaInvalid.value"
 				bind:aria-describedby="control.describedBy.value"
-				bind:class="classes.value.input({ class: theme.ui.input })"
+				bind:class="['ui-file-input__input', theme.ui.input]"
 				bind="rest"
 				on:change="chosen"
 				on:dragenter="dragOver"
@@ -125,12 +133,12 @@
 			<Icon
 				if:when="!loading"
 				bind:path="icons.upload"
-				bind:class="classes.value.icon({ class: theme.ui.icon })"
+				bind:class="['ui-file-input__icon', theme.ui.icon].filter(Boolean).join(' ')"
 			/>
-			<span bind:class="classes.value.label({ class: theme.ui.label })">{zoneText.value}</span>
+			<span bind:class="['ui-file-input__label', hidden(), theme.ui.label]">{zoneText.value}</span>
 			<span
 				if:when="description && !compact"
-				bind:class="classes.value.description({ class: theme.ui.description })"
+				bind:class="['ui-file-input__description ui-field-help', theme.ui.description]"
 				>{description}</span
 			>
 		</label>
@@ -138,13 +146,13 @@
 			if:when="control.message.value"
 			role="alert"
 			bind:id="control.messageId.value"
-			bind:class="classes.value.error({ class: theme.ui.error })"
+			bind:class="['ui-file-input__error ui-field-error ui-tone-danger', theme.ui.error]"
 		>
 			{control.message.value}
 		</p>
 		<span
 			role="status"
-			class="sr-only"
+			class="ui-sr-only"
 			>{rejection.value}</span
 		>
 	</div>

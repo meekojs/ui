@@ -1,7 +1,7 @@
 <script lang="ts">
 	// <UIHint>: an ⓘ with a help text in a <UITooltip>, for a sentence or a heading. It is a <button> named by
 	// `label` and described by the tooltip (`aria-describedby`), with the size and colour of the text around it
-	// (the look of Hint/theme). The tooltip opens with the pointer and the focus, as any other, and also when
+	// (./style.css). The tooltip opens with the pointer and the focus, as any other, and also when
 	// the button is pressed: a tap gives no hover, and a phone does not always focus a button.
 	import { computed, signal } from '@meekojs/meeko'
 
@@ -12,7 +12,6 @@
 	import { uiMessages } from '../../utils/messages'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Tooltip from '../Tooltip/Index.meeko'
-	import { hintTheme } from './theme'
 
 	const props = defineProps<UIHintProps>()
 
@@ -24,8 +23,7 @@
 
 	const open = signal(false)
 
-	const classes = hintTheme()
-	const baseClass = computed(() => classes.base({ class: [theme.ui.base, theme.class] }))
+	const baseClass = computed(() => ['ui-component ui-hint ui-focus-ring', theme.ui.base, theme.class])
 </script>
 
 <template><Tooltip
@@ -33,7 +31,7 @@
 		bind:text="props.text"
 		bind:placement="props.placement"
 		bind:triggerId="props.id"
-		bind:class="classes.tooltip({ class: theme.ui.tooltip })"
+		bind:class="theme.ui.tooltip"
 		><snippet
 			name="anchor"
 			params="trigger"
@@ -49,7 +47,7 @@
 				><Icon
 					size="text"
 					bind:path="icons.info"
-					bind:class="classes.icon({ class: theme.ui.icon })"
+					bind:class="theme.ui.icon"
 			/></button></snippet
 		><render
 			if:when="snippets.default"

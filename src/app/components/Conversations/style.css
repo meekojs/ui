@@ -1,0 +1,206 @@
+/*
+ * A search field that stays and a list that scrolls, whose rows are as dense as a chat needs: two lines, the name with the
+ * time and the last message with its marks.
+ */
+@layer ui.components {
+	.ui-conversations {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		width: 100%;
+		min-width: 0;
+		min-height: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-conversations__search {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: var(--ui-space-2);
+		padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-1);
+	}
+	.ui-conversations__list {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--ui-space-0-5);
+		margin: 0;
+		padding: var(--ui-space-2);
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		list-style: none;
+	}
+	/* A long list does not paint the rows out of sight; the size is the one of a row. */
+	.ui-conversations__item {
+		display: flex;
+		flex: none;
+		content-visibility: auto;
+		contain-intrinsic-block-size: auto calc(var(--ui-space-1) * 16);
+	}
+	.ui-conversations__item--actions {
+		align-items: center;
+	}
+	.ui-conversations__row {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: var(--ui-space-3);
+		transition: background-color var(--ui-duration-fast) ease;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: calc(var(--ui-space-1) * 2.5) var(--ui-space-2);
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: inherit;
+		text-align: start;
+		text-decoration-line: none;
+		text-decoration-color: currentColor;
+	}
+	.ui-conversations__row--loading {
+		pointer-events: none;
+	}
+	@media (hover: hover) {
+		.ui-conversations__row:hover,
+		.ui-conversations__item--actions:hover > .ui-conversations__row {
+			background-color: var(--ui-hover);
+		}
+	}
+	/* After the hover: the chosen one keeps its tint under the pointer. */
+	.ui-conversations__item > .ui-conversations__row[aria-current] {
+		background-color: var(--ui-accent-3);
+	}
+	/* The buttons of the snippet `actions`: invisible until the pointer or the focus is in the row, visible on touch. */
+	.ui-conversations__actions {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-1);
+		opacity: var(--ui-opacity-hidden);
+		transition: opacity var(--ui-duration-fast) ease;
+		padding-inline: var(--ui-space-1);
+	}
+	.ui-conversations__item:focus-within > .ui-conversations__actions {
+		opacity: var(--ui-opacity-visible);
+	}
+	@media (hover: hover) {
+		.ui-conversations__item:hover > .ui-conversations__actions {
+			opacity: var(--ui-opacity-visible);
+		}
+	}
+	@media (pointer: coarse) {
+		.ui-conversations__actions {
+			opacity: var(--ui-opacity-visible);
+		}
+	}
+	.ui-conversations__picture {
+		position: relative;
+		flex: none;
+	}
+	.ui-conversations__text {
+		display: grid;
+		flex: 1;
+		gap: var(--ui-space-0-5);
+		min-width: 0;
+	}
+	.ui-conversations__line {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		min-width: 0;
+	}
+	.ui-conversations__name,
+	.ui-conversations__preview {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		line-height: var(--ui-line-height-snug);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ui-conversations__name {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-md);
+	}
+	.ui-conversations__preview {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-conversations__time {
+		flex: none;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-conversations__time--unread {
+		color: var(--ui-accent-11);
+		font-weight: var(--ui-font-weight-medium);
+	}
+	.ui-conversations__preview--unread {
+		color: var(--ui-foreground);
+	}
+	.ui-conversations__preview--typing {
+		color: var(--ui-accent-11);
+	}
+	/* The count is taller than the line: without its margins, a row with messages waiting would be taller than the others. */
+	.ui-conversations__marks {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		margin-block: calc(var(--ui-space-1) * -1);
+		color: var(--ui-foreground-muted);
+	}
+	.ui-conversations__mark {
+		flex: none;
+	}
+	.ui-conversations__empty {
+		margin: 0;
+		padding: calc(var(--ui-space-1) * 10) var(--ui-space-4);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+		text-align: center;
+	}
+
+	@media (forced-colors: active) {
+		.ui-conversations__row[aria-current]:not(:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid Highlight;
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-conversations__row,
+		.ui-conversations__actions {
+			transition: none;
+		}
+	}
+}
+
+/* What places or adjusts the components inside: the dot of who is online and the placeholders of a loading list. */
+@layer ui.compose {
+	/* The tint of the chosen row is the one of the initials, which would lose their circle. */
+	.ui-conversations__row[aria-current] > .ui-conversations__picture > .ui-avatar {
+		background-color: var(--ui-surface);
+	}
+	/* Over the edge of the picture. */
+	.ui-conversations__online {
+		position: absolute;
+		bottom: 0;
+		inset-inline-end: 0;
+		box-shadow: 0 0 0 calc(var(--ui-border-width) * 2) var(--ui-surface);
+	}
+	.ui-conversations__skeleton-picture > * {
+		width: var(--ui-avatar-size-md);
+		height: var(--ui-avatar-size-md);
+	}
+	.ui-conversations__skeleton-text {
+		flex: 1;
+		gap: var(--ui-space-2);
+	}
+}

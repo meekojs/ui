@@ -5,7 +5,7 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { useFormControl } from '../../utils/form-control'
-	import { sliderTheme } from './theme'
+	import { look } from '../../utils/look'
 
 	const { label, showValue, size, invalid, describedBy, field, class: ownClass, style, ui: ownUi, ...rest } = defineProps<UISliderProps>()
 
@@ -39,17 +39,17 @@
 	/** The value as the label shows it and, with a format, as the control says it. */
 	const shown = computed(() => (typeof showValue === 'function' ? showValue(control.value.value.value) : String(control.value.value.value)))
 
-	const classes = sliderTheme({ size: size ?? theme.defaults?.size })
+	const sizeClass = look({ size }, theme.defaults, { size: 'md' })
 </script>
 
 <template>
-	<label bind:class="classes.base({ class: [theme.ui.base, theme.class] })">
-		<span bind:class="classes.header({ class: theme.ui.header })">
-			<span bind:class="classes.label({ class: theme.ui.label })">{label}</span>
+	<label bind:class="['ui-component ui-slider', sizeClass, theme.ui.base, theme.class]">
+		<span bind:class="['ui-slider__header', theme.ui.header]">
+			<span bind:class="['ui-slider__label', theme.ui.label]">{label}</span>
 			<span
 				if:when="showValue"
 				aria-hidden="true"
-				bind:class="classes.value({ class: theme.ui.value })"
+				bind:class="['ui-slider__value', theme.ui.value]"
 			>
 				{shown.value}
 			</span>
@@ -62,7 +62,7 @@
 			bind:aria-invalid="control.ariaInvalid.value"
 			bind:aria-valuetext="typeof showValue === 'function' ? shown.value : undefined"
 			bind:aria-describedby="control.describedBy.value"
-			bind:class="classes.input({ class: theme.ui.input })"
+			bind:class="['ui-slider__input ui-focus-ring', theme.ui.input]"
 			bind:style="[style, '--slider-fill: ' + fill.value + '%'].filter(Boolean).join('; ')"
 			bind="rest"
 		/>
@@ -71,7 +71,7 @@
 			aria-hidden="true"
 			bind:data-value="shown.value"
 			bind:style="'--slider-ratio: ' + fill.value / 100"
-			bind:class="classes.bubble({ class: theme.ui.bubble })"
+			bind:class="['ui-slider__bubble ui-surface-raised', theme.ui.bubble]"
 		/>
 	</label>
 </template>

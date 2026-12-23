@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { dataTableTheme } from '../dist/app/theme/index.js'
 import { animatesSort, ariaSortOf, compareValues, dataTableText, filterRows, nextSort, normalizeText, pageRows, sortRows, toggleKeys } from '../dist/app/utils/data-table.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, tag, tags } from './helpers/group-render.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const people = [
 	{ id: 1, name: 'Ana', age: 31, city: 'La Paz' },
@@ -136,7 +136,7 @@ test('UIDataTable ignores the sort of a column that is hidden: no invisible orde
 
 test('UIDataTable while loading marks the table, keeps its rows and announces nothing', async (context) => {
 	const html = await renderComponent(context, 'DataTable', '<Component rowKey="id" loading bind:rows="rows" bind:columns="columns" />', { script })
-	assert.ok(attribute(tag(html, /^<div class="grid min-w-0/), 'data-loading') !== undefined)
+	assert.ok(attribute(tag(html, /^<div class="ui-component ui-data-table/), 'data-loading') !== undefined)
 	assert.equal(cells(html, 0).length, 5)
 	assert.doesNotMatch(html, />Cargando</)
 })
@@ -145,7 +145,7 @@ test('UIDataTable loading without rows shows skeleton rows and a status, not the
 	const template = (props) => `<Component rowKey="id" ${props} emptyText="Sin gente" bind:rows="[]" bind:columns="columns" />`
 	const html = await renderComponent(context, 'DataTable', template('loading'), { script })
 	assert.doesNotMatch(html, /Sin gente/)
-	assert.match(html, /<[^>]*role="status"[^>]*>\s*<span[^>]*class="sr-only"[^>]*>Cargando<\/span>/)
+	assert.match(html, /<[^>]*role="status"[^>]*>\s*<span[^>]*class="ui-sr-only"[^>]*>Cargando<\/span>/)
 	assert.match(body(html), /aria-hidden="true"/)
 	// Once it has loaded, an empty table says it is empty.
 	assert.match(await renderComponent(context, 'DataTable', template(''), { script }), /Sin gente/)
@@ -177,7 +177,8 @@ test('UIDataTable adds a labelled checkbox per row, a header one for the page an
 		rows.map((row) => attribute(row, 'aria-selected')),
 		['false', 'true', 'false', 'false', 'false'],
 	)
-	assert.ok(classes(rows[1]).includes('aria-selected:bg-ui-accent-soft'))
+	// The sheet of the table paints the selected row by its aria-selected.
+	assert.ok(classes(rows[1]).includes('ui-table__body-row'))
 	const boxes = tags(html, /^<input[^>]*type="checkbox"/)
 	assert.equal(boxes.length, 8, 'the header, five rows and the two hideable columns of the menu')
 	const all = tag(html, /data-select-all/)
@@ -242,19 +243,21 @@ test('UIDataTable: `cell-<key>`, `cell`, `header-<key>`, `actions` and `toolbar`
 	assert.match(html, /Editar Dora/)
 	assert.match(html, /<span[^>]*>Extra<\/span>/)
 	// The extra column has a header that only a screen reader reads.
-	assert.match(html, /<span[^>]*class="sr-only"[^>]*>Acciones<\/span>/)
+	assert.match(html, /<span[^>]*class="ui-sr-only"[^>]*>Acciones<\/span>/)
 	assert.equal(tags(head(html), /^<th\b/).length, 4, 'name, age, city and the actions')
 	// Everything on one page: no pages, but the count is not there either.
 	assert.doesNotMatch(html, /aria-label="Página 2"/)
 })
 
-test('UIDataTable: ui.defaults and the recipe', async (context) => {
+test('UIDataTable: ui.defaults and its parts', async (context) => {
 	const defaults = { dataTable: { class: 'mi-tabla', ui: { toolbar: 'mi-barra' } } }
 	assert.doesNotThrow(() => validateDefaults({ dataTable: { class: 'x' } }))
 	const html = await renderComponent(context, 'DataTable', '<Component rowKey="id" filterable bind:rows="rows" bind:columns="columns" />', { script })
-	assert.ok(classes(tag(html, /^<div class="grid min-w-0/)).includes('gap-3'))
-	assert.ok(dataTableTheme().toolbar().includes('flex-wrap'))
-	assert.ok(dataTableTheme().select().includes('indeterminate:bg-ui-accent'))
+	assert.ok(classes(tag(html, /^<div class="ui-component ui-data-table/)).includes('ui-data-table'))
+	const rules = await sheetRules('components/DataTable/style.css')
+	assert.equal(styleOf(rules, '.ui-data-table').gap, 'var(--ui-space-3)')
+	assert.equal(styleOf(rules, '.ui-data-table__toolbar')['flex-wrap'], 'wrap')
+	assert.match(html, /class="ui-data-table__toolbar"/)
 	assert.equal(typeof defaults.dataTable.class, 'string')
 })
 
@@ -267,6 +270,14 @@ test('UIDataTable passes on:rowClick, rowLabel and ui.bodyRow to its rows, and k
 		['Ver Ana', 'Ver Álvaro'],
 	)
 	assert.equal(tags(body(html), /^<tr\b/).filter((row) => classes(row).includes('my-row')).length, 2)
+})
+
+test('the button and the checkbox of a row are named after its row header, as the table shows it', async (context) => {
+	const own = `${script}
+	const named = [{ key: 'age', header: 'Edad' }, { key: 'name', header: 'Nombre', rowHeader: true, format: (value) => value + '.' }]`
+	const html = await renderComponent(context, 'DataTable', '<Component rowKey="id" bind:rows="rows" bind:columns="named" bind:pageSize="1" selectable model:selected="selected" on:rowClick="() => {}" />', { script: own, also: ['Table'] })
+	assert.equal(html.match(/<button[^>]*data-row-button[^>]*aria-label="([^"]*)"/)?.[1], 'Ana.')
+	assert.match(body(html), /aria-label="Seleccionar Ana\."/)
 })
 
 test('a sort moves its rows with a transition only in the browser, with rows to move and up to 50 painted', () => {

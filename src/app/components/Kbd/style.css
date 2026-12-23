@@ -1,0 +1,51 @@
+/* A keycap, or a combination: a <kbd> without a box that holds one keycap for each key. */
+@layer ui.components {
+	/* The base of the page dresses every <kbd>: the keys and a combination say their own. */
+	.ui-kbd {
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-kbd--size-sm {
+		font-size: var(--ui-font-size-xs);
+	}
+	.ui-kbd--size-md {
+		font-size: var(--ui-font-size-sm);
+	}
+
+	.ui-kbd:not(.ui-kbd--combo),
+	.ui-kbd__key {
+		display: inline-block;
+		vertical-align: baseline;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border);
+		border-radius: var(--ui-radius-xs);
+		background-color: var(--ui-panel);
+		padding-inline: var(--ui-space-1);
+		min-width: var(--ui-kbd-min-width);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-family: var(--ui-font-mono);
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.ui-kbd__key {
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	.ui-kbd--combo {
+		display: inline-flex;
+		align-items: baseline;
+		gap: var(--ui-space-1);
+		border-width: 0;
+		background-color: transparent;
+		padding: 0;
+	}
+	.ui-kbd__separator {
+		color: var(--ui-foreground-subtle);
+		font-weight: var(--ui-font-weight-regular);
+		font-family: var(--ui-font-sans);
+		user-select: none;
+	}
+}

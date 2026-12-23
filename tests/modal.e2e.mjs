@@ -34,7 +34,7 @@ test('modals hydrate, stack, settle, restore focus and work on mobile', { timeou
 		const colors = await dialogs.evaluateAll((elements) => elements.map((element) => globalThis.getComputedStyle(element, '::backdrop').backgroundColor))
 		assert.equal(colors.filter((color) => color === 'rgba(0, 0, 0, 0.5)').length, 1, 'only the top modal dims the background')
 		assert.equal(colors.filter((color) => color === 'rgba(0, 0, 0, 0)').length, count - 1, 'lower backdrops stay transparent')
-		assert.equal(await page.locator('dialog[open][data-meeko-ui-modal-top]').count(), 1)
+		assert.equal(await page.locator('dialog[open][data-ui-modal-top]').count(), 1)
 	}
 	assert.equal(await page.locator('dialog[open]').count(), 0, 'SSR starts with closed dialogs')
 	const trigger = page.getByRole('button', { name: 'Abrir confirmación', exact: true })
@@ -50,20 +50,20 @@ test('modals hydrate, stack, settle, restore focus and work on mobile', { timeou
 	)
 	await assertBackdrop(2)
 	const declarative = page.getByRole('dialog', { name: 'Un modal declarativo', exact: true })
-	assert.equal(await declarative.evaluate((element) => element.hasAttribute('data-meeko-ui-modal-top')), true, 'opening order wins over DOM order')
+	assert.equal(await declarative.evaluate((element) => element.hasAttribute('data-ui-modal-top')), true, 'opening order wins over DOM order')
 	await declarative.evaluate((element) => element.close())
 	await until(
-		async () => (await page.locator('dialog[open][data-meeko-ui-modal-top]').count()) === 1,
+		async () => (await page.locator('dialog[open][data-ui-modal-top]').count()) === 1,
 		() => 'Native close did not restore backdrop ownership',
 	)
 	await assertBackdrop(1)
-	await page.locator('dialog[open][data-meeko-ui-modal-top]').getByRole('button', { name: 'Abrir otro modal', exact: true }).click()
+	await page.locator('dialog[open][data-ui-modal-top]').getByRole('button', { name: 'Abrir otro modal', exact: true }).click()
 	await until(
 		async () => (await page.locator('dialog[open]').count()) === 2,
 		() => 'Nested modal did not open',
 	)
 	await assertBackdrop(2)
-	await page.locator('dialog[open][data-meeko-ui-modal-top]').getByRole('button', { name: 'Abrir otro modal', exact: true }).click()
+	await page.locator('dialog[open][data-ui-modal-top]').getByRole('button', { name: 'Abrir otro modal', exact: true }).click()
 	await until(
 		async () => (await page.locator('dialog[open]').count()) === 3,
 		() => 'Third modal did not open',
@@ -85,8 +85,8 @@ test('modals hydrate, stack, settle, restore focus and work on mobile', { timeou
 	assert.deepEqual(sized, [true, true, true])
 	const widths = await page.locator('dialog[open]').evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width))
 	assert.ok(widths[0] > widths[1] && widths[1] > widths[2], 'nested demo dialogs have distinct sizes')
-	assert.equal(await page.locator('dialog[open][data-meeko-ui-modal-behind]').count(), 2)
-	assert.equal(await page.evaluate(() => globalThis.document.activeElement?.closest('dialog')?.hasAttribute('data-meeko-ui-modal-top')), true, 'focus stays in the top modal')
+	assert.equal(await page.locator('dialog[open][data-ui-modal-behind]').count(), 2)
+	assert.equal(await page.evaluate(() => globalThis.document.activeElement?.closest('dialog')?.hasAttribute('data-ui-modal-top')), true, 'focus stays in the top modal')
 	await mkdir(output, { recursive: true })
 	await page.screenshot({ path: `${output}/modal-stack-desktop.png` })
 	await page.setViewportSize({ width: 390, height: 844 })
@@ -110,13 +110,13 @@ test('modals hydrate, stack, settle, restore focus and work on mobile', { timeou
 	await settleMotion()
 	assert.equal(await page.locator('dialog[open]').evaluate((element) => globalThis.getComputedStyle(element).scale), '1', 'previous modal returns to full size')
 	await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
-	assert.equal(await page.locator('dialog[data-meeko-ui-modal-state="closing"]').count(), 1, 'programmatic confirmation keeps the modal mounted during its exit')
+	assert.equal(await page.locator('dialog[data-ui-modal-state="closing"]').count(), 1, 'programmatic confirmation keeps the modal mounted during its exit')
 	await until(
 		async () => (await page.locator('dialog[open]').count()) === 0,
 		() => 'Modal did not close',
 	)
 	await page.getByRole('status').first().filter({ hasText: 'Acción confirmada' }).waitFor()
-	assert.equal(await page.locator('[data-meeko-ui-modal-order], [data-meeko-ui-modal-top]').count(), 0, 'closed dialogs release backdrop ownership')
+	assert.equal(await page.locator('[data-ui-modal-order], [data-ui-modal-top]').count(), 0, 'closed dialogs release backdrop ownership')
 	assert.equal(await trigger.evaluate((element) => element === element.ownerDocument.activeElement), true, 'focus returns to the opener')
 	await trigger.click()
 	await page.locator('dialog[open]').waitFor()
@@ -261,7 +261,7 @@ test('an open dialog keeps the page from scrolling, without moving it sideways',
 		await page.evaluate(() => (globalThis.__dialogs.allow = true))
 		await page.keyboard.press('Escape')
 		// The lock stays until the exit ends.
-		await page.waitForFunction(() => globalThis.document.querySelectorAll('dialog[open], dialog[data-meeko-ui-modal-state]').length === 0)
+		await page.waitForFunction(() => globalThis.document.querySelectorAll('dialog[open], dialog[data-ui-modal-state]').length === 0)
 		await page.mouse.wheel(0, 300)
 		await page.waitForFunction(() => globalThis.scrollY > 0)
 		assert.equal(await contentRight(), before, `the page is where it was after the ${name} closes`)
@@ -473,7 +473,7 @@ async function openSwipePage(context) {
 }
 
 /** The drawers are gone, their exit included. */
-const gone = (page) => page.waitForFunction(() => globalThis.document.querySelectorAll('dialog[open], dialog[data-meeko-ui-modal-state]').length === 0)
+const gone = (page) => page.waitForFunction(() => globalThis.document.querySelectorAll('dialog[open], dialog[data-ui-modal-state]').length === 0)
 
 const onlyChromium = skipUnlessChromium('the finger is a touch event of the protocol of Chromium')
 

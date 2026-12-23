@@ -4,12 +4,11 @@ import { dirname, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { radioGroupTheme as radioGroup } from '../dist/app/components/RadioGroup/theme.js'
-import { segmentedControlTheme as segmentedControl } from '../dist/app/components/SegmentedControl/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { importMeeko } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const { checkSource } = await importMeeko('check.js')
 
@@ -21,6 +20,7 @@ const script = `const days = [{ value: '7', label: '7 días' }, { value: '30', l
 const render = (context, template, defaults) => renderGroup(context, components, template, { defaults, script })
 
 /** The opening tags of the elements whose attributes match. */
+const sheet = await sheetRules('components/SegmentedControl/style.css')
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
 const tag = (html, pattern) => {
 	const found = tags(html, pattern)[0]
@@ -55,7 +55,7 @@ test('UIMenu renders the Menu Button pattern on the server: trigger, menu, items
 	assert.match(menu, /^<span/, 'the content is phrasing content, valid inside a <p>')
 	assert.equal(attribute(trigger, 'aria-label'), undefined, 'a trigger with text is named by its text')
 	assert.match(html, /<button[^>]*aria-haspopup="menu"[^>]*>Acciones\s*<svg[^>]*aria-hidden="true"/, 'the text and a chevron')
-	assert.ok(classes(trigger).includes('bg-tone-2') && classes(trigger).includes('border-tone-6') && classes(trigger).includes('tone-neutral'), 'a trigger with text is a neutral surface button')
+	assert.ok(classes(trigger).includes('ui-variant-surface') && classes(trigger).includes('ui-tone-neutral'), 'a trigger with text is a neutral surface button')
 
 	const menuitems = tags(html, /role="menuitem"/)
 	assert.equal(menuitems.length, 7, 'six items of the data and one of the snippet')
@@ -73,12 +73,12 @@ test('UIMenu renders the Menu Button pattern on the server: trigger, menu, items
 	assert.match(lost, /^<a/)
 	assert.equal(attribute(lost, 'href'), undefined, 'a disabled link goes nowhere')
 	assert.equal(attribute(lost, 'aria-disabled'), 'true')
-	assert.ok(classes(remove).includes('tone-danger') && classes(remove).includes('text-tone-11') && classes(remove).includes('not-aria-disabled:hover:bg-tone-3'), 'the danger color')
-	assert.ok(!classes(rename).includes('text-tone-11'))
+	assert.ok(classes(remove).includes('ui-tone-danger') && classes(remove).includes('ui-menu__item--tinted'), 'the danger color')
+	assert.ok(!classes(rename).includes('ui-menu__item--tinted'))
 	assert.equal(own, '<button type="button" role="menuitem">', 'the items of the snippet go after those of the data')
 	const separator = tag(html, /role="separator"/)
 	assert.match(separator, /^<span/)
-	assert.ok(classes(separator).includes('bg-ui-border'))
+	assert.ok(classes(separator).includes('ui-menu__separator'))
 	assert.doesNotMatch(html, /undefined|\bto="/)
 })
 
@@ -86,13 +86,13 @@ test('UIMenu without a text or a trigger is an icon button named by the messages
 	const html = await render(context, `<UIMenu bind:items="[{ label: 'Uno' }]" /><UIMenu ariaLabel="Acciones de la fila" size="sm" variant="outline" placement="bottom-end" bind:items="[{ label: 'Dos' }]" /><UIMenu label="Cuenta" bind:disabled="true"><snippet name="trigger"><img alt="Mi cuenta" src="/me.png"></snippet></UIMenu>`)
 	const [plain, named, custom] = tags(html, /aria-haspopup=/)
 	assert.equal(attribute(plain, 'aria-label'), builtinMessages.es.menu.trigger)
-	assert.ok(classes(plain).includes('p-0') && classes(plain).includes('bg-transparent'), 'a square ghost button')
+	assert.ok(classes(plain).includes('ui-button--icon') && classes(plain).includes('ui-variant-ghost'), 'a square ghost button')
 	assert.match(html, /aria-label="Más acciones"[^>]*>\s*<svg[^>]*>\s*<path d="M2\.75 8a/, 'the three dots')
 	assert.equal(attribute(named, 'aria-label'), 'Acciones de la fila')
-	assert.ok(classes(named).includes('min-h-(--ui-control-height-sm)'))
-	assert.ok(classes(named).includes('border-ui-border-strong'), 'the variant of the trigger')
+	assert.ok(classes(named).includes('ui-size-sm'))
+	assert.ok(classes(named).includes('ui-variant-outline'), 'the variant of the trigger')
 	const menus = tags(html, /role="menu"/)
-	assert.ok(classes(menus[1]).includes('[position-area:bottom_span-left]'), 'placement')
+	assert.ok(classes(menus[1]).includes('ui-popover--placement-bottom-end'), 'placement')
 	assert.equal(attribute(custom, 'aria-label'), undefined, 'the content of the snippet names it')
 	assert.match(custom, /\sdisabled(?:=""|\s|>)/)
 	assert.match(html, /<button[^>]*aria-haspopup="menu"[^>]*><img alt="Mi cuenta" src="\/me.png"><\/button>/)
@@ -103,7 +103,7 @@ test('UIMenu without a text or a trigger is an icon button named by the messages
 test('UIMenu takes class and ui, after those of ui.defaults, and paints an item snippet', { timeout: 60_000 }, async (context) => {
 	const html = await render(context, `<UIMenu triggerLabel="Más" class="my-menu" bind:ui="{ item: 'my-item', trigger: 'my-trigger', separator: 'my-line' }" bind:items="[{ label: 'Uno', value: 'one' }, { separator: true }]"><snippet name="item" params="item"><strong>{item.label}!</strong></snippet></UIMenu>`, { menu: { class: 'app-menu', ui: { item: 'app-item' } } })
 	const menu = classes(tag(html, /role="menu"/))
-	assert.ok(menu.includes('min-w-[var(--ui-menu-min-width,var(--ui-page-aside-width))]'), 'the look of a menu of <UIPopover>')
+	assert.ok(menu.includes('ui-popover--role-menu'), 'the look of a menu of <UIPopover>')
 	assert.ok(menu.indexOf('app-menu') < menu.indexOf('my-menu') && menu.indexOf('app-menu') >= 0)
 	const item = classes(tag(html, /role="menuitem"/))
 	assert.ok(item.indexOf('app-item') < item.indexOf('my-item') && item.indexOf('app-item') >= 0)
@@ -118,7 +118,7 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 	assert.equal(fieldsets.length, 3)
 	assert.match(html, /<legend[^>]*>Periodo<\/legend>/, 'the legend names the group, without whitespace')
 	const legend = classes(tag(html, /<legend/))
-	assert.ok(legend.includes('[clip-path:inset(50%)]'), 'only for screen readers')
+	assert.ok(legend.includes('ui-sr-only'), 'only for screen readers')
 	const radios = tags(html, /type="radio"/)
 	assert.equal(radios.length, 9)
 	assert.ok(
@@ -129,14 +129,18 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 	assert.match(radios[2], /\sdisabled/)
 	assert.notEqual(attribute(radios[3], 'name'), attribute(radios[6], 'name'), 'a generated name per group')
 	const options = tags(html, /<label/)
-	assert.ok(classes(options[0]).includes('text-control-sm'))
-	assert.ok(classes(options[0]).includes('whitespace-nowrap') && classes(options[0]).includes('shrink-0'), 'an option never breaks')
+	assert.ok(classes(fieldsets[0]).includes('ui-size-sm'))
+	assert.ok(classes(options[0]).includes('ui-segmented-control__option'))
+	const option = styleOf(sheet, '.ui-segmented-control__option')
+	assert.ok(option['white-space'] === 'nowrap' && option['flex-shrink'] === '0', 'an option never breaks')
 	const track = classes(tags(html, /<div/)[0])
-	assert.ok(track.includes('overflow-x-auto') && track.includes('flex-nowrap') && track.includes('max-w-full'), 'the track scrolls inside its width')
+	assert.ok(track.includes('ui-segmented-control__options') && track.includes('ui-segments'))
+	const scroll = styleOf(sheet, '.ui-segmented-control__options')
+	assert.ok(scroll['overflow-x'] === 'auto' && scroll['max-width'] === '100%' && !scroll['flex-wrap'], 'the track scrolls inside its width')
 	assert.equal(attribute(fieldsets[0], 'aria-label'), undefined)
 	assert.equal(attribute(fieldsets[1], 'aria-label'), 'Vista')
 	assert.equal(tags(html, /<legend/).length, 2, 'ariaLabel instead of a legend')
-	assert.ok(classes(options[3]).includes('text-control-sm'), 'the size of ui.defaults')
+	assert.ok(classes(fieldsets[1]).includes('ui-size-sm'), 'the size of ui.defaults')
 	const last = classes(fieldsets[2])
 	assert.ok(last.indexOf('app-segmented') < last.indexOf('mine') && last.indexOf('app-segmented') >= 0)
 	assert.ok(classes(tags(html, /<div/)[2]).includes('app-track'))
@@ -146,7 +150,7 @@ test('UISegmentedControl renders native radios with a hidden legend, a size, a t
 
 test('an explicit size wins over the one of ui.defaults, and ui.defaults validates both components', { timeout: 60_000 }, async (context) => {
 	const html = await render(context, `<UISegmentedControl legend="P" size="md" bind:options="days" />`, { segmentedControl: { size: 'sm' } })
-	assert.ok(classes(tag(html, /<label/)).includes('text-control-md'))
+	assert.ok(classes(tag(html, /<fieldset/)).includes('ui-size-md'))
 	validateDefaults({ menu: { class: 'a', ui: { item: 'b', shortcut: 'c' } }, segmentedControl: { size: 'md', ui: { legend: 'd' } } })
 	assert.throws(() => validateDefaults({ segmentedControl: { size: 'lg' } }), /use one of sm, md/)
 	assert.throws(() => validateDefaults({ menu: { ui: { list: 'x' } } }), /its slots are base, trigger, chevron, item, icon, label, description, check, shortcut, separator/)
@@ -154,17 +158,16 @@ test('an explicit size wins over the one of ui.defaults, and ui.defaults validat
 	assert.throws(() => validateDefaults({ menu: { color: 'danger' } }), /unknown option defaults.menu.color/)
 })
 
-test('the segments of UIRadioGroup keep their classes, which UISegmentedControl shares', () => {
-	const group = radioGroup({ layout: 'segmented' })
-	for (const slot of ['options', 'option']) {
-		for (const name of group[slot]()
-			.split(' ')
-			.filter((name) => !/min-h|px-3|outline-offset|w-fit|flex-wrap|text-md|leading-normal/.test(name))) {
-			assert.ok(segmentedControl()[slot]().split(' ').includes(name), `${slot}: ${name}`)
-		}
+test('a segmented UIRadioGroup and UISegmentedControl share the track, its segments and their unseen radios', async (context) => {
+	const group = await render(context, '<UIRadioGroup legend="A" layout="segmented" bind:options="days" />')
+	const control = await render(context, '<UISegmentedControl legend="A" bind:options="days" />')
+	for (const html of [group, control]) {
+		assert.match(html, /<div class="[^"]*\bui-segments\b/)
+		assert.match(html, /<label[^>]*class="[^"]*\bui-segment\b/)
+		assert.match(html, /<input[^>]*class="[^"]*\bui-segment__input\b/)
 	}
-	assert.ok(segmentedControl().input().includes('opacity-(--ui-opacity-hidden)'), 'the input covers its segment, unseen')
-	assert.match(group.options(), /flex-wrap/, 'a radio group still wraps')
+	const wraps = styleOf(await sheetRules('components/RadioGroup/style.css'), '.ui-radio-group__options')
+	assert.equal(wraps['flex-wrap'], 'wrap', 'a radio group still wraps')
 })
 
 test('every text of the menu has Spanish and English', () => {

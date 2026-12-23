@@ -1,24 +1,22 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { FileRejection, RejectedFile } from '../../utils/file-input'
-import type { fileInputTheme } from './theme'
 
 export type { FileRejection, RejectedFile }
 
 /**
- * Props de `<UIFileInput>`, un control para elegir archivos: una zona punteada que es la etiqueta de un
- * `<input type="file">` nativo puesto encima, sin verse. Es el control del navegador: se usa con el teclado (Tab y Enter o
- * Espacio abren el diálogo), admite soltar archivos, se envía con `name` en un formulario y, sin JavaScript, sigue
- * siendo un campo de archivo. El control no sube nada: `on:select` entrega los archivos y la aplicación hace la subida (con
- * `loading` mientras dura y `error` si falla). `accept` y `max` valen igual para lo elegido que para lo soltado, que el
- * navegador no filtra: lo que sobra no llega a `on:select`, sale por `on:reject` y se anuncia a los lectores de pantalla.
- * Sin `name`, el campo se vacía tras entregar los archivos, para poder elegir otra vez el mismo; con `name`, los conserva para
- * el formulario. Con `compact` es un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su
- * nombre accesible. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`,
- * `aria-invalid` y `aria-describedby`. `ui` añade clases a sus slots: `base`, `zone`, `input`, `icon`, `label`,
- * `description` y `error`.
+ * Zona para elegir o soltar archivos. No sube nada: `on:select` entrega los archivos y la aplicación hace la subida,
+ * con `loading` mientras dura y `error` si falla.
+ *
+ * `accept` y `max` valen igual para lo elegido que para lo soltado, que el navegador no filtra: lo que sobra sale por
+ * `on:reject`. Sin `name`, el campo se vacía tras entregar los archivos, para poder elegir otra vez el mismo; con
+ * `name`, los conserva y los envía el formulario. Sin JavaScript sigue siendo un campo de archivo. Dentro de
+ * `<UIField>` o con `useForm`, `bind:field` da el `id`, el `name`, `aria-invalid` y `aria-describedby`.
+ *
+ * **Accesibilidad.** Es un `<input type="file">` nativo dentro de su `<label>`: se llega con el tabulador y `Enter` o
+ * `Espacio` abren el diálogo. Los archivos rechazados se anuncian en una región `status` y el error, como `alert`.
  *
  * @since 2.2.0
  * @example
@@ -35,8 +33,8 @@ export type { FileRejection, RejectedFile }
  * ```
  */
 export type UIFileInputProps = Omit<ElementAttributes<'input'>, 'accept' | 'class' | 'max' | 'multiple' | 'type' | 'value'> &
-	UIThemeProps<
-		typeof fileInputTheme,
+	UIPartProps<
+		'base' | 'zone' | 'input' | 'icon' | 'label' | 'description' | 'error',
 		{
 			/** Tipos que admite, como el `accept` del `<input type="file">`: extensiones (`.pdf`), tipos (`image/png`) y grupos (`image/*`), separados por comas. */
 			accept?: string
@@ -46,7 +44,7 @@ export type UIFileInputProps = Omit<ElementAttributes<'input'>, 'accept' | 'clas
 			max?: number
 			/** Texto de la zona; por defecto, el mensaje `fileInput.chooseOne` o `fileInput.chooseMany`. Con `compact` sólo lo oyen los lectores de pantalla. */
 			label?: string
-			/** Forma compacta: un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible. */
+			/** Forma compacta: un cuadrado con sólo el icono, para una rejilla de miniaturas; `label` sigue siendo su nombre accesible; `false` por defecto. */
 			compact?: boolean
 			/** Segunda línea de la zona, en texto atenuado (formatos, tamaño máximo); no se muestra con `compact`. */
 			description?: string

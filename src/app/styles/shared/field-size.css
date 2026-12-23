@@ -1,0 +1,27 @@
+/* The text and the padding of each size of a field and of the group that wraps one; a field adds its height from the size. */
+@layer ui.pieces {
+	:where(.ui-input, .ui-input-group) {
+		--_field-font: var(--ui-input-font-size);
+		--_field-inset: var(--ui-space-3);
+		--_field-pad: var(--ui-space-1-5);
+
+		/* The two small ones take the text of a button and a thinner padding, to stay as tall as their token. */
+		&.ui-size-xs {
+			--_field-font: var(--ui-input-font-size-xs);
+			--_field-inset: var(--ui-space-1-5);
+			--_field-pad: var(--ui-space-0-5);
+		}
+		&.ui-size-sm {
+			--_field-font: var(--ui-input-font-size-sm);
+			--_field-inset: var(--ui-space-2);
+			--_field-pad: var(--ui-space-0-5);
+		}
+		&.ui-size-lg {
+			--_field-inset: var(--ui-space-4);
+		}
+		&.ui-size-xl {
+			--_field-font: var(--ui-control-font-size-xl);
+			--_field-inset: var(--ui-space-5);
+		}
+	}
+}

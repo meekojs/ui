@@ -23,7 +23,7 @@ const itemsPage = `<script lang="ts">
 			<UIItem as="li" id="luis" title="Luis Gómez" description="Ingeniería" />
 		</UIItemGroup>
 		<p id="invited">{invited.value}</p>
-		<UIScrollArea id="log" label="Registro" maxHeight="sm" class="rounded-md border">
+		<UIScrollArea id="log" label="Registro" maxHeight="sm">
 			<p each:of="lines" each:as="line" each:key="line">{line}</p>
 		</UIScrollArea>
 		<button id="after" type="button">Después</button>

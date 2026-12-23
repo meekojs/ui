@@ -1,9 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { messageScrollerTheme, UIMessageScrollerPosition } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIMessageScrollerPosition }
+/** Dónde empieza un `UIMessageScroller`: en el último mensaje (`end`) o en el primero (`start`). */
+export type UIMessageScrollerPosition = 'end' | 'start'
 
 /**
  * Snippets de `<UIMessageScroller>`: `item` pinta cada elemento de `items`, y `default` es el contenido de un
@@ -67,37 +67,32 @@ export interface MessageScrollerExposed {
 }
 
 /**
- * Props de `<UIMessageScroller>`, el contenedor con desplazamiento de una conversación: un `role="log"` (un `aria-live="polite"`
- * implícito: los lectores de pantalla anuncian los mensajes nuevos, no los que ya estaban) con `aria-label` (por defecto, el
- * mensaje `messageScroller.label`) y `tabindex="0"`, para que el teclado lo desplace. Los mensajes son los `items` con el
- * snippet `item`, o los hijos directos del snippet por defecto; cada uno lleva `data-message-id` con su clave (`by`, `id` por
- * defecto) para `scrollToMessage`.
+ * La caja que desplaza una conversación y la mantiene en el último mensaje. Para otro contenido que se desplaza usa
+ * `<UIScrollArea>`, y para cargar más al llegar al final de una lista, `<UIInfiniteScroll>`.
  *
- * Con `position="end"` (por defecto) el desplazador es una caja `column-reverse` con un solo hijo, la lista: el navegador
- * hace del final el origen del desplazamiento, así que sin JavaScript la página sale ya en el último mensaje, una
- * conversación corta queda abajo y lo que se añade arriba no mueve lo que se lee. Con `position="start"` empieza arriba.
- * Con JavaScript, si el lector estaba al final (a menos de unos píxeles), sigue las respuestas que crecen o llegan
- * (`ResizeObserver`); si subió a leer, no salta y un botón flotante «Ir al final» (`UIIconButton`, con el contador de
- * mensajes nuevos si `counter`) lo devuelve al final. Al llegar arriba emite `top` (con `IntersectionObserver`) para
- * cargar más historial, y la posición visual se conserva sin saltos: el anclaje de desplazamiento del navegador y, si éste no
- * corrige, un ajuste manual sobre el primer mensaje a la vista. `loading` pausa `top`, anuncia la carga y silencia el
- * `aria-live` mientras se insertan los mensajes antiguos; `hasMore="false"` deja de pedir historial.
- *
- * Su aspecto es la receta `messageScrollerTheme` de `@meekojs/ui/theme` y la barra, la fina de `UIScrollArea`. `ui` añade clases a
- * sus slots: `base`, `scroller`, `list`, `sentinel`, `controls`, `button`, `count`, `loading`, `empty` e `indicator`. Por una `ref:` expone
+ * Los mensajes son los `items` con el snippet `item` o, sin ellos, los hijos del snippet por defecto. Con
+ * `position="end"` la página sale ya en el último mensaje, sin JavaScript, y lo que se añade arriba no mueve lo que se
+ * lee. Con JavaScript, quien está al final sigue lo que llega; quien ha subido no se mueve y ve un botón para volver,
+ * con el número de mensajes nuevos. Al llegar arriba emite `top` para cargar historial. Por una `ref:` expone
  * `scrollToMessage(id)`, `scrollToEnd()` y `scrollToStart()`.
+ *
+ * **Accesibilidad.** Es un `role="log"` con nombre, que anuncia los mensajes nuevos, y el teclado llega con Tab y lo
+ * desplaza. Mientras `loading` inserta historial, el anuncio se silencia. Con movimiento reducido los saltos son
+ * inmediatos.
+ *
+ * Se ajusta con `--ui-message-scroller-gap`, `--ui-message-scroller-padding` y `--ui-message-scroller-padding-inline`.
  *
  * @since 1.15.0
  * @example
  * ```html
- * <UIMessageScroller class="h-96" label="Conversación" bind:items="messages" model:atEnd="atEnd" on:top="loadOlder">
+ * <UIMessageScroller maxHeight="lg" label="Conversación" bind:items="messages" model:atEnd="atEnd" on:top="loadOlder">
  * 	<snippet name="item" params="message"><p>{message.text}</p></snippet>
  * </UIMessageScroller>
  * ```
  */
 export type UIMessageScrollerProps<Item = unknown> = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof messageScrollerTheme,
+	UIPartProps<
+		'base' | 'scroller' | 'list' | 'sentinel' | 'controls' | 'button' | 'count' | 'loading' | 'empty' | 'indicator',
 		{
 			/** Los mensajes, que pinta el snippet `item`. Sin ellos, los hijos del snippet por defecto son los mensajes. */
 			items?: readonly Item[]
@@ -109,8 +104,8 @@ export type UIMessageScrollerProps<Item = unknown> = Omit<ElementAttributes<'div
 			 */
 			position?: UIMessageScrollerPosition
 			/**
-			 * Alto máximo de la escala de tokens de `UIScrollArea`: `sm`, `md`, `lg`, `xl` o `none`, que llena a su contenedor
-			 * (`h-full`: necesita que éste tenga alto) o toma el de una clase; `"none"` por defecto.
+			 * Alto máximo de la escala de `UIScrollArea`: `sm`, `md`, `lg`, `xl` o `none`, que ocupa todo el alto de su
+			 * contenedor (éste necesita tenerlo) o el de una clase; `"none"` por defecto.
 			 */
 			maxHeight?: 'none' | 'sm' | 'md' | 'lg' | 'xl'
 			/** Nombre accesible del registro (`aria-label`); por defecto, el mensaje `messageScroller.label`. */

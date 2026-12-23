@@ -9,7 +9,7 @@
 	// A touch keeps its point after the finger lifts, until a tap outside the plot, Escape, or another point. Without
 	// values it draws the `empty` snippet (or `emptyText`) in place of the axes, and `loading` a skeleton at its height.
 	// Right to left (dir="rtl"): the first category and the base of the bars are at the right, the axis of the values
-	// beside them, and the arrows follow the visual order. The <svg> is mirrored by CSS, not drawn twice (the recipe).
+	// beside them, and the arrows follow the visual order. The <svg> is mirrored by CSS, not drawn twice (style.css).
 	import { computed, onMounted, signal } from '@meekojs/meeko'
 
 	import type { TableColumn } from '../Table/types'
@@ -20,7 +20,6 @@
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import * as Disclosure from '../Disclosure/Index.meeko'
 	import * as Table from '../Table/Index.meeko'
-	import { chartTheme, dimmed, lineDashes, markerCaps, markerStrokes, tickAlign, tickHidden } from './theme'
 
 	const props = defineProps<UIChartProps<T>>()
 
@@ -29,9 +28,18 @@
 	const messages = uiMessages()
 	const text = messages.chart
 
-	const snippets = defineSnippets<{ empty?: [] }>()
+	const snippets = defineSnippets<{
+		/**
+		 * Lo que ocupa el área cuando no hay valores que dibujar, en lugar de `emptyText`; no se pinta mientras `loading`.
+		 */
+		empty?: []
+	}>()
 
 	type ChartRow = Record<string, string>
+
+	// The dash of a line and the shape of its markers repeat for the series after these: their classes are numbered.
+	const lineDashes = 4
+	const markerCaps = 2
 
 	const ready = signal(false)
 	/** The category (the slice of a pie) under the cursor. */
@@ -75,9 +83,8 @@
 	const flip = (position: number): number => Math.round((100 - position) * 1000) / 1000
 	const paint = (color: UIChartColor | undefined, index: number): string => `--ui-chart-series: var(--ui-chart-${color ?? (index % chartPaletteSize) + 1})`
 	const seriesPaint = (series: UIChartSeries<T> | undefined, index: number): string => paint(series?.color, index)
-	const dim = (index: number): string | undefined => (highlight.value !== undefined && highlight.value !== index ? dimmed : undefined)
-
-	const classes = computed(() => chartTheme({ size: props.size ?? theme.defaults?.size, orientation: pie.value ? 'radial' : horizontal.value ? 'horizontal' : 'vertical' }))
+	/** A series that is not the one the legend points at: its `data-dimmed`. */
+	const dim = (index: number): '' | undefined => (highlight.value !== undefined && highlight.value !== index ? '' : undefined)
 
 	const scale = computed(() => {
 		const ends = stack.value ? stack.value.flat().flatMap((entry) => (entry ? [entry[0], entry[1]] : [])) : finite.value
@@ -111,15 +118,15 @@
 				return start === undefined ? undefined : { x: points.value[at]!, y: start }
 			})
 			// The lines of several series differ in their dash and the shape of their markers, not only in color.
-			const pattern = type.value === 'line' ? index % lineDashes.length : 0
+			const pattern = type.value === 'line' ? index % lineDashes : 0
 			return {
 				index,
 				top,
 				style: seriesPaint(series, index),
 				line: linePath(top),
 				area: type.value === 'area' ? areaPath(top, bottom) : '',
-				dash: lineDashes[pattern],
-				cap: markerCaps[index % markerCaps.length],
+				dash: pattern,
+				cap: index % markerCaps,
 				markers: markers.value ? markerPath(top) : '',
 			}
 		})
@@ -127,27 +134,23 @@
 
 	const slices = computed(() => (pie.value ? pieSlices(values.value[0] ?? [], props.donut === true) : []))
 
+	type TickAlign = 'start' | 'center' | 'end'
 	/** The labels under the plot: the categories, or the values of a horizontal chart. */
 	const xLabels = computed(() => {
 		if (blank.value) return []
-		const align = (position: number, edges: boolean): keyof typeof tickAlign => (edges && position <= 0 ? 'start' : edges && position >= 100 ? 'end' : 'center')
+		const align = (position: number, edges: boolean): TickAlign => (edges && position <= 0 ? 'start' : edges && position >= 100 ? 'end' : 'center')
 		// The values of a horizontal chart thin out like the categories, so that labels like «250 BOB» do not overlap on a narrow chart.
-		if (horizontal.value)
-			return ticks.value.map((tick, index) => {
-				const hidden = labelHidden(index, ticks.value.length)
-				return { key: String(tick.value), label: tick.label, style: `inset-inline-start: ${tick.position}%`, class: [tickAlign[align(tick.position, true)], hidden ? tickHidden[hidden] : ''].filter(Boolean).join(' ') }
-			})
+		if (horizontal.value) return ticks.value.map((tick, index) => ({ key: String(tick.value), label: tick.label, style: `inset-inline-start: ${tick.position}%`, align: align(tick.position, true), hidden: labelHidden(index, ticks.value.length) }))
 		return categories.value.map((label, index) => {
 			const position = bar.value ? bands.value[index]!.center : points.value[index]!
-			const hidden = labelHidden(index, count.value)
-			return { key: String(index), label, style: `inset-inline-start: ${position}%`, class: [tickAlign[align(position, count.value > 1)], hidden ? tickHidden[hidden] : ''].filter(Boolean).join(' ') }
+			return { key: String(index), label, style: `inset-inline-start: ${position}%`, align: align(position, count.value > 1), hidden: labelHidden(index, count.value) }
 		})
 	})
 	/** The labels beside the plot: the values, or the categories of a horizontal chart, each at its height. */
 	const yLabels = computed(() => {
 		if (blank.value) return []
-		if (horizontal.value) return categories.value.map((label, index) => ({ key: String(index), label, style: `top: ${bands.value[index]!.center}%`, class: 'max-w-(--ui-chart-category-width) truncate' }))
-		return ticks.value.map((tick) => ({ key: String(tick.value), label: tick.label, style: `top: ${flip(tick.position)}%`, class: '' }))
+		if (horizontal.value) return categories.value.map((label, index) => ({ key: String(index), label, style: `top: ${bands.value[index]!.center}%` }))
+		return ticks.value.map((tick) => ({ key: String(tick.value), label: tick.label, style: `top: ${flip(tick.position)}%` }))
 	})
 
 	const typeName = computed(() => (pie.value ? (props.donut ? text.donut : text.pie) : text[type.value]))
@@ -297,13 +300,13 @@
 <template>
 	<figure
 		bind:aria-busy="isLoading.value ? 'true' : undefined"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-chart', `ui-chart--size-${props.size ?? theme.defaults?.size ?? 'md'}`, `ui-chart--orientation-${pie.value ? 'radial' : horizontal.value ? 'horizontal' : 'vertical'}`, theme.ui.base, theme.class]"
 	>
 		<div
 			role="img"
 			bind:aria-label="label.value"
 			bind:tabindex="ready.value && stops() ? 0 : undefined"
-			bind:class="classes.value.frame({ class: theme.ui.frame })"
+			bind:class="['ui-chart__frame ui-focus-ring', theme.ui.frame]"
 			on:keydown="keydown"
 			on:focus="focus"
 			on:blur="blur"
@@ -311,20 +314,20 @@
 			<div
 				if:when="!pie.value"
 				aria-hidden="true"
-				bind:class="classes.value.yAxis({ class: theme.ui.yAxis })"
+				bind:class="['ui-chart__y-axis', theme.ui.yAxis]"
 			>
 				<span
 					each:of="yLabels.value"
 					each:as="tick"
 					each:key="tick.key"
 					bind:style="tick.style"
-					bind:class="classes.value.tick({ class: ['relative [grid-area:1/1] self-start -translate-y-1/2', tick.class, theme.ui.tick] })"
+					bind:class="['ui-chart__tick', theme.ui.tick]"
 					>{tick.label}</span
 				>
 			</div>
 			<div
 				ref:plot
-				bind:class="classes.value.plot({ class: theme.ui.plot })"
+				bind:class="['ui-chart__plot', theme.ui.plot]"
 				on:pointermove="point"
 				on:pointerdown="point"
 				on:pointerleave="leave"
@@ -334,7 +337,7 @@
 					if:when="!pie.value && !blank.value"
 					aria-hidden="true"
 					focusable="false"
-					bind:class="classes.value.svg({ class: theme.ui.svg })"
+					bind:class="['ui-chart__svg', theme.ui.svg]"
 				>
 					<g if:when="props.grid !== false">
 						<line
@@ -345,7 +348,7 @@
 							bind:x2="horizontal.value ? tick.position + '%' : '100%'"
 							bind:y1="horizontal.value ? '0%' : flip(tick.position) + '%'"
 							bind:y2="horizontal.value ? '100%' : flip(tick.position) + '%'"
-							bind:class="classes.value.grid({ class: theme.ui.grid })"
+							bind:class="['ui-chart__grid', theme.ui.grid]"
 						/>
 					</g>
 					<rect
@@ -354,7 +357,7 @@
 						bind:y="band.value.y"
 						bind:width="band.value.width"
 						bind:height="band.value.height"
-						bind:class="classes.value.band({ class: theme.ui.band })"
+						bind:class="['ui-chart__band', theme.ui.band]"
 					/>
 					<rect
 						each:of="bars.value"
@@ -365,7 +368,8 @@
 						bind:width="entry.width"
 						bind:height="entry.height"
 						bind:style="entry.style"
-						bind:class="classes.value.bar({ class: [theme.ui.bar, dim(entry.series)] })"
+						bind:data-dimmed="dim(entry.series)"
+						bind:class="['ui-chart__bar', theme.ui.bar]"
 					/>
 					<svg
 						if:when="lines.value.length"
@@ -373,47 +377,47 @@
 						height="100%"
 						viewBox="0 0 100 100"
 						preserveAspectRatio="none"
-						class="overflow-visible"
+						class="ui-chart__lines"
 					>
 						<path
 							if:when="cursor.value"
 							bind:d="cursor.value"
-							bind:class="classes.value.cursor({ class: theme.ui.cursor })"
+							bind:class="['ui-chart__cursor', theme.ui.cursor]"
 						/>
 						<g
 							each:of="lines.value"
 							each:as="line"
 							each:key="line.index"
 							bind:style="line.style"
-							bind:class="dim(line.index)"
+							bind:data-dimmed="dim(line.index)"
 						>
 							<path
 								if:when="line.area"
 								bind:d="line.area"
-								bind:class="classes.value.area({ class: theme.ui.area })"
+								bind:class="['ui-chart__area', theme.ui.area]"
 							/>
 							<path
 								if:when="line.line"
 								bind:d="line.line"
-								bind:class="classes.value.line({ class: [line.dash, theme.ui.line] })"
+								bind:class="['ui-chart__line', line.dash && `ui-chart__line--dash-${line.dash + 1}`, theme.ui.line]"
 							/>
 							<path
 								if:when="line.markers"
 								bind:d="line.markers"
-								bind:class="classes.value.marker({ class: [markerStrokes.ring, line.cap, theme.ui.marker] })"
+								bind:class="['ui-chart__marker ui-chart__marker--ring', line.cap && 'ui-chart__marker--square', theme.ui.marker]"
 							/>
 							<path
 								if:when="line.markers"
 								bind:d="line.markers"
-								bind:class="classes.value.marker({ class: [markerStrokes.dot, line.cap, theme.ui.marker] })"
+								bind:class="['ui-chart__marker ui-chart__marker--dot', line.cap && 'ui-chart__marker--square', theme.ui.marker]"
 							/>
 							<path
 								bind:d="activeMarkers(line)"
-								bind:class="classes.value.marker({ class: [markerStrokes.activeRing, line.cap, theme.ui.marker] })"
+								bind:class="['ui-chart__marker ui-chart__marker--active-ring', line.cap && 'ui-chart__marker--square', theme.ui.marker]"
 							/>
 							<path
 								bind:d="activeMarkers(line)"
-								bind:class="classes.value.marker({ class: [markerStrokes.activeDot, line.cap, theme.ui.marker] })"
+								bind:class="['ui-chart__marker ui-chart__marker--active-dot', line.cap && 'ui-chart__marker--square', theme.ui.marker]"
 							/>
 						</g>
 					</svg>
@@ -423,7 +427,7 @@
 						bind:x2="horizontal.value ? zero.value + '%' : '100%'"
 						bind:y1="horizontal.value ? '0%' : flip(zero.value) + '%'"
 						bind:y2="horizontal.value ? '100%' : flip(zero.value) + '%'"
-						bind:class="classes.value.baseline({ class: theme.ui.baseline })"
+						bind:class="['ui-chart__baseline', theme.ui.baseline]"
 					/>
 				</svg>
 				<svg
@@ -431,7 +435,7 @@
 					aria-hidden="true"
 					focusable="false"
 					viewBox="0 0 100 100"
-					bind:class="classes.value.svg({ class: theme.ui.svg })"
+					bind:class="['ui-chart__svg', theme.ui.svg]"
 				>
 					<path
 						each:of="slices.value"
@@ -440,17 +444,18 @@
 						each:key="slice.index"
 						bind:d="slice.path"
 						bind:style="paint(undefined, slice.index)"
-						bind:class="classes.value.slice({ class: [theme.ui.slice, dim(slice.index), active.value !== undefined && active.value !== position ? dimmed : undefined] })"
+						bind:data-dimmed="dim(slice.index) ?? (active.value !== undefined && active.value !== position ? '' : undefined)"
+						bind:class="['ui-chart__slice', theme.ui.slice]"
 					/>
 				</svg>
 				<div
 					if:when="isLoading.value"
 					aria-hidden="true"
-					bind:class="classes.value.loading({ class: theme.ui.loading })"
+					bind:class="['ui-chart__loading', theme.ui.loading]"
 				/>
 				<div
 					if:when="isEmpty.value"
-					bind:class="classes.value.empty({ class: theme.ui.empty })"
+					bind:class="['ui-chart__empty', theme.ui.empty]"
 				>
 					<render
 						if:when="snippets.empty"
@@ -458,26 +463,26 @@
 					/>
 					<p
 						if:when="!snippets.empty"
-						class="m-0"
+						class="ui-chart__empty-text"
 						>{props.emptyText ?? text.noData}</p
 					>
 				</div>
 				<div
 					if:when="tooltip.value"
 					bind:style="tooltip.value.style"
-					bind:class="classes.value.tooltip({ class: theme.ui.tooltip })"
+					bind:class="['ui-mark-tooltip ui-surface-raised ui-chart__tooltip', theme.ui.tooltip]"
 				>
-					<p bind:class="classes.value.tooltipTitle({ class: theme.ui.tooltipTitle })">{tooltip.value.title}</p>
+					<p bind:class="['ui-chart__tooltip-title', theme.ui.tooltipTitle]">{tooltip.value.title}</p>
 					<div
 						each:of="tooltip.value.rows"
 						each:as="row"
 						each:key="row.key"
 						bind:style="row.style"
-						bind:class="classes.value.tooltipRow({ class: theme.ui.tooltipRow })"
+						bind:class="['ui-chart__tooltip-row', theme.ui.tooltipRow]"
 					>
 						<span
 							aria-hidden="true"
-							bind:class="classes.value.swatch({ class: [theme.ui.swatch, row.style ? undefined : 'invisible'] })"
+							bind:class="['ui-chart__swatch', !row.style && 'ui-chart__swatch--blank', theme.ui.swatch]"
 						/>
 						<span>{row.label}</span>
 						<span>{row.value}</span>
@@ -487,33 +492,36 @@
 			<div
 				if:when="!pie.value"
 				aria-hidden="true"
-				bind:class="classes.value.xAxis({ class: theme.ui.xAxis })"
+				bind:class="['ui-chart__x-axis', theme.ui.xAxis]"
 			>
 				<span
 					each:of="xLabels.value"
 					each:as="tick"
 					each:key="tick.key"
 					bind:style="tick.style"
-					bind:class="classes.value.tick({ class: ['absolute top-0', tick.class, theme.ui.tick] })"
+					bind:data-align="tick.align"
+					bind:data-hidden="tick.hidden"
+					bind:class="['ui-chart__tick', theme.ui.tick]"
 					>{tick.label}</span
 				>
 			</div>
 		</div>
 		<p
 			aria-live="polite"
-			class="sr-only"
+			class="ui-sr-only"
 			>{announcement.value}</p
 		>
 		<ul
 			if:when="legend.value.length"
-			bind:class="classes.value.legend({ class: theme.ui.legend })"
+			bind:class="['ui-chart__legend', theme.ui.legend]"
 		>
 			<li
 				each:of="legend.value"
 				each:as="item"
 				each:key="item.index"
 				bind:style="item.style"
-				bind:class="classes.value.legendItem({ class: [theme.ui.legendItem, dim(item.index)] })"
+				bind:data-dimmed="dim(item.index)"
+				bind:class="['ui-chart__legend-item', theme.ui.legendItem]"
 				on:pointerenter="() => (highlight.value = item.index)"
 				on:pointerleave="() => (highlight.value = undefined)"
 			>
@@ -522,27 +530,27 @@
 					aria-hidden="true"
 					focusable="false"
 					viewBox="0 0 16 8"
-					class="h-2 w-4 shrink-0 overflow-visible rtl:[scale:-1_1]"
+					class="ui-chart__key"
 				>
 					<path
 						d="M0,4H16"
-						bind:class="classes.value.line({ class: [lineDashes[item.index % lineDashes.length], theme.ui.line] })"
+						bind:class="['ui-chart__line', item.index % lineDashes && `ui-chart__line--dash-${(item.index % lineDashes) + 1}`, theme.ui.line]"
 					/>
 					<path
 						if:when="markers.value"
 						d="M8,4h0"
-						bind:class="classes.value.marker({ class: [markerStrokes.ring, markerCaps[item.index % markerCaps.length], theme.ui.marker] })"
+						bind:class="['ui-chart__marker ui-chart__marker--ring', item.index % markerCaps && 'ui-chart__marker--square', theme.ui.marker]"
 					/>
 					<path
 						if:when="markers.value"
 						d="M8,4h0"
-						bind:class="classes.value.marker({ class: [markerStrokes.dot, markerCaps[item.index % markerCaps.length], theme.ui.marker] })"
+						bind:class="['ui-chart__marker ui-chart__marker--dot', item.index % markerCaps && 'ui-chart__marker--square', theme.ui.marker]"
 					/>
 				</svg>
 				<span
 					if:when="type.value !== 'line'"
 					aria-hidden="true"
-					bind:class="classes.value.swatch({ class: theme.ui.swatch })"
+					bind:class="['ui-chart__swatch', theme.ui.swatch]"
 				/>
 				{item.label}
 			</li>
@@ -550,7 +558,7 @@
 		<Disclosure
 			if:when="props.table !== false && count.value && !blank.value"
 			bind:summary="text.data"
-			bind:class="classes.value.table({ class: theme.ui.table }) || undefined"
+			bind:class="['ui-chart__table', theme.ui.table].filter(Boolean).join(' ')"
 		>
 			<Table
 				rowKey="key"

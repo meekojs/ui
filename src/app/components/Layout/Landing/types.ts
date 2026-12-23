@@ -1,7 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { layoutLandingTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
  * Snippets de `<UILayoutLanding>`.
@@ -25,18 +24,15 @@ export interface UILayoutLandingSnippets {
 }
 
 /**
- * Props de `<UILayoutLanding>`, el armazón de una página de venta o de publicidad, a todo el ancho de la ventana. No tiene
- * cabecera ni navegación, para que nada saque a quien la lee de su única acción: el contenido va a sangre, con un enlace
- * para saltar a él, y la zona `footer` queda abajo aunque la página sea corta. Para una web con su barra de navegación,
- * también sobre un hero, está `<UILayoutDefault>`.
+ * El armazón de una página de venta o de publicidad, a todo el ancho. No tiene cabecera ni navegación, para que nada
+ * aparte de la única acción; para una web con barra de navegación, también sobre un hero, `<UILayoutDefault>`.
  *
- * El snippet `action` es la acción de la página en una barra que se queda al pie de la ventana y, al final, descansa sobre
- * el pie. El contenido es la `<UIPage>` de la página, que pinta el único `<main>`, y no tiene ancho máximo ni relleno: cada
- * sección decide el suyo con `<UISection>`. La zona `footer` es un `<div>`: el landmark lo pone lo que lleva dentro, como
- * `<UIFooter>`.
+ * El contenido es la `<UIPage>` de la página y va a sangre: cada `<UISection>` decide su ancho. El snippet `action`
+ * queda al pie de la ventana y, al final de la página, descansa sobre el pie. Los demás atributos, como `lang` y `dir`,
+ * llegan a la raíz.
  *
- * Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `main` (la
- * zona del contenido), `action` y `footer`.
+ * **Accesibilidad.** Lleva un enlace para saltar al contenido y el único `<main>` lo pinta `<UIPage>`. El `footer` es
+ * un `<div>`: el landmark lo pone lo que lleva dentro, como `<UIFooter>`.
  *
  * @since 1.16.0
  * @since 2.0.0 sin zona `header`, `sticky` ni `overlay`, que son de `<UILayoutDefault>`.
@@ -50,8 +46,8 @@ export interface UILayoutLandingSnippets {
  * ```
  */
 export type UILayoutLandingProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutLandingTheme,
+	UIPartProps<
+		'base' | 'skip' | 'main' | 'action' | 'footer',
 		{
 			/** `id` de la `<UIPage>` de cada página, destino del enlace para saltar; `"contenido"` por defecto. */
 			readonly mainId?: string

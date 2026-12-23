@@ -1,10 +1,10 @@
 import type { UIForwardedAttributes } from '../../types/action'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { IconPath, IconReference, icons } from '../../utils/icons'
-import type { UIBadgeColor } from '../Badge/theme'
+import type { UIColor, UIElevation, UIRadius, UISize } from '../../utils/look'
+import type { UIBadgeColor } from '../Badge/types'
 import type { UIButtonAnchorProps, UIButtonNativeProps, UIButtonRouteProps, UIToggleLinkState, UIToggleState } from '../Button/types'
 import type { PopoverPlacement } from '../Popover/types'
-import type { iconButtonTheme, IconButtonThemeProps } from './theme'
 
 /**
  * Nombre de un icono propio del paquete para `<UIIconButton icon>`: los trazos que pintan sus componentes, en
@@ -33,15 +33,37 @@ export type UIIconName = keyof typeof icons
 export type UIItemIcon = UIIconName | IconPath | IconReference
 
 /**
- * Props de `<UIIconButton>`, una acción de sólo icono con las tres formas de `<UIButton>`: con `to` navega a
- * una ruta de la aplicación, con `href` es un `<a>` y sin ninguno es un `<button>` (`type`, `disabled` y, para
- * un conmutador, `pressed`). `label` es obligatorio: es su nombre accesible (`aria-label`) y el texto de su
- * tooltip, que no se anuncia como descripción para no leerlo dos veces; `tooltip="false"` lo quita cuando el
- * contexto ya explica la acción. `badge` pone una insignia (un número o un punto) sobre su esquina. El icono es `icon`, el nombre de un icono del paquete ({@link UIIconName}) o el
- * trazo `d` de un `<path>` en una rejilla de 16 por 16, o el snippet `default`, con un `<svg aria-hidden="true">`
- * propio. Tiene los `variant`, `color`, `size`, `radius` y `elevation` de `<UIButton>` (receta `iconButtonTheme`) y,
- * sin ellos, es `ghost` y `neutral`. Es contenido de frase: vale dentro de un párrafo o de un encabezado. `ui`
- * añade clases a sus slots: `base` (el botón o el enlace; equivale a `class`), `icon`, `tooltip`, `badge`, `badgeCount` y `badgeDot`.
+ * El aspecto de `<UIIconButton>`, que `<UICopyButton>` comparte.
+ *
+ * @since 1.15.0
+ */
+export interface UIIconButtonAppearance {
+	/** Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle` o `ghost`; `"ghost"` por defecto. */
+	readonly variant?: 'solid' | 'soft' | 'surface' | 'outline' | 'subtle' | 'ghost' | undefined
+	/**
+	 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la
+	 * superficie en la que está, como en `<UIButton>`; `"neutral"` por defecto.
+	 */
+	readonly color?: UIColor | undefined
+	/** Tamaño del control, de `xs` a `xl`; `"md"` por defecto. */
+	readonly size?: UISize | undefined
+	/** Radio del contorno, de `none` a `full`; `"md"` por defecto. */
+	readonly radius?: UIRadius | undefined
+}
+
+/**
+ * Botón de sólo icono, con las tres formas de `<UIButton>`: con `to` navega a una ruta de la aplicación, con `href` es
+ * un `<a>` y sin ninguno es un `<button>` (`type`, `disabled` y, en un conmutador, `pressed`). Para un botón con texto,
+ * `UIButton`; para copiar, `UICopyButton`.
+ *
+ * El icono es `icon`, el nombre de un icono del paquete ({@link UIIconName}) o el trazo `d` de un `<path>` en una
+ * rejilla de 16 por 16, o el snippet `default` con un `<svg aria-hidden="true">` propio. Sin `variant` ni `color` es
+ * `ghost` y `neutral`. Es contenido de frase: vale dentro de un párrafo o de un encabezado. `badge` pone una insignia
+ * sobre su esquina.
+ *
+ * **Accesibilidad.** `label` es obligatorio: es su nombre accesible y el texto de su tooltip, que no se anuncia además
+ * como descripción. Quita el tooltip con `bind:tooltip="false"` cuando el contexto ya explica la acción. La insignia es
+ * decorativa: su número, o `badgeLabel`, se añade al nombre.
  *
  * @since 1.10.0
  * @example
@@ -55,33 +77,13 @@ export type UIItemIcon = UIIconName | IconPath | IconReference
  * <UIIconButton label="Avisos" icon="info" bind:badge="unread.value" />
  * ```
  */
-/**
- * El aspecto de `<UIIconButton>`, que `<UICopyButton>` comparte: los valores de su receta (`iconButtonTheme`),
- * declarados para que el editor y la documentación los describan.
- *
- * @since 1.15.0
- */
-export interface UIIconButtonAppearance {
-	/** Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle` o `ghost`; `"ghost"` por defecto. */
-	readonly variant?: IconButtonThemeProps['variant']
-	/**
-	 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la
-	 * superficie en la que está, como en `<UIButton>`; `"neutral"` por defecto.
-	 */
-	readonly color?: IconButtonThemeProps['color']
-	/** Tamaño del control, de `xs` a `xl`; `"md"` por defecto. */
-	readonly size?: IconButtonThemeProps['size']
-	/** Radio del contorno, de `none` a `full`; `"md"` por defecto. */
-	readonly radius?: IconButtonThemeProps['radius']
-}
-
 export type UIIconButtonProps = ((UIButtonAnchorProps & UIToggleLinkState) | (UIButtonNativeProps & UIToggleState) | (UIButtonRouteProps & UIToggleLinkState)) &
 	Omit<UIForwardedAttributes, 'aria-label' | 'title'> &
 	UIIconButtonAppearance & {
 		/** Sombra, de `none` a `2xl`. */
-		readonly elevation?: IconButtonThemeProps['elevation']
-	} & UIThemeProps<
-		typeof iconButtonTheme,
+		readonly elevation?: UIElevation | undefined
+	} & UIPartProps<
+		'base' | 'icon' | 'tooltip' | 'badge' | 'badgeCount' | 'badgeDot',
 		{
 			/** Nombre accesible del botón y texto de su tooltip. Obligatorio: el icono no se lee. */
 			readonly label: string

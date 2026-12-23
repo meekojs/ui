@@ -13,20 +13,25 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { fillMessage, uiMessages } from '../../utils/messages'
-	import { questionnaireClean, questionnaireError, questionnaireFirstInvalid, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../../utils/questionnaire'
+	import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../../utils/questionnaire'
 	import * as Button from '../Button/Index.meeko'
 	import * as Checkbox from '../Checkbox/Index.meeko'
 	import * as Field from '../Field/Index.meeko'
 	import * as Input from '../Input/Index.meeko'
 	import * as RadioGroup from '../RadioGroup/Index.meeko'
 	import * as Textarea from '../Textarea/Index.meeko'
-	import { questionnaireTheme } from './theme'
 
 	const { items, label, summary, headingLevel = 3, ui: ownUi, class: ownClass, ...rest } = defineProps<UIQuestionnaireProps>()
 
 	const theme = uiTheme('questionnaire', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ submit: [answers: UIQuestionnaireAnswers] }>()
+	const emit = defineEmits<{
+		/**
+		 * Al enviar con todas las preguntas obligatorias respondidas; lleva sólo las respuestas contestadas. Sin JavaScript
+		 * no se emite.
+		 */
+		submit: [answers: UIQuestionnaireAnswers]
+	}>()
 
 	const answers = defineModel<UIQuestionnaireAnswers>('answers', { default: {} })
 
@@ -38,8 +43,6 @@
 
 	// The ID that the controls of the questions derive theirs from: the same in SSR and hydration.
 	const id = useId()
-
-	const classes = questionnaireTheme()
 
 	/** The script has run: until then the form is the plain one, with every question on the page. */
 	const ready = signal(false)
@@ -92,11 +95,22 @@
 		focusLater(summary === true && position === items.length ? '[data-questionnaire-summary] [data-questionnaire-title]' : `[data-questionnaire-question="${position}"] [data-questionnaire-title]`)
 	}
 
+	/** What is wrong with the answer of a question: it is missing, or the browser does not take its format (an email, a url). */
+	function errorOf(position: number): string | undefined {
+		const item = items[position]
+		if (!item) return undefined
+		const answer = answers.value[item.name]
+		if (questionnaireError(item, answer)) return text.required
+		if (item.type !== 'text' || !questionnaireAnswered(answer)) return undefined
+		return form.value?.querySelector<HTMLInputElement>(`[data-questionnaire-question="${position}"] input`)?.validationMessage || undefined
+	}
+
 	/** Shows the error of a question and sends the reader to it. Returns whether the question is fine. */
 	function validate(position: number): boolean {
 		const item = items[position]
-		if (!item || questionnaireError(item, answers.value[item.name]) === undefined) return true
-		errors.value = { ...errors.value, [item.name]: text.required }
+		const error = errorOf(position)
+		if (!item || !error) return true
+		errors.value = { ...errors.value, [item.name]: error }
 		focusLater(`[data-questionnaire-question="${position}"] :is(input:not([type="hidden"]), textarea):not(:disabled)`)
 		return false
 	}
@@ -131,11 +145,13 @@
 
 	/** Checks every question, the one on screen first: stops at the first that is not valid and shows its error. */
 	function finish(): boolean {
-		const bad = questionnaireFirstInvalid(items, answers.value)
-		if (bad >= 0) {
-			const missing: Record<string, string> = {}
-			for (const item of items) if (questionnaireError(item, answers.value[item.name]) !== undefined) missing[item.name] = text.required
-			errors.value = missing
+		const found = items.flatMap((item, position) => {
+			const error = errorOf(position)
+			return error ? [{ name: item.name, position, error }] : []
+		})
+		if (found[0]) {
+			const bad = found[0].position
+			errors.value = Object.fromEntries(found.map(({ name, error }) => [name, error]))
 			go(bad)
 			focusLater(`[data-questionnaire-question="${bad}"] :is(input:not([type="hidden"]), textarea):not(:disabled)`)
 			return false
@@ -170,17 +186,17 @@
 		ref:form
 		bind:aria-label="label ?? text.label"
 		bind:novalidate="ready.value ? true : undefined"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-questionnaire', theme.ui.base, theme.class]"
 		bind="rest"
 		on:submit="submit"
 	>
 		<div
 			if:when="showProgress.value"
-			bind:class="classes.progress({ class: theme.ui.progress })"
+			bind:class="['ui-questionnaire__progress', theme.ui.progress]"
 		>
 			<p
 				role="status"
-				bind:class="classes.status({ class: theme.ui.status })"
+				bind:class="['ui-questionnaire__status', theme.ui.status]"
 			>
 				{progressText.value}
 			</p>
@@ -189,7 +205,7 @@
 				bind:aria-valuetext="progressText.value"
 				bind:value="inSummary.value ? items.length : at.value + 1"
 				bind:max="items.length"
-				bind:class="classes.bar({ class: theme.ui.bar })"
+				bind:class="['ui-questionnaire__bar', theme.ui.bar]"
 			/>
 		</div>
 		<section
@@ -198,19 +214,19 @@
 			each:key="entry.item.name"
 			bind:data-questionnaire-question="entry.index"
 			bind:hidden="ready.value && at.value !== entry.index"
-			bind:class="classes.question({ class: theme.ui.question })"
+			bind:class="['ui-questionnaire__question', theme.ui.question]"
 		>
 			<component
 				is="heading.value"
 				tabindex="-1"
 				data-questionnaire-title
 				bind:id="entry.base + '-title'"
-				bind:class="classes.title({ class: theme.ui.title })"
+				bind:class="['ui-questionnaire__title', theme.ui.title]"
 			>
 				{entry.item.title}
 				<span
 					if:when="!entry.item.required"
-					bind:class="classes.optional({ class: theme.ui.optional })"
+					bind:class="['ui-questionnaire__optional', theme.ui.optional]"
 				>
 					({text.optional})
 				</span>
@@ -218,7 +234,7 @@
 			<p
 				if:when="entry.item.description"
 				bind:id="entry.base + '-description'"
-				bind:class="classes.description({ class: theme.ui.description })"
+				bind:class="['ui-questionnaire__description', theme.ui.description]"
 			>
 				{entry.item.description}
 			</p>
@@ -231,15 +247,15 @@
 				bind:invalid="Boolean(errors.value[entry.item.name])"
 				bind:aria-describedby="describedBy(entry.base, entry.item)"
 				bind:modelValue="textOf(entry.item.name)"
-				bind:ui="{ legend: 'sr-only' }"
+				bind:ui="{ legend: 'ui-sr-only' }"
 				on:update:modelValue="(value) => setAnswer(entry.item.name, value)"
 			/>
 			<fieldset
 				if:when="entry.item.type === 'multiple'"
 				bind:aria-describedby="describedBy(entry.base, entry.item)"
-				bind:class="classes.options({ class: theme.ui.options })"
+				bind:class="['ui-questionnaire__options', theme.ui.options]"
 			>
-				<legend class="sr-only">{entry.item.title}</legend>
+				<legend class="ui-sr-only">{entry.item.title}</legend>
 				<Checkbox
 					each:of="entry.choices"
 					each:as="choice"
@@ -260,7 +276,7 @@
 				bind:label="entry.item.title"
 				bind:required="entry.item.required"
 				bind:error="errors.value[entry.item.name]"
-				bind:ui="{ label: 'sr-only' }"
+				bind:ui="{ label: 'ui-sr-only' }"
 			>
 				<snippet
 					name="default"
@@ -297,7 +313,7 @@
 				if:when="entry.item.type !== 'text' && errors.value[entry.item.name]"
 				role="alert"
 				bind:id="entry.base + '-error'"
-				bind:class="classes.error({ class: theme.ui.error })"
+				bind:class="['ui-questionnaire__error', theme.ui.error]"
 			>
 				{errors.value[entry.item.name]}
 			</p>
@@ -305,25 +321,25 @@
 		<section
 			if:when="ready.value && summary && inSummary.value"
 			data-questionnaire-summary
-			bind:class="classes.summary({ class: theme.ui.summary })"
+			bind:class="['ui-questionnaire__summary', theme.ui.summary]"
 		>
 			<component
 				is="heading.value"
 				tabindex="-1"
 				data-questionnaire-title
-				bind:class="classes.title({ class: theme.ui.title })"
+				bind:class="['ui-questionnaire__title', theme.ui.title]"
 			>
 				{text.summary}
 			</component>
-			<dl bind:class="classes.summaryList({ class: theme.ui.summaryList })">
+			<dl bind:class="['ui-questionnaire__summary-list', theme.ui.summaryList]">
 				<div
 					each:of="summaryRows.value"
 					each:as="row"
 					each:key="row.item.name"
-					bind:class="classes.summaryItem({ class: theme.ui.summaryItem })"
+					bind:class="['ui-questionnaire__summary-item', theme.ui.summaryItem]"
 				>
-					<dt bind:class="classes.summaryTerm({ class: theme.ui.summaryTerm })">{row.item.title}</dt>
-					<dd bind:class="classes.summaryAnswer({ class: [theme.ui.summaryAnswer, row.lines.length === 0 ? 'text-ui-muted' : undefined] })">
+					<dt bind:class="['ui-questionnaire__summary-term', theme.ui.summaryTerm]">{row.item.title}</dt>
+					<dd bind:class="['ui-questionnaire__summary-answer', { 'ui-questionnaire__summary-answer--empty': row.lines.length === 0 }, theme.ui.summaryAnswer]">
 						{row.lines.length === 0 ? text.unanswered : row.lines.join(', ')}
 					</dd>
 					<dd>
@@ -339,7 +355,7 @@
 				</div>
 			</dl>
 		</section>
-		<div bind:class="classes.actions({ class: theme.ui.actions })">
+		<div bind:class="['ui-questionnaire__actions', theme.ui.actions]">
 			<Button
 				if:when="ready.value && at.value > 0"
 				variant="outline"
@@ -348,7 +364,7 @@
 			>
 				{text.previous}
 			</Button>
-			<div bind:class="classes.end({ class: theme.ui.end })">
+			<div bind:class="['ui-questionnaire__end', theme.ui.end]">
 				<Button
 					if:when="canSkip.value"
 					variant="ghost"

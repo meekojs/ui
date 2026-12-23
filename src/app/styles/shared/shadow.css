@@ -1,0 +1,20 @@
+/*
+ * `box-shadow` is one property, and two things want it: the elevation and the halo of the focus. Each one says its part
+ * in a variable and this rule paints both. They are of one element, so they do not inherit.
+ *
+ * A component that needs a shadow of its own sets `--_elevation`, not `box-shadow`, or it would lose the halo.
+ */
+@property --_elevation {
+	syntax: '*';
+	inherits: false;
+}
+@property --_halo {
+	syntax: '*';
+	inherits: false;
+}
+
+@layer ui.pieces {
+	:where(.ui-focus-ring, .ui-elevation-none, .ui-elevation-xs, .ui-elevation-sm, .ui-elevation-md, .ui-elevation-lg, .ui-elevation-xl, .ui-elevation-2xl) {
+		box-shadow: var(--_halo, 0 0 #0000), var(--_elevation, 0 0 #0000);
+	}
+}

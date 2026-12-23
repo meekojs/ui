@@ -2,32 +2,38 @@
 	import type { UIPageHeaderProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { pageHeaderTheme } from './theme'
 
 	// The other attributes (`id`, `data-*`, `lang`…) go to the root.
 	const { title, headingId, description, layout = 'docs', class: ownClass, ui: ownUi, ...rest } = defineProps<UIPageHeaderProps>()
 
 	const theme = uiTheme('pageHeader', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default?: []; title?: []; breadcrumb?: []; actions?: [] }>()
-
-	const classes = pageHeaderTheme()
+	const snippets = defineSnippets<{
+		/** Contenido libre al final del encabezado, bajo la descripción y las acciones. */
+		default?: []
+		/** Dentro del `<h1>`, en lugar de `title`: un título con marcado. */
+		title?: []
+		/** Encima del título: la ruta de migas, normalmente `<UIBreadcrumb>`. */
+		breadcrumb?: []
+		/** Junto al título y la descripción: los botones de la página. */
+		actions?: []
+	}>()
 </script>
 
 <template>
 	<header
-		bind:class="classes.base({ layout, class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-page-header', `ui-page-header--layout-${layout}`, theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<render
 			if:when="snippets.breadcrumb"
 			snippet="snippets.breadcrumb"
 		/>
-		<div bind:class="classes.row({ class: theme.ui.row })">
-			<div bind:class="classes.text({ class: theme.ui.text })">
+		<div bind:class="['ui-page-header__row', theme.ui.row]">
+			<div bind:class="['ui-page-header__text', theme.ui.text]">
 				<h1
 					bind:id="headingId"
-					bind:class="classes.title({ layout, class: theme.ui.title })"
+					bind:class="['ui-page-header__title', theme.ui.title]"
 				>
 					<render
 						if:when="snippets.title"
@@ -37,13 +43,13 @@
 				</h1>
 				<p
 					if:when="description"
-					bind:class="classes.description({ layout, class: theme.ui.description })"
+					bind:class="['ui-page-header__description', theme.ui.description]"
 					>{description}</p
 				>
 			</div>
 			<div
 				if:when="snippets.actions"
-				bind:class="classes.actions({ class: theme.ui.actions })"
+				bind:class="['ui-page-header__actions', theme.ui.actions]"
 			>
 				<render snippet="snippets.actions" />
 			</div>

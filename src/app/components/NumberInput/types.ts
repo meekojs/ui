@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/theme'
-import type { numberInputTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 
 /**
  * Qué guarda el modelo de `<UINumberInput>`: `number` (por defecto) o `string`.
@@ -29,18 +28,17 @@ export type UINumberInputModelAs = 'number' | 'string'
 export type NumberInputModel<As extends UINumberInputModelAs = 'number'> = As extends 'string' ? string : null | number
 
 /**
- * Props de `<UINumberInput>`, un campo numérico con botones para disminuir y aumentar. Es un `<input type="number">`
- * nativo (se envía con `name`, valida `min`, `max`, `step` y `required`, y las flechas del teclado cambian su valor
- * en `step`) con dos botones al final del campo. A diferencia del `model` de `<UIInput type="number">`, que es el texto
- * del control, el valor es un `number`, o `null` si el campo está vacío o a medio escribir («-», «1e»), y se enlaza con
- * `model`; con `modelAs="string"` el modelo (y el campo de `useForm`) es la cadena del número y `""` es el campo vacío,
- * para un valor guardado como texto sin convertirlo en cada cambio. Los botones no entran en el orden del tabulador (el campo ya se maneja con el teclado), no quitan el foco del
- * campo al pulsarlos con un puntero preciso, se desactivan al llegar a `min` o `max`, y esperan invisibles hasta hidratar
- * porque sin JavaScript no podrían hacer nada. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`:
- * `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. Su aspecto es la receta `inputTheme`
- * (`variant`, `color`, `size` y `radius`), así que mide lo mismo que un `<UIInput>` del mismo tamaño y también va dentro
- * de `<UIInputGroup>`. `class` llega al `<input>`; `ui` añade clases a sus slots: `base` (la caja, para el ancho),
- * `input`, `stepper` (la pareja de botones) y `button`.
+ * Campo para una cantidad, con botones para disminuir y aumentar. Para un número que no se ajusta de uno en uno, como
+ * un teléfono o un código, `UIInput` o `UIInputOTP`; para elegir en un rango a ojo, `UISlider`.
+ *
+ * A diferencia de `<UIInput type="number">`, el valor es un `number`, o `null` con el campo vacío o a medio escribir
+ * («-», «1e»); con `modelAs="string"` es el texto del número y `""` el campo vacío. Se envía con `name` y valida `min`,
+ * `max`, `step` y `required`. Los botones se desactivan en los límites y esperan invisibles hasta hidratar. Dentro de
+ * `<UIField>` o con `useForm` funciona como `<UIInput>`, con su mismo aspecto, y también va dentro de `<UIInputGroup>`.
+ * `class` llega al `<input>`; para el ancho de la caja, `ui.base`.
+ *
+ * **Accesibilidad.** Es un `<input type="number">` nativo: las flechas cambian su valor en `step`. Los botones tienen
+ * nombre pero quedan fuera del tabulador, y no le quitan el foco al campo. La etiqueta la pones tú.
  *
  * @since 1.18.0
  * @example
@@ -54,8 +52,8 @@ export type NumberInputModel<As extends UINumberInputModelAs = 'number'> = As ex
  * ```
  */
 export type UINumberInputProps<As extends UINumberInputModelAs = 'number'> = Omit<ElementAttributes<'input'>, 'class' | 'inputmode' | 'max' | 'min' | 'step' | 'type' | 'value'> &
-	UIThemeProps<
-		typeof numberInputTheme,
+	UIPartProps<
+		'base' | 'input' | 'stepper' | 'button',
 		{
 			/** Valor mínimo; desactiva «Disminuir» al alcanzarlo. */
 			min?: number

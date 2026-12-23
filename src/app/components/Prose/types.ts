@@ -1,10 +1,16 @@
 import type { ElementAttributes, TrustedHtml } from '@meekojs/meeko'
 
 /**
- * Props de `<UIProse>`: estilos de lectura para Markdown renderizado, con títulos, listas, enlaces,
- * código, tablas, avisos y anclas. `html` recibe HTML de confianza, como el de un snapshot, cuyo
- * `.code-block`, `.callout`, `.table-wrap` y `.heading-anchor` también se visten; el snippet `default`
- * recibe marcado propio. La clase pública `meeko-ui-prose` sirve en cualquier elemento.
+ * Estilos de lectura para un texto largo, como Markdown ya renderizado: títulos, listas, enlaces, código, tablas,
+ * avisos y anclas. Para una frase o un párrafo suelto de la interfaz, `UIText`.
+ *
+ * `html` recibe HTML de confianza, como el de un snapshot, y no lo sanea: nunca le pases lo que escriba un visitante
+ * sin limpiar. También viste sus `.code-block`, `.callout`, `.table-wrap` y `.heading-anchor`, y un `button[data-copy]`
+ * dentro de un `.code-block` copia su código al hidratar. El snippet `default` recibe marcado propio. La clase pública
+ * `ui-prose` sirve en cualquier elemento.
+ *
+ * **Accesibilidad.** Es un `<div>`, `<article>` o `<section>` según `as`; la semántica y el orden de los encabezados
+ * son los de tu contenido.
  *
  * @since 1.8.0
  * @example
@@ -14,7 +20,7 @@ import type { ElementAttributes, TrustedHtml } from '@meekojs/meeko'
  * ```
  */
 export type UIProseProps = Omit<ElementAttributes<'div' | 'article' | 'section'>, 'class'> & {
-	/** Etiqueta raíz; `"div"` por defecto. */
+	/** Etiqueta raíz: `div`, `article` o `section`; `"div"` por defecto. */
 	readonly as?: 'div' | 'article' | 'section'
 	/** HTML de confianza; sin él, se pinta el snippet `default`. */
 	readonly html?: TrustedHtml

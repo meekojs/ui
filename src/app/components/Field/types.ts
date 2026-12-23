@@ -1,22 +1,22 @@
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { fieldTheme, UIFieldWidth } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIFieldWidth }
+/** Ancho del control de un campo. */
+export type UIFieldWidth = 'auto' | 'xs' | 'sm' | 'md' | 'full'
 
 /** Props de `<UIField>` comunes a sus dos formas, con `id` o con `field`. */
 interface UIFieldOwnProps {
-	/** Etiqueta visible. */
+	/** Texto de la etiqueta del control. */
 	label: string
-	/** Descripción del campo. */
+	/** Explicación debajo del control; mientras hay un error, no se muestra. */
 	description?: string
 	/** Ayuda adicional, conservada al mostrar un error. */
 	hint?: string
-	/** Contador presentado por la aplicación. */
+	/** Contador que calcula la aplicación, como `10/200`, junto a `hint`. */
 	counter?: string | number
 	/** Mensaje de validación; gana al de `field`. */
 	error?: string
-	/** Indicación visual de obligatoriedad. */
+	/** Pinta el asterisco de obligatorio en la etiqueta; no valida ni marca el control. */
 	required?: boolean
 	/**
 	 * Ancho del control, no el de la etiqueta ni el de la ayuda: `full` (el de su contenedor, por defecto), `md`, `sm`
@@ -54,13 +54,18 @@ type UIFieldSource =
 	  }
 
 /**
- * Etiqueta, ayuda, error y contador de un campo. El `id` del control llega por `id` o, desde `1.15`, por `field`
- * (`form.field('x')` de `useForm`), que también da el mensaje de error. `ui` añade clases a sus slots: `base`,
- * `label`, `content` (el control y sus mensajes), `description`, `error`, `meta` (la fila de ayuda y contador), `hint` y `counter`. El snippet `default` recibe
- * `(id, describedBy, invalid)`: el `id` del control, lo que lo describe y si el campo tiene un mensaje de error (`error` o el de
- * `field`), para pasarlo a su `aria-invalid` (`invalid`, desde 1.16.0). Un control dentro con el mismo `id` toma `describedBy`
- * solo, salvo que reciba uno propio (desde 2.2.0); uno con otro `id` no.
+ * Envuelve un control con su etiqueta, su ayuda, su error y un contador. Muchos componentes de elección, como
+ * `UICheckbox`, ya traen su etiqueta; para agrupar varios campos, `UIFieldGroup`.
+ *
+ * El `id` del control llega por `id` o por `field` (`form.field('x')` de `useForm`), que también da el mensaje de
+ * error. El error sustituye a la descripción; `hint` se mantiene. El snippet `default` recibe
+ * `(id, describedBy, invalid)` para pasárselos al control; un control de la librería con el mismo `id` toma
+ * `describedBy` solo, salvo que reciba uno propio, y uno con otro `id` no.
+ *
+ * **Accesibilidad.** La etiqueta es un `<label>` del `id` del control, y el error se anuncia como `alert`. `required`
+ * sólo pinta un asterisco que no se lee: pon `required` también en el control.
+ *
  * @example `<UIField id="comment" label="Comentario" hint="Opcional" counter="10/200" />`
  * @example `<UIField bind:field="form.field('email')" label="Correo" />`
  */
-export type UIFieldProps = UIThemeProps<typeof fieldTheme, UIFieldOwnProps & UIFieldSource>
+export type UIFieldProps = UIPartProps<'base' | 'label' | 'content' | 'description' | 'error' | 'meta' | 'hint' | 'counter', UIFieldOwnProps & UIFieldSource>

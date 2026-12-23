@@ -6,7 +6,6 @@
 	import { uiMessages } from '../../utils/messages'
 	import { itemKey, linkTarget } from '../../utils/navigation'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { breadcrumbTheme } from './theme'
 
 	const props = defineProps<UIBreadcrumbProps>()
 
@@ -16,27 +15,25 @@
 
 	const isCurrent = (item: UIBreadcrumbItem, index: number): boolean => item.current ?? index === props.items.length - 1
 	const hasTarget = (item: UIBreadcrumbItem): boolean => item.href !== undefined || item.to !== undefined
-
-	const classes = breadcrumbTheme()
 </script>
 
 <template>
 	<nav
 		if:when="props.items.length"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-breadcrumb', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>
-		<ol bind:class="classes.list({ class: theme.ui.list })">
+		<ol bind:class="['ui-breadcrumb__list', theme.ui.list]">
 			<li
 				each:of="props.items"
 				each:as="item"
 				each:index="index"
 				each:key="itemKey(item, index)"
-				bind:class="classes.item({ class: theme.ui.item })"
+				bind:class="['ui-breadcrumb__item', theme.ui.item]"
 			>
 				<ItemLink
 					if:when="hasTarget(item) && !isCurrent(item, index)"
-					bind:class="classes.link({ class: theme.ui.link })"
+					bind:class="['ui-breadcrumb__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					bind:link="linkTarget(item as UINavigationLink)"
 				>
 					{item.label}
@@ -44,7 +41,7 @@
 				<span
 					if:when="!hasTarget(item) || isCurrent(item, index)"
 					bind:aria-current="isCurrent(item, index) ? 'page' : undefined"
-					bind:class="classes.current({ class: theme.ui.current })"
+					bind:class="['ui-breadcrumb__current', theme.ui.current]"
 				>
 					{item.label}
 				</span>

@@ -1,0 +1,128 @@
+/*
+ * A group of fields or of rows of settings. By default each line of fields is two rows, the labels and the rest, which
+ * the fields take with `subgrid`; beside, the label goes next to its control.
+ */
+@import '../Field/style.css';
+@import '../../styles/shared/visuals.css';
+
+@layer ui.components {
+	.ui-field-group {
+		--_gap: var(--ui-space-4);
+		display: flex;
+		flex-direction: column;
+		gap: var(--_gap);
+		margin: 0;
+		border: 0;
+		padding: 0;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-field-group--gap-sm {
+		--_gap: var(--ui-space-3);
+	}
+	.ui-field-group--gap-lg {
+		--_gap: var(--ui-space-6);
+	}
+	.ui-field-group__legend {
+		margin-block-end: var(--_gap);
+		padding: 0;
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+		line-height: inherit;
+
+		&:has(+ p) {
+			margin-block-end: var(--ui-space-1);
+		}
+	}
+	/* `items-start`: a field stretched to the height of its row would pull its label away from its control. */
+	.ui-field-group__items {
+		display: grid;
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+		align-items: flex-start;
+		gap: var(--_gap);
+		min-width: 0;
+	}
+	.ui-field-group__footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-3);
+	}
+	.ui-field-group:not(.ui-field-group--layout-horizontal, .ui-field-group--divided) > .ui-field-group__items {
+		grid-auto-rows: auto minmax(max-content, 0fr);
+	}
+	@media (width >= 40rem) {
+		.ui-field-group--columns-2 > .ui-field-group__items,
+		.ui-field-group--columns-3 > .ui-field-group__items {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (width >= 64rem) {
+		.ui-field-group--columns-3 > .ui-field-group__items {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	/* Divided: the rows of settings of a card, edge to edge with its padding. */
+	.ui-field-group.ui-field-group--divided {
+		--_gap: 0;
+		margin-inline: calc(var(--card-padding) * -1);
+
+		> .ui-field-group__legend {
+			margin-block-end: 0;
+			padding-inline: var(--card-padding);
+			padding-block-start: var(--card-padding);
+			padding-block-end: var(--ui-space-1);
+		}
+		> .ui-field-group__description {
+			padding-inline: var(--card-padding);
+		}
+		> .ui-field-group__footer {
+			border-block-start: var(--ui-border-width) solid var(--ui-border);
+			padding: var(--card-padding);
+		}
+	}
+}
+
+/* What the group changes of the fields and rows inside it. */
+@layer ui.compose {
+	.ui-field-group:not(.ui-field-group--layout-horizontal, .ui-field-group--divided) > .ui-field-group__items {
+		> * {
+			grid-row: span 2;
+		}
+		> .ui-field {
+			grid-template-rows: subgrid;
+
+			> .ui-field__label {
+				align-self: flex-end;
+			}
+		}
+	}
+	@media (width >= 40rem) {
+		.ui-field-group--layout-horizontal > .ui-field-group__items > .ui-field {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+			column-gap: var(--ui-space-8);
+
+			> .ui-field__label {
+				padding-block-start: calc((var(--ui-control-height-md) - 1lh) / 2);
+			}
+		}
+	}
+	.ui-field-group.ui-field-group--divided {
+		/* Over the margins that a card gives its first and last child. */
+		&:first-child {
+			margin-block-start: calc(var(--card-padding) * -1);
+		}
+		&:last-child {
+			margin-block-end: calc(var(--card-padding) * -1);
+		}
+		> .ui-field-group__items > * {
+			padding: var(--card-padding);
+		}
+		> .ui-field-group__items > :not(:last-child) {
+			border-block-end: var(--ui-border-width) solid var(--ui-border);
+		}
+	}
+}

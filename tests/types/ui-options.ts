@@ -60,11 +60,11 @@ import type {
 
 import type { ComponentProps as LinkProps } from '../../dist/app/components/Link/Index.d.meeko.ts'
 
-const options = { tokens: { primary: 'var(--pill)', accentSoft: 'var(--soft)' }, defaults: { link: { radius: 'full', variant: 'outline', color: 'neutral' } }, merge: { textSizes: ['body', 'lead'] } } satisfies UIOptions
+const options = { tokens: { primary: 'var(--pill)', accentSoft: 'var(--soft)' }, defaults: { link: { radius: 'full', variant: 'outline', color: 'neutral' } } } satisfies UIOptions
 const link: LinkProps = { href: '/docs', variant: 'ghost', color: 'neutral', size: 'sm' }
 void [options, link]
-// @ts-expect-error Only the text sizes are registered with Tailwind Merge.
-const invalidMerge: UIOptions = { merge: { colors: ['brand'] } }
+// @ts-expect-error The classes of a component are not merged since 3.0.
+const removedMerge: UIOptions = { merge: { textSizes: ['body'] } }
 // @ts-expect-error Unknown semantic token.
 const invalidToken: UIOptions = { tokens: { colour: 'red' } }
 // @ts-expect-error The options of the --meeko-ui-* aliases are gone.
@@ -77,9 +77,9 @@ const oldVariant: UIOptions = { defaults: { button: { variant: 'primary' } } }
 const oldShape: UIOptions = { defaults: { button: { shape: 'pill' } } }
 // @ts-expect-error Navigation requires an href.
 const missingHref: LinkProps = { variant: 'solid' }
-void [invalidMerge, invalidToken, removedAlias, invalidDefault, oldVariant, oldShape, missingHref]
+void [removedMerge, invalidToken, removedAlias, invalidDefault, oldVariant, oldShape, missingHref]
 
-// UICard and UILinkCard: the look of the theme recipe, with variant, color, radius and elevation.
+// UICard and UILinkCard: the shared look, with variant, color, radius and elevation.
 const cardLook = { defaults: { card: { variant: 'soft', color: 'primary', radius: 'xl', elevation: 'md', padding: 'sm' }, linkCard: { variant: 'outline', color: 'neutral', radius: 'md', elevation: 'sm' } } } satisfies UIOptions
 const glassCard: UICardProps = { variant: 'glass', color: 'info', radius: 'none', elevation: '2xl' }
 const plainLinkCard: UILinkCardProps = { title: 'Docs', href: '/docs', variant: 'plain', color: 'success' }
@@ -94,7 +94,7 @@ const appearanceCard: UICardProps = { appearance: { variant: 'surface' } }
 const paddedLinkCard: UIOptions = { defaults: { linkCard: { padding: 'sm' } } }
 void [elevatedCard, ghostCard, appearanceCard, paddedLinkCard]
 
-// UIInput: the look of the theme recipe, with variant, color, size and radius.
+// UIInput: the shared look, with variant, color, size and radius.
 const inputLook = { defaults: { input: { variant: 'soft', color: 'primary', size: 'lg', radius: 'full', class: 'app-field' } } } satisfies UIOptions
 const ghostInput: UIInputProps = { variant: 'ghost', color: 'danger', size: 'xs', radius: 'none' }
 void [inputLook, ghostInput]
@@ -174,21 +174,25 @@ const avatarShape: UIOptions = { defaults: { avatar: { shape: 'rounded' } } }
 void [badgeDefaults, coloredBadge, coloredAlert, coloredToast, coloredLine, coloredAvatar, badgeTone, badgeAppearance, alertTone, lineAccent, avatarShape]
 
 /** The `ui` of each component in ui.defaults is exactly the `ui` prop of the component. */
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
+// The parts of a migrated component are readonly in its props and not in `UIDefaults` yet: `readonly` is not compared.
+type Writable<T> = T extends object ? { -readonly [K in keyof T]: T[K] } : T
+type Equal<A, B> = (<T>() => T extends Writable<A> ? 1 : 2) extends <T>() => T extends Writable<B> ? 1 : 2 ? true : false
 type Slots<K extends keyof UIDefaults> = NonNullable<UIDefaults[K]>['ui' & keyof NonNullable<UIDefaults[K]>]
+/** The parts of a component, without `readonly`: the names and types are what has to match. */
+type Parts<T> = Readonly<NonNullable<T>>
 type SameSlots = [
 	Equal<Slots<'alert'>, UIAlertProps['ui']>,
-	Equal<Slots<'avatar'>, UIAvatarProps['ui']>,
+	Equal<Parts<Slots<'avatar'>>, Parts<UIAvatarProps['ui']>>,
 	Equal<Slots<'badge'>, UIBadgeProps['ui']>,
 	Equal<Slots<'breadcrumb'>, UIBreadcrumbProps['ui']>,
 	Equal<Slots<'card'>, UICardProps['ui']>,
 	Equal<Slots<'checkbox'>, UICheckboxProps['ui']>,
-	Equal<Slots<'codeBlock'>, UICodeBlockProps['ui']>,
+	Equal<Parts<Slots<'codeBlock'>>, Parts<UICodeBlockProps['ui']>>,
 	Equal<Slots<'combobox'>, UIComboboxProps<string>['ui']>,
 	Equal<Slots<'commandPalette'>, UICommandPaletteProps<string>['ui']>,
 	Equal<Slots<'dateRange'>, UIDateRangeProps['ui']>,
 	Equal<Slots<'descriptionList'>, UIDescriptionListProps['ui']>,
-	Equal<Slots<'diff'>, UIDiffProps['ui']>,
+	Equal<Parts<Slots<'diff'>>, Parts<UIDiffProps['ui']>>,
 	Equal<Slots<'disclosure'>, UIDisclosureProps['ui']>,
 	Equal<Slots<'drawer'>, UIDrawerProps['ui']>,
 	Equal<Slots<'empty'>, UIEmptyProps['ui']>,
@@ -212,17 +216,17 @@ type SameSlots = [
 	Equal<Slots<'layoutBlog'>, UILayoutBlogProps['ui']>,
 	Equal<Slots<'layoutDocs'>, UILayoutDocsProps['ui']>,
 	Equal<Slots<'layoutLanding'>, UILayoutLandingProps['ui']>,
-	Equal<Slots<'page'>, UIPageProps['ui']>,
-	Equal<Slots<'pageHeader'>, UIPageHeaderProps['ui']>,
+	Equal<Parts<Slots<'page'>>, Parts<UIPageProps['ui']>>,
+	Equal<Parts<Slots<'pageHeader'>>, Parts<UIPageHeaderProps['ui']>>,
 	Equal<Slots<'pageNavigation'>, UIPageNavigationProps['ui']>,
 	Equal<Slots<'pagination'>, UIPaginationProps['ui']>,
 	Equal<Slots<'radioGroup'>, UIRadioGroupProps['ui']>,
 	Equal<Slots<'segmentedControl'>, UISegmentedControlProps['ui']>,
 	Equal<Slots<'select'>, UISelectProps<string>['ui']>,
 	Equal<Slots<'settingsModal'>, UISettingsModalProps['ui']>,
-	Equal<Slots<'skeleton'>, UISkeletonProps['ui']>,
+	Equal<Parts<Slots<'skeleton'>>, Parts<UISkeletonProps['ui']>>,
 	Equal<Slots<'slider'>, UISliderProps['ui']>,
-	Equal<Slots<'sparkline'>, UISparklineProps['ui']>,
+	Equal<Parts<Slots<'sparkline'>>, Parts<UISparklineProps['ui']>>,
 	Equal<Slots<'stat'>, UIStatProps['ui']>,
 	Equal<Slots<'switch'>, UISwitchProps['ui']>,
 	Equal<Slots<'table'>, UITableProps<{ id: number }>['ui']>,

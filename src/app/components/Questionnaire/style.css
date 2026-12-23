@@ -1,0 +1,135 @@
+/*
+ * The frame of the questionnaire: the progress, the heading of each question with its help, the buttons and the summary.
+ * The controls are the ones of the package.
+ */
+@layer ui.components {
+	.ui-questionnaire {
+		display: grid;
+		gap: var(--ui-questionnaire-gap);
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-questionnaire__progress {
+		display: grid;
+		gap: var(--ui-space-2);
+	}
+	.ui-questionnaire__status {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-questionnaire__bar {
+		display: block;
+		width: 100%;
+	}
+	/* A block with its heading, its help and its control; the script hides the ones that are not the current one. */
+	.ui-questionnaire__question {
+		display: grid;
+		align-content: flex-start;
+		gap: var(--ui-space-3);
+		margin: 0;
+		border: 0;
+		padding: 0;
+		min-width: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+	/* It takes the focus when its question appears, so it needs no ring of its own. */
+	.ui-questionnaire__title {
+		margin: 0;
+		outline-style: none;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-lg);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-questionnaire__optional {
+		margin-inline-start: var(--ui-space-2);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-questionnaire__description {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+	}
+	/* The <fieldset> of the checkboxes of a multiple question. */
+	.ui-questionnaire__options {
+		display: grid;
+		gap: var(--ui-space-2);
+		margin: 0;
+		border: 0;
+		padding: 0;
+		min-width: 0;
+	}
+	.ui-questionnaire__error {
+		margin: 0;
+		color: var(--ui-tone-11);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-questionnaire__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-3);
+	}
+	/* The buttons that go forward, at the end of the row whatever is before them. */
+	.ui-questionnaire__end {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+		margin-inline-start: auto;
+	}
+	.ui-questionnaire__summary {
+		display: grid;
+		gap: var(--ui-space-3);
+		min-width: 0;
+	}
+	.ui-questionnaire__summary-list {
+		display: grid;
+		gap: 0;
+		margin: 0;
+		padding: 0;
+	}
+	.ui-questionnaire__summary-item {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--ui-space-1) var(--ui-space-4);
+		border-block-end: var(--ui-border-width) solid var(--ui-border);
+		padding-block: var(--ui-space-3);
+
+		&:first-child {
+			padding-block-start: 0;
+		}
+		&:last-child {
+			border-block-end-width: 0;
+		}
+	}
+	.ui-questionnaire__summary-term,
+	.ui-questionnaire__summary-answer {
+		flex: 1;
+		flex-basis: calc(var(--ui-space-1) * 48);
+		margin: 0;
+		min-width: 0;
+	}
+	.ui-questionnaire__summary-term {
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-questionnaire__summary-answer {
+		color: var(--ui-foreground);
+		overflow-wrap: anywhere;
+	}
+	.ui-questionnaire__summary-answer--empty {
+		color: var(--ui-foreground-muted);
+	}
+}

@@ -1,15 +1,19 @@
 import type { ThemeChoice, ThemeToggleMessages } from '@meekojs/meeko/framework'
 
-import type { UIVariantSlots } from '../../types/theme'
-import type { themeToggleTheme, ThemeToggleThemeProps } from './theme'
+import type { UIParts } from '../../types/theme'
+import type { UIColor, UIRadius, UISize } from '../../utils/look'
 
 /**
- * Props de `<UIThemeToggle>`, el selector de tema claro/oscuro: un botón que pasa al tema siguiente
- * (`mode="cycle"`) o un grupo de radios (`mode="select"`). Necesita `theme` en `meeko.config.ts` y
- * cambia el tema sin JavaScript con el formulario de `POST /_meeko/theme`. `variant`, `color`, `size` y `radius`
- * son los de `<UIIconButton>`; sin ellos tiene el aspecto de un control de formulario. `ui` añade clases
- * a sus partes: `base` (el `<form>`), `button` (el botón o cada radio), `group` (el grupo de radios) e
- * `icon` (cada icono).
+ * El selector de tema claro u oscuro: un botón que pasa al tema siguiente (`mode="cycle"`) o un grupo de radios con
+ * todas las elecciones (`mode="select"`). Necesita `theme` en `meeko.config.ts`.
+ *
+ * Funciona sin JavaScript: es un formulario a `POST /_meeko/theme`; hidratado, cambia al momento, sin navegar.
+ * `variant`, `color`, `size` y `radius` son los de `<UIIconButton>`; sin ellos tiene el aspecto de un control de
+ * formulario. Un snippet con el nombre de una elección cambia lo que pinta.
+ *
+ * **Accesibilidad.** El botón se llama con el tema actual y el siguiente. El grupo es un `radiogroup` en el que las
+ * flechas, `Inicio` y `Fin` mueven el foco y eligen; una elección que sólo pinta un icono lleva su nombre en
+ * `aria-label`.
  *
  * @since 1.8.0
  * @example
@@ -18,7 +22,7 @@ import type { themeToggleTheme, ThemeToggleThemeProps } from './theme'
  * <UIThemeToggle icons variant="ghost" size="sm" />
  * ```
  */
-export interface UIThemeToggleProps extends UIVariantSlots<typeof themeToggleTheme> {
+export interface UIThemeToggleProps extends UIParts<'base' | 'button' | 'group' | 'icon'> {
 	/** `"cycle"` (por defecto), un botón que pasa al tema siguiente; `"select"`, un grupo de radios. */
 	readonly mode?: 'cycle' | 'select'
 	/**
@@ -28,26 +32,26 @@ export interface UIThemeToggleProps extends UIVariantSlots<typeof themeToggleThe
 	 *
 	 * @since 2.1.0
 	 */
-	readonly variant?: ThemeToggleThemeProps['variant']
+	readonly variant?: 'control' | 'solid' | 'soft' | 'surface' | 'outline' | 'subtle' | 'ghost'
 	/**
 	 * Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la
 	 * superficie en la que está; `"neutral"` por defecto.
 	 *
 	 * @since 2.1.0
 	 */
-	readonly color?: ThemeToggleThemeProps['color']
+	readonly color?: UIColor
 	/**
 	 * Tamaño del control, de `xs` a `xl`; `"md"` por defecto.
 	 *
 	 * @since 2.1.0
 	 */
-	readonly size?: ThemeToggleThemeProps['size']
+	readonly size?: UISize
 	/**
 	 * Radio del contorno, de `none` a `full`; `"md"` por defecto.
 	 *
 	 * @since 2.1.0
 	 */
-	readonly radius?: ThemeToggleThemeProps['radius']
+	readonly radius?: UIRadius
 	/**
 	 * Qué pinta el botón de `mode="cycle"`: el tema `"current"` (por defecto) o el `"next"`, al que pasa al pulsarlo (un sol
 	 * en el tema oscuro). El nombre accesible dice siempre los dos, el actual y el siguiente. `mode="select"` pinta todas las elecciones y lo ignora.

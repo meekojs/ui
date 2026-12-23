@@ -12,7 +12,6 @@
 	import { iconPath } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
 	import { isCurrentLink, linkTarget } from '../../utils/navigation'
-	import { sidebarTheme } from '../Sidebar/theme'
 	import * as Icon from './Icon.meeko'
 
 	const props = defineProps<{
@@ -24,9 +23,6 @@
 	}>()
 
 	const snippets = defineSnippets<{ item?: [item: UISidebarItem, current: boolean]; icon?: [item: UISidebarItem] }>()
-
-	// The rail is the collapsed state of the recipe: its compound variants hide the text and the badge.
-	const classes = (): ReturnType<typeof sidebarTheme> => sidebarTheme({ collapsed: props.rail === true })
 
 	const notice = ' ' + uiMessages().textLink.external
 
@@ -68,7 +64,7 @@
 		bind:aria-describedby="props.trigger?.['aria-describedby']"
 		bind:interestfor="props.trigger?.interestfor"
 		bind:aria-current="ariaCurrent()"
-		bind:class="classes().link({ class: [props.item.action && !props.rail ? 'pe-8' : undefined, props.ui?.link] })"
+		bind:class="['ui-sidebar__link ui-focus-ring ui-focus-ring--inset', props.rail ? 'ui-sidebar__link--rail' : props.item.action && 'ui-sidebar__link--action', props.ui?.link]"
 		on:click="select"
 	>
 		<render
@@ -85,24 +81,24 @@
 			<Icon
 				if:when="!snippets.icon && props.item.icon"
 				bind:path="iconPath(props.item.icon, 'UISidebar') ?? ''"
-				bind:class="classes().icon({ class: props.ui?.icon })"
+				bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 			/>
 			<span
 				if:when="!props.item.icon && props.rail"
 				aria-hidden="true"
-				bind:class="classes().initial({ class: props.ui?.initial })"
+				bind:class="['ui-sidebar__initial', props.ui?.initial]"
 				>{initial()}</span
 			>
-			<span bind:class="classes().label({ class: props.ui?.label })">{props.item.label}</span>
+			<span bind:class="['ui-sidebar__label', props.rail && 'ui-sr-only', props.ui?.label]">{props.item.label}</span>
 			<span
 				if:when="props.item.badge !== undefined"
-				bind:class="classes().badge({ class: props.ui?.badge })"
+				bind:class="['ui-sidebar__badge', props.rail && 'ui-sidebar__badge--rail', props.ui?.badge]"
 				>{props.item.badge}</span
 			>
 		</template>
 		<span
 			if:when="linked() && target.value.target === '_blank'"
-			class="sr-only"
+			class="ui-sr-only"
 			>{notice}</span
 		>
 	</component>

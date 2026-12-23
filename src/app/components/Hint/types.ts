@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { PopoverPlacement } from '../Popover/types'
-import type { hintTheme } from './theme'
 
 /**
  * Snippets de `<UIHint>`: `default` es una ayuda con formato, en lugar de `text`.
@@ -11,18 +10,25 @@ import type { hintTheme } from './theme'
  * ```
  */
 export interface HintSnippets {
-	/** Contenido con formato del tooltip, en lugar de `text`. */
+	/** Contenido con formato del tooltip. Úsalo sin `text`: con los dos se pintan ambos. */
 	default?: []
 }
 
 /**
- * Props de `<UIHint>`, un icono ⓘ con una ayuda breve en un tooltip, para ponerlo junto a un texto o dentro de
- * un encabezado: `<h2>Ingresos <UIHint text="Sin impuestos" /></h2>`. Es contenido de frase, toma el tamaño y el
- * color del texto que lo rodea y se alcanza con el teclado. Es un `<button>` que se nombra con `label` («Más
- * información» por defecto, en el idioma del documento) y se describe con la ayuda (`aria-describedby`); el
- * tooltip se abre con el puntero, con el foco y al pulsarlo, también en táctil. Como en `<UITooltip>`, no
- * pongas en él nada imprescindible ni interactivo. `ui` añade clases a sus slots: `base` (el botón; equivale a
- * `class`), `icon` y `tooltip`.
+ * `<UIHint>` es un icono ⓘ con una ayuda breve, para ponerlo junto a un texto o dentro de un encabezado: es contenido
+ * de frase y toma el tamaño y el color del texto que lo rodea. Para describir un control tuyo usa `<UITooltip>`; si la
+ * ayuda lleva enlaces o controles, o hay que leerla con calma, `<UIPopover>`.
+ *
+ * La ayuda se abre con el puntero, con el foco y al pulsar el icono, también en táctil, donde no hay puntero que
+ * señale. No pongas en ella nada imprescindible ni interactivo. Da `text` o el snippet `default`, no los dos: se
+ * pintarían ambos.
+ *
+ * El área que responde al toque sobresale del icono lo que diga `--ui-hint-hit-area`.
+ *
+ * **Accesibilidad.** Es un `<button>` alcanzable con `Tab`, con `label` como nombre («Más información» por defecto, de
+ * los mensajes) y descrito por la ayuda (`aria-describedby`). Al recibir el foco la ayuda se abre sin llevárselo, y
+ * `Esc` la cierra.
+ *
  * @since 1.10.0
  * @example
  * ```html
@@ -30,8 +36,8 @@ export interface HintSnippets {
  * <p>Margen <UIHint label="Qué es el margen" placement="right">Ingresos menos <em>costes directos</em>.</UIHint></p>
  * ```
  */
-export type UIHintProps = UIThemeProps<
-	typeof hintTheme,
+export type UIHintProps = UIPartProps<
+	'base' | 'icon' | 'tooltip',
 	{
 		/** El texto de la ayuda; o el snippet `default`, para un contenido con formato. */
 		readonly text?: string

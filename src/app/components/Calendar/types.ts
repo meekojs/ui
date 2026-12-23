@@ -1,22 +1,25 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { CalendarMode, CalendarModel, FirstWeekday } from '../../utils/calendar'
 import type { UIDateRangeValue } from '../DateRange/types'
-import type { calendarTheme } from './theme'
 
 export type { CalendarMode, CalendarModel, FirstWeekday, UIDateRangeValue }
 
 /**
- * Props de `<UICalendar>`, un calendario mensual en línea: la rejilla del patrón «Date Picker Dialog» de la WAI-ARIA
- * (`role="grid"` con los días de la semana en la cabecera y un botón por fecha). Las flechas mueven el foco por días,
- * `Re Pág` y `Av Pág` por meses (con `Mayús`, por años), `Inicio` y `Fin` al principio y al final de la semana, y sólo
- * una fecha es parada de `Tab`. Tiene tres modos, que deciden el tipo del modelo `value` (`model:value`):
- * `single` (por defecto), una fecha `YYYY-MM-DD` o `''`, el mismo formato que `<UIDateRange>`; `range`, un
- * `{ from, to }` (`UIDateRangeValue`), cuyo primer clic fija el inicio y el segundo el final; y `multiple`, la lista de
- * fechas elegidas. El mes visible es el modelo `month` (`model:month`, `YYYY-MM`): sin él, el de la fecha elegida o el de
- * hoy. Nombres de meses y de días, número de cada día y primer día de la semana salen de `Intl` con el idioma del
- * documento, como los mensajes de UI. Al pintar nunca lee el reloj: sin `today`, ni mes ni fecha elegida, el servidor
- * pinta la rejilla vacía y el mes de hoy aparece al montar. `ui` añade clases a sus slots: `base`, `months`, `month`,
- * `header`, `title`, `nav`, `navSpacer`, `navIcon`, `grid`, `weekday`, `cell`, `day` y `empty`.
+ * `<UICalendar>` es un calendario mensual siempre a la vista, para elegir una fecha, un rango o varias (`mode`). En un
+ * formulario donde la fecha se escribe usa `<UIDatePicker>`, y para un rango con atajos y validación, `<UIDateRange>`.
+ *
+ * El modelo `model:value` es una fecha `YYYY-MM-DD` o `''` con `single`, un `{ from, to }` con `range` (el primer clic
+ * fija el inicio y el segundo el final) y una lista con `multiple`. `model:month` (`YYYY-MM`) es el mes visible; sin
+ * él, el de la fecha elegida o el de hoy. Nombres, números y primer día de la semana salen del idioma del documento. Al
+ * pintar no lee el reloj: sin `today`, mes ni fecha, el servidor pinta la rejilla vacía y el mes aparece al montar. Sin
+ * JavaScript no se maneja.
+ *
+ * Con dos meses, si no caben lado a lado, van uno debajo del otro; en táctil, los días son más altos.
+ *
+ * **Accesibilidad.** Cada mes es un `role="grid"` con un botón por fecha, y una sola es parada de `Tab`. Las flechas
+ * mueven el foco por días y semanas, `Re Pág` y `Av Pág` por meses (con `Mayús`, por años), `Inicio` y `Fin` al
+ * principio y al final de la semana, e `Intro` o `Espacio` eligen. El título del mes se anuncia al cambiar. Dale un
+ * nombre con `label` o `labelledBy`.
  *
  * @since 1.15.0
  * @example
@@ -26,8 +29,8 @@ export type { CalendarMode, CalendarModel, FirstWeekday, UIDateRangeValue }
  * <UICalendar label="Días libres" mode="multiple" model:value="days" bind:isDisabled="isWeekend" />
  * ```
  */
-export type UICalendarProps<Mode extends CalendarMode = 'single'> = UIThemeProps<
-	typeof calendarTheme,
+export type UICalendarProps<Mode extends CalendarMode = 'single'> = UIPartProps<
+	'base' | 'months' | 'month' | 'header' | 'title' | 'nav' | 'navSpacer' | 'navIcon' | 'grid' | 'weekday' | 'cell' | 'day' | 'empty',
 	{
 		/** `single` (una fecha, por defecto), `range` (inicio y final) o `multiple` (cualquier número). Decide el tipo del modelo `value`. */
 		mode?: Mode

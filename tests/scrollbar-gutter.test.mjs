@@ -5,7 +5,7 @@ import { measureScrollbarGutter, trackScrollbarGutter } from '../dist/app/utils/
 import { withDocument } from './helpers/document.mjs'
 
 const gutter = '--ui-scrollbar-gutter'
-const side = 'data-meeko-ui-scrollbar-gutter'
+const side = 'data-ui-scrollbar-gutter'
 
 test('the gutter is what the window has beyond the root: its width and its side, on <html>', () => {
 	withDocument({}, ({ properties, attributes }) => {

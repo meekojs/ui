@@ -4,7 +4,7 @@
 	// box without size that this script moves to the coordinates: the native popover layer, the anchor positioning
 	// that flips the list when it does not fit, the keys of a menu, the closing on choosing and the model are the ones of
 	// <UIMenu>, and nothing of it is repeated here. What is here is how it opens and where the focus goes back to.
-	import { computed, effect, onMounted, untrack, useId } from '@meekojs/meeko'
+	import { effect, onMounted, untrack, useId } from '@meekojs/meeko'
 
 	import type { UIMenuItem } from '../Menu/types'
 	import type { ContextMenuSnippets, UIContextMenuProps } from './types'
@@ -14,23 +14,23 @@
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Kbd from '../Kbd/Index.meeko'
 	import * as Menu from '../Menu/Index.meeko'
-	import { menuTheme } from '../Menu/theme'
-	import { contextMenuTheme } from './theme'
 
 	const props = defineProps<UIContextMenuProps>()
 
 	const theme = uiTheme('contextMenu', () => props)
 
-	const emit = defineEmits<{ select: [item: UIMenuItem]; close: [] }>()
+	const emit = defineEmits<{
+		/** Al elegir un ítem de `items` que no está deshabilitado, con el ítem. */
+		select: [item: UIMenuItem]
+		/** Cada vez que la lista se cierra, sea cual sea la causa. */
+		close: []
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
 	const snippets = defineSnippets<ContextMenuSnippets>()
 
 	const text = uiMessages().contextMenu
-
-	const classes = computed(() => contextMenuTheme({ focusable: props.focusable === true }))
-	const itemClasses = menuTheme()
 
 	const zone = useElementRef('zone')
 
@@ -279,7 +279,7 @@
 
 <template><div
 		ref:zone
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-context-menu', props.focusable && 'ui-context-menu--focusable ui-focus-ring', theme.ui.base, theme.class]"
 		bind:tabindex="props.focusable ? '0' : undefined"
 		bind:data-open="open.value ? 'true' : undefined"
 		on:contextmenu="(event) => onContextMenu(event)"
@@ -297,7 +297,7 @@
 		bind:label="props.label ?? text.label"
 		bind:items="props.items"
 		bind:surface="props.surface"
-		bind:class="classes.value.menu({ class: theme.ui.menu })"
+		bind:class="['ui-context-menu__menu', theme.ui.menu].filter(Boolean).join(' ')"
 		on:select="(item) => emit('select', item)"
 		on:close="() => emit('close')"
 	>
@@ -309,7 +309,7 @@
 				aria-hidden="true"
 				bind:id="trigger.id"
 				bind:data-menu="trigger['aria-controls']"
-				bind:class="classes.value.anchor({ class: theme.ui.anchor })"
+				bind:class="['ui-context-menu__anchor', theme.ui.anchor]"
 			/>
 		</snippet>
 		<snippet
@@ -323,12 +323,11 @@
 			/><template if:when="!snippets.item"
 				><Icon
 					if:when="item.icon"
-					bind:path="item.icon ?? ''"
-					bind:class="itemClasses.icon()" /><span bind:class="itemClasses.label()">{item.label}</span
+					class="ui-menu__icon"
+					bind:path="item.icon ?? ''" /><span class="ui-menu__label">{item.label}</span
 				><Kbd
 					if:when="item.shortcut"
 					size="sm"
-					class="ms-4"
 					bind:keys="keysOf(item.shortcut ?? '')"
 			/></template>
 		</snippet>

@@ -1,0 +1,196 @@
+/*
+ * A calendar in line: one or two months, each with its header and a table that is a grid. The days are buttons the size
+ * of a control, taller with a coarse pointer; their state is read from the attributes the component writes. Chosen is the
+ * solid accent of the context, the days between the ends of a range its soft one, and today has a border.
+ */
+@import '../IconButton/style.css';
+@import '../../styles/shared/focus-ring.css';
+
+@layer ui.components {
+	.ui-calendar {
+		display: inline-block;
+		max-width: 100%;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-calendar__months {
+		display: flex;
+		column-gap: var(--ui-space-6);
+		row-gap: var(--ui-space-4);
+		flex-wrap: wrap;
+		align-items: flex-start;
+	}
+	.ui-calendar__month {
+		display: grid;
+		gap: var(--ui-space-2);
+	}
+	.ui-calendar__header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-1);
+	}
+	.ui-calendar__title {
+		flex: 1;
+		margin: 0;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+		line-height: inherit;
+		text-align: center;
+	}
+	/* The room of the button that the other month has, so both titles are centered alike. */
+	.ui-calendar__nav-spacer {
+		flex: none;
+		width: var(--ui-control-height-sm);
+		height: var(--ui-control-height-sm);
+	}
+	/* The arrows of the months point the way of the text. */
+	.ui-calendar__nav-icon:dir(rtl) {
+		scale: -1 1;
+	}
+	.ui-calendar__grid {
+		margin: 0;
+		border-collapse: separate;
+		border-spacing: 0;
+		padding: 0;
+	}
+	.ui-calendar__weekday {
+		padding: 0;
+		height: var(--ui-control-height-sm);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-xs);
+		line-height: inherit;
+		text-align: center;
+	}
+	/* A range is a band of the soft accent behind its days, rounded at its two ends and at the ends of each week. */
+	.ui-calendar__cell {
+		padding: 0;
+		text-align: center;
+
+		&[data-range] {
+			background-color: var(--ui-accent-3);
+		}
+		&[data-range='start'],
+		&[data-range='middle']:first-child {
+			border-start-start-radius: var(--ui-radius-md);
+			border-end-start-radius: var(--ui-radius-md);
+		}
+		&[data-range='end'],
+		&[data-range='middle']:last-child {
+			border-start-end-radius: var(--ui-radius-md);
+			border-end-end-radius: var(--ui-radius-md);
+		}
+	}
+	.ui-calendar__day {
+		display: inline-flex;
+		position: relative;
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		box-sizing: border-box;
+		margin: 0;
+		border: var(--ui-border-width) solid transparent;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0;
+		width: var(--ui-control-height-md);
+		height: var(--ui-control-height-md);
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-none);
+		font-family: var(--ui-font-sans);
+		font-variant-numeric: tabular-nums;
+
+		&:focus-visible {
+			z-index: 10;
+		}
+	}
+	@media (hover: hover) {
+		.ui-calendar__day:not([aria-disabled='true']):hover {
+			background-color: var(--ui-control-hover);
+		}
+	}
+	/* The order matters: a later state paints over an earlier one. */
+	.ui-calendar__day {
+		&[aria-disabled='true'] {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		&[data-in-range] {
+			background-color: transparent;
+			color: var(--ui-accent-11);
+		}
+	}
+	@media (hover: hover) {
+		.ui-calendar__day[data-in-range]:not([aria-disabled='true']):hover {
+			background-color: var(--ui-accent-4);
+		}
+	}
+	.ui-calendar__day {
+		&[data-outside] {
+			color: var(--ui-foreground-muted);
+		}
+		&[data-range-end] {
+			border-start-start-radius: 0;
+			border-end-start-radius: 0;
+		}
+		&[data-range-start] {
+			border-start-end-radius: 0;
+			border-end-end-radius: 0;
+		}
+		&[data-selected] {
+			border-color: transparent;
+			background-color: var(--ui-accent-9);
+			color: var(--ui-accent-contrast);
+		}
+	}
+	@media (hover: hover) {
+		.ui-calendar__day[data-selected]:not([aria-disabled='true']):hover {
+			background-color: var(--ui-accent-10);
+		}
+	}
+	.ui-calendar__day[data-today] {
+		border-color: var(--ui-border-strong);
+	}
+	.ui-calendar__empty {
+		display: block;
+		width: var(--ui-control-height-md);
+		height: var(--ui-control-height-md);
+	}
+
+	/*
+	 * Forced colors drop the backgrounds and paint every transparent border: the days hide theirs, the chosen ones and
+	 * those of a range are filled with the colors of a selection, and today keeps its border and is underlined too, since
+	 * it can be a chosen one.
+	 */
+	@media (forced-colors: active) {
+		.ui-calendar__day:not([data-today]) {
+			border-color: Canvas;
+		}
+		.ui-calendar__day:is([data-outside], [aria-disabled='true']) {
+			opacity: initial;
+			color: GrayText;
+		}
+		.ui-calendar__grid .ui-calendar__cell > .ui-calendar__day:is([data-selected], [data-in-range]) {
+			border-color: SelectedItem;
+			background-color: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+		.ui-calendar__day[data-today] {
+			text-decoration-line: underline;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-calendar__day {
+			transition: none;
+		}
+	}
+}

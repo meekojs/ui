@@ -7,6 +7,12 @@ import type { ModalDismissReason } from '../components/Modal/types'
 import { freezeDialog } from './frozen-dialog'
 import { animates, withViewTransition } from './view-transition'
 
+/**
+ * The classes of the <dialog> of <UIModal> (components/Modal/style.css), which the loader of a modal shares; the size
+ * and the surface go apart.
+ */
+export const modalClass = 'ui-component ui-modal ui-dialog ui-dialog-lock ui-dialog-page'
+
 export interface ModalDialogOptions {
 	closeOnEscape?: boolean
 	closeOnBackdrop?: boolean
@@ -14,14 +20,14 @@ export interface ModalDialogOptions {
 	beforeDismiss?: ((reason: ModalDismissReason) => boolean | Promise<boolean>) | undefined
 }
 
-const orderAttribute = 'data-meeko-ui-modal-order'
+const orderAttribute = 'data-ui-modal-order'
 /** On the dialog that is above the others: the one that paints the backdrop. */
-export const modalTopAttribute = 'data-meeko-ui-modal-top'
-const stateAttribute = 'data-meeko-ui-modal-state'
+export const modalTopAttribute = 'data-ui-modal-top'
+const stateAttribute = 'data-ui-modal-state'
 /** `loading` while only the backdrop and the spinner are in sight, `revealed` once the content has come in after it. */
-export const modalContentAttribute = 'data-meeko-ui-modal-content'
+export const modalContentAttribute = 'data-ui-modal-content'
 /** On the spinner of a dialog whose content loads. */
-export const modalSpinnerAttribute = 'data-meeko-ui-modal-spinner'
+export const modalSpinnerAttribute = 'data-ui-modal-spinner'
 const exitTypes = ['ui-modal-close']
 /** Where the backdrop and the spinner start from when they take over from the ones of the loader. */
 const backdropFrom = '--ui-modal-backdrop-from'
@@ -100,7 +106,7 @@ function syncBackdrop(document: Document): void {
 	for (const dialog of dialogs) {
 		const depth = Math.max(0, Math.min(2, active.length - 1 - active.indexOf(dialog)))
 		dialog.toggleAttribute(modalTopAttribute, dialog === top)
-		dialog.toggleAttribute('data-meeko-ui-modal-behind', dialog.open && dialog !== top)
+		dialog.toggleAttribute('data-ui-modal-behind', dialog.open && dialog !== top)
 		dialog.style.setProperty('--ui-modal-depth', String(depth))
 	}
 }
@@ -108,14 +114,14 @@ function syncBackdrop(document: Document): void {
 function releaseBackdrop(element: HTMLDialogElement): void {
 	element.removeAttribute(orderAttribute)
 	element.removeAttribute(modalTopAttribute)
-	element.removeAttribute('data-meeko-ui-modal-behind')
+	element.removeAttribute('data-ui-modal-behind')
 	for (const property of ['--ui-modal-depth', backdropFrom, spinnerFrom]) element.style.removeProperty(property)
 	syncBackdrop(element.ownerDocument)
 }
 
 /**
  * Controlador DOM montado sólo en navegador. El `<dialog>` nativo gestiona foco, inert y capa superior,
- * `closedby` el cierre con Esc o clic fuera y `Modal/theme.ts` la entrada con `@starting-style`; aquí quedan el modelo, la salida
+ * `closedby` el cierre con Esc o clic fuera y `styles/shared/dialog.css` la entrada con `@starting-style`; aquí quedan el modelo, la salida
  * con View Transition, el motivo de `dismiss`, el clic fuera donde `closedby` no llega y el fondo apilado.
  */
 export function mountModalDialog(element: HTMLDialogElement, open: Signal<boolean>, options: ModalDialogOptions, dismiss: (reason: ModalDismissReason) => void): { hold(): void; close(): Promise<void>; closeNow(): void; request(reason: ModalDismissReason, vetoed?: () => void): void | Promise<void>; dispose(): void } {

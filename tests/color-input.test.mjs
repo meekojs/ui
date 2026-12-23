@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { colorInputTheme } from '../dist/app/components/ColorInput/theme.js'
 import { colorSwatches, normalizeHex } from '../dist/app/utils/color-input.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/ColorInput/style.css')
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
@@ -52,7 +54,7 @@ test('SSR: <UIColorInput> is a native color field with the value of its model, w
 	assert.equal(radios(html).length, 0, 'no swatches, no group')
 	assert.doesNotMatch(html, /radiogroup/)
 	assert.doesNotMatch(html, /<button/, 'no clear button without clearable')
-	assert.ok(!classes(input).some((name) => name.includes('linear-gradient')), 'a color is not the stroke of «no color»')
+	assert.doesNotMatch(tags(html, /^<div/)[0], /\sdata-empty/, 'a color is not the stroke of «no color»')
 })
 
 test('SSR: a form sends the model, empty or not, through a hidden field; the picker and the swatches stay out of it', async (context) => {
@@ -97,9 +99,11 @@ test('SSR: a swatch that is not a hex color never reaches the style', async (con
 test('SSR: with no color the text says so, the picker draws the stroke and no swatch is checked', async (context) => {
 	const html = await page(context, `<Component model="color" bind:swatches="${swatches}" clearable />`, "const color = signal('')")
 	assert.match(html, /<span[^>]*>Sin color<\/span>/)
-	assert.ok(classes(picker(html)).some((name) => name.includes('linear-gradient')))
-	// Chromium paints the swatch with an inline style, which only an important declaration overrides.
-	assert.ok(classes(picker(html)).includes('[&amp;::-webkit-color-swatch]:bg-transparent!'))
+	assert.match(tags(html, /^<div/)[0], /\sdata-empty/)
+	const empty = '.ui-color-input[data-empty] .ui-color-input__picker'
+	assert.match(styleOf(sheet, empty)['background-image'], /^linear-gradient/)
+	// Chromium paints the swatch with an inline style: hiding it uncovers the stroke without `!important`.
+	assert.equal(styleOf(sheet, `${empty}::-webkit-color-swatch`).opacity, 'var(--ui-opacity-hidden)')
 	assert.ok(radios(html).every((radio) => !flag(radio, 'checked')))
 	assert.doesNotMatch(html, /<button/, 'there is nothing to clear')
 	const unknown = await page(context, '<Component model="color" />', "const color = signal('red')")
@@ -165,10 +169,10 @@ test('SSR: class goes to the row and ui to the slots', async (context) => {
 	assert.match(html, /class="[^"]*my-value[^"]*"/)
 })
 
-test('the recipe measures the box with the height of a control of its size, and has the slots of the component', () => {
-	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.ok(colorInputTheme({ size }).base().includes(`[--color-input-height:var(--ui-control-height-${size})]`), size)
-	const slots = colorInputTheme()
-	for (const slot of ['base', 'swatches', 'swatch', 'custom', 'pick', 'picker', 'value', 'clear']) assert.equal(typeof slots[slot], 'function', slot)
+test('the box and the swatches measure what a control of the size does', async (context) => {
+	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.ok(classes(tags(await page(context, `<Component size="${size}" />`), /^<div/)[0]).includes(`ui-size-${size}`), size)
+	assert.equal(styleOf(sheet, '.ui-color-input__custom')['min-height'], 'var(--_size-height)')
+	assert.equal(styleOf(sheet, '.ui-color-input__swatch').width, 'calc(var(--_size-height) - var(--ui-space-1))')
 })
 
 test('the texts are in every language of the package', () => {

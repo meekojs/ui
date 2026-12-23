@@ -5,17 +5,20 @@
 
 	import { useCurrentPlace } from '../../composables/useCurrentPlace'
 	import { uiTheme } from '../../utils/defaults'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 	import { isCurrentLink, itemKey, linkTarget, revealCurrentOnChange } from '../../utils/navigation'
 	import * as Badge from '../Badge/Index.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { navigationTabsTheme } from './theme'
 
 	const props = defineProps<UINavigationTabsProps>()
 
 	const theme = uiTheme('navigationTabs', () => props)
 
-	const emit = defineEmits<{ select: [event: MouseEvent, item: UINavigationTabsItem] }>()
+	const emit = defineEmits<{
+		/** Al pulsar un enlace; lleva el clic y la pestaña, y `preventDefault()` cancela la navegación. */
+		select: [event: MouseEvent, item: UINavigationTabsItem]
+	}>()
 
 	const text = uiMessages().navigationTabs
 	const root = useElementRef('root')
@@ -41,13 +44,15 @@
 		if (item) emit('select', event, item)
 	}
 
-	const classes = (): ReturnType<typeof navigationTabsTheme> => navigationTabsTheme({ layout: props.layout, radius: props.radius ?? theme.defaults?.radius })
+	const segmented = () => props.layout === 'segmented'
+	/** Only the track of `segmented` has a radius. */
+	const rootClass = () => (segmented() ? 'ui-navigation-tabs--layout-segmented ' + look(props, theme.defaults, { radius: 'lg' }) : 'ui-navigation-tabs--layout-underline')
 </script>
 
 <template>
 	<nav
 		ref:root
-		bind:class="classes().base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-navigation-tabs ui-scroll-fade-x', rootClass(), theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 		on:click="select"
 	>
@@ -56,7 +61,7 @@
 			each:as="item"
 			each:index="itemIndex"
 			each:key="itemKey(item, itemIndex)"
-			bind:class="classes().link({ class: theme.ui.link })"
+			bind:class="['ui-navigation-tabs__link ui-focus-ring ui-focus-ring--inset', theme.ui.link].filter(Boolean).join(' ')"
 			bind:link="linkTarget(item)"
 			bind:current="isCurrentLink(item, props.current) ? 'page' : undefined"
 		>
@@ -70,9 +75,9 @@
 			</Badge>
 		</ItemLink>
 		<span
-			if:when="props.layout !== 'segmented'"
+			if:when="!segmented()"
 			aria-hidden="true"
-			bind:class="classes().indicator({ class: theme.ui.indicator })"
+			bind:class="['ui-navigation-tabs__indicator', theme.ui.indicator]"
 		/>
 	</nav>
 </template>

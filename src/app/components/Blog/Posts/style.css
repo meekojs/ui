@@ -1,0 +1,153 @@
+@import '../../../styles/shared/blog-meta.css';
+
+/*
+ * The entries of a blog: rows with a line between them, so the list reads as an index, or cards in columns. How many
+ * columns there are depends on the width of the list, which an aside narrows. The link of each title covers its whole
+ * entry, which is what shows the focus.
+ */
+@layer ui.components {
+	/* The width is explicit: a container has none of its own, and a flex parent would measure it at zero. */
+	.ui-blog-posts {
+		container: ui-blog-posts / inline-size;
+		width: 100%;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-blog-posts__list {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: contents;
+		}
+	}
+	.ui-blog-posts--layout-grid > .ui-blog-posts__list {
+		gap: var(--ui-space-12) var(--ui-space-8);
+	}
+
+	.ui-blog-posts__item {
+		display: grid;
+		position: relative;
+		align-content: flex-start;
+		gap: var(--ui-space-4) var(--ui-space-8);
+		min-width: 0;
+
+		&:has(.ui-blog-posts__link:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: var(--ui-space-1);
+			border-radius: var(--ui-radius-md);
+		}
+	}
+	.ui-blog-posts--layout-list > .ui-blog-posts__list > li > .ui-blog-posts__item {
+		border-block-start: var(--ui-border-width) solid var(--ui-border);
+		padding-block: calc(var(--ui-space-1) * 7);
+	}
+	.ui-blog-posts--layout-list > .ui-blog-posts__list > li:first-child > .ui-blog-posts__item {
+		border-block-start-width: 0;
+		padding-block-start: 0;
+	}
+	.ui-blog-posts--layout-list > .ui-blog-posts__list > li:last-child > .ui-blog-posts__item {
+		padding-block-end: 0;
+	}
+
+	.ui-blog-posts__image {
+		display: block;
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		background-color: var(--ui-control);
+		aspect-ratio: 16 / 9;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+	}
+	.ui-blog-posts__text {
+		display: grid;
+		align-content: flex-start;
+		gap: var(--ui-space-2);
+		min-width: 0;
+	}
+	.ui-blog-posts__title {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-xl);
+		line-height: var(--ui-line-height-snug);
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.ui-blog-posts__link {
+		outline: none;
+		color: inherit;
+		text-decoration-line: none;
+		text-decoration-thickness: var(--ui-border-width);
+		text-underline-offset: var(--ui-space-1);
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			content: '';
+		}
+	}
+	.ui-blog-posts__description {
+		margin: 0;
+		max-width: var(--ui-prose-measure);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+		text-wrap: pretty;
+		overflow-wrap: anywhere;
+	}
+	.ui-blog-posts__item--featured > .ui-blog-posts__text {
+		> .ui-blog-posts__title {
+			font-size: var(--ui-font-size-3xl);
+			line-height: var(--ui-line-height-tight);
+		}
+		> .ui-blog-posts__description {
+			font-size: var(--ui-font-size-lg);
+			line-height: var(--ui-line-height-relaxed);
+		}
+	}
+	.ui-blog-posts--layout-grid > .ui-blog-posts__list > li > .ui-blog-posts__item--featured {
+		grid-column: 1 / -1;
+	}
+	.ui-blog-posts__empty {
+		margin: 0;
+		padding-block: var(--ui-space-8);
+		color: var(--ui-foreground-muted);
+	}
+
+	@media (hover: hover) {
+		.ui-blog-posts__item:hover .ui-blog-posts__link {
+			text-decoration-line: underline;
+		}
+	}
+
+	@container ui-blog-posts (width >= 36rem) {
+		.ui-blog-posts--layout-grid > .ui-blog-posts__list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		/* The image of a row goes to its end; it stays first in the document, before the text. */
+		.ui-blog-posts--layout-list > .ui-blog-posts__list > li > .ui-blog-posts__item:not(.ui-blog-posts__item--featured) {
+			&:has(> img) {
+				grid-template-columns: minmax(0, 1fr) auto;
+			}
+			> .ui-blog-posts__image {
+				order: 1;
+				width: calc(var(--ui-space-1) * 52);
+			}
+		}
+	}
+	@container ui-blog-posts (width >= 56rem) {
+		.ui-blog-posts--layout-grid > .ui-blog-posts__list {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.ui-blog-posts--layout-grid > .ui-blog-posts__list > li > .ui-blog-posts__item--featured {
+			align-items: center;
+
+			&:has(> img) {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+	}
+}

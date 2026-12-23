@@ -14,13 +14,15 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import { resizableAct, resizableCollapsed, resizableKeyAction, resizableNormalize, resizablePair, resizableParse, resizableRemember, resizableStep, resizableTemplate, resizableValues } from '../../utils/resizable'
-	import { resizableTheme } from './theme'
 
 	const { panels, orientation, step, storageKey, grip, disabled, style, ui: ownUi, class: ownClass, ...rest } = defineProps<UIResizableProps>()
 
 	const theme = uiTheme('resizable', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ change: [sizes: readonly number[]] }>()
+	const emit = defineEmits<{
+		/** Al soltar un separador o al moverlo con el teclado; lleva los tamaños de todos los paneles. */
+		change: [sizes: readonly number[]]
+	}>()
 
 	const model = defineModel<readonly number[] | undefined>('sizes', { default: undefined })
 
@@ -42,7 +44,6 @@
 
 	const layout = computed(() => orientation ?? theme.defaults?.orientation ?? 'horizontal')
 	const sizes = computed(() => resizableNormalize(model.value, panels))
-	const classes = computed(() => resizableTheme({ orientation: layout.value }))
 	const rootStyle = computed(() => [style, '--ui-resizable-template: ' + resizableTemplate(sizes.value)].filter(Boolean).join('; '))
 	const entries = computed(() => panels.map((panel, index) => ({ panel, index, last: index === panels.length - 1 })))
 
@@ -151,7 +152,7 @@
 	<div
 		ref:root
 		bind:data-orientation="layout.value"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-resizable', `ui-resizable--orientation-${layout.value}`, theme.ui.base, theme.class]"
 		bind:style="rootStyle.value"
 		bind="rest"
 	>
@@ -165,7 +166,7 @@
 				bind:data-panel="entry.panel.id"
 				bind:data-collapsed="collapsed(entry.index) ? 'true' : undefined"
 				bind:inert="collapsed(entry.index)"
-				bind:class="classes.value.panel({ class: theme.ui.panel })"
+				bind:class="['ui-resizable__panel', theme.ui.panel]"
 			>
 				<render
 					if:when="panelSnippets['panel-' + entry.panel.id]"
@@ -190,7 +191,7 @@
 				bind:aria-disabled="disabled ? 'true' : undefined"
 				bind:tabindex="ready.value && !disabled ? 0 : undefined"
 				bind:data-dragging="dragging.value === entry.index ? 'true' : undefined"
-				bind:class="classes.value.handle({ class: theme.ui.handle })"
+				bind:class="['ui-resizable__handle ui-focus-ring', theme.ui.handle]"
 				on:keydown="(event) => keydown(event, entry.index)"
 				on:pointerdown="(event) => pressed(event, entry.index)"
 				on:pointermove="moved"
@@ -201,7 +202,7 @@
 				<span
 					if:when="grip"
 					aria-hidden="true"
-					bind:class="classes.value.grip({ class: theme.ui.grip })"
+					bind:class="['ui-resizable__grip', theme.ui.grip]"
 				/>
 			</div>
 		</template>

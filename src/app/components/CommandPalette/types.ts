@@ -1,5 +1,4 @@
-import type { UIVariantSlots } from '../../types/theme'
-import type { commandPaletteTheme } from './theme'
+import type { UIParts } from '../../types/theme'
 
 /**
  * En qué punto está la búsqueda de `<UICommandPalette>`. El componente no busca: quien lo usa cambia
@@ -56,10 +55,23 @@ export interface CommandPaletteSnippets<T> {
 type CommandPaletteKey<T> = T extends object ? keyof T & string : never
 
 /**
- * Props de `<UICommandPalette>`, un diálogo de búsqueda con teclado. No sabe de dónde salen los
- * resultados: el padre lee el modelo `query`, busca donde quiera y le pasa `results` y `status`.
- * El modelo por defecto es la apertura; `query` y `active` son modelos con nombre. `ui` añade clases a
- * sus partes: `trigger`, `base` (el diálogo), `field`, `icon`, `input`, `close`, `status`, `list` y `row`.
+ * `<UICommandPalette>` es un diálogo de búsqueda que se maneja con el teclado, para saltar a una página o ejecutar una
+ * acción. Para elegir un valor de un formulario usa `<UICombobox>`.
+ *
+ * No busca: tú lees `model:query`, buscas donde quieras y le pasas `results` y `status`. El modelo por defecto la abre
+ * y `model:active` es la fila resaltada, que vuelve a la primera cuando cambian los resultados. No guarda nada en la
+ * URL. Se abre con su botón, con `Ctrl` o `⌘` + `K`, o con `/` si no se está escribiendo (`shortcut`). Sin JavaScript
+ * no se abre.
+ *
+ * Se ajusta con `--ui-command-width`, `--ui-command-max-height`, `--ui-command-offset` (la distancia al borde
+ * superior), `--ui-command-trigger-width`, `--ui-command-icon-size` y `--ui-command-icon-stroke`. En una pantalla
+ * estrecha el botón se queda en el icono, y ahí o en táctil el de cierre muestra un aspa en lugar de «Esc».
+ *
+ * **Accesibilidad.** Al abrirse, el foco va al campo, con su texto seleccionado, y no sale de él al recorrer la lista:
+ * las flechas arriba y abajo mueven la fila activa (`aria-activedescendant`), dando la vuelta en los extremos, y
+ * `Enter` la elige. `Esc` o un clic fuera la cierran y el foco vuelve a donde estaba. El campo es un `combobox` y la
+ * lista un `listbox`; el estado de la búsqueda y el número de resultados se anuncian.
+ *
  * @since 1.8.0
  * @example
  * ```html
@@ -74,7 +86,7 @@ type CommandPaletteKey<T> = T extends object ? keyof T & string : never
  * />
  * ```
  */
-export interface UICommandPaletteProps<T> extends UIVariantSlots<typeof commandPaletteTheme> {
+export interface UICommandPaletteProps<T> extends UIParts<'trigger' | 'base' | 'field' | 'icon' | 'input' | 'close' | 'status' | 'list' | 'row'> {
 	/** Las filas de primer nivel, en orden. */
 	readonly results: readonly T[]
 	/** Estado de la búsqueda; sin él, `ready` con resultados e `idle` sin ellos. */

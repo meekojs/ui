@@ -6,32 +6,49 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { nextTabbable, releaseFocus } from '../../utils/dismiss-focus'
+	import { look, surfaceClasses } from '../../utils/look'
 	import { trackSwipe } from '../../utils/swipe'
 	import { createToastStack, createToastTimer, toastDuration } from '../../utils/toast-timer'
 	import { withViewTransition } from '../../utils/view-transition'
-	import { paintedCustomSurface } from '../Card/theme'
 	import * as NoticeBody from '../internal/NoticeBody.meeko'
-	import { toastPlacement, toastTheme } from './theme'
 
 	/** `stack` and `entry` come from the host of <UIApp>: what its toasts share, and the ID of this one. Without them it is alone, as a popover. */
 	const props = defineProps<UIToastProps & { stack?: ToastStack; entry?: number }>()
 
 	const theme = uiTheme('toast', () => props)
 
-	const emit = defineEmits<{ dismiss: [] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando el aviso se cierra solo, con su botón o deslizándolo, después de su animación de salida. No se emite con
+		 * `remove()`, `clear()` ni al superar `toastMax`.
+		 */
+		dismiss: []
+	}>()
 
-	const snippets = defineSnippets<{ actions?: [] }>()
+	const snippets = defineSnippets<{
+		/** Los botones o enlaces del aviso, bajo el texto; sustituye a la prop `actions`. */
+		actions?: []
+	}>()
 
 	const element = useElementRef('element')
 
 	const hosted = computed(() => props.stack !== undefined)
-	const classes = computed(() => toastTheme({ variant: props.surface ? 'solid' : props.variant, color: props.color }))
+	// A custom `surface` is a solid of its own color. A neutral soft toast is the raised surface.
+	const paint = computed(() => {
+		const kind = props.surface ? 'solid' : (props.variant ?? 'soft')
+		const neutral = kind === 'soft' && (props.color ?? 'neutral') === 'neutral'
+		const painted = neutral ? { root: 'ui-surface-raised', content: undefined } : surfaceClasses(kind, 'custom')
+		return {
+			content: painted.content,
+			root: [look({ variant: kind, color: props.surface ? undefined : props.color }, undefined, { variant: 'soft', color: props.surface ? undefined : 'neutral' }), props.surface && 'ui-tone-custom ui-custom-paint', painted.root],
+		}
+	})
 	const visible = signal(true)
 	let stack: ToastStack | undefined
 	let timer: ToastTimer | undefined
 	let closing = false
 
-	const dismissOf = (toast: Element | null) => toast?.querySelector<HTMLElement>('[data-meeko-ui-message-dismiss]')
+	const dismissOf = (toast: Element | null) => toast?.querySelector<HTMLElement>('[data-ui-message-dismiss]')
 
 	/** Removing the toast would drop the focus on <body>: it goes to the next toast, back to where it was, or to what is left around. */
 	function passFocus(root: HTMLElement) {
@@ -54,7 +71,7 @@
 		closing = true
 		// The timer does not ask: it must not cut short a transition the user started, such as a navigation.
 		if ((document as { activeViewTransition?: unknown }).activeViewTransition) return finish()
-		element.value?.setAttribute('data-meeko-ui-toast-state', 'closing')
+		element.value?.setAttribute('data-ui-toast-state', 'closing')
 		withViewTransition(finish, { types: ['ui-toast-close'] })
 	}
 
@@ -102,7 +119,7 @@
 	<div
 		ref:element
 		if:when="visible.value"
-		bind:class="classes.value.base({ class: [hosted.value ? toastPlacement.hosted : toastPlacement.alone, props.surface ? paintedCustomSurface : undefined, theme.ui.base] })"
+		bind:class="['ui-component ui-toast ui-notice', hosted.value ? 'ui-toast--hosted' : 'ui-toast--alone', paint.value.root, theme.ui.base]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:popover="hosted.value ? undefined : 'manual'"
 		on:pointerenter="enter"
@@ -112,7 +129,7 @@
 	>
 		<NoticeBody
 			dismiss
-			bind:classes="classes.value"
+			bind:context="paint.value.content"
 			bind:ui="theme.ui"
 			bind:title="props.title ?? props.text"
 			bind:description="props.description"

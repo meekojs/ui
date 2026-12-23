@@ -5,9 +5,8 @@
 
 	import { useModalManager } from '../../../composables/useModal'
 	import { uiMessages } from '../../../utils/messages'
-	import { mountModalDialog, registerModalLoader } from '../../../utils/modal-dialog'
+	import { modalClass, mountModalDialog, registerModalLoader } from '../../../utils/modal-dialog'
 	import * as ModalSpinner from '../../internal/ModalSpinner.meeko'
-	import { modalTheme } from '../../Modal/theme'
 
 	/** A modal whose code is already here opens without it. */
 	const openDelay = 80
@@ -68,10 +67,10 @@
 <template>
 	<dialog
 		ref:dialog
-		data-meeko-ui-modal-content="loading"
+		data-ui-modal-content="loading"
 		closedby="any"
 		bind:aria-label="text.loading"
-		bind:class="modalTheme().base()"
+		bind:class="modalClass + ' ui-modal--size-md ui-surface-raised'"
 	>
 		<ModalSpinner if:when="open.value" />
 	</dialog>

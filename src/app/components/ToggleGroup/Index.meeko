@@ -2,7 +2,7 @@
 	// <UIToggleGroup>: toggle buttons that look like one piece, with the pattern of a toolbar of the APG: a `role="group"`
 	// of <button aria-pressed>, a single stop for Tab (roving tabindex) and the arrows of its orientation to move the
 	// focus. The model `value` is the value that is on (`single`) or the list of them (`multiple`). Each item is painted
-	// with the recipe of <UIToggle>; the group only joins them (ToggleGroup/theme). Before hydrating every item is a
+	// as a <UIToggle>; the group only joins them. Before hydrating every item is a
 	// stop of Tab and none can change; the roving starts when the script arrives.
 	import { computed, onMounted, signal } from '@meekojs/meeko'
 
@@ -10,16 +10,21 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { nextToggleGroupModel, toggleGroupKeyTarget, toggleGroupStop, toggleGroupValues } from '../../utils/toggle-group'
 	import * as Icon from '../internal/Icon.meeko'
-	import { toggleTheme } from '../Toggle/theme'
-	import { toggleGroupTheme } from './theme'
 
 	const props = defineProps<UIToggleGroupProps<Value, Type>>()
 
 	const theme = uiTheme('toggleGroup', () => props)
 
-	const emit = defineEmits<{ change: [value: ToggleGroupModel<Value, Type>] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando el lector pulsa un conmutador y cambia la elección; lleva el modelo nuevo: el valor o `undefined`, o la
+		 * lista con `type="multiple"`.
+		 */
+		change: [value: ToggleGroupModel<Value, Type>]
+	}>()
 
 	const model = defineModel<ToggleGroupModel<Value, Type>>('value', { default: undefined as unknown as ToggleGroupModel<Value, Type> })
 
@@ -38,7 +43,11 @@
 		size: props.size ?? theme.defaults?.size,
 		radius: props.radius ?? theme.defaults?.radius,
 	}))
-	const classes = computed(() => toggleGroupTheme({ orientation: props.orientation, ...choice.value }))
+	const classes = computed(() => {
+		const vertical = props.orientation === 'vertical'
+		// `underline` does not join its items: they are tabs without panels.
+		return ['ui-component ui-toggle-group', choice.value.variant === 'underline' ? ['ui-toggle-group--variant-underline', { 'ui-toggle-group--orientation-vertical': vertical }] : ['ui-joined', { 'ui-joined--vertical': vertical }]]
+	})
 
 	const on = computed(() => toggleGroupValues<Value>(model.value))
 	const pressed = (item: UIToggleGroupItem<Value>): boolean => on.value.includes(item.value)
@@ -54,9 +63,17 @@
 	}
 	/** With `iconOnly` an item with an icon is a square named by its label; one without it keeps its text. */
 	const iconOnly = (item: UIToggleGroupItem<Value>): boolean => props.iconOnly === true && path(item) !== undefined && !snippets.item
-	// `underline` is a look of the group, not of a button: its items are `ghost` buttons that the group strips of their background.
-	const itemChoice = computed(() => ({ ...choice.value, variant: choice.value.variant === 'underline' ? ('ghost' as const) : choice.value.variant }))
-	const itemClass = (item: UIToggleGroupItem<Value>): string => toggleTheme({ ...itemChoice.value, iconOnly: iconOnly(item), class: classes.value.item({ class: theme.ui.item }) })
+	const itemClass = (item: UIToggleGroupItem<Value>): string =>
+		[
+			buttonClass,
+			// `underline` is a look of the group, not of a button: its items are `ghost` buttons that the group strips of their background.
+			look({ ...choice.value, variant: choice.value.variant === 'underline' ? 'ghost' : choice.value.variant }, undefined, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }),
+			'ui-toggle-group__item',
+			iconOnly(item) && 'ui-button--icon',
+			theme.ui.item,
+		]
+			.filter(Boolean)
+			.join(' ')
 
 	function choose(item: UIToggleGroupItem<Value>): void {
 		if (disabled(item)) return
@@ -82,7 +99,7 @@
 		bind:id="props.id"
 		bind:aria-label="props.label"
 		bind:aria-labelledby="props.labelledBy"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="[classes.value, theme.ui.base, theme.class]"
 		on:keydown="keydown"
 	>
 		<button
@@ -107,12 +124,12 @@
 				<Icon
 					if:when="path(item) !== undefined"
 					bind:path="path(item) ?? ''"
-					bind:class="classes.value.icon({ class: theme.ui.icon })"
+					bind:class="['ui-toggle-group__icon', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
 				<span if:when="!iconOnly(item)">{item.label}</span>
 				<span
 					if:when="item.count !== undefined"
-					bind:class="classes.value.count({ class: theme.ui.count })"
+					bind:class="['ui-toggle-group__count', theme.ui.count]"
 					>{item.count}</span
 				>
 			</template>

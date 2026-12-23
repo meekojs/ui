@@ -1,15 +1,16 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { attachmentGroupTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
- * Props de `<UIAttachmentGroup>`, la lista de adjuntos `<UIAttachment>`: un `<ul role="list">` cuyos adjuntos son `<li>`.
- * `layout` elige `list` (una columna), `grid` (una rejilla de columnas de `--ui-attachment-grid-min` o más, en la que
- * las tarjetas ocupan toda su columna) o `scroll` (una fila que se desplaza hacia los lados dentro de un
- * `<UIScrollArea>`, con cada adjunto de `--ui-attachment-scroll-width`; el teclado la desplaza porque dentro hay
- * botones y enlaces, o con las flechas si el navegador hace enfocables las cajas que desplazan). Cada adjunto lleva
- * `as="li"`. Los demás atributos, como `id` o `aria-label`, llegan al `<ul>`.
+ * La lista de adjuntos `<UIAttachment>`. `layout` los pone en una columna (`list`), en una rejilla (`grid`) o en una
+ * fila que se desplaza de lado (`scroll`). Cada adjunto lleva `as="li"`.
+ *
+ * **Accesibilidad.** Es un `<ul role="list">`: nómbralo con `aria-label` si hace falta. Al quitar el adjunto que tiene
+ * el foco, éste pasa al siguiente, al anterior o a la lista. Los demás atributos llegan al `<ul>`.
+ *
+ * El ancho mínimo de una columna de la rejilla sale de `--ui-attachment-grid-min`, y el de cada adjunto en fila, de
+ * `--ui-attachment-scroll-width`.
  *
  * @since 1.15.0
  * @example
@@ -21,8 +22,8 @@ import type { attachmentGroupTheme } from './theme'
  * ```
  */
 export type UIAttachmentGroupProps = Omit<ElementAttributes<'ul'>, 'class'> &
-	UIThemeProps<
-		typeof attachmentGroupTheme,
+	UIPartProps<
+		'base' | 'scroller',
 		{
 			/** Disposición: `list`, una columna, `grid`, una rejilla, o `scroll`, una fila que desplaza; `"list"` por defecto. */
 			readonly layout?: 'list' | 'grid' | 'scroll'

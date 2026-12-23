@@ -1,7 +1,8 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { aspectRatioTheme, UIAspectRatioRadius } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
 
-export type { UIAspectRatioRadius }
+/** Radio de la caja de un `UIAspectRatio`, de `none` a `full`. */
+export type UIAspectRatioRadius = UIRadius
 
 /**
  * Snippets de `<UIAspectRatio>`.
@@ -18,14 +19,20 @@ export interface AspectRatioSnippets {
 }
 
 /**
- * Props de `<UIAspectRatio>`, una caja con el `aspect-ratio` de CSS: su alto sigue a su ancho. La imagen, el vídeo o
- * el iframe que lleva dentro llena la caja con `object-fit: cover`. No usa JavaScript. `ui` añade clases a su slot: `base`.
+ * Caja cuyo alto sigue a su ancho en la proporción que indiques, para que una imagen, un vídeo o un iframe ocupen su
+ * sitio antes de cargar y la página no salte.
+ *
+ * Usa el `aspect-ratio` de CSS, así que funciona igual sin JavaScript. Lo que lleva dentro llena la caja con
+ * `object-fit: cover`: una imagen con otra proporción se recorta.
+ *
+ * **Accesibilidad.** Es un `<div>` sin papel ni nombre: el texto alternativo de la imagen o el `title` del iframe los
+ * pone el contenido.
  *
  * @since 1.15.0
  * @example `<UIAspectRatio ratio="16/9"><img src="/foto.webp" alt="Una foto" /></UIAspectRatio>`
  */
-export type UIAspectRatioProps = UIThemeProps<
-	typeof aspectRatioTheme,
+export type UIAspectRatioProps = UIPartProps<
+	'base',
 	{
 		/** Proporción ancho/alto, como número (`1.5`) o como fracción (`"16/9"`); `"16/9"` por defecto. */
 		ratio?: number | `${number}/${number}`

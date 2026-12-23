@@ -46,7 +46,7 @@ const probes = `<script lang="ts">
 <template>
 	<div bind:data-probes="props.id" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
 		<span>Texto</span>
-		<span class="text-ui-muted">Secundario</span>
+		<span style="color: var(--ui-foreground-muted)">Secundario</span>
 		<UIButton size="sm" color="auto" variant="solid">solid</UIButton>
 		<UIButton size="sm" color="auto" variant="soft">soft</UIButton>
 		<UIButton size="sm" color="auto" variant="outline">outline</UIButton>

@@ -1,0 +1,21 @@
+/*
+ * `surface`, a CSS color of the instance in --ui-surface-source, on a component that becomes that color.
+ *
+ * - A painted surface (a card, an alert, a toast), whatever its `variant` and `color`: the root takes
+ *   `ui-tone-custom ui-custom-paint` and is painted as a solid of that tone (`surfaceClasses('solid', 'custom')`).
+ * - Only its background and text (a modal, a popover, a table): the element takes `ui-surface ui-custom-surface`,
+ *   which replaces its tone and its neutral surface class.
+ */
+@layer ui.pieces {
+	.ui-custom-paint {
+		--ui-tone-source: var(--ui-surface-source);
+	}
+}
+
+/* Over the background and the text that the sheet of the component gives that element, under a utility of the app. */
+@layer ui.compose {
+	.ui-custom-surface {
+		background-color: var(--ui-surface);
+		color: var(--ui-foreground);
+	}
+}

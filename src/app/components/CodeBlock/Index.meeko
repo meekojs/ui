@@ -10,28 +10,34 @@
 	import { icons } from '../../utils/icons'
 	import { uiMessages } from '../../utils/messages'
 	import * as Icon from '../internal/Icon.meeko'
-	import { codeBlockCopy, codeBlockMode, codeBlockTheme, codeBlockTone } from './theme'
 
 	const props = defineProps<UICodeBlockProps>({ mode: 'code' })
 
 	const theme = uiTheme('codeBlock', () => props)
 
-	const emit = defineEmits<{ copy: [value: string]; copyError: [error: unknown] }>()
+	const emit = defineEmits<{
+		/** Después de copiar al portapapeles con el botón; lleva el texto copiado. */
+		copy: [value: string]
+		/** Cuando el botón no consigue copiar; lleva el error. */
+		copyError: [error: unknown]
+	}>()
 
-	const snippets = defineSnippets<{ default?: [] }>()
+	const snippets = defineSnippets<{
+		/** Marcado propio en lugar del `<pre>` de `code`; no se pinta si hay `html`. */
+		default?: []
+	}>()
 
 	const text = uiMessages().code
 	const root = useElementRef('root')
 
 	const ready = signal(false)
-	/** The key of `codeBlockCopy` that colors the button for each state of the copy. */
-	const copyTone = { idle: 'idle', copied: 'done', failed: 'error' } as const
+	/** The class and the tone of the button for each state of the copy. */
+	const copyLooks = { idle: 'ui-code-block__copy--state-idle', copied: 'ui-tone-success ui-code-block__copy--state-done', failed: 'ui-tone-danger ui-code-block__copy--state-error' } as const
 	const { state, copy: copyWithFeedback } = useCopyFeedback()
 
-	const classes = codeBlockTheme()
-	const tone = computed(() => codeBlockTone[props.verdict ?? 'none'])
+	const verdictTone = computed(() => (props.verdict === 'good' ? 'ui-tone-success ui-code-block--verdict' : props.verdict === 'bad' ? 'ui-tone-danger ui-code-block--verdict' : ''))
 	// A verdict's header keeps its own color; otherwise the button says its state with it.
-	const copyColor = computed(() => (props.verdict ? codeBlockCopy.verdict : codeBlockCopy[copyTone[state.value]]))
+	const copyLook = computed(() => (props.verdict ? '' : copyLooks[state.value]))
 	const showsCopy = computed(() => props.copy ?? props.mode !== 'log')
 	const showsHead = computed(() => showsCopy.value || props.label !== undefined || props.lang !== undefined || props.verdict !== undefined)
 	const name = computed(() => props.label ?? props.lang ?? (props.mode === 'log' ? text.log : text.label))
@@ -53,16 +59,16 @@
 <template>
 	<figure
 		ref:root
-		bind:class="classes.base({ class: [tone.value.base, theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-code-block ui-prose-block ui-surface-neutral', verdictTone.value, props.wrap && 'ui-code-block--wrap', theme.ui.base, theme.class]"
 	>
 		<figcaption
 			if:when="showsHead.value"
 			data-pagefind-ignore
-			bind:class="classes.head({ class: [tone.value.head, theme.ui.head] })"
+			bind:class="['ui-code-block__head', theme.ui.head]"
 		>
 			<span
 				if:when="props.verdict"
-				bind:class="classes.verdict({ class: theme.ui.verdict })"
+				bind:class="['ui-code-block__verdict', theme.ui.verdict]"
 			>
 				<Icon
 					size="sm"
@@ -71,19 +77,19 @@
 			>
 			<span
 				if:when="props.label"
-				bind:class="classes.label({ class: [tone.value.label, theme.ui.label] })"
+				bind:class="['ui-code-block__label', theme.ui.label]"
 				bind:lang="props.labelLang"
 				>{props.label}</span
 			>
 			<span
 				if:when="props.lang"
-				bind:class="classes.lang({ class: theme.ui.lang })"
+				bind:class="['ui-code-block__lang', theme.ui.lang]"
 				>{props.lang}</span
 			>
 			<button
 				if:when="showsCopy.value"
 				type="button"
-				bind:class="classes.copy({ class: [copyColor.value, ready.value ? undefined : codeBlockCopy.waiting, theme.ui.copy] })"
+				bind:class="['ui-code-block__copy ui-focus-ring ui-focus-ring--inset', copyLook.value, !ready.value && 'ui-code-block__copy--waiting', theme.ui.copy]"
 				bind:lang="props.uiLang"
 				bind:aria-label="props.copyAriaLabel"
 				on:click="copy"
@@ -91,7 +97,7 @@
 			>
 			<span
 				if:when="showsCopy.value"
-				class="sr-only"
+				class="ui-sr-only"
 				role="status"
 				bind:lang="props.uiLang"
 				>{state.value === 'idle' ? '' : copyState.value}</span
@@ -99,19 +105,19 @@
 		</figcaption>
 		<div
 			if:when="props.html"
-			bind:class="classes.content({ wrap: props.wrap, class: theme.ui.content })"
+			bind:class="['ui-code-block__content', theme.ui.content]"
 			html="props.html"
 		/>
 		<div
 			if:when="!props.html && snippets.default"
-			bind:class="classes.content({ wrap: props.wrap, class: theme.ui.content })"
+			bind:class="['ui-code-block__content', theme.ui.content]"
 		>
 			<render snippet="snippets.default" />
 		</div>
 		<pre
 			if:when="!props.html && !snippets.default"
 			tabindex="0"
-			bind:class="classes.code({ wrap: props.wrap, class: [codeBlockMode[props.mode ?? 'code'], theme.ui.code] })"
+			bind:class="['ui-code-block__code ui-focus-ring ui-focus-ring--inset', props.mode === 'log' && 'ui-code-block__code--mode-log', theme.ui.code]"
 			bind:lang="props.textLang"
 			bind:role="props.mode === 'log' ? 'log' : undefined"
 			bind:aria-label="name.value"

@@ -1,0 +1,17 @@
+/* The main region of a page. It takes the focus of the skip link, so it draws no ring of its own. */
+@layer ui.components {
+	.ui-page {
+		width: 100%;
+		min-width: 0;
+
+		&:focus {
+			outline-style: none;
+		}
+	}
+	.ui-page--fill {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+}

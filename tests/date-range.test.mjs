@@ -11,6 +11,7 @@ import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { builtinMessages, resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { importMeeko, meekoUrl, tsc } from '../scripts/meeko-package.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
@@ -247,13 +248,15 @@ test('UIDateRange renders on the server without reading the clock: a named group
 			['hasta', '2026-11-24', true],
 		],
 	)
-	for (const name of ['bg-ui-field', 'border-ui-border-strong']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
-	assert.ok(classes(fields[1]).includes('pe-(--ui-control-height-md)'), 'the last field leaves room for the button')
+	for (const name of ['ui-input', 'ui-variant-outline', 'ui-tone-neutral']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
+	assert.ok(classes(fields[1]).includes('ui-date-range__input--last'), 'the last field leaves room for the button')
+	assert.equal(styleOf(await sheetRules('components/DateRange/style.css'), '.ui-input.ui-date-range__input--last')['padding-inline-end'], 'var(--_size-height)')
 	// The button opens a popover with the shortcuts and a calendar of two months in range mode.
 	const trigger = tags(html, /data-date-range-trigger/)[0]
 	assert.equal(attribute(trigger, 'aria-label'), 'Elegir periodo')
 	assert.equal(attribute(trigger, 'aria-haspopup'), 'dialog')
-	assert.match(attribute(trigger, 'class'), /\binvisible\b/, 'it waits for the script')
+	assert.match(trigger, /\sdata-waiting/, 'it waits for the script')
+	assert.equal(styleOf(await sheetRules('components/Input/style.css'), '.ui-input__toggle[data-waiting]').visibility, 'hidden')
 	assert.equal(attribute(tags(html, /role="dialog"/)[0], 'aria-label'), 'Calendario del periodo')
 	assert.equal(tags(html, /role="grid"/).length, 2)
 	assert.equal(attribute(tags(html, /role="grid"/)[0], 'aria-multiselectable'), 'true')
@@ -296,7 +299,7 @@ test('an invalid range marks its dates and describes them with a message; a date
 	assert.match(order, /role="alert"[^>]*>\s*La fecha «Desde» no puede ser posterior a la fecha «Hasta»\.\s*<\/p>/)
 	for (const field of fieldsOf(order)) assert.equal(attribute(field, 'aria-invalid'), 'true')
 	assert.ok(tags(order, /role="spinbutton"/).every((segment) => attribute(segment, 'aria-describedby') === `help ${id}`))
-	assert.ok(classes(fieldsOf(order)[0]).includes('aria-[invalid=true]:border-ui-invalid'), 'the look of an invalid field')
+	assert.ok(classes(fieldsOf(order)[0]).includes('ui-input'), 'the look of an invalid field, which the sheet of <UIInput> reads from aria-invalid')
 	const long = await render(context, `<UIDateRange bind:maxDays="366" model:from="signal('2024-01-01')" model:to="signal('2025-01-01')" />`)
 	assert.match(long, /El rango no puede tener más de 366 días\./)
 	const below = await render(context, `<UIDateRange min="2026-01-01" model:from="signal('2025-12-31')" />`)

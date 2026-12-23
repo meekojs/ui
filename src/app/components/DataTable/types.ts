@@ -1,7 +1,6 @@
 import type { UIDensity } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { TableCellValue, TableRowKey } from '../Table/types'
-import type { dataTableTheme } from './theme'
 
 /**
  * El valor con que una columna se ordena: un número, un texto, una fecha o un booleano; `null` y `undefined` van siempre
@@ -84,19 +83,26 @@ export interface DataTableSort<T extends object = object> {
 export type DataTableRowId = string | number
 
 /**
- * Props de `<UIDataTable>`, una tabla de datos sobre `<UITable>`: ordenación, filtro de texto, selección de filas,
- * paginación y columnas ocultables. Los estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter`
- * (el texto), `model:selected` (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas
- * ocultas). Con `manual`, la tabla no ordena, filtra ni pagina nada: pinta `rows` tal cual, usa `total` para el recuento y
- * deja que quien la usa reaccione a los modelos, por ejemplo con una consulta al servidor. `ui` añade clases a sus slots:
- * `base`, `toolbar`, `filter`, `tools`, `table`, `bodyRow`, `rowButton`, `sortButton`, `sortIcon`, `selectLabel`, `select`, `columns`, `column`,
- * `footer`, `selection` y `pagination`.
+ * Tabla de datos sobre `<UITable>`, con ordenación, filtro de texto, selección de filas, paginación y columnas
+ * ocultables. Si sólo vas a mostrar filas, usa `<UITable>`.
  *
- * Sus snippets son los de `<UITable>` con las claves de la fila: `cell-<clave>` y `header-<clave>` pintan la celda o el
- * texto de la cabecera de una columna (el valor tiene el tipo de su propiedad), `cell` y `header` los de cualquier
- * columna, `actions` pinta una última columna con las acciones de cada fila, `toolbar` añade controles a la barra,
- * `empty` y `caption` son los de `<UITable>` y `loading` sustituye a las filas esqueleto que se pintan sin filas mientras `loading`.
- * Con `on:rowClick` cada fila se pulsa, como en `<UITable>`: un botón en la celda del encabezado de fila, estirado sobre ella.
+ * Los estados son modelos: `model:sort` (`{ key, direction }` o `null`), `model:filter` (el texto), `model:selected`
+ * (los ids de `rowKey`), `model:page` (desde 1) y `model:hidden` (las claves de las columnas ocultas). Ninguno va en la
+ * URL: enlázalos tú si quieres conservarlos. Sin JavaScript se ve la primera página con el orden inicial. Con `manual`
+ * la tabla no ordena, filtra ni pagina: pinta `rows` tal cual, cuenta con `total` y deja que reacciones a los modelos,
+ * por ejemplo con una consulta al servidor.
+ *
+ * El filtro ignora mayúsculas y acentos, busca cada palabra en las columnas visibles y la selección cuenta sobre todas
+ * las filas, también las que el filtro esconde. No se puede ocultar la última columna visible, y ocultar la columna
+ * ordenada quita el orden.
+ *
+ * **Accesibilidad.** Una cabecera ordenable es un botón, que pasa de ascendente a descendente y a sin orden, y su
+ * columna lleva `aria-sort`. Cada casilla se nombra con su fila, la cabecera marca las filas de la página y el recuento
+ * de seleccionadas se anuncia. Con colores forzados la fila elegida se sigue distinguiendo. Al ordenar en el navegador
+ * las filas se desplazan a su sitio, salvo que se pida menos movimiento.
+ *
+ * En pantallas estrechas la barra de herramientas pasa a varias líneas y la tabla se desplaza en horizontal. No tiene
+ * variables `--ui-data-table-*` propias: el aspecto de las celdas es el de `<UITable>`.
  *
  * @since 1.15.0
  * @example
@@ -113,8 +119,8 @@ export type DataTableRowId = string | number
  * />
  * ```
  */
-export type UIDataTableProps<T extends object> = UIThemeProps<
-	typeof dataTableTheme,
+export type UIDataTableProps<T extends object> = UIPartProps<
+	'base' | 'toolbar' | 'filter' | 'tools' | 'table' | 'bodyRow' | 'rowButton' | 'sortButton' | 'sortIcon' | 'selectLabel' | 'select' | 'columns' | 'column' | 'footer' | 'selection' | 'pagination',
 	{
 		/** Filas de datos; con `manual`, sólo las de la página actual. */
 		rows: readonly T[]
@@ -132,7 +138,9 @@ export type UIDataTableProps<T extends object> = UIThemeProps<
 		density?: UIDensity
 		/** Distribución nativa o en cuadrícula, como en `<UITable>`. */
 		layout?: 'grid' | 'native'
-		/** Texto sin filas; con un filtro activo, por defecto, el de «ningún resultado». */
+		/**
+		 * Texto sin filas; sin él, el de tabla vacía, o el de «ningún resultado» con un filtro activo y sin `manual`.
+		 */
 		emptyText?: string
 		/**
 		 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) para la tabla; véase
@@ -169,8 +177,8 @@ export type UIDataTableProps<T extends object> = UIThemeProps<
 		 */
 		loading?: boolean
 		/**
-		 * El nombre de una fila: el de su casilla («Seleccionar Ana») y el de su botón con `on:rowClick` («Ver Ana»,
-		 * si lo escribes así); por defecto, el texto de su primera columna visible.
+		 * El nombre de una fila: el de su casilla («Seleccionar Ana») y el de su botón con `on:rowClick`; por defecto, el
+		 * texto de la columna con `rowHeader` o, sin ella, el de la primera visible.
 		 *
 		 * @since 2.2.0 también nombra el botón de la fila.
 		 */

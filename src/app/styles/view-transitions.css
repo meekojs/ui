@@ -1,14 +1,13 @@
 /*
  * The View Transitions of UI: the pseudo-elements of the document (`::view-transition-*`), which no component
- * can reach with its utilities, and their keyframes. Each component names its elements only during its own type
- * (`html:active-view-transition-type(<type>)`, in its theme.ts), so a rule here applies to its transition and to no
+ * can reach from its own sheet, and their keyframes. Each component names its elements only during its own type
+ * (`html:active-view-transition-type(<type>)`, in its style.css), so a rule here applies to its transition and to no
  * other. With `prefers-reduced-motion: reduce` there is no transition to style: utils/view-transition.ts, and the
- * router for `meeko-route`, apply the change without one. The rules keep the order they had in the sheets of each
- * component, in the layer components (components.css).
+ * router for `meeko-route`, apply the change without one.
  */
 
 /*
- * <UIModal> (Modal/theme.ts): its exit. Modal/theme names the closing dialog `ui-modal` only during this type, and
+ * <UIModal>: its exit. Modal/style.css names the closing dialog `ui-modal` only during this type, and
  * <UICommandPalette> shares it.
  */
 html:active-view-transition-type(ui-modal-close)::view-transition-group(root) {
@@ -24,7 +23,7 @@ html:active-view-transition-type(ui-modal-close)::view-transition-old(ui-modal) 
 	}
 }
 
-/* <UIDrawer> leaves with the View Transition of <UIModal>: Drawer/theme.ts names the panel by the edge it
+/* <UIDrawer> leaves with the View Transition of <UIModal>: Drawer/style.css names the panel by the edge it
    leaves through, only during this type. No `display` or `overlay allow-discrete`: they would keep it in
    the new capture. */
 html:active-view-transition-type(ui-modal-close)::view-transition-old(ui-drawer-left) {
@@ -44,7 +43,7 @@ html:active-view-transition-type(ui-modal-close)::view-transition-old(ui-drawer-
 	}
 }
 
-/* The indicator of <UINavigationTabs> (NavigationTabs/theme.ts) moves with the View Transition of a navigation. */
+/* The indicator of <UINavigationTabs> moves with the View Transition of a navigation. */
 @supports (anchor-name: --tabs-current) {
 	html:active-view-transition-type(meeko-route)::view-transition-group(ui-navigation-tabs-indicator) {
 		animation-duration: var(--ui-duration-slow);
@@ -53,7 +52,7 @@ html:active-view-transition-type(ui-modal-close)::view-transition-old(ui-drawer-
 }
 
 /*
- * <UITabs> (Tabs/theme.ts): a change of tab. Only the indicator moves, and Tabs/theme names it only in the group
+ * <UITabs>: a change of tab. Only the indicator moves, and Tabs/style.css names it only in the group
  * that changed; the rest of the page does not animate.
  */
 html:active-view-transition-type(ui-tab)::view-transition-group(ui-tabs-indicator) {
@@ -76,8 +75,8 @@ html:active-view-transition-type(ui-theme)::view-transition-group(root) {
 	animation-timing-function: var(--ui-ease-out);
 }
 
-/* <UIToast> (Toast/theme.ts): its exit, toward the end of the line, by its button, its timer or a drag (utils/swipe.ts),
-   from where the finger let go. Toast/theme.ts names it by the side it leaves through, only during this type. A toast
+/* <UIToast>: its exit, toward the end of the line, by its button, its timer or a drag (utils/swipe.ts),
+   from where the finger let go. Toast/style.css names it by the side it leaves through, only during this type. A toast
    closes by itself at any moment, so its exit must not cost the click that lands on the page. */
 html:active-view-transition-type(ui-toast-close)::view-transition {
 	pointer-events: none;
@@ -105,7 +104,7 @@ html:active-view-transition-type(ui-toast-close)::view-transition-old(ui-toast-l
 }
 
 /*
- * <UIDataTable> (DataTable/theme.ts): sorting a column. Its rows (`match-element`, a name for each row without
+ * <UIDataTable>: sorting a column. Its rows (`match-element`, a name for each row without
  * writing one) slide to their new place, only in the table that sorts; the rest of the page does not animate, as with
  * `ui-tab`. In a browser without `match-element` no row is named, and the rows change at once. The clicks reach the page
  * meanwhile: the header is pressed several times in a row to go round its orders.

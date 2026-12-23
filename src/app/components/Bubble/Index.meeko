@@ -1,5 +1,5 @@
 <script lang="ts">
-	// <UIBubble>: the visible surface of a message. It only paints (Bubble/theme); the semantics of the message are
+	// <UIBubble>: the visible surface of a message. It only paints (style.css); the semantics of the message are
 	// <UIMessage>. With `collapsible`, the content folds to `maxLines` lines when it is longer, and a button unfolds it.
 	// The fold needs the size of the text, which only a browser knows: on the server, and without the script, the
 	// content is shown whole and there is no button, so nothing is ever hidden from someone who cannot unfold it.
@@ -9,13 +9,15 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { uiMessages } from '../../utils/messages'
-	import { bubbleClamped, bubbleReacted, bubbleTheme } from './theme'
 
 	const { variant, align, collapsible, maxLines, moreLabel, lessLabel, style, ui: ownUi, class: ownClass, ...rest } = defineProps<UIBubbleProps>()
 
 	const theme = uiTheme('bubble', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ toggle: [expanded: boolean] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el botón que despliega o pliega; lleva `true` si queda desplegada. */
+		toggle: [expanded: boolean]
+	}>()
 
 	const snippets = defineSnippets<BubbleSnippets>()
 
@@ -28,7 +30,23 @@
 	const expanded = signal(false)
 
 	const folded = computed(() => Boolean(collapsible) && overflowing.value && !expanded.value)
-	const classes = computed(() => bubbleTheme({ variant: variant ?? theme.defaults?.variant, align: align ?? theme.defaults?.align }))
+	/*
+	 * A painted bubble is a surface (styles/surfaces.css): its root only paints itself with its tone and the elements inside
+	 * it declare the context again, so that the text, the links and the code of a `primary` one keep their contrast.
+	 */
+	const paints = {
+		primary: { tone: 'ui-tone-primary', family: 'solid' },
+		soft: { tone: 'ui-tone-neutral', family: 'soft' },
+		danger: { tone: 'ui-tone-danger', family: 'soft' },
+	} as const
+	const look = computed(() => {
+		const value = variant ?? theme.defaults?.variant ?? 'default'
+		const paint = value in paints ? paints[value as keyof typeof paints] : undefined
+		return {
+			root: [`ui-bubble--variant-${value}`, `ui-bubble--align-${align ?? theme.defaults?.align ?? 'start'}`, paint && `${paint.tone} ui-paint-${paint.family}`],
+			context: paint && `ui-context-${paint.family}`,
+		}
+	})
 	const rootStyle = computed(() => [style, maxLines === undefined ? undefined : '--ui-bubble-lines: ' + Math.max(1, Math.floor(maxLines))].filter(Boolean).join('; ') || undefined)
 
 	function toggle(): void {
@@ -57,14 +75,15 @@
 
 <template>
 	<div
-		bind:class="classes.value.base({ class: [snippets.reactions ? bubbleReacted : undefined, theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-bubble', ...look.value.root, { 'ui-bubble--reactions': Boolean(snippets.reactions) }, theme.ui.base, theme.class]"
 		bind:style="rootStyle.value"
 		bind="rest"
 	>
 		<div
 			ref:content
 			bind:id="contentId"
-			bind:class="classes.value.content({ class: [folded.value ? bubbleClamped : undefined, theme.ui.content] })"
+			bind:data-clamped="folded.value ? '' : undefined"
+			bind:class="['ui-bubble__content', look.value.context, theme.ui.content]"
 		>
 			<render snippet="snippets.default" />
 		</div>
@@ -73,14 +92,14 @@
 			type="button"
 			bind:aria-expanded="expanded.value ? 'true' : 'false'"
 			bind:aria-controls="contentId"
-			bind:class="classes.value.toggle({ class: theme.ui.toggle })"
+			bind:class="['ui-bubble__toggle ui-focus-ring', look.value.context, theme.ui.toggle]"
 			on:click="toggle"
 		>
 			{expanded.value ? (lessLabel ?? text.less) : (moreLabel ?? text.more)}
 		</button>
 		<div
 			if:when="snippets.reactions"
-			bind:class="classes.value.reactions({ class: theme.ui.reactions })"
+			bind:class="['ui-bubble__reactions', theme.ui.reactions]"
 		>
 			<render snippet="snippets.reactions" />
 		</div>

@@ -1,9 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
+import type { UIPartProps } from '../../../types/theme'
 import type { UIContainerGutter, UIContainerSize } from '../../Container/types'
 import type { UISidebarItem, UISidebarProps } from '../../Sidebar/types'
-import type { layoutDashboardTheme } from './theme'
 
 /**
  * Qué se desplaza en un `<UILayoutDashboard>`: `page` (por defecto) es el documento, con las dos barras fijas, y `main`
@@ -43,28 +42,21 @@ export interface UILayoutDashboardSnippets {
 }
 
 /**
- * Props de `<UILayoutDashboard>`, el armazón estándar de un panel de administración: la zona `sidebar` (una
- * `<UISidebar>`) a toda la altura de la ventana, la barra superior (`header`) sobre la columna de contenido y el
- * contenido (la `<UIPage>` de cada página, que pinta el único `<main>`) con un enlace para saltar a él. La barra superior es un
- * `<header>` que pinta el propio layout, con el contenido del snippet `header`; la zona `sidebar` se pinta tal cual,
- * para que la `<UISidebar>` sea hija directa de la fila.
+ * El armazón de un panel de administración: la barra lateral a toda la altura, la barra superior y el contenido. Para
+ * una web pública, `<UILayoutDefault>`.
  *
- * Con la prop `sidebar` (desde 2.0.0) el layout pinta la `<UISidebar>` con esas props (los grupos, la marca, las cuentas,
- * el usuario) y enlaza su botón del menú; el modelo `collapsed` la pliega. El snippet `sidebar` pinta una propia.
+ * Con la prop `sidebar` pinta la `<UISidebar>` y enlaza su botón del menú (modelo `collapsed` para plegarla); el
+ * snippet `sidebar` pone una propia, y con `sidebarId` la barra superior pinta el botón que la abre en pantallas
+ * estrechas. El contenido es la `<UIPage>` de cada página.
  *
- * `scroll` decide qué se desplaza. Con `"page"` (por defecto) es el documento: la barra superior se queda fija
- * (`position: sticky`) y la lateral ya lo es por sí misma, y se conserva la restauración del scroll del router, los
- * anclajes y el comportamiento del navegador móvil. Con `"main"` el armazón mide exactamente la ventana y sólo se
- * desplaza el contenido, para las pantallas que llenan la altura (tablas, chat); esa zona lleva `data-meeko-scroll`, con
- * lo que el router la sube al navegar y le devuelve su posición al volver atrás, como a la ventana.
+ * Con `scroll="page"` se desplaza el documento y la barra superior queda fija. Con `"main"` el armazón mide la ventana
+ * y sólo se desplaza el contenido, para tablas o chats; el router restaura igual su posición.
  *
- * `width` y `gutter` dan al contenido el ancho y los márgenes de `<UIContainer>` (todo el ancho, por defecto); la barra
- * superior ocupa siempre todo el ancho, con el mismo margen de `gutter` (con `"none"`, el de `"md"`). Con
- * `flush` no hay margen lateral ni relleno vertical y el contenido ocupa toda la altura, para tablas o paneles a sangre (con `<UIPage fill>`).
- * El snippet `subheader` (desde 1.18.0) pinta una segunda fila a todo el ancho bajo el título, dentro de la misma barra fija, para pestañas o una subnavegación; el botón del panel lateral se queda en la primera fila y, sin el snippet `header`, la barra existe igualmente. Con `sidebarId`, el `id` de la `<UISidebar id="…" bind:bar="false">` de la zona `sidebar`, la barra superior pinta,
- * sólo en una pantalla estrecha, el botón que abre su panel; sin el snippet `header`, la barra existe sólo entonces.
- * Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `column`
- * (la columna de la barra superior y el contenido), `header`, `subheader`, `menu`, `main` y `content`.
+ * `width` y `gutter` son los de `<UIContainer>` (por defecto, todo el ancho). `flush` quita los márgenes para paneles a
+ * sangre, con `<UIPage fill>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz.
+ *
+ * **Accesibilidad.** La barra superior es un `<header>`, hay un enlace para saltar al contenido y el único `<main>` lo
+ * pinta `<UIPage>`.
  *
  * @since 1.16.0
  * @example
@@ -76,8 +68,8 @@ export interface UILayoutDashboardSnippets {
  * ```
  */
 export type UILayoutDashboardProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutDashboardTheme,
+	UIPartProps<
+		'base' | 'skip' | 'column' | 'header' | 'subheader' | 'menu' | 'main' | 'content',
 		{
 			/**
 			 * La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`…

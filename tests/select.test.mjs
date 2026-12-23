@@ -6,14 +6,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { comboboxTheme } from '../dist/app/components/Combobox/theme.js'
-import { inputControlTheme, inputTheme } from '../dist/app/components/Input/theme.js'
-import { selectTheme } from '../dist/app/components/Select/theme.js'
 import { createCombobox } from '../dist/app/utils/combobox.js'
 import { builtinMessages, selectStatusText } from '../dist/app/utils/messages.js'
 import { createSelect } from '../dist/app/utils/select.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Select', 'Combobox']
 
@@ -53,10 +51,12 @@ test('SSR: the trigger is a button with the combobox pattern, and a closed list 
 	const popover = tag(html, /data-meeko-popover[\s>=]/)
 	assert.equal(attribute(popover, 'popover'), 'auto')
 	assert.equal(attribute(trigger, 'popovertarget'), attribute(popover, 'id'), 'the declarative popover')
-	assert.ok(classes(popover).includes('min-w-[anchor-size(width)]'), 'at least as wide as its trigger')
-	assert.ok(classes(popover).includes('[position-area:bottom_span-right]'), 'bottom-start by default')
+	for (const name of ['ui-popover', 'ui-popover--match-width', 'ui-popover--placement-bottom-start']) assert.ok(classes(popover).includes(name), name)
+	const sheet = await sheetRules('components/Popover/style.css')
+	assert.equal(styleOf(sheet, '.ui-popover--match-width:not(.ui-popover--role-menu)')['min-width'], 'anchor-size(width)', 'at least as wide as its trigger')
+	assert.equal(styleOf(sheet, '.ui-popover--placement-bottom-start')['position-area'], 'bottom span-right', 'bottom-start by default')
 	assert.ok(
-		classes(popover).some((name) => name.startsWith('motion-reduce:')),
+		sheet.some((rule) => rule.selector === '.ui-popover' && rule.media === '(prefers-reduced-motion: reduce)' && rule.declarations.transition === 'none'),
 		'reduced motion',
 	)
 	assert.match(html, new RegExp(`<div[^>]*\\bid="${attribute(list, 'id')}"[^>]*></div>`), 'the listbox is there, empty')
@@ -107,7 +107,9 @@ test('SSR: the value, the form value by `by`, required, disabled, label, clearab
 	assert.equal(attribute(validity, 'value'), 'selected')
 	assert.equal(attribute(validity, 'name'), undefined, 'it is never sent')
 	assert.equal(attribute(tag(chosen, /data-meeko-select-clear/), 'aria-label'), 'Quitar selección')
-	assert.ok(classes(trigger).includes('pe-(--ui-control-height-md)'), 'room for the clear button')
+	assert.ok(classes(tag(chosen, /data-meeko-select[\s>=]/)).includes('ui-listbox--clearable'), 'room for the clear button')
+	const shared = await sheetRules('styles/shared/listbox.css')
+	assert.equal(styleOf(shared, '.ui-listbox--clearable .ui-input.ui-listbox__trigger')['padding-inline-end'], 'var(--_size-height)')
 
 	assert.match(section('outside'), /<span[^>]*data-meeko-select-value[^>]*>Antiguo<\/span>/, 'a value outside the options stays visible')
 	assert.deepEqual(hidden(section('outside')), [['plan', 'Antiguo', false]], 'and the form still sends it')
@@ -126,7 +128,7 @@ test('SSR: the value, the form value by `by`, required, disabled, label, clearab
 	assert.match(tag(disabled, /data-meeko-select-validity/), /\sdisabled/)
 	assert.doesNotMatch(disabled, /data-meeko-select-clear/)
 	assert.match(tag(disabled, /data-meeko-select[\s>=]/), /data-disabled/)
-	assert.ok(classes(tag(disabled, /data-meeko-select[\s>=]/)).includes('opacity-(--ui-opacity-disabled)'))
+	assert.equal(styleOf(shared, '.ui-listbox[data-disabled]').opacity, 'var(--ui-opacity-disabled)')
 
 	assert.deepEqual(hidden(section('nameless')), [], 'nothing to send without a name')
 	assert.equal(attribute(tag(section('nameless'), /data-meeko-select-trigger/), 'aria-invalid'), 'true')
@@ -144,7 +146,7 @@ test('SSR: the value snippet paints the trigger in every browser, and placement,
 	const html = await render(context, `<UISelect by="id" labelBy="name" placement="top-end" listClass="my-list" bind:modelValue="people[0]" bind:options="people"><snippet name="value" params="person"><b>{person.name.toUpperCase()}</b> <i>{person.team}</i></snippet><snippet name="option" params="person, state"><b>{person.name}</b></snippet></UISelect>`)
 	assert.match(html, /<span[^>]*data-meeko-select-value[^>]*><span[^>]*><b>ANA<\/b> <i>Diseño<\/i><\/span><\/span>/)
 	const popover = tag(html, /data-meeko-popover[\s>=]/)
-	assert.ok(classes(popover).includes('[position-area:top_span-left]'))
+	assert.ok(classes(popover).includes('ui-popover--placement-top-end'))
 	assert.ok(classes(popover).includes('my-list'))
 	assert.equal((html.match(/role="option"/g) ?? []).length, 0, 'the option snippet waits for the list to open')
 	// With only an option snippet, the trigger shows the label of the option, not its rich content.
@@ -157,34 +159,33 @@ test('the trigger is a field, and class, ui and ui.defaults reach every part', a
 	validateDefaults(defaults)
 	const html = await render(context, `<UISelect class="mine" clearable modelValue="a" bind:options="['a']" bind:ui="{ trigger: 'bg-red-500 my-trigger', value: 'my-value', chevron: 'my-chevron', list: 'my-listbox', clear: 'my-clear' }" /><UISelect placeholder="x" bind:options="['a']" bind:ui="{ placeholder: 'my-placeholder' }" />`, defaults)
 	const root = classes(tag(html, /data-meeko-select[\s>=]/))
-	for (const name of ['font-sans', 'relative', 'app-select', 'mine']) assert.ok(root.includes(name), name)
+	for (const name of ['ui-select', 'ui-listbox', 'ui-listbox--clearable', 'ui-size-md', 'app-select', 'mine']) assert.ok(root.includes(name), name)
 	const trigger = classes(tag(html, /data-meeko-select-trigger/))
-	// The look of a field, as <UIInput>, with what a button adds.
-	for (const name of inputControlTheme({ clearable: true })
-		.split(' ')
-		.filter((name) => name !== 'block' && name !== 'bg-ui-field'))
-		assert.ok(trigger.includes(name), name)
-	for (const name of ['flex', 'items-center', 'justify-between', 'cursor-pointer', 'text-start', 'app-trigger', 'my-trigger', 'bg-red-500']) assert.ok(trigger.includes(name), name)
-	assert.ok(!trigger.includes('bg-ui-field') && !trigger.includes('block'), 'the class of the consumer wins over the recipe')
+	// The look of a field, as <UIInput>, with what a button adds; a class of the consumer, a utility, wins over its layers.
+	for (const name of ['ui-input', 'ui-focus-ring', 'ui-variant-outline', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md', 'ui-select__trigger', 'ui-listbox__trigger', 'app-trigger', 'my-trigger', 'bg-red-500']) assert.ok(trigger.includes(name), name)
+	const shared = await sheetRules('styles/shared/listbox.css')
+	assert.ok(underApp(shared), 'a utility of the app wins over the list')
+	const button = styleOf(shared, '.ui-input.ui-listbox__trigger')
+	assert.deepEqual([button.display, button['justify-content'], button['align-items'], button.cursor, button['text-align']], ['flex', 'space-between', 'center', 'pointer', 'start'])
 	assert.ok(classes(tag(html, /data-meeko-select-value/)).includes('my-value'))
 	assert.ok(classes(tag(html, /data-meeko-select-placeholder/)).includes('my-placeholder'))
-	assert.ok(classes(tag(html, /data-meeko-select-placeholder/)).includes('text-ui-placeholder'))
+	assert.ok(classes(tag(html, /data-meeko-select-placeholder/)).includes('ui-listbox__placeholder'))
+	assert.equal(styleOf(shared, '.ui-listbox__placeholder').color, 'var(--ui-placeholder)')
 	const chevron = classes(tag(html, /<svg/))
-	for (const name of ['app-chevron', 'my-chevron', 'in-aria-expanded:rotate-180', 'transition-[rotate]', 'motion-reduce:transition-none']) assert.ok(chevron.includes(name), name)
+	for (const name of ['ui-listbox__chevron', 'app-chevron', 'my-chevron']) assert.ok(chevron.includes(name), name)
+	assert.equal(styleOf(shared, "[aria-expanded='true'] > .ui-listbox__chevron").rotate, '180deg')
+	assert.match(styleOf(shared, '.ui-listbox__chevron').transition, /^rotate /)
+	assert.ok(shared.some(({ selector, media, declarations }) => selector === '.ui-listbox__chevron' && media === '(prefers-reduced-motion: reduce)' && declarations.transition === 'none'))
 	assert.ok(classes(tag(html, /role="listbox"/)).includes('my-listbox'))
 	assert.ok(classes(tag(html, /data-meeko-select-clear/)).includes('my-clear'))
-	// The slots of the recipe, the ones `ui` and `ui.defaults` accept.
-	assert.deepEqual(Object.keys(selectTheme()), ['base', 'trigger', 'value', 'valueItem', 'placeholder', 'chevron', 'list', 'group', 'groupLabel', 'option', 'indicator', 'clear', 'error', 'empty'])
-	assert.throws(() => validateDefaults({ select: { ui: { arrow: 'x' } } }), /unknown slot arrow in defaults\.select\.ui; its slots are base, trigger, value, valueItem, placeholder, chevron, list, group, groupLabel, option, indicator, clear, error, empty/)
+	// The parts that `ui` and `ui.defaults` accept.
+	assert.throws(() => validateDefaults({ select: { ui: { arrow: 'x' } } }), /unknown slot arrow in defaults\.select\.ui; its slots are base, trigger, value, valueItem, placeholder, chevron, list, group, groupLabel, option, indicator, empty, clear, error/)
 	// An option of both lists: the row of <UICombobox>, with the mark of the chosen one at its end.
-	const option = selectTheme().option().split(' ')
-	for (const name of comboboxTheme().option().split(' ')) assert.ok(option.includes(name), name)
-	assert.ok(selectTheme().indicator().split(' ').includes('ms-auto'))
-	assert.ok(selectTheme({ disabled: true }).base().includes('opacity-(--ui-opacity-disabled)'))
+	for (const name of ['Select', 'Combobox']) assert.match(await readFile(new URL(`../src/app/components/${name}/Index.meeko`, import.meta.url), 'utf8'), /ui-listbox__option'/, name)
+	assert.equal(styleOf(shared, '.ui-listbox__indicator')['margin-inline-start'], 'auto')
+	assert.equal(styleOf(shared, '.ui-listbox[data-disabled]').opacity, 'var(--ui-opacity-disabled)')
 	// Nothing left of the native select.
-	const recipe = await readFile(new URL('../src/app/components/Select/theme.ts', import.meta.url), 'utf8')
-	assert.doesNotMatch(recipe, /base-select|supports-\[/)
-	assert.doesNotMatch(await readFile(new URL('../src/app/styles/components.css', import.meta.url), 'utf8'), /select\.css/)
+	assert.doesNotMatch(await readFile(new URL('../src/app/components/Select/style.css', import.meta.url), 'utf8'), /base-select/)
 })
 
 /** A keydown as the trigger hears it. */
@@ -698,13 +699,9 @@ test('a reset of the form goes back to the value the select was mounted with, an
 	})
 })
 
-test('the root of a select and a combobox is as wide as its container, also in a flex row or a grid', () => {
-	for (const [name, look] of Object.entries({ select: selectTheme, combobox: comboboxTheme })) {
-		for (const clearable of [false, true]) {
-			const classes = look({ clearable }).base().split(' ')
-			assert.ok(classes.includes('w-full') && classes.includes('block'), `${name} clearable=${clearable}: ${classes.join(' ')}`)
-		}
-	}
+test('the root of a select and a combobox is as wide as its container, also in a flex row or a grid', async () => {
+	const { display, width } = styleOf(await sheetRules('styles/shared/listbox.css'), '.ui-listbox')
+	assert.deepEqual([display, width], ['block', '100%'])
 })
 
 test('an input method keeps its Enter and its Escape: while composing, neither chooses nor closes', () => {
@@ -796,18 +793,22 @@ test('SSR: a searchable combobox has a polite status region of its own, outside 
 	const status = tag(html, /data-meeko-select-status/)
 	assert.equal(attribute(status, 'role'), 'status')
 	assert.equal(attribute(status, 'aria-live'), 'polite')
-	assert.ok(classes(status).includes('sr-only'))
+	assert.ok(classes(status).includes('ui-sr-only'))
 	const search = /<section id="search">(.*?)<\/section>/s.exec(html)[1]
 	assert.ok(search.indexOf('data-meeko-select-status') > search.indexOf('role="listbox"'), 'after the popover')
 	assert.doesNotMatch(/role="listbox".*?<\/div>/s.exec(search)[0], /data-meeko-select-status/)
 	assert.doesNotMatch(/<section id="plain">(.*?)<\/section>/s.exec(html)[1], /data-meeko-select-status/, 'a list of fixed options needs none')
 })
 
+test('the active option of a list stays marked with forced colors', async () => {
+	const forced = (await sheetRules('styles/shared/listbox.css')).find(({ selector, media }) => selector === '.ui-listbox__option[data-active]' && media === '(forced-colors: active)')
+	assert.equal(forced?.declarations.outline, 'var(--ui-border-width) solid Highlight')
+})
+
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl']
 
 test('size, variant, color and radius paint the trigger as UIInput does, and the clear button and the chevron follow the size', async (context) => {
-	const fieldClasses = inputTheme({ size: 'sm', variant: 'soft', color: 'primary', radius: 'full' }).split(' ')
-	const pieces = ['min-h-(--ui-control-height-sm)', ...fieldClasses.filter((name) => name.startsWith('rounded-') || name.startsWith('bg-') || name.startsWith('text-('))]
+	const pieces = ['ui-input', 'ui-size-sm', 'ui-variant-soft', 'ui-tone-primary', 'ui-radius-full']
 	for (const [tagName, extra] of [
 		['UISelect', ''],
 		['UICombobox', ''],
@@ -815,19 +816,24 @@ test('size, variant, color and radius paint the trigger as UIInput does, and the
 		const html = await render(context, `<${tagName} size="sm" variant="soft" color="primary" radius="full" clearable modelValue="a" bind:options="['a']"${extra} />`)
 		const trigger = classes(tag(html, /data-meeko-select-trigger/))
 		for (const name of pieces) assert.ok(trigger.includes(name), `${tagName} ${name}`)
-		assert.ok(trigger.includes('pe-(--ui-control-height-sm)'), `${tagName} room for the clear button of its size`)
-		assert.ok(classes(tag(html, /data-meeko-select-clear/)).includes('size-(--ui-control-height-sm)'), `${tagName} clear`)
+		// The room of the clear button and its square are the height of the size, which the root carries.
+		const root = classes(tag(html, /data-meeko-select[\s>=]/))
+		assert.ok(root.includes('ui-size-sm') && root.includes('ui-listbox--clearable'), `${tagName} room for the clear button of its size`)
+		assert.ok(classes(tag(html, /data-meeko-select-clear/)).includes('ui-listbox__clear'), `${tagName} clear`)
 	}
+	const clear = styleOf(await sheetRules('styles/shared/listbox.css'), '.ui-listbox__clear')
+	assert.deepEqual([clear.width, clear.height], ['var(--_size-height)', 'var(--_size-height)'])
 })
 
-test('every size of the recipe gives the clear button its height, and md is the one without props', () => {
-	for (const size of sizes) {
-		for (const look of [selectTheme, comboboxTheme]) {
-			assert.ok(look({ size, clearable: true }).clear().split(' ').includes(`size-(--ui-control-height-${size})`), size)
-			assert.ok(look({ size, clearable: true }).trigger().split(' ').includes(`pe-(--ui-control-height-${size})`), size)
+test('the clear button and the room it leaves in the trigger are the height of the size, and md is the one without props', async (context) => {
+	const rules = await sheetRules('styles/shared/listbox.css')
+	assert.equal(styleOf(rules, '.ui-listbox--clearable .ui-input.ui-listbox__trigger')['padding-inline-end'], 'var(--_size-height)')
+	for (const tagName of ['UISelect', 'UICombobox']) {
+		for (const size of [undefined, ...sizes]) {
+			const html = await render(context, `<${tagName} label="A" clearable ${size ? `size="${size}"` : ''} bind:options="['a']" />`)
+			assert.ok(classes(tag(html, /data-meeko-select[\s>=]/)).includes(`ui-size-${size ?? 'md'}`), `${tagName} ${size}`)
 		}
 	}
-	assert.equal(selectTheme({ clearable: true }).clear(), selectTheme({ size: 'md', clearable: true }).clear())
 })
 
 test('ui.defaults.select and ui.defaults.combobox give size, variant, color and radius, and the instance wins', async (context) => {
@@ -836,7 +842,7 @@ test('ui.defaults.select and ui.defaults.combobox give size, variant, color and 
 	assert.throws(() => validateDefaults({ select: { size: 'huge' } }), /invalid defaults\.select\.size; use one of xs, sm, md, lg, xl/)
 	const html = await render(context, `<UISelect bind:options="['a']" /><UISelect size="sm" bind:options="['a']" /><UICombobox bind:options="['a']" />`, defaults)
 	const [first, second, third] = tags(html, /data-meeko-select-trigger/).map(classes)
-	assert.ok(first.includes('min-h-(--ui-control-height-lg)') && first.includes('rounded-none'), 'the default of the application')
-	assert.ok(second.includes('min-h-(--ui-control-height-sm)'), 'the prop of the instance')
-	assert.ok(third.includes('min-h-(--ui-control-height-xs)'))
+	for (const name of ['ui-size-lg', 'ui-radius-none', 'ui-variant-ghost', 'ui-tone-danger']) assert.ok(first.includes(name), `the default of the application: ${name}`)
+	assert.ok(second.includes('ui-size-sm'), 'the prop of the instance')
+	assert.ok(third.includes('ui-size-xs'))
 })

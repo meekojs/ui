@@ -6,8 +6,8 @@
 
 ## Reglas
 
-1. Lee `var(--ui-*)`. Ningún hex, tamaño, duración o peso suelto fuera de `src/app/styles/tokens.css` y `palette.css`. `tests/tokens.test.mjs` lo comprueba en las hojas y los componentes de UI. La única excepción es el ancho de un `@media`, porque CSS no admite variables ahí.
-2. Usa el token de uso, no el paso: `--ui-border`, no `--ui-color-surface-6`. Lee un paso sólo para algo que ningún token de uso cubra, como una ilustración. Un componente lee el token **contextual** (`--ui-foreground`, `--ui-border`, `bg-ui-control`…) y no el semántico (`--ui-color-text`, `--ui-color-border`): el contextual sigue a la superficie donde se pinta, el semántico es el de la página.
+1. Lee `var(--ui-*)`. Ningún hex, tamaño, duración o peso suelto fuera de `src/app/styles/tokens.css` y `palette.css`. `tests/tokens.test.mjs` lo comprueba en las hojas y los componentes de UI. La única excepción es el ancho de un `@media` o un `@container`, porque CSS no admite variables ahí.
+2. Usa el token de uso, no el paso: `--ui-border`, no `--ui-color-surface-6`. Lee un paso sólo para algo que ningún token de uso cubra, como una ilustración. Un componente lee el token **contextual** (`--ui-foreground`, `--ui-border`, `--ui-control`…) y no el semántico (`--ui-color-text`, `--ui-color-border`): el contextual sigue a la superficie donde se pinta, el semántico es el de la página.
 3. Tema con `data-theme` en `<html>`, nunca `.dark`. Los tokens ya cambian solos: no escribas reglas por tema.
 4. El violeta es para la acción principal, el foco, la selección y lo que está activo. Si todo es violeta, nada destaca.
 5. Plataforma antes que JavaScript. Los navegadores antiguos funcionan, sin animación.
@@ -25,11 +25,11 @@ Cada nivel consume el anterior, y sólo el tercero cambia de una superficie a ot
 1. **Fuentes:** en `palette.css`, por tema, el fondo y el texto de la página (`--ui-color-surface-1` y `-12`) y el paso 9 de cada color semántico (`primary`, `secondary`, `info`, `success`, `warning`, `danger`; además `cyan` y `orange`, para el código y el editor), y los tonos de Radix en `hues.css`.
 2. **Semánticos:** `--ui-color-<color>-<1..12>`, `-contrast`, `--ui-color-bg`, `--ui-color-text`… (la tabla siguiente). El navegador los deriva de las fuentes y es lo que sobrescribe `ui.tokens`; los componentes sólo los leen para declarar un contexto.
 3. **Contextuales:** los declara la página (`:root` y cualquier `[data-theme]`) y cada superficie, y los heredan sus descendientes (la tabla de «Contexto»).
-4. **De componente:** el tono local de un control (`tone-primary`, `tone-auto`… con `--ui-tone-1…12`, `--ui-tone-contrast`) y las familias `--ui-<componente>-*`.
+4. **De componente:** el tono local de un control (`ui-tone-primary`, `ui-tone-auto`… con `--ui-tone-1…12`, `--ui-tone-contrast`) y las familias `--ui-<componente>-*`.
 
 ### Contexto
 
-Una superficie (`ui-surface-solid`, `-soft`, `-subtle`, `-neutral`, `-raised` y `ui-surface`, de `surfaces.css`) pinta su fondo y su texto y **vuelve a declarar** estos tokens para su contenido: una variable que usa `var()` se resuelve en el elemento que la declara, así que declararlos sólo en `:root` los congelaría con los colores de la página. Un componente que es a la vez un tono y una superficie (`UICard`, `UILinkCard`, `UIAlert` y `UIToast` con `color`) separa los dos papeles: su raíz sólo se pinta con su tono (`ui-paint-solid`, `-soft`, `-subtle`, que no declaran tokens) y sus elementos interiores declaran el contexto (`ui-context-solid`, `-soft`, `-subtle`, las mismas declaraciones que `ui-surface-*`). Un mismo elemento no puede leer el acento de su padre (`tone-auto`) y declarar el de su contenido a partir de él: sería un ciclo y la caja no pintaría nada. La utilidad de Tailwind va en la segunda columna (`theme.css`, `@theme inline`).
+Una superficie (`ui-surface-solid`, `-soft`, `-subtle`, `-neutral`, `-raised` y `ui-surface`, de `surfaces.css`) pinta su fondo y su texto y **vuelve a declarar** estos tokens para su contenido: una variable que usa `var()` se resuelve en el elemento que la declara, así que declararlos sólo en `:root` los congelaría con los colores de la página. Un componente que es a la vez un tono y una superficie (`UICard`, `UILinkCard`, `UIAlert` y `UIToast` con `color`) separa los dos papeles: su raíz sólo se pinta con su tono (`ui-paint-solid`, `-soft`, `-subtle`, que no declaran tokens) y sus elementos interiores declaran el contexto (`ui-context-solid`, `-soft`, `-subtle`, las mismas declaraciones que `ui-surface-*`). Un mismo elemento no puede leer el acento de su padre (`ui-tone-auto`) y declarar el de su contenido a partir de él: sería un ciclo y la caja no pintaría nada. La segunda columna es la utilidad para una app con Tailwind (`tailwind.css`).
 
 | Token                                                   | Utilidad                                                      | Para                                               | Mínimo      |
 | ------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------- | ----------- |
@@ -49,10 +49,10 @@ Una superficie (`ui-surface-solid`, `-soft`, `-subtle`, `-neutral`, `-raised` y 
 | `--ui-autofill`                                         | `bg-ui-autofill`                                              | Tinte de un campo autorrellenado (`--ui-accent-2`) | -           |
 | `--ui-invalid`                                          | `border-ui-invalid`                                           | Borde de un control inválido                       | 3:1         |
 
-- **El acento** de la página y de las superficies neutras es `primary`. Sobre una superficie sólida se invierte (`--ui-accent-9` es el texto de contraste y `--ui-accent-contrast`, el sólido), y sobre una suave es su escala desplazada para que los pasos 2-5 no coincidan con el fondo. Un componente con `color="auto"` toma la clase `tone-auto`, que apunta a esta escala.
+- **El acento** de la página y de las superficies neutras es `primary`. Sobre una superficie sólida se invierte (`--ui-accent-9` es el texto de contraste y `--ui-accent-contrast`, el sólido), y sobre una suave es su escala desplazada para que los pasos 2-5 no coincidan con el fondo. Un componente con `color="auto"` toma la clase `ui-tone-auto`, que apunta a esta escala.
 - **Una página sin superficies de color** se ve como antes: los valores del contexto neutro son los tokens semánticos (`--ui-foreground: var(--ui-color-text)`), y `ui.tokens` sigue llegando a ella.
 - **No hay `--ui-inverse`:** una caja invertida usa `--ui-foreground` de fondo y `--ui-surface` de texto. Deshabilitado es una opacidad (`--ui-opacity-disabled`), no un color.
-- **Foco:** una línea sólida de `--ui-focus` de 2px (`outline`, 3:1 sobre la superficie en todos los contextos) y, fuera de ella, un halo del mismo color al 25 % de 2px más (el `ring` de Tailwind, una `box-shadow` que se suma a la sombra de una elevación). Hacia dentro en filas y paneles que recortan.
+- **Foco:** una línea sólida de `--ui-focus` de 2px (`outline`, 3:1 sobre la superficie en todos los contextos) y, fuera de ella, un halo del mismo color al 25 % de 2px más (una `box-shadow` que se suma a la sombra de una elevación: la clase `ui-focus-ring`). Hacia dentro en filas y paneles que recortan.
 - **Inválido:** `--ui-invalid` es `--ui-color-danger` en la página y en las superficies neutras y, en una de color, `danger` mezclado hacia el texto de la superficie (un rojo más claro o más oscuro que se distingue de ella). El mensaje dice por qué.
 - **Una fuente por rol:** cada tema declara el fondo y el texto de la página y el paso 9 de cada color; el navegador deriva el resto (`palette.css`). Rellenos y bordes (1-8): la fuente mezclada en OKLCH con el fondo, con el croma realzado (`--ui-tint-chroma`). Hover del sólido (10): se aleja del texto del sólido, así que el texto no cambia al pasar el puntero (`-contrast-hover` es igual a `-contrast`). Texto (11, 12): la fuente a una luminosidad OKLCH fija por tema (4,5:1). `-contrast`: `contrast-color()`. El neutral mezcla el texto en el fondo. No hay escala `pink` ni contrastes fijos.
 - **Colores explícitos:** un color semántico explícito (`color="danger" variant="outline"`, la variación de `UIStat`, el error de un campo) es su fuente más el fondo y el texto de su contexto. En la página y en las superficies neutras es su escala. Dentro de una superficie de color (sólida, suave o sutil) toma de ella el texto, los rellenos y los bordes (`--ui-tone-on-*`): pierde el matiz (un error rojo dentro de una card morada es del color del texto de la card) pero tiene su contraste; sólo su sólido conserva el matiz, y en una superficie sólida se mezcla hacia el texto. Un tono sobre su propia superficie (una card `soft` `warning`) se pinta con la paleta de la página. Los tonos de Radix no reaccionan a la superficie.
@@ -75,7 +75,7 @@ La guía interactiva, con el contraste de cada muestra, está en la web de UI (`
 | Card, panel, tabla                | `--ui-color-surface`                                                                                       | surface 2                                               |
 | Popover, modal                    | `--ui-color-surface-raised`                                                                                | 1 claro, 3 oscuro                                       |
 | Fondo de campo                    | `--ui-color-field`, `-hover`: el de la página, para que no parezca relleno ni deshabilitado                | surface 1, 2                                            |
-| Fondo de control                  | `--ui-color-control`, `-hover`, `-active`                                                                  | surface 3, 4, 5                                         |
+| Fondo de control                  | `--ui-color-control`, `-hover`, `-active`; en lo que flota, `--ui-control` sube un paso en oscuro          | surface 3, 4, 5                                         |
 | Separador, borde de card          | `--ui-color-border`                                                                                        | surface 6                                               |
 | Borde de control de formulario    | `--ui-color-control-border`, con 3:1 o más                                                                 | surface 9, 10 oscuro                                    |
 | Borde discreto de un panel        | `--ui-color-border-strong`                                                                                 | surface 8                                               |
@@ -116,7 +116,7 @@ La guía interactiva, con el contraste de cada muestra, está en la web de UI (`
 - **Origen:** el paso 9 de un color (`info`, `orange`, `secondary`, `warning`, `cyan`, `danger`, `primary`, `success`), con su tono y su croma, pero con `oklch(from … clamp(min, l, max) c h)`. En claro, la luminosidad va de 0,45 a 0,60; en oscuro, de 0,60 a 0,69 (`--ui-chart-lightness-min` y `-max`). Cada banda mantiene 3:1 sobre la página de su tema, así que el ámbar de `warning` pasa a dorado en claro. Como se deriva del paso 9, cambiar un color de marca cambia la paleta entera.
 - **Orden:** `-1` info, `-2` orange, `-3` secondary, `-4` warning, `-5` cyan, `-6` danger, `-7` primary, `-8` success. Es el orden de las series, no un significado: cada posición tiene un color fijo. Así, dos series vecinas se distinguen con protanopía y deuteranopía (ΔE OKLab de 13 o más entre consecutivas, en los dos temas), y el gráfico se lee sin leyenda de color.
 - **Regla de uso:** un gráfico usa `--ui-chart-n` y no colores semánticos sueltos. Un `--ui-color-danger` en una serie diría «error» donde sólo es una serie más. El violeta no se reserva aquí: `--ui-chart-7` es una serie más, no la acción principal. `--ui-chart-neutral` (paso 9 de `surface`) queda fuera de la secuencia, para una línea de referencia.
-- **Tamaño:** las alturas `--ui-chart-height-sm`, `-md` y `-lg` (10, 16 y 22rem) y los anchos de contenedor `--container-chart-narrow`, `-medium` y `-wide` (24, 36 y 52rem, en `theme.css`). Por debajo de cada ancho, el gráfico muestra menos etiquetas de categoría.
+- **Tamaño:** las alturas `--ui-chart-height-sm`, `-md` y `-lg` (10, 16 y 22rem) y tres anchos de contenedor (24, 36 y 52rem, en `Chart/style.css`). Por debajo de cada ancho, el gráfico muestra menos etiquetas de categoría.
 
 ## Escala fluida
 
@@ -179,18 +179,18 @@ Con `pointer: coarse` los altos crecen solos, y los inputs usan `--ui-input-font
 
 ## Estados
 
-| Estado        | Cómo                                                                                                                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hover         | Fondo un paso más: `--ui-control-hover` (`--ui-field-hover` en un campo, `--ui-hover` en una fila) o `-hover` del tono. Con `--ui-duration-fast`.                                                                                          |
-| Pulsado       | `--ui-control-active` (`--ui-active`) o `-active` del tono.                                                                                                                                                                                |
-| Foco          | Siempre `:focus-visible`, con la línea `outline-ui-focus` y el halo `ring-ui-focus/25` (`--ui-focus` de la superficie); un campo pasa además su borde a `border-ui-focus`, y el disparador de una lista lo conserva mientras está abierta. |
-| Deshabilitado | `opacity: var(--ui-opacity-disabled)` y `cursor: not-allowed`.                                                                                                                                                                             |
-| Solo lectura  | El atributo `readonly`: fondo `bg-ui-panel`, sin cambio al pasar el puntero y `cursor: default`. Sigue siendo enfocable y se envía con el formulario.                                                                                      |
-| Inválido      | `aria-invalid="true"`, borde y foco `--ui-invalid` (`--ui-color-danger` en la página) y mensaje en `tone-danger text-tone-11` (reacciona a la superficie).                                                                                 |
-| Seleccionado  | `--ui-selected`, o `bg-ui-accent-soft` si es el acento de la vista. Nunca cambia el peso: un texto más grueso es más ancho y mueve el diseño. La elegida de `UISelect` lleva una marca.                                                    |
-| Fila activa   | `--ui-active` y `--ui-option-active-ring`, con `--ui-focus` y 3:1 o más, igual en `UISelect`, `UICombobox` y `UICommandPalette`.                                                                                                           |
+| Estado        | Cómo                                                                                                                                                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hover         | Fondo un paso más: `--ui-control-hover` (`--ui-field-hover` en un campo, `--ui-hover` en una fila) o `-hover` del tono. Con `--ui-duration-fast`.                                                                                              |
+| Pulsado       | `--ui-control-active` (`--ui-active`) o `-active` del tono.                                                                                                                                                                                    |
+| Foco          | Siempre `:focus-visible`, con la clase `ui-focus-ring`: la línea `--ui-focus-ring` y el halo `--ui-focus-halo` de la superficie. Un campo pasa además su borde a `--ui-focus`, y el disparador de una lista lo conserva mientras está abierta. |
+| Deshabilitado | `opacity: var(--ui-opacity-disabled)` y `cursor: not-allowed`.                                                                                                                                                                                 |
+| Solo lectura  | El atributo `readonly`: fondo `--ui-panel`, sin cambio al pasar el puntero y `cursor: default`. Sigue siendo enfocable y se envía con el formulario.                                                                                           |
+| Inválido      | `aria-invalid="true"`, borde y foco `--ui-invalid` (`--ui-color-danger` en la página) y mensaje en el paso 11 de `ui-tone-danger` (reacciona a la superficie).                                                                                 |
+| Seleccionado  | `--ui-selected`, o `--ui-accent-3` si es el acento de la vista. Nunca cambia el peso: un texto más grueso es más ancho y mueve el diseño. La elegida de `UISelect` lleva una marca.                                                            |
+| Fila activa   | `--ui-active` y `--ui-option-active-ring`, con `--ui-focus` y 3:1 o más, igual en `UISelect`, `UICombobox` y `UICommandPalette`.                                                                                                               |
 
-Un segmento elegido se rellena con `bg-ui-accent`, sin marco. Una pestaña elegida lleva el texto `text-ui-accent-text` y su indicador, sin línea bajo la fila.
+Un segmento elegido se rellena con `--ui-accent-9`, sin marco. Una pestaña elegida lleva el texto en `--ui-accent-11` y su indicador, sin línea bajo la fila.
 
 ## Comportamiento
 
@@ -211,14 +211,14 @@ Lo que un componente hace igual que los demás. Una regla nueva se escribe aquí
 - **Un diálogo empieza en su contenido.** Al abrir `UIModal` o `UIDrawer` el foco cae en el primer control del cuerpo o en el que lleve `autofocus`; el botón de cerrar es el último del orden de tabulación. Con `pointer: coarse` un campo de texto no recibe el foco solo.
 - **Lo que hace el botón derecho lo hace una pulsación larga.** `UIContextMenu` abre a los 500 ms de un toque quieto. Lo que se ve al pasar el puntero se mantiene al tocar (`UIChart`).
 - **Lo que toca un borde de la pantalla respeta `env(safe-area-inset-*)`,** con el espacio de siempre como mínimo: `max(var(--ui-space-4), env(safe-area-inset-bottom))`. Las alturas ligadas a la ventana usan `dvh`.
-- **Una pantalla, una barra de desplazamiento.** Se desplaza el documento, que reserva siempre el hueco de su barra (`scrollbar-gutter: stable`) para que nada salte de lado. Un armazón a la altura de la ventana (`UILayoutChat`, `UILayoutDashboard scroll="main"`) usa `windowShell`: devuelve ese hueco y contiene lo posicionado, y la barra es la de su zona. Una columna lateral puede desplazarse, pero enseña su barra sólo mientras se usa. Lo que se queda fijo arriba lleva `clearOfHeader`, para que un ancla no acabe debajo. Mientras un modal bloquea la página, `100vw` recupera ese hueco: `--ui-scroll-lock-gutter` vale su ancho (y `0px` el resto del tiempo), y la letra base lo descuenta; haz lo mismo con lo que midas en `vw`.
-- **Una fila que desborda lo enseña.** `ui-scroll-fade-x` (`scrollFadeX` en las recetas) difumina el lado con contenido oculto, sin JavaScript (`ui-scroll-fade-y`, arriba y abajo, en la pila de `UIToast`), y el elemento actual se lleva a la vista con `revealCurrentOnChange`.
+- **Una pantalla, una barra de desplazamiento.** Se desplaza el documento, que reserva siempre el hueco de su barra (`scrollbar-gutter: stable`) para que nada salte de lado. Un armazón a la altura de la ventana (`UILayoutChat`, `UILayoutDashboard scroll="main"`) usa `ui-window-shell`: devuelve ese hueco y contiene lo posicionado, y la barra es la de su zona. Una columna lateral puede desplazarse, pero enseña su barra sólo mientras se usa. Lo que se queda fijo arriba importa `clear-of-header.css`, para que un ancla no acabe debajo. Mientras un modal bloquea la página, `100vw` recupera ese hueco: `--ui-scroll-lock-gutter` vale su ancho (y `0px` el resto del tiempo), y la letra base lo descuenta; haz lo mismo con lo que midas en `vw`.
+- **Una fila que desborda lo enseña.** `ui-scroll-fade-x` difumina el lado con contenido oculto, sin JavaScript (`ui-scroll-fade-y`, arriba y abajo, en la pila de `UIToast`), y el elemento actual se lleva a la vista con `revealCurrentOnChange`.
 - **Un enlace que abre otra pestaña lo dice** a los lectores de pantalla con `textLink.external`, salvo que lleve su propio `aria-label`.
 - **Lo que abre una pantalla estrecha se cierra al ensancharla.** El menú de `UIHeader` y el cajón de `UISidebar` usan `closeWhenWide`.
 
 ## Tokens de componente
 
-Un componente con algo propio que personalizar lo lee de una familia `--ui-<componente>-*`, declarada en `tokens.css` sobre los tokens globales: cambiar la familia retoca sólo ese componente, y cambiar el token global lo cambia todo. Las props eligen tratamiento y semántica (`variant`, `color`, `size`, `radius`) entre los valores de la receta del componente, nunca un color ni un tamaño libres.
+Un componente con algo propio que personalizar lo lee de una familia `--ui-<componente>-*`, declarada en `tokens.css` sobre los tokens globales: cambiar la familia retoca sólo ese componente, y cambiar el token global lo cambia todo. Las props eligen tratamiento y semántica (`variant`, `color`, `size`, `radius`) entre los valores del componente, nunca un color ni un tamaño libres.
 
 | Familia                      | Qué pinta                                                                                                                                                                  |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -267,15 +267,15 @@ Los estilos de los elementos nativos van en la base, con `:where()`: especificid
 
 **Cada efecto informa de algo:** de dónde sale un contenido, qué opción cambió, si una acción se hizo o qué valor se elige. Lo que sólo decora (inclinaciones, brillos que siguen al cursor) no entra.
 
-| Efecto                   | Cómo                                                                                                                                                                 | Quién                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Plegar por la altura     | `disclosureFold` (`theme/base/disclosure.ts`)                                                                                                                        | `UIAccordion`, `UIDisclosure`, `UINavigationTree` y `UISidebar`.                              |
-| Relleno que se desliza   | `segmentSlide` (`RadioGroup/theme.ts`): posicionamiento con ancla y una transición, porque un radio nativo ya ha cambiado cuando avisa y no cabe una View Transition | `UISegmentedControl` y `UIRadioGroup layout="segmented"`.                                     |
-| Pulsación                | `--ui-press-scale`. Una caja invisible conserva el tamaño del botón para no perder el clic en su borde. Quien junta botones pone el token a `1`                      | `UIButton`, `UIIconButton` y lo que usa sus recetas; no en un grupo ni en la variante `link`. |
-| Resultado que aparece    | `--ui-pop-scale`, sólo en el cambio y no en la primera pintura                                                                                                       | `UICheckbox`, `UICopyButton` y `UICodeBlock`.                                                 |
-| Valor junto a lo marcado | Burbuja con `:active` y tooltip de `markTooltip` (`theme/base/mark-tooltip.ts`)                                                                                      | `UISlider showValue`, `UIChart` y `UISparkline interactive`.                                  |
+| Efecto                   | Cómo                                                                                                                                                                 | Quién                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Plegar por la altura     | `ui-fold` (`shared/fold.css`)                                                                                                                                        | `UIAccordion`, `UIDisclosure`, `UINavigationTree` y `UISidebar`.                                |
+| Relleno que se desliza   | `ui-segments` (`shared/segmented.css`): posicionamiento con ancla y una transición, porque un radio nativo ya ha cambiado cuando avisa y no cabe una View Transition | `UISegmentedControl` y `UIRadioGroup layout="segmented"`.                                       |
+| Pulsación                | `--ui-press-scale`. Una caja invisible conserva el tamaño del botón para no perder el clic en su borde. Quien junta botones pone el token a `1`                      | `UIButton`, `UIIconButton` y lo que lleva `ui-button`; no en un grupo ni en la variante `link`. |
+| Resultado que aparece    | `--ui-pop-scale`, sólo en el cambio y no en la primera pintura                                                                                                       | `UICheckbox`, `UICopyButton` y `UICodeBlock`.                                                   |
+| Valor junto a lo marcado | Burbuja con `:active` y el tooltip `ui-mark-tooltip` (`shared/mark-tooltip.css`)                                                                                     | `UISlider showValue`, `UIChart` y `UISparkline interactive`.                                    |
 
-**Los gestos** siguen al dedo con JavaScript, y eso no es animar: `trackSwipe` (`utils/swipe.ts`) escribe `translate` y `--ui-swipe` (de 0 a 1), y el regreso y la salida los anima la receta. `UIToast` se descarta hacia el final de la línea y `UIDrawer` hacia su borde, al pasar el 40 % del ancho o con un lanzamiento rápido. Reglas:
+**Los gestos** siguen al dedo con JavaScript, y eso no es animar: `trackSwipe` (`utils/swipe.ts`) escribe `translate` y `--ui-swipe` (de 0 a 1), y el regreso y la salida los anima la hoja del componente. `UIToast` se descarta hacia el final de la línea y `UIDrawer` hacia su borde, al pasar el 40 % del ancho o con un lanzamiento rápido. Reglas:
 
 1. Un gesto es un añadido: el botón, Escape y el fondo hacen lo mismo, por el mismo camino (`beforeDismiss` incluido).
 2. Sólo con el dedo o el lápiz, porque arrastrar con el ratón selecciona texto.
@@ -303,15 +303,69 @@ Los estilos de los elementos nativos van en la base, con `:where()`: especificid
 
 **Dos filas de `UINavigationTabs` con enlace actual en la misma página** duplican el nombre: esa navegación funciona, pero sin animación.
 
+## Hojas y clases
+
+Cada componente se pinta con su `style.css`: CSS puro, sin Tailwind ni un paso de compilación. `tests/css-architecture.test.mjs` comprueba los nombres, las capas y buena parte de estas reglas.
+
+### Nombres
+
+| Clase                                                        | Qué es                                                                                                                                                                                    |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-card`                                                    | La raíz de `UICard`, siempre con `ui-component`. `Item/Group` es `ui-item-group`.                                                                                                         |
+| `ui-card__header`                                            | Una parte, con el nombre que tiene en la prop `ui`.                                                                                                                                       |
+| `ui-card--padding-sm`                                        | Una opción propia: `--<prop>-<valor>`, o sólo `--<prop>` si es booleana (`ui-diff--wrap`).                                                                                                |
+| `ui-variant-*`, `ui-size-*`, `ui-radius-*`, `ui-elevation-*` | Los ejes: las props que comparten los componentes (`shared/axes.css`). La plantilla los escribe con `look()` (`utils/look.ts`), que elige entre la prop, `ui.defaults` y el valor propio. |
+| `ui-tone-*`                                                  | El color: declara la escala con la que pinta su variante (`tones.css`).                                                                                                                   |
+| `ui-focus-ring`, `ui-fold`, `ui-icon`…                       | Una pieza de varios componentes (`shared/`).                                                                                                                                              |
+| `--ui-card-*`, `--_cell-x`                                   | Una variable pública y una privada de la hoja.                                                                                                                                            |
+| `data-ui-*`                                                  | Un estado que escribe el script (`data-ui-modal-state="closing"`).                                                                                                                        |
+
+Un estado no tiene clase: se lee de `[aria-current]`, `:disabled`, `[open]` o el atributo que ya exista. Las clases de la raíz y de las partes son públicas y salen en `api.json`; las de opciones y las variables privadas pueden cambiar en cualquier versión.
+
+### Capas
+
+`layers.css` fija el orden una sola vez. De menos a más fuerza:
+
+| Capa            | Qué lleva                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `ui-reset`      | El reset de los componentes: sus raíces y sus partes, no el contenido de la app.             |
+| `ui.base`       | Los elementos nativos con los tokens. Se omite con `ui: { base: false }`.                    |
+| `ui.context`    | Tonos y superficies.                                                                         |
+| `ui.pieces`     | Lo que comparten varios componentes, y lo que la app escribe dentro de uno, sin clase de UI. |
+| `ui.axes`       | Los ejes.                                                                                    |
+| `ui.components` | La hoja de cada componente.                                                                  |
+| `ui.compose`    | Lo que un componente cambia a otro que lleva dentro.                                         |
+| `utilities`     | Las utilidades de la app, si usa Tailwind.                                                   |
+
+Cualquier regla sin capa de la app gana a todas, así que ninguna hoja necesita `!important`.
+
+### Cómo se escribe una hoja
+
+- **Todo elemento que pinta un componente lleva clase.** El reset sólo alcanza a `.ui-component` y a `ui-<componente>__<parte>`: un `<p>` o un `<ul>` sin ella conserva los márgenes del navegador en una app sin el preflight de Tailwind.
+- **No fijes lo que ya fija un eje en el mismo elemento.** Tu hoja va después y lo taparía: usa `border-width`, no `border`; `background-color`, no `background`. Un elemento lleva una sola clase de cada eje.
+- **Una sombra en algo enfocable va en `--_elevation`,** no en `box-shadow`: así el halo del foco se suma a ella.
+- **El puntero, en `@media (hover: hover)`;** el movimiento se anula al final, en `@media (prefers-reduced-motion: reduce)`.
+- **Propiedades lógicas** (`margin-inline-start`), nunca `left` ni `right`. Un icono con dirección se voltea con `:dir(rtl)`.
+- **Con colores forzados** desaparecen los fondos y las sombras: lo elegido, lo activo y lo que mide algo se repiten con un borde o un color del sistema en `@media (forced-colors: active)`.
+- **Tras un `:has()` con combinador, el sujeto lleva clase o etiqueta** (`.a:has(> .b) > .c`). Con `> *` o `> :not(…)`, Chromium recalcula toda la página cada vez que se inserta un nodo.
+- **Si usas la clase de otro componente** (`ui-button`), empieza tu hoja con `@import '../Button/style.css';`: `meeko build` quita la hoja de un componente que la app no usa. Una pieza de `shared/` se importa igual.
+- **Un nivel de anidado,** para los estados y las opciones del mismo elemento.
+
 ## Carga
 
-El módulo hace el resto con `modules: ['@meekojs/ui']`; la app sólo empieza `app/styles/main.css` con `@import 'tailwindcss';` y `@import '@meekojs/ui';`:
+La app sólo escribe `modules: ['@meekojs/ui']`. El módulo registra, antes que la hoja de la app:
 
-- **`main.css`:** la entrada CSS del paquete (`@import '@meekojs/ui'`): paleta, tokens, `@font-face`, componentes y el tema de `theme.css`, con los `@source` de los componentes y las recetas en `src/` y `dist/`. La app la compila con su Tailwind 4, en una pasada con sus propias clases; el módulo registra `@tailwindcss/vite`. `meeko build` añade a la hoja un `@source not` por cada archivo de UI que la app no alcanza (`src/used-styles.ts`), así que sólo lleva las clases de lo que usa; `meeko dev` las compila todas. Las clases de los componentes viven en la receta de cada uno, su `theme.ts` (`src/app/components/Button/theme.ts`; `defineTheme()`, el `tv()` de `tailwind-variants` con Tailwind Merge), que comparten el catálogo y las clases de `theme/base/` y se publican en `@meekojs/ui/theme`, y leen los tokens a través de `theme.css`. Capas, en el orden de Tailwind: `components`, lo que aún se escribe a mano, y `utilities`, las utilidades de UI y de la app, por encima. Cualquier regla sin capa de la app gana a ambas. El tema se suma al de Tailwind por defecto y conserva el interlineado de cada `text-*` y la duración y la curva de los `transition-*`, que también usan las clases de la app: `theme.css` sólo retira, con `initial`, las fuentes por defecto del preflight. Las recetas no dependen de esos valores por defecto: cada `text-<tamaño>` lleva su `leading-*` o, si conserva el interlineado del padre, el modificador `/[inherit]` (`text-sm/[inherit]`), y cada `transition-*`, su `duration-*` y su `ease-*` (`ease-[ease]`, la curva de CSS, donde no tenía otra); `tests/tokens.test.mjs` lo comprueba en todas las recetas. `tones.css` (los tonos `tone-*`, la escala con la que pintan las variantes) y `surfaces.css` (los colores del contexto de la página y de cada superficie) van en la capa `components`. `hues.css` (`@import '@meekojs/ui/hues'`) añade, opcional, las escalas de Radix Colors y sus tonos `tone-<nombre>`; las genera `bun run generate` desde `@radix-ui/colors`, junto con las clases de cada variante (`theme/base/treatments.ts`) y `hues.ts`.
-- **`base.css`:** reset, `body`, `color-scheme`, `::selection`, la selección de texto (el de una acción no se selecciona; el contenido, sí), barras de desplazamiento y foco, en la capa `@layer ui-base`, justo después del preflight de Tailwind (`base`). Cualquier regla sin capa de la app gana, y también cualquier capa que declare, porque ésta se registra primero. Se omite con `ui: { base: false }`.
-- **La fuente:** se sirve en `/_meeko-ui/fonts/inter-latin-opsz-normal-2c295d99.woff2`, con su `preload`. La app no copia archivos ni escribe `@font-face`. La CSP sólo necesita `font-src 'self'`, y se sirve con CORS, así que también la carga un `<iframe sandbox srcdoc>` que lea `@meekojs/ui/styles/fonts.css`.
+- **`reset.css` y `base.css`:** el reset de los componentes, `body`, `color-scheme`, los elementos nativos, la selección de texto (el de una acción no se selecciona; el contenido, sí) y las barras de desplazamiento. `ui: { base: false }` quita la base.
+- **`ui.css`:** tokens, paleta, fuentes, tonos, superficies, ejes y piezas. `ui.tokens` va al final de esta hoja.
+- **`component-sheets.css`:** la hoja de cada componente. `meeko build` deja sólo las de los que la app alcanza (`src/used-styles.ts`); `meeko dev` las sirve todas.
+- **La fuente:** se sirve en `/_meeko-ui/fonts/`, con el subconjunto latino en `preload`. La app no copia archivos ni escribe `@font-face`. La CSP sólo necesita `font-src 'self'`, y se sirve con CORS, así que también la carga un `<iframe sandbox srcdoc>` que lea `@meekojs/ui/styles/fonts.css`.
 
-Una app no debe escribir su propio reset ni su `body`: borra los suyos al migrar.
+Una app no debe escribir su propio `body`: borra el suyo al migrar. El contenido que escribe (párrafos, listas, enlaces) conserva el aspecto del navegador, con el color y el foco de la base.
+
+**Lo opcional:**
+
+- **`@meekojs/ui/hues`:** las escalas de Radix Colors y sus tonos (`ui-tone-crimson`), en CSS puro. Las genera `bun run generate`.
+- **Tailwind:** si la app instala `tailwindcss` y `@tailwindcss/vite`, el módulo registra el plugin. `@meekojs/ui/tailwind.css` da nombre a los tokens (`bg-ui-surface`, `text-tone-11`, `max-w-md`) y `@meekojs/ui/tailwind-hues.css`, a los tonos crudos (`bg-crimson-3`). Se suman al tema de Tailwind sin quitarle nada: cada `text-*` conserva su interlineado, y cada `transition-*`, su duración. Ningún componente los necesita.
 
 ## Editor de Markdown
 
@@ -337,4 +391,4 @@ Para retocar la densidad o la letra de un componente, declara su familia (`--ui-
 
 Orden: `ui.tokens` y variables globales, familia del componente, props y variantes, y como último recurso `class` y `ui`.
 
-Para retocar un componente concreto, `class` (el elemento raíz) y la prop `ui`, con clases por slot: `<UICard bind:ui="{ title: 'pricing-title' }">`. Las clases `.meeko-ui-*` y los atributos `data-*` que sólo daban estilo ya no existen; la [guía de migración](https://meekojs.com/docs/ui-api#migración-desde-las-clases-retiradas) da su equivalente.
+Para retocar un componente concreto, `class` (el elemento raíz) y la prop `ui`, con clases por parte: `<UICard bind:ui="{ title: 'pricing-title' }">`. O, para todos a la vez, su clase pública en la hoja de la app: `.ui-card__title { … }`.

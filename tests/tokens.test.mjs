@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { compile } from 'tailwindcss'
 
 import { contrast, fromOklch, toHex, toOklch } from '../dist/color/index.js'
+import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent } from './helpers/ui-source.mjs'
 
 const styles = new URL('../src/app/styles/', import.meta.url)
@@ -90,40 +91,28 @@ test('the rules of the prose scope are written from :scope: a class would be rea
 	const prose = await read('prose.css')
 	const scope = prose.slice(prose.indexOf('@scope ('))
 	assert.ok(scope.includes(':scope h2'))
-	assert.ok(!scope.includes('.meeko-ui-prose', scope.indexOf('{')))
+	assert.ok(!scope.includes('.ui-prose', scope.indexOf('{')))
 })
 
 test('every form control draws its border from --ui-color-control-border, not from a decorative border', async () => {
-	// A recipe is the `theme.ts` of its component, with the classes it shares in `theme/base/`.
-	const files = { input: ['components/Input/theme.ts', 'theme/base/field.ts'], textarea: ['components/Textarea/theme.ts'], button: ['theme/base/button.ts'], checkbox: ['theme/base/choice.ts'], switch: ['components/Switch/theme.ts'], 'radio-group': ['components/RadioGroup/theme.ts'], slider: ['components/Slider/theme.ts'] }
-	const recipe = async (name) => (await Promise.all(files[name].map((file) => readFile(new URL(`../src/app/${file}`, import.meta.url), 'utf8')))).join('\n')
-	const component = (name) => readComponent(name)
-	// The recipes are on Tailwind: the border is the strong border of the context (theme.css), which on the page and
-	// on the neutral surfaces is --ui-color-control-border (surfaces.css).
-	assert.match(await read('theme.css'), /--color-ui-border-strong: var\(--ui-border-strong\);/)
+	// The border is the strong border of the context, which on the page and on the neutral surfaces is
+	// --ui-color-control-border (surfaces.css).
 	assert.match(block(await read('surfaces.css'), ':root'), /--ui-border-strong: var\(--ui-color-control-border\);/)
-	// <UIInput>, <UITextarea> and, through `inputTheme`, the trigger of <UISelect> and <UICombobox>. Whatever
-	// the pair of variant and color of a field, its border is the one of the controls (tests/input-theme.test.mjs).
-	const input = await recipe('input')
-	assert.match(input, /border-solid border-ui-border-strong /)
-	assert.match(input, /!name\.startsWith\('border-'\)/, 'the pairs of the catalog lose their borders')
-	assert.match(await recipe('textarea'), /fieldLook/)
-	for (const name of ['Select', 'Combobox']) {
-		const source = await component(name)
-		assert.match(source, /import \{ inputTheme \} from '\.\.\/Input\/theme'/, name)
-		assert.match(source, /const triggerClass = computed\(\(\) => inputTheme\(/, name)
+	// A field, whatever its variant and color, and the trigger of <UISelect> and <UICombobox>, which is one. A neutral
+	// outline button, and through it <UIIconButton>. The box of a checkbox or a radio, and the track of a switch.
+	const controls = { 'components/Input': '.ui-input', 'components/Button': '.ui-button.ui-variant-outline.ui-tone-neutral', 'styles/shared/choice.css': '.ui-choice__input--box', 'components/Switch': '.ui-switch__input' }
+	for (const [sheet, selector] of Object.entries(controls)) {
+		const { border = '', 'border-color': color = border.split(' solid ')[1] } = styleOf(await sheetRules(sheet.endsWith('.css') ? sheet : `${sheet}/style.css`), selector)
+		assert.equal(color, 'var(--ui-border-strong)', selector)
 	}
-	// A neutral outline button (theme/base/button), and through it the one of <UIIconButton>.
-	assert.match(await recipe('button'), /controlBorder = \{ variant: 'outline', color: 'neutral', class: 'border-ui-border-strong /)
-	// The box of a checkbox or a radio and the track of a switch.
-	assert.match(await recipe('checkbox'), /const choiceBoxBorder = '[^']*border-solid border-ui-border-strong /)
-	assert.match(await recipe('switch'), /'border-\(length:--ui-border-width\) border-solid border-ui-border-strong checked:border-ui-accent aria-\[invalid=true\]:border-ui-invalid'/)
+	assert.match(await readComponent('Textarea'), /ui-input/, 'a textarea is a field')
+	for (const name of ['Select', 'Combobox']) assert.match(await readComponent(name), /'ui-component ui-input ui-focus-ring ui-focus-ring--open'/, name)
 	// A segmented group is the exception: its track is filled, not framed, and its border only keeps its size.
-	assert.match(await recipe('radio-group'), /const segmentTrack = '[^']*border-solid border-transparent bg-\[color-mix\(in_oklab,var\(--ui-control\)/)
+	assert.match(JSON.stringify(styleOf(await sheetRules('styles/shared/segmented.css'), '.ui-segments')), /"border":"[^"]*transparent"|"border-color":"transparent"/)
 	// The track of a slider, in WebKit and Blink and in Firefox.
-	const slider = await recipe('slider')
-	assert.match(slider, /\[&::-webkit-slider-runnable-track\]:\[background:[^\]]*var\(--ui-border-strong\)/)
-	assert.match(slider, /\[&::-moz-range-track\]:bg-ui-border-strong/)
+	const slider = await sheetRules('components/Slider/style.css')
+	assert.match(styleOf(slider, '.ui-slider__input::-webkit-slider-runnable-track').background, /var\(--ui-border-strong\)/)
+	assert.equal(styleOf(slider, '.ui-slider__input::-moz-range-track')['background-color'], 'var(--ui-border-strong)')
 })
 
 test('each theme declares only the sources: the background, the text, step 9 of each color and the shares of its mixes', () => {
@@ -266,34 +255,48 @@ test('the neutral scale, mixed from its sources, reaches the contrast each step 
 })
 
 /** Comments, the prelude of a media query and the sheet's `@font-face` source are not values of a component. */
-// A media query, a Tailwind breakpoint and a size of a container query (theme.css) take no var(): their lengths are the only raw ones.
+// A media query and a Tailwind breakpoint take no var(): their lengths are the only raw ones.
 const strip = (css) =>
 	css
 		.replace(/\/\*[\s\S]*?\*\//g, '')
 		.replace(/@media[^{]+\{/g, '{')
 		.replace(/--breakpoint-[\w-]+:[^;]+;/g, '')
-		.replace(/--container-(?:blog-medium|blog-wide|card-narrow|stat-narrow|chart-narrow|chart-medium|chart-wide):[^;]+;/g, '')
 
+/** The sheets of the styles folder, the shared ones included, and the one of each component. */
 async function componentSheets() {
-	// tones.css is a sheet of tokens too: the scales of the tones, and the one tone-custom synthesises.
-	const names = (await readdir(styles)).filter((name) => name.endsWith('.css') && !['hues.css', 'palette.css', 'tokens.css', 'tones.css', 'fonts.css'].includes(name))
-	return Promise.all(names.map(async (name) => [name, strip(await read(name))]))
+	// tones.css is a sheet of tokens too: the scales of the tones, and the one ui-tone-custom synthesises.
+	const names = (await readdir(styles, { recursive: true })).filter((name) => name.endsWith('.css') && !['hues.css', 'tailwind-hues.css', 'palette.css', 'tokens.css', 'tones.css', 'fonts.css'].includes(name))
+	const own = (await readdir(components, { recursive: true })).filter((name) => name.endsWith('style.css'))
+	const sheets = [...names.map((name) => [name, new URL(name.replaceAll('\\', '/'), styles)]), ...own.map((name) => [name, new URL(name.replaceAll('\\', '/'), components)])]
+	return Promise.all(sheets.map(async ([name, url]) => [name.replaceAll('\\', '/'), strip(await readFile(url, 'utf8'))]))
 }
 
+// The only raw values of a sheet, each with its reason: the hairline box of a text for screen readers, the ring of a
+// spinner, the offset of an underline and the ring that cuts a badge out from what is below it. reset.css is that of Tailwind, adapted, with its own values.
+const rawValues = {
+	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
+	'shared/axes.css': ['text-underline-offset: 4px;'],
+	'Button/style.css': ['border: 2px solid currentColor;'],
+	// The group titles of its navigation are only for screen readers on a phone.
+	'SettingsModal/style.css': ['margin: -1px;', 'width: 1px;', 'height: 1px;'],
+	'IconButton/style.css': ['box-shadow: 0 0 0 2px var(--ui-surface);'],
+	'shared/fold.css': ['overflow 0s'],
+	'HoverCard/style.css': ['text-underline-offset: 4px;'],
+	'FormErrors/style.css': ['text-decoration-thickness: 2px;'],
+	'Pagination/style.css': ['border: 2px solid currentColor;'],
+}
+/** A sheet without its accepted raw values, nor the empty shadow that stands for no shadow. */
+// The width of a media or container query is literal: it takes no variable.
+const withoutRawValues = ([name, css]) => [name, (rawValues[name] ?? []).reduce((left, value) => left.replace(value, ''), css.replaceAll('0 0 #0000', '').replaceAll(/@(?:media|container(?: [\w-]+)?) \(width [<>=]+ \d+rem\)/g, ''))]
+
 test('component sheets and components have no colour, size, time or weight outside the tokens', async () => {
-	const sheets = await componentSheets()
+	const sheets = (await componentSheets()).filter(([name]) => name !== 'reset.css').map(([name, css]) => withoutRawValues([name.replaceAll('\\', '/'), css]))
 	assert.ok(sheets.length >= 7)
 	const files = await readdir(components, { recursive: true })
 	const meeko = files.filter((name) => name.endsWith('.meeko'))
-	// The recipes of the theme, those of each component beside it, and the classes they share.
-	const base = new URL('../src/app/theme/base/', import.meta.url)
 	const editor = new URL('../src/editor/components/', import.meta.url)
-	const recipes = [
-		...(await Promise.all((await readdir(base)).filter((name) => name.endsWith('.ts')).map(async (name) => [`base/${name}`, await readFile(new URL(name, base), 'utf8')]))),
-		...(await Promise.all(files.filter((name) => name.endsWith('theme.ts')).map(async (name) => [name, await readFile(new URL(name.replaceAll('\\', '/'), components), 'utf8')]))),
-		...(await Promise.all((await readdir(editor, { recursive: true })).filter((name) => name.endsWith('theme.ts')).map(async (name) => [`editor/${name}`, await readFile(new URL(name.replaceAll('\\', '/'), editor), 'utf8')]))),
-	]
-	const sources = [...sheets, ...(await Promise.all(meeko.map(async (name) => [name, await readFile(new URL(name.replaceAll('\\', '/'), components), 'utf8')]))), ...recipes]
+	const editorSheets = await Promise.all((await readdir(editor, { recursive: true })).filter((name) => name.endsWith('style.css')).map(async (name) => [`editor/${name}`, strip(await readFile(new URL(name.replaceAll('\\', '/'), editor), 'utf8'))]))
+	const sources = [...sheets, ...(await Promise.all(meeko.map(async (name) => [name, await readFile(new URL(name.replaceAll('\\', '/'), components), 'utf8')]))), ...editorSheets]
 	for (const [name, css] of sources) {
 		assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b(?![\w-])(?=[\s;,)])/, `${name}: a hex colour`)
 		// A relative color (`oklch(from var(--…) …)`) derives from a token: only a literal one is a colour of its own.
@@ -304,19 +307,23 @@ test('component sheets and components have no colour, size, time or weight outsi
 })
 
 test('no state changes the weight of a text: a heavier label is wider, and the layout would move', async () => {
-	const files = (await readdir(components, { recursive: true })).filter((name) => name.endsWith('theme.ts') || name.endsWith('.meeko'))
-	// A variant that reads a state (`aria-*`, `data-*`, `has-*`, `[&[aria-current]]`, `checked`…), not a descendant (`[&_strong]`).
-	const stateWeight = /(?:\b(?:aria|data|has|group|peer)-[^\s'"`]*|\[&\[[^\s'"`]*|\b(?:checked|open|active|hover|focus|focus-visible|focus-within|disabled|current)):font-(?:thin|light|regular|normal|medium|semibold|bold|extrabold|black|control)\b/
-	for (const name of files) assert.doesNotMatch(await readFile(new URL(name.replaceAll('\\', '/'), components), 'utf8'), stateWeight, name)
+	const sheets = (await readdir(components, { recursive: true })).filter((name) => name.endsWith('style.css')).map((name) => name.replaceAll('\\', '/'))
+	const state = /\[(?:aria|data)-(?!ui-)|:(?:hover|active|focus|focus-visible|focus-within|checked|disabled|open|popover-open)\b/
+	for (const name of sheets) {
+		const weights = (await sheetRules(`components/${name}`)).filter(({ selector, declarations }) => state.test(selector) && 'font-weight' in declarations)
+		assert.deepEqual(
+			weights.map(({ selector }) => selector),
+			[],
+			name,
+		)
+	}
 })
 
 test('what must differ from a surface does not rest on --ui-color-control, which ui.tokens.surface also sets', async () => {
-	const { cardTheme } = await import('../dist/app/components/Card/theme.js')
-	const { linkCardTheme } = await import('../dist/app/components/LinkCard/theme.js')
-	const { tableTheme: table } = await import('../dist/app/components/Table/theme.js')
-	assert.match(cardTheme({ variant: 'soft' }).base(), /(^| )bg-ui-control-hover( |$)/)
-	assert.match(linkCardTheme().base(), /(^| )not-disabled:hover:bg-ui-control-hover( |$)/)
-	assert.match(table().bodyRow(), /(^| )hover:bg-ui-hover( |$)/)
+	const [card, linkCard, table] = await Promise.all(['Card', 'LinkCard', 'Table'].map((name) => sheetRules(`components/${name}/style.css`)))
+	assert.equal(styleOf(card, '.ui-card.ui-tone-neutral.ui-variant-soft')['background-color'], 'var(--ui-control-hover)')
+	assert.equal(styleAt(linkCard, '(hover: hover)', '.ui-link-card.ui-tone-neutral.ui-variant-surface:hover')['background-color'], 'var(--ui-control-hover)')
+	assert.equal(styleAt(table, '(hover: hover)', '.ui-table__body-row:hover')['background-color'], 'var(--ui-hover)')
 })
 
 test('nothing mentions the removed --meeko-ui-* variables', async () => {
@@ -328,14 +335,13 @@ test('nothing mentions the removed --meeko-ui-* variables', async () => {
 
 test('the frame of the page does not depend on how long the page is', async () => {
 	assert.match(await read('base.css'), /:root \{[^}]*scrollbar-gutter: stable/, 'a short page and a long one keep the header in place')
-	const { layoutDocsTheme: page } = await import('../dist/app/components/Layout/Docs/theme.js')
-	const classes = page()
-	for (const slot of ['sidebar', 'aside']) assert.match(classes[slot](), /\[scrollbar-gutter:stable\]/, `the ${slot} is as wide with a long navigation as with a short one`)
-	const shadows = classes
-		.skip()
-		.split(' ')
-		.filter((name) => /shadow/.test(name))
-	assert.ok(shadows.length > 0 && shadows.every((name) => name.startsWith('focus-visible:')), 'the shadow of the hidden skip link would show above the header')
+	assert.equal(styleOf(await sheetRules('styles/shared/side-column.css'), '.ui-side-column')['scrollbar-gutter'], 'stable', 'a side column is as wide with a long navigation as with a short one')
+	const skip = (await sheetRules('styles/shared/skip-link.css')).filter(({ declarations }) => '--_elevation' in declarations || 'box-shadow' in declarations)
+	assert.deepEqual(
+		skip.map(({ selector }) => selector),
+		['.ui-skip-link:focus-visible'],
+		'the shadow of the hidden skip link would show above the header',
+	)
 })
 
 test('inline code reads as a chip, so that its padding is not taken for a space before the punctuation', async () => {
@@ -347,7 +353,55 @@ test('inline code reads as a chip, so that its padding is not taken for a space 
 test('every --ui-* variable a component sheet reads is declared', async () => {
 	const declared = new Set([...Object.keys(sources.light), ...Object.keys(sources.dark), ...Object.keys(derived), ...Object.keys(declarations(tokensCss)), ...Object.keys(declarations(await read('tones.css'))), ...Object.keys(declarations(await read('surfaces.css')))])
 	// Hooks a consumer can set: they always go with a fallback in the sheets.
-	const local = new Set(['--ui-button-color', '--ui-container-size', '--ui-container-padding', '--ui-container-max-width', '--ui-container-gutter', '--ui-link-card-padding', '--ui-modal-depth', '--ui-markdown-editor-height'])
+	const local = new Set([
+		'--ui-button-color',
+		'--ui-button-tracking',
+		'--ui-button-text-transform',
+		'--ui-container-size',
+		'--ui-container-padding',
+		'--ui-container-max-width',
+		'--ui-container-gutter',
+		'--ui-aspect-ratio',
+		'--ui-resizable-template',
+		'--ui-scroll-area-thumb',
+		'--ui-scroll-area-track',
+		'--ui-link-card-padding',
+		'--ui-modal-depth',
+		'--ui-modal-backdrop-from',
+		'--ui-modal-spinner-from',
+		'--ui-markdown-editor-height',
+		'--ui-toggle-group-gap',
+		'--ui-surface-source',
+		'--ui-swipe',
+		'--ui-card-padding',
+		'--ui-card-header-gap',
+		'--ui-card-title-size',
+		'--ui-card-description-size',
+		'--ui-table-font-size',
+		'--ui-table-cell-padding-x',
+		'--ui-table-cell-padding-y',
+		'--ui-table-header-background',
+		'--ui-table-header-color',
+		'--ui-table-footer-background',
+		'--ui-item-radius',
+		'--ui-item-padding-x',
+		'--ui-menu-min-width',
+		'--ui-copy-button-copied-color',
+		'--ui-copy-button-failed-color',
+		'--ui-stat-gap',
+		'--ui-stat-label-size',
+		'--ui-stat-value-size',
+		'--ui-stat-value-weight',
+		'--ui-stat-detail-size',
+		'--ui-chart-series',
+		'--ui-attachment-width',
+		'--ui-composer-rows',
+		'--ui-composer-max-rows',
+		'--ui-message-scroller-padding-inline',
+		'--ui-menu-gap',
+		'--ui-menu-font-size',
+		'--ui-menu-icon-color',
+	])
 	for (const [name, css] of await componentSheets()) {
 		// A sheet may declare a token for its own rules (code.css: --ui-code-focus), as long as it declares it.
 		const own = new Set(Object.keys(declarations(css)))
@@ -360,33 +414,31 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 test('the base goes in a layer, so that any rule of the app wins', async () => {
 	const css = await read('base.css')
 	const stripped = strip(css).trim()
-	// Tailwind's preflight layer (`base`) is declared before ui-base, so an app's reset stays below UI.
-	assert.match(stripped, /^@layer base, ui-base;\s*@layer ui-base \{/)
+	// layers.css declares Tailwind's preflight layer (`base`) before `ui`, so an app's reset stays below UI.
+	assert.match(stripped, /^@import '\.\/layers\.css';\s*@layer ui\.base \{/)
 	assert.match(stripped, /\}$/)
 	for (const piece of ['color-scheme: dark', 'background: var(--ui-surface)', '::selection', ':focus-visible', 'var(--ui-font-sans)']) assert.ok(css.includes(piece), piece)
 })
 
-test("the entry of UI keeps Tailwind's order of layers and its hand-written rules under every utility", async () => {
-	const css = strip(await read('main.css'))
-	assert.match(css, /^\s*@layer theme, base, components, utilities;/, 'whatever the app imports first, the preflight stays under the components')
-	assert.match(css, /@import '\.\/components\.css' layer\(components\);/)
-	assert.doesNotMatch(css, /@import ['"]tailwindcss/, 'the app imports Tailwind once, before UI')
-	// Published, the components are in dist/; in the workspace, in src/.
-	for (const folder of ['../components', '../theme', '../../editor/components', '../../../dist/app/components', '../../../dist/app/theme', '../../../dist/editor/components']) assert.ok(css.includes(`@source '${folder}';`), folder)
+test('the bridge of Tailwind paints nothing, and the sheets of UI go in layers under the utilities of the app', async () => {
+	const bridge = strip(await read('tailwind.css'))
+	const ui = strip(await read('ui.css'))
+	assert.match(bridge, /^\s*@theme inline reference \{[^{}]*\}\s*$/, 'it only names the tokens: the look is in the sheets of the module')
+	assert.match(ui, /^\s*@import '\.\/layers\.css';/)
+	assert.match(strip(await read('layers.css')), /^\s*@layer ui-reset, theme, base, ui, components, utilities;\s*@layer ui\.base, ui\.context, ui\.pieces, ui\.axes, ui\.components, ui\.compose;\s*$/, 'the preflight stays under the components')
+	assert.doesNotMatch(ui, /tailwind/, 'no sheet of the components needs it')
 })
 
 test('the raw hues and their tones reach the CSS only through their own entry', async () => {
-	const main = strip(await read('main.css'))
 	const hues = strip(await read('hues.css'))
-	// The tones are classes of the sheet, not utilities that Tailwind must find: nothing to scan.
-	assert.doesNotMatch(main, /hues/)
-	assert.doesNotMatch(hues, /@source/)
-	assert.match(hues, /@layer components \{\s*\.tone-gray \{/)
-	assert.doesNotMatch(await read('tones.css'), /\.tone-(?:gray|crimson)\b/)
+	assert.doesNotMatch(strip(await read('tailwind.css')) + strip(await read('ui.css')), /hues/)
+	assert.match(hues, /@layer ui\.context \{\s*\.ui-tone-gray \{/)
+	assert.doesNotMatch(hues, /@theme|@source/, 'plain CSS: an app without Tailwind uses it too')
+	assert.doesNotMatch(await read('tones.css'), /\.ui-tone-(?:gray|crimson)\b/)
 	const { exports } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-	assert.equal(exports['.'].style, './src/app/styles/main.css')
+	assert.equal(exports['.'].style, './src/app/styles/tailwind.css', "the @import '@meekojs/ui' of an app keeps working")
 	assert.deepEqual(Object.keys(exports['.']), ['types', 'style', 'default'], 'style goes before default, which matches any condition')
-	assert.equal(exports['./hues'], './src/app/styles/hues.css')
+	assert.deepEqual([exports['./tailwind.css'], exports['./hues'], exports['./tailwind-hues.css']], ['./src/app/styles/tailwind.css', './src/app/styles/hues.css', './src/app/styles/tailwind-hues.css'])
 })
 
 /** Compiles a sheet of a consumer with the Tailwind of the package, resolving its imports, and builds the candidates. */
@@ -394,8 +446,9 @@ async function consumerCss(imports, candidates) {
 	const require = createRequire(import.meta.url)
 	const entries = {
 		tailwindcss: require.resolve('tailwindcss/index.css'),
-		'@meekojs/ui': fileURLToPath(new URL('main.css', styles)),
+		'@meekojs/ui/tailwind.css': fileURLToPath(new URL('tailwind.css', styles)),
 		'@meekojs/ui/hues': fileURLToPath(new URL('hues.css', styles)),
+		'@meekojs/ui/tailwind-hues.css': fileURLToPath(new URL('tailwind-hues.css', styles)),
 	}
 	const loadStylesheet = async (id, base) => {
 		const path = entries[id] ?? resolvePath(base, id)
@@ -410,7 +463,7 @@ async function consumerCss(imports, candidates) {
 const rule = (css, name) => css.match(new RegExp(`\\.${name.replace(/[:()]/g, '\\\\$&')} \\{([^}]*)\\}`))?.[1].trim()
 
 test("the consumer keeps Tailwind's default theme next to the one of UI", async () => {
-	const css = await consumerCss(['@meekojs/ui'], ['bg-red-500', 'md:flex', 'max-w-7xl', 'text-white', 'bg-primary-9', 'text-control-md'])
+	const css = await consumerCss(['@meekojs/ui/tailwind.css'], ['bg-red-500', 'md:flex', 'max-w-7xl', 'text-white', 'bg-primary-9', 'text-control-md'])
 	assert.equal(rule(css, 'bg-red-500'), 'background-color: var(--color-red-500);')
 	assert.match(css, /--color-red-500: oklch\(/)
 	assert.match(css, /@media \(width >= 48rem\) \{\s*\.md\\:flex \{\s*display: flex;/, 'the md: breakpoint of Tailwind')
@@ -420,7 +473,7 @@ test("the consumer keeps Tailwind's default theme next to the one of UI", async 
 })
 
 test('the consumer has the alpha of a tone and the colors of the series of the chart as utilities', async () => {
-	const css = await consumerCss(['@meekojs/ui'], ['bg-tone-a3', 'bg-tone-a8', 'bg-ui-chart-1', 'fill-ui-chart-3', 'stroke-ui-chart-8'])
+	const css = await consumerCss(['@meekojs/ui/tailwind.css'], ['bg-tone-a3', 'bg-tone-a8', 'bg-ui-chart-1', 'fill-ui-chart-3', 'stroke-ui-chart-8'])
 	// The tint of the tone (its mix with the surface, tones.css) over transparent instead of the surface: the same color, translucent.
 	assert.match(rule(css, 'bg-tone-a3'), /background-color: color-mix\(in oklab, oklch\(from var\(--ui-tone-9\) var\(--ui-tint-l, l\) calc\(c \* var\(--ui-tint-chroma\)\) h\) var\(--ui-mix-3\), transparent\);/)
 	assert.ok(rule(css, 'bg-tone-a8'))
@@ -435,7 +488,7 @@ test('a border without a color class is the border of its surface, not the color
 })
 
 test('the consumer keeps the line height of each text-* size and the duration and easing of transition-* of Tailwind', async () => {
-	const css = await consumerCss(['@meekojs/ui'], ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-6xl', 'text-control-sm', 'transition-colors', 'transition'])
+	const css = await consumerCss(['@meekojs/ui/tailwind.css'], ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-6xl', 'text-control-sm', 'transition-colors', 'transition'])
 	for (const size of ['xs', 'sm', 'lg', '6xl']) {
 		assert.equal(rule(css, `text-${size}`), `font-size: var(--ui-font-size-${size});\n    line-height: var(--tw-leading, var(--text-${size}--line-height));`, `text-${size}`)
 	}
@@ -454,67 +507,10 @@ test('the consumer keeps the line height of each text-* size and the duration an
 	assert.match(css, /--default-transition-timing-function: cubic-bezier\(0\.4, 0, 0\.2, 1\);/)
 })
 
-/** Every list of classes of a recipe made with `defineTheme()`: its base or slots, each variant and each compound variant. */
-function recipeClassLists(recipe) {
-	const lists = []
-	const add = (value, where) => {
-		if (typeof value === 'string' || Array.isArray(value)) lists.push({ where, classes: [value].flat(Infinity).join(' ').split(/\s+/).filter(Boolean) })
-		else if (value && typeof value === 'object') for (const [slot, classes] of Object.entries(value)) add(classes, `${where}.${slot}`)
-	}
-	add(recipe.base, 'base')
-	add(recipe.slots, 'slots')
-	for (const [name, values] of Object.entries(recipe.variants ?? {})) for (const [value, classes] of Object.entries(values)) add(classes, `variants.${name}.${value}`)
-	for (const [index, compound] of (recipe.compoundVariants ?? []).entries()) add(compound.class ?? compound.className, `compoundVariants[${index}]`)
-	return lists
-}
-
-/** The variants of a utility (`hover:`, `[&_a]:`…), without splitting inside brackets, and its name. */
-function utility(name) {
-	let depth = 0
-	let end = 0
-	for (let index = 0; index < name.length; index++) {
-		const char = name[index]
-		if (char === '[' || char === '(') depth++
-		else if (char === ']' || char === ')') depth--
-		else if (char === ':' && depth === 0) end = index + 1
-	}
-	return { prefix: name.slice(0, end), base: name.slice(end) }
-}
-
-test('a text-* or a transition-* of UI does not read the defaults of Tailwind', async () => {
-	const theme = await import('../dist/app/theme/index.js')
-	// The two choices are buttons: their line height is the leading-tight of the button.
-	const exceptions = new Set(['localeSuggestionTheme slots.go', 'localeSuggestionTheme slots.stay'])
-	const problems = []
-	let checked = 0
-	for (const [name, recipe] of Object.entries(theme)) {
-		if (typeof recipe !== 'function' || !('variantKeys' in recipe)) continue
-		for (const { where, classes } of recipeClassLists(recipe)) {
-			if (exceptions.has(`${name} ${where}`)) continue
-			const parsed = classes.map(utility)
-			const has = (prefix, pattern) => parsed.some((other) => (other.prefix === prefix || other.prefix === '') && pattern.test(other.base))
-			for (const { prefix, base } of parsed) {
-				// A size of Tailwind with a line height of its own: it keeps the line height of its parent with /[inherit], or takes a leading-*.
-				if (/^text-(?:xs|sm|base|lg|[2-6]?xl)$/.test(base)) {
-					checked++
-					if (!has(prefix, /^leading-/)) problems.push(`${name} ${where}: ${prefix}${base} without a leading-* or /[inherit]`)
-				}
-				if (/^transition(?:$|-(?!none$|discrete$|normal$))/.test(base)) {
-					checked++
-					if (!has(prefix, /^duration-/)) problems.push(`${name} ${where}: ${prefix}${base} without a duration-*`)
-					if (!has(prefix, /^ease-/)) problems.push(`${name} ${where}: ${prefix}${base} without an ease-*`)
-				}
-			}
-		}
-	}
-	assert.ok(checked > 30, `checked ${checked} utilities`)
-	assert.deepEqual(problems, [])
-})
-
-test('the semantic scales, the alpha gray and the five control sizes are utilities of the main entry', async () => {
+test('the semantic scales, the alpha gray and the five control sizes are utilities of the bridge', async () => {
 	const semantic = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger']
 	const candidates = [...semantic.flatMap((color) => [...steps.map((step) => `bg-${color}-${step}`), `text-${color}-contrast`]), ...steps.map((step) => `border-gray-a${step}`), ...['xs', 'sm', 'md', 'lg', 'xl'].map((size) => `text-control-${size}`)]
-	const css = await consumerCss(['@meekojs/ui'], candidates)
+	const css = await consumerCss(['@meekojs/ui/tailwind.css'], candidates)
 	for (const color of semantic) {
 		for (const step of steps) assert.equal(rule(css, `bg-${color}-${step}`), `background-color: var(--ui-color-${color}-${step});`)
 		assert.equal(rule(css, `text-${color}-contrast`), `color: var(--ui-color-${color}-contrast);`)
@@ -526,13 +522,13 @@ test('the semantic scales, the alpha gray and the five control sizes are utiliti
 	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.match(coarse, new RegExp(`--ui-control-height-${size}: `), `a touch screen gets a taller ${size} control`)
 })
 
-test('the raw hues reach the CSS only through @meekojs/ui/hues', async () => {
+test('the raw hues become utilities only with @meekojs/ui/tailwind-hues.css', async () => {
 	const candidates = ['bg-crimson-9', 'text-crimson-contrast', 'bg-gray-5', 'bg-sky-9']
-	const main = await consumerCss(['@meekojs/ui'], candidates)
+	const main = await consumerCss(['@meekojs/ui/tailwind.css'], candidates)
 	for (const name of candidates) assert.equal(rule(main, name), undefined, name)
 	assert.doesNotMatch(main, /--color-(?:crimson|sky)-|--color-gray-\d/)
 
-	const css = await consumerCss(['@meekojs/ui', '@meekojs/ui/hues'], candidates)
+	const css = await consumerCss(['@meekojs/ui/tailwind.css', '@meekojs/ui/hues', '@meekojs/ui/tailwind-hues.css'], candidates)
 	assert.equal(rule(css, 'bg-crimson-9'), 'background-color: var(--color-crimson-9);')
 	assert.equal(rule(css, 'text-crimson-contrast'), 'color: var(--color-crimson-contrast);')
 	assert.match(css, new RegExp(`--color-crimson-9: ${radix.crimson.crimson9};`))
@@ -542,11 +538,10 @@ test('the raw hues reach the CSS only through @meekojs/ui/hues', async () => {
 
 test('the raw hues are the values of @radix-ui/colors', async () => {
 	const hues = await read('hues.css')
-	const { hueNames } = await import('@meekojs/ui/theme/hues')
-	const light = declarations(hues.slice(hues.indexOf('@theme static {'), hues.indexOf("[data-theme='light'] {")))
-	const nested = declarations(hues.slice(hues.indexOf("[data-theme='light'] {"), hues.indexOf(':root[')))
-	const dark = declarations(hues.slice(hues.indexOf(":root[data-theme='dark'],\n[data-theme='dark'] {"), hues.indexOf('@layer components')))
-	assert.deepEqual(nested, light, 'a light theme inside a dark one has the light hues')
+	const { hueNames } = await import('../scripts/build-hues.mjs')
+	assert.match(hues, /^:root,\n\[data-theme='light'\] \{/m, 'a light theme inside a dark one has the light hues')
+	const light = declarations(hues.slice(hues.indexOf(':root,'), hues.indexOf(':root[')))
+	const dark = declarations(hues.slice(hues.indexOf(":root[data-theme='dark'],\n[data-theme='dark'] {"), hues.indexOf('@layer ui.context')))
 	const darkText = { sky: 'slate', mint: 'sage', lime: 'olive', yellow: 'sand', amber: 'sand' }
 	for (const hue of hueNames) {
 		for (const step of steps) {
@@ -653,19 +648,19 @@ test('native <progress>, <meter> and file inputs get the tokens at zero specific
 })
 
 test('the navigation progress bar shows only while the router navigates, after its delay, and respects reduced motion', async () => {
-	const css = await read('navigation.css')
+	const css = await read('navigation-progress.css')
 	// Without the module the sheet follows the router by itself; with it, the script moves the bar.
-	assert.match(css, /:root\[data-navigating\]:not\(\[data-meeko-ui-navigation-progress\]\)::before \{[^}]*animation: ui-navigation-progress var\(--ui-navigation-progress-duration\) [^}]*var\(--ui-navigation-progress-delay\) forwards;/)
+	assert.match(css, /:root\[data-navigating\]:not\(\[data-ui-navigation-progress\]\)::before \{[^}]*animation: ui-navigation-progress var\(--ui-navigation-progress-duration\) [^}]*var\(--ui-navigation-progress-delay\) forwards;/)
 	// Each declaration on its own: Prettier orders the properties of a rule.
 	assert.match(css, /:root::before \{[^}]*block-size: var\(--ui-navigation-progress-height\);/)
 	assert.match(css, /:root::before \{[^}]*background-color: var\(--ui-navigation-progress-color\);/)
-	assert.match(css, /\[data-meeko-ui-navigation-progress='loading'\]::before \{[^}]*var\(--ui-navigation-progress-delay\) forwards;/)
-	assert.match(css, /\[data-meeko-ui-navigation-progress='error'\]::before \{[^}]*background-color: var\(--ui-navigation-progress-error-color\);/)
+	assert.match(css, /\[data-ui-navigation-progress='loading'\]::before \{[^}]*var\(--ui-navigation-progress-delay\) forwards;/)
+	assert.match(css, /\[data-ui-navigation-progress='error'\]::before \{[^}]*background-color: var\(--ui-navigation-progress-error-color\);/)
 	// Invisible when idle: its base state is hidden, so the delay shows nothing.
 	assert.match(css, /:root::before \{[^}]*opacity: var\(--ui-opacity-hidden\);/)
 	assert.match(css, /prefers-reduced-motion: reduce\) \{[^]*animation-name: ui-navigation-progress-still;/)
 	// In the sheet of the module, so every app with @meekojs/ui gets it.
-	assert.match(await read('components.css'), /@import '\.\/navigation\.css';/)
+	assert.match(await read('ui.css'), /@import '\.\/navigation-progress\.css' layer\(ui\.pieces\);/)
 })
 
 /** The colors of the context that the page and every surface declare (surfaces.css). */
@@ -727,7 +722,7 @@ test('every surface declares again the whole context, and what derives from it, 
 		for (const name of [...contextual, ...derived]) assert.ok(declared[name], `${selector} declares ${name}`)
 	}
 	// The context of a colored root is declared inside it with the same declarations as its family, which a ui-paint-*
-	// class does not: it only paints the root with its tone, so that `tone-auto` there reads the accent of the parent.
+	// class does not: it only paints the root with its tone, so that `ui-tone-auto` there reads the accent of the parent.
 	for (const family of ['solid', 'soft', 'subtle']) {
 		assert.deepEqual(rulesOf(css, `.ui-context-${family}`), rulesOf(css, `.ui-surface-${family}`), `ui-context-${family} is the context of ui-surface-${family}`)
 		assert.deepEqual(rulesOf(css, `.ui-paint-${family}`), {}, `ui-paint-${family} declares no token`)
@@ -782,27 +777,25 @@ test('every surface declares again the whole context, and what derives from it, 
 	// Every surface paints itself; more contrast turns the separators strong (the line of the focus already reaches 3:1).
 	assert.match(css, /\.ui-surface-raised \{\s*background-color: var\(--ui-surface\);\s*color: var\(--ui-foreground\);/)
 	assert.match(css, /@media \(prefers-contrast: more\) \{[^]*\.ui-context-subtle \{\s*--ui-border: var\(--ui-border-strong\);\s*\}/)
-	assert.match(await read('main.css'), /@import '\.\/tones\.css' layer\(components\);\n@import '\.\/surfaces\.css' layer\(components\);/)
+	assert.match(await read('ui.css'), /@import '\.\/tones\.css' layer\(ui\.context\);\n@import '\.\/surfaces\.css' layer\(ui\.context\);/)
 })
 
 test('the panel is a token of the context that the keycaps, the quote and the table header read', async () => {
-	assert.match(await read('theme.css'), /--color-ui-panel: var\(--ui-panel\);/)
+	assert.match(await read('tailwind.css'), /--color-ui-panel: var\(--ui-panel\);/)
 	assert.match(await read('base.css'), /:where\(kbd\) \{[^}]*background: var\(--ui-panel\);/)
 	const prose = await read('prose.css')
 	assert.match(prose, /:scope blockquote \{[^}]*background: var\(--ui-panel\);/)
 	assert.match(prose, /:scope th \{[^}]*background: var\(--ui-panel\);/)
-	const palette = await readFile(new URL('../src/app/components/CommandPalette/theme.ts', import.meta.url), 'utf8')
-	assert.match(palette, /\[&_kbd\]:bg-ui-panel/)
-	assert.doesNotMatch(palette, /color-mix/, 'no approximation of the panel')
+	assert.equal(styleOf(await sheetRules('components/CommandPalette/style.css'), '.ui-command-palette__trigger kbd')['background-color'], 'var(--ui-panel)')
 })
 
-test('theme.css exposes the 12 steps of the accent as colors of Tailwind, like those of a tone', async () => {
-	const css = await read('theme.css')
+test('the bridge exposes the 12 steps of the accent as colors of Tailwind, like those of a tone', async () => {
+	const css = await read('tailwind.css')
 	for (const step of steps) assert.match(css, new RegExp(`--color-ui-accent-${step}: var\\(--ui-accent-${step}\\);`), `--color-ui-accent-${step}`)
 })
 
-test('theme.css keeps no color that duplicates one of the context: the page and the surfaces read --ui-*', async () => {
-	const css = await read('theme.css')
+test('the bridge keeps no color that duplicates one of the context: the page and the surfaces read --ui-*', async () => {
+	const css = await read('tailwind.css')
 	for (const name of ['bg', 'bg-subtle', 'surface', 'surface-raised', 'control', 'control-hover', 'control-active', 'border', 'border-strong', 'control-border', 'text', 'text-soft', 'ring', 'selection', 'autofill', 'primary-soft', 'primary-soft-hover', 'primary-border', 'primary-text', 'primary-hover', 'primary-active', ...['info', 'success', 'warning', 'danger'].flatMap((color) => ['hover', 'soft', 'border', 'text'].map((suffix) => `${color}-${suffix}`))]) assert.doesNotMatch(css, new RegExp(`--color-${name}:`), `--color-${name}`)
 	// The scales and the colors of the states, which an app uses, stay.
 	for (const name of ['primary', 'primary-9', 'danger', 'danger-11', 'overlay', 'tone-9', 'ui-foreground']) assert.match(css, new RegExp(`--color-${name}:`), `--color-${name}`)
@@ -814,12 +807,12 @@ test('a tone is its source, and one generic rule derives its scale from the back
 	const flat = css.replace(/\n[^\n{]*:is\([^{]*\{[^}]*\}/g, '')
 	const colors = ['primary', 'secondary', 'success', 'info', 'warning', 'danger']
 	// A color class only fixes its source: its steps are not written per color.
-	for (const color of colors) assert.deepEqual(rulesOf(flat, `.tone-${color}`)['--ui-tone-source'], `var(--ui-color-${color}-9)`, `.tone-${color} fixes its source`)
+	for (const color of colors) assert.deepEqual(rulesOf(flat, `.ui-tone-${color}`)['--ui-tone-source'], `var(--ui-color-${color}-9)`, `.ui-tone-${color} fixes its source`)
 	assert.equal(css.match(/--ui-tone-source:/g).length, colors.length + 1, 'the six colors and the custom surface')
 	assert.equal(rulesOf(flat, '.ui-surface')['--ui-tone-source'], 'var(--ui-surface-source)')
 	// The generic rule is the same for the six colors, the custom tone and the custom surface.
-	const generic = rulesOf(flat, '.tone-primary')
-	for (const selector of [...colors.map((color) => `.tone-${color}`), '.tone-custom', '.ui-surface']) {
+	const generic = rulesOf(flat, '.ui-tone-primary')
+	for (const selector of [...colors.map((color) => `.ui-tone-${color}`), '.ui-tone-custom', '.ui-surface']) {
 		const rule = rulesOf(flat, selector)
 		for (const step of steps) assert.equal(rule[`--ui-tone-${step}`], generic[`--ui-tone-${step}`], `${selector} derives step ${step} as the others`)
 		for (const name of ['--ui-tone-contrast', '--ui-tone-contrast-hover']) assert.equal(rule[name], generic[name], `${selector} ${name}`)
@@ -835,22 +828,22 @@ test('a tone is its source, and one generic rule derives its scale from the back
 	assert.equal(generic['--ui-tone-contrast'], 'contrast-color(var(--ui-tone-9))')
 	assert.equal(generic['--ui-tone-contrast-hover'], 'var(--ui-tone-contrast)')
 	// On its own surface, or painting one, a tone has the palette of the page: it cannot mix with what it declares itself.
-	const own = /\n:is\(\.tone-primary[^{]*\):is\(\.ui-surface, \.ui-surface-solid, \.ui-surface-soft, \.ui-surface-subtle, \.ui-paint-solid, \.ui-paint-soft, \.ui-paint-subtle\) \{([^}]*)\}/.exec(css)
+	const own = /\n:is\(\.ui-tone-primary[^{]*\):is\(\.ui-surface, \.ui-surface-solid, \.ui-surface-soft, \.ui-surface-subtle, \.ui-paint-solid, \.ui-paint-soft, \.ui-paint-subtle\) \{([^}]*)\}/.exec(css)
 	assert.ok(own, 'the rule of a tone on its own surface')
 	const page = declarations(own[1])
 	assert.equal(page['--ui-tone-9'], 'var(--ui-tone-source, var(--ui-color-primary-9))')
 	for (const step of steps.slice(0, 8)) assert.equal(page[`--ui-tone-${step}`], `oklch(from color-mix(in oklch, oklch(from var(--ui-tone-9) var(--ui-tint-l, l) c h) var(--ui-mix-${step}), var(--ui-color-surface-1)) l calc(c * var(--ui-tint-chroma)) h)`, `page step ${step}`)
 	for (const step of [11, 12]) assert.equal(page[`--ui-tone-${step}`], `oklch(from var(--ui-tone-9) var(--ui-text-l-${step}) min(c, var(--ui-text-c-${step}, 1)) h)`, `page step ${step}`)
 	// Neutral is the context: the fields, borders and texts of its surface, and the neutral scale on its own surface.
-	const neutral = rulesOf(flat, '.tone-neutral')
+	const neutral = rulesOf(flat, '.ui-tone-neutral')
 	assert.deepEqual(
 		steps.filter((step) => step !== 10).map((step) => neutral[`--ui-tone-${step}`]),
 		['var(--ui-surface)', 'var(--ui-panel)', 'var(--ui-control)', 'var(--ui-control-hover)', 'var(--ui-control-active)', 'var(--ui-border)', 'color-mix(in oklab, var(--ui-border) 50%, var(--ui-border-strong))', 'var(--ui-border-strong)', 'color-mix(in oklab, var(--ui-foreground) var(--ui-mix-neutral-9), var(--ui-surface))', 'var(--ui-foreground-muted)', 'var(--ui-foreground)'],
 	)
 	assert.equal(neutral['--ui-tone-contrast'], 'contrast-color(var(--ui-tone-9))')
-	const neutralOwn = declarations(/\n\.tone-neutral:is\(\.ui-surface, [^{]*\{([^}]*)\}/.exec(css)[1])
+	const neutralOwn = declarations(/\n\.ui-tone-neutral:is\(\.ui-surface, [^{]*\{([^}]*)\}/.exec(css)[1])
 	for (const step of steps.filter((step) => step !== 10)) assert.equal(neutralOwn[`--ui-tone-${step}`], `var(--ui-color-neutral-${step})`, `neutral step ${step} on its own surface`)
-	const auto = rulesOf(flat, '.tone-auto')
+	const auto = rulesOf(flat, '.ui-tone-auto')
 	for (const step of steps) assert.equal(auto[`--ui-tone-${step}`], `var(--ui-accent-${step})`)
 	assert.equal(auto['--ui-tone-contrast'], 'var(--ui-accent-contrast)')
 	assert.doesNotMatch(css, /--ui-adapt|@supports|--ui-tone-luminance|\.tone-(?:gray|crimson)\b/, 'no adapted color, no fallback by luminance')
@@ -875,6 +868,5 @@ test('a theme works inside the other: the palettes and the tokens also go on any
 	assert.match(tokensCss, /^:root\[data-theme='dark'\],\n\[data-theme='dark'\] \{/m)
 	assert.match(tokensCss, /\[data-theme='dark'\]:not\(:root\) \{\s*color-scheme: dark;/)
 	const hues = await read('hues.css')
-	assert.match(hues, /^\[data-theme='light'\] \{/m)
 	assert.match(hues, /^:root\[data-theme='dark'\],\n\[data-theme='dark'\] \{/m)
 })

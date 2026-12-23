@@ -1,0 +1,74 @@
+/* A track and the bar that fills it, with steps of the tone of its color. */
+@layer ui.components {
+	.ui-progress {
+		display: block;
+		position: relative;
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-tone-4);
+		width: 100%;
+		overflow: hidden;
+	}
+	.ui-progress--size-sm {
+		height: calc(var(--ui-progress-height) / 2);
+	}
+	.ui-progress--size-md {
+		height: var(--ui-progress-height);
+	}
+	.ui-progress--size-lg {
+		height: calc(var(--ui-progress-height) * 1.5);
+	}
+
+	.ui-progress__indicator {
+		transition: width var(--ui-duration-base) var(--ui-ease-out);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-tone-9);
+		height: 100%;
+	}
+
+	.ui-progress--variant-soft {
+		background-color: var(--ui-tone-3);
+
+		> .ui-progress__indicator {
+			background-color: var(--ui-tone-8);
+		}
+	}
+
+	/* Without a value: a short bar that slides across the track. */
+	.ui-progress[aria-busy] > .ui-progress__indicator {
+		animation: ui-progress-slide var(--ui-progress-duration) var(--ui-ease-in-out) infinite;
+		transition: none;
+		width: var(--ui-progress-indeterminate-width);
+	}
+
+	/* The track is its line here, and the bar a color of the system: the backgrounds are dropped. */
+	@media (forced-colors: active) {
+		.ui-progress {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+		.ui-progress > .ui-progress__indicator {
+			background-color: Highlight;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-progress__indicator {
+			transition: none;
+		}
+		.ui-progress[aria-busy] > .ui-progress__indicator {
+			opacity: var(--ui-progress-still-opacity);
+			animation: none;
+			width: 100%;
+		}
+	}
+}
+
+/* From outside the start of the track to outside its end: the bar is up to half of the track, so 250 % of it crosses the whole. */
+@keyframes ui-progress-slide {
+	from {
+		translate: -100% 0;
+	}
+	to {
+		translate: 250% 0;
+	}
+}

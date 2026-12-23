@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { inputTheme } from '../dist/app/components/Input/theme.js'
-import { numberInputIconSizes, numberInputTheme } from '../dist/app/components/NumberInput/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/NumberInput/style.css')
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
@@ -27,8 +28,10 @@ test('SSR: <UINumberInput> is a native number field with the value of its model,
 	assert.equal(attribute(input, 'placeholder'), '0')
 	assert.match(input, /\srequired(?:=""|[\s>/])/)
 	// The field is painted as <UIInput>, with the room of the two buttons at its end.
-	for (const name of ['rounded-md', 'min-h-(--ui-control-height-md)', 'bg-ui-field', '[font-variant-numeric:tabular-nums]', 'pe-[calc(var(--number-input-step)*2_+_var(--ui-space-2)_+_var(--ui-space-0-5))]', '[appearance:textfield]']) assert.ok(classes(input).includes(name), name)
-	assert.ok(!classes(input).includes('pe-3'), 'the room of the buttons wins over the padding of the size')
+	for (const name of ['ui-input', 'ui-number-input__input', 'ui-variant-outline', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(classes(input).includes(name), name)
+	const field = styleOf(sheet, '.ui-input.ui-number-input__input')
+	assert.equal(field['padding-inline-end'], 'calc(var(--_step) * 2 + var(--ui-space-2) + var(--ui-space-0-5))')
+	assert.equal(field.appearance, 'textfield')
 })
 
 test('SSR: an empty model leaves the field empty, and the default step is 1', async (context) => {
@@ -47,7 +50,7 @@ test('SSR: the buttons are out of the tab order, named, waiting invisible, and p
 		assert.equal(attribute(button, 'type'), 'button')
 		assert.equal(attribute(button, 'tabindex'), '-1')
 		assert.equal(attribute(button, 'aria-controls'), 'qty')
-		assert.ok(classes(button).includes('invisible'), 'they wait for the script')
+		assert.equal(attribute(button, 'data-waiting') ?? (/\sdata-waiting[\s>]/.test(button) ? '' : undefined), '', 'they wait for the script')
 		assert.equal(disabled(button), false)
 	}
 	assert.equal(attribute(decrease, 'aria-label'), 'Disminuir')
@@ -80,9 +83,10 @@ test('SSR: <UINumberInput> takes the size, the invalid mark and the help like <U
 	const input = tags(html, /<input/)[0]
 	assert.equal(attribute(input, 'aria-invalid'), 'true')
 	assert.equal(attribute(input, 'aria-describedby'), 'help')
-	for (const name of ['min-h-(--ui-control-height-lg)', 'rounded-full']) assert.ok(classes(input).includes(name), name)
+	for (const name of ['ui-size-lg', 'ui-variant-soft', 'ui-radius-full']) assert.ok(classes(input).includes(name), name)
 	const base = tags(html, /^<span/)[0]
-	assert.ok(classes(base).includes('[--number-input-step:calc(var(--ui-control-height-lg)_-_var(--ui-space-2))]'))
+	assert.ok(classes(base).includes('ui-number-input') && classes(base).includes('ui-size-lg'))
+	assert.equal(styleOf(sheet, '.ui-number-input')['--_step'], 'calc(var(--_size-height) - var(--ui-space-2))')
 	const plain = tags(await page(context, '<Component model="quantity" />'), /<input/)[0]
 	assert.equal(attribute(plain, 'aria-invalid'), undefined)
 	assert.equal(attribute(plain, 'aria-describedby'), undefined)
@@ -132,13 +136,15 @@ test('SSR: class goes to the input and ui to the slots', async (context) => {
 	for (const button of tags(html, /<button/)) assert.ok(classes(button).includes('my-button'))
 })
 
-test('the recipe gives each size a button as tall as the control minus a margin, and the icons of the two smallest are small', () => {
-	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.ok(numberInputTheme({ size }).base().includes(`--ui-control-height-${size})_-_var(--ui-space-2)`), size)
-	assert.deepEqual(numberInputIconSizes, { xs: 'sm', sm: 'sm', md: 'md', lg: 'md', xl: 'md' })
-	const slots = numberInputTheme()
-	for (const slot of ['base', 'input', 'stepper', 'button']) assert.equal(typeof slots[slot], 'function', slot)
-	// The look of the field is the one of <UIInput>: the same recipe, so the same size.
-	assert.ok(inputTheme({ size: 'sm' }).includes('min-h-(--ui-control-height-sm)'))
+test('each button is as tall as the control of its size minus a margin, and the icons of the two smallest are small', async (context) => {
+	assert.equal(styleOf(sheet, '.ui-number-input')['--_step'], 'calc(var(--_size-height) - var(--ui-space-2))')
+	assert.equal(styleOf(sheet, '.ui-number-input__button').height, 'var(--_step)')
+	for (const [size, small] of Object.entries({ xs: true, sm: true, md: false, lg: false, xl: false })) {
+		const html = await page(context, `<Component size="${size}" />`)
+		// The field and the box of the buttons carry the size, the one of <UIInput>.
+		for (const tag of [tags(html, /^<span/)[0], tags(html, /<input/)[0]]) assert.ok(classes(tag).includes(`ui-size-${size}`), size)
+		for (const icon of tags(html, /<svg/)) assert.equal(classes(icon).includes('ui-icon--sm'), small, size)
+	}
 })
 
 test('the texts of the buttons are in every language of the package', () => {
@@ -158,12 +164,7 @@ for (const [props, split] of [
 ])
 	test(`SSR: <UINumberInput ${props}> ${split ? 'splits' : 'groups'} its buttons`, async (context) => {
 		const html = await page(context, `<Component model="quantity" ${props} />`)
-		const [input] = tags(html, /<input/)
-		const stepper = tags(html, /<span/).find((tag) => classes(tag).includes('absolute'))
-		assert.equal(classes(input).includes('text-center'), split)
-		assert.equal(classes(stepper).includes('justify-between'), split)
-		assert.equal(
-			classes(input).some((name) => name.startsWith('pe-[calc(var(--number-input-step)*2')),
-			!split,
-		)
+		assert.equal(classes(tags(html, /<span/)[0]).includes('ui-number-input--buttons-split'), split)
+		assert.equal(styleOf(sheet, '.ui-number-input--buttons-split .ui-number-input__input')['text-align'], 'center')
+		assert.equal(styleOf(sheet, '.ui-number-input--buttons-split .ui-number-input__stepper')['justify-content'], 'space-between')
 	})

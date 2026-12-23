@@ -56,7 +56,7 @@ test('UIColorInput: swatches, the picker and the clear button keep the model, th
 
 	// Clearable: the button empties the color, the text says so, the form sends nothing, and the focus goes to the picker.
 	const accent = page.locator('#color-accent')
-	const clear = page.locator('[class*="flex-wrap"]:has(#color-accent)').getByRole('button', { name: 'Quitar el color' })
+	const clear = page.locator('.ui-color-input:has(#color-accent)').getByRole('button', { name: 'Quitar el color' })
 	assert.equal(await accent.inputValue(), '#b5532f')
 	await clear.click()
 	assert.equal(await page.locator('input[type="hidden"][name="accent"]').inputValue(), '')

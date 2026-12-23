@@ -1,6 +1,5 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { breadcrumbTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Un paso de `<UIBreadcrumb>`. Sin destino, es sólo texto.
@@ -23,8 +22,14 @@ export type UIBreadcrumbItem =
 	  }
 
 /**
- * Props de `<UIBreadcrumb>`: una lista ordenada dentro de un `<nav>`, con el último paso como página
- * actual. `ui` añade clases a sus slots: `base`, `list`, `item`, `link` y `current` (un paso sin enlace).
+ * La ruta de migas hasta la página actual, para webs con varios niveles. Para moverse entre secciones del mismo nivel,
+ * `UINavigationTabs`.
+ *
+ * El último paso es la página actual salvo que otro diga `current`, y la actual se pinta como texto aunque tenga
+ * destino. Un paso sin `to` ni `href` también es texto. Sin pasos no pinta nada.
+ *
+ * **Accesibilidad.** Es un `<nav>` con una lista ordenada; su nombre es `label` o, sin él, el de los mensajes de UI. La
+ * página actual lleva `aria-current="page"` y las barras que separan los pasos no se leen.
  *
  * @since 1.8.0
  * @example
@@ -32,12 +37,12 @@ export type UIBreadcrumbItem =
  * <UIBreadcrumb bind:items="[{ label: 'Referencia', to: '/docs/reference' }, { label: 'useSignal' }]" />
  * ```
  */
-export type UIBreadcrumbProps = UIThemeProps<
-	typeof breadcrumbTheme,
+export type UIBreadcrumbProps = UIPartProps<
+	'base' | 'list' | 'item' | 'link' | 'current',
 	{
-		/** Pasos, del más general al actual. */
+		/** Los pasos, del más general al actual: cada uno con su `label` y, para que sea un enlace, `to` o `href`. */
 		readonly items: readonly UIBreadcrumbItem[]
-		/** `aria-label` de la navegación. */
+		/** Nombre accesible de la navegación (`aria-label`), en lugar del de los mensajes de UI. */
 		readonly label?: string
 		/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
 		readonly class?: string

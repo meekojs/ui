@@ -1,0 +1,134 @@
+/*
+ * A one-time code: one real <input> laid over boxes that are only paint. Until the script arrives the boxes wait and the
+ * input is a plain field (`ui-input`) as wide as they are.
+ */
+@import '../Input/style.css';
+
+@layer ui.components {
+	.ui-input-otp {
+		display: inline-flex;
+		position: relative;
+		align-items: center;
+		width: fit-content;
+		max-width: 100%;
+
+		&:has(:disabled) {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+	.ui-input-otp__groups,
+	.ui-input-otp__group {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+	.ui-input-otp__separator {
+		flex-shrink: 0;
+		background-color: var(--ui-border-strong);
+		width: var(--ui-space-3);
+		height: var(--ui-border-width);
+	}
+	.ui-input-otp__slot {
+		display: inline-flex;
+		position: relative;
+		flex-shrink: 0;
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: border-color, background-color;
+		transition-timing-function: ease;
+		box-sizing: border-box;
+		border: var(--ui-border-width) solid var(--ui-border-strong);
+		border-radius: var(--ui-radius-md);
+		background-color: var(--ui-field);
+		width: var(--_size-height);
+		height: var(--_size-height);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--ui-input-font-size);
+		line-height: var(--ui-line-height-none);
+		font-family: var(--ui-font-sans);
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-input-otp.ui-size-sm .ui-input-otp__slot {
+		font-size: var(--ui-input-font-size-sm);
+	}
+	.ui-input-otp:has([aria-invalid='true']) .ui-input-otp__slot {
+		--ui-focus: var(--ui-invalid);
+		border-color: var(--ui-invalid);
+	}
+	/* The boxes of the caret or of the selection, read from the input. */
+	.ui-input-otp .ui-input-otp__slot[data-active='true'] {
+		--_halo: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
+		outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+		outline-offset: var(--ui-focus-ring-offset);
+		border-color: var(--ui-focus);
+	}
+	.ui-input-otp .ui-input-otp__slot[data-selected='true'] {
+		border-color: var(--ui-focus);
+		background-color: var(--ui-selected);
+	}
+	.ui-input-otp__caret {
+		display: flex;
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		inset: 0;
+		pointer-events: none;
+
+		&::after {
+			animation: ui-input-otp-caret var(--ui-input-otp-caret-duration) linear infinite;
+			background-color: var(--ui-foreground);
+			width: var(--ui-border-width);
+			height: var(--ui-space-5);
+			content: '';
+		}
+	}
+	.ui-input-otp__input {
+		position: absolute;
+		cursor: text;
+		margin: 0;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+	.ui-input.ui-input-otp__input {
+		padding-inline: 0;
+		letter-spacing: var(--ui-space-0-5);
+		text-align: center;
+	}
+	.ui-input-otp:not([data-ready]) .ui-input-otp__groups {
+		visibility: hidden;
+	}
+	.ui-input-otp[data-ready] .ui-input-otp__input {
+		opacity: var(--ui-opacity-hidden);
+		background-color: transparent;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-input-otp__slot {
+			transition: none;
+		}
+		.ui-input-otp__caret::after {
+			animation: none;
+		}
+	}
+}
+
+/* The blink of the caret of the active box: on for half of the time, off for the other half. */
+@keyframes ui-input-otp-caret {
+	0%,
+	49.9% {
+		visibility: visible;
+	}
+	50%,
+	100% {
+		visibility: hidden;
+	}
+}

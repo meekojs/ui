@@ -244,6 +244,7 @@
 						Emite: {[...entry.events.map((item) => item.name), ...entry.models.map((item) => item.name)].join(', ')}
 					</UIText>
 				</UICard>
+				<ComponentReference bind:entry="entry" />
 			</div>
 			<!-- Beside the stage, the controls scroll by themselves so that the component stays in view. -->
 			<div class="min-w-0 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-5rem)] xl:overflow-y-auto">

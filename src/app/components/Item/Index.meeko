@@ -10,13 +10,15 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { itemLinked, itemSelectedLinked, itemTheme } from './theme'
 
 	const { to, params, search, resolve, href, target, rel, download, prefetch, type, title, description, variant, size, orientation, mediaVariant, selected, color, headingLevel, as, ui: ownUi, class: ownClass, ...rest } = defineProps<UIItemProps>()
 
 	const theme = uiTheme('item', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{
+		/** Al pulsar la fila con `type="button"`; lleva el `MouseEvent`. */
+		click: [event: MouseEvent]
+	}>()
 
 	const snippets = defineSnippets<ItemSnippets>()
 
@@ -29,39 +31,42 @@
 	const heading = computed(() => (headingLevel ? (`h${headingLevel}` as 'h2' | 'h3' | 'h4' | 'h5' | 'h6') : 'p'))
 	/** A toggle only when the page says whether it is chosen: an action button without `selected` is announced as one. */
 	const pressed = computed(() => (selected === undefined ? undefined : selected ? 'true' : 'false'))
-	// The answer to the pointer: the neutral one, one step of the tone of a tinted selection, or none on a neutral selection.
-	const pointer = computed(() => {
-		if (!linked.value && !pressable.value) return undefined
-		if (!selected) return itemLinked
-		return color ? itemSelectedLinked : undefined
-	})
-
-	const classes = computed(() => itemTheme({ variant: variant ?? theme.defaults?.variant, size: size ?? theme.defaults?.size, orientation, mediaVariant, selected, color }))
+	// `color` tints the selected row only.
+	const tone = computed(() => (selected && color ? 'ui-item--tinted ui-tone-' + color : undefined))
 </script>
 
 <template>
 	<component
 		is="tag.value"
-		bind:class="classes.value.base({ class: [pointer.value, theme.ui.base, theme.class] })"
+		bind:class="[
+			'ui-component ui-item',
+			`ui-item--size-${size ?? theme.defaults?.size ?? 'md'}`,
+			`ui-item--variant-${variant ?? theme.defaults?.variant ?? 'default'}`,
+			mediaVariant && `ui-item--media-${mediaVariant}`,
+			{ 'ui-item--orientation-split': orientation === 'split', 'ui-item--linked': linked.value || pressable.value, 'ui-item--selected': selected },
+			tone.value,
+			theme.ui.base,
+			theme.class,
+		]"
 		bind="rest"
 	>
 		<div
 			if:when="snippets.media"
-			bind:class="classes.value.media({ class: theme.ui.media })"
+			bind:class="['ui-item__media', theme.ui.media]"
 		>
 			<render snippet="snippets.media" />
 		</div>
-		<div bind:class="classes.value.content({ class: theme.ui.content })">
-			<div bind:class="classes.value.header({ class: theme.ui.header })">
+		<div bind:class="['ui-item__content', theme.ui.content]">
+			<div bind:class="['ui-item__header', theme.ui.header]">
 				<component
 					is="heading.value"
-					bind:class="classes.value.title({ class: theme.ui.title })"
+					bind:class="['ui-item__title', theme.ui.title]"
 				>
 					<ItemLink
 						if:when="linked.value"
 						bind:link="link.value"
 						bind:current="selected ? 'true' : undefined"
-						bind:class="classes.value.link({ class: theme.ui.link })"
+						bind:class="['ui-item__link', theme.ui.link].filter(Boolean).join(' ')"
 					>
 						<render
 							if:when="snippets.title"
@@ -73,7 +78,7 @@
 						if:when="pressable.value"
 						type="button"
 						bind:aria-pressed="pressed.value"
-						bind:class="classes.value.link({ class: theme.ui.link })"
+						bind:class="['ui-item__link', theme.ui.link]"
 						on:click="(event) => emit('click', event)"
 					>
 						<render
@@ -92,39 +97,39 @@
 				</component>
 				<div
 					if:when="snippets.meta"
-					bind:class="classes.value.meta({ class: theme.ui.meta })"
+					bind:class="['ui-item__meta', theme.ui.meta]"
 				>
 					<render snippet="snippets.meta" />
 				</div>
 			</div>
 			<div
 				if:when="snippets.description"
-				bind:class="classes.value.description({ class: theme.ui.description })"
+				bind:class="['ui-item__description', theme.ui.description]"
 			>
 				<render snippet="snippets.description" />
 			</div>
 			<p
 				if:when="description && !snippets.description"
-				bind:class="classes.value.description({ class: theme.ui.description })"
+				bind:class="['ui-item__description', theme.ui.description]"
 			>
 				{description}
 			</p>
 			<div
 				if:when="snippets.default"
-				bind:class="classes.value.extra({ class: theme.ui.extra })"
+				bind:class="['ui-item__extra', theme.ui.extra]"
 			>
 				<render snippet="snippets.default" />
 			</div>
 			<div
 				if:when="snippets.footer"
-				bind:class="classes.value.footer({ class: theme.ui.footer })"
+				bind:class="['ui-item__footer', theme.ui.footer]"
 			>
 				<render snippet="snippets.footer" />
 			</div>
 		</div>
 		<div
 			if:when="snippets.actions"
-			bind:class="classes.value.actions({ class: theme.ui.actions })"
+			bind:class="['ui-item__actions', theme.ui.actions]"
 		>
 			<render snippet="snippets.actions" />
 		</div>

@@ -1,0 +1,79 @@
+/*
+ * A notification: in the host of <UIApp>, which places it, or alone as a popover in the corner. Both slide in from the
+ * end of the line. Its exit is a View Transition (styles/view-transitions.css).
+ */
+@import '../../styles/shared/custom-surface.css';
+@import '../../styles/shared/notice.css';
+
+@layer ui.components {
+	.ui-toast {
+		opacity: calc(1 - var(--ui-swipe, 0));
+		transition-duration: var(--ui-duration-slow);
+		transition-property: opacity, translate;
+		transition-timing-function: var(--ui-ease-out);
+		margin: 0;
+		inset: auto;
+		box-shadow: var(--ui-shadow-md);
+		/* The finger drags it sideways: the browser keeps the vertical scroll and the zoom. It fades as it goes. */
+		touch-action: pan-y pinch-zoom;
+
+		/* A manual popover: closed, it is not painted, whatever `display` the box has. */
+		&[popover]:not(:popover-open) {
+			display: none;
+		}
+	}
+
+	/* Bold only when a description follows it. */
+	.ui-toast .ui-notice__title:has(+ p) {
+		font-weight: var(--ui-font-weight-semibold);
+	}
+
+	/* The space around it and where it comes from are set by the host. */
+	.ui-toast--hosted {
+		position: static;
+		width: 100%;
+		pointer-events: auto;
+
+		&:not([data-ui-toast-settled]) {
+			@starting-style {
+				translate: var(--toast-shift) 0;
+			}
+		}
+	}
+
+	.ui-toast--alone {
+		/* The space token, or the safe area of the device where it takes more. */
+		--toast-edge: max(var(--ui-space-4), env(safe-area-inset-right));
+		/* Its own width and that space: off the screen. */
+		--toast-shift: calc(100% + var(--toast-edge));
+		position: fixed;
+		bottom: max(var(--ui-space-4), env(safe-area-inset-bottom));
+		inset-inline-end: var(--toast-edge);
+		width: min(var(--ui-toast-width), calc(100% - var(--ui-space-8)));
+
+		&:dir(rtl) {
+			--toast-edge: max(var(--ui-space-4), env(safe-area-inset-left));
+			--toast-shift: calc(-100% - var(--toast-edge));
+		}
+		&:is([open], :popover-open, :open) {
+			@starting-style {
+				translate: var(--toast-shift) 0;
+			}
+		}
+	}
+
+	/* A name only during its own type, by the side it leaves through: the end of the line. */
+	html:active-view-transition-type(ui-toast-close) .ui-toast[data-ui-toast-state='closing'] {
+		view-transition-name: ui-toast-right;
+
+		&:dir(rtl) {
+			view-transition-name: ui-toast-left;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-toast {
+			transition: none;
+		}
+	}
+}

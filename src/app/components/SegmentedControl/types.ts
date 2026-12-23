@@ -1,9 +1,12 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
 import type { UIRadioOption } from '../RadioGroup/types'
-import type { segmentedControlTheme, UISegmentedControlRadius } from './theme'
+
+/** Radio de la pista, de `none` a `full`. */
+export type UISegmentedControlRadius = UIRadius
 
 /** Lo que nombra a un `<UISegmentedControl>`: una leyenda, visible u oculta, o un nombre (`label`). */
 type UISegmentedControlName =
@@ -39,18 +42,22 @@ type UISegmentedControlName =
 	  }
 
 /**
- * Selección única compacta, como un periodo de 7, 30 o 90 días: radios nativos con el aspecto de un control
- * segmentado, así que las flechas, el envío del formulario y la validación son los del navegador, también sin
- * JavaScript. El valor se enlaza con `model`. Si las opciones no caben, el control se desplaza en horizontal
- * dentro de su ancho, sin partir ninguna opción ni ensanchar la página. Necesita un nombre: `legend` (que
- * `hideLegend` deja sólo para lectores de pantalla) o `label`. `ui` añade clases a sus slots: `base` (el
- * `<fieldset>`), `legend`, `options` (la pista que se desplaza), `option` (cada `<label>`) e `input`.
+ * Selección única y compacta, como un periodo de 7, 30 o 90 días. Para enlaces con el mismo aspecto,
+ * `<UINavigationTabs layout="segmented">`; para opciones con descripción o en tarjetas, `UIRadioGroup`.
+ *
+ * Son radios nativos, así que las flechas, el envío del formulario y la validación son los del navegador, también sin
+ * JavaScript. El valor se enlaza con `model`. Si las opciones no caben, se desplaza en horizontal dentro de su ancho,
+ * sin partir ninguna ni ensanchar la página.
+ *
+ * **Accesibilidad.** Es un `<fieldset>` y necesita un nombre: `legend` (que `hideLegend` deja sólo para lectores de
+ * pantalla) o `label`. Se entra con el tabulador y las flechas cambian de opción.
+ *
  * @since 1.10.0
  * @example `<UISegmentedControl legend="Periodo" hideLegend size="sm" model="days" bind:options="[{ value: '7', label: '7 días' }, { value: '30', label: '30 días' }, { value: '90', label: '90 días' }]" />`
  */
 export type UISegmentedControlProps = Omit<ElementAttributes<'fieldset'>, 'class' | 'aria-label'> &
-	UIThemeProps<
-		typeof segmentedControlTheme,
+	UIPartProps<
+		'base' | 'legend' | 'options' | 'option' | 'input',
 		{
 			/** Opciones en orden de lectura. */
 			options: readonly UIRadioOption[]

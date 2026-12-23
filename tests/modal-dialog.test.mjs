@@ -11,7 +11,7 @@ function fakeDialog() {
 	const dialog = {
 		open: false,
 		style: { setProperty() {}, removeProperty() {} },
-		ownerDocument: { querySelectorAll: () => [dialog].filter((element) => element.hasAttribute('data-meeko-ui-modal-order')) },
+		ownerDocument: { querySelectorAll: () => [dialog].filter((element) => element.hasAttribute('data-ui-modal-order')) },
 		addEventListener: (...args) => events.addEventListener(...args),
 		removeEventListener: (...args) => events.removeEventListener(...args),
 		dispatchEvent: (event) => events.dispatchEvent(event),

@@ -8,7 +8,6 @@
 	import { uiMessages } from '../../utils/messages'
 	import { linkTarget } from '../../utils/navigation'
 	import * as ItemLink from '../internal/ItemLink.meeko'
-	import { localeSwitcherTheme } from './theme'
 
 	const props = defineProps<UILocaleSwitcherProps>()
 
@@ -17,26 +16,24 @@
 	const text = uiMessages().language
 
 	const target = (item: UILocaleItem): UILinkTarget => ({ ...linkTarget(item), hreflang: item.hreflang ?? item.code, lang: item.lang ?? item.code, title: item.title ?? item.label })
-
-	const classes = localeSwitcherTheme()
 </script>
 
 <template>
 	<nav
 		if:when="props.items.length > 1"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-locale-switcher', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>
 		<ItemLink
 			each:of="props.items"
 			each:as="item"
 			each:key="item.code"
-			bind:class="classes.link({ class: theme.ui.link })"
+			bind:class="['ui-locale-switcher__link ui-focus-ring ui-focus-ring--inset', theme.ui.link].filter(Boolean).join(' ')"
 			bind:link="target(item)"
 			bind:current="item.current ? 'page' : undefined"
 		>
 			<span aria-hidden="true">{item.code.toUpperCase()}</span>
-			<span class="sr-only">{item.label}</span>
+			<span class="ui-sr-only">{item.label}</span>
 		</ItemLink>
 	</nav>
 </template>

@@ -1,0 +1,171 @@
+@import '../Button/style.css';
+
+/*
+ * The steps of a process as a timeline: a marker and a line to the next step in a rail beside the text. The status
+ * paints the marker and the title with the tones of the catalog. The rail runs the whole height of its step, so the
+ * lines of two steps touch.
+ */
+@layer ui.components {
+	.ui-trace {
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-trace__list {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ui-trace__item {
+		display: flex;
+		gap: var(--ui-space-3);
+		min-width: 0;
+	}
+	.ui-trace__rail {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+	}
+	.ui-trace__marker {
+		display: flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-surface);
+		width: var(--ui-trace-marker-size);
+		height: var(--ui-trace-marker-size);
+		color: var(--ui-foreground-subtle);
+
+		&:is(.ui-tone-primary, .ui-tone-success, .ui-tone-danger) {
+			border-color: var(--ui-tone-7);
+			background-color: var(--ui-tone-3);
+			color: var(--ui-tone-11);
+		}
+	}
+	/* A running step with an icon of its own: no spinner, it pulses. */
+	.ui-trace__marker--pulse {
+		animation: ui-trace-pulse calc(var(--ui-duration-spin) * 2.5) cubic-bezier(0.4, 0, 0.6, 1) infinite;
+	}
+	.ui-trace__line {
+		flex: 1;
+		margin-block: var(--ui-space-1);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-border);
+		width: var(--ui-border-width);
+		min-height: var(--ui-space-3);
+
+		@media (forced-colors: active) {
+			background-color: CanvasText;
+		}
+	}
+	.ui-trace__body {
+		flex: 1;
+		padding-block: var(--ui-space-0-5) var(--ui-space-4);
+		min-width: 0;
+	}
+	.ui-trace__item:last-child {
+		> .ui-trace__rail > .ui-trace__line {
+			display: none;
+		}
+		> .ui-trace__body {
+			padding-block-end: 0;
+		}
+	}
+	/* The details of a step that folds and, beside them, the button that opens its destination. */
+	.ui-trace__row {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--ui-space-2);
+	}
+	.ui-trace__fold,
+	.ui-trace__heading {
+		flex: 1;
+		min-width: 0;
+	}
+	.ui-trace__summary {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--ui-space-1-5);
+		cursor: pointer;
+		border-radius: var(--ui-radius-sm);
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+	}
+	.ui-trace__title {
+		display: flex;
+		column-gap: var(--ui-space-1);
+		flex-wrap: wrap;
+		align-items: baseline;
+		margin: 0;
+		min-width: 0;
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-trace__item[data-status='pending'] .ui-trace__title {
+		color: var(--ui-foreground-muted);
+	}
+	.ui-trace__title.ui-tone-danger {
+		color: var(--ui-tone-11);
+	}
+	/* The link or the button of a title, with the look of the text and a line under it that hovering darkens. */
+	.ui-trace__link {
+		cursor: pointer;
+		border: 0;
+		background-color: transparent;
+		padding: 0;
+		color: inherit;
+		font-family: inherit;
+		text-align: start;
+		text-decoration-line: underline;
+		text-decoration-color: var(--ui-border);
+		text-underline-offset: var(--ui-space-0-5);
+
+		&:focus-visible {
+			border-radius: var(--ui-radius-xs);
+		}
+	}
+	@media (hover: hover) {
+		.ui-trace__link:hover {
+			text-decoration-color: currentColor;
+		}
+	}
+	.ui-trace__description {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-trace__chevron {
+		flex: none;
+		margin-block-start: var(--ui-space-1);
+	}
+	.ui-trace__detail {
+		margin-block-start: var(--ui-space-2);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-trace__action {
+		flex: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-trace__marker--pulse {
+			animation: none;
+		}
+	}
+}
+
+@keyframes ui-trace-pulse {
+	50% {
+		opacity: calc(var(--ui-opacity-visible) / 2);
+	}
+}

@@ -11,7 +11,7 @@ export const gutterProperty = '--ui-scrollbar-gutter'
  * The physical side of the gutter (`left` or `right`), inline on `<html>`. It also says that the width was
  * measured: only then does a lock give the gutter back, since without the width the page would move.
  */
-export const gutterAttribute = 'data-meeko-ui-scrollbar-gutter'
+export const gutterAttribute = 'data-ui-scrollbar-gutter'
 
 /** Whether a lock already gave the gutter back: then the root has none to measure, and the width of before stays. */
 function locked(style: CSSStyleDeclaration): boolean {

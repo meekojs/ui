@@ -1,0 +1,64 @@
+/*
+ * The navigation progress bar. It waits for `--ui-navigation-progress-delay`, so a fast navigation never shows
+ * it, and at the end fills the track and fades. It is always there, invisible, so that the fade has a start;
+ * `--ui-navigation-progress-height: 0` turns it off.
+ *
+ * With the module, utils/navigation-progress.ts moves its scale and says with `data-ui-navigation-progress`
+ * when it shows and whether something failed. Without it (the sheet alone, or Meeko 2.0), <html> has
+ * `data-navigating` while the router navigates, and the bar crawls towards the end for
+ * `--ui-navigation-progress-duration`.
+ */
+:root::before {
+	position: fixed;
+	transform-origin: left;
+	opacity: var(--ui-opacity-hidden);
+	z-index: var(--ui-z-progress);
+	transition:
+		opacity var(--ui-duration-base) var(--ui-ease-in),
+		background-color var(--ui-duration-base) step-end;
+	inset-block-start: 0;
+	inset-inline: 0;
+	background-color: var(--ui-navigation-progress-color);
+	block-size: var(--ui-navigation-progress-height);
+	pointer-events: none;
+	content: '';
+}
+:root[dir='rtl']::before {
+	transform-origin: right;
+}
+:root[data-ui-navigation-progress='loading']::before {
+	animation: ui-navigation-progress-still var(--ui-duration-fast) var(--ui-navigation-progress-delay) forwards;
+}
+:root[data-ui-navigation-progress='error']::before {
+	opacity: var(--ui-opacity-visible);
+	transition: background-color var(--ui-duration-base) var(--ui-ease-out);
+	background-color: var(--ui-navigation-progress-error-color);
+}
+:root[data-navigating]:not([data-ui-navigation-progress])::before {
+	animation: ui-navigation-progress var(--ui-navigation-progress-duration) var(--ui-ease-out) var(--ui-navigation-progress-delay) forwards;
+}
+@keyframes ui-navigation-progress {
+	from {
+		scale: 0.1 1;
+		opacity: var(--ui-opacity-visible);
+	}
+	to {
+		scale: 0.9 1;
+		opacity: var(--ui-opacity-visible);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	/* Without the movement: the whole bar appears after the same delay, and goes without fading. */
+	:root::before {
+		transition: none;
+	}
+	:root[data-navigating]:not([data-ui-navigation-progress])::before {
+		animation-name: ui-navigation-progress-still;
+	}
+}
+@keyframes ui-navigation-progress-still {
+	from,
+	to {
+		opacity: var(--ui-opacity-visible);
+	}
+}

@@ -13,13 +13,18 @@
 	import { uiMessages } from '../../utils/messages'
 	import * as SettingsNav from '../internal/SettingsNav.meeko'
 	import * as Modal from '../Modal/Index.meeko'
-	import { settingsModalTheme } from './theme'
 
 	const props = defineProps<UISettingsModalProps<Value>>()
 
 	const theme = uiTheme('settingsModal', () => props)
 
-	const emit = defineEmits<{ close: [reason: ModalDismissReason] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o
+		 * `native`. No se emite al poner `model` en `false`.
+		 */
+		close: [reason: ModalDismissReason]
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
@@ -32,7 +37,6 @@
 
 	const id = useId()
 	const text = uiMessages().settingsModal
-	const classes = settingsModalTheme()
 
 	const sections = computed(() => props.groups.flatMap((group) => group.sections))
 	/** The section on screen: the one of the model, or the first one when the model names none of them. */
@@ -72,13 +76,15 @@
 		section.value = next
 	}
 
+	/** The parts of the dialog are those of <UIModal>, with the classes of this one on those that change. */
+	const withClass = (part: string, own: string | undefined) => (own ? `${part} ${own}` : part)
 	const modalUi = computed(() => ({
-		base: classes.base({ class: [theme.ui.base, theme.class] }),
-		heading: classes.heading({ class: theme.ui.heading }),
-		title: classes.title({ class: theme.ui.title }),
-		description: classes.description({ class: theme.ui.description }),
-		close: classes.close({ class: theme.ui.close }),
-		body: classes.body({ class: theme.ui.body }),
+		base: [withClass('ui-settings-modal', theme.ui.base), theme.class].filter(Boolean).join(' '),
+		heading: withClass('ui-settings-modal__heading', theme.ui.heading),
+		title: theme.ui.title ?? '',
+		description: theme.ui.description ?? '',
+		close: theme.ui.close ?? '',
+		body: withClass('ui-settings-modal__body', theme.ui.body),
 	}))
 </script>
 
@@ -119,17 +125,17 @@
 			each:key="item.value"
 			bind:hidden="item.value !== active.value?.value"
 			bind:aria-labelledby="titleId(item)"
-			bind:class="classes.panel({ class: theme.ui.panel })"
+			bind:class="['ui-settings-modal__panel', theme.ui.panel]"
 		>
-			<div bind:class="classes.panelHeading({ class: theme.ui.panelHeading })">
+			<div bind:class="['ui-settings-modal__panel-heading', theme.ui.panelHeading]">
 				<h3
 					bind:id="titleId(item)"
-					bind:class="classes.panelTitle({ class: theme.ui.panelTitle })"
+					bind:class="['ui-settings-modal__panel-title', theme.ui.panelTitle]"
 					>{item.label}</h3
 				>
 				<p
 					if:when="item.description"
-					bind:class="classes.panelDescription({ class: theme.ui.panelDescription })"
+					bind:class="['ui-settings-modal__panel-description', theme.ui.panelDescription]"
 				>
 					{item.description}
 				</p>

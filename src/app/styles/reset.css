@@ -1,0 +1,121 @@
+/*
+ * The reset of the components, and only of them: it does not touch the content of the app, whose paragraphs, lists and
+ * links keep the look of the browser unless the app resets them (Tailwind's preflight does). An element belongs to a
+ * component when it is its root (`ui-component`) or one of its parts (`ui-<component>__<part>`): one without a class
+ * keeps its margins, so a component gives a class to each element that it paints. In the lowest layer and without
+ * specificity, any other rule wins.
+ *
+ * Adapted from the preflight of Tailwind CSS 4.3 (MIT, THIRD_PARTY_NOTICES.md), where each rule cites its source.
+ */
+@import './layers.css';
+
+@layer ui-reset {
+	:where(.ui-component, [class*='ui-'][class*='__']) {
+		-webkit-tap-highlight-color: transparent;
+
+		&,
+		&::before,
+		&::after,
+		&::backdrop,
+		&::file-selector-button {
+			box-sizing: border-box;
+			margin: 0;
+			border: 0 solid;
+			padding: 0;
+		}
+
+		&:is(h1, h2, h3, h4, h5, h6) {
+			font-weight: inherit;
+			font-size: inherit;
+		}
+		&:is(a) {
+			color: inherit;
+			text-decoration: inherit;
+		}
+		&:is(code, kbd, samp, pre) {
+			font-size: 1em;
+			font-family: var(--ui-font-mono);
+		}
+		&:is(small) {
+			font-size: 80%;
+		}
+		&:is(ol, ul, menu) {
+			list-style: none;
+		}
+		&:is(summary) {
+			display: list-item;
+		}
+		&:is(progress) {
+			vertical-align: baseline;
+		}
+		/* Chrome and Safari give a table its own indentation and border color. */
+		&:is(table) {
+			border-color: inherit;
+			border-collapse: collapse;
+			text-indent: 0;
+		}
+		&:is(img, svg, video, canvas, audio, iframe, embed, object) {
+			display: block;
+			vertical-align: middle;
+		}
+		&:is(img, video) {
+			max-width: 100%;
+			height: auto;
+		}
+		&:is(button, input, select, optgroup, textarea),
+		&::file-selector-button {
+			opacity: 1;
+			border-radius: 0;
+			background-color: transparent;
+			color: inherit;
+			font: inherit;
+			font-variation-settings: inherit;
+			font-feature-settings: inherit;
+			letter-spacing: inherit;
+		}
+		/* Without it, Safari on iOS ignores the radius of a button. */
+		&:is(button),
+		&:is(input):is([type='button'], [type='reset'], [type='submit']),
+		&::file-selector-button {
+			appearance: button;
+		}
+		&:is(textarea) {
+			resize: vertical;
+		}
+		&::placeholder {
+			opacity: 1;
+			color: color-mix(in oklab, currentcolor 50%, transparent);
+		}
+		/* A class that sets `display` does not show a hidden element. */
+		&[hidden]:not([hidden='until-found']) {
+			display: none !important;
+		}
+
+		/* The inner parts of the fields of WebKit: the same height with and without a value, and no paddings of their own. */
+		&::-webkit-search-decoration {
+			-webkit-appearance: none;
+		}
+		&::-webkit-date-and-time-value {
+			min-height: 1lh;
+			text-align: inherit;
+		}
+		&::-webkit-datetime-edit {
+			display: inline-flex;
+			padding-block: 0;
+		}
+		&::-webkit-datetime-edit-fields-wrapper {
+			padding: 0;
+		}
+		&::-webkit-calendar-picker-indicator {
+			line-height: 1;
+		}
+		&::-webkit-inner-spin-button,
+		&::-webkit-outer-spin-button {
+			height: auto;
+		}
+		/* The red shadow of Firefox on an invalid field: the component paints its own state. */
+		&:-moz-ui-invalid {
+			box-shadow: none;
+		}
+	}
+}

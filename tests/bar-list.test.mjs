@@ -3,8 +3,11 @@ import test from 'node:test'
 
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['BarList'], template, options)
+
+const sheet = () => sheetRules('components/BarList/style.css')
 
 const channels = "[{ key: 'direct', label: 'Direct', value: 40 }, { key: 'search', label: 'Search', value: 20 }, { key: 'mail', label: 'Mail', value: 10 }]"
 
@@ -73,7 +76,7 @@ test('a value above zero keeps a visible bar however small, and zero, negative a
 		rows(html).map((row) => row.html.includes('data-filled=""')),
 		[true, true, false, false, false],
 	)
-	assert.match(html, /data-filled:min-w-\(--ui-progress-height\)/)
+	assert.equal(styleOf(await sheet(), '.ui-bar-list__indicator[data-filled]')['min-width'], 'var(--ui-progress-height)')
 })
 
 test('an empty list paints nothing, not a list without items', async (context) => {
@@ -108,14 +111,24 @@ test('a row shows its note, and an item with `href` links its label', async (con
 test('a long label and note wrap instead of widening the row, and the bar does not animate with reduced motion', async (context) => {
 	const html = await page(context, `<UIBarList label="x" bind:items="[{ key: 'a', label: 'A very long label', value: 3, note: 'A very long note' }]" />`)
 	const label = element(html.slice(html.indexOf('<li')), 'span').classes
-	assert.ok(label.includes('wrap-anywhere') && label.includes('min-w-0'), 'the label wraps')
-	assert.match(html, /transition-\[width\][^"]*motion-reduce:transition-none/)
+	assert.ok(label.includes('ui-bar-list__label'))
+	const rules = await sheet()
+	assert.ok(underApp(rules))
+	const wraps = styleOf(rules, '.ui-bar-list__label')
+	assert.deepEqual([wraps['overflow-wrap'], wraps['min-width']], ['anywhere', '0'], 'the label wraps')
+	assert.match(styleOf(rules, '.ui-bar-list__indicator').transition, /^width /)
+	assert.ok(rules.some(({ selector, media, declarations }) => selector === '.ui-bar-list__indicator' && media === '(prefers-reduced-motion: reduce)' && declarations.transition === 'none'))
 })
 
 test('color, size and variant paint the bar with the steps of the tone, as UIProgress does', async (context) => {
 	const html = await page(context, `<UIBarList label="x" color="success" size="lg" variant="soft" bind:items="${channels}" />`)
-	for (const name of ['tone-success', 'bg-tone-3', 'h-[calc(var(--ui-progress-height)*1.5)]', 'bg-tone-8']) assert.ok(html.includes(name), name)
-	assert.ok((await page(context, `<UIBarList label="x" bind:items="${channels}" />`)).includes('tone-primary'), 'primary by default')
+	for (const name of ['ui-tone-success', 'ui-bar-list--size-lg', 'ui-bar-list--variant-soft']) assert.ok(html.includes(name), name)
+	const rules = await sheet()
+	const bar = '.ui-bar-list--variant-soft > .ui-bar-list__item > .ui-bar-list__bar'
+	assert.equal(styleOf(rules, bar)['background-color'], 'var(--ui-tone-3)')
+	assert.equal(styleOf(rules, bar + ' > .ui-bar-list__indicator')['background-color'], 'var(--ui-tone-8)')
+	assert.equal(styleOf(rules, '.ui-bar-list--size-lg > .ui-bar-list__item > .ui-bar-list__bar').height, 'calc(var(--ui-progress-height) * 1.5)')
+	assert.ok((await page(context, `<UIBarList label="x" bind:items="${channels}" />`)).includes('ui-tone-primary'), 'primary by default')
 })
 
 test('class and ui reach the list and its slots, and ui.defaults.barList gives the rest and is validated', async (context) => {
@@ -125,6 +138,6 @@ test('class and ui reach the list and its slots, and ui.defaults.barList gives t
 	const defaults = { barList: { color: 'info', size: 'sm', variant: 'soft', class: 'app-list' } }
 	validateDefaults(defaults)
 	const themed = await page(context, `<UIBarList label="x" bind:items="${channels}" />`, { defaults })
-	for (const name of ['tone-info', 'bg-tone-3', 'app-list']) assert.ok(themed.includes(name), name)
+	for (const name of ['ui-tone-info', 'ui-bar-list--size-sm', 'ui-bar-list--variant-soft', 'app-list']) assert.ok(themed.includes(name), name)
 	assert.throws(() => validateDefaults({ barList: { size: 'xl' } }), /invalid defaults\.barList\.size/)
 })

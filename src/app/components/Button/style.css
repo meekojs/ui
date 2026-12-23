@@ -1,0 +1,169 @@
+/*
+ * The look of a button, also of what is one without being a `UIButton`: an item of a menu, a page of the pagination.
+ * It goes with `ui-component ui-interactive ui-focus-ring` and the classes of its axes (`buttonClass` and `look()`,
+ * utils/look.ts). The colors are of its variant; here, what a button needs whatever its color.
+ */
+@layer ui.components {
+	.ui-button {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, border-color, color, scale;
+		transition-timing-function: ease;
+		cursor: pointer;
+		box-sizing: border-box;
+		margin: 0;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		padding: var(--_size-padding);
+		/* One line, and a row does not shrink it; the text only breaks when it does not fit in the whole container. */
+		min-width: fit-content;
+		min-height: var(--_size-height);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--_size-font);
+		line-height: var(--ui-line-height-tight);
+		font-family: var(--ui-font-sans);
+		letter-spacing: var(--ui-button-tracking, var(--ui-tracking-snug));
+		user-select: none;
+		text-align: center;
+		text-decoration-line: none;
+		text-indent: 0;
+		text-shadow: none;
+		text-transform: var(--ui-button-text-transform, none);
+		word-spacing: normal;
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+
+		/*
+		 * The press: a barely visible shrink while it is held. A group that joins its buttons and the link set
+		 * `--ui-press-scale` to 1. The shrink would leave the pointer out on the edge of a wide button, and the click would
+		 * be lost: while it is held, a clear box as large as the button was takes it.
+		 */
+		&:not(:disabled, [aria-busy='true'], [aria-disabled='true']):active {
+			scale: var(--ui-press-scale);
+		}
+		&:active::after {
+			position: absolute;
+			inset: calc((1 - 1 / var(--ui-press-scale)) * 50%);
+			content: '';
+		}
+
+		/* Busy: a spinner before the text, and the pointer says so. `aria-disabled` alone does not spin. */
+		&[aria-busy='true'] {
+			cursor: progress;
+		}
+		&[aria-busy='true']::before {
+			flex: none;
+			animation: ui-spin var(--ui-duration-spin) linear infinite;
+			box-sizing: border-box;
+			border: 2px solid currentColor;
+			border-radius: var(--ui-radius-full);
+			border-inline-end-color: transparent;
+			width: var(--ui-icon-size-sm);
+			height: var(--ui-icon-size-sm);
+			content: '';
+		}
+
+		/* A link is text: it does not press. */
+		&.ui-variant-link {
+			--ui-press-scale: 1;
+		}
+
+		/*
+		 * A neutral outline is a form control: its border is the strong one of the context, 3:1 on its surface, and the
+		 * pointer does not lighten it. With the focus, the border of any outline takes the color of the ring, as a field does.
+		 */
+		&.ui-variant-outline.ui-tone-neutral {
+			border-color: var(--ui-border-strong);
+		}
+		&.ui-variant-outline:focus-visible:not(:disabled) {
+			border-color: var(--ui-focus);
+		}
+
+		/* Pressed, a toggle: a deeper solid, or the soft background of its tone with its border. */
+		&[aria-pressed='true'] {
+			border-color: var(--ui-tone-7);
+			background-color: var(--ui-tone-3);
+			color: var(--ui-tone-11);
+		}
+		/* A neutral one takes the accent of the context, instead of the gray of its tone. */
+		&[aria-pressed='true'].ui-tone-neutral {
+			border-color: var(--ui-accent-7);
+			background-color: var(--ui-accent-3);
+			color: var(--ui-accent-11);
+		}
+		&[aria-pressed='true'].ui-variant-solid {
+			border-color: transparent;
+			background-color: var(--ui-tone-10);
+			color: var(--ui-tone-contrast-hover);
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-button.ui-variant-link:not(:disabled):hover {
+			text-decoration-line: underline;
+		}
+		/* A pressed link still darkens its text under the pointer. */
+		.ui-button.ui-variant-link[aria-pressed='true']:not(:disabled):hover {
+			color: var(--ui-tone-12);
+		}
+		.ui-button[aria-pressed='true']:not(:disabled, .ui-variant-solid):hover {
+			background-color: var(--ui-tone-4);
+
+			&.ui-tone-neutral {
+				background-color: var(--ui-accent-4);
+			}
+		}
+	}
+
+	.ui-button--width-full {
+		width: 100%;
+	}
+
+	/* Only an icon: a square as tall as its size, whose icon hides while busy. */
+	.ui-button--icon {
+		padding: 0;
+		min-width: var(--_size-height);
+
+		> svg {
+			flex: none;
+			width: var(--ui-icon-size);
+			height: var(--ui-icon-size);
+		}
+		&[aria-busy='true'] > * {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-button {
+			--ui-press-scale: 1;
+			transition: none;
+
+			&[aria-busy='true']::before {
+				animation: none;
+			}
+		}
+	}
+}
+
+/* The pressed button and the link of the current page: the background that says it is dropped here. */
+@layer ui.compose {
+	@media (forced-colors: active) {
+		.ui-button:is([aria-pressed='true'], [aria-current]):not(:disabled) {
+			border-color: SelectedItem;
+			background-color: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+		/* The gap of the spinner: a transparent border gets a color here. */
+		.ui-button[aria-busy='true']::before {
+			border-inline-end-color: Canvas;
+		}
+	}
+}

@@ -1,20 +1,19 @@
 /*
- * Long-form text rendered from Markdown, public as the class `meeko-ui-prose`. Text keeps a reading
+ * Long-form text rendered from Markdown, public as the class `ui-prose`. Text keeps a reading
  * measure while code and tables may take the whole column. It also dresses the HTML of a snapshot:
  * .heading-anchor, .table-wrap, .callout and, in code.css, .code-block come from the renderer.
  *
- * It stays CSS, not Tailwind: it dresses HTML that no component writes, and an app puts the class on any
- * element, such as the <body> of the <iframe sandbox> of the dashboard, which reads this sheet on its own
- * (`@meekojs/ui/styles/prose.css`) with no utility of the package. <UIProse> paints the same class.
+ * An app puts the class on any element, such as the <body> of an <iframe sandbox> that reads this sheet on its own
+ * (`@meekojs/ui/styles/prose.css`). <UIProse> paints the same class.
  *
  * Colors: the text, the headings, the links, the separators and the keycaps read the context (--ui-foreground,
  * --ui-accent-11, --ui-border…), so a prose inside a colored card takes its colors. What paints an opaque
  * background of its own keeps semantic tokens for the whole pair, so it reads on any surface: the inline code (the
- * code palette) and the callouts (the soft color of their state, one of `tone-*` in the components). The table
+ * code palette) and the callouts (the soft color of their state, one of `ui-tone-*` in the components). The table
  * header and the quote are panels of the surface they are on (`--ui-panel`). In the dashboard preview the tokens
  * come from the dashboard's own root, resolved.
  */
-.meeko-ui-prose {
+.ui-prose {
 	max-width: var(--ui-prose-width);
 	color: var(--ui-foreground-muted);
 	font-size: var(--ui-font-size-lg);
@@ -23,18 +22,18 @@
 	overflow-wrap: break-word;
 }
 /*
- * A component inside the text is the end of its scope, so it keeps its own look. Inside @scope a selector
- * without :scope gets it as an implied ancestor: `.meeko-ui-prose h2` would look for a nested prose. A
- * component using Tailwind can end it with meeko-ui-component, and sets its own margin in the prose (`inProse` of
- * theme/base/prose); a nested prose or a `meeko-ui-sr-only` of the app, by their public class.
+ * A component inside the text is the end of its scope, so it keeps its own look: every root has `ui-component`, and the
+ * ones that only hold content let the prose go on inside them. The space around it is that of `ui-prose-block`
+ * (shared/prose-block.css). A nested prose starts its own scope, and a text for screen readers has no rhythm. Inside
+ * @scope a selector without :scope gets it as an implied ancestor: `.ui-prose h2` would look for a nested prose.
  */
-.meeko-ui-prose > :first-child {
+.ui-prose > :first-child {
 	margin-top: 0;
 }
-.meeko-ui-prose > :last-child {
+.ui-prose > :last-child {
 	margin-bottom: 0;
 }
-@scope (.meeko-ui-prose) to ([class*='meeko-ui-'], [data-meeko-popover], [data-meeko-select], [data-meeko-theme-toggle]) {
+@scope (.ui-prose) to (.ui-prose, .ui-sr-only, .ui-component:not(.ui-text, .ui-container, .ui-section, .ui-page, .ui-page-header, .ui-section-header, .ui-scroll-area), [data-meeko-popover], [data-meeko-select], [data-meeko-theme-toggle]) {
 	:scope > :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4),
 	:scope > :is(section, div) > :is(p, ul, ol, dl, blockquote, h2, h3, h4) {
 		max-width: var(--ui-prose-measure);
@@ -96,6 +95,23 @@
 	}
 	:scope :is(ul, ol) {
 		padding-inline-start: var(--ui-space-5);
+	}
+	/* The reset takes the markers of every list; the text of a prose needs them. A list with `type` keeps the one it says. */
+	:scope ul {
+		list-style-type: disc;
+	}
+	:scope ul ul {
+		list-style-type: circle;
+	}
+	:scope ul ul ul {
+		list-style-type: square;
+	}
+	:scope ol:not([type]) {
+		list-style-type: decimal;
+	}
+	/* A task shows its box in place of the marker. */
+	:scope li:has(> input[type='checkbox']) {
+		list-style-type: none;
 	}
 	:scope li {
 		margin-block: var(--ui-space-1-5);

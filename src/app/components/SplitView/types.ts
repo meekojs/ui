@@ -1,7 +1,16 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { splitViewTheme, UISplitViewColumns } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UISplitViewColumns }
+/**
+ * Cómo reparte `<UISplitView>` el ancho desde `lg`: `balanced` (a partes iguales), `list-narrow` (la lista más estrecha
+ * que el detalle) o `list-wide` (la lista más ancha).
+ *
+ * @since 1.16.0
+ * @example
+ * ```ts
+ * const columns: UISplitViewColumns = 'balanced'
+ * ```
+ */
+export type UISplitViewColumns = 'balanced' | 'list-narrow' | 'list-wide'
 
 /**
  * Espacio de las cabeceras, el cuerpo del detalle y el pie de `<UISplitView>`: el `padding` de su `<UICard>`, que fija
@@ -35,7 +44,7 @@ export interface UISplitViewSnippets {
 	list?: []
 	/** La cabecera fija de la lista: un título, filtros o acciones. */
 	listHeader?: []
-	/** El contenido del detalle, en la zona que se desplaza; `ui.detailBody` ajusta su relleno (`p-0` para uno propio). */
+	/** El contenido del detalle, en la zona que se desplaza y con el relleno de la card. */
 	detail?: []
 	/** La cabecera fija del detalle, bajo el botón que vuelve a la lista. */
 	detailHeader?: []
@@ -48,13 +57,21 @@ export interface UISplitViewSnippets {
 }
 
 /**
- * Props de `<UISplitView>`, una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Desde `lg` los dos
- * paneles están uno junto al otro (`columns` reparte el ancho); por debajo se ve uno solo, el que dice el modelo
- * `detail` (`model:detail`): la página lo pone en `true` al elegir una fila y el botón «volver» del detalle lo devuelve a
- * `false`, y el foco sigue al panel que aparece. Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`);
- * el detalle lleva `aria-busy` mientras carga (`loading`). Dale altura con `class` (`h-[…]`, `flex-1`): sus cuerpos se
- * desplazan y sus cabeceras y su pie quedan fijos. `ui` añade clases a sus slots: `base` y `body` (los de la card),
- * `list`, `listHeader`, `listBody`, `detail`, `detailHeader`, `detailBody`, `detailFooter`, `empty` y `back`.
+ * Una lista y el detalle de lo elegido en ella, sobre una `<UICard>`. Para un detalle que se abre encima de la página
+ * usa `<UIDrawer>`.
+ *
+ * Desde 64rem de ancho de pantalla los dos paneles están uno junto al otro, y `columns` reparte el espacio. Por debajo
+ * se ve sólo uno, el que dice el modelo `detail` (`model:detail`): la página lo pone en `true` al elegir una fila, y el
+ * botón que vuelve a la lista, en `false`. El componente no sabe qué está elegido: díselo con `selected`.
+ *
+ * Dale una altura con una clase propia: los cuerpos se desplazan, y las cabeceras y el pie quedan fijos.
+ *
+ * **Accesibilidad.** Cada panel es una `<section>` con nombre (`listLabel` y `detailLabel`), y el del detalle lleva
+ * `aria-busy` mientras carga. Cuando sólo se ve uno y cambia, el foco pasa al panel que aparece. Las filas de la lista
+ * las pones tú: han de ser botones o enlaces para llegar con el teclado.
+ *
+ * El ancho mínimo de cada panel sale de `--ui-split-view-list-min-width` y `--ui-split-view-detail-min-width`, y el
+ * relleno, de `--card-padding`.
  *
  * @since 1.16.0
  * @example
@@ -62,7 +79,7 @@ export interface UISplitViewSnippets {
  * <UISplitView
  * 	listLabel="Conversaciones"
  * 	detailLabel="Conversación elegida"
- * 	class="h-[36rem]"
+ * 	class="inbox"
  * 	model:detail="showDetail"
  * 	bind:loading="loading.value"
  * 	bind:selected="chosen.value !== null"
@@ -72,36 +89,32 @@ export interface UISplitViewSnippets {
  * </UISplitView>
  * ```
  */
-export type UISplitViewProps = Omit<
-	UIThemeProps<
-		typeof splitViewTheme,
-		{
-			/** Nombre accesible del panel de la lista, una `<section>`. */
-			readonly listLabel: string
-			/** Nombre accesible del panel del detalle, una `<section>`. */
-			readonly detailLabel: string
-			/** Texto del botón que vuelve a la lista cuando sólo se ve un panel; por defecto, el texto `splitView.back` de los mensajes. */
-			readonly backLabel?: string
-			/**
-			 * Muestra sólo la flecha del botón que vuelve a la lista, con el texto de `backLabel` como nombre accesible y como
-			 * `title`. Sirve en una pantalla estrecha, donde el texto quita sitio a la cabecera del detalle. `false` por defecto.
-			 *
-			 * @since 2.0.0
-			 * @example `<UISplitView backLabel="Volver a los chats" backIconOnly listLabel="Chats" detailLabel="Chat abierto">…</UISplitView>`
-			 */
-			readonly backIconOnly?: boolean
-			/** Hay algo elegido: el detalle pinta `detailHeader`, `detail` y `detailFooter`. Con `false`, pinta `empty`. `true` por defecto. */
-			readonly selected?: boolean
-			/** El detalle está cargando: lleva `aria-busy` y pinta el snippet `loading` o, sin él, unos marcadores de `<UISkeleton>`. */
-			readonly loading?: boolean
-			/** Reparto del ancho desde `lg`: `"balanced"`, `"list-narrow"` (por defecto) o `"list-wide"`. */
-			readonly columns?: UISplitViewColumns
-			/** Espacio de las cabeceras, el cuerpo del detalle y el pie: `"sm"`, `"md"` o `"lg"`, el `padding` de la card; por defecto, el de la card (`"md"`, o el de `ui.defaults.card`). */
-			readonly padding?: UISplitViewPadding
-			/** Clases adicionales del elemento raíz, la card, como su altura; equivale a `ui.base`. */
-			readonly class?: string
-		}
-	>,
-	// The pane that is shown is a model, `detail`, and whether the detail has a header of its own is the snippet's.
-	'detail' | 'headed'
+export type UISplitViewProps = UIPartProps<
+	'base' | 'body' | 'list' | 'listHeader' | 'listBody' | 'detail' | 'detailHeader' | 'detailBody' | 'detailFooter' | 'empty' | 'back',
+	{
+		/** Nombre accesible del panel de la lista, una `<section>`. */
+		readonly listLabel: string
+		/** Nombre accesible del panel del detalle, una `<section>`. */
+		readonly detailLabel: string
+		/** Texto del botón que vuelve a la lista cuando sólo se ve un panel; por defecto, el texto `splitView.back` de los mensajes. */
+		readonly backLabel?: string
+		/**
+		 * Muestra sólo la flecha del botón que vuelve a la lista, con el texto de `backLabel` como nombre accesible y como
+		 * `title`. Sirve en una pantalla estrecha, donde el texto quita sitio a la cabecera del detalle. `false` por defecto.
+		 *
+		 * @since 2.0.0
+		 * @example `<UISplitView backLabel="Volver a los chats" backIconOnly listLabel="Chats" detailLabel="Chat abierto">…</UISplitView>`
+		 */
+		readonly backIconOnly?: boolean
+		/** Hay algo elegido: el detalle pinta `detailHeader`, `detail` y `detailFooter`. Con `false`, pinta `empty`. `true` por defecto. */
+		readonly selected?: boolean
+		/** El detalle está cargando: lleva `aria-busy` y pinta el snippet `loading` o, sin él, unos marcadores de `<UISkeleton>`. */
+		readonly loading?: boolean
+		/** Reparto del ancho desde `lg`: `"balanced"`, `"list-narrow"` (por defecto) o `"list-wide"`. */
+		readonly columns?: UISplitViewColumns
+		/** Espacio de las cabeceras, el cuerpo del detalle y el pie: `"sm"`, `"md"` o `"lg"`, el `padding` de la card; por defecto, el de la card (`"md"`, o el de `ui.defaults.card`). */
+		readonly padding?: UISplitViewPadding
+		/** Clases adicionales del elemento raíz, la card, como su altura; equivale a `ui.base`. */
+		readonly class?: string
+	}
 >

@@ -1,0 +1,221 @@
+/*
+ * A file or an image that goes with a message, as a row (a medium, the name with its metadata and the actions) or as a
+ * card (the thumbnail above). With a destination or with `openable`, the name is a link or a button stretched over the
+ * whole box (its `::after`), and the actions, which come after it, stay clickable above it. The state of the file paints
+ * its status line and, in error, its border.
+ */
+@layer ui.components {
+	.ui-attachment {
+		display: flex;
+		position: relative;
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-md);
+		width: var(--ui-attachment-width, 100%);
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+		list-style: none;
+
+		&[data-interactive] {
+			transition: background-color var(--ui-duration-fast) ease;
+		}
+		&[data-interactive]:active {
+			background-color: var(--ui-active);
+		}
+	}
+	@media (hover: hover) {
+		.ui-attachment[data-interactive]:hover:not(:active) {
+			background-color: var(--ui-hover);
+		}
+	}
+	/* The medium: the thumbnail, the snippet or the icon of the kind of file, in a box that does not shrink. */
+	.ui-attachment__media {
+		display: flex;
+		position: relative;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		border-radius: var(--ui-radius-sm);
+		background-color: var(--ui-control);
+		overflow: hidden;
+		color: var(--ui-foreground-muted);
+
+		> img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+	.ui-attachment__content {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--ui-space-1);
+		min-width: 0;
+	}
+	/* The name, of a line: the beginning shrinks with an ellipsis and the end (the extension) always shows. */
+	.ui-attachment__name {
+		display: flex;
+		margin: 0;
+		min-width: 0;
+		font-weight: var(--ui-font-weight-medium);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-attachment__name-text {
+		display: flex;
+		min-width: 0;
+	}
+	.ui-attachment__name-start {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: pre;
+	}
+	.ui-attachment__name-end {
+		flex: none;
+		white-space: pre;
+	}
+	/* The link or the button of the name, without the look of one: it is the box. */
+	.ui-attachment__link {
+		cursor: pointer;
+		margin: 0;
+		border: 0;
+		background-color: transparent;
+		padding: 0;
+		color: inherit;
+		text-decoration-line: none;
+		text-decoration-color: currentColor;
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			content: '';
+		}
+		&:focus-visible {
+			outline-style: none;
+		}
+		/* The ring is drawn on the box and inside it, where a list clips it. */
+		&:focus-visible::after {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+			box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
+		}
+	}
+	.ui-attachment__meta {
+		display: flex;
+		column-gap: var(--ui-space-1-5);
+		flex-wrap: wrap;
+		align-items: center;
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		line-height: var(--ui-line-height-normal);
+	}
+	/* What happens to the file (uploading, processing, failed or uploaded), under its metadata. */
+	.ui-attachment__status {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		line-height: var(--ui-line-height-normal);
+
+		&:is(.ui-tone-success, .ui-tone-danger) {
+			color: var(--ui-tone-11);
+		}
+	}
+	.ui-attachment__progress {
+		display: block;
+		width: 100%;
+	}
+	/* Above the stretched link. */
+	.ui-attachment__actions {
+		display: flex;
+		position: relative;
+		flex: none;
+		align-items: center;
+		gap: var(--ui-space-1);
+	}
+
+	.ui-attachment--orientation-row {
+		align-items: center;
+		gap: var(--ui-space-3);
+
+		> .ui-attachment__content {
+			align-self: center;
+		}
+	}
+	.ui-attachment--orientation-card {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		border-radius: var(--ui-radius-lg);
+		overflow: hidden;
+
+		> .ui-attachment__media {
+			border-radius: 0;
+			aspect-ratio: var(--ui-attachment-card-ratio);
+			width: 100%;
+		}
+		> .ui-attachment__content {
+			padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-3);
+		}
+		> .ui-attachment__actions {
+			position: absolute;
+			top: var(--ui-space-1-5);
+			inset-inline-end: var(--ui-space-1-5);
+		}
+	}
+
+	.ui-attachment--size-sm > .ui-attachment__content {
+		> .ui-attachment__name {
+			font-size: var(--ui-font-size-sm);
+		}
+		> .ui-attachment__meta,
+		> .ui-attachment__status {
+			font-size: var(--ui-font-size-xs);
+		}
+	}
+	.ui-attachment--size-md > .ui-attachment__content {
+		> .ui-attachment__name {
+			font-size: var(--ui-font-size-md);
+		}
+		> .ui-attachment__meta,
+		> .ui-attachment__status {
+			font-size: var(--ui-font-size-sm);
+		}
+	}
+	.ui-attachment--orientation-row.ui-attachment--size-sm {
+		padding: var(--ui-space-1-5) calc(var(--ui-space-1) * 2.5);
+
+		> .ui-attachment__media {
+			width: var(--ui-attachment-media-size-sm);
+			height: var(--ui-attachment-media-size-sm);
+		}
+	}
+	.ui-attachment--orientation-row.ui-attachment--size-md {
+		padding: var(--ui-space-2) var(--ui-space-3);
+
+		> .ui-attachment__media {
+			width: var(--ui-attachment-media-size-md);
+			height: var(--ui-attachment-media-size-md);
+		}
+	}
+	.ui-attachment--orientation-card.ui-attachment--size-sm {
+		width: var(--ui-attachment-width, var(--ui-attachment-card-width-sm));
+	}
+	.ui-attachment--orientation-card.ui-attachment--size-md {
+		width: var(--ui-attachment-width, var(--ui-attachment-card-width-md));
+	}
+
+	.ui-attachment--state-error {
+		border-color: var(--ui-invalid);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-attachment[data-interactive] {
+			transition: none;
+		}
+	}
+}

@@ -1,0 +1,40 @@
+/*
+ * The text of a <dl> of data, shared by <UIStat> and <UIDescriptionList>: the list, the term, the value and a link to
+ * the detail. <UIBarList> writes its values and its links the same way.
+ */
+@layer ui.pieces {
+	.ui-data-list {
+		display: grid;
+		margin: 0;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+		font-family: var(--ui-font-sans);
+		overflow-wrap: anywhere;
+	}
+	.ui-data-term {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	/* A value, with its figures in columns. */
+	.ui-data-value {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.ui-data-link {
+		border-radius: var(--ui-radius-xs);
+		color: var(--ui-accent-11);
+		font-weight: var(--ui-font-weight-medium);
+		text-decoration-line: underline;
+		text-decoration-color: currentColor;
+		text-underline-offset: var(--ui-underline-offset);
+	}
+	@media (hover: hover) {
+		.ui-data-link:hover {
+			color: var(--ui-foreground);
+		}
+	}
+}

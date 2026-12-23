@@ -1,19 +1,27 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { UIChoiceSize } from '../Checkbox/theme'
-import type { sliderTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIChoiceSize } from '../Checkbox/types'
 
 /**
- * Rango nativo con `model` numérico. `ui` añade clases a sus slots: `base` (el `<label>`), `header`, `label`, `value`, `input` y `bubble`.
+ * Elegir un número dentro de un rango arrastrando, cuando importa más la posición que la cifra exacta: un volumen o una
+ * proporción. Para una cantidad exacta, `UINumberInput`.
+ *
+ * Es un `<input type="range">` nativo con `model` numérico, así que funciona en formularios; `min`, `max` y `step` son
+ * los nativos, con un rango de 0 a 100. Sin valor empieza en 50, o en el extremo más cercano si el rango no lo incluye.
+ * Con `field` se conecta a `useForm`. `showValue` escribe el valor junto a la etiqueta.
+ *
+ * **Accesibilidad.** El control va dentro de su `<label>`, y el teclado es el del navegador. Con una función en
+ * `showValue`, el texto con formato se anuncia con `aria-valuetext`.
+ *
  * @example `<UISlider label="Volumen" min="0" max="100" step="1" />`
  */
 export type UISliderProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | 'class' | 'size'> &
-	UIThemeProps<
-		typeof sliderTheme,
+	UIPartProps<
+		'base' | 'header' | 'label' | 'value' | 'input' | 'bubble',
 		{
-			/** Nombre visible del rango. */
+			/** Nombre del control, visible sobre la pista. */
 			label: string
 			/**
 			 * Muestra el valor junto a la etiqueta: `true` para el número o una función que le da formato

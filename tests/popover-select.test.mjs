@@ -3,23 +3,19 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { popoverTheme as popover } from '../dist/app/components/Popover/theme.js'
 import { createCombobox, defaultComboboxFilter, toggleSelection } from '../dist/app/utils/combobox.js'
 import { createPopover, interestDelay, interestSource, listKeyTarget, normalizeText, popoverPlacement, typeaheadIndex, watchTriggerId } from '../dist/app/utils/popover.js'
 import { groupOptions, sameOption, selectDisabled, selectLabel, selectValue } from '../dist/app/utils/select-options.js'
 import { themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from '../dist/app/utils/theme-toggle.js'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-test('an unknown placement falls back to bottom-start, and the variants of popover place each one', () => {
+test('an unknown placement falls back to bottom-start, and the sheet of the popover places each one', async () => {
 	assert.equal(popoverPlacement('top-end'), 'top-end')
 	assert.equal(popoverPlacement('sideways'), 'bottom-start')
 	assert.equal(popoverPlacement(undefined), 'bottom-start')
+	const rules = await sheetRules('components/Popover/style.css')
 	for (const [placement, area] of Object.entries({ top: 'top', 'top-start': 'top span-right', 'top-end': 'top span-left', bottom: 'bottom', 'bottom-start': 'bottom span-right', 'bottom-end': 'bottom span-left', left: 'left', 'left-start': 'left span-bottom', 'left-end': 'left span-top', right: 'right', 'right-start': 'right span-bottom', 'right-end': 'right span-top' })) {
-		assert.ok(
-			popover({ placement })
-				.split(' ')
-				.includes(`[position-area:${area.replace(' ', '_')}]`),
-			placement,
-		)
+		assert.equal(styleOf(rules, `.ui-popover--placement-${placement}`)['position-area'], area, placement)
 	}
 })
 

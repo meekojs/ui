@@ -1,10 +1,15 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { ComposerSubmitOn } from '../../utils/composer'
-import type { composerTheme, UIComposerRadius, UIComposerSize } from './theme'
+import type { UIRadius } from '../../utils/look'
 
-export type { ComposerSubmitOn, UIComposerRadius, UIComposerSize }
+export type { ComposerSubmitOn }
+
+/** Tamaño de la caja de un `UIComposer`. */
+export type UIComposerSize = 'sm' | 'md' | 'lg'
+/** Radio del contorno de un `UIComposer`. */
+export type UIComposerRadius = UIRadius
 
 /**
  * Lo que `<UIComposer>` pasa al snippet `submit`: si espera una respuesta (`loading`) y si lo escrito se puede enviar
@@ -67,29 +72,21 @@ export interface ComposerExposed {
 }
 
 /**
- * Props de `<UIComposer>`, la caja de envío de una conversación (con personas o con un modelo): un `<form>` con aspecto
- * de campo único, con un `<textarea>` nativo que crece con el texto, una fila de acciones y el botón de enviar. Es la zona
- * `composer` de `<UILayoutChat>`.
+ * La caja para escribir el siguiente mensaje de una conversación, con personas o con un modelo: un `<form>` con aspecto
+ * de un solo campo, un `<textarea>` que crece con el texto, una fila de acciones y el botón de enviar. Para un texto
+ * largo dentro de un formulario usa `<UITextarea>`. En `<UILayoutChat>` va en el snippet `composer`.
  *
- * El valor es el `model` (un `string`), o el campo sin modelo, y con `name` el formulario se envía sin JavaScript. El
- * campo crece de `rows` (`1`) a `maxRows` (`8`) líneas y a partir de ahí se desplaza, sin redimensionado manual: los
- * navegadores que conocen `field-sizing: content` lo hacen sin script y, en los demás, el componente fija la altura tras
- * hidratar. Con `submitOn="enter"` (por defecto) `Enter` envía y `Mayús`+`Enter` salta de línea; con `"mod-enter"`
- * envía `Ctrl`/`Cmd`+`Enter`. Nunca envía mientras un método de entrada (IME) compone texto, y con un puntero grueso
- * (`pointer: coarse`: un teléfono, una tableta) `Enter` salta de línea y se envía con el botón. No envía un texto vacío o
- * de espacios (salvo `allowEmpty`, para enviar sólo adjuntos), ni con `disabled` o `loading`.
+ * El valor es el `model`. El campo crece de `rows` a `maxRows` líneas y luego se desplaza. Al enviar emite `submit` con
+ * el texto recortado y vacía el campo; no envía un texto vacío (salvo `allowEmpty`), ni con `disabled` o `loading`. Con
+ * `loading` el botón pasa a detener y emite `stop`.
  *
- * Al enviar emite `submit` con el texto recortado, vacía el campo (`clearOnSubmit`, `true` por defecto) y conserva el
- * foco en él. Con `loading` (llega una respuesta) el botón pasa a «Detener» y emite `stop`; el campo sigue editable, pero
- * no envía. Con `action` el formulario es nativo: emite `submit` y lo deja enviarse, sin vaciarlo ni retener el
- * evento. `disabled` desactiva el campo y los botones. El botón de enviar espera, activo, hasta hidratar: sólo entonces se
- * desactiva cuando no se puede enviar, para que sin JavaScript el formulario nativo funcione.
+ * Con `name` y `action` el formulario es nativo y funciona sin JavaScript: emite `submit` y lo deja enviarse sin
+ * vaciarlo. Los atributos del campo, como `maxlength` o `required`, llegan al `<textarea>`, y los demás, al `<form>`.
+ * Por una `ref:` expone `focus()` y `clear()`.
  *
- * Los textos son `composer.label`, `composer.send` y `composer.stop` de `ui.messages`, o `label`, `sendLabel` y
- * `stopLabel`. `placeholder`, `name`, `maxlength`, `minlength`, `required`, `readonly`, `spellcheck` y `autofocus` llegan al
- * `<textarea>`, y `action`, `method`, `id` y el resto de atributos del `<form>`, a la raíz. Con el snippet `footer`, el campo apunta a él con
- * `aria-describedby`. `ui` añade clases a sus slots: `base`, `field`, `attachments`, `input`, `toolbar`, `actions`,
- * `submit` y `footer`. Por una `ref:` expone `focus()` y `clear()`.
+ * **Accesibilidad.** Con `submitOn="enter"` Enter envía y Mayús+Enter salta de línea; con `mod-enter` envía Ctrl o
+ * Cmd+Enter. En una pantalla táctil, con `enter`, Enter salta de línea y se envía con el botón. No envía mientras un
+ * método de entrada compone texto. El campo se llama con `label` y lo describe el snippet `footer`.
  *
  * @since 1.16.0
  * @example
@@ -100,8 +97,8 @@ export interface ComposerExposed {
  * ```
  */
 export type UIComposerProps = Omit<ElementAttributes<'form'>, 'class'> &
-	UIThemeProps<
-		typeof composerTheme,
+	UIPartProps<
+		'base' | 'field' | 'attachments' | 'input' | 'toolbar' | 'actions' | 'submit' | 'footer',
 		{
 			/** Tamaño de la caja: `sm`, `md` (por defecto) o `lg`. */
 			size?: UIComposerSize

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { containerTheme as container } from '../dist/app/components/Container/theme.js'
 import { chooseOption, startDemo } from './helpers/demo.mjs'
 
 test('Container preserves semantics and fits mobile, 4K, wider and nested layouts with logical gutters', { timeout: 150_000 }, async (context) => {
@@ -13,16 +12,16 @@ test('Container preserves semantics and fits mobile, 4K, wider and nested layout
 	const preview = page.getByRole('region', { name: 'Vista previa del contenedor', exact: true })
 	assert.equal(await preview.evaluate((element) => element.tagName), 'SECTION')
 	await chooseOption(page, page.getByLabel('Ancho máximo', { exact: true }), '4k')
-	await page.waitForFunction(() => globalThis.document.querySelector('.container-example')?.className.includes('--ui-container-4k'))
+	await page.waitForFunction(() => globalThis.document.querySelector('.container-example')?.className.includes('ui-container--width-4k'))
 	assert.match(await preview.innerText(), /width=4k/)
 	const ssr = await browser.newPage({ javaScriptEnabled: false })
 	await ssr.goto(origin + '/components/container')
 	const html = await ssr.locator('.container-example').evaluate((element) => element.outerHTML)
-	assert.match(html, /--ui-container-xl\)/)
-	// The sheet of the demo, which compiles the entry of UI with Tailwind: its tokens and the * classes of the variants.
+	assert.match(html, /ui-container--width-xl/)
+	// The sheets of UI, with its tokens and those of its components, and the one of the demo, which compiles its utilities.
 	const stylesheet = await page.evaluate(() =>
 		[...globalThis.document.styleSheets]
-			.filter((sheet) => sheet.href && new URL(sheet.href).pathname.endsWith('/app/styles/main.css'))
+			.filter((sheet) => sheet.href && /\/app\/styles\/(?:reset|ui|component-sheets|main)\.css$/.test(new URL(sheet.href).pathname))
 			.flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
 			.join('\n'),
 	)
@@ -32,7 +31,7 @@ test('Container preserves semantics and fits mobile, 4K, wider and nested layout
 	await isolated.setContent('<!doctype html><html><head><style>html{font-size:16px}body{margin:0}' + stylesheet + '</style></head><body>' + html + '</body></html>')
 	const element = isolated.locator('.container-example')
 	/** Gives the container the classes of a size and a gutter, as the component does. */
-	const variant = (size, gutter = 'md') => element.evaluate((node, value) => (node.className = value), container({ size, gutter, class: 'container-example' }))
+	const variant = (size, gutter = 'md') => element.evaluate((node, value) => (node.className = value), `ui-component ui-container ui-container--width-${size} ui-container--gutter-${gutter} container-example`)
 	const measure = () =>
 		element.evaluate((node) => {
 			const bounds = node.getBoundingClientRect()

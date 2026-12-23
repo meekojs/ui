@@ -4,7 +4,6 @@
 	import type { UIHeaderItem } from '../Header/types'
 
 	import { isCurrentLink, itemKey, linkTarget } from '../../utils/navigation'
-	import { headerTheme } from '../Header/theme'
 	import * as Icon from './Icon.meeko'
 	import * as ItemLink from './ItemLink.meeko'
 
@@ -16,15 +15,13 @@
 	}>()
 
 	const snippets = defineSnippets<{ menu?: []; icon?: [item: UIHeaderItem, menu: boolean] }>()
-
-	const classes = headerTheme()
 </script>
 
 <template>
 	<nav
 		if:when="props.items?.length"
 		bind:aria-label="props.label"
-		bind:class="classes.menuNav({ class: props.ui?.menuNav })"
+		bind:class="['ui-header__menu-nav', props.ui?.menuNav]"
 	>
 		<ItemLink
 			each:of="props.items ?? []"
@@ -33,7 +30,7 @@
 			each:key="itemKey(item, itemIndex)"
 			bind:link="linkTarget(item)"
 			bind:current="isCurrentLink(item, props.current) ? 'page' : undefined"
-			bind:class="classes.link({ class: props.ui?.link })"
+			bind:class="['ui-header__link ui-focus-ring', props.ui?.link].filter(Boolean).join(' ')"
 			><render
 				if:when="snippets.icon && item.icon"
 				snippet="snippets.icon"

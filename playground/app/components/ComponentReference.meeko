@@ -1,0 +1,109 @@
+<script lang="ts">
+	// What the controls do not show of a component: how it is used, its snippets and events, and what can be styled.
+	import type { ApiMember, CatalogEntry } from '../utils/catalog'
+
+	const { entry } = defineProps<{ entry: CatalogEntry }>()
+
+	const signature = ({ name, params }: ApiMember): string => (params?.length ? `${name}(${params.join(', ')})` : name)
+	const members = computed(() => [...entry.snippets.map((member) => ({ kind: 'Snippet', signature: signature(member), description: member.description ?? '' })), ...entry.events.map((member) => ({ kind: 'Evento', signature: signature(member), description: member.description ?? '' }))])
+	const parts = computed(() => entry.parts.map((part) => ({ name: part.name, class: part.class ?? '' })))
+	const variables = computed(() => entry.variables.map((variable) => ({ name: variable.name, default: variable.default ?? '' })))
+</script>
+
+<template>
+	<UICard
+		title="Referencia"
+		density="compact"
+		bind:headingLevel="2"
+	>
+		<div
+			class="flex min-w-0 flex-col gap-6"
+			data-reference
+		>
+			<div
+				if="entry.notes"
+				class="flex max-w-prose flex-col gap-3"
+			>
+				<UIText
+					each:of="entry.notes.split('\n\n')"
+					each:as="paragraph"
+					each:key="paragraph"
+					as="p"
+					size="sm"
+					color="muted"
+				>
+					<InlineText bind:text="paragraph" />
+				</UIText>
+			</div>
+			<UITable
+				if="members.value.length"
+				caption="Snippets y eventos"
+				density="compact"
+				rowKey="signature"
+				bind:rows="members.value"
+				bind:columns="[
+					{ key: 'signature', label: 'Nombre', rowHeader: true },
+					{ key: 'kind', label: 'Tipo' },
+					{ key: 'description', label: 'Descripción' },
+				]"
+			>
+				<snippet
+					name="cell-signature"
+					params="row"
+				>
+					<UICode>{row.signature}</UICode>
+				</snippet>
+				<snippet
+					name="cell-description"
+					params="row"
+				>
+					<InlineText bind:text="row.description" />
+				</snippet>
+			</UITable>
+			<UITable
+				if="parts.value.length"
+				caption="Partes de ui y su clase"
+				density="compact"
+				rowKey="name"
+				bind:rows="parts.value"
+				bind:columns="[
+					{ key: 'name', label: 'Parte', rowHeader: true },
+					{ key: 'class', label: 'Clase' },
+				]"
+			>
+				<snippet
+					name="cell-class"
+					params="row"
+				>
+					<UICode if="row.class">{`.${row.class}`}</UICode>
+					<template else>La recibe un componente de dentro</template>
+				</snippet>
+			</UITable>
+			<UITable
+				if="variables.value.length"
+				caption="Variables de CSS"
+				density="compact"
+				rowKey="name"
+				bind:rows="variables.value"
+				bind:columns="[
+					{ key: 'name', label: 'Variable', rowHeader: true },
+					{ key: 'default', label: 'Por defecto' },
+				]"
+			>
+				<snippet
+					name="cell-name"
+					params="row"
+				>
+					<UICode>{row.name}</UICode>
+				</snippet>
+				<snippet
+					name="cell-default"
+					params="row"
+				>
+					<UICode if="row.default">{row.default}</UICode>
+					<template else>Depende de otra prop</template>
+				</snippet>
+			</UITable>
+		</div>
+	</UICard>
+</template>

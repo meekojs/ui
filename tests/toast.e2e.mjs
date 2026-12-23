@@ -102,7 +102,7 @@ test('a toast over a modal answers to the pointer and the keyboard, above the ba
 	assert.equal(await dialogOpen(tab, 'Primero').evaluate((dialog, popover) => dialog.contains(popover), await host(tab).elementHandle()), true, 'it goes back to the first one')
 	assert.equal(await reachable(toasts(tab).first()), true)
 	await tab.keyboard.press('Escape')
-	await tab.waitForFunction(() => globalThis.document.querySelectorAll('dialog[open], dialog[data-meeko-ui-modal-state]').length === 0)
+	await tab.waitForFunction(() => globalThis.document.querySelectorAll('dialog[open], dialog[data-ui-modal-state]').length === 0)
 	await settle(tab)
 	assert.equal(await host(tab).evaluate((element) => element.parentElement?.localName), original, 'it returns to its place')
 	assert.equal(await host(tab).evaluate((element) => element.matches(':popover-open')), true, 'and is still shown')
@@ -118,7 +118,7 @@ test('a toast with a title and a description shows both, in one announced messag
 	await toasts(tab).nth(1).waitFor()
 	const [titled, plain] = await toasts(tab).evaluateAll((elements) =>
 		elements.map((element) => {
-			const message = element.querySelector('[class*="min-w-0"] > p')?.parentElement
+			const message = element.querySelector('.ui-notice__message')
 			const [first] = message?.querySelectorAll('p') ?? []
 			return { text: message?.innerText.replace(/\s+/g, ' ').trim(), paragraphs: message?.querySelectorAll('p').length, weight: first && globalThis.getComputedStyle(first).fontWeight, inLiveHost: element.parentElement?.getAttribute('aria-live') }
 		}),

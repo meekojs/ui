@@ -2,17 +2,28 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 test('UIContainer centers with a margin by default and with a side padding with center="padding"', async (context) => {
 	for (const [attributes, present, absent] of [
-		['', ['mx-auto'], ['max-w-none']],
-		['center="padding" size="md"', ['mx-0', 'max-w-none', '[--ui-container-size:var(--ui-container-max-width,var(--ui-container-md))]'], ['mx-auto']],
+		['', ['ui-container', 'ui-container--width-xl', 'ui-container--gutter-md'], ['ui-container--center-padding']],
+		['center="padding" size="md"', ['ui-container--center-padding', 'ui-container--width-md'], []],
 	]) {
 		const html = await renderGroup(context, ['Container'], `<UIContainer ${attributes}>Body</UIContainer>`)
 		const [root] = tags(html, /^<div\b/)
 		for (const name of present) assert.ok(classes(root).includes(name), `${attributes}: ${name}`)
 		for (const name of absent) assert.ok(!classes(root).includes(name), `${attributes}: no ${name}`)
 	}
+})
+
+test('the sheet of UIContainer: a column of the width of the preset or of the application, centered by margin or padding', async () => {
+	const rules = await sheetRules('components/Container/style.css')
+	assert.ok(underApp(rules))
+	assert.equal(styleOf(rules, '.ui-container')['margin-inline'], 'auto')
+	assert.equal(styleOf(rules, '.ui-container')['max-width'], 'var(--ui-container-size)')
+	assert.equal(styleOf(rules, '.ui-container--width-md')['--ui-container-size'], 'var(--ui-container-max-width, var(--ui-container-md))')
+	const padded = styleOf(rules, '.ui-container--center-padding')
+	assert.deepEqual([padded['margin-inline'], padded['max-width']], ['0', 'none'])
 })
 
 test('UIContainer: the target of an anchor, named by its heading, with its other attributes on the root', async (context) => {
@@ -44,7 +55,7 @@ for (const [component, tagName] of [
 	['Footer', 'footer'],
 ]) {
 	test(`UI${component}: width sets the maximum width, and its old name size still does`, async (context) => {
-		const step = (size) => `[--ui-container-size:var(--ui-container-max-width,var(--ui-container-${size}))]`
+		const step = (size) => `ui-container--width-${size}`
 		for (const [attributes, size] of [
 			['width="md"', 'md'],
 			['size="md"', 'md'],

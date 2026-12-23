@@ -6,14 +6,13 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { diffLineKinds } from '../../utils/diff'
 	import { uiMessages } from '../../utils/messages'
-	import { diffLine, diffTheme } from './theme'
 
 	const props = defineProps<UIDiffProps>()
 
 	const theme = uiTheme('diff', () => props)
 
 	const text = uiMessages().diff
-	const classes = diffTheme()
+	const toneOf: Readonly<Partial<Record<UIDiffLineKind, string>>> = { add: 'ui-tone-success', remove: 'ui-tone-danger' }
 
 	/** The lines of a unified diff, each with its kind for the colors and the screen reader. */
 	const lines = computed(() => {
@@ -21,7 +20,7 @@
 		const kinds = diffLineKinds(texts)
 		return texts.map((line, index) => {
 			const kind = kinds[index] as UIDiffLineKind
-			return { index, text: line, kind, class: classes.line({ wrap: props.wrap, class: [diffLine[kind], theme.ui.line] }) }
+			return { index, text: line, kind, class: ['ui-diff__line', `ui-diff__line--kind-${kind}`, toneOf[kind], theme.ui.line] }
 		})
 	})
 
@@ -32,15 +31,15 @@
 <template>
 	<p
 		if:when="!props.diff"
-		bind:class="classes.empty({ class: [theme.ui.base, theme.ui.empty, theme.class] })"
+		bind:class="['ui-component ui-diff__empty', theme.ui.base, theme.ui.empty, theme.class]"
 	>
 		{props.emptyText ?? text.empty}
 	</p>
 	<pre
 		if:when="props.diff"
 		tabindex="0"
-		bind:class="classes.base({ wrap: props.wrap, class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-diff ui-prose-block ui-surface-neutral ui-focus-ring', props.wrap && 'ui-diff--wrap', theme.ui.base, theme.class]"
 		bind:aria-label="props.label"
-	><span each:of="lines.value" each:as="line" each:key="line.index" bind:class="line.class" bind:data-kind="line.kind"><span class="sr-only">{labelOf(line.kind)}</span>{line.text}
+	><span each:of="lines.value" each:as="line" each:key="line.index" bind:class="line.class" bind:data-kind="line.kind"><span class="ui-sr-only">{labelOf(line.kind)}</span>{line.text}
 </span></pre>
 </template>

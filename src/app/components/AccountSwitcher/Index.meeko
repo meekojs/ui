@@ -18,7 +18,6 @@
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
-	import { accountSwitcherTheme } from './theme'
 
 	/** How many accounts make a search field worth having. */
 	const defaultSearchFrom = 8
@@ -27,13 +26,22 @@
 
 	const theme = uiTheme('accountSwitcher', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ choose: [account: UIAccount]; create: []; load: [] }>()
+	const emit = defineEmits<{
+		/** Al elegir una cuenta distinta de la actual, con el panel ya cerrado; lleva la cuenta. */
+		choose: [account: UIAccount]
+		/** Al pulsar la acción de `createLabel`, con el panel ya cerrado. */
+		create: []
+		/**
+		 * Con `loadOnOpen`, al abrir el panel si no hay cuentas o la carga falló; y al pulsar el botón de reintentar del
+		 * error.
+		 */
+		load: []
+	}>()
 
 	const open = defineModel<boolean>('open', { default: false })
 
 	const messages = uiMessages()
 	const text = messages.accountSwitcher
-	const classes = accountSwitcherTheme()
 
 	const box = useElementRef('box')
 
@@ -86,7 +94,7 @@
 <template>
 	<div
 		ref:box
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-account-switcher', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<Popover
@@ -96,7 +104,7 @@
 			bind:label="name.value"
 			bind:placement="placement ?? 'bottom-start'"
 			bind:offset="4"
-			bind:class="classes.popover({ class: theme.ui.popover })"
+			bind:class="['ui-account-switcher__popover', theme.ui.popover].filter(Boolean).join(' ')"
 			on:toggle="toggled"
 			><snippet
 				name="anchor"
@@ -112,38 +120,39 @@
 					bind:aria-haspopup="trigger['aria-haspopup']"
 					bind:aria-label="(current?.label ?? placeholder ?? text.placeholder) + '. ' + name.value"
 					bind:disabled="disabled"
-					bind:class="classes.trigger({ class: theme.ui.trigger })"
+					bind:class="['ui-account-switcher__trigger ui-focus-ring ui-focus-ring--inset', theme.ui.trigger]"
 				>
 					<Avatar
 						if:when="current"
 						size="sm"
+						variant="surface"
 						color="neutral"
 						radius="md"
 						decorative
 						bind:name="current?.label"
 						bind:src="current?.image"
 					/>
-					<span bind:class="classes.text({ class: theme.ui.text })">
-						<span bind:class="classes.name({ class: theme.ui.name })">{current?.label ?? placeholder ?? text.placeholder}</span>
+					<span bind:class="['ui-account-switcher__text', theme.ui.text]">
+						<span bind:class="['ui-account-switcher__name', theme.ui.name]">{current?.label ?? placeholder ?? text.placeholder}</span>
 						<span
 							if:when="current?.description"
-							bind:class="classes.description({ class: theme.ui.description })"
+							bind:class="['ui-account-switcher__description', theme.ui.description]"
 							>{current?.description}</span
 						>
 					</span>
 					<Icon
 						bind:path="icons.sortBoth"
-						bind:class="classes.icon({ class: theme.ui.icon })"
+						bind:class="['ui-account-switcher__icon', theme.ui.icon].filter(Boolean).join(' ')"
 					/>
 				</button>
 			</snippet>
 			<div
-				bind:class="classes.panel({ class: theme.ui.panel })"
+				bind:class="['ui-account-switcher__panel', theme.ui.panel]"
 				on:keydown="navigate"
 			>
 				<div
 					if:when="searchable.value"
-					bind:class="classes.search({ class: theme.ui.search })"
+					bind:class="['ui-account-switcher__search', theme.ui.search]"
 				>
 					<Input
 						type="search"
@@ -159,46 +168,47 @@
 					if:when="shown.value.length > 0"
 					bind:aria-label="name.value"
 					bind:aria-busy="loading ? 'true' : undefined"
-					bind:class="classes.list({ class: theme.ui.list })"
+					bind:class="['ui-account-switcher__list', theme.ui.list]"
 				>
 					<li
 						each:of="shown.value"
 						each:as="account"
 						each:key="account.value"
-						bind:class="classes.item({ class: theme.ui.item })"
+						bind:class="['ui-account-switcher__item', theme.ui.item]"
 					>
 						<button
 							type="button"
 							data-account-option
 							bind:disabled="account.disabled"
 							bind:aria-current="isCurrent(account) ? 'true' : undefined"
-							bind:class="classes.option({ class: theme.ui.option })"
+							bind:class="['ui-account-switcher__option ui-focus-ring ui-focus-ring--inset', theme.ui.option]"
 							on:click="() => choose(account)"
 						>
 							<Avatar
 								size="sm"
+								variant="surface"
 								color="neutral"
 								radius="md"
 								decorative
 								bind:name="account.label"
 								bind:src="account.image"
 							/>
-							<span bind:class="classes.text({ class: theme.ui.text })">
-								<span bind:class="classes.name({ class: theme.ui.name })">{account.label}</span>
+							<span bind:class="['ui-account-switcher__text', theme.ui.text]">
+								<span bind:class="['ui-account-switcher__name', theme.ui.name]">{account.label}</span>
 								<span
 									if:when="account.description"
-									bind:class="classes.description({ class: theme.ui.description })"
+									bind:class="['ui-account-switcher__description', theme.ui.description]"
 									>{account.description}</span
 								>
 							</span>
 							<Icon
 								if:when="isCurrent(account)"
 								bind:path="icons.check"
-								bind:class="classes.check({ class: theme.ui.check })"
+								bind:class="['ui-account-switcher__check', theme.ui.check].filter(Boolean).join(' ')"
 							/>
 							<span
 								if:when="isCurrent(account)"
-								class="sr-only"
+								class="ui-sr-only"
 								>{text.current}</span
 							>
 						</button>
@@ -207,7 +217,7 @@
 				<div
 					if:when="status.value === 'error'"
 					role="alert"
-					bind:class="classes.status({ class: theme.ui.status })"
+					bind:class="['ui-account-switcher__status', theme.ui.status]"
 				>
 					<span>{errorText.value}</span>
 					<Button
@@ -221,7 +231,7 @@
 				<p
 					if:when="status.value === 'loading'"
 					role="status"
-					bind:class="classes.status({ class: theme.ui.status })"
+					bind:class="['ui-account-switcher__status', theme.ui.status]"
 				>
 					<Spinner
 						size="sm"
@@ -232,13 +242,13 @@
 				<p
 					if:when="status.value === 'empty'"
 					role="status"
-					bind:class="classes.status({ class: theme.ui.status })"
+					bind:class="['ui-account-switcher__status', theme.ui.status]"
 					>{emptyText ?? (query.value === '' ? text.empty : text.noResults)}</p
 				>
 				<button
 					if:when="createLabel"
 					type="button"
-					bind:class="classes.action({ class: theme.ui.action })"
+					bind:class="['ui-account-switcher__action ui-focus-ring', theme.ui.action]"
 					on:click="create"
 				>
 					<Icon bind:path="icons.plus" />

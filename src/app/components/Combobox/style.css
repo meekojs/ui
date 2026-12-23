@@ -1,0 +1,80 @@
+/*
+ * A search, an asynchronous filter and several values over the list of UISelect (styles/shared/listbox.css): the chips,
+ * and the box of a searchable control with its field, its arrow and its clear button.
+ */
+@import '../Input/style.css';
+@import '../Popover/style.css';
+@import '../../styles/shared/field-text.css';
+@import '../../styles/shared/listbox.css';
+
+@layer ui.components {
+	/* The chips of a searchable multiple combobox, over its field. */
+	.ui-combobox__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-1-5);
+		margin-block-end: var(--ui-space-1-5);
+	}
+	.ui-combobox__chip {
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-control);
+		padding: var(--ui-space-0-5) var(--ui-space-2);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	/* The field, its arrow and its clear button in one box, so they sit on the field and not on a message under it. */
+	.ui-combobox__field {
+		display: block;
+		position: relative;
+	}
+	/* For the pointer only: it is not read or focused. */
+	.ui-combobox__arrow {
+		display: inline-flex;
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		cursor: pointer;
+		inset-block-end: 0;
+		inset-inline-end: 0;
+		width: var(--_size-height);
+		height: var(--_size-height);
+		color: var(--ui-foreground-muted);
+	}
+	.ui-combobox[data-disabled] .ui-combobox__arrow {
+		pointer-events: none;
+	}
+	.ui-combobox__arrow-icon {
+		transition: rotate var(--ui-duration-base) var(--ui-ease-out);
+	}
+	.ui-combobox[data-open] .ui-combobox__arrow-icon {
+		rotate: 180deg;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-combobox__arrow-icon {
+			transition: none;
+		}
+	}
+}
+
+/*
+ * A searchable control is a text field: the caret, not the pointer of a button. It always has its arrow at its end, and
+ * the clear button goes beside it, so the field leaves the room of both.
+ */
+@layer ui.compose {
+	.ui-combobox--searchable .ui-input.ui-combobox__trigger {
+		cursor: text;
+		padding-inline-end: var(--_size-height);
+
+		&:disabled {
+			cursor: not-allowed;
+		}
+	}
+	.ui-combobox--searchable.ui-listbox--clearable .ui-input.ui-combobox__trigger {
+		padding-inline-end: calc(var(--_size-height) * 2);
+	}
+	.ui-combobox--searchable .ui-listbox__clear {
+		inset-inline-end: var(--_size-height);
+	}
+}

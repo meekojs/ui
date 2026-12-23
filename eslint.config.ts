@@ -57,7 +57,7 @@ export default defineEslint(
 		},
 	},
 	{
-		// The recipes and templates paint with the colors of the context (`ui-*`) and the tone of the element (`tone-*`),
+		// The templates paint with the colors of the context (`ui-*`) and the tone of the element (`tone-*`),
 		// so that a control looks right on the page, on a colored surface and in the dark theme.
 		name: 'meeko-ui/sources',
 		files: ['src/**/*.{ts,meeko}'],

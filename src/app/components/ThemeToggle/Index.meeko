@@ -3,7 +3,7 @@
 	import type { ThemeChoice, ThemeToggleSnippets } from '@meekojs/meeko/framework'
 
 	// <UIThemeToggle>, over the public useThemeToggle(). The theme itself (the cookie, the inline script, the icon rule of <head> and POST /_meeko/theme) stays in the core; the look lives in
-	// ./theme.ts.
+	// ./style.css.
 	import { computed } from '@meekojs/meeko'
 	import { useRoute, useThemeToggle } from '@meekojs/meeko/framework'
 
@@ -12,11 +12,11 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
 	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from '../../utils/theme-toggle'
 	import { withViewTransition } from '../../utils/view-transition'
 	import * as Icon from '../internal/Icon.meeko'
-	import { themeToggleTheme } from './theme'
 
 	const props = defineProps<UIThemeToggleProps>()
 
@@ -48,16 +48,26 @@
 	const group = computed(() => themeToggleGroupLabel(props.messages, text))
 	/** Every choice paints its own icon: the buttons are squares. A snippet or a name keeps the padding. */
 	const iconOnly = computed(() => items.value.every((item) => iconOf(item.name) !== undefined))
-	const classes = computed(() =>
-		themeToggleTheme({
-			mode: mode.value,
-			variant: props.variant ?? theme.defaults?.variant,
-			color: props.color ?? theme.defaults?.color,
-			size: props.size ?? theme.defaults?.size,
-			radius: props.radius ?? theme.defaults?.radius,
-			iconOnly: iconOnly.value,
-		}),
-	)
+	/** The track of `select` goes around its radios: it takes the next radius. */
+	const trackRadius = { none: 'none', xs: 'sm', sm: 'md', md: 'lg', lg: 'xl', xl: '2xl', '2xl': '3xl', '3xl': '3xl', full: 'full' } as const
+	const classes = computed(() => {
+		const variant = props.variant ?? theme.defaults?.variant ?? 'control'
+		const radius = props.radius ?? theme.defaults?.radius ?? 'md'
+		// The radios of `select` paint with their own rules; only the button of `cycle` takes a treatment of the catalog.
+		const treatment = mode.value === 'cycle' && variant !== 'control' ? `ui-variant-${variant} ui-interactive` : undefined
+		return {
+			base: [
+				`ui-component ui-theme-toggle ui-theme-toggle--mode-${mode.value} ui-theme-toggle--variant-${variant} ui-theme-toggle--size-${props.size ?? theme.defaults?.size ?? 'md'}`,
+				look(props, theme.defaults, { color: 'neutral' }),
+				{ 'ui-theme-toggle--icon': iconOnly.value },
+				theme.ui.base,
+				theme.class,
+			],
+			button: ['ui-theme-toggle__button ui-focus-ring', treatment, `ui-radius-${radius}`, theme.ui.button],
+			group: ['ui-theme-toggle__group', `ui-radius-${trackRadius[radius]}`, theme.ui.group],
+			icon: ['ui-theme-toggle__icon', theme.ui.icon],
+		}
+	})
 
 	/** The theme writes `data-theme` synchronously, so the fade captures the page before and after it. */
 	const choose = (choice: string): void => {
@@ -90,7 +100,7 @@
 		method="post"
 		action="/_meeko/theme"
 		data-meeko-theme-toggle="cycle"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value.base"
 		bind:id="props.id"
 		on:submit="submit"
 		><input
@@ -104,14 +114,14 @@
 		/><button
 			type="submit"
 			bind:aria-label="label.value"
-			bind:class="classes.value.button({ class: theme.ui.button })"
+			bind:class="classes.value.button"
 			><span
 				each:of="items.value"
 				each:as="item"
 				each:key="item.name"
 				aria-hidden="true"
 				bind:data-meeko-theme-icon="item.icon"
-				bind:class="classes.value.icon({ class: theme.ui.icon })"
+				bind:class="classes.value.icon"
 				><render
 					if:when="named[item.name]"
 					snippet="named[item.name]"
@@ -126,7 +136,7 @@
 		method="post"
 		action="/_meeko/theme"
 		data-meeko-theme-toggle="select"
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="classes.value.base"
 		bind:id="props.id"
 		on:submit="submit"
 		><input
@@ -136,7 +146,7 @@
 		/><div
 			role="radiogroup"
 			bind:aria-label="group.value"
-			bind:class="classes.value.group({ class: theme.ui.group })"
+			bind:class="classes.value.group"
 			on:keydown="keydown"
 			><button
 				each:of="items.value"
@@ -150,7 +160,7 @@
 				bind:tabindex="focused.value === undefined ? undefined : focused.value === item.name ? '0' : '-1'"
 				bind:aria-label="named[item.name] || iconOf(item.name) ? item.label : undefined"
 				bind:data-meeko-theme-option="item.name"
-				bind:class="classes.value.button({ class: theme.ui.button })"
+				bind:class="classes.value.button"
 				><render
 					if:when="named[item.name]"
 					snippet="named[item.name]"

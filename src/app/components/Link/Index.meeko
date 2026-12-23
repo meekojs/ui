@@ -6,8 +6,8 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { warnDeprecatedProp } from '../../utils/deprecated'
+	import { buttonClass, look } from '../../utils/look'
 	import { uiMessages } from '../../utils/messages'
-	import { buttonTheme } from '../Button/theme'
 
 	const { to, params, search, resolve, href, target, rel, prefetch, label, ariaLabel, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UILinkProps>()
 
@@ -16,21 +16,23 @@
 	// `ariaLabel` is the old name of `label`; `label` wins.
 	warnDeprecatedProp('UILink', 'ariaLabel', 'label', ariaLabel)
 
-	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+	const emit = defineEmits<{
+		/** Al activar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación. */
+		click: [event: MouseEvent]
+	}>()
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{
+		/** El contenido del enlace. */
+		default: []
+	}>()
 
-	const classes = computed(() =>
-		buttonTheme({
-			variant: variant ?? theme.defaults?.variant,
-			color: color ?? theme.defaults?.color,
-			size: size ?? theme.defaults?.size,
-			radius: radius ?? theme.defaults?.radius,
-			width,
-			elevation,
-			class: theme.class,
-		}),
-	)
+	const classes = computed(() => [
+		buttonClass,
+		'ui-link',
+		look({ variant, color, size, radius, elevation }, theme.defaults, { variant: 'solid', color: 'primary', size: 'md', radius: 'md', elevation: undefined }),
+		{ 'ui-button--width-full': width === 'full' },
+		theme.class,
+	])
 	const linkRel = computed(() => rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined))
 	// `label` and `ariaLabel` predate the forwarded `aria-label`; when several are given, `label` wins.
 	const name = computed(() => label ?? ariaLabel ?? rest['aria-label'])
@@ -57,7 +59,7 @@
 	>
 		<render snippet="snippets.default" /><span
 			if:when="newTab.value"
-			class="sr-only"
+			class="ui-sr-only"
 			>{notice}</span
 		>
 	</component>

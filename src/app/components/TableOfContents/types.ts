@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { tableOfContentsTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Una entrada de `<UITableOfContents>`: el `id` de un encabezado de la página.
@@ -33,11 +32,14 @@ export interface UITableOfContentsEntry {
 export type UITableOfContentsLayout = 'aside' | 'collapsible'
 
 /**
- * Props de `<UITableOfContents>`: el índice de la página. Los enlaces funcionan sin JavaScript. La
- * entrada activa la marca `aria-current="location"`, que mantiene en todos los navegadores un
- * `IntersectionObserver` mínimo tras hidratar. `active` lo sustituye. `ui` añade
- * clases a sus slots: `base` (el `<nav>`), `title`, `list`, `link`, y en la vista `collapsible`,
- * `collapsible` (el `<details>`, que recibe `class`), `summary`, `chevron` y `panel`.
+ * El índice de la página, con enlaces a sus encabezados y la entrada que se está leyendo marcada. En una columna
+ * lateral, como la de `<UILayoutDocs>`, usa `aside`; en la columna de contenido, `layout="collapsible"`, un `<details>`
+ * que se cierra al elegir.
+ *
+ * Los enlaces funcionan sin JavaScript; el seguimiento de la entrada activa llega al hidratar, y `active` lo sustituye.
+ * Sin entradas no pinta nada. Los niveles 3 y 4 se sangran.
+ *
+ * **Accesibilidad.** Es un `<nav>` llamado `label` y la entrada activa lleva `aria-current="location"`.
  *
  * @since 1.8.0
  * @example
@@ -46,10 +48,10 @@ export type UITableOfContentsLayout = 'aside' | 'collapsible'
  * <UITableOfContents bind:entries="toc" layout="collapsible" />
  * ```
  */
-export type UITableOfContentsProps = UIThemeProps<
-	typeof tableOfContentsTheme,
+export type UITableOfContentsProps = UIPartProps<
+	'base' | 'title' | 'list' | 'collapsible' | 'summary' | 'chevron' | 'panel' | 'link',
 	{
-		/** Entradas, en el orden de la página. */
+		/** Las entradas, en el orden de la página: el `id` de cada encabezado, su `text` y su `level`. */
 		readonly entries: readonly UITableOfContentsEntry[]
 		/** `id` de la entrada activa, si la controla la aplicación; desactiva el seguimiento del scroll. */
 		readonly active?: string
@@ -59,7 +61,7 @@ export type UITableOfContentsProps = UIThemeProps<
 		 * @since 1.12.0 sustituye a `variant`, que queda para el tratamiento visual del catálogo.
 		 */
 		readonly layout?: UITableOfContentsLayout
-		/** Título y `aria-label`. */
+		/** Título visible del índice y nombre de su `<nav>`; por defecto, el de los mensajes de UI. */
 		readonly label?: string
 		/** Clases adicionales del elemento raíz: el `<nav>` (`ui.base`) o, en la vista `collapsible`, el `<details>` (`ui.collapsible`). */
 		readonly class?: string

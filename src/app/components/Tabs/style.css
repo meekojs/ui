@@ -1,0 +1,88 @@
+/*
+ * A row of tabs without a line, the chosen one in the accent over its indicator, and its panels. The ring is inside,
+ * since the row clips its overflow. The View Transition that moves the indicator is in styles/view-transitions.css.
+ */
+@layer ui.components {
+	.ui-tabs {
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-md);
+		font-family: var(--ui-font-sans);
+	}
+
+	.ui-tabs__list {
+		display: flex;
+		gap: var(--ui-space-1);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.ui-tabs__tab {
+		position: relative;
+		flex: none;
+		transition: color var(--ui-duration-fast) ease;
+		cursor: pointer;
+		margin: 0;
+		border: 0;
+		border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+		background-color: transparent;
+		padding: var(--ui-control-padding-md);
+		min-height: var(--ui-control-height-lg);
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		line-height: var(--ui-line-height-tight);
+		font-family: var(--ui-font-sans);
+		letter-spacing: var(--ui-tracking-snug);
+
+		&[aria-selected='true'] {
+			color: var(--ui-accent-11);
+		}
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		@media (hover: hover) {
+			&:hover:not(:disabled, [aria-selected='true']) {
+				color: var(--ui-foreground);
+			}
+		}
+	}
+
+	/* Under the chosen tab only. */
+	.ui-tabs__indicator {
+		display: none;
+		position: absolute;
+		bottom: 0;
+		inset-inline: 0;
+		background-color: var(--ui-accent-9);
+		height: var(--ui-tabs-indicator-height);
+	}
+	.ui-tabs__tab[aria-selected='true'] > .ui-tabs__indicator {
+		display: block;
+	}
+	/* Named only in the group that changed: a name that two groups share cancels the animation. */
+	html:active-view-transition-type(ui-tab) [data-ui-tabs-active] .ui-tabs__tab[aria-selected='true'] > .ui-tabs__indicator {
+		view-transition-name: ui-tabs-indicator;
+	}
+
+	.ui-tabs__panel {
+		padding-block: var(--ui-space-4);
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	/* A background is dropped here unless it names a color of the system. */
+	@media (forced-colors: active) {
+		.ui-tabs__indicator {
+			background-color: Highlight;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-tabs__tab {
+			transition: none;
+		}
+	}
+}

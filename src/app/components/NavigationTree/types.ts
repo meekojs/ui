@@ -1,6 +1,5 @@
 import type { UINavigationLink } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { navigationTreeTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Un enlace de `<UINavigationTree>`.
@@ -43,9 +42,14 @@ export interface UINavigationTreeGroup {
 }
 
 /**
- * Props de `<UINavigationTree>`, la navegación lateral: grupos que se pliegan con `<details>` nativo,
- * enlace actual, iconos, código y destacados. Sus snippets son `item`, `icon` y `empty`. `ui` añade
- * clases a sus slots: `base`, `group`, `title`, `titleText`, `chevron`, `list`, `link`, `label` y `empty`.
+ * La navegación lateral de una documentación: grupos de enlaces que se pliegan, con el actual marcado. Para la
+ * navegación de una aplicación, `<UISidebar>`; para los encabezados de la página, `<UITableOfContents>`.
+ *
+ * Cada grupo con título es un `<details>` nativo, que funciona sin JavaScript; empieza abierto salvo con `open: false`,
+ * y el que contiene la página actual, siempre. Con `bind:collapsible="false"` o sin título no se pliega.
+ *
+ * **Accesibilidad.** Es un `<nav>` llamado `label` con una lista por grupo, y el enlace actual lleva
+ * `aria-current="page"`. El mensaje sin grupos es un `role="status"`.
  *
  * @since 1.8.0
  * @example
@@ -53,18 +57,18 @@ export interface UINavigationTreeGroup {
  * <UINavigationTree bind:groups="groups" bind:current="route.path.value" label="Documentación" />
  * ```
  */
-export type UINavigationTreeProps = UIThemeProps<
-	typeof navigationTreeTheme,
+export type UINavigationTreeProps = UIPartProps<
+	'base' | 'group' | 'title' | 'titleText' | 'chevron' | 'list' | 'link' | 'label' | 'empty',
 	{
-		/** Grupos de enlaces. */
+		/** Los grupos, en orden: cada uno con sus `items` y, si quieres, `title`, `icon` y `open`. */
 		readonly groups: readonly UINavigationTreeGroup[]
 		/** Ruta actual, para marcar el enlace con `aria-current="page"`. */
 		readonly current?: string
-		/** `aria-label` de la navegación. */
+		/** Nombre accesible de la navegación (`aria-label`); por defecto, el de los mensajes de UI. */
 		readonly label?: string
 		/** Los grupos se pliegan; `true` por defecto. */
 		readonly collapsible?: boolean
-		/** Etiqueta de un enlace con `featured`. */
+		/** Texto de la etiqueta de un enlace con `featured`; por defecto, el de los mensajes de UI. */
 		readonly featuredLabel?: string
 		/** Mensaje sin grupos; el snippet `empty` lo sustituye. */
 		readonly emptyText?: string

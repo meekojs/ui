@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { PopoverPlacement } from '../Popover/types'
-import type { tourTheme } from './theme'
 
 /**
  * Un paso de `<UITour>`: el elemento que resalta y lo que cuenta de él.
@@ -50,13 +49,22 @@ export interface UITourSnippets {
 }
 
 /**
- * Props de `<UITour>`, un recorrido guiado que resalta, uno tras otro, elementos de la pantalla. Es un `<dialog>` modal:
- * el resto de la página queda inerte y se oscurece, salvo el elemento del paso, que se lleva a la vista si hace falta.
- * `model` lo abre y `model:step` es el paso actual, su posición en `items`; al cerrarse vuelve a `0`. Al abrirse deja fuera
- * los pasos cuyo elemento no está o no se ve (una barra lateral plegada en el móvil), y si no queda ninguno no se abre.
- * `close` dice cómo terminó y en qué paso. El título de cada paso recibe el foco, Escape lo cierra y un clic fuera no.
- * Los textos de los botones son `tour` de `ui.messages`. Su aspecto es la receta `tourTheme` y `ui` añade clases a sus
- * slots: `base`, `highlight`, `panel`, `title`, `description`, `footer`, `progress` y `actions`.
+ * `<UITour>` es un recorrido guiado que resalta, uno tras otro, elementos de la pantalla. Para una ayuda que se
+ * consulta cuando hace falta usa `<UIHint>` o `<UIPopover>`, que no detienen a nadie.
+ *
+ * `model` lo abre y `model:step` es el paso actual, su posición en `items`; vuelve a `0` cuando la persona lo termina,
+ * lo omite o lo descarta, no al cerrarlo tú desde `model`. Al abrirse deja fuera los pasos cuyo elemento no está o no
+ * se ve (una barra lateral plegada en un móvil), y si no queda ninguno no se abre. Con `storageKey` se abre solo la
+ * primera vez. Sin JavaScript no aparece.
+ *
+ * El panel mide `--ui-tour-width` como mucho y se recorta en pantallas estrechas. Se coloca donde diga `placement` o en
+ * otro lado donde quepa; si no cabe en ninguno, va abajo, sobre lo resaltado. El elemento se lleva a la vista si hace
+ * falta.
+ *
+ * **Accesibilidad.** Es un diálogo modal: el resto de la página queda inerte. En cada paso el foco va a su título, que
+ * nombra el diálogo y se describe con el progreso y el texto; con `Tab` se llega a los botones. `Esc` o el gesto de
+ * volver lo descartan, un clic fuera no, y al cerrarse el foco vuelve a donde estaba. Los textos de los botones son
+ * `tour` de `ui.messages`.
  *
  * @since 2.1.0
  * @example
@@ -64,8 +72,8 @@ export interface UITourSnippets {
  * <UITour storageKey="tour-inicio" bind:items="[{ target: '#new-project', title: 'Crea tu primer proyecto' }]" />
  * ```
  */
-export type UITourProps = UIThemeProps<
-	typeof tourTheme,
+export type UITourProps = UIPartProps<
+	'base' | 'highlight' | 'panel' | 'title' | 'description' | 'footer' | 'progress' | 'actions',
 	{
 		/** Los pasos, en orden. */
 		readonly items: readonly UITourItem[]

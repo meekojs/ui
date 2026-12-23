@@ -1,6 +1,6 @@
 <script lang="ts" generic="T, Multiple extends boolean = false">
 	// <UICombobox>: what <UISelect> leaves out, a search, an asynchronous filter and several values, with the same list on
-	// <UIPopover>. The behavior lives in ../utils/combobox.ts and the look in ./theme.ts.
+	// <UIPopover>. The behavior lives in ../utils/combobox.ts and the look in ./style.css.
 	import { computed, onMounted, useId } from '@meekojs/meeko'
 
 	import type { ComboboxModel, ComboboxSettings, ComboboxSnippets, UIComboboxProps } from './types'
@@ -9,18 +9,27 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { useFieldDescription } from '../../utils/field-context'
 	import { icons } from '../../utils/icons'
+	import { look } from '../../utils/look'
 	import { fillMessage, selectStatusText, uiMessages } from '../../utils/messages'
-	import { inputTheme } from '../Input/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
-	import { selectIconSizes, selectListWidth } from '../Select/theme'
-	import { comboboxTheme as look } from './theme'
 
 	const props = defineProps<UIComboboxProps<T, Multiple>>()
 
 	const theme = uiTheme('combobox', () => props)
 
-	const emit = defineEmits<{ change: [value: ComboboxModel<T, Multiple>]; create: [text: string] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona cambia la selección, con el valor nuevo del modelo; también al quitarla con el botón de
+		 * `clearable` y cuando un `reset` del formulario la devuelve. No se emite si el modelo lo cambias tú.
+		 */
+		change: [value: ComboboxModel<T, Multiple>]
+		/**
+		 * Al elegir «Crear «texto»» con `creatable`, con el texto escrito. No cambia el modelo: añade la opción y elígela
+		 * tú.
+		 */
+		create: [text: string]
+	}>()
 
 	const model = defineModel<ComboboxModel<T, Multiple>>({ default: null as unknown as ComboboxModel<T, Multiple> })
 
@@ -34,20 +43,25 @@
 	const combobox = createCombobox<T>(props as ComboboxSettings<T>, model, useId(), (value) => emit('change', value as ComboboxModel<T, Multiple>), { create: (value) => emit('create', value), label: (value) => fillMessage(text.create, { text: value }) }, useFieldDescription())
 	onMounted(() => combobox.mount(root.value))
 
-	// The look of the field, as <UIInput> resolves it: the prop of the instance, then `ui.defaults`, then the recipe.
+	// The look of the field, as <UIInput> resolves it: the prop of the instance, then `ui.defaults`, then the default.
 	const fieldSize = computed(() => props.size ?? theme.defaults?.size ?? 'md')
-	const iconSize = computed(() => selectIconSizes[fieldSize.value])
-	// The trigger makes room for the clear button only while it shows.
-	const classes = computed(() => look({ disabled: props.disabled === true, clearable: combobox.showClear.value, size: fieldSize.value, searchable: props.searchable === true }))
-	const triggerClass = computed(() => inputTheme({ variant: props.variant ?? theme.defaults?.variant, color: props.color ?? theme.defaults?.color, size: fieldSize.value, radius: props.radius ?? theme.defaults?.radius, class: [classes.value.trigger(), theme.ui.trigger] }))
+	// The icon of the chevron and of the clear button grows with the text of the trigger.
+	const iconSize = computed(() => (fieldSize.value === 'xs' || fieldSize.value === 'sm' ? 'sm' : 'md'))
+	const rootClass = computed(() => ['ui-component ui-combobox ui-listbox', look(props, theme.defaults, { size: 'md' }), combobox.showClear.value && 'ui-listbox--clearable', props.searchable && 'ui-combobox--searchable', theme.ui.base, theme.class])
+	const triggerClass = computed(() => [
+		'ui-component ui-input ui-focus-ring ui-focus-ring--open',
+		look(props, theme.defaults, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' }),
+		'ui-combobox__trigger ui-listbox__trigger',
+		theme.ui.trigger,
+	])
 	// `listClass` goes on the box of the list, the content of the popover; `ui.list`, on the listbox inside it.
-	const popoverClass = computed(() => (props.listClass ? `${selectListWidth} ${props.listClass}` : selectListWidth))
+	const popoverClass = computed(() => ['ui-listbox__panel', props.listClass].filter(Boolean).join(' '))
 </script>
 
 <template><div
 		ref:root
 		data-meeko-select
-		bind:class="classes.value.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="rootClass.value"
 		bind:data-open="combobox.open.value ? '' : undefined"
 		bind:data-disabled="props.disabled ? '' : undefined"
 		bind:data-multiple="combobox.multiple.value ? '' : undefined"
@@ -76,13 +90,13 @@
 					><span
 						if:when="combobox.selected.value.length"
 						data-meeko-select-value
-						bind:class="classes.value.value({ class: [theme.ui.value, snippets.value ? classes.value.values({ class: theme.ui.values }) : undefined] })"
+						bind:class="['ui-combobox__value ui-listbox__value', theme.ui.value, snippets.value ? theme.ui.values : undefined]"
 						><template if:when="snippets.value"
 							><span
 								each:of="combobox.selectedEntries.value"
 								each:as="entry"
 								each:key="entry.key"
-								bind:class="classes.value.valueItem({ class: theme.ui.valueItem })"
+								bind:class="['ui-combobox__value-item ui-listbox__value-item', theme.ui.valueItem]"
 								><render
 									snippet="snippets.value"
 									args="entry.option" /></span></template
@@ -90,22 +104,22 @@
 					><span
 						if:when="!combobox.selected.value.length"
 						data-meeko-select-placeholder
-						bind:class="classes.value.placeholder({ class: theme.ui.placeholder })"
+						bind:class="['ui-combobox__placeholder ui-listbox__placeholder', theme.ui.placeholder]"
 						>{props.placeholder ?? ''}</span
 					><Icon
 						bind:size="iconSize.value"
 						bind:path="icons.chevronDown"
-						bind:class="classes.value.chevron({ class: theme.ui.chevron })" /></button
+						bind:class="['ui-combobox__chevron ui-listbox__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><span
 					if:when="props.searchable && combobox.multiple.value && combobox.selected.value.length"
 					data-meeko-select-values
-					bind:class="classes.value.chips({ class: theme.ui.chips })"
+					bind:class="['ui-combobox__chips', theme.ui.chips]"
 					><span
 						each:of="combobox.selectedEntries.value"
 						each:as="entry"
 						each:key="entry.key"
 						data-meeko-select-value
-						bind:class="classes.value.chip({ class: theme.ui.chip })"
+						bind:class="['ui-combobox__chip', theme.ui.chip]"
 						><render
 							if:when="snippets.value"
 							snippet="snippets.value"
@@ -114,7 +128,7 @@
 					></span
 				><span
 					if:when="props.searchable"
-					bind:class="classes.value.field({ class: theme.ui.field })"
+					bind:class="['ui-combobox__field', theme.ui.field]"
 					><input
 						type="text"
 						role="combobox"
@@ -132,7 +146,7 @@
 						if:when="combobox.showClear.value"
 						type="button"
 						data-meeko-select-clear
-						bind:class="classes.value.clear({ class: theme.ui.clear })"
+						bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
 						bind:aria-label="props.clearLabel ?? text.clear"
 						on:click="combobox.clear"
 						><Icon
@@ -141,18 +155,18 @@
 					><span
 						aria-hidden="true"
 						data-meeko-select-arrow
-						bind:class="classes.value.arrow({ class: theme.ui.arrow })"
+						bind:class="['ui-combobox__arrow', theme.ui.arrow]"
 						on:mousedown="combobox.keepFocus"
 						on:click="combobox.arrowClick"
 						><Icon
 							bind:size="iconSize.value"
 							bind:path="icons.chevronDown"
-							bind:class="classes.value.arrowIcon({ class: theme.ui.arrowIcon })" /></span
+							bind:class="['ui-combobox__arrow-icon', theme.ui.arrowIcon].filter(Boolean).join(' ')" /></span
 				></span></snippet
 			><div
 				role="listbox"
 				data-meeko-select-list
-				bind:class="classes.value.list({ class: theme.ui.list })"
+				bind:class="['ui-combobox__list', theme.ui.list]"
 				bind:id="combobox.listboxId"
 				bind:aria-multiselectable="combobox.multiple.value ? 'true' : undefined"
 				bind:aria-label="props.label"
@@ -167,14 +181,14 @@
 						each:as="group"
 						each:key="group.key"
 						data-meeko-select-group
-						bind:class="classes.value.group({ class: theme.ui.group })"
+						bind:class="['ui-combobox__group ui-listbox__group', theme.ui.group]"
 						bind:role="group.name === undefined ? 'presentation' : 'group'"
 						bind:aria-labelledby="group.id"
 						><div
 							if:when="group.name !== undefined"
 							role="presentation"
 							data-meeko-select-group-label
-							bind:class="classes.value.groupLabel({ class: theme.ui.groupLabel })"
+							bind:class="['ui-combobox__group-label ui-listbox__group-label', theme.ui.groupLabel]"
 							bind:id="group.id"
 							><render
 								if:when="snippets.group"
@@ -186,7 +200,7 @@
 							each:as="entry"
 							each:key="entry.key"
 							role="option"
-							bind:class="classes.value.option({ class: theme.ui.option })"
+							bind:class="['ui-combobox__option ui-listbox__option', theme.ui.option]"
 							bind="combobox.listOption(entry)"
 							><render
 								if:when="snippets.option && !entry.create"
@@ -196,18 +210,18 @@
 								if:when="combobox.isSelected(entry)"
 								size="sm"
 								bind:path="icons.check"
-								bind:class="classes.value.indicator({ class: theme.ui.indicator })" /></div></div
+								bind:class="['ui-combobox__indicator ui-listbox__indicator', theme.ui.indicator].filter(Boolean).join(' ')" /></div></div
 					><div
 						if:when="combobox.loading.value"
 						role="presentation"
 						data-meeko-select-loading
-						bind:class="classes.value.loading({ class: theme.ui.loading })"
+						bind:class="['ui-combobox__loading ui-listbox__note', theme.ui.loading]"
 						><render snippet="snippets.loading" /></div
 					><div
 						if:when="!combobox.loading.value && !combobox.entries.value.length"
 						role="presentation"
 						data-meeko-select-empty
-						bind:class="classes.value.empty({ class: theme.ui.empty })"
+						bind:class="['ui-combobox__empty ui-listbox__note', theme.ui.empty]"
 						><render
 							if:when="snippets.empty"
 							snippet="snippets.empty"
@@ -219,13 +233,13 @@
 			role="status"
 			aria-live="polite"
 			data-meeko-select-status
-			class="sr-only"
+			class="ui-sr-only"
 			>{selectStatusText(text, combobox.status.value)}</div
 		><button
 			if:when="combobox.showClear.value && !props.searchable"
 			type="button"
 			data-meeko-select-clear
-			bind:class="classes.value.clear({ class: theme.ui.clear })"
+			bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
 			bind:aria-label="props.clearLabel ?? text.clear"
 			on:click="combobox.clear"
 			><Icon
@@ -254,7 +268,7 @@
 			role="alert"
 			data-meeko-select-error
 			bind:id="combobox.requiredId"
-			bind:class="classes.value.error({ class: theme.ui.error })"
+			bind:class="['ui-combobox__error ui-listbox__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>{text.required}</p
 		></div
 	></template>

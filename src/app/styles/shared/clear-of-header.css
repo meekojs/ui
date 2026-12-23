@@ -1,0 +1,6 @@
+/* A header that sticks or floats over the page leaves what an anchor reaches clear of it. */
+@layer ui.pieces {
+	:root:has(.ui-clear-of-header) {
+		scroll-padding-block-start: calc(var(--ui-header-height) + var(--ui-space-4));
+	}
+}

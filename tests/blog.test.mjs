@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
+import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/Blog/Posts/style.css')
 
 const post = { href: '/blog/one', title: 'One', description: 'First.', date: '2026-12-12', readingMinutes: 4, author: { name: 'Ana', href: '/about' }, tags: [{ label: 'AI', href: '/blog?tag=ai' }, { label: 'Web' }], image: { src: '/one.webp', width: 1280, height: 800 } }
 const bare = { href: '/blog/two', title: 'Two' }
@@ -48,11 +51,19 @@ test('UIBlogPosts: the image is decorative unless it has an alt, keeps its room 
 test('UIBlogPosts: layout, featured and headingLevel place the entries, and ui.defaults gives the layout', async (context) => {
 	const html = await renderPosts(context, [post, bare], 'layout="grid" featured bind:headingLevel="3"')
 	const [first, second] = tags(html, /^<article\b/).map(classes)
-	assert.ok(first.includes('col-span-full') && !second.includes('col-span-full'))
+	assert.ok(first.includes('ui-blog-posts__item--featured') && !second.includes('ui-blog-posts__item--featured'))
+	assert.ok(underApp(sheet), 'a utility or a rule of the app wins')
+	assert.equal(styleOf(sheet, '.ui-blog-posts--layout-grid > .ui-blog-posts__list > li > .ui-blog-posts__item--featured')['grid-column'], '1 / -1')
 	assert.equal(tags(html, /^<h3\b/).length, 2)
 	const list = async (attributes) => classes(tag(await renderPosts(context, [bare], attributes, { defaults: { blogPosts: { layout: 'grid' } } }), /^<ul\b/))
-	assert.ok((await list('')).includes('@blog-medium/posts:grid-cols-2'))
-	assert.ok(!(await list('layout="list"')).includes('@blog-medium/posts:grid-cols-2'))
+	const root = async (attributes) => classes(tag(await renderPosts(context, [bare], attributes, { defaults: { blogPosts: { layout: 'grid' } } }), /^<div\b/))
+	assert.ok((await list('')).includes('ui-blog-posts__list'))
+	assert.ok((await root('')).includes('ui-blog-posts--layout-grid'))
+	assert.ok((await root('layout="list"')).includes('ui-blog-posts--layout-list'))
+	assert.ok(
+		sheet.some(({ selector, declarations }) => selector === '.ui-blog-posts--layout-grid > .ui-blog-posts__list' && declarations['grid-template-columns'] === 'repeat(2, minmax(0, 1fr))'),
+		'a grid has columns by the width of the list',
+	)
 })
 
 test('UIBlogPosts: without entries it says so, with its text, emptyText or the empty snippet', async (context) => {
@@ -85,7 +96,7 @@ test('UIBlogArticle: only the title and the body are required; class and ui reac
 	assert.equal(tags(html, /^<h2\b/).length, 1)
 	const root = classes(tag(html, /^<article\b/))
 	assert.ok(root.includes('app-article') && root.indexOf('app-article') < root.indexOf('mine'))
-	assert.ok(classes(tag(html, /my-body/)).includes('min-w-0'))
+	assert.ok(classes(tag(html, /my-body/)).includes('ui-blog-article__body'))
 })
 
 test('UIPostMeta: paints the author, the date and the reading time that there are, on the line of the blog, and nothing without them', async (context) => {

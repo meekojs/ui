@@ -1,5 +1,4 @@
-import type { UIThemeProps } from '../../../app/types/theme'
-import type { markdownEditorTheme } from './theme'
+import type { UIPartProps } from '../../../app/types/theme'
 
 /**
  * Cómo se edita el Markdown en `<UIMarkdownEditor>`: `visual` es Crepe y `code`, el texto tal cual.
@@ -15,10 +14,18 @@ import type { markdownEditorTheme } from './theme'
 export type UIMarkdownEditorMode = 'code' | 'visual'
 
 /**
- * Props de `<UIMarkdownEditor>`. El texto va en `model` y el modo en `model:mode`. `ui` añade clases a
- * los slots de su marco: `base`, `bar`, `label`, `tools`, `modes`, `mode` (cada botón), `notice`,
- * `surface`, `marker`, `markerText`, `markerLine`, `host` (donde se monta Crepe) y `code` (el área de
- * texto). El contenido de Crepe se viste con CSS bajo la clase `ui-markdown-editor` de la raíz.
+ * Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para
+ * mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.
+ *
+ * No está en el módulo principal: registra `@meekojs/ui/editor/module` e instala sus dependencias opcionales, como
+ * `@milkdown/crepe`. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.
+ *
+ * El modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has
+ * tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se
+ * insertan.
+ *
+ * **Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El
+ * modo se elige con dos botones con `aria-pressed`.
  *
  * @since 1.8.0
  * @example
@@ -28,8 +35,8 @@ export type UIMarkdownEditorMode = 'code' | 'visual'
  * const props: UIMarkdownEditorProps = { id: 'body', label: 'Contenido', readonly: true }
  * ```
  */
-export type UIMarkdownEditorProps = UIThemeProps<
-	typeof markdownEditorTheme,
+export type UIMarkdownEditorProps = UIPartProps<
+	'base' | 'bar' | 'label' | 'tools' | 'modes' | 'mode' | 'notice' | 'surface' | 'marker' | 'markerText' | 'markerLine' | 'host' | 'code',
 	{
 		/** Nombre accesible y etiqueta visible del editor. */
 		label: string

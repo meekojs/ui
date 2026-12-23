@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buttonTheme } from '../dist/app/components/Button/theme.js'
+import { buttonClass, look } from '../dist/app/utils/look.js'
 import { launchBrowser } from './helpers/browser.mjs'
 import { startDemo } from './helpers/demo.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
@@ -19,6 +19,11 @@ function attributes(tag) {
 }
 
 /** What the three kinds must share: everything that is seen, but the width of their text. */
+const axes = look({}, undefined, { variant: 'solid', color: 'primary', size: 'md', radius: 'md' })
+/** The classes of a UIButton without props, and those of a UILink, which adds its own. */
+const defaultLook = `${buttonClass} ${axes}`
+const linkDefaultLook = `${buttonClass} ui-link ${axes}`
+
 const lookProperties = ['display', 'alignItems', 'justifyContent', 'boxSizing', 'marginTop', 'marginLeft', 'paddingTop', 'paddingLeft', 'paddingRight', 'paddingBottom', 'minHeight', 'height', 'borderTopWidth', 'borderTopStyle', 'borderTopColor', 'borderRadius', 'backgroundColor', 'color', 'opacity', 'cursor', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textAlign', 'textDecorationLine', 'textTransform', 'textIndent', 'textShadow', 'whiteSpace', 'verticalAlign', 'outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset', 'transitionProperty', 'transitionDuration']
 
 const kinds = ['#button-kind-route', '#button-kind-anchor', '#button-kind-button']
@@ -49,8 +54,8 @@ test('UIButton renders a route, a link or a button with the same look, roles, fo
 	const route = attributes(openingTag(html, 'button-kind-route'))
 	assert.match(openingTag(html, 'button-kind-route'), /^<a\b/)
 	assert.equal(route.href, '/components/link')
-	// The three take the default look of Button/theme: solid, primary, md and radius md, and nothing else.
-	assert.equal(route.class, buttonTheme())
+	// The three take the default look of UIButton: solid, primary, md and radius md, and nothing else.
+	assert.equal(route.class, defaultLook)
 	for (const name of ['data-variant', 'data-size', 'data-shape']) assert.ok(!(name in route), `the route has no ${name}`)
 	for (const name of ['type', 'disabled', 'target', 'rel']) assert.ok(!(name in route), `the route has no ${name}`)
 	const anchor = attributes(openingTag(html, 'button-kind-anchor'))
@@ -58,18 +63,18 @@ test('UIButton renders a route, a link or a button with the same look, roles, fo
 	assert.equal(anchor.href, 'https://github.com/meekojs/meeko')
 	assert.equal(anchor.target, '_blank')
 	assert.equal(anchor.rel, 'noopener noreferrer')
-	assert.equal(anchor.class, buttonTheme())
+	assert.equal(anchor.class, defaultLook)
 	for (const name of ['type', 'disabled']) assert.ok(!(name in anchor), `the link has no ${name}`)
 	const button = attributes(openingTag(html, 'button-kind-button'))
 	assert.match(openingTag(html, 'button-kind-button'), /^<button\b/)
 	assert.equal(button.type, 'button')
-	assert.equal(button.class, buttonTheme())
+	assert.equal(button.class, defaultLook)
 	for (const name of ['href', 'target', 'rel', 'disabled']) assert.ok(!(name in button), `the button has no ${name}`)
 	// UILink keeps its look with `to` and with `href`.
 	const links = await (await fetch(`${origin}/components/link`)).text()
 	assert.match(openingTag(links, 'link-route'), /^<a\b/)
 	assert.equal(attributes(openingTag(links, 'link-route')).href, '/installation')
-	assert.equal(attributes(openingTag(links, 'link-route')).class, buttonTheme())
+	assert.equal(attributes(openingTag(links, 'link-route')).class, linkDefaultLook)
 	assert.equal(attributes(openingTag(links, 'link-anchor')).href, '/theming')
 
 	const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, colorScheme: 'light' })

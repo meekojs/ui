@@ -6,7 +6,7 @@ import type { ReadonlySignal, Signal } from '@meekojs/meeko'
  * component is mounted.
  *
  * Nothing here runs on the server but the computed values that the template reads: the content is
- * hidden by its `popover` attribute from the first byte, and its place comes from `popover.css` with
+ * hidden by its `popover` attribute from the first byte, and its place comes from `Popover/style.css` with
  * CSS anchor positioning. The offset goes through CSSOM, so a strict CSP without `'unsafe-inline'` is
  * enough.
  */
@@ -14,12 +14,26 @@ import { batch, computed, effect, untrack } from '@meekojs/meeko'
 
 import type { PopoverMode, PopoverPlacement, PopoverRole, PopoverTrigger, UIPopoverProps } from '../components/Popover/types'
 
-/** The placements that `popover.css` knows. */
+/** The placements that `Popover/style.css` knows. */
 const placements: readonly PopoverPlacement[] = ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end']
 
 /** A placement of the list, or `"bottom-start"`. */
 export function popoverPlacement(value: unknown): PopoverPlacement {
 	return placements.includes(value as PopoverPlacement) ? (value as PopoverPlacement) : 'bottom-start'
+}
+
+/**
+ * The classes of a content in the top layer, anchored to its trigger (components/Popover/style.css): the one of
+ * `<UIPopover>`, and of what is one without being it. `surface`, a CSS color in --ui-surface-source, replaces the
+ * raised surface with one of that color.
+ *
+ * @example
+ * ```ts
+ * popoverClasses('menu', 'right-start')
+ * ```
+ */
+export function popoverClasses(role: PopoverRole | undefined, placement: PopoverPlacement, surface?: string): string {
+	return `ui-component ui-popover ui-popover--role-${role ?? 'none'} ui-popover--placement-${placement} ${surface ? 'ui-surface ui-custom-surface' : 'ui-surface-raised'}`
 }
 
 /**
@@ -602,7 +616,7 @@ export function createPopover(props: UIPopoverProps, open: Signal<boolean>, id: 
 			}
 			// A hover card never uses the Interest Invokers of the browser: its trigger has no delays for them either.
 			if (!card && 'interestForElement' in target) {
-				// Only the stylesheet can tell the focus from the pointer: see popover.css.
+				// Only the stylesheet can tell the focus from the pointer: see Popover/style.css.
 				const delays = (hint: boolean): void => {
 					target.toggleAttribute('data-meeko-popover-interest', hint)
 					if (hint) {

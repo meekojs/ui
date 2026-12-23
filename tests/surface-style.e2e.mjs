@@ -50,9 +50,9 @@ const page = `<script lang="ts">
 /** The page, a theme inside it and a custom surface, each with a field, a keycap and a quote. */
 const island = `<template>
 	<main style="padding: 24px;">
-		<div id="page"><input id="page-field" /><kbd>K</kbd><div class="meeko-ui-prose"><blockquote>Cita</blockquote></div></div>
-		<div id="island" data-theme="dark"><input id="island-field" /><kbd>K</kbd><div class="meeko-ui-prose"><blockquote>Cita</blockquote></div></div>
-		<div id="custom" class="ui-surface" style="--ui-surface-source: ${first}"><input id="custom-field" /><kbd>K</kbd><div class="meeko-ui-prose"><blockquote>Cita</blockquote></div></div>
+		<div id="page"><input id="page-field" /><kbd>K</kbd><div class="ui-prose"><blockquote>Cita</blockquote></div></div>
+		<div id="island" data-theme="dark"><input id="island-field" /><kbd>K</kbd><div class="ui-prose"><blockquote>Cita</blockquote></div></div>
+		<div id="custom" class="ui-surface" style="--ui-surface-source: ${first}"><input id="custom-field" /><kbd>K</kbd><div class="ui-prose"><blockquote>Cita</blockquote></div></div>
 	</main>
 </template>
 `

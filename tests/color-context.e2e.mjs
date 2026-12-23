@@ -23,7 +23,7 @@ const engines = {
 const colors = ['neutral', 'primary', 'secondary', 'success', 'info', 'warning', 'danger']
 const families = ['solid', 'soft', 'subtle', 'surface']
 const customs = ['#7c3aed', '#facc15', '#0f172a', '#22c55e', '#e11d48', '#0ea5e9', '#ffffff']
-const buttonVariants = ['solid', 'soft', 'surface', 'outline', 'subtle', 'ghost', 'link', 'glass']
+const buttonVariants = ['solid', 'soft', 'surface', 'outline', 'subtle', 'ghost', 'link']
 const badgeVariants = ['soft', 'solid', 'surface', 'outline']
 
 /** What every surface of the fixture holds: text, every treatment with `color="auto"`, a field, a badge and the choices. */
@@ -47,8 +47,8 @@ const probes = `<script lang="ts">
 <template>
 	<div class="probes" bind:data-probes="props.id" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
 		<span data-probe="foreground">Texto</span>
-		<span class="text-ui-muted" data-probe="muted">Secundario</span>
-		<span class="text-ui-subtle" data-probe="subtle">Sutil</span>
+		<span style="color: var(--ui-foreground-muted)" data-probe="muted">Secundario</span>
+		<span style="color: var(--ui-foreground-subtle)" data-probe="subtle">Sutil</span>
 		<span each:of="buttons" each:as="variant" each:key="variant" bind:data-probe="'auto-' + variant"><UIButton size="sm" color="auto" bind:variant="variant">{variant}</UIButton></span>
 		<span each:of="pressed" each:as="variant" each:key="variant" bind:data-probe="'pressed-' + variant"><UIButton size="sm" color="auto" pressed bind:variant="variant">{variant}</UIButton></span>
 		<span data-probe="explicit-solid"><UIButton size="sm" color="danger" variant="solid">danger</UIButton></span>
@@ -220,7 +220,7 @@ const explicitPage = `<script lang="ts">
 	<main style="padding: 16px; display: grid; gap: 12px;">
 		<ExplicitProbes id="page" />
 		<UICard each:of="cards" each:as="card" each:key="card.id" bind:variant="card.variant" bind:color="card.color" bind:title="card.id"><ExplicitProbes bind:id="card.id" /></UICard>
-		<div each:of="colors" each:as="color" each:key="color" bind:class="'tone-' + color + ' ui-surface-solid'" style="padding: 12px;"><ExplicitProbes bind:id="'bare-solid-' + color" /></div>
+		<div each:of="colors" each:as="color" each:key="color" bind:class="'ui-tone-' + color + ' ui-surface-solid'" style="padding: 12px;"><ExplicitProbes bind:id="'bare-solid-' + color" /></div>
 	</main>
 </template>
 `
@@ -568,8 +568,8 @@ test('contextual color: contrast, nesting, states, fallbacks and hydration in ev
 			await t.test('the server markup is the hydrated one', async () => {
 				const server = await browser.newPage({ javaScriptEnabled: false })
 				await server.goto(`${origin}/contrast`)
-				// A copy button waits hidden (`invisible`) until it mounts in a browser that can copy: its one expected difference.
-				const mounted = (map) => map.map((entry) => entry.replace(' invisible', ''))
+				// A copy button waits hidden (`ui-copy-button--waiting`) until it mounts in a browser that can copy: its one expected difference.
+				const mounted = (map) => map.map((entry) => entry.replace(' ui-copy-button--waiting', ''))
 				const before = mounted(await classMap(server))
 				await server.close()
 				const { page, errors } = await open(browser, origin)

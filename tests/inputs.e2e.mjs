@@ -118,7 +118,7 @@ test('UICombobox creatable, UIToggleGroup count and UITextarea maxRows in Chromi
 				// The date picker keeps its box and its icon inside the field that the row stretches.
 				const geometry = await tab.evaluate(() => {
 					const picker = globalThis.document.querySelector('#date-field')
-					const field = picker.closest('[class*=grid]')
+					const field = picker.closest('.ui-field')
 					const trigger = field.querySelector('[data-date-picker-trigger], button')
 					const box = picker.getBoundingClientRect()
 					const icon = trigger.getBoundingClientRect()

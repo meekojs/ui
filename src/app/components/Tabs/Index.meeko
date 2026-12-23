@@ -10,13 +10,23 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { createTabs } from '../../utils/tabs'
 	import * as ContentBody from '../internal/ContentBody.meeko'
-	import { tabsTheme } from './theme'
 
 	const props = defineProps<UITabsProps<Value>>()
 
 	const theme = uiTheme('tabs', () => props)
 
-	const emit = defineEmits<{ change: [value: Value]; shown: [value: Value] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando el lector elige otra pestaña, con clic o teclado; lleva su `value`. No se emite si el modelo cambia
+		 * desde código.
+		 */
+		change: [value: Value]
+		/**
+		 * Cuando el panel nuevo ya es visible y puede recibir el foco, también si el modelo cambió desde código; lleva su
+		 * `value`. No se emite en el primer render.
+		 */
+		shown: [value: Value]
+	}>()
 
 	const model = defineModel<Value | undefined>({ default: undefined })
 
@@ -35,17 +45,15 @@
 		(value) => emit('shown', value),
 	)
 	onMounted(() => tabs.mount(root.value))
-
-	const classes = tabsTheme()
 </script>
 
 <template><div
 		ref:root
 		bind:id="props.id"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-tabs', theme.ui.base, theme.class]"
 		><div
 			role="tablist"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-tabs__list ui-scroll-fade-x', theme.ui.list]"
 			bind:aria-label="props.label"
 			bind:aria-labelledby="props.labelledBy"
 			on:keydown="tabs.keydown"
@@ -55,7 +63,7 @@
 				each:key="item.value"
 				type="button"
 				role="tab"
-				bind:class="classes.tab({ class: theme.ui.tab })"
+				bind:class="['ui-tabs__tab ui-focus-ring ui-focus-ring--inset', theme.ui.tab]"
 				bind:id="tabs.tabId(item)"
 				bind:aria-controls="tabs.panelId(item)"
 				bind:aria-selected="tabs.selected.value === item.value ? 'true' : 'false'"
@@ -66,14 +74,14 @@
 					if:when="snippets.tab"
 					snippet="snippets.tab"
 					args="item" /><template if:when="!snippets.tab">{item.label}</template
-				><span bind:class="classes.indicator({ class: theme.ui.indicator })" /></button></div
+				><span bind:class="['ui-tabs__indicator', theme.ui.indicator]" /></button></div
 		><ContentBody
 			each:of="props.items"
 			each:as="item"
 			each:key="item.value"
 			role="tabpanel"
 			tabindex="0"
-			bind:class="classes.panel({ class: theme.ui.panel })"
+			bind:class="['ui-tabs__panel ui-focus-ring ui-focus-ring--inset', theme.ui.panel].filter(Boolean).join(' ')"
 			bind:id="tabs.panelId(item)"
 			bind:aria-labelledby="tabs.tabId(item)"
 			bind:hidden="tabs.selected.value !== item.value"

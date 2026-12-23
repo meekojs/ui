@@ -1,4 +1,4 @@
-import type { UIDefaults, UIMergeOptions, UIOptions, UITokens } from './app/types/config'
+import type { UIDefaults, UIOptions, UITokens } from './app/types/config'
 import type { UIMessageOverrides, UIMessages, UIMessagesConfig } from './app/types/messages'
 
 import { builtinMessages, canonicalLocale } from './app/utils/messages'
@@ -7,8 +7,8 @@ import { validateDefaults } from './defaults'
 
 /**
  * The variables each option sets. `surface` and `surfaceHover` predate the split into surfaces,
- * controls and fields, so they set every one of them. The colors also set the steps of their scale that the recipes
- * paint with (`bg-primary-9`, `hover:bg-primary-10`, `bg-primary-3`, `text-primary-11`, `bg-danger-9`…):
+ * controls and fields, so they set every one of them. The colors also set the steps of their scale that the components
+ * paint with (`--ui-color-primary-9`, `-10`, `-3`, `-11`, `--ui-color-danger-9`…):
  * otherwise a solid button would keep the palette's primary. `borderStrong` is the strong border of a panel and the
  * border of the form controls (`--ui-color-control-border`, which `--ui-border-strong` reads on the page and the
  * neutral surfaces): a field or a hovered link card follows it.
@@ -85,30 +85,6 @@ function validateMessages(messages: unknown): void {
 	}
 }
 
-/** The name of a theme variable as its class writes it after its prefix: `body`, `2xs`, `display-lg`. */
-const sizeName = /^[a-z0-9][a-z0-9._-]*$/i
-
-/** The lists of `ui.merge`, and the prefix of the class each name goes after (`text-body`, `tracking-wide`). */
-const mergeLists = { textSizes: 'text-', trackings: 'tracking-', fontWeights: 'font-', radii: 'rounded-' } as const
-/** What each list holds, as the errors name it. */
-const mergeNouns = { textSizes: 'size', trackings: 'name', fontWeights: 'name', radii: 'name' } as const
-
-function validateMerge(merge: unknown): void {
-	object(merge, 'merge')
-	for (const key of Object.keys(merge)) if (!Object.hasOwn(mergeLists, key)) throw new TypeError(`ui: unknown option merge.${key}; merge accepts ${Object.keys(mergeLists).join(', ')}`)
-	for (const [key, prefix] of Object.entries(mergeLists) as [keyof typeof mergeLists, string][]) {
-		const names = (merge as Record<string, unknown>)[key]
-		if (names === undefined) continue
-		if (!Array.isArray(names)) throw new TypeError(`ui: merge.${key} must be an array of ${mergeNouns[key] === 'size' ? 'size names' : 'names'} such as "body"`)
-		for (const [index, size] of names.entries()) {
-			const name = `merge.${key}[${index}] ${JSON.stringify(size)}`
-			// The usual slip, and a silent one: `text-body` would register `text-text-body`.
-			if (typeof size === 'string' && size.startsWith(prefix)) throw new TypeError(`ui: ${name} names the class; write the ${mergeNouns[key]} alone, ${JSON.stringify(size.slice(prefix.length))}`)
-			if (typeof size !== 'string' || !sizeName.test(size)) throw new TypeError(`ui: invalid ${name}; use the name of the ${mergeNouns[key] === 'size' ? 'size' : 'theme variable'}, such as "body"`)
-		}
-	}
-}
-
 const pageThemes = ['light', 'dark'] as const
 const pageVariables = { surface: '--ui-color-surface-1', text: '--ui-color-surface-12' } as const
 
@@ -128,7 +104,8 @@ function validatePage(page: unknown): void {
 /** Valida opciones antes de escribir CSS o serializar defaults al cliente. */
 export function validateOptions(options: UIOptions): void {
 	object(options, 'options')
-	for (const key of Object.keys(options)) if (!['tokens', 'defaults', 'locale', 'messages', 'base', 'merge'].includes(key)) throw new TypeError(`ui: unknown option ${key}`)
+	if (Object.hasOwn(options, 'merge')) throw new TypeError('ui: merge no longer exists since 3.0: the classes of a component are not merged; remove the option')
+	for (const key of Object.keys(options)) if (!['tokens', 'defaults', 'locale', 'messages', 'base'].includes(key)) throw new TypeError(`ui: unknown option ${key}`)
 	if (options.base !== undefined && typeof options.base !== 'boolean') throw new TypeError('ui: base must be a boolean')
 	if (options.locale !== undefined && (typeof options.locale !== 'string' || !validLocale(options.locale))) throw new TypeError('ui: locale must be a language tag such as "en" or "pt-BR"')
 	if (options.messages !== undefined) validateMessages(options.messages)
@@ -151,7 +128,6 @@ export function validateOptions(options: UIOptions): void {
 		}
 	}
 	if (options.defaults !== undefined) validateDefaults(options.defaults)
-	if (options.merge !== undefined) validateMerge(options.merge)
 }
 
 /**
@@ -183,4 +159,4 @@ export function tokenStyles(tokens: UITokens | undefined): string {
 	return css
 }
 
-export type { UIDefaults, UIMergeOptions, UIMessageOverrides, UIMessages, UIOptions, UITokens }
+export type { UIDefaults, UIMessageOverrides, UIMessages, UIOptions, UITokens }

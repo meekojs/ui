@@ -11,13 +11,18 @@
 	import { mountModalDialog } from '../../utils/modal-dialog'
 	import { rememberTour, tourHighlight, tourPanel, tourPosition, tourSeen, tourSteps, tourTarget } from '../../utils/tour'
 	import * as Button from '../Button/Index.meeko'
-	import { tourTheme } from './theme'
 
 	const props = defineProps<UITourProps>()
 
 	const theme = uiTheme('tour', () => props)
 
-	const emit = defineEmits<{ close: [reason: UITourCloseReason, step: number] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona lo termina, lo omite o lo descarta, con el motivo y la posición en `items` del paso en el que
+		 * estaba. No se emite al cerrarlo desde `model`.
+		 */
+		close: [reason: UITourCloseReason, step: number]
+	}>()
 
 	const open = defineModel<boolean>({ default: false })
 
@@ -33,7 +38,6 @@
 
 	const id = useId()
 	const text = uiMessages().tour
-	const classes = tourTheme()
 
 	const mounted = signal(false)
 	/** The steps of this opening. They stay while it closes, so that its exit does not show an empty panel. */
@@ -140,20 +144,20 @@
 		ref:dialog
 		closedby="closerequest"
 		bind:aria-labelledby="id + '-title'"
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-tour ui-dialog-lock', theme.ui.base, theme.class]"
 	>
 		<div
 			if:when="item.value"
 			aria-hidden="true"
 			bind:data-moving="moving.value ? '' : undefined"
-			bind:class="classes.highlight({ class: theme.ui.highlight })"
+			bind:class="['ui-tour__highlight', theme.ui.highlight]"
 			bind:style="highlightStyle.value"
 		/>
 		<div
 			ref:panel
 			if:when="item.value"
 			bind:data-moving="moving.value ? '' : undefined"
-			bind:class="classes.panel({ class: theme.ui.panel })"
+			bind:class="['ui-tour__panel ui-surface-raised', theme.ui.panel]"
 			bind:style="panelStyle.value"
 		>
 			<h2
@@ -161,13 +165,13 @@
 				tabindex="-1"
 				bind:id="id + '-title'"
 				bind:aria-describedby="id + '-progress ' + id + '-content'"
-				bind:class="classes.title({ class: theme.ui.title })"
+				bind:class="['ui-tour__title', theme.ui.title]"
 				>{item.value?.title}</h2
 			>
 			<div
 				if:when="snippets.step || item.value?.description"
 				bind:id="id + '-content'"
-				bind:class="classes.description({ class: theme.ui.description })"
+				bind:class="['ui-tour__description', theme.ui.description]"
 			>
 				<render
 					if:when="snippets.step && item.value"
@@ -176,15 +180,15 @@
 				/>
 				<template if:when="!snippets.step">{item.value?.description}</template>
 			</div>
-			<div bind:class="classes.footer({ class: theme.ui.footer })">
+			<div bind:class="['ui-tour__footer', theme.ui.footer]">
 				<p
 					if:when="steps.value.length > 1"
 					bind:id="id + '-progress'"
-					bind:class="classes.progress({ class: theme.ui.progress })"
+					bind:class="['ui-tour__progress', theme.ui.progress]"
 				>
 					{fillMessage(text.progress, { current: String(position.value + 1), total: String(steps.value.length) })}
 				</p>
-				<div bind:class="classes.actions({ class: theme.ui.actions })">
+				<div bind:class="['ui-tour__actions', theme.ui.actions]">
 					<Button
 						if:when="!isLast.value"
 						variant="ghost"

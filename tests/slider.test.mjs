@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 
@@ -46,7 +47,9 @@ test('SSR: UISlider showValue holds a hidden bubble with the formatted value aft
 	assert.equal(attribute(bubble, 'style'), '--slider-ratio: 0.25')
 	assert.equal(attribute(bubble, 'data-value'), '50 %', 'drawn by CSS: the text of the page holds the value once')
 	assert.match(bubble, /><\/span>$/)
-	assert.ok(html.indexOf(bubble) > html.indexOf('<input'), 'after the range, which is what `peer-active` needs')
-	assert.match(/<input[^>]*>/.exec(html)[0], /class="[^"]*\bpeer\b/)
+	assert.ok(html.indexOf(bubble) > html.indexOf('<input'), 'after the range, which is what `~` needs')
+	const sheet = await sheetRules('components/Slider/style.css')
+	assert.equal(styleOf(sheet, '.ui-slider__bubble').opacity, 'var(--ui-opacity-hidden)')
+	assert.equal(styleOf(sheet, '.ui-slider__input:active ~ .ui-slider__bubble').opacity, 'initial', 'shown while the thumb is dragged')
 	assert.doesNotMatch(await renderComponent(context, 'Slider', '<Component label="Opacidad" />'), /slider-ratio/)
 })

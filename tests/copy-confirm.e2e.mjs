@@ -48,7 +48,7 @@ test('UICopyButton waits hidden without JavaScript, copies, announces the result
 	// Unset, `--ui-copy-button-copied-color` is not declared: the text takes the text color of the success tone as its surface adapts it.
 	const successText = await text.evaluate((element) => {
 		const probe = globalThis.document.createElement('span')
-		probe.className = 'tone-success'
+		probe.className = 'ui-tone-success'
 		probe.style.color = 'var(--ui-tone-11)'
 		element.parentElement.append(probe)
 		const color = globalThis.getComputedStyle(probe).color

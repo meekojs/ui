@@ -1,0 +1,10 @@
+/* A component written straight in a prose keeps the rhythm of its blocks: no space above it and the gap of a paragraph below, except as the last one. */
+@layer ui.compose {
+	.ui-prose > .ui-prose-block {
+		margin-block: 0 var(--ui-space-6);
+
+		&:last-child {
+			margin-block-end: 0;
+		}
+	}
+}

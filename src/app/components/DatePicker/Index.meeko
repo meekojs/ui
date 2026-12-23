@@ -16,10 +16,8 @@
 	import { closePopoverIn } from '../../utils/popover'
 	import * as Calendar from '../Calendar/Index.meeko'
 	import * as DateField from '../DateField/Index.meeko'
-	import { inputRevealTheme } from '../Input/theme'
 	import * as Icon from '../internal/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
-	import { datePickerTheme, datePickerWaiting } from './theme'
 
 	const { variant, color, size, radius, invalid, describedBy, field, today, isDisabled, numberOfMonths, firstDay, placement, openLabel, calendarLabel, class: ownClass, ui, ...rest } = defineProps<UIDatePickerProps>()
 
@@ -27,7 +25,13 @@
 	// A date picker is a text field: it takes its look from the defaults of <UIInput>.
 	const look = uiTheme('input', () => ({}))
 
-	const emit = defineEmits<{ change: [value: string] }>()
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona elige una fecha en el calendario o termina de escribirla o la borra, con el valor nuevo. No se
+		 * emite si el modelo lo cambias tú.
+		 */
+		change: [value: string]
+	}>()
 
 	const model = defineModel<string>({ default: '' })
 
@@ -47,10 +51,8 @@
 	})
 
 	const fieldSize = computed(() => size ?? look.defaults?.size ?? 'md')
-	const classes = computed(() => datePickerTheme({ size: fieldSize.value }))
-	const revealClasses = computed(() => inputRevealTheme({ size: fieldSize.value }))
-	const fieldClass = computed(() => classes.value.input({ class: [theme.ui.input, theme.class] }))
-	const triggerClass = computed(() => revealClasses.value.toggle({ class: [classes.value.trigger({ class: theme.ui.trigger }), ready.value ? undefined : datePickerWaiting] }))
+	const fieldClass = computed(() => ['ui-date-picker__input', theme.ui.input, theme.class].filter(Boolean).join(' '))
+	const triggerClass = computed(() => ['ui-input__toggle ui-focus-ring ui-focus-ring--inset ui-date-picker__trigger', theme.ui.trigger])
 
 	/** The text of an attribute of the field, as the native one took it. */
 	const attribute = (value: unknown): string | undefined => (typeof value === 'string' && value !== '' ? value : undefined)
@@ -74,7 +76,7 @@
 <template>
 	<span
 		ref:box
-		bind:class="classes.value.base({ class: theme.ui.base })"
+		bind:class="['ui-component ui-date-picker', theme.ui.base]"
 		><DateField
 			model="control.value.value"
 			bind:id="control.id.value"
@@ -104,7 +106,7 @@
 					bind:label="calendarLabel ?? text.calendar"
 					bind:placement="placement ?? 'bottom-end'"
 					bind:offset="4"
-					bind:class="classes.value.popover({ class: theme.ui.popover })"
+					bind:class="['ui-date-picker__popover', theme.ui.popover].filter(Boolean).join(' ')"
 					on:toggle="toggled"
 					><snippet
 						name="anchor"
@@ -120,6 +122,7 @@
 							bind:aria-haspopup="trigger['aria-haspopup']"
 							bind:aria-label="openLabel ?? text.open"
 							bind:disabled="locked.value"
+							bind:data-waiting="ready.value ? undefined : ''"
 							bind:class="triggerClass.value"
 							><Icon bind:path="icons.calendar"
 						/></button>

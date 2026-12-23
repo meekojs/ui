@@ -1,26 +1,21 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../../types/theme'
-import type { layoutDefaultTheme } from './theme'
+import type { UIPartProps } from '../../../types/theme'
 
 /**
- * Props de `<UILayoutDefault>`, el armazón de una web normal a todo el ancho de la ventana (la portada, los servicios,
- * el contacto): la zona `header`, con la barra de navegación, la zona `sidebar` (opcional: la fila de una `<UISidebar>` y
- * el contenido, que se apilan en una pantalla estrecha), el contenido, con un enlace para saltar a él, y la zona `footer`, que queda abajo aunque la página sea corta. El contenido
- * es la `<UIPage>` de cada página, que pinta el único `<main>`. Las zonas son `<div>`: el landmark lo pone lo que
- * llevan dentro, como `<UIHeader>` y `<UIFooter>`, que pintan su propio `<header>` y `<footer>`. Cada página
- * decide el ancho de su contenido, con `<UIContainer>` o `<UISection>`.
+ * El armazón de una web normal a todo el ancho (portada, servicios, contacto): cabecera, contenido y pie, y una barra
+ * lateral opcional. Para una página de venta sin navegación, `<UILayoutLanding>`; para un panel, `<UILayoutDashboard>`.
  *
- * Desde 2.0.0, `sticky` (por defecto) deja la zona `header` arriba al desplazarse; la fija el propio layout, así que sirve
- * igual con `<UIHeader>` que con un `<header>` propio. `overlay` quita la cabecera del flujo y la pone, transparente y sin
- * borde, encima del principio del contenido (el hero): sin `sticky` se va con la página, y con `sticky` queda fija,
- * transparente mientras la página está arriba y con su fondo y borde normales en cuanto se desplaza (el estado es el
- * atributo `data-scrolled` de la raíz, que se pone al hidratar; sin JavaScript queda transparente). Con `overlay`, la
- * primera sección reserva el alto de la cabecera (`offsetHeader` de `<UISection>`) y, si el hero es oscuro,
- * `<UIHeader data-theme="dark">` da el texto claro.
+ * El contenido es la `<UIPage>` de cada página, y su ancho lo decide ella, con `<UIContainer>` o `<UISection>`. El pie
+ * queda abajo aunque la página sea corta, y la barra lateral se apila sobre el contenido por debajo de 54rem.
  *
- * Los demás atributos, como `lang` y `dir`,
- * llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `body` (la fila de la zona `sidebar` y el contenido), `main` (la zona del contenido) y `footer`.
+ * La cabecera se queda arriba al desplazarse (`sticky`). Con `overlay` va transparente sobre el principio del
+ * contenido: la primera sección reserva su alto con `offsetHeader` de `<UISection>` y, sobre un fondo oscuro,
+ * `<UIHeader data-theme="dark">` da el texto claro. Con las dos, recupera su fondo al desplazarse; sin JavaScript sigue
+ * transparente.
+ *
+ * **Accesibilidad.** Lleva un enlace para saltar al contenido. Las zonas son `<div>`: el landmark lo pone lo que llevan
+ * dentro.
  *
  * @since 1.15.0
  * @example
@@ -34,8 +29,8 @@ import type { layoutDefaultTheme } from './theme'
  * ```
  */
 export type UILayoutDefaultProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof layoutDefaultTheme,
+	UIPartProps<
+		'base' | 'skip' | 'header' | 'body' | 'main' | 'footer',
 		{
 			/**
 			 * La zona `header` se queda arriba al desplazarse; `true` por defecto.

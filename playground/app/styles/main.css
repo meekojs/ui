@@ -1,2 +1,2 @@
 @import 'tailwindcss';
-@import '@meekojs/ui';
+@import '@meekojs/ui/tailwind.css';

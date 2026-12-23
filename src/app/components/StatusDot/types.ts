@@ -1,18 +1,22 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { statusDotTheme, UIStatusDotColor, UIStatusDotSize } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 
-export type { UIStatusDotColor, UIStatusDotSize }
+/** Color de un punto de estado: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UIStatusDotColor = UIColor
+/** Tamaño de un punto de estado: `sm`, `md` o `lg`. */
+export type UIStatusDotSize = 'sm' | 'md' | 'lg'
 
 /**
- * Props de `<UIStatusDot>`, un punto de color que indica un estado (en línea, en curso, con error) junto a un texto,
- * en la barra de una ventana o como señal de una cabecera. Con la receta `statusDotTheme` de `@meekojs/ui/theme`:
- * color (`color`), tamaño (`size`), halo (`glow`) y anillo animado (`pulse`). Sin ellas, es un punto `success` de
- * tamaño `md`, sin halo ni animación. Es decorativo (`aria-hidden`) salvo que lleve `label`, un texto sólo para
- * lectores de pantalla; en ese caso el estado no debe depender del color. Con `prefers-reduced-motion`, `pulse` no
- * se anima. Los demás atributos, como `id` o `title`, llegan a la raíz. `ui` añade clases a sus slots: `base` y
- * `ping`.
+ * Un punto de color que indica un estado (en línea, en curso, con error) junto a un texto, en la barra de una ventana o
+ * en una cabecera. Para un estado escrito, `UIBadge`.
+ *
+ * Sin props es un punto `success` de tamaño `md`, sin halo ni animación. Con `prefers-reduced-motion`, `pulse` no se
+ * anima. Los demás atributos, como `id` o `title`, llegan a la raíz.
+ *
+ * **Accesibilidad.** Es decorativo (`aria-hidden`) salvo con `label`, un texto sólo para lectores de pantalla. El
+ * estado no debe depender sólo del color: escríbelo al lado o da `label`.
  *
  * @since 1.16.0
  * @example
@@ -22,8 +26,8 @@ export type { UIStatusDotColor, UIStatusDotSize }
  * ```
  */
 export type UIStatusDotProps = Omit<ElementAttributes<'span'>, 'class' | 'color'> &
-	UIThemeProps<
-		typeof statusDotTheme,
+	UIPartProps<
+		'base' | 'ping',
 		{
 			/** Color del punto: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `"success"` por defecto. */
 			color?: UIStatusDotColor
@@ -31,7 +35,7 @@ export type UIStatusDotProps = Omit<ElementAttributes<'span'>, 'class' | 'color'
 			size?: UIStatusDotSize
 			/** Halo difuso del color del punto; `false` por defecto. */
 			glow?: boolean
-			/** Anillo que se expande, sólo con `motion-safe` (quieto con `prefers-reduced-motion`); `false` por defecto. */
+			/** Anillo que se expande desde el punto, quieto con `prefers-reduced-motion`; `false` por defecto. */
 			pulse?: boolean
 			/**
 			 * Texto sólo para lectores de pantalla (por ejemplo, «En línea»). Sin él, el punto es decorativo y se oculta con

@@ -1,0 +1,20 @@
+/* A field that is a box of text: it goes with the classes of `ui-input`, and the user can make it taller. */
+@import '../Input/style.css';
+
+@layer ui.components {
+	.ui-input.ui-textarea {
+		min-height: var(--ui-space-24);
+		resize: vertical;
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-input.ui-textarea--auto-grow {
+		field-sizing: content;
+		resize: none;
+	}
+	/* The minimum height never goes over the maximum: a `maxRows` under four lines would not cap. */
+	.ui-input.ui-textarea--max-rows {
+		--_max: calc(var(--_max-rows) * 1lh + var(--_field-pad) * 2 + var(--ui-border-width) * 2);
+		min-height: min(var(--ui-space-24), var(--_max));
+		max-height: var(--_max);
+	}
+}

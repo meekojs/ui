@@ -1,8 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UILinkTarget } from '../../types/navigation'
-import type { UIThemeProps } from '../../types/theme'
-import type { conversationsTheme } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
 /**
  * Una conversación de `<UIConversations>`. Con `href`, o con `to` para una ruta de la aplicación, la fila es un enlace; sin
@@ -74,18 +73,18 @@ export interface UIConversationsSnippets {
 }
 
 /**
- * Props de `<UIConversations>`, la lista de conversaciones de un chat. Cada fila lleva la foto, el nombre, la hora, el
- * último mensaje y los mensajes sin leer, y es entera un enlace o un botón. La elegida, con `aria-current`, es el modelo
- * (`model`), que cambian los botones; sin él, la de la ruta activa. Cada vez que se pulsa una fila, aunque ya sea la
- * elegida, emite `select` con la conversación. Llena la
- * altura de su padre: la búsqueda queda fija y se desplaza la lista. Va en el snippet `list` de `<UILayoutChat>`.
+ * La lista de conversaciones de un chat: cada fila lleva la foto, el nombre, la hora, el último mensaje y los mensajes
+ * sin leer, y es entera un enlace o un botón. Para otras listas usa `<UIItemGroup>`. En `<UILayoutChat>` va en el
+ * snippet `list`.
  *
- * `filterable` añade un campo que busca en el nombre y en el último mensaje, sin distinguir mayúsculas ni tildes; su texto es
- * el modelo `filter`. Con `manual` la lista no filtra: la aplicación busca con ese modelo y pasa los `items`. `loading`, sin
- * `items`, pinta unas filas de carga. El servidor escribe las horas como fecha en UTC (o en `timeZone`) y el navegador las
- * corrige al hidratar. El snippet `actions` pinta, al final de cada fila y fuera de su control, las acciones de esa
- * conversación; `hidePicture` quita la foto. Los demás atributos llegan a la raíz. `ui` añade clases a sus slots: `base`, `search`, `list`, `item`,
- * `row`, `actions`, `picture`, `online`, `text`, `line`, `name`, `time`, `preview`, `marks`, `mark` y `empty`.
+ * La elegida es el modelo (`model`), que cambian los botones; con enlaces y sin modelo, la de la ruta activa.
+ * `filterable` añade un campo que busca en el nombre y el último mensaje, sin distinguir mayúsculas ni tildes, con su
+ * texto en `model:filter`; con `manual` la lista no filtra. Llena la altura de su contenedor: la búsqueda queda fija y
+ * la lista se desplaza. Las horas salen como fecha hasta hidratar.
+ *
+ * **Accesibilidad.** Es un `<ul>` con nombre, y la fila elegida lleva `aria-current` y se distingue también con colores
+ * forzados. Estar en línea, silenciada, fijada y los mensajes sin leer se dicen con texto. Las acciones de una fila
+ * están fuera de su enlace o botón, y se alcanzan con el teclado aunque no se vean.
  *
  * @since 2.0.0
  * @example
@@ -100,8 +99,8 @@ export interface UIConversationsSnippets {
  * ```
  */
 export type UIConversationsProps = Omit<ElementAttributes<'div'>, 'class'> &
-	UIThemeProps<
-		typeof conversationsTheme,
+	UIPartProps<
+		'base' | 'search' | 'list' | 'item' | 'row' | 'actions' | 'picture' | 'online' | 'text' | 'line' | 'name' | 'time' | 'preview' | 'marks' | 'mark' | 'empty',
 		{
 			/** Las conversaciones, en orden. */
 			readonly items: readonly UIConversation[]

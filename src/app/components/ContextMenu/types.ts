@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { UIMenuEntry, UIMenuItem } from '../Menu/types'
-import type { contextMenuTheme } from './theme'
 
 /**
  * Snippets de `<UIContextMenu>`: `default` es la zona que abre el menú y `item` pinta el interior de cada ítem de
@@ -40,16 +39,19 @@ export interface ContextMenuExposed {
 }
 
 /**
- * Props de `<UIContextMenu>`, un menú contextual: la lista de `<UIMenu>` (los mismos `items`, grupos, separadores,
- * atajos, `role="menu"` y teclado) que se abre sobre una zona con el clic derecho (el evento `contextmenu`) o con la
- * tecla Menú o `Mayús+F10`, o, en una pantalla táctil, con un toque largo de 0,5 s sin mover el dedo (como el de Android, también donde el
- * navegador no emite `contextmenu`), y aparece en el puntero (o, con el teclado, en el elemento enfocado), en la capa superior,
- * recolocada si no cabe. Las flechas recorren los ítems, una letra salta al que empieza por ella, `Esc` cierra y
- * devuelve el foco a donde estaba, y elegir un ítem lo cierra. Un clic derecho en un campo de texto de la zona
- * conserva el menú del navegador. Es un atajo: la zona debe seguir siendo usable sin el menú, y cada acción tiene que
- * existir también en otro sitio, porque el toque largo se confunde con el desplazamiento y no es descubrible. Con el modelo (por
- * defecto, la apertura) se abre y se cierra desde fuera. `ui` añade clases a sus slots: `base` (la zona), `anchor` y
- * `menu` (la lista).
+ * `<UIContextMenu>` es la lista de `<UIMenu>` abierta sobre una zona, en el punto donde se pide: con el clic derecho,
+ * con la tecla Menú o `Mayús+F10` y, en una pantalla táctil, con un toque largo de medio segundo sin mover el dedo. Es
+ * un atajo que no se descubre solo: cada acción tiene que estar también en otro sitio, por ejemplo en un `<UIMenu>` con
+ * su botón.
+ *
+ * El modelo por defecto lo abre y lo cierra, y un `ref:` expone `openAt(x, y)` y `close()`. En un campo de texto de la
+ * zona sigue saliendo el menú del navegador, igual que con `disabled`. Sin JavaScript sólo está el del navegador. La
+ * lista se coloca donde quepa.
+ *
+ * **Accesibilidad.** La lista tiene `role="menu"` y el nombre de `label`. Para llegar con el teclado, el foco tiene que
+ * estar dentro de la zona: si su contenido no tiene nada enfocable, pon `focusable`. Al abrirse, el foco va al primer
+ * ítem; las flechas, `Inicio`, `Fin` y las letras recorren la lista. Elegir un ítem, `Esc` o un clic fuera la cierran,
+ * y el foco vuelve a donde estaba en la zona.
  *
  * @since 1.15.0
  * @example
@@ -63,8 +65,8 @@ export interface ContextMenuExposed {
  * </UIContextMenu>
  * ```
  */
-export type UIContextMenuProps = UIThemeProps<
-	typeof contextMenuTheme,
+export type UIContextMenuProps = UIPartProps<
+	'base' | 'anchor' | 'menu',
 	{
 		/** Ítems y separadores, en orden: los mismos que los de `<UIMenu>`. */
 		items?: readonly UIMenuEntry[]

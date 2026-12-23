@@ -17,10 +17,10 @@
 	import { animatesSort, ariaSortOf, dataTableText, filterRows, nextSort, pageRows, sortRows, toggleKeys } from '../../utils/data-table'
 	import { uiTheme } from '../../utils/defaults'
 	import { icons } from '../../utils/icons'
+	import { buttonClass, look } from '../../utils/look'
 	import { fillMessage, uiMessages } from '../../utils/messages'
 	import { clampPage, paginationCount } from '../../utils/pagination'
 	import { withViewTransition } from '../../utils/view-transition'
-	import { buttonTheme } from '../Button/theme'
 	import * as Checkbox from '../Checkbox/Index.meeko'
 	import * as Input from '../Input/Index.meeko'
 	import * as Icon from '../internal/Icon.meeko'
@@ -28,7 +28,6 @@
 	import * as Popover from '../Popover/Index.meeko'
 	import * as Skeleton from '../Skeleton/Index.meeko'
 	import * as Table from '../Table/Index.meeko'
-	import { dataTableTheme } from './theme'
 
 	/** The skeleton rows that stand for the data while there is none yet and it is loading. */
 	const SKELETON_ROWS = 5
@@ -40,7 +39,10 @@
 
 	const theme = uiTheme('dataTable', () => props)
 
-	const emit = defineEmits<{ rowClick: [row: T] }>()
+	const emit = defineEmits<{
+		/** Al pulsar una fila; lleva la fila. Escucharlo es lo que hace las filas pulsables. */
+		rowClick: [row: T]
+	}>()
 
 	const sort = defineModel<DataTableSort<T> | null>('sort', { default: null })
 
@@ -54,15 +56,31 @@
 
 	// `cell-<clave>` and `header-<clave>` come from the keys of T, as in <UITable>; the others are the ones of the table.
 	const snippets = defineSnippets<
-		{ [K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]] } & {
+		{
+			/** Las celdas de la columna `<key>`, con la fila y su valor; gana a `cell` y al texto. */
+			[K in Extract<keyof T, string> as `cell-${K}`]?: [row: T, value: T[K]]
+		} & {
+			/** El texto de la cabecera de la columna `<key>`, con la columna; gana a `header`. */
 			[K in Extract<keyof T, string> as `header-${K}`]?: [column: DataTableColumn<T>]
 		} & {
+			/**
+			 * El texto de la cabecera de las columnas sin `header-<key>`, en lugar de su `header`; recibe la columna.
+			 */
 			header?: [column: DataTableColumn<T>]
+			/**
+			 * Las celdas de las columnas sin `cell-<key>`, en lugar del texto; recibe la fila, la columna, el valor y la
+			 * posición de la fila en la página.
+			 */
 			cell?: [row: T, column: DataTableColumn<T>, value: T[keyof T], index: number]
+			/** Una última columna con las acciones de cada fila; recibe la fila y su posición en la página. */
 			actions?: [row: T, index: number]
+			/** Controles propios en la barra de herramientas, junto al menú de columnas. */
 			toolbar?: []
+			/** Lo que ocupa la tabla cuando no hay filas y no está cargando, en lugar de `emptyText`. */
 			empty?: []
+			/** Lo que ocupa la tabla mientras `loading` y sin filas, en lugar de las filas esqueleto. */
 			loading?: []
+			/** El título de la tabla con marcado, en su `<caption>`, en lugar de `caption`. */
 			caption?: []
 		}
 	>()
@@ -73,7 +91,6 @@
 	const messages = uiMessages()
 	const text = messages.dataTable
 	const format = new Intl.NumberFormat(messages.locale)
-	const classes = dataTableTheme()
 
 	// The types of the user, seen as the component sees them.
 	const typed = (row: Row): T => row as unknown as T
@@ -106,7 +123,7 @@
 	}
 	const sortIcon = (column: TableColumn<Row>): string => (sortState(column) === 'ascending' ? icons.arrowUp : sortState(column) === 'descending' ? icons.arrowDown : icons.sortBoth)
 
-	/** The type of the View Transition of a sort: DataTable/theme.ts names the rows (`match-element`) only during it, and only in the table that sorts. */
+	/** The type of the View Transition of a sort: style.css names the rows (`match-element`) only during it, and only in the table that sorts. */
 	const SORT_TRANSITION = 'ui-table-sort'
 
 	const root = useElementRef('root')
@@ -195,9 +212,11 @@
 	const selection = computed(() => fillMessage(text.selected, { selected: format.format(selected.value.length), total: format.format(selectionTotal.value) }))
 
 	/** The first visible column of a row, as text: the name that its checkbox gives the row. */
-	const nameOf = (row: Row): string => props.rowLabel?.(typed(row)) ?? (visibleColumns.value[0] ? dataTableText(row, visibleColumns.value[0]) : String(keyOf(row)))
-	/** What the table asks for the name of the button of a row; without `rowLabel`, it uses the text of the cell. */
-	const pressedName = computed(() => (props.rowLabel ? (row: Row): string => props.rowLabel!(typed(row)) : undefined))
+	/** The name of a row, for its checkbox and its button: `rowLabel`, or its row header as the table shows it. */
+	function nameOf(row: Row): string {
+		const header = visibleColumns.value.find((column) => column.rowHeader) ?? visibleColumns.value[0]
+		return props.rowLabel?.(typed(row)) ?? (header ? dataTableText(row, header) : String(keyOf(row)))
+	}
 	/** The press of a row is passed on only if someone listens, so the table without it keeps its markup. */
 	const pressed = computed(() => (emit.hasListener('rowClick') ? (row: Row): void => emit('rowClick', typed(row)) : undefined))
 	const rowName = (row: Row): string => fillMessage(text.selectRow, { row: nameOf(row) })
@@ -256,32 +275,35 @@
 	/** Loading with nothing to show yet: skeleton rows stand for the data, and the empty text would be false. */
 	const waiting = computed(() => props.loading === true && shown.value.length === 0)
 	const loadingText = messages.feedback.loading
-	const columnsButton = (): string => buttonTheme({ variant: 'outline', color: 'neutral', size: 'md' })
+	const columnsButton = `${buttonClass} ${look({}, undefined, { variant: 'outline', color: 'neutral', size: 'md', radius: 'md' })}`
+
+	/** The classes of a part that is handed to another component, which takes a string. */
+	const part = (name: string, own: string | undefined): string => (own ? `${name} ${own}` : name)
 </script>
 
 <template>
 	<div
 		ref:root
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-data-table', theme.ui.base, theme.class]"
 		bind:aria-busy="props.loading ? 'true' : undefined"
 		bind:data-loading="props.loading ? '' : undefined"
 	>
 		<div
 			if:when="hasToolbar.value"
-			bind:class="classes.toolbar({ class: theme.ui.toolbar })"
+			bind:class="['ui-data-table__toolbar', theme.ui.toolbar]"
 		>
 			<Input
 				if:when="props.filterable"
 				type="search"
 				autocomplete="off"
 				model="draft"
-				bind:class="classes.filter({ class: theme.ui.filter })"
+				bind:class="part('ui-data-table__filter', theme.ui.filter)"
 				bind:aria-label="filterName.value"
 				bind:placeholder="props.filterPlaceholder ?? text.filterPlaceholder"
 			/>
 			<div
 				if:when="snippets.toolbar || hideableColumns.value.length > 0"
-				bind:class="classes.tools({ class: theme.ui.tools })"
+				bind:class="['ui-data-table__tools', theme.ui.tools]"
 			>
 				<render
 					if:when="snippets.toolbar"
@@ -301,7 +323,7 @@
 						<button
 							type="button"
 							bind:id="trigger.id"
-							bind:class="columnsButton()"
+							bind:class="columnsButton"
 							bind:popovertarget="trigger.popovertarget"
 							bind:aria-controls="trigger['aria-controls']"
 							bind:aria-expanded="trigger['aria-expanded']"
@@ -311,14 +333,14 @@
 							{columnsName.value}
 						</button>
 					</snippet>
-					<fieldset bind:class="classes.columns({ class: theme.ui.columns })">
-						<legend class="sr-only">{columnsName.value}</legend>
+					<fieldset bind:class="['ui-data-table__columns', theme.ui.columns]">
+						<legend class="ui-sr-only">{columnsName.value}</legend>
 						<Checkbox
 							each:of="hideableColumns.value"
 							each:as="column"
 							each:key="column.key"
 							bind:label="column.header"
-							bind:class="classes.column({ class: theme.ui.column })"
+							bind:class="part('ui-data-table__column', theme.ui.column)"
 							bind:modelValue="isVisible(column)"
 							bind:disabled="lastVisible(column)"
 							on:update:modelValue="(visible) => toggleColumn(column, visible)"
@@ -340,9 +362,9 @@
 			bind:surface="props.surface"
 			bind:rowSelected="props.selectable ? isSelected : undefined"
 			bind:columnSort="columnSort"
-			bind:rowLabel="pressedName.value"
+			bind:rowLabel="nameOf"
 			bind:onRowClick="pressed.value"
-			bind:ui="{ base: classes.table({ class: theme.ui.table }), bodyRow: classes.bodyRow({ class: theme.ui.bodyRow }), rowButton: classes.rowButton({ class: theme.ui.rowButton }) }"
+			bind:ui="{ base: part('ui-data-table__table', theme.ui.table), bodyRow: part('ui-data-table__body-row', theme.ui.bodyRow), rowButton: part('ui-data-table__row-button', theme.ui.rowButton) }"
 		>
 			<snippet
 				name="header"
@@ -351,7 +373,7 @@
 				<component
 					is="sortable(column) ? 'button' : 'span'"
 					bind:type="sortable(column) ? 'button' : undefined"
-					bind:class="sortable(column) ? classes.sortButton({ class: theme.ui.sortButton }) : undefined"
+					bind:class="sortable(column) ? ['ui-data-table__sort-button ui-focus-ring', theme.ui.sortButton] : undefined"
 					bind:data-sort="sortState(column)"
 					on:click="() => cycleSort(column)"
 				>
@@ -369,7 +391,7 @@
 					<Icon
 						if:when="sortable(column)"
 						bind:path="sortIcon(column)"
-						bind:class="classes.sortIcon({ class: theme.ui.sortIcon })"
+						bind:class="part('ui-data-table__sort-icon', theme.ui.sortIcon)"
 					/>
 				</component>
 			</snippet>
@@ -397,8 +419,8 @@
 					data-select-all
 					hideLabel
 					bind:label="text.selectAll"
-					bind:class="classes.selectLabel({ class: theme.ui.selectLabel })"
-					bind:ui="{ input: classes.select({ class: theme.ui.select }) }"
+					bind:class="part('ui-data-table__select-label', theme.ui.selectLabel)"
+					bind:ui="{ input: part('ui-data-table__select', theme.ui.select) }"
 					bind:modelValue="allChosen.value"
 					bind:indeterminate="someChosen.value"
 					bind:disabled="pageKeys.value.length === 0"
@@ -413,8 +435,8 @@
 				<Checkbox
 					hideLabel
 					bind:label="rowName(row)"
-					bind:class="classes.selectLabel({ class: theme.ui.selectLabel })"
-					bind:ui="{ input: classes.select({ class: theme.ui.select }) }"
+					bind:class="part('ui-data-table__select-label', theme.ui.selectLabel)"
+					bind:ui="{ input: part('ui-data-table__select', theme.ui.select) }"
 					bind:modelValue="isSelected(row)"
 					on:update:modelValue="(chosen) => toggleRow(row, chosen)"
 				/>
@@ -423,7 +445,7 @@
 				if:when="snippets.actions"
 				name="headerEnd"
 			>
-				<span class="sr-only">{props.actionsLabel ?? text.actions}</span>
+				<span class="ui-sr-only">{props.actionsLabel ?? text.actions}</span>
 			</snippet>
 			<snippet
 				if:when="snippets.actions"
@@ -440,7 +462,7 @@
 					if:when="waiting.value"
 					role="status"
 				>
-					<span class="sr-only">{loadingText}</span>
+					<span class="ui-sr-only">{loadingText}</span>
 					<render
 						if:when="snippets.loading"
 						snippet="snippets.loading"
@@ -467,12 +489,12 @@
 		</Table>
 		<div
 			if:when="props.paginate !== false || (props.selectable && selected.value.length > 0)"
-			bind:class="classes.footer({ class: theme.ui.footer })"
+			bind:class="['ui-data-table__footer', theme.ui.footer]"
 		>
 			<p
 				if:when="props.selectable"
 				role="status"
-				bind:class="classes.selection({ class: theme.ui.selection })"
+				bind:class="['ui-data-table__selection', theme.ui.selection]"
 			>
 				{selection.value}
 			</p>
@@ -482,7 +504,7 @@
 				bind:total="total.value"
 				bind:pageSize="size.value"
 				bind:busy="props.loading"
-				bind:class="classes.pagination({ class: theme.ui.pagination })"
+				bind:class="part('ui-data-table__pagination', theme.ui.pagination)"
 			/>
 		</div>
 	</div>

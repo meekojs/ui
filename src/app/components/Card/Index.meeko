@@ -1,15 +1,24 @@
 <script lang="ts">
-	// <UICard>: a <section> with header, body and footer. Its look is the recipe of Card/theme.
+	// <UICard>: a <section> with header, body and footer.
 	import type { UICardProps } from './types'
 
 	import { uiTheme } from '../../utils/defaults'
-	import { cardTheme, paintedCustomSurface } from './theme'
+	import { look, surfaceClasses } from '../../utils/look'
 
 	const { title, headingId, headingLevel, description, variant, color, surface, radius, elevation, density, padding, actionsWrap, ui: ownUi, class: ownClass, style, ...rest } = defineProps<UICardProps>()
 
 	const theme = uiTheme('card', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ header?: []; actions?: []; default: []; footer?: [] }>()
+	const snippets = defineSnippets<{
+		/** Contenido propio de la cabecera, en lugar del título y la descripción de las props. */
+		header?: []
+		/** Junto al título, en la cabecera: los botones o enlaces de la card. */
+		actions?: []
+		/** El cuerpo de la card. */
+		default: []
+		/** El pie, debajo del cuerpo. */
+		footer?: []
+	}>()
 
 	const id = useId()
 	const titleId = headingId ?? id + '-title'
@@ -24,28 +33,31 @@
 	/** A solid surface of any color: its source goes before the style of the instance, which can still override it. */
 	const surfaceStyle = () => (surface ? ['--ui-surface-source: ' + surface, style].filter(Boolean).join('; ') : style)
 
-	const classes = cardTheme()
-	const variants = () => ({
-		variant: surface ? 'solid' : (variant ?? theme.defaults?.variant),
-		color: color ?? theme.defaults?.color,
-		radius: radius ?? theme.defaults?.radius,
-		elevation: elevation ?? theme.defaults?.elevation,
-		padding: paddingOf(),
-		actions: Boolean(snippets.actions),
-		actionsWrap: actionsWrap ?? theme.defaults?.actionsWrap,
-	})
+	// With `surface`, a solid of that color whatever `variant` and `color` say.
+	const variantOf = () => (surface ? 'solid' : (variant ?? theme.defaults?.variant ?? 'surface'))
+	const colorOf = () => (surface ? 'custom' : (color ?? theme.defaults?.color ?? 'neutral'))
+	const paint = () => surfaceClasses(variantOf(), colorOf())
 </script>
 
 <template>
 	<section
-		bind:class="classes.base({ ...variants(), class: [surface ? paintedCustomSurface : undefined, theme.ui.base, theme.class] })"
+		bind:class="[
+			'ui-component ui-card ui-prose-block',
+			look({ variant: variantOf(), color: colorOf(), radius, elevation }, theme.defaults, { variant: 'surface', color: 'neutral', radius: 'lg', elevation: undefined }),
+			paint().root,
+			{ 'ui-custom-paint': surface },
+			`ui-card--padding-${paddingOf()}`,
+			snippets.actions && `ui-card--actions-${actionsWrap ?? theme.defaults?.actionsWrap ?? 'inline'}`,
+			theme.ui.base,
+			theme.class,
+		]"
 		bind:style="surfaceStyle()"
 		bind:aria-labelledby="title && !snippets.header ? titleId : rest['aria-labelledby']"
 		bind="rest"
 	>
 		<header
 			if:when="snippets.header || snippets.actions || title || description"
-			bind:class="classes.header({ ...variants(), class: theme.ui.header })"
+			bind:class="['ui-card__header', paint().content, theme.ui.header]"
 		>
 			<render
 				if:when="snippets.header"
@@ -56,27 +68,27 @@
 				is="heading()"
 				bind:id="titleId"
 				bind:tabindex="headingId ? -1 : undefined"
-				bind:class="classes.title({ ...variants(), class: theme.ui.title })"
+				bind:class="['ui-card__title', theme.ui.title]"
 			>
 				{title}
 			</component>
 			<p
 				if:when="!snippets.header && description"
-				bind:class="classes.description({ ...variants(), class: theme.ui.description })"
+				bind:class="['ui-card__description', theme.ui.description]"
 			>
 				{description}
 			</p>
 			<div
 				if:when="snippets.actions"
-				bind:class="classes.actions({ ...variants(), class: theme.ui.actions })"
+				bind:class="['ui-card__actions', theme.ui.actions]"
 			>
 				<render snippet="snippets.actions" />
 			</div>
 		</header>
-		<div bind:class="classes.body({ ...variants(), class: theme.ui.body })"><render snippet="snippets.default" /></div>
+		<div bind:class="['ui-card__body', paint().content, theme.ui.body]"><render snippet="snippets.default" /></div>
 		<footer
 			if:when="snippets.footer"
-			bind:class="classes.footer({ ...variants(), class: theme.ui.footer })"
+			bind:class="['ui-card__footer', paint().content, theme.ui.footer]"
 		>
 			<render snippet="snippets.footer" />
 		</footer>

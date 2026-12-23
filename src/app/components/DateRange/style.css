@@ -1,0 +1,91 @@
+/*
+ * Two dates in a <fieldset> without a frame, with a button at the end of the last one that opens the shortcuts and a
+ * calendar of the range, and the message of an invalid range. The dates share the row and go one under the other if they
+ * do not fit; in the popover the shortcuts are a column beside the calendar, or a row over it on a narrow screen.
+ */
+@import '../Button/style.css';
+@import '../Input/style.css';
+@import '../Popover/style.css';
+@import '../../styles/shared/field-text.css';
+
+@layer ui.components {
+	.ui-date-range {
+		display: grid;
+		gap: var(--ui-space-3);
+		margin: 0;
+		border: 0;
+		padding: 0;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-date-range__legend,
+	.ui-date-range__field-label {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+
+		.ui-date-range:is(.ui-size-xs, .ui-size-sm) & {
+			font-size: var(--ui-font-size-xs);
+		}
+		.ui-date-range:is(.ui-size-lg, .ui-size-xl) & {
+			font-size: var(--ui-font-size-md);
+		}
+	}
+	/* The name of both dates, over the name of each one. */
+	.ui-date-range__legend {
+		margin-block-end: var(--ui-space-2);
+		padding: 0;
+		font-weight: var(--ui-font-weight-semibold);
+	}
+	.ui-date-range__fields {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: var(--ui-space-3);
+	}
+	.ui-date-range__field {
+		display: grid;
+		flex: 1 1 calc(var(--ui-space-1) * 40);
+		gap: var(--ui-space-1-5);
+		min-width: 0;
+	}
+	/* In a row where the two months fit: the component reads this direction to choose how many it shows. */
+	.ui-date-range__panel {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+
+		@media (width >= 48rem) {
+			flex-direction: row;
+		}
+	}
+	.ui-date-range__presets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-2);
+
+		@media (width >= 48rem) {
+			flex-direction: column;
+			flex-wrap: nowrap;
+			width: calc(var(--ui-space-1) * 36);
+			min-width: max-content;
+		}
+	}
+}
+
+@layer ui.compose {
+	.ui-input.ui-date-range__input--last {
+		padding-inline-end: var(--_size-height);
+	}
+	.ui-date-range__popover {
+		width: auto;
+		max-width: calc(100vw - var(--ui-space-8));
+		max-height: 90dvh;
+	}
+	.ui-button.ui-date-range__preset {
+		@media (width >= 48rem) {
+			justify-content: flex-start;
+		}
+	}
+}

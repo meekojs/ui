@@ -1,10 +1,15 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 import type { RouteId } from '@meekojs/meeko/framework'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { barListTheme, UIBarListColor, UIBarListSize, UIBarListVariant } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 
-export type { UIBarListColor, UIBarListSize, UIBarListVariant }
+/** Color de las barras de una lista: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UIBarListColor = UIColor
+/** Altura de las barras de una lista: `sm`, `md` o `lg`. */
+export type UIBarListSize = 'sm' | 'md' | 'lg'
+/** Tratamiento de las barras de una lista: `solid` o `soft`. */
+export type UIBarListVariant = 'solid' | 'soft'
 
 /**
  * Fila de una `<UIBarList>`. Con `to` o `href`, la etiqueta es un enlace.
@@ -28,12 +33,18 @@ export interface UIBarListItem {
 }
 
 /**
- * Props de `<UIBarList>`, una lista que reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una
- * barra tan larga como el valor frente al mayor (o frente a `max`). Es una lista (`<ul>`) con el nombre `label`, y cada fila
- * se lee como texto («Directo: 4.200»): la barra es decorativa (`aria-hidden`) y el valor no depende del color. Con la
- * receta `barListTheme` de `@meekojs/ui/theme`: `color`, `size` y `variant`, los de `<UIProgress>`. Una lista sin filas no
- * pinta nada. Con `prefers-reduced-motion` las barras no crecen con transición. `ui` añade clases a sus slots: `base`,
- * `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`. Los demás atributos llegan al `<ul>`.
+ * Reparte un total en filas: la etiqueta, una nota opcional, el valor escrito y una barra tan larga como ese valor
+ * frente al mayor, o frente a `max`. Para el avance de una sola tarea usa `<UIProgress>`, y para series o categorías
+ * con ejes, `<UIChart>`.
+ *
+ * No ordena las filas: pásalas en el orden en que quieras leerlas. Una lista sin filas no pinta nada, y los atributos
+ * que no son props llegan al `<ul>`.
+ *
+ * **Accesibilidad.** Es un `<ul>` con el nombre `label`, y cada fila se lee como texto («Directo: 4.200»). La barra es
+ * decorativa (`aria-hidden`): el valor no depende de ella ni del color. Con colores forzados las barras siguen
+ * viéndose, y con movimiento reducido cambian de largo sin transición.
+ *
+ * El grosor de las barras sale de `--ui-progress-height`, la misma variable de `<UIProgress>`.
  *
  * @since 2.4.0
  * @example
@@ -42,8 +53,8 @@ export interface UIBarListItem {
  * ```
  */
 export type UIBarListProps = Omit<ElementAttributes<'ul'>, 'class' | 'aria-label'> &
-	UIThemeProps<
-		typeof barListTheme,
+	UIPartProps<
+		'base' | 'item' | 'label' | 'link' | 'value' | 'note' | 'bar' | 'indicator',
 		{
 			/** Filas en orden de lectura; cada una necesita una `key` única. */
 			items: readonly UIBarListItem[]

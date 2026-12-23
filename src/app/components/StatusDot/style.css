@@ -1,0 +1,56 @@
+/* A dot of the color of a status, with step 9 of its tone; its halo is step 8. */
+@layer ui.components {
+	.ui-status-dot {
+		display: inline-flex;
+		position: relative;
+		flex-shrink: 0;
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-tone-9);
+	}
+	.ui-status-dot--size-sm {
+		width: var(--ui-space-1-5);
+		height: var(--ui-space-1-5);
+	}
+	.ui-status-dot--size-md {
+		width: var(--ui-space-2);
+		height: var(--ui-space-2);
+	}
+	.ui-status-dot--size-lg {
+		width: calc(var(--ui-space-1) * 2.5);
+		height: calc(var(--ui-space-1) * 2.5);
+	}
+	.ui-status-dot--glow {
+		box-shadow: 0 0 var(--ui-space-3) var(--ui-tone-8);
+	}
+
+	/* The ring of `pulse`: a copy of the dot that spreads and fades. */
+	.ui-status-dot__ping {
+		position: absolute;
+		opacity: var(--ui-status-dot-ping-opacity);
+		animation: ui-ping var(--ui-status-dot-ping-duration) cubic-bezier(0, 0, 0.2, 1) infinite;
+		inset: 0;
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-tone-9);
+	}
+
+	/* The color is what the dot says, so it keeps it. */
+	@media (forced-colors: active) {
+		.ui-status-dot {
+			forced-color-adjust: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-status-dot__ping {
+			animation: none;
+		}
+	}
+}
+
+@keyframes ui-ping {
+	75%,
+	100% {
+		scale: 2;
+		opacity: var(--ui-opacity-hidden);
+	}
+}

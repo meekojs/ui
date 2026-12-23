@@ -15,7 +15,6 @@
 	import * as ConversationRow from '../internal/ConversationRow.meeko'
 	import * as ItemLink from '../internal/ItemLink.meeko'
 	import * as Skeleton from '../Skeleton/Index.meeko'
-	import { actionsRow, conversationsTheme } from './theme'
 
 	/** The rows that stand for a list that is loading. */
 	const loadingRows = [1, 2, 3, 4, 5, 6]
@@ -24,7 +23,10 @@
 
 	const theme = uiTheme('conversations', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ select: [conversation: UIConversation] }>()
+	const emit = defineEmits<{
+		/** Cada vez que se elige una fila, también la ya elegida; lleva la conversación. */
+		select: [conversation: UIConversation]
+	}>()
 
 	/** The `value` of the chosen conversation; empty, none. */
 	const current = defineModel<string>({ default: '' })
@@ -35,7 +37,8 @@
 
 	const messages = uiMessages()
 	const text = messages.conversations
-	const classes = conversationsTheme()
+	/** The classes of a part that is handed to another component, which takes a string. */
+	const rowClass = (own: string | undefined): string => (own ? `ui-conversations__row ui-focus-ring ui-focus-ring--inset ${own}` : 'ui-conversations__row ui-focus-ring ui-focus-ring--inset')
 
 	// The server and the first render of the browser write the same date; «today» and the zone are known after mounting.
 	const mounted = signal(false)
@@ -73,12 +76,12 @@
 
 <template>
 	<div
-		bind:class="classes.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-conversations', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<div
 			if:when="filterable || snippets.filters"
-			bind:class="classes.search({ class: theme.ui.search })"
+			bind:class="['ui-conversations__search', theme.ui.search]"
 		>
 			<Input
 				if:when="filterable"
@@ -97,20 +100,20 @@
 			if:when="shown.value.length > 0"
 			bind:aria-label="label ?? text.label"
 			bind:aria-busy="loading ? 'true' : undefined"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-conversations__list', theme.ui.list]"
 			on:click="follow"
 		>
 			<li
 				each:of="shown.value"
 				each:as="item"
 				each:key="item.value"
-				bind:class="classes.item({ class: [snippets.actions ? actionsRow.item : undefined, theme.ui.item] })"
+				bind:class="['ui-conversations__item', snippets.actions && 'ui-conversations__item--actions', theme.ui.item]"
 			>
 				<ItemLink
 					if:when="linked(item)"
 					current="true"
 					bind:link="target(item)"
-					bind:class="classes.row({ class: [snippets.actions ? actionsRow.row : undefined, theme.ui.row] })"
+					bind:class="rowClass(theme.ui.row)"
 				>
 					<ConversationRow
 						bind:item="item"
@@ -123,7 +126,7 @@
 					if:when="!linked(item)"
 					type="button"
 					bind:aria-current="isCurrent(item) ? 'true' : undefined"
-					bind:class="classes.row({ class: [snippets.actions ? actionsRow.row : undefined, theme.ui.row] })"
+					bind:class="rowClass(theme.ui.row)"
 					on:click="() => choose(item)"
 				>
 					<ConversationRow
@@ -136,7 +139,7 @@
 				<div
 					if:when="snippets.actions"
 					data-conversation-actions
-					bind:class="classes.actions({ class: theme.ui.actions })"
+					bind:class="['ui-conversations__actions', theme.ui.actions]"
 				>
 					<render
 						snippet="snippets.actions"
@@ -149,23 +152,23 @@
 			else-if="loading"
 			role="status"
 			bind:aria-label="messages.feedback.loading"
-			bind:class="classes.list({ class: theme.ui.list })"
+			bind:class="['ui-conversations__list', theme.ui.list]"
 		>
 			<div
 				each:of="loadingRows"
 				each:as="placeholder"
 				each:key="placeholder"
-				bind:class="classes.row({ class: ['pointer-events-none', theme.ui.row] })"
+				bind:class="['ui-conversations__row ui-conversations__row--loading', theme.ui.row]"
 			>
 				<Skeleton
 					if:when="!hidePicture"
 					shape="circle"
 					decorative
-					bind:ui="{ line: 'size-(--ui-avatar-size-md)' }"
+					class="ui-conversations__skeleton-picture"
 				/>
 				<Skeleton
 					decorative
-					class="flex-1 gap-2"
+					class="ui-conversations__skeleton-text"
 					bind:lines="2"
 					bind:widths="['short', 'long']"
 				/>
@@ -178,7 +181,7 @@
 		<p
 			else
 			role="status"
-			bind:class="classes.empty({ class: theme.ui.empty })"
+			bind:class="['ui-conversations__empty', theme.ui.empty]"
 			>{emptyText ?? (query.value === '' ? text.empty : text.noResults)}</p
 		>
 	</div>

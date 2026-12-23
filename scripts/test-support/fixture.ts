@@ -9,7 +9,7 @@ interface FixtureOptions {
 }
 
 /**
- * El consumidor es un repositorio propio: dentro de una carpeta que ignora el `.gitignore` de éste (`.meeko/`), Tailwind
+ * El consumidor es un repositorio propio, por los que usan Tailwind: dentro de una carpeta que ignora el `.gitignore` de éste (`.meeko/`), Tailwind
  * recorre también `node_modules`, y con el paquete enlazado llega a todas sus dependencias.
  */
 const ownRepository = { '.git/HEAD': 'ref: refs/heads/main\n', '.gitignore': 'node_modules/\n.meeko/\n' }

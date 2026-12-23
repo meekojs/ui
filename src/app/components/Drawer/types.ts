@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { ModalDismissReason } from '../Modal/types'
-import type { drawerTheme } from './theme'
 
 /**
  * Cómo se cierra un `<UIDrawer>`: `any` con Escape o al pulsar fuera, `closerequest` sólo con Escape
@@ -27,14 +26,23 @@ export type UIDrawerClosedBy = 'any' | 'closerequest' | 'none'
 export type UIDrawerSide = 'start' | 'end'
 
 /**
- * Props de `<UIDrawer>`, un panel lateral sobre un `<dialog>` modal nativo: abre con `command`
- * (también sin JavaScript en los navegadores que lo admiten), atrapa el foco y lo devuelve al cerrar.
- * Su modelo es `open`, y sus snippets son `default` y `footer`, que reciben `ready` (`false` mientras el contenido
- * carga), `loading`, `error` y `trigger`, que recibe el `id` del panel para usar `commandfor`. Sin
- * `triggerLabel` ni `trigger`, no pinta botón: ábrelo con el modelo. `ui` añade clases a sus slots:
- * `base` (el `<dialog>`), `trigger`, `panel`, `heading`, `title`, `close`, `body` y `footer`.
+ * `<UIDrawer>` es un panel lateral sobre un `<dialog>` modal nativo, a toda la altura: el menú en un móvil, unos
+ * filtros o el detalle de una fila sin salir de la página. Para una decisión o un formulario corto en el centro,
+ * `<UIModal>`; para algo pequeño anclado a un botón que no bloquea, `<UIPopover>`; para una vista previa al señalar,
+ * `<UIHoverCard>`.
  *
- * Como raíz de un componente `Modal…` abierto con `useModal().open()`, se abre solo y `useModalInstance()` lo cierra.
+ * Se abre con el modelo, con el botón de `triggerLabel` o con el snippet `trigger`; sin ninguno de los dos no pinta
+ * botón. Ese botón usa `command`, así que abre también sin JavaScript en los navegadores que lo admiten. Seguir un
+ * enlace de dentro lo cierra (`closeOnNavigate`). Con un dedo o un lápiz se cierra arrastrándolo hacia su borde, salvo
+ * con `closedBy="none"`. Como raíz de un componente `Modal…` abierto con `useModal().open()` se abre solo y
+ * `useModalInstance()` lo cierra.
+ *
+ * Su ancho es `--ui-drawer-width`; en una pantalla estrecha se recorta para dejar siempre un margen, y respeta las
+ * zonas seguras del dispositivo.
+ *
+ * **Accesibilidad.** `title` es un `<h2>` que nombra el diálogo. Al abrirse, el foco va al control con `autofocus` o al
+ * primero del contenido y del pie, y al botón de cierre si no hay otro. La página queda inerte, `Esc` y un clic fuera
+ * lo cierran según `closedBy`, y el foco vuelve a donde estaba.
  *
  * @since 1.8.0
  * @example
@@ -44,8 +52,8 @@ export type UIDrawerSide = 'start' | 'end'
  * </UIDrawer>
  * ```
  */
-export type UIDrawerProps = UIThemeProps<
-	typeof drawerTheme,
+export type UIDrawerProps = UIPartProps<
+	'base' | 'trigger' | 'panel' | 'heading' | 'title' | 'close' | 'body' | 'footer',
 	{
 		/** Título visible y nombre accesible del panel. */
 		readonly title: string
@@ -53,9 +61,9 @@ export type UIDrawerProps = UIThemeProps<
 		readonly id?: string
 		/** Lado por el que entra; `"start"` por defecto. */
 		readonly side?: UIDrawerSide
-		/** Texto del botón que abre el panel. */
+		/** Texto del botón que abre el panel. Sin él ni el snippet `trigger`, no hay botón. */
 		readonly triggerLabel?: string
-		/** `aria-label` del botón de cierre. */
+		/** Nombre accesible del botón de cierre; por defecto, `drawer.close` de `ui.messages`. */
 		readonly closeLabel?: string
 		/** Cómo se cierra el panel; `"any"` por defecto. */
 		readonly closedBy?: UIDrawerClosedBy

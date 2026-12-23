@@ -1,21 +1,27 @@
-import type { UIThemeProps } from '../../types/theme'
-import type { sparklineTheme, UISparklineColor } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIColor } from '../../utils/look'
 
-export type { UISparklineColor }
+/** Color de un sparkline: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
+export type UISparklineColor = UIColor
 
 /**
- * Una serie de números dibujada como línea, con un área opcional, en un `<svg>` sin dependencias. Ocupa el
- * ancho de su contenedor y la altura de `--ui-sparkline-height`, sin depender de JavaScript: el trazo no
- * se deforma al estirarse. Es una imagen (`role="img"`) cuyo nombre resume la serie (mínimo, máximo y
- * último valor, con el formato del idioma del documento) o es `label`. La línea se dibuja una vez al
- * aparecer, salvo con `prefers-reduced-motion`. `ui` añade clases a sus slots: `base`, `area` y `line` y, con `interactive`, `frame`, `svg`, `dot` y `tooltip`.
+ * Una serie de números dibujada como una línea pequeña, para ver la tendencia junto a una cifra o en una fila de tabla.
+ * Para leer valores con ejes y leyenda, `UIChart`.
+ *
+ * Ocupa el ancho de su contenedor y la altura de `--ui-sparkline-height`, sin depender de JavaScript y sin deformar el
+ * trazo. La línea se dibuja una vez al aparecer, salvo con `prefers-reduced-motion`. Los valores que no son números
+ * finitos se omiten.
+ *
+ * **Accesibilidad.** Es una imagen (`role="img"`) cuyo nombre es `label` o un resumen con el mínimo, el máximo y el
+ * último valor en el idioma del documento. Con `interactive` recibe el foco tras hidratar: las flechas, `Inicio` y
+ * `Fin` recorren los puntos, que se anuncian, y `Esc` quita la marca.
  *
  * @since 1.10.0
  * @since 1.12.0 `color` sustituye a `tone` (`accent` es `color="primary"`).
  * @example `<UISparkline bind:values="[3, 5, 4, 8, 7]" area color="success" />`
  */
-export type UISparklineProps = UIThemeProps<
-	typeof sparklineTheme,
+export type UISparklineProps = UIPartProps<
+	'base' | 'area' | 'line' | 'frame' | 'svg' | 'dot' | 'tooltip',
 	{
 		/** Valores en orden, del más antiguo al más reciente; los que no son números finitos se omiten. */
 		values: readonly number[]

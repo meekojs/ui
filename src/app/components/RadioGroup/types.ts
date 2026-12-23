@@ -1,8 +1,11 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { radioGroupTheme, UIRadioGroupRadius } from './theme'
+import type { UIPartProps } from '../../types/theme'
+import type { UIRadius } from '../../utils/look'
+
+/** Radio de la pista segmentada, de `none` a `full`. */
+export type UIRadioGroupRadius = UIRadius
 
 /** Opción de un grupo de radios. @example const option: UIRadioOption = { value: 'week', label: 'Semana' } */
 export interface UIRadioOption {
@@ -39,18 +42,26 @@ export interface RadioGroupSnippets {
 }
 
 /**
- * Grupo de radios nativos, con `model` y navegación de flechas del navegador. `ui` añade clases a sus slots:
- * `base` (el `<fieldset>`), `legend`, `options`, `option` (cada `<label>`), `input`, `content` (el texto de la opción),
- * `optionDescription` (su descripción), `description` y `error`.
+ * Elegir una opción entre varias que se ven a la vez, con radios nativos y el valor en `model`. Para muchas opciones,
+ * `UISelect`; para un control segmentado sin las demás disposiciones, `UISegmentedControl`.
+ *
+ * `layout` elige una lista, tarjetas o un control segmentado, donde no se muestran las descripciones de las opciones.
+ * Con `field` se conecta a `useForm`; el mensaje de `error` o el del campo va al final del grupo. Sin `name` usa el del
+ * campo o genera uno. Los demás atributos llegan al `<fieldset>`.
+ *
+ * **Accesibilidad.** Es un `<fieldset>` nombrado por su `<legend>`: se entra con el tabulador y las flechas cambian de
+ * opción. La descripción de cada opción describe su radio, el error se anuncia como `alert` y el asterisco de
+ * `required` no se lee.
+ *
  * @example `<UIRadioGroup legend="Periodo" bind:options="periods" layout="segmented" />`
  */
 export type UIRadioGroupProps = Omit<ElementAttributes<'fieldset'>, 'class'> &
-	UIThemeProps<
-		typeof radioGroupTheme,
+	UIPartProps<
+		'base' | 'legend' | 'options' | 'option' | 'input' | 'content' | 'optionDescription' | 'description' | 'error',
 		{
-			/** Etiqueta del grupo. */
+			/** Título visible del grupo, en su `<legend>`, que lo nombra. */
 			legend: string
-			/** Opciones en orden de lectura. */
+			/** Las opciones, en orden de lectura: cada una con su `value` y su `label`. */
 			options: readonly UIRadioOption[]
 			/** Nombre común; sin él, el de `field` o uno generado. */
 			name?: string

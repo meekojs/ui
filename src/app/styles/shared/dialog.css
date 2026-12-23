@@ -1,0 +1,133 @@
+/*
+ * What the modal <dialog>s share. `ui-dialog-lock` locks the page behind; `ui-dialog-page` gives the page the color of
+ * what touches its edges; `ui-dialog` is the surface of <UIModal> and <UICommandPalette>, with its place in the stack,
+ * its entrance, its backdrop and its exit; `ui-dialog-frozen` is the still copy of utils/frozen-dialog.
+ */
+@layer ui.pieces {
+	/*
+	 * While it is open the page does not scroll, until its exit ends: changing the overflow of the root inside a View
+	 * Transition crashes WebKit 27.2. With the width of the gutter of the scrollbar measured (utils/scrollbar-gutter),
+	 * the gutter goes back to the viewport and the root takes that width as padding on its side, so the page does not
+	 * move and the dialog and its ::backdrop reach the edge of the window. Without it, as before the hydration, the
+	 * gutter stays. A `:modal` dialog makes the rest of the page inert, but the wheel would still scroll it.
+	 */
+	:root:has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
+		overflow: hidden;
+		scrollbar-gutter: stable;
+	}
+	/*
+	 * `100vw` includes the gutter again while the lock hands it back, so what the app measures in `vw` would grow by
+	 * its width: the variable tells how much to take off.
+	 */
+	:root[data-ui-scrollbar-gutter]:has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
+		scrollbar-gutter: auto;
+		--ui-scroll-lock-gutter: var(--ui-scrollbar-gutter);
+	}
+	/* The gutter is on a physical side: `dir` says which logical one that is. */
+	:root[data-ui-scrollbar-gutter='right']:dir(ltr):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])),
+	:root[data-ui-scrollbar-gutter='left']:dir(rtl):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
+		padding-inline-end: var(--ui-scrollbar-gutter);
+	}
+	:root[data-ui-scrollbar-gutter='left']:dir(ltr):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])),
+	:root[data-ui-scrollbar-gutter='right']:dir(rtl):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
+		padding-inline-start: var(--ui-scrollbar-gutter);
+	}
+
+	/*
+	 * Where the gutter stays, only the background of the root reaches it: the root takes the color of what touches it
+	 * (each component says which), and the body covers the screen so that an overlay does not darken the root twice.
+	 */
+	:root:has(.ui-dialog-page:modal) {
+		transition-duration: var(--ui-duration-slow);
+		transition-property: background-color;
+		transition-timing-function: linear;
+	}
+	:root:has(.ui-dialog-page:modal) body {
+		min-block-size: 100dvh;
+	}
+
+	/* A dialog behind another one steps back and does not take the pointer; only the top one darkens the page. */
+	.ui-dialog {
+		/* The room around it is at least the safe area of the device (the notch, the home indicator) on each side. */
+		--modal-inset-x: max(env(safe-area-inset-left), env(safe-area-inset-right));
+		--modal-inset-y: max(env(safe-area-inset-top), env(safe-area-inset-bottom));
+		translate: 0 calc(var(--ui-modal-depth, 0) * var(--ui-modal-stack-offset) * -1);
+		scale: calc(1 - var(--ui-modal-depth, 0) * var(--ui-modal-stack-scale));
+		/*
+		 * The entrance is CSS: it does not block the page, and WebKit does not paint a modal that opens inside a View
+		 * Transition. No `display` or `overlay allow-discrete`: they would keep the closing dialog in the new capture of
+		 * its exit.
+		 */
+		transition-duration: var(--ui-duration-slow);
+		transition-property: opacity, scale, translate;
+		transition-timing-function: var(--ui-ease-out);
+		box-sizing: border-box;
+		box-shadow: var(--ui-shadow-lg);
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border);
+		border-radius: var(--ui-radius-xl);
+		background-color: var(--ui-surface);
+		padding: 0;
+		max-width: none;
+		overflow: hidden;
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-md);
+		font-family: var(--ui-font-sans);
+
+		&[open] {
+			display: flex;
+			flex-direction: column;
+		}
+		&[data-ui-modal-behind],
+		&[data-ui-modal-state='closing'] {
+			pointer-events: none;
+		}
+		&::backdrop {
+			transition-duration: var(--ui-duration-slow);
+			transition-property: opacity;
+			transition-timing-function: linear;
+			background-color: transparent;
+		}
+		&[data-ui-modal-top]::backdrop {
+			background-color: var(--ui-color-overlay);
+		}
+	}
+	@starting-style {
+		.ui-dialog[open] {
+			translate: 0 var(--ui-space-4);
+			scale: calc(1 - var(--ui-modal-stack-scale));
+			opacity: var(--ui-opacity-hidden);
+		}
+		.ui-dialog[open]::backdrop {
+			opacity: var(--ui-modal-backdrop-from, var(--ui-opacity-hidden));
+		}
+	}
+	/*
+	 * The exit has a name only during its own type: any other transition, such as a navigation with a modal open,
+	 * neither captures the modal nor plays its animation again (../view-transitions.css).
+	 */
+	html:active-view-transition-type(ui-modal-close) .ui-dialog[data-ui-modal-state='closing'] {
+		view-transition-name: ui-modal;
+	}
+	:root:not([data-ui-scrollbar-gutter]):has(.ui-dialog:modal) {
+		background-color: var(--ui-color-overlay-solid);
+	}
+
+	/* Over the dialog that is about to leave. */
+	.ui-dialog-frozen {
+		position: absolute;
+		z-index: 10;
+		inset: 0;
+		background-color: var(--ui-surface);
+		overflow: hidden;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:root:has(.ui-dialog-page:modal),
+		.ui-dialog,
+		.ui-dialog::backdrop {
+			transition: none;
+		}
+	}
+}

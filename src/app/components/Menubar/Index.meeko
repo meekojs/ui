@@ -3,7 +3,7 @@
 	// native popover with the `menu` role: the lists open, close and light-dismiss with no script, and the script of
 	// ../../utils/menubar.ts adds the keyboard (a single stop of Tab, the side arrows between menus, the vertical ones inside
 	// a list, typeahead, `Esc`) and the pointer that carries an open menu to its neighbor. The lists are painted by
-	// ../internal/MenubarList.meeko with the look of <UIMenu>; the bar is ./theme.ts.
+	// ../internal/MenubarList.meeko with the look of <UIMenu>; the bar is ./style.css.
 	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
 
 	import type { MenubarContext } from '../../utils/menubar'
@@ -12,16 +12,20 @@
 	import { uiTheme } from '../../utils/defaults'
 	import { menubarChecked, menubarStop, menubarView, mountMenubar, nextMenubarChecked, nextMenubarRadio } from '../../utils/menubar'
 	import { uiMessages } from '../../utils/messages'
+	import { popoverClasses } from '../../utils/popover'
 	import * as MenubarList from '../internal/MenubarList.meeko'
-	import { menuTheme } from '../Menu/theme'
-	import { popoverTheme } from '../Popover/theme'
-	import { menubarTheme } from './theme'
 
 	const props = defineProps<UIMenubarProps>()
 
 	const theme = uiTheme('menubar', () => props)
 
-	const emit = defineEmits<{ select: [item: UIMenubarLeaf] }>()
+	const emit = defineEmits<{
+		/**
+		 * Al elegir un ítem (una acción, un enlace, una casilla o un radio), con el ítem; va después de cambiar su modelo y
+		 * de su `onSelect`. Los que abren un submenú no lo emiten.
+		 */
+		select: [item: UIMenubarLeaf]
+	}>()
 
 	const checked = defineModel<MenubarChecked>('checked', { default: {} })
 
@@ -52,21 +56,18 @@
 		),
 	)
 
-	const list = menuTheme()
-	const own = menubarTheme()
-
 	const bar: MenubarContext = {
-		popover: (sub) => popoverTheme({ role: 'menu', placement: sub ? 'right-start' : 'bottom-start', class: sub ? own.submenu({ class: theme.ui.submenu }) : own.menu({ class: theme.ui.menu }) }),
-		item: (row) => list.item({ color: row.item.color, class: [own.item(), theme.ui.item] }),
-		icon: () => list.icon({ class: [own.icon(), theme.ui.icon] }),
-		label: () => list.label({ class: [own.label(), theme.ui.label] }),
-		shortcut: () => own.shortcut({ class: theme.ui.shortcut }),
-		separator: () => list.separator({ class: [own.separator(), theme.ui.separator] }),
-		group: () => own.group({ class: theme.ui.group }),
-		groupLabel: () => own.groupLabel({ class: theme.ui.groupLabel }),
-		indicator: () => own.indicator({ class: theme.ui.indicator }),
-		dot: () => own.dot(),
-		chevron: () => own.chevron({ class: theme.ui.chevron }),
+		popover: (sub) => (sub ? [popoverClasses('menu', 'right-start'), 'ui-menubar__submenu', theme.ui.submenu] : [popoverClasses('menu', 'bottom-start'), 'ui-menubar__menu', theme.ui.menu]).filter(Boolean).join(' '),
+		item: (row) => ['ui-menu__item ui-menubar__item', (row.item.color === 'danger' || row.item.color === 'auto') && `ui-menu__item--tinted ui-tone-${row.item.color}`, theme.ui.item].filter(Boolean).join(' '),
+		icon: () => ['ui-menu__icon ui-menubar__icon', theme.ui.icon].filter(Boolean).join(' '),
+		label: () => ['ui-menu__label ui-menubar__label', theme.ui.label].filter(Boolean).join(' '),
+		shortcut: () => ['ui-menubar__shortcut', theme.ui.shortcut].filter(Boolean).join(' '),
+		separator: () => ['ui-menu__separator ui-menubar__separator', theme.ui.separator].filter(Boolean).join(' '),
+		group: () => ['ui-menubar__group', theme.ui.group].filter(Boolean).join(' '),
+		groupLabel: () => ['ui-menubar__group-label', theme.ui.groupLabel].filter(Boolean).join(' '),
+		indicator: () => ['ui-menubar__indicator', theme.ui.indicator].filter(Boolean).join(' '),
+		dot: () => 'ui-menubar__dot',
+		chevron: () => ['ui-menubar__chevron', theme.ui.chevron].filter(Boolean).join(' '),
 		checked: (row) => {
 			const item = row.item
 			if (item.type === 'checkbox') return menubarChecked(checked.value, item.name) ? 'true' : 'false'
@@ -94,13 +95,13 @@
 		ref:root
 		role="menubar"
 		bind:aria-label="props.label ?? text.label"
-		bind:class="own.base({ class: [theme.ui.base, theme.class] })"
+		bind:class="['ui-component ui-menubar', theme.ui.base, theme.class]"
 		><div
 			each:of="views.value"
 			each:as="view"
 			each:key="view.key"
 			role="none"
-			bind:class="own.wrapper({ class: theme.ui.wrapper })"
+			bind:class="['ui-menubar__wrapper', theme.ui.wrapper]"
 			><button
 				type="button"
 				role="menuitem"
@@ -112,7 +113,7 @@
 				bind:aria-controls="view.list.id"
 				bind:aria-expanded="opened.value.includes(view.list.id) ? 'true' : 'false'"
 				bind:tabindex="ready.value ? (view.index === stop.value ? '0' : '-1') : undefined"
-				bind:class="own.trigger({ class: theme.ui.trigger })"
+				bind:class="['ui-menubar__trigger ui-focus-ring', theme.ui.trigger]"
 				>{view.menu.label}</button
 			><MenubarList
 				bind:list="view.list"

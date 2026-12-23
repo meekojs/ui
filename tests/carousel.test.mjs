@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { carouselTheme } from '../dist/app/components/Carousel/theme.js'
 import { carouselControls, carouselKeyAction, carouselPosition, carouselState, carouselTarget } from '../dist/app/utils/carousel.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const items = `['Uno', 'Dos', 'Tres']`
 const content = `<snippet name="item" params="item, index"><p bind:data-slide="index">{item}</p></snippet>`
@@ -106,7 +106,13 @@ test('the region is named by the default message, or by labelledBy, which replac
 test('the viewport scrolls and snaps natively, so it needs no script, and it is a stop of Tab', { timeout: 30_000 }, async (context) => {
 	const html = await render(context)
 	const viewport = tagsWith(html, 'div', 'data-carousel-viewport')[0]
-	for (const name of ['snap-x', 'snap-mandatory', 'overflow-x-auto', '[scrollbar-width:thin]', 'overscroll-contain', '[&>*]:snap-start', '[&>*]:basis-full']) assert.ok(viewport.includes(name), name)
+	assert.match(viewport, /class="ui-carousel__viewport ui-focus-ring"/)
+	const rules = await sheetRules('components/Carousel/style.css')
+	const box = styleOf(rules, '.ui-carousel__viewport')
+	assert.deepEqual([box['scrollbar-width'], box['overscroll-behavior']], ['thin', 'contain'])
+	assert.equal(styleOf(rules, '.ui-carousel__viewport > *')['scroll-snap-align'], 'start')
+	const horizontal = styleOf(rules, '.ui-carousel--orientation-horizontal > .ui-carousel__viewport')
+	assert.deepEqual([horizontal['scroll-snap-type'], horizontal.overflow], ['x mandatory', 'auto hidden'])
 	assert.match(viewport, /tabindex="0"/)
 })
 
@@ -121,12 +127,12 @@ test('the buttons are icon buttons named by the messages, disabled and invisible
 	assert.match(buttons[1], /aria-label="Diapositiva siguiente"/)
 	for (const tag of buttons) {
 		assert.match(tag, /\sdisabled/)
-		assert.match(tag, /class="[^"]*\binvisible\b/)
+		assert.match(tag, /class="[^"]*\bui-carousel__button--waiting\b/)
 	}
 	assert.match(html, /<svg[^>]*aria-hidden="true"/)
 	const none = await render(context, 'bind:buttons="false"')
 	assert.doesNotMatch(none, /data-carousel-button/, 'buttons={false} leaves none')
-	assert.doesNotMatch(none, /<div class="[^"]*\bflex items-center justify-center gap-3/, 'and no empty row of controls')
+	assert.doesNotMatch(none, /<div class="ui-carousel__controls/, 'and no empty row of controls')
 })
 
 test('the indicators are one button per slide, named, in a group, and invisible until the script runs', { timeout: 30_000 }, async (context) => {
@@ -137,28 +143,27 @@ test('the indicators are one button per slide, named, in a group, and invisible 
 		dots.map((match) => match[1]),
 		['Ir a la diapositiva 1', 'Ir a la diapositiva 2', 'Ir a la diapositiva 3'],
 	)
-	assert.match(html, /<div[^>]*role="group"[^>]*class="[^"]*\binvisible\b/)
+	assert.match(html, /<div[^>]*role="group"[^>]*class="[^"]*\bui-carousel__indicators--waiting\b/)
 	assert.doesNotMatch(await render(context), /Ir a la diapositiva/, 'off by default')
 })
 
-test('perView sets the share of a slide with the breakpoints, and vertical stacks them in a box with a height', () => {
-	const one = carouselTheme().viewport()
-	assert.ok(one.includes('[&>*]:basis-full'))
-	assert.ok(!one.includes('compact:'))
-	const three = carouselTheme({ perView: '3' }).viewport()
-	assert.ok(three.includes('compact:[&>*]:basis-[calc((100%_-_var(--ui-carousel-gap))_/_2)]'))
-	assert.ok(three.includes('tablet:[&>*]:basis-[calc((100%_-_2_*_var(--ui-carousel-gap))_/_3)]'))
-	const vertical = carouselTheme({ orientation: 'vertical' })
-	assert.ok(vertical.viewport().includes('snap-y'))
-	assert.ok(vertical.viewport().includes('h-(--ui-carousel-vertical-height)'))
-	assert.ok(vertical.controls().includes('flex-col'))
+test('perView sets the share of a slide with the breakpoints, and vertical stacks them in a box with a height', async () => {
+	const rules = await sheetRules('components/Carousel/style.css')
+	const share = (perView, media) => rules.find((rule) => rule.media === media && rule.selector.split(',').some((part) => part.trim() === `.ui-carousel--per-view-${perView} > .ui-carousel__viewport > *`))?.declarations['flex-basis']
+	assert.equal(styleOf(rules, '.ui-carousel__viewport > *')['flex-basis'], '100%')
+	assert.equal(share(3, '(width >= 40rem)'), 'calc((100% - var(--ui-carousel-gap)) / 2)')
+	assert.equal(share(3, '(width >= 48rem)'), 'calc((100% - 2 * var(--ui-carousel-gap)) / 3)')
+	assert.equal(share(1, '(width >= 40rem)'), undefined)
+	const vertical = styleOf(rules, '.ui-carousel--orientation-vertical > .ui-carousel__viewport')
+	assert.equal(vertical['scroll-snap-type'], 'y mandatory')
+	assert.equal(vertical.height, 'var(--ui-carousel-vertical-height)')
+	assert.equal(styleOf(rules, '.ui-carousel--orientation-vertical > .ui-carousel__controls')['flex-direction'], 'column')
 })
 
 test('a vertical carousel and perView reach the viewport, and the arrows point along the axis', { timeout: 30_000 }, async (context) => {
 	const vertical = await render(context, 'orientation="vertical" bind:perView="2" indicators')
 	assert.match(vertical, /data-orientation="vertical"/)
-	assert.match(tagsWith(vertical, 'div', 'data-carousel-viewport')[0], /snap-y/)
-	assert.match(vertical, /compact:\[&>\*\]:basis-\[/)
+	assert.match(vertical, /class="[^"]*\bui-carousel--orientation-vertical\b[^"]*\bui-carousel--per-view-2\b/)
 	assert.match(vertical, /data-carousel-button="previous"[\s\S]*?<path d="M8 13V3M4 7l4-4 4 4"/, 'up')
 })
 
@@ -201,15 +206,21 @@ test('the snippet indicator replaces the dot of each indicator with the item, it
 		['Uno:0*', 'Dos:1', 'Tres:2'],
 	)
 	assert.ok(
-		indicators.every((tag) => tag.includes('size-auto') && !tag.includes('size-2 ')),
+		indicators.every((tag) => tag.includes('ui-carousel__indicator--custom')),
 		'it is not a dot any more',
 	)
 	assert.ok(
-		tagsWith(await render(context, 'indicators'), 'button', 'aria-label="Ir a la diapositiva').every((tag) => tag.includes('size-2')),
+		tagsWith(await render(context, 'indicators'), 'button', 'aria-label="Ir a la diapositiva').every((tag) => !tag.includes('ui-carousel__indicator--custom')),
 		'without the snippet it is a dot',
 	)
 })
 
 test('perView takes a number or a string', { timeout: 30_000 }, async (context) => {
-	for (const attributes of ['bind:perView="3"', 'perView="3"']) assert.ok(tagsWith(await render(context, attributes), 'div', 'data-carousel-viewport')[0].includes('tablet:[&>*]:basis-[calc((100%_-_2_*_var(--ui-carousel-gap))_/_3)]'), attributes)
+	for (const attributes of ['bind:perView="3"', 'perView="3"']) assert.match(await render(context, attributes), /class="[^"]*\bui-carousel--per-view-3\b/, attributes)
+})
+
+test('forced colors keep the indicators on screen, and the one in view apart', async () => {
+	const rules = (await sheetRules('components/Carousel/style.css')).filter((rule) => rule.media === '(forced-colors: active)')
+	assert.equal(rules.find((rule) => rule.selector === '.ui-carousel__indicator:not(.ui-carousel__indicator--custom)')?.declarations['background-color'], 'ButtonText')
+	assert.equal(rules.find((rule) => rule.selector === ".ui-carousel__indicator:not(.ui-carousel__indicator--custom)[aria-current='true']")?.declarations['background-color'], 'Highlight')
 })
