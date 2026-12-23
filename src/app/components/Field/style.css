@@ -1,0 +1,50 @@
+/* A label, its control and the texts under it. */
+@import '../../styles/shared/field-text.css';
+
+@layer ui.components {
+	.ui-field {
+		display: grid;
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+		align-content: flex-start;
+		gap: var(--ui-space-1-5);
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-field__label {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: inherit;
+	}
+	.ui-field__content {
+		display: grid;
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+		align-content: flex-start;
+		gap: var(--ui-space-1-5);
+		min-width: 0;
+	}
+	.ui-field__meta {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--ui-space-3);
+	}
+	.ui-field__counter {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+/* The width of the control, which is another component inside the field. */
+@layer ui.compose {
+	.ui-field--width-auto .ui-field__content > :is(input[type='number'], input[type='date'], input[type='time'], input[type='month'], input[type='week'], input[type='datetime-local'], :has(input[type='number']), :has([data-meeko-date-field])) {
+		max-width: var(--ui-field-width-sm);
+	}
+	.ui-field--width-xs .ui-field__content > :not(p, [data-meeko-field-meta]) {
+		max-width: var(--ui-field-width-xs);
+	}
+	.ui-field--width-sm .ui-field__content > :not(p, [data-meeko-field-meta]) {
+		max-width: var(--ui-field-width-sm);
+	}
+	.ui-field--width-md .ui-field__content > :not(p, [data-meeko-field-meta]) {
+		max-width: var(--ui-field-width-md);
+	}
+}

@@ -1,9 +1,13 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIThemeProps } from '../../types/theme'
-import type { fieldGroupTheme, UIFieldGroupColumns, UIFieldGroupGap, UIFieldGroupLayout } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIFieldGroupColumns, UIFieldGroupGap, UIFieldGroupLayout }
+/** Columnas de los campos de un grupo. */
+export type UIFieldGroupColumns = '1' | '2' | '3'
+/** Separación entre los campos de un grupo. */
+export type UIFieldGroupGap = 'sm' | 'md' | 'lg'
+/** Dónde va la etiqueta de cada campo de un grupo. */
+export type UIFieldGroupLayout = 'stacked' | 'horizontal'
 
 /**
  * Snippets de `<UIFieldGroup>`: `default` son los campos; `legend`, una leyenda con contenido propio, y `footer`, la fila
@@ -52,16 +56,14 @@ export interface FieldGroupSnippets {
  * ```
  */
 export type UIFieldGroupProps = Omit<ElementAttributes<'fieldset'>, 'class' | 'disabled'> &
-	// `columns` is declared apart: the variant of the recipe only knows the strings, and an own prop would be narrowed by it.
-	Omit<
-		UIThemeProps<
-			typeof fieldGroupTheme,
-			{
+	UIPartProps<
+		'base' | 'legend' | 'description' | 'items' | 'footer',
+		{
 				/** Título del grupo; convierte la raíz en un `<fieldset>` con su `<legend>`. El snippet `legend` lo sustituye. */
 				legend?: string
 				/** Texto de ayuda bajo la leyenda; en un `<fieldset>` se enlaza con `aria-describedby`. */
 				description?: string
-				/** Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo. */
+				/** Oculta visualmente la leyenda; sigue nombrando el grupo para las tecnologías de apoyo; `false` por defecto. */
 				hideLegend?: boolean
 				/**
 				 * Dónde va la etiqueta de cada `<UIField>`: encima del control (`stacked`, por defecto) o a su lado desde `sm`
@@ -83,8 +85,6 @@ export type UIFieldGroupProps = Omit<ElementAttributes<'fieldset'>, 'class' | 'd
 				/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
 				class?: string
 			}
-		>,
-		'columns'
 	> & {
 		/**
 		 * Columnas de la rejilla de campos: `1`, `2` (desde `sm`) o `3` (dos desde `sm` y tres desde `lg`); un hijo ocupa

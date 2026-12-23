@@ -135,7 +135,7 @@ test('SSR: <UIInputOTP> takes its value, id, name and error from the field, insi
 	assert.equal(attribute(input, 'value'), '123456', "the field's signal, not the model")
 	assert.equal(attribute(input, 'aria-invalid'), 'true')
 	assert.equal(attribute(input, 'aria-describedby'), `${id}-error`)
-	assert.match(field, /<span[^>]*data-otp-slot[^>]*class="[^"]*\bborder-ui-invalid\b/, 'the boxes show the error too')
+	// The boxes show the error too: their sheet reads it from the input above (input-otp.test.mjs).
 	assert.match(field, new RegExp(`<p[^>]*id="${id}-error"[^>]*>\\s*Revisa code\\.\\s*</p>`))
 	const explicit = tag(section(html, 'explicit'), /<input/)
 	assert.equal(attribute(explicit, 'id'), 'own')

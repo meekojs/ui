@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { renderComponent } from './helpers/render-ssr.mjs'
+import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
+
+const sheet = await sheetRules('components/Field/style.css')
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 
@@ -20,11 +23,12 @@ for (const [name, props, invalid, describedBy] of [
 	})
 
 // A grid whose only column is implicit (`auto`) grows to the minimum width of a long control and overflows its container.
-// A UIField stretched by a taller grid row keeps its label and its control together at the top (`content-start`).
+// A UIField stretched by a taller grid row keeps its label and its control together at the top (`align-content`).
 test('SSR: the base of UIField has a column that can shrink and packs its rows at the start', async (context) => {
 	const html = await renderComponent(context, 'Field', '<Component label="Modelo"><snippet name="default"><span>x</span></snippet></Component>')
 	const classes = /^<[^>]*\sclass="([^"]*)"/.exec(html.trim())?.[1].split(/\s+/) ?? []
-	for (const name of ['grid', 'grid-cols-1', 'content-start']) assert.ok(classes.includes(name), `${name} in ${classes.join(' ')}`)
+	assert.ok(classes.includes('ui-field'), classes.join(' '))
+	for (const [name, value] of Object.entries({ display: 'grid', 'grid-template-columns': 'repeat(1, minmax(0, 1fr))', 'align-content': 'flex-start' })) assert.equal(styleOf(sheet, '.ui-field')[name], value, name)
 })
 
 // The control inside a UIField takes what describes it by itself, as it takes the id and the error from `field`.
@@ -40,16 +44,20 @@ for (const [name, params, control, expected] of [
 		assert.equal(attribute(/<(?:input|button)[^>]*>/.exec(html)[0], 'aria-describedby'), expected)
 	})
 
-// `width` limits the control, not the label or the help: it is a class of the box that holds the control and its messages.
+// `width` limits the control, not the label or the help: the sheet caps what the box of the control holds.
 for (const [width, expected] of [
 	[undefined, undefined],
 	['full', undefined],
-	['xs', 'max-w-(--ui-field-width-xs)'],
-	['md', 'max-w-(--ui-field-width-md)'],
-	['auto', 'max-w-(--ui-field-width-sm)'],
+	['xs', '--ui-field-width-xs'],
+	['md', '--ui-field-width-md'],
+	['auto', '--ui-field-width-sm'],
 ])
 	test(`SSR: UIField with width ${width ?? 'unset'} ${expected ? 'limits' : 'does not limit'} its control`, async (context) => {
 		const html = await renderComponent(context, 'Field', `<Component id="n" label="Edad" ${width ? `width="${width}"` : ''}><snippet name="default"><input /></snippet></Component>`)
-		const content = [...html.matchAll(/class="([^"]*)"/g)].map(([, value]) => value).find((value) => value.includes('min-w-0') && value.includes('content-start')) ?? ''
-		assert.equal(expected ? content.includes(expected) : !content.includes('max-w-'), true, `${expected ?? 'no max-w'} in ${content}`)
+		const [root] = /class="[^"]*"/.exec(html)
+		if (!expected) return assert.doesNotMatch(root, /ui-field--width/)
+		assert.match(root, new RegExp(`\\bui-field--width-${width}\\b`))
+		const rule = sheet.find(({ selector }) => selector.startsWith(`.ui-field--width-${width} .ui-field__content > `))
+		assert.equal(rule.declarations['max-width'], `var(${expected})`)
+		assert.equal(rule.layer, 'ui.compose')
 	})

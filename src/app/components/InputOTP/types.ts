@@ -1,11 +1,13 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { InputOTPType } from '../../utils/input-otp'
-import type { inputOtpTheme, UIInputOTPSize } from './theme'
 
-export type { InputOTPType, UIInputOTPSize }
+export type { InputOTPType }
+
+/** Tamaño de las casillas: `sm`, `md` o `lg`, sobre los tokens `--ui-control-height-*`. */
+export type UIInputOTPSize = 'sm' | 'md' | 'lg'
 
 /**
  * Props de `<UIInputOTP>`, un código de un solo uso (de seis cifras por defecto) mostrado como casillas. El control es
@@ -24,10 +26,9 @@ export type { InputOTPType, UIInputOTPSize }
  * @example `<UIField bind:field="form.field('code')" label="Código"><snippet name="default" params="id, describedBy"><UIInputOTP bind:field="form.field('code')" /></snippet></UIField>`
  */
 export type UIInputOTPProps = Omit<ElementAttributes<'input'>, 'type' | 'value' | 'class' | 'maxlength' | 'pattern' | 'inputmode' | 'size'> &
-	Omit<
-		UIThemeProps<
-			typeof inputOtpTheme,
-			{
+	UIPartProps<
+		'base' | 'groups' | 'group' | 'separator' | 'slot' | 'caret' | 'input',
+		{
 				/** Número de casillas del código; `6` por defecto, o la suma de `groups` si sólo se da ésta. */
 				length?: number
 				/**
@@ -47,7 +48,7 @@ export type UIInputOTPProps = Omit<ElementAttributes<'input'>, 'type' | 'value' 
 				groups?: readonly number[]
 				/** Tamaño de las casillas: `sm`, `md` o `lg`, sobre las alturas de control; `"md"` por defecto. */
 				size?: UIInputOTPSize
-				/** Marca el código como inválido: `aria-invalid` y los bordes de peligro. */
+				/** Marca el código como inválido: `aria-invalid` y los bordes de peligro; `false` por defecto. */
 				invalid?: boolean
 				/** Identificadores de los mensajes de ayuda (`aria-describedby`). */
 				describedBy?: string
@@ -59,6 +60,4 @@ export type UIInputOTPProps = Omit<ElementAttributes<'input'>, 'type' | 'value' 
 				/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
 				class?: string
 			}
-		>,
-		'ready'
 	>

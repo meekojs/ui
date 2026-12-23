@@ -1,8 +1,8 @@
 import type { UIFormField } from '../../types/forms'
-import type { UIThemeProps } from '../../types/theme'
-import type { fieldTheme, UIFieldWidth } from './theme'
+import type { UIPartProps } from '../../types/theme'
 
-export type { UIFieldWidth }
+/** Ancho del control de un campo. */
+export type UIFieldWidth = 'auto' | 'xs' | 'sm' | 'md' | 'full'
 
 /** Props de `<UIField>` comunes a sus dos formas, con `id` o con `field`. */
 interface UIFieldOwnProps {
@@ -63,4 +63,4 @@ type UIFieldSource =
  * @example `<UIField id="comment" label="Comentario" hint="Opcional" counter="10/200" />`
  * @example `<UIField bind:field="form.field('email')" label="Correo" />`
  */
-export type UIFieldProps = UIThemeProps<typeof fieldTheme, UIFieldOwnProps & UIFieldSource>
+export type UIFieldProps = UIPartProps<'base' | 'label' | 'content' | 'description' | 'error' | 'meta' | 'hint' | 'counter', UIFieldOwnProps & UIFieldSource>
