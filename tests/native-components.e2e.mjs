@@ -780,3 +780,26 @@ for (const [name, start] of engines) {
 		})
 	})
 }
+
+test('the content of the app keeps the look of the browser and the parts of a component lose it', { timeout: 120_000 }, async (context) => {
+	const { origin } = await createNativeApp(context, {
+		'app/pages/content.meeko': `<template>
+	<main>
+		<p id="text">Texto con un <a id="link" href="#text">enlace</a></p>
+		<ul id="list"><li>Uno</li></ul>
+		<UICard title="Tarjeta"><p>Primero</p><p id="slotted">Segundo</p><p>Tercero</p></UICard>
+	</main>
+</template>
+`,
+	})
+	const browser = await launchChromium()
+	context.after(() => browser.close())
+	const page = await browser.newPage()
+	await page.goto(`${origin}/content`)
+	const style = (selector, property) => page.locator(selector).evaluate((element, name) => globalThis.getComputedStyle(element)[name], property)
+	assert.notEqual(await style('#text', 'marginBlockStart'), '0px')
+	assert.notEqual(await style('#slotted', 'marginBlockStart'), '0px')
+	assert.equal(await style('#link', 'textDecorationLine'), 'underline')
+	assert.equal(await style('#list', 'listStyleType'), 'disc')
+	assert.equal(await style('.ui-card__title', 'marginBlockStart'), '0px')
+})

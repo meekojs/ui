@@ -63,6 +63,14 @@
 	:where(code, kbd, pre, samp) {
 		font-family: var(--ui-font-mono);
 	}
+	/*
+	 * Code and keys read from left to right in every language: inside a text that goes from right to left, the browser
+	 * would move their brackets and signs. An element with its own `dir` keeps it.
+	 */
+	:where(code, kbd, samp, pre):not([dir]) {
+		direction: ltr;
+		unicode-bidi: isolate;
+	}
 	/* A keycap is a panel of the surface it is on: its fill, border and text are those of that surface. */
 	:where(kbd) {
 		border: var(--ui-border-width) solid var(--ui-border);

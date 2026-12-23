@@ -328,7 +328,7 @@ Un estado no tiene clase: se lee de `[aria-current]`, `:disabled`, `[open]` o el
 
 | Capa            | Qué lleva                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------- |
-| `ui-reset`      | El reset.                                                                                    |
+| `ui-reset`      | El reset de los componentes: sus raíces y sus partes, no el contenido de la app.             |
 | `ui.base`       | Los elementos nativos con los tokens. Se omite con `ui: { base: false }`.                    |
 | `ui.context`    | Tonos y superficies.                                                                         |
 | `ui.pieces`     | Lo que comparten varios componentes, y lo que la app escribe dentro de uno, sin clase de UI. |
@@ -341,6 +341,7 @@ Cualquier regla sin capa de la app gana a todas, así que ninguna hoja necesita 
 
 ### Cómo se escribe una hoja
 
+- **Todo elemento que pinta un componente lleva clase.** El reset sólo alcanza a `.ui-component` y a `ui-<componente>__<parte>`: un `<p>` o un `<ul>` sin ella conserva los márgenes del navegador en una app sin el preflight de Tailwind.
 - **No fijes lo que ya fija un eje en el mismo elemento.** Tu hoja va después y lo taparía: usa `border-width`, no `border`; `background-color`, no `background`. Un elemento lleva una sola clase de cada eje.
 - **Una sombra en algo enfocable va en `--_elevation`,** no en `box-shadow`: así el halo del foco se suma a ella.
 - **El puntero, en `@media (hover: hover)`;** el movimiento se anula al final, en `@media (prefers-reduced-motion: reduce)`.
@@ -354,12 +355,12 @@ Cualquier regla sin capa de la app gana a todas, así que ninguna hoja necesita 
 
 La app sólo escribe `modules: ['@meekojs/ui']`. El módulo registra, antes que la hoja de la app:
 
-- **`reset.css` y `base.css`:** el reset, `body`, `color-scheme`, los elementos nativos, la selección de texto (el de una acción no se selecciona; el contenido, sí) y las barras de desplazamiento. `ui: { base: false }` quita la base.
+- **`reset.css` y `base.css`:** el reset de los componentes, `body`, `color-scheme`, los elementos nativos, la selección de texto (el de una acción no se selecciona; el contenido, sí) y las barras de desplazamiento. `ui: { base: false }` quita la base.
 - **`ui.css`:** tokens, paleta, fuentes, tonos, superficies, ejes y piezas. `ui.tokens` va al final de esta hoja.
 - **`component-sheets.css`:** la hoja de cada componente. `meeko build` deja sólo las de los que la app alcanza (`src/used-styles.ts`); `meeko dev` las sirve todas.
 - **La fuente:** se sirve en `/_meeko-ui/fonts/`, con el subconjunto latino en `preload`. La app no copia archivos ni escribe `@font-face`. La CSP sólo necesita `font-src 'self'`, y se sirve con CORS, así que también la carga un `<iframe sandbox srcdoc>` que lea `@meekojs/ui/styles/fonts.css`.
 
-Una app no debe escribir su propio reset ni su `body`: borra los suyos al migrar.
+Una app no debe escribir su propio `body`: borra el suyo al migrar. El contenido que escribe (párrafos, listas, enlaces) conserva el aspecto del navegador, con el color y el foco de la base.
 
 **Lo opcional:**
 
