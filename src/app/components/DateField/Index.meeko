@@ -145,7 +145,7 @@
 			if:when="date.showError.value"
 			role="alert"
 			bind:id="errorId"
-			bind:class="['ui-date-field__error ui-field-error tone-danger', theme.ui.error]"
+			bind:class="['ui-date-field__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>{date.message.value}</p
 		></div
 	>

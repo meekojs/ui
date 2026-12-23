@@ -166,7 +166,7 @@
 			/>
 			<p
 				if:when="current.value !== 'idle'"
-				bind:class="['ui-attachment__status', current.value === 'done' && 'tone-success', current.value === 'error' && 'tone-danger', theme.ui.status]"
+				bind:class="['ui-attachment__status', current.value === 'done' && 'ui-tone-success', current.value === 'error' && 'ui-tone-danger', theme.ui.status]"
 			>
 				<Spinner
 					if:when="current.value === 'processing'"

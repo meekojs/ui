@@ -117,7 +117,7 @@ const frame = (page) =>
 		const body = globalThis.document.body.getBoundingClientRect()
 		return {
 			gutter: style.getPropertyValue('--ui-scrollbar-gutter').trim(),
-			side: root.getAttribute('data-meeko-ui-scrollbar-gutter'),
+			side: root.getAttribute('data-ui-scrollbar-gutter'),
 			padding: [style.paddingLeft, style.paddingRight],
 			body: [Math.round(body.left), Math.round(body.right)],
 			screen: globalThis.innerWidth,
@@ -165,7 +165,7 @@ test('at 1280 px with a classic scrollbar, a drawer at the end, the modal and th
 				assert.deepEqual(open.padding, ['0px', '15px'], 'the root keeps the width of the gutter as padding')
 			}
 			await page.keyboard.press('Escape')
-			await page.waitForFunction(() => !globalThis.document.querySelector('dialog:modal, dialog[data-meeko-ui-modal-state=closing]'))
+			await page.waitForFunction(() => !globalThis.document.querySelector('dialog:modal, dialog[data-ui-modal-state=closing]'))
 			await page.waitForTimeout(400)
 			const after = await frame(page)
 			assert.deepEqual(after, before, `${name}, ${direction}: closed, the root is as it was`)

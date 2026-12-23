@@ -36,7 +36,7 @@
 		const painted = neutral ? { root: 'ui-surface-neutral', content: undefined } : surfaceClasses(kind, 'custom')
 		return {
 			content: painted.content,
-			root: [look({ variant: kind, color: surface ? undefined : color }, undefined, { variant: 'soft', color: surface ? undefined : 'neutral' }), surface && 'tone-custom ui-custom-paint', painted.root],
+			root: [look({ variant: kind, color: surface ? undefined : color }, undefined, { variant: 'soft', color: surface ? undefined : 'neutral' }), surface && 'ui-tone-custom ui-custom-paint', painted.root],
 		}
 	})
 

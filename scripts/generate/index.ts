@@ -1,4 +1,4 @@
-// Writes what is generated from the sources, all of it committed: the treatments and the hues of the styles,
+// Writes what is generated from the sources, all of it committed: the hues of the styles, the index of the sheets,
 // since.json, catalog.json and api.json. It needs neither the network nor the history of Git.
 //
 //   bun run generate         writes the files that are out of date
@@ -10,8 +10,7 @@ import type { Manifest } from './files.ts'
 import type { ComponentMetadata } from './metadata.ts'
 import type { SinceIndex } from './since.ts'
 
-import { huesSource, treatmentsSource } from '../build-appearance.mjs'
-import { huesSheet, paletteSheet } from '../build-hues.mjs'
+import { huesSheet, paletteSheet, tailwindHuesSheet } from '../build-hues.mjs'
 import { apiText, packageApi } from './api.ts'
 import { catalogText, packageCatalog } from './catalog.ts'
 import { readJson, readText } from './files.ts'
@@ -29,10 +28,9 @@ const undescribed: ReadonlySet<string> = new Set(['UIThemeToggle <key>'])
 const problems = [
 	...metadataProblems(Object.keys(components), metadata, 'scripts/generate/components.json'),
 	...metadataProblems(publicEntries(manifest.exports), modules, 'scripts/generate/metadata.ts'),
-	...Object.entries(components).flatMap(([name, { props, snippets, events, undeclared }]) => [
+	...Object.entries(components).flatMap(([name, { props, snippets, events }]) => [
 		...props.filter(({ description }) => !description).map((prop) => `${name}: the prop ${prop.name} has no JSDoc in its types.ts`),
 		...[...snippets.map((member) => ({ kind: 'snippet', ...member })), ...events.map((member) => ({ kind: 'event', ...member }))].filter((member) => !member.description && !undescribed.has(`${name} ${member.name}`)).map((member) => `${name}: the ${member.kind} ${member.name} has no JSDoc where it is declared`),
-		...undeclared.map((variant) => `${name}: the variant ${variant} of its recipe is not declared in its types.ts, with JSDoc`),
 	]),
 ]
 if (problems.length) {
@@ -43,9 +41,8 @@ if (problems.length) {
 const symbols = { exports: exportNames(manifest.exports), components: Object.fromEntries(Object.entries(components).map(([name, component]) => [name, componentSymbols(component)])) }
 const since = sinceIndex(symbols, readJson<SinceIndex>('since.json'), manifest.version)
 const files: Readonly<Record<string, string>> = {
-	'src/app/theme/base/treatments.ts': treatmentsSource(),
-	'src/app/theme/base/hues.ts': huesSource(),
 	'src/app/styles/hues.css': huesSheet(),
+	'src/app/styles/tailwind-hues.css': tailwindHuesSheet(),
 	'src/app/styles/palette.css': paletteSheet(readText('src/app/styles/palette.css') ?? ''),
 	'src/app/styles/component-sheets.css': componentSheets(),
 	'since.json': sinceText(since),

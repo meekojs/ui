@@ -21,16 +21,16 @@ export interface ModuleMetadata {
 
 /** The entries of `exports`, in reading order. */
 export const modules: Readonly<Record<string, ModuleMetadata>> = {
-	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and the Tailwind styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
+	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
 	'./runtime': { summary: 'Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `copyText` and `withViewTransition`.' },
-	'./theme': { summary: 'The style recipe of each component (`<name>Theme`), to extend or replace per slot.' },
-	'./theme/hues': { summary: 'The names and palettes of the Radix Colors hues that a prop takes as a raw color.' },
 	'./editor': { summary: 'The light half of the Markdown editor: the splicer of the source and the types of `UIMarkdownEditor`.' },
 	'./editor/module': { summary: 'The Meeko module that registers `UIMarkdownEditor` and its lazy editor chunk.' },
-	'./hues': { summary: 'Optional CSS with the raw Radix hues and their tones, which the main entry leaves out.' },
+	'./hues': { summary: 'Optional CSS with the raw Radix hues and their tones, which the package leaves out of its sheets.' },
+	'./tailwind.css': { summary: 'Optional bridge for an app with Tailwind 4: the tokens as utilities, such as `bg-ui-surface` and `text-tone-11`.' },
+	'./tailwind-hues.css': { summary: 'The raw Radix hues as Tailwind utilities, such as `bg-crimson-3`; it needs `@meekojs/ui/hues`.' },
 	'./styles/code.css': { summary: 'The code blocks of rendered Markdown, with the look of `UICodeBlock`.' },
 	'./styles/fonts.css': { summary: 'The Geist and Geist Mono variable fonts, self-hosted.' },
-	'./styles/prose.css': { summary: 'The `meeko-ui-prose` class: long-form text rendered from Markdown, with a reading measure.' },
+	'./styles/prose.css': { summary: 'The `ui-prose` class: long-form text rendered from Markdown, with a reading measure.' },
 }
 
 /** The entries of `exports` that no application imports: data about the package. */

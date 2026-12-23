@@ -51,7 +51,7 @@
 
 	const rootClass = computed(() => ['ui-component ui-input-otp', look({ size }, theme.defaults, { size: 'md' }), theme.ui.base, theme.class])
 	// Until the script runs the input is a field of its own.
-	const inputClass = computed(() => ['ui-input-otp__input', ready.value ? undefined : 'ui-input ui-focus-ring ui-variant-outline tone-neutral ui-radius-md', theme.ui.input])
+	const inputClass = computed(() => ['ui-input-otp__input', ready.value ? undefined : 'ui-input ui-focus-ring ui-variant-outline ui-tone-neutral ui-radius-md', theme.ui.input])
 	const selection = computed(() => (focused.value ? otpSelection(range.value[0], range.value[1], total.value) : { active: undefined, from: 0, to: 0 }))
 
 	/** Reads where the caret or the selection of the input is, which the boxes paint. */

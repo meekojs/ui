@@ -83,22 +83,22 @@
 		}
 	}
 	/* Where the gutter stays, the panel touches it: the root takes its color. */
-	:root:not([data-meeko-ui-scrollbar-gutter]):has(.ui-drawer--side-start:modal) {
+	:root:not([data-ui-scrollbar-gutter]):has(.ui-drawer--side-start:modal) {
 		background-color: var(--ui-color-overlay-solid);
 	}
 	/* The root is not inside the panel, so it reads the token of the raised surface: a `surface` of its own leaves the gutter raised. */
-	:root:not([data-meeko-ui-scrollbar-gutter]):has(.ui-drawer--side-end:modal) {
+	:root:not([data-ui-scrollbar-gutter]):has(.ui-drawer--side-end:modal) {
 		background-color: var(--ui-color-surface-raised);
 	}
 	/* The name of the panel during the exit, by the edge it leaves through. */
-	html:active-view-transition-type(ui-modal-close) .ui-drawer--side-start[data-meeko-ui-modal-state='closing'] {
+	html:active-view-transition-type(ui-modal-close) .ui-drawer--side-start[data-ui-modal-state='closing'] {
 		view-transition-name: ui-drawer-left;
 
 		&:dir(rtl) {
 			view-transition-name: ui-drawer-right;
 		}
 	}
-	html:active-view-transition-type(ui-modal-close) .ui-drawer--side-end[data-meeko-ui-modal-state='closing'] {
+	html:active-view-transition-type(ui-modal-close) .ui-drawer--side-end[data-ui-modal-state='closing'] {
 		view-transition-name: ui-drawer-right;
 
 		&:dir(rtl) {

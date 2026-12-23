@@ -58,7 +58,7 @@
 
 	const bar: MenubarContext = {
 		popover: (sub) => (sub ? [popoverClasses('menu', 'right-start'), 'ui-menubar__submenu', theme.ui.submenu] : [popoverClasses('menu', 'bottom-start'), 'ui-menubar__menu', theme.ui.menu]).filter(Boolean).join(' '),
-		item: (row) => ['ui-menu__item ui-menubar__item', (row.item.color === 'danger' || row.item.color === 'auto') && `ui-menu__item--tinted tone-${row.item.color}`, theme.ui.item].filter(Boolean).join(' '),
+		item: (row) => ['ui-menu__item ui-menubar__item', (row.item.color === 'danger' || row.item.color === 'auto') && `ui-menu__item--tinted ui-tone-${row.item.color}`, theme.ui.item].filter(Boolean).join(' '),
 		icon: () => ['ui-menu__icon ui-menubar__icon', theme.ui.icon].filter(Boolean).join(' '),
 		label: () => ['ui-menu__label ui-menubar__label', theme.ui.label].filter(Boolean).join(' '),
 		shortcut: () => ['ui-menubar__shortcut', theme.ui.shortcut].filter(Boolean).join(' '),

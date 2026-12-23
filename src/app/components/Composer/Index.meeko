@@ -1,6 +1,6 @@
 <script lang="ts">
 	// <UIComposer>: the box to write the next message of a conversation. A <form> with the look of one field (the box of
-	// <UIInputGroup>, see ./theme.ts) that holds the attachments, a native <textarea> and a toolbar with the actions and
+	// <UIInputGroup>, see ./style.css) that holds the attachments, a native <textarea> and a toolbar with the actions and
 	// the button to send, which becomes the one to stop while a reply comes. Platform first: without JavaScript it is a form
 	// that is sent with its button; the script adds what it cannot do: send with the keyboard (the decisions are in
 	// ../../utils/composer.ts), empty the box after sending, disable the button when there is nothing to send, and, where the

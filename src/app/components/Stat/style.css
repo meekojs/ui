@@ -45,7 +45,7 @@
 		font-weight: var(--ui-font-weight-medium);
 		font-variant-numeric: tabular-nums;
 
-		&:is(.tone-success, .tone-danger) {
+		&:is(.ui-tone-success, .ui-tone-danger) {
 			color: var(--ui-tone-11);
 		}
 	}
@@ -86,7 +86,7 @@
 			width: var(--ui-stat-trend-width);
 		}
 	}
-	/* --container-stat-narrow: the value shrinks and the sparkline takes a row of its own, under the change. */
+	/* Narrow: the value shrinks and the sparkline takes a row of its own, under the change. */
 	@container (width < 20rem) {
 		.ui-stat--kpi > .ui-stat__value {
 			font-size: var(--ui-font-size-xl);
@@ -100,7 +100,7 @@
 	}
 }
 
-/* The <UIHint> after the label, a space away from its text. Here because <UIHint> still paints with its recipe. */
+/* The <UIHint> after the label, a space away from its text. In ui.compose, because it changes another component. */
 @layer ui.compose {
 	.ui-stat__hint {
 		margin-inline-start: var(--ui-space-1);

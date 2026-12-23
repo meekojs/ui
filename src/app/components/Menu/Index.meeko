@@ -80,7 +80,7 @@
 	const ariaLabel = computed(() => props.ariaLabel ?? (iconOnly.value ? text.trigger : undefined))
 
 	/** A `danger` or `auto` item takes the scale of its tone. */
-	const tinted = (color: UIMenuItem['color']): string | undefined => (color === 'danger' || color === 'auto' ? `ui-menu__item--tinted tone-${color}` : undefined)
+	const tinted = (color: UIMenuItem['color']): string | undefined => (color === 'danger' || color === 'auto' ? `ui-menu__item--tinted ui-tone-${color}` : undefined)
 
 	/** Choosing an item: its `onSelect` and then the event. <UIPopover> closes the menu and focuses the trigger. */
 	function choose(row: Row, event: MouseEvent): void {

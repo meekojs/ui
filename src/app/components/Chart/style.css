@@ -100,7 +100,7 @@
 			display: none;
 		}
 	}
-	/* --container-chart-wide, -medium and -narrow: fewer labels of the categories. */
+	/* Fewer labels of the categories as the chart narrows. */
 	@container (width < 52rem) {
 		.ui-chart__x-axis > [data-hidden='chart-wide'] {
 			display: none;

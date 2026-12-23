@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 import type { MeekoLinkProps, RouteId } from '@meekojs/meeko/framework'
 
-import type { UIButtonColor, UIButtonElevation, UIButtonRadius, UIButtonSize, UIButtonVariant, UIButtonWidth } from '../components/Button/theme'
+import type { UIButtonColor, UIButtonElevation, UIButtonRadius, UIButtonSize, UIButtonVariant, UIButtonWidth } from '../components/Button/types'
 
 /** Los params de la ruta K: `{ id: string }` en `/users/[id]`, `{}` en una ruta estática. */
 type RouteParamsOf<K extends RouteId> = NonNullable<MeekoLinkProps<K>['params']>
@@ -131,10 +131,10 @@ export interface UIRouteResolveProps {
 }
 
 /**
- * Aspecto compartido por `<UIButton>` y `<UILink>`, el de la receta `buttonTheme` de `@meekojs/ui/theme`:
+ * Aspecto compartido por `<UIButton>` y `<UILink>`, el de las clases `ui-button`, `ui-variant-*` y `ui-tone-*`:
  * tratamiento (`variant`), color semántico (`color`), tamaño, radio, ancho, sombra y clases. Sin ellas, se
  * usan los valores de `ui.defaults` en `meeko.config.ts` y, después, `solid`, `primary`, `md` y radio `md`.
- * `class` se fusiona con Tailwind Merge: una utilidad tuya gana a la de la receta que fija la misma propiedad.
+ * Las clases de `class` ganan a las del componente, que van en capas de CSS.
  *
  * @since 1.8.0
  * @example

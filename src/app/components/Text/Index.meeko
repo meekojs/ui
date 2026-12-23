@@ -18,7 +18,7 @@
 	const classes = computed(() => [
 		'ui-component ui-text',
 		size && `ui-type-${size}`,
-		color && (color === 'default' || color === 'muted' ? `ui-text--color-${color}` : `tone-${color} ui-text--color-tone`),
+		color && (color === 'default' || color === 'muted' ? `ui-text--color-${color}` : `ui-tone-${color} ui-text--color-tone`),
 		weight && `ui-text--weight-${weight}`,
 		font && `ui-text--font-${font}`,
 		align && `ui-text--align-${align}`,

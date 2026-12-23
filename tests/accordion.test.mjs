@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { accordionTheme } from '../dist/app/components/Accordion/theme.js'
-import { disclosureTheme } from '../dist/app/components/Disclosure/theme.js'
 import { accordionOpen, accordionToggle } from '../dist/app/utils/accordion.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 
@@ -49,22 +47,13 @@ test('layout, title snippet and the classes of the instance', { timeout: 30_000 
 	assert.match(divided, /^<div class="[^"]*\bui-accordion--layout-divided\b/)
 })
 
-test('the summary of an accordion is that of a disclosure, with the focus inside the row', () => {
-	const shared = ['cursor-pointer', 'list-none', 'items-center', 'text-ui-muted', 'hover:text-ui-foreground', '[&::-webkit-details-marker]:hidden']
-	const accordion = accordionTheme().summary().split(' ')
-	const disclosure = disclosureTheme().summary().split(' ')
-	for (const name of shared) {
-		assert.ok(accordion.includes(name), `accordion: ${name}`)
-		assert.ok(disclosure.includes(name), `disclosure: ${name}`)
-	}
-	assert.ok(
-		accordion.some((name) => name.startsWith('focus-visible:inset-ring')),
-		'a row draws the ring inside',
-	)
-	assert.ok(
-		disclosure.some((name) => name.startsWith('focus-visible:ring-')),
-		'a lone summary draws it outside',
-	)
+test('the summary of an accordion is that of a disclosure, with the focus inside the row', async (context) => {
+	const summary = (html) => /<summary[^>]*class="([^"]*)"/.exec(html)[1].split(' ')
+	const accordion = summary(await renderComponent(context, 'Accordion', `<Component bind:items="${items}">${content}</Component>`))
+	const disclosure = summary(await renderComponent(context, 'Disclosure', '<Component label="Detalles">Texto</Component>'))
+	for (const classes of [accordion, disclosure]) assert.ok(classes.includes('ui-fold__summary'))
+	assert.ok(accordion.includes('ui-focus-ring--inset'), 'a row draws the ring inside')
+	assert.ok(disclosure.includes('ui-focus-ring') && !disclosure.includes('ui-focus-ring--inset'), 'a lone summary draws it outside')
 })
 
 test('the open values of a model, whatever its shape', () => {

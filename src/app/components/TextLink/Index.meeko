@@ -34,7 +34,7 @@
 		const tone = color ?? theme.defaults?.color ?? 'auto'
 		return [
 			'ui-component ui-text-link ui-focus-ring',
-			tone === 'default' || tone === 'muted' || tone === 'inherit' ? `ui-text-link--color-${tone}` : `tone-${tone} ui-text-link--color-tone`,
+			tone === 'default' || tone === 'muted' || tone === 'inherit' ? `ui-text-link--color-${tone}` : `ui-tone-${tone} ui-text-link--color-tone`,
 			`ui-text-link--underline-${underline ?? theme.defaults?.underline ?? 'always'}`,
 			size && size !== 'inherit' && `ui-type-${size}`,
 			weight && weight !== 'inherit' && `ui-text-link--weight-${weight}`,

@@ -189,7 +189,7 @@ test('the navigation components render on the server with their semantics', { ti
 		const filter = block(es, 'aria-label="Filtro"', '</nav>')
 		assert.ok(!filter.includes('ui-navigation-tabs__indicator'), 'a segmented row has no indicator: its View Transition name never repeats')
 		assert.equal(attribute(tag(filter, /aria-current="/), 'href'), '#todas')
-		assert.match(filter, /Activas<span[^>]*class="[^"]*\bui-badge ui-variant-soft tone-success\b/, 'the counter is a badge next to the text')
+		assert.match(filter, /Activas<span[^>]*class="[^"]*\bui-badge ui-variant-soft ui-tone-success\b/, 'the counter is a badge next to the text')
 		assert.match(filter, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, 'with the dot of its option')
 	})
 
@@ -324,12 +324,12 @@ test('the navigation components render on the server with their semantics', { ti
 		assert.match(plain, /<pre[^>]*tabindex="0"[^>]*><code>pnpm add @meekojs\/ui<\/code><\/pre>/)
 		assert.ok(plain.includes('Copiar'))
 		assert.match(attribute(tag(plain, /^<button/), 'class'), /(^| )ui-code-block__copy--waiting( |$)/, 'the button waits for the script')
-		assert.match(highlighted, /^[^>]*tone-success[^>]*ui-code-block--verdict/, 'the frame of a good example')
+		assert.match(highlighted, /^[^>]*ui-tone-success[^>]*ui-code-block--verdict/, 'the frame of a good example')
 		assert.match(highlighted, /^[^>]*ui-surface-neutral/, 'a block is a neutral surface of its own')
 		assert.ok(highlighted.includes('Correcto'))
 		assert.match(highlighted, /class="shiki"/)
 		assert.ok(bad.includes('Incorrecto'))
-		assert.match(bad, /^[^>]*tone-danger[^>]*ui-code-block--verdict/, 'the frame of a wrong example')
+		assert.match(bad, /^[^>]*ui-tone-danger[^>]*ui-code-block--verdict/, 'the frame of a wrong example')
 		assert.match(attribute(tag(log, /^<pre/), 'class'), /(^| )ui-code-block__code--mode-log( |$)/, 'a log breaks its lines')
 		assert.match(log, /<pre[^>]*role="log"/)
 		assert.match(log, /aria-label="Salida"/)
@@ -338,7 +338,7 @@ test('the navigation components render on the server with their semantics', { ti
 	})
 
 	await t.test('UIProse: a tag of the given name around trusted HTML or its snippet', () => {
-		assert.match(es, /<article[^>]*class="meeko-ui-prose"[^>]*id="snapshot"|<article[^>]*id="snapshot"[^>]*class="meeko-ui-prose"/)
+		assert.match(es, /<article[^>]*class="ui-prose"[^>]*id="snapshot"|<article[^>]*id="snapshot"[^>]*class="ui-prose"/)
 		assert.match(es, /class="heading-anchor"/)
 		assert.match(es, /class="callout callout-warning"/)
 		assert.match(es, /<div[^>]*id="handwritten"/)

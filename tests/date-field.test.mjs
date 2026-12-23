@@ -141,7 +141,7 @@ test('SSR: <UIDateField> paints the date in segments, a hidden value for the for
 	const group = tags(html, /role="group"/)[0]
 	assert.equal(attribute(group, 'id'), 'birthday')
 	assert.equal(attribute(group, 'aria-labelledby'), 'birthday-label', 'named by the label of <UIField>')
-	assert.match(attribute(group, 'class'), /\bui-input\b.*\bui-date-field__field\b.*\bui-variant-outline tone-neutral\b/, 'painted as <UIInput>')
+	assert.match(attribute(group, 'class'), /\bui-input\b.*\bui-date-field__field\b.*\bui-variant-outline ui-tone-neutral\b/, 'painted as <UIInput>')
 	const segments = tags(html, /role="spinbutton"/)
 	assert.deepEqual(
 		segments.map((segment) => [attribute(segment, 'data-segment'), attribute(segment, 'aria-label'), attribute(segment, 'aria-valuenow'), attribute(segment, 'aria-valuetext')]),

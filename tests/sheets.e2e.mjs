@@ -6,7 +6,7 @@ import { skipUnlessChromium } from './helpers/browser.mjs'
 import { openSheets } from './helpers/sheets-page.mjs'
 
 test('the lists of a prose have their markers, and one without them keeps none', async (context) => {
-	const page = await openSheets(context, '<div class="meeko-ui-prose"><ul id="disc"><li>a<ul id="circle"><li>b<ul id="square"><li>c</li></ul></li></ul></li></ul><ol id="decimal"><li>a</li></ol><ul><li id="none"><input type="checkbox" disabled> a</li></ul></div>')
+	const page = await openSheets(context, '<div class="ui-prose"><ul id="disc"><li>a<ul id="circle"><li>b<ul id="square"><li>c</li></ul></li></ul></li></ul><ol id="decimal"><li>a</li></ol><ul><li id="none"><input type="checkbox" disabled> a</li></ul></div>')
 	for (const id of ['disc', 'circle', 'square', 'decimal', 'none']) assert.equal(await page.locator(`#${id}`).evaluate((list) => globalThis.getComputedStyle(list).listStyleType), id)
 })
 
@@ -34,7 +34,7 @@ test('the dot between two facts of an entry never hangs from a line', async (con
 const forced = [
 	['the chosen tab', '<div class="ui-tabs"><div class="ui-tabs__list"><button class="ui-tabs__tab" aria-selected="true">Uno<span id="probe" class="ui-tabs__indicator"></span></button></div></div>', 'Highlight'],
 	['the current link of a segmented navigation', '<nav class="ui-navigation-tabs ui-navigation-tabs--layout-segmented"><a id="probe" class="ui-navigation-tabs__link" href="#" aria-current="page">Uno</a></nav>', 'SelectedItem'],
-	['a pressed button', '<button id="probe" class="ui-button tone-neutral ui-variant-outline" aria-pressed="true">Uno</button>', 'SelectedItem'],
+	['a pressed button', '<button id="probe" class="ui-button ui-tone-neutral ui-variant-outline" aria-pressed="true">Uno</button>', 'SelectedItem'],
 	['the bar of a progress', '<div class="ui-progress ui-progress--size-md"><div id="probe" class="ui-progress__indicator" style="width: 40%"></div></div>', 'Highlight'],
 	['the current step', '<ol class="ui-steps ui-steps--size-md"><li class="ui-steps__item" data-status="current"><span id="probe" class="ui-steps__indicator">1</span></li></ol>', 'SelectedItem'],
 	['a bar of a list', '<ul class="ui-bar-list ui-bar-list--variant-solid"><li class="ui-bar-list__item"><span class="ui-bar-list__bar"><span id="probe" class="ui-bar-list__indicator" style="width: 40%"></span></span></li></ul>', 'Highlight'],
@@ -127,7 +127,7 @@ test('the shortcut of a menu item is at the end of the row in both directions', 
 
 test('a soft neutral control and the hover of a ghost one are seen on every neutral surface', async (context) => {
 	const surfaces = ['ui-surface-raised', 'ui-surface-neutral', '']
-	const page = await openSheets(context, ['light', 'dark'].map((theme) => surfaces.map((surface) => `<div data-theme="${theme}" class="${surface}" style="background-color: var(--ui-surface)"><span class="ui-variant-soft tone-neutral">Aa</span></div>`).join('')).join(''))
+	const page = await openSheets(context, ['light', 'dark'].map((theme) => surfaces.map((surface) => `<div data-theme="${theme}" class="${surface}" style="background-color: var(--ui-surface)"><span class="ui-variant-soft ui-tone-neutral">Aa</span></div>`).join('')).join(''))
 	const same = await page.locator('[data-theme] > span').evaluateAll((spans) => spans.filter((span) => globalThis.getComputedStyle(span).backgroundColor === globalThis.getComputedStyle(span.parentElement).backgroundColor).map((span) => `${span.parentElement.dataset.theme} ${span.parentElement.className}`))
 	assert.deepEqual(same, [])
 })

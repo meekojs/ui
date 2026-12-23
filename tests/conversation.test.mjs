@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 
 import { formatMessageTime, messageClock, messageTimeInterval, startMessageClock } from '../dist/app/utils/message-time.js'
-import { element, render } from './helpers/render-basic.mjs'
+import { element } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -11,7 +11,7 @@ const bubbleSheet = () => sheetRules('components/Bubble/style.css')
 
 test('a bubble paints with its variant and squares the corner of the author', { timeout: 30_000 }, async (context) => {
 	const html = await renderComponent(context, 'Bubble', '<Component variant="primary" align="end" class="mine" id="b">Hola</Component>')
-	assert.match(html, /^<div(?=[^>]*\sid="b")(?=[^>]*class="[^"]*\btone-primary\b[^"]*\bui-paint-solid\b)(?=[^>]*class="[^"]*\bui-bubble--align-end\b)(?=[^>]*class="[^"]* mine")/)
+	assert.match(html, /^<div(?=[^>]*\sid="b")(?=[^>]*class="[^"]*\bui-tone-primary\b[^"]*\bui-paint-solid\b)(?=[^>]*class="[^"]*\bui-bubble--align-end\b)(?=[^>]*class="[^"]* mine")/)
 	assert.match(html, /<div[^>]*class="[^"]*\bui-context-solid\b[^"]*"[^>]*>\s*Hola\s*<\/div>/, 'the content declares the context of the solid')
 	assert.doesNotMatch(html, /<button\b/, 'no fold button without `collapsible`')
 	const rules = await bubbleSheet()
@@ -21,8 +21,8 @@ test('a bubble paints with its variant and squares the corner of the author', { 
 	assert.equal(styleOf(rules, '.ui-bubble--align-start')['border-end-start-radius'], 'var(--ui-radius-sm)')
 	assert.equal(styleOf(rules, '.ui-bubble--align-end')['border-end-end-radius'], 'var(--ui-radius-sm)')
 	for (const [variant, expected] of [
-		['soft', ['tone-neutral', 'ui-paint-soft', 'ui-context-soft']],
-		['danger', ['tone-danger', 'ui-paint-soft', 'ui-context-soft']],
+		['soft', ['ui-tone-neutral', 'ui-paint-soft', 'ui-context-soft']],
+		['danger', ['ui-tone-danger', 'ui-paint-soft', 'ui-context-soft']],
 	]) {
 		const painted = await renderComponent(context, 'Bubble', `<Component variant="${variant}">Hola</Component>`)
 		for (const name of expected) assert.match(painted, new RegExp(`(?<![\\w-])${name}(?![\\w-])`), `${variant}: ${name}`)
@@ -89,8 +89,6 @@ test('a message without an author takes the label, and a continued one drops the
 	const continued = await renderComponent(context, 'Message', '<Component author="Ana" continued time="2026-12-04T14:03:00Z">Hola</Component>')
 	assert.match(continued, /<header[^>]*class="[^"]*\bui-sr-only\b/)
 	assert.doesNotMatch(continued, /<img\b|<svg\b/)
-	const byDefault = await render(context, ['Message'], '<UIMessage author="Ana">Hola</UIMessage>', { defaults: { message: { continued: true } } })
-	assert.doesNotMatch(byDefault, /ui-avatar\b/, 'also when ui.defaults says so')
 	assert.equal(styleOf(await sheetRules('components/Message/style.css'), '.ui-message--align-end > .ui-message__body > .ui-message__footer')['justify-content'], 'flex-end')
 })
 

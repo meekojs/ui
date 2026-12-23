@@ -127,7 +127,7 @@
 						</span>
 						<span
 							if:when="!snippets.item && item.featured"
-							class="ui-component ui-badge ui-variant-soft tone-primary ui-radius-full ui-navigation-tree__badge"
+							class="ui-component ui-badge ui-variant-soft ui-tone-primary ui-radius-full ui-navigation-tree__badge"
 						>
 							{props.featuredLabel ?? text.featured}
 						</span>

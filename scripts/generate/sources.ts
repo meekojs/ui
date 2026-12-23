@@ -67,8 +67,6 @@ export interface SourceComponent extends ComponentStyles {
 	readonly events: readonly SourceMember[]
 	/** The fields of the objects that the props take: `items.badge`. */
 	readonly fields: readonly string[]
-	/** The variants of its recipe without a declaration of their own, so without JSDoc. */
-	readonly undeclared: readonly string[]
 }
 
 /** The folders of components of each entry of the package that registers them; the main one has no name. */
@@ -175,26 +173,6 @@ export function describedDefault(description: string, editing: Editing, componen
 	return editing.control === 'select' || editing.control === 'boolean' || /^\d+$/.test(stated) ? fitting(stated, editing) : undefined
 }
 
-/** The `defaultVariants` of a recipe, `const x = defineTheme({ … })`, with those of the recipes it extends or spreads. */
-function variantDefaults(checker: ts.TypeChecker, recipe: ts.Node): Map<string, string> {
-	let symbol = checker.getSymbolAtLocation(recipe)
-	if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
-	const declaration = symbol?.valueDeclaration
-	const initializer = declaration && ts.isVariableDeclaration(declaration) ? declaration.initializer : undefined
-	const argument = initializer && ts.isCallExpression(initializer) ? initializer.arguments[0] : undefined
-	if (!argument || !ts.isObjectLiteralExpression(argument)) return new Map()
-	const property = (name: string): ts.Expression | undefined => argument.properties.filter(ts.isPropertyAssignment).find((entry) => entry.name.getText() === name)?.initializer
-	const extended = property('extend')
-	const defaults = extended ? variantDefaults(checker, extended) : new Map<string, string>()
-	const own = property('defaultVariants')
-	if (!own || !ts.isObjectLiteralExpression(own)) return defaults
-	for (const entry of own.properties) {
-		if (ts.isSpreadAssignment(entry) && ts.isPropertyAccessExpression(entry.expression)) for (const [name, value] of variantDefaults(checker, entry.expression.expression)) defaults.set(name, value)
-		else if (ts.isPropertyAssignment(entry)) defaults.set(entry.name.getText(), literalText(entry.initializer))
-	}
-	return defaults
-}
-
 /** The defaults of the shared props, the third argument of `look(props, defaults, { variant: 'soft' })`; the first call that has a prop gives its default. */
 function lookDefaults(source: ts.SourceFile): Map<string, string> {
 	const defaults = new Map<string, string>()
@@ -209,19 +187,6 @@ function lookDefaults(source: ts.SourceFile): Map<string, string> {
 		}
 	}
 	return defaults
-}
-
-/** Whether a component still paints with its recipe: then its variants and their defaults come from `theme.ts`. */
-const usesRecipe = (source: ts.SourceFile): boolean => source.statements.some((statement) => ts.isImportDeclaration(statement) && (statement.moduleSpecifier as ts.StringLiteral).text === './theme')
-
-/** The defaults of the recipes whose variants `theme.ts` publishes as `…ThemeProps = ThemeVariants<typeof x>`. */
-function recipeDefaults(checker: ts.TypeChecker, themeProps: readonly ts.Symbol[]): Map<string, string> {
-	return new Map(
-		themeProps
-			.flatMap((symbol) => symbol.getDeclarations() ?? [])
-			.flatMap((declaration) => (ts.isTypeAliasDeclaration(declaration) && ts.isTypeReferenceNode(declaration.type) ? (declaration.type.typeArguments ?? []) : []))
-			.flatMap((argument) => (ts.isTypeQueryNode(argument) ? [...variantDefaults(checker, argument.exprName)] : [])),
-	)
 }
 
 /** The models of a component, `defineModel<T>(name?, { default })`. */
@@ -408,6 +373,21 @@ function typeText(checker: ts.TypeChecker, type: ts.Type, declaration: ts.Declar
 	return written ?? members.map((member) => checker.typeToString(member, undefined, ts.TypeFormatFlags.NoTruncation)).join(' | ')
 }
 
+/** The parts of `ui` in the order that `UIParts<'base' | …>` or `UIPartProps<…>` writes them: the checker gives them in one of its own. */
+function inPartOrder(checker: ts.TypeChecker, slots: readonly string[], symbol: ts.Symbol): string[] {
+	const order: string[] = []
+	const visit = (node: ts.Node): void => {
+		if ((ts.isTypeReferenceNode(node) || ts.isExpressionWithTypeArguments(node)) && /^UIPart(?:s|Props)$/.test(ts.isTypeReferenceNode(node) ? node.typeName.getText() : node.expression.getText())) {
+			const parts = node.typeArguments![0]!
+			for (const part of inWrittenOrder(checker, definedTypes(checker.getTypeFromTypeNode(parts)), parts)) if (part.isStringLiteral()) order.push(part.value)
+		}
+		ts.forEachChild(node, visit)
+	}
+	for (const declaration of symbol.getDeclarations() ?? []) visit(declaration)
+	const position = (slot: string): number => (order.includes(slot) ? order.indexOf(slot) : order.length)
+	return [...slots].sort((left, right) => position(left) - position(right))
+}
+
 /** Whether a declaration only says that the prop cannot be given: `size?: never`. */
 const forbidsProp = (declaration: ts.Declaration): boolean => ts.isPropertySignature(declaration) && /^(?:never|undefined)$/.test(declaration.type?.getText() ?? '')
 
@@ -449,7 +429,7 @@ function createSourceProgram(files: readonly ComponentFile[]): ts.Program {
 	host.fileExists = (name) => scripts.has(name) || fileExists.call(host, name)
 	host.readFile = (name) => scripts.get(name) ?? readFile.call(host, name)
 	host.getSourceFile = (name, language, ...rest) => (scripts.has(name) ? ts.createSourceFile(name, scripts.get(name)!, language, true, ts.ScriptKind.TS) : getSourceFile.call(host, name, language, ...rest))
-	const typeFiles = files.flatMap(({ path }) => ['types.ts', 'theme.ts'].map((name) => path.replace(/Index\.meeko$/, name))).filter((file) => existsSync(file))
+	const typeFiles = files.map(({ path }) => path.replace(/Index\.meeko$/, 'types.ts')).filter((file) => existsSync(file))
 	return ts.createProgram([`${root}/src/runtime.ts`, ...typeFiles, ...scripts.keys()], { ...options, noEmit: true }, host)
 }
 
@@ -469,14 +449,12 @@ export function readComponents(): Record<string, SourceComponent> {
 		// The props type lives in the types.ts beside the component, even if the runtime entry does not export it, or comes from that entry.
 		const symbol = beside('types.ts').get(`${name}Props`) ?? runtime.get(`${name}Props`)
 		if (!symbol) throw new Error(`${name}: neither its types.ts nor @meekojs/ui/runtime export ${name}Props`)
-		const type = checker.getDeclaredTypeOfSymbol(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
+		const declared = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+		const type = checker.getDeclaredTypeOfSymbol(declared)
 		const script = program.getSourceFile(`${path}.ts`)!
 		const defaults = propDefaults(checker, script)
-		const themeProps = usesRecipe(script) ? [...beside('theme.ts').values()].filter((exported) => exported.name.endsWith('ThemeProps')) : []
-		const variants = new Set(themeProps.flatMap((exported) => checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(exported)).map((variant) => variant.name)))
-		const look = new Map([...recipeDefaults(checker, themeProps), ...lookDefaults(script)])
+		const look = lookDefaults(script)
 		const props: SourceProp[] = []
-		const undeclared: string[] = []
 		const objects: Array<{ readonly name: string; readonly type: ts.Type }> = []
 		let slots: string[] = []
 		let attributes = false
@@ -485,8 +463,7 @@ export function readComponents(): Record<string, SourceComponent> {
 			// The alternatives of a union that forbid a prop declare it as `never`: the one that takes it says its type.
 			const declaration = declarations.find((own) => !forbidsProp(own)) ?? declarations[0]
 			if (!declaration) {
-				if (variants.has(property.name)) undeclared.push(property.name)
-				else attributes = true
+				attributes = true
 				continue
 			}
 			const propertyType = checker.getTypeOfSymbol(property)
@@ -515,17 +492,16 @@ export function readComponents(): Record<string, SourceComponent> {
 				...(shape ? { shape } : {}),
 			})
 		}
-		const notes = paragraphs(withoutLinks(ts.displayPartsToString(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol).getDocumentationComment(checker) : symbol.getDocumentationComment(checker))))
+		const notes = paragraphs(withoutLinks(ts.displayPartsToString(declared.getDocumentationComment(checker))))
 		const component = {
 			...(module ? { module } : {}),
 			...(notes ? { notes } : {}),
 			props,
-			...componentStyles(name, path, slots),
+			...componentStyles(name, path, inPartOrder(checker, slots, declared)),
 			attributes,
 			models: componentModels(checker, script),
 			snippets: componentMembers(checker, script, 'defineSnippets'),
 			events: componentMembers(checker, script, 'defineEmits'),
-			undeclared,
 		}
 		return { name, objects, component }
 	})

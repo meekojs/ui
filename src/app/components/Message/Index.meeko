@@ -27,7 +27,7 @@
 	const mounted = signal(false)
 
 	const side = computed(() => align ?? theme.defaults?.align ?? 'start')
-	const following = computed(() => continued ?? theme.defaults?.continued ?? false)
+	const following = computed(() => continued ?? false)
 	const hasAvatar = computed(() => Boolean(snippets.avatar) || Boolean(author) || Boolean(avatar))
 	const hasFooter = computed(() => Boolean(status) || Boolean(snippets.footer) || Boolean(snippets.actions))
 	const dateTime = computed(() => (time === undefined ? undefined : messageDateTime(time)))
@@ -100,7 +100,7 @@
 				<span
 					if:when="status"
 					bind:data-status="status"
-					bind:class="['ui-message__status', status === 'failed' && 'tone-danger', theme.ui.status]"
+					bind:class="['ui-message__status', status === 'failed' && 'ui-tone-danger', theme.ui.status]"
 					>{text[status ?? 'sent']}</span
 				>
 				<render

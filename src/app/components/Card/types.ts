@@ -71,7 +71,7 @@ export type UICardProps = Omit<ElementAttributes<'section'>, 'class' | 'title'> 
 			 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la card
 			 * es un sólido de ese color, con el texto que más contraste le da, y su contenido toma colores
 			 * derivados de él. Gana a `variant` y `color`, que no pintan el fondo. Va en
-			 * `--ui-surface-source`: la card se pinta como `variant="solid"` con el tono `tone-custom`. En un
+			 * `--ui-surface-source`: la card se pinta como `variant="solid"` con el tono `ui-tone-custom`. En un
 			 * contenedor propio, la clase `ui-surface` con la misma variable.
 			 *
 			 * @since 1.15.0

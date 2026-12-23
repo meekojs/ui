@@ -1,4 +1,4 @@
-/* A track and the bar that fills it, with steps of the tone of its color. The keyframes are in styles/feedback.css. */
+/* A track and the bar that fills it, with steps of the tone of its color. */
 @layer ui.components {
 	.ui-progress {
 		display: block;
@@ -60,5 +60,15 @@
 			animation: none;
 			width: 100%;
 		}
+	}
+}
+
+/* From outside the start of the track to outside its end: the bar is up to half of the track, so 250 % of it crosses the whole. */
+@keyframes ui-progress-slide {
+	from {
+		translate: -100% 0;
+	}
+	to {
+		translate: 250% 0;
 	}
 }

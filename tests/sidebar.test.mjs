@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { sidebarTheme } from '../dist/app/theme/index.js'
 import { icons as builtinIcons } from '../dist/app/utils/icons.js'
 import { offcanvasSidebarHint } from '../dist/app/utils/navigation.js'
 import { validateDefaults } from '../dist/defaults.js'
@@ -178,14 +177,14 @@ test('UISidebar `item` and `trigger` snippets replace the inside of the item and
 	assert.doesNotMatch(html, /aria-label="Abrir la barra lateral"/)
 })
 
-test('UISidebar: ui.defaults, the recipe and the messages', async () => {
+test('UISidebar: ui.defaults, and what the side and the rail change', async (context) => {
 	assert.doesNotThrow(() => validateDefaults({ sidebar: { class: 'x', ui: { link: 'y' } } }))
-	assert.ok(sidebarTheme().base().includes('sticky'))
-	const rail = sidebarTheme({ collapsed: true, collapsible: 'icon' })
-	assert.ok(rail.label().includes('sr-only'))
-	assert.ok(rail.badge().includes('hidden'))
-	assert.ok(!sidebarTheme({ collapsed: true, collapsible: 'none' }).label().includes('sr-only'))
-	assert.ok(sidebarTheme({ side: 'end' }).base().includes('order-last'))
+	assert.equal(styleOf(rules, '.ui-sidebar').position, 'sticky')
+	assert.equal(styleOf(rules, '.ui-sidebar--side-end').order, '9999')
+	assert.equal(styleOf(rules, '.ui-sidebar__badge--rail').display, 'none')
+	const label = async (props) => classes(tag(await renderComponent(context, 'Sidebar', `<Component bind:groups="groups" bind:collapsed="true" ${props} />`, { script }), /class="[^"]*\bui-sidebar__label\b/))
+	assert.ok((await label('collapsible="icon"')).includes('ui-sr-only'))
+	assert.ok(!(await label('collapsible="none"')).includes('ui-sr-only'))
 })
 
 const nested = `
@@ -261,8 +260,6 @@ test('UISidebar `bar` false: no button in the row and nothing of the sidebar the
 	assert.ok(!classes(root).includes('ui-sidebar--bar'))
 	assert.equal(narrow('.ui-sidebar:not(.ui-sidebar--bar) > .ui-sidebar__bar').display, 'contents')
 	assert.equal(narrow('.ui-sidebar.ui-sidebar.ui-sidebar:not(.ui-sidebar--bar)').display, 'contents')
-	assert.ok(sidebarTheme({ bar: false }).base().includes('max-sidebar:contents'))
-	assert.ok(!sidebarTheme().base().includes('max-sidebar:contents'))
 })
 
 test('an item of UISidebar that opens a new tab carries a notice for screen readers', async (context) => {

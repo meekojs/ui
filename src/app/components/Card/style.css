@@ -25,19 +25,19 @@
 	 * A neutral card holds content and reads the colors of its context, not the neutral scale of its treatment: the
 	 * ones `ui.tokens` sets on the page, and those of a colored surface around an outline or glass card.
 	 */
-	.ui-card.tone-neutral:is(.ui-variant-surface, .ui-variant-soft, .ui-variant-outline, .ui-variant-subtle, .ui-variant-glass) {
+	.ui-card.ui-tone-neutral:is(.ui-variant-surface, .ui-variant-soft, .ui-variant-outline, .ui-variant-subtle, .ui-variant-glass) {
 		color: var(--ui-foreground);
 
 		> .ui-card__header > .ui-card__description {
 			color: var(--ui-foreground-muted);
 		}
 	}
-	.ui-card.tone-neutral.ui-variant-surface {
+	.ui-card.ui-tone-neutral.ui-variant-surface {
 		border-color: var(--ui-border);
 		background-color: var(--ui-surface);
 	}
 	/* A neutral soft card is the hovered control of its context. */
-	.ui-card.tone-neutral.ui-variant-soft {
+	.ui-card.ui-tone-neutral.ui-variant-soft {
 		background-color: var(--ui-control-hover);
 	}
 	/* An app rule such as `.page p { color }` would leave the text of a solid unreadable. */
@@ -132,7 +132,7 @@
 	.ui-card--actions-below > .ui-card__header > .ui-card__actions {
 		padding-block-start: var(--ui-space-1-5);
 	}
-	/* The width is `--container-card-narrow` of theme.css: a container query takes no variable. */
+	/* Narrow: the actions go under the title. A container query takes no variable. */
 	@container (width < 24rem) {
 		.ui-card--actions-auto > .ui-card__header > .ui-card__actions {
 			grid-row: auto;

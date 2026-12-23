@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { dateRangeTheme } from '../dist/app/components/DateRange/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
@@ -99,8 +98,11 @@ test('a row is as tall as a control of its size, and the box of a checkbox, the 
 	assert.equal(styleOf(slider, '.ui-slider.ui-size-xs')['--ui-slider-track'], 'var(--ui-space-0-5)')
 })
 
-test('the legend and the labels of a UIDateRange scale with its size', () => {
-	assert.ok(dateRangeTheme({ size: 'sm' }).fieldLabel().includes('text-xs/[inherit]') && dateRangeTheme({ size: 'xl' }).legend().includes('text-base/[inherit]'))
+test('the legend and the labels of a UIDateRange scale with its size', async () => {
+	const sheet = await sheetRules('components/DateRange/style.css')
+	const text = (sizes, part) => styleOf(sheet, `.ui-date-range:is(${sizes}) .ui-date-range__${part}`)['font-size']
+	assert.equal(text('.ui-size-xs, .ui-size-sm', 'field-label'), 'var(--ui-font-size-xs)')
+	assert.equal(text('.ui-size-lg, .ui-size-xl', 'legend'), 'var(--ui-font-size-md)')
 })
 
 test('ui.defaults takes the size of the controls and rejects another', () => {

@@ -93,7 +93,7 @@
 				if:when="control.message.value"
 				role="alert"
 				bind:id="control.messageId.value"
-				bind:class="['ui-checkbox__error ui-choice__error ui-field-error tone-danger', theme.ui.error]"
+				bind:class="['ui-checkbox__error ui-choice__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>
 				{control.message.value}
 			</span>

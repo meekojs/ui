@@ -39,7 +39,7 @@
 	const opener = `${buttonClass} ui-button--icon ui-trace__opener ${look({}, undefined, { variant: 'ghost', color: 'neutral', size: 'xs', radius: 'md' })}`
 
 	/** The tone of the marker of each status; a pending step and one without status are neutral. */
-	const tones = { running: 'tone-primary', done: 'tone-success', error: 'tone-danger' } as const
+	const tones = { running: 'ui-tone-primary', done: 'ui-tone-success', error: 'ui-tone-danger' } as const
 
 	/** What the template needs of each step: its status as text, the glyph of its marker, its destination and its colors. */
 	const rows = computed(() =>
@@ -124,7 +124,7 @@
 						>
 							<summary bind:class="['ui-trace__summary ui-focus-ring', theme.ui.summary]">
 								<span class="ui-trace__heading">
-									<span bind:class="['ui-trace__title', row.status === 'error' && 'tone-danger', theme.ui.title]">
+									<span bind:class="['ui-trace__title', row.status === 'error' && 'ui-tone-danger', theme.ui.title]">
 										{row.item.title}
 										<span
 											if:when="row.spoken"
@@ -178,7 +178,7 @@
 						</div>
 					</div>
 					<template if:when="!row.foldable">
-						<p bind:class="['ui-trace__title', row.status === 'error' && 'tone-danger', theme.ui.title]">
+						<p bind:class="['ui-trace__title', row.status === 'error' && 'ui-tone-danger', theme.ui.title]">
 							<ItemLink
 								if:when="row.linked"
 								bind:link="row.link"

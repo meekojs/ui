@@ -29,10 +29,10 @@ const readBar = (page) =>
 	page.evaluate(() => {
 		const root = globalThis.document.documentElement
 		const style = globalThis.getComputedStyle(root, '::before')
-		return { state: root.getAttribute('data-meeko-ui-navigation-progress'), opacity: Number(style.opacity), scale: style.scale === 'none' ? 1 : Number.parseFloat(style.scale), color: style.backgroundColor }
+		return { state: root.getAttribute('data-ui-navigation-progress'), opacity: Number(style.opacity), scale: style.scale === 'none' ? 1 : Number.parseFloat(style.scale), color: style.backgroundColor }
 	})
 
-const waitForState = (page, state) => page.waitForFunction((expected) => globalThis.document.documentElement.getAttribute('data-meeko-ui-navigation-progress') === expected, state)
+const waitForState = (page, state) => page.waitForFunction((expected) => globalThis.document.documentElement.getAttribute('data-ui-navigation-progress') === expected, state)
 
 /** Holds the requests that match until the test answers them. */
 async function hold(page, matches) {

@@ -1,7 +1,7 @@
 import type { ComponentArgs, ComponentName, ReadonlySignal, ResolvedComponent } from '@meekojs/meeko'
 
 import type { UIPartProps } from '../../types/theme'
-import type { UIButtonColor } from '../Button/theme'
+import type { UIButtonColor } from '../Button/types'
 
 /** Nombres de componentes de aplicación que pueden abrirse como modales. */
 export type ModalName = Extract<ComponentName, `Modal${string}`>

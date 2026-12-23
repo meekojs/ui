@@ -125,7 +125,7 @@ const painted = (stage, overlay) =>
 		if (!overlay) return [...body.querySelectorAll('[data-stage] *')].filter(shows).length
 		// The host of the notices is a popover that is always open: what counts is what it holds.
 		const layers = [...body.querySelectorAll('dialog[open], [popover]:popover-open')].flatMap((layer) => (layer.getAttribute('aria-live') ? [...layer.children] : [layer]))
-		return [...layers, ...body.querySelectorAll('[data-stage] [role=alert], [data-stage] [data-meeko-ui-toast]')].filter(shows).length
+		return [...layers, ...body.querySelectorAll('[data-stage] [role=alert], [data-stage] [data-ui-toast]')].filter(shows).length
 	}, overlay)
 
 async function checkComponent({ name, demo, slug }, page, problems) {

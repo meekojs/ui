@@ -77,7 +77,7 @@ test('UIToggleGroup renders a labelled group of aria-pressed buttons, with the m
 	// Before hydrating every item enters the Tab order: the roving tabindex needs the script.
 	assert.ok(buttons.every((button) => attribute(button, 'tabindex') === undefined))
 	// An item has the look of a UIToggle: that of UIButton, outline by default.
-	for (const name of ['ui-button', 'ui-variant-outline', 'tone-neutral', 'ui-toggle-group__item']) assert.ok(classes(buttons[0]).includes(name), name)
+	for (const name of ['ui-button', 'ui-variant-outline', 'ui-tone-neutral', 'ui-toggle-group__item']) assert.ok(classes(buttons[0]).includes(name), name)
 })
 
 test('UIToggleGroup names an iconOnly item with its label', async (context) => {
@@ -124,5 +124,5 @@ test('the underline variant of UIToggleGroup marks the chosen item with a line a
 		[[item, 'transparent']],
 	)
 	assert.equal(styleOf(sheet, `${item}[aria-pressed='true']`)['border-block-end-color'], 'var(--ui-tone-9)')
-	assert.equal(styleOf(sheet, `${item}[aria-pressed='true'].tone-neutral`)['border-block-end-color'], 'var(--ui-accent-9)')
+	assert.equal(styleOf(sheet, `${item}[aria-pressed='true'].ui-tone-neutral`)['border-block-end-color'], 'var(--ui-accent-9)')
 })

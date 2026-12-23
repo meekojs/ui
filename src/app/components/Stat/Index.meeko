@@ -76,7 +76,7 @@
 		>
 			<span
 				if:when="change.value"
-				bind:class="['ui-stat__delta', tone.value !== 'neutral' && `tone-${tone.value}`, theme.ui.delta]"
+				bind:class="['ui-stat__delta', tone.value !== 'neutral' && `ui-tone-${tone.value}`, theme.ui.delta]"
 			>
 				<Icon
 					size="sm"

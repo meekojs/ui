@@ -56,9 +56,9 @@ test('iconPath: a name of the package gives its stroke, a stroke goes as it is a
 test('UIMenu: a danger or auto item is a tone with its steps, a neutral one reads the context', async (context) => {
 	const html = await page(context, `<UIMenu open bind:items="[{ label: 'A' }, { label: 'B', color: 'danger' }, { label: 'C', color: 'auto' }, { separator: true }]" />`)
 	const [plain, danger, auto] = [...html.matchAll(/<button[^>]*role="menuitem"[^>]*>/g)].map(([tag]) => /class="([^"]*)"/.exec(tag)[1].split(' '))
-	assert.ok(!plain.some((name) => name.startsWith('tone-') || name === 'ui-menu__item--tinted'))
-	assert.ok(danger.includes('tone-danger') && danger.includes('ui-menu__item--tinted'))
-	assert.ok(auto.includes('tone-auto') && auto.includes('ui-menu__item--tinted'))
+	assert.ok(!plain.some((name) => name.startsWith('ui-tone-') || name === 'ui-menu__item--tinted'))
+	assert.ok(danger.includes('ui-tone-danger') && danger.includes('ui-menu__item--tinted'))
+	assert.ok(auto.includes('ui-tone-auto') && auto.includes('ui-menu__item--tinted'))
 	const rules = await sheetRules('components/Menu/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-menu__item--tinted').color, 'var(--ui-tone-11)')

@@ -215,7 +215,7 @@ const scrollPage = (layout, attributes) => `<template>
 			<div style="height: 150vh"></div>
 			<UIContainer as="section" id="destino" aria-labelledby="destino-titulo" data-section="destino"><h2 id="destino-titulo">Destino</h2></UIContainer>
 			<div style="height: 150vh"></div>
-			<p class="sr-only">Texto para el lector de pantalla</p>
+			<p class="ui-sr-only">Texto para el lector de pantalla</p>
 		</UIPage>
 	</UILayout${layout}>
 </template>
@@ -231,8 +231,7 @@ export async function createNavigationApp(context) {
 		'meeko.config.mjs': `export default ${JSON.stringify(config)}\n`,
 		'public/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>',
 		'app/app.meeko': '<template><UIApp><MeekoOutlet /></UIApp></template>\n',
-		// The app compiles the entry of UI with its Tailwind: without it the components have no styles.
-		'app/styles/main.css': "@import 'tailwindcss';\n@import '@meekojs/ui';\n",
+		'app/styles/main.css': '.fills { flex: 1; min-height: 0; }\n',
 		'app/pages/index.meeko': showcase,
 		'app/pages/index.route.ts': route(),
 		'app/pages/dashboard.meeko': dashboard,
@@ -298,8 +297,8 @@ export async function createNavigationApp(context) {
 		'app/pages/scroll-flush.meeko': `<template>
 	<UILayoutDashboard scroll="main" flush>
 		<snippet name="header"><strong>Panel</strong></snippet>
-		<UIPage class="flex min-h-0 flex-1 flex-col">
-			<UISplitView listLabel="Lista" detailLabel="Detalle" class="min-h-0 flex-1">
+		<UIPage fill>
+			<UISplitView listLabel="Lista" detailLabel="Detalle" class="fills">
 				<snippet name="list">Lista</snippet>
 				<snippet name="detail"><div style="height: 200vh">Contenido largo</div></snippet>
 			</UISplitView>
@@ -356,7 +355,7 @@ export async function createNavigationApp(context) {
 					name="item"
 					params="message"
 				>
-					<p>{message.text} <span class="sr-only">enviado</span></p>
+					<p>{message.text} <span class="ui-sr-only">enviado</span></p>
 				</snippet>
 			</UIMessageScroller>
 		</UIPage>

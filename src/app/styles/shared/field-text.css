@@ -1,4 +1,4 @@
-/* The texts under a control: its help and its error, which goes with `tone-danger`. */
+/* The texts under a control: its help and its error, which goes with `ui-tone-danger`. */
 @layer ui.pieces {
 	.ui-field-help,
 	.ui-field-error {

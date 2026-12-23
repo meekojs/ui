@@ -12,7 +12,7 @@
 	const theme = uiTheme('diff', () => props)
 
 	const text = uiMessages().diff
-	const toneOf: Readonly<Partial<Record<UIDiffLineKind, string>>> = { add: 'tone-success', remove: 'tone-danger' }
+	const toneOf: Readonly<Partial<Record<UIDiffLineKind, string>>> = { add: 'ui-tone-success', remove: 'ui-tone-danger' }
 
 	/** The lines of a unified diff, each with its kind for the colors and the screen reader. */
 	const lines = computed(() => {

@@ -16,11 +16,11 @@
 	const boundary = props.content.boundary
 </script>
 
-<!-- `data-meeko-ui-content-status` is what the body keeps in sight while it hides its content (theme/base/covered). -->
+<!-- `data-ui-content-status` is what the body keeps in sight while it hides its content (styles/shared/covered.css). -->
 <template>
 	<div
 		if:when="boundary.loading.value"
-		data-meeko-ui-content-status
+		data-ui-content-status
 		bind:role="props.loading ? 'status' : undefined"
 	>
 		<render
@@ -31,7 +31,7 @@
 	</div>
 	<div
 		if:when="boundary.error.value"
-		data-meeko-ui-content-status
+		data-ui-content-status
 	>
 		<render
 			if:when="props.error"

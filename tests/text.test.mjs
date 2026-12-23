@@ -42,7 +42,7 @@ test('UIText color, weight, font, align, wrap and truncate each add their class,
 	const text = element(html, 'p')
 	for (const name of ['ui-text--color-muted', 'ui-text--weight-semibold', 'ui-text--font-display', 'ui-text--align-center', 'ui-text--wrap-balance', 'ui-text--truncate', 'mine']) assert.ok(text.classes.includes(name), name)
 	const tone = element(await page(context, '<UIText color="danger">x</UIText>'), 'span')
-	for (const name of ['tone-danger', 'ui-text--color-tone']) assert.ok(tone.classes.includes(name), name)
+	for (const name of ['ui-tone-danger', 'ui-text--color-tone']) assert.ok(tone.classes.includes(name), name)
 	const rules = await sheetRules('components/Text/style.css')
 	assert.ok(underApp(rules), 'a utility of the consumer replaces them')
 	assert.equal(styleOf(rules, '.ui-text--color-tone').color, 'var(--ui-tone-11)')

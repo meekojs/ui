@@ -65,14 +65,14 @@ test('a counter without badgeColor takes the color of ui.defaults.badge, and bad
 	const defaults = { badge: { color: 'primary' } }
 	validateDefaults(defaults)
 	const [own, colored] = badges(await render(context, template, defaults))
-	assert.ok(own.includes('ui-badge') && own.includes('tone-primary') && own.includes('ui-variant-soft') && !own.includes('tone-neutral'), own.join(' '))
-	assert.ok(colored.includes('tone-success') && colored.includes('ui-variant-soft') && !colored.includes('tone-primary'), colored.join(' '))
+	assert.ok(own.includes('ui-badge') && own.includes('ui-tone-primary') && own.includes('ui-variant-soft') && !own.includes('ui-tone-neutral'), own.join(' '))
+	assert.ok(colored.includes('ui-tone-success') && colored.includes('ui-variant-soft') && !colored.includes('ui-tone-primary'), colored.join(' '))
 })
 
 test('without ui.defaults a counter without badgeColor is neutral, the default of UIBadge', async (context) => {
 	const [own] = badges(await render(context, template))
 	// The neutral soft badge reads the context: the page is the semantic tokens.
-	assert.ok(own.includes('ui-badge') && own.includes('ui-variant-soft') && own.includes('tone-neutral'), own.join(' '))
-	const neutral = styleOf(await sheetRules('components/Badge/style.css'), '.ui-badge.ui-variant-soft.tone-neutral')
+	assert.ok(own.includes('ui-badge') && own.includes('ui-variant-soft') && own.includes('ui-tone-neutral'), own.join(' '))
+	const neutral = styleOf(await sheetRules('components/Badge/style.css'), '.ui-badge.ui-variant-soft.ui-tone-neutral')
 	assert.deepEqual([neutral['background-color'], neutral.color], ['var(--ui-control)', 'var(--ui-foreground-muted)'])
 })

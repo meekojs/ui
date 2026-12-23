@@ -220,7 +220,7 @@ const explicitPage = `<script lang="ts">
 	<main style="padding: 16px; display: grid; gap: 12px;">
 		<ExplicitProbes id="page" />
 		<UICard each:of="cards" each:as="card" each:key="card.id" bind:variant="card.variant" bind:color="card.color" bind:title="card.id"><ExplicitProbes bind:id="card.id" /></UICard>
-		<div each:of="colors" each:as="color" each:key="color" bind:class="'tone-' + color + ' ui-surface-solid'" style="padding: 12px;"><ExplicitProbes bind:id="'bare-solid-' + color" /></div>
+		<div each:of="colors" each:as="color" each:key="color" bind:class="'ui-tone-' + color + ' ui-surface-solid'" style="padding: 12px;"><ExplicitProbes bind:id="'bare-solid-' + color" /></div>
 	</main>
 </template>
 `

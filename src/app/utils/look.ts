@@ -27,7 +27,7 @@ export interface UILook {
 /** El principio de la clase de cada prop. El color declara un tono: por eso su clase no se llama como la prop. */
 const prefixes: Readonly<Record<keyof UILook, string>> = {
 	variant: 'ui-variant-',
-	color: 'tone-',
+	color: 'ui-tone-',
 	size: 'ui-size-',
 	radius: 'ui-radius-',
 	elevation: 'ui-elevation-',
@@ -37,7 +37,7 @@ const prefixes: Readonly<Record<keyof UILook, string>> = {
 type LookSource<K extends PropertyKey> = { readonly [Key in K]?: unknown } | undefined
 
 /**
- * Las clases de las props compartidas de un elemento: `ui-variant-soft tone-neutral ui-radius-full`. De cada una gana
+ * Las clases de las props compartidas de un elemento: `ui-variant-soft ui-tone-neutral ui-radius-full`. De cada una gana
  * la de la instancia, después la de `ui.defaults` y al final la de `base`.
  *
  * @param props - Las props de la instancia.

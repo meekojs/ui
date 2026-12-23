@@ -8,7 +8,7 @@
 
 	import { uiTheme } from '../../utils/defaults'
 
-	// `width` and `gutter` have no default here: <UIContainer>'s recipe (`containerTheme`) gives them.
+	// `width` and `gutter` have no default here: <UIContainer> gives them.
 	// The other attributes (`id`, `aria-*`, `data-theme`…) go to the root.
 	const { as, padding, width, gutter, variant, surface, divided, offsetHeader, headingId, 'aria-labelledby': labelledby, class: ownClass, ui: ownUi, ...rest } = defineProps<UISectionProps>({ as: 'section', padding: 'md', variant: 'plain', divided: false })
 
@@ -21,7 +21,7 @@
 
 	const tag = computed(() => as)
 	/** What each variant adds, unless `surface` takes over: `muted` and `accent` are surfaces of the package, `inverse` one of the color of the text. */
-	const variants = { plain: '', muted: 'ui-surface-neutral', accent: 'tone-primary ui-surface-solid', inverse: 'ui-surface ui-section--variant-inverse' } as const
+	const variants = { plain: '', muted: 'ui-surface-neutral', accent: 'ui-tone-primary ui-surface-solid', inverse: 'ui-surface ui-section--variant-inverse' } as const
 	const classes = computed(() => ['ui-component ui-section', `ui-section--padding-${padding}`, `ui-section--offset-header-${offsetHeader ?? 'auto'}`, divided && 'ui-section--divided', surface ? 'ui-surface' : variants[variant], theme.ui.base, theme.class])
 </script>
 

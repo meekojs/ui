@@ -54,8 +54,8 @@ test('UIStat with a change formats it in the locale, with its arrow, its tone an
 	assert.deepEqual([kpi['container-type'], kpi['contain-intrinsic-inline-size']], ['inline-size', 'var(--ui-stat-intrinsic-width)'])
 	const [, change] = definitions(html)
 	assert.ok(change.classes.includes('ui-stat__change'))
-	assert.match(change.content, /<span class="ui-stat__delta tone-success">/, 'up is good by default: step 11 of its tone, adapted on a colored surface')
-	assert.equal(styleOf(rules, '.ui-stat__delta:is(.tone-success, .tone-danger)').color, 'var(--ui-tone-11)')
+	assert.match(change.content, /<span class="ui-stat__delta ui-tone-success">/, 'up is good by default: step 11 of its tone, adapted on a colored surface')
+	assert.equal(styleOf(rules, '.ui-stat__delta:is(.ui-tone-success, .ui-tone-danger)').color, 'var(--ui-tone-11)')
 	assert.doesNotMatch(change.content, /--ui-status-text/, 'no token of its own: the tone is adapted to the surface')
 	assert.match(change.content, new RegExp(`<path d="${icons.arrowUp}"`))
 	assert.match(change.content, /<span aria-hidden="true">\+12,5\u00a0%<\/span>/)
@@ -64,11 +64,11 @@ test('UIStat with a change formats it in the locale, with its arrow, its tone an
 
 	// Down is bad, unless down is good; zero is neutral, with the arrow to the end of the line.
 	const down = await render(context, '<UIStat label="Conversión" value="3 %" bind:change="-3" />')
-	assert.match(down, /ui-stat__delta tone-danger/)
+	assert.match(down, /ui-stat__delta ui-tone-danger/)
 	assert.match(down, new RegExp(`<path d="${icons.arrowDown}"`))
 	assert.match(down, /<span aria-hidden="true">-3\u00a0%<\/span><span class="ui-sr-only">Baja 3\u00a0%<\/span>/)
 	const faster = await render(context, '<UIStat label="Tiempo de respuesta" value="180 ms" bind:change="-12" good="down" changeFormat="number" />')
-	assert.match(faster, /ui-stat__delta tone-success/)
+	assert.match(faster, /ui-stat__delta ui-tone-success/)
 	assert.match(faster, /<span aria-hidden="true">-12<\/span><span class="ui-sr-only">Baja 12<\/span>/)
 	const flat = await render(context, '<UIStat label="Errores" value="0" bind:change="0" />')
 	assert.match(flat, /<span class="ui-stat__delta">/, 'the neutral one is the text')
@@ -100,10 +100,10 @@ test('UIStat with a null change says there is nothing to compare with: a dash wi
 
 test('UIStat takes a change already formatted, whose sign gives the direction, and changeDirection when it does not', async (context) => {
 	const html = await render(context, '<UIStat label="Pedidos" value="320" change="−8 pedidos" />')
-	assert.match(html, /ui-stat__delta tone-danger/)
+	assert.match(html, /ui-stat__delta ui-tone-danger/)
 	assert.match(html, /<span aria-hidden="true">−8 pedidos<\/span><span class="ui-sr-only">Baja 8 pedidos<\/span>/)
 	const unsigned = await render(context, '<UIStat label="Puesto" value="3.º" change="2 puestos" changeDirection="down" good="down" />')
-	assert.match(unsigned, /ui-stat__delta tone-success/)
+	assert.match(unsigned, /ui-stat__delta ui-tone-success/)
 	assert.match(unsigned, /<span class="ui-sr-only">Baja 2 puestos<\/span>/)
 })
 
@@ -141,13 +141,13 @@ test('UIStat draws its trend with a sparkline beside the value, in the tone of t
 	assert.deepEqual([beside['grid-column-start'], beside.width], ['2', 'var(--ui-stat-trend-width)'])
 	assert.equal(narrow('.ui-stat--trend > .ui-stat__trend').declarations['grid-column'], '1 / -1', 'below the narrow size of the container, a row of its own')
 	const svg = element(html, 'svg role="img"')
-	assert.ok(svg.classes.includes('tone-danger') && svg.classes.includes('ui-sparkline--color-tone'), 'the color of the change')
+	assert.ok(svg.classes.includes('ui-tone-danger') && svg.classes.includes('ui-sparkline--color-tone'), 'the color of the change')
 	assert.equal(svg.attributes['aria-label'], 'Tendencia: mínimo 3, máximo 8, último 8')
 	assert.match(html, /<path d="M[^"]+Z" class="ui-sparkline__area/, 'the area under the line')
 	assert.equal(narrow('.ui-stat--kpi > .ui-stat__value').declarations['font-size'], 'var(--ui-font-size-xl)', 'a smaller value in compact mode')
 	// Without a change, the accent; with trendLabel, a name of its own.
 	const accent = await render(context, '<UIStat label="Visitas" bind:value="1400" bind:trend="[1, 2]" trendLabel="Visitas de la semana, al alza" />')
-	assert.ok(element(accent, 'svg role="img"').classes.includes('tone-primary') && element(accent, 'svg role="img"').classes.includes('ui-sparkline--color-tone'))
+	assert.ok(element(accent, 'svg role="img"').classes.includes('ui-tone-primary') && element(accent, 'svg role="img"').classes.includes('ui-sparkline--color-tone'))
 	assert.equal(element(accent, 'svg role="img"').attributes['aria-label'], 'Visitas de la semana, al alza')
 })
 
@@ -174,7 +174,7 @@ test('UISparkline is an image named by a summary of its series, as wide as its c
 
 	const custom = await render(context, '<UISparkline bind:values="[]" label="Sin visitas todavía" color="success" area class="mine" bind:ui="{ line: \'my-line\' }" />')
 	assert.equal(element(custom, 'svg').attributes['aria-label'], 'Sin visitas todavía')
-	assert.ok(element(custom, 'svg').classes.includes('tone-success') && element(custom, 'svg').classes.includes('ui-sparkline--color-tone') && element(custom, 'svg').classes.includes('mine'))
+	assert.ok(element(custom, 'svg').classes.includes('ui-tone-success') && element(custom, 'svg').classes.includes('ui-sparkline--color-tone') && element(custom, 'svg').classes.includes('mine'))
 	assert.doesNotMatch(custom, /<path/, 'no paths without values')
 	assert.equal(element(await render(context, '<UISparkline bind:values="[]" />'), 'svg').attributes['aria-label'], 'Sin datos')
 	const styled = await render(context, '<UISparkline bind:values="[1, 2]" area bind:ui="{ line: \'my-line\' }" />', { defaults: { sparkline: { class: 'app-spark', ui: { area: 'app-area' } } } })
@@ -186,7 +186,7 @@ test('UISparkline is an image named by a summary of its series, as wide as its c
 test('UISparkline interactive holds its svg in a frame that names the image, and the class and ui.base go to the root', async (context) => {
 	const html = await render(context, '<UISparkline interactive area color="success" class="mine" bind:values="[3, 5, 4]" bind:ui="{ base: \'my-base\', frame: \'my-frame\' }" />')
 	const root = element(html, 'span')
-	assert.ok(root.classes.includes('mine') && root.classes.includes('my-base') && root.classes.includes('ui-sparkline--interactive') && root.classes.includes('tone-success'))
+	assert.ok(root.classes.includes('mine') && root.classes.includes('my-base') && root.classes.includes('ui-sparkline--interactive') && root.classes.includes('ui-tone-success'))
 	const frame = element(html, 'span role="img"')
 	assert.equal(frame.attributes['aria-label'], 'Tendencia: mínimo 3, máximo 5, último 4')
 	assert.ok(frame.classes.includes('my-frame'))
@@ -244,7 +244,7 @@ test('the change of a stat: its direction, its signed text and its magnitude', (
 
 test('ui.defaults validates the slots of a key figure and of a sparkline', async (context) => {
 	assert.doesNotThrow(() => validateDefaults({ stat: { ui: { change: 'a', delta: 'b', trend: 'c', link: 'd' } }, sparkline: { class: 'e', ui: { line: 'f' } } }))
-	assert.throws(() => validateDefaults({ sparkline: { ui: { halo: 'x' } } }), /unknown slot halo in defaults\.sparkline\.ui; its slots are base, frame, svg, dot, tooltip, area, line/)
+	assert.throws(() => validateDefaults({ sparkline: { ui: { halo: 'x' } } }), /unknown slot halo in defaults\.sparkline\.ui; its slots are base, area, line, frame, svg, dot, tooltip/)
 	assert.throws(() => validateDefaults({ stat: { tone: 'success' } }), /unknown option defaults\.stat\.tone/)
 	const html = await render(context, '<UIStat label="Visitas" bind:value="1" bind:change="2" bind:ui="{ delta: \'mine\' }" />', { defaults: { stat: { ui: { change: 'app-change', delta: 'app-delta' } } } })
 	assert.match(html, /<dd class="[^"]*app-change">/)

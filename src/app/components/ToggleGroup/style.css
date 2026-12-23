@@ -43,7 +43,7 @@
 			border-block-end-color: var(--ui-tone-9);
 		}
 		/* A neutral one takes the accent of its surface. */
-		&[aria-pressed='true'].tone-neutral {
+		&[aria-pressed='true'].ui-tone-neutral {
 			border-block-end-color: var(--ui-accent-9);
 		}
 	}

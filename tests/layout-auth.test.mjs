@@ -67,7 +67,7 @@ test('UILayoutAuth: variant card puts the panel on the card, the page on the mut
 	const html = await render(context, 'variant="card"', everything)
 	assert.ok(classesOf(html, '^<div\\b').includes('ui-surface-neutral'))
 	const panel = classesOf(html, 'ui-surface-raised')
-	for (const name of ['ui-layout-auth__panel', 'ui-card', 'ui-card--padding-lg', 'ui-variant-surface', 'tone-neutral']) assert.ok(panel.includes(name), name)
+	for (const name of ['ui-layout-auth__panel', 'ui-card', 'ui-card--padding-lg', 'ui-variant-surface', 'ui-tone-neutral']) assert.ok(panel.includes(name), name)
 	const rules = await sheetRules('components/Layout/Auth/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-auth__panel.ui-card').padding, 'var(--card-padding)')
 	// The brand, the heading and the form are inside the panel; the footer is not.

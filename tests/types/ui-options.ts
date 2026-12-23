@@ -60,11 +60,11 @@ import type {
 
 import type { ComponentProps as LinkProps } from '../../dist/app/components/Link/Index.d.meeko.ts'
 
-const options = { tokens: { primary: 'var(--pill)', accentSoft: 'var(--soft)' }, defaults: { link: { radius: 'full', variant: 'outline', color: 'neutral' } }, merge: { textSizes: ['body', 'lead'] } } satisfies UIOptions
+const options = { tokens: { primary: 'var(--pill)', accentSoft: 'var(--soft)' }, defaults: { link: { radius: 'full', variant: 'outline', color: 'neutral' } } } satisfies UIOptions
 const link: LinkProps = { href: '/docs', variant: 'ghost', color: 'neutral', size: 'sm' }
 void [options, link]
-// @ts-expect-error Only the text sizes are registered with Tailwind Merge.
-const invalidMerge: UIOptions = { merge: { colors: ['brand'] } }
+// @ts-expect-error The classes of a component are not merged since 3.0.
+const removedMerge: UIOptions = { merge: { textSizes: ['body'] } }
 // @ts-expect-error Unknown semantic token.
 const invalidToken: UIOptions = { tokens: { colour: 'red' } }
 // @ts-expect-error The options of the --meeko-ui-* aliases are gone.
@@ -77,9 +77,9 @@ const oldVariant: UIOptions = { defaults: { button: { variant: 'primary' } } }
 const oldShape: UIOptions = { defaults: { button: { shape: 'pill' } } }
 // @ts-expect-error Navigation requires an href.
 const missingHref: LinkProps = { variant: 'solid' }
-void [invalidMerge, invalidToken, removedAlias, invalidDefault, oldVariant, oldShape, missingHref]
+void [removedMerge, invalidToken, removedAlias, invalidDefault, oldVariant, oldShape, missingHref]
 
-// UICard and UILinkCard: the look of the theme recipe, with variant, color, radius and elevation.
+// UICard and UILinkCard: the shared look, with variant, color, radius and elevation.
 const cardLook = { defaults: { card: { variant: 'soft', color: 'primary', radius: 'xl', elevation: 'md', padding: 'sm' }, linkCard: { variant: 'outline', color: 'neutral', radius: 'md', elevation: 'sm' } } } satisfies UIOptions
 const glassCard: UICardProps = { variant: 'glass', color: 'info', radius: 'none', elevation: '2xl' }
 const plainLinkCard: UILinkCardProps = { title: 'Docs', href: '/docs', variant: 'plain', color: 'success' }
@@ -94,7 +94,7 @@ const appearanceCard: UICardProps = { appearance: { variant: 'surface' } }
 const paddedLinkCard: UIOptions = { defaults: { linkCard: { padding: 'sm' } } }
 void [elevatedCard, ghostCard, appearanceCard, paddedLinkCard]
 
-// UIInput: the look of the theme recipe, with variant, color, size and radius.
+// UIInput: the shared look, with variant, color, size and radius.
 const inputLook = { defaults: { input: { variant: 'soft', color: 'primary', size: 'lg', radius: 'full', class: 'app-field' } } } satisfies UIOptions
 const ghostInput: UIInputProps = { variant: 'ghost', color: 'danger', size: 'xs', radius: 'none' }
 void [inputLook, ghostInput]
@@ -178,7 +178,7 @@ void [badgeDefaults, coloredBadge, coloredAlert, coloredToast, coloredLine, colo
 type Writable<T> = T extends object ? { -readonly [K in keyof T]: T[K] } : T
 type Equal<A, B> = (<T>() => T extends Writable<A> ? 1 : 2) extends <T>() => T extends Writable<B> ? 1 : 2 ? true : false
 type Slots<K extends keyof UIDefaults> = NonNullable<UIDefaults[K]>['ui' & keyof NonNullable<UIDefaults[K]>]
-/** The parts of a component in plain CSS are read-only, the slots of a recipe are not: the names and types are what has to match. */
+/** The parts of a component, without `readonly`: the names and types are what has to match. */
 type Parts<T> = Readonly<NonNullable<T>>
 type SameSlots = [
 	Equal<Slots<'alert'>, UIAlertProps['ui']>,

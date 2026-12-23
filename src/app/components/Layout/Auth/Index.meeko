@@ -60,7 +60,7 @@
 					<render snippet="snippets.header" />
 				</div>
 				<div bind:class="['ui-layout-auth__main', width && `ui-layout-auth__main--sized ui-container--width-${width}`, theme.ui.main]">
-					<div bind:class="['ui-layout-auth__panel', variant === 'card' && 'ui-card ui-card--padding-lg ui-prose-block ui-variant-surface tone-neutral ui-radius-lg ui-surface-raised', theme.ui.panel]">
+					<div bind:class="['ui-layout-auth__panel', variant === 'card' && 'ui-card ui-card--padding-lg ui-prose-block ui-variant-surface ui-tone-neutral ui-radius-lg ui-surface-raised', theme.ui.panel]">
 						<div
 							if:when="snippets.brand"
 							bind:class="['ui-layout-auth__brand', `ui-layout-auth__brand--align-${align}`, theme.ui.brand]"

@@ -54,7 +54,7 @@ export type UIToastProps = UIParts<'base' | 'content' | 'message' | 'title' | 'd
 	/**
 	 * Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la notificación es
 	 * un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`. Va en
-	 * `--ui-surface-source`: la notificación se pinta como `variant="solid"` con el tono `tone-custom`.
+	 * `--ui-surface-source`: la notificación se pinta como `variant="solid"` con el tono `ui-tone-custom`.
 	 *
 	 * @since 1.15.0
 	 * @example `useToast().add({ text: 'Plan activado', surface: '#7c3aed' })`

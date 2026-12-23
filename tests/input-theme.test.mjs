@@ -5,23 +5,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { checkboxTheme } from '../dist/app/components/Checkbox/theme.js'
-import { comboboxTheme } from '../dist/app/components/Combobox/theme.js'
-import { dateRangeTheme } from '../dist/app/components/DateRange/theme.js'
-import { fieldTheme } from '../dist/app/components/Field/theme.js'
-import { inputControlTheme, inputRevealTheme, inputTheme } from '../dist/app/components/Input/theme.js'
-import { radioGroupTheme } from '../dist/app/components/RadioGroup/theme.js'
-import { segmentedControlTheme } from '../dist/app/components/SegmentedControl/theme.js'
-import { selectTheme } from '../dist/app/components/Select/theme.js'
-import { skeletonTheme } from '../dist/app/components/Skeleton/theme.js'
-import { sliderTheme } from '../dist/app/components/Slider/theme.js'
-import { statTheme } from '../dist/app/components/Stat/theme.js'
-import { switchTheme } from '../dist/app/components/Switch/theme.js'
-import { textareaTheme } from '../dist/app/components/Textarea/theme.js'
-import { themeToggleTheme } from '../dist/app/components/ThemeToggle/theme.js'
 import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { validateDefaults } from '../dist/defaults.js'
-import { markdownEditorTheme } from '../dist/editor/components/MarkdownEditor/theme.js'
 import { meekoUrl } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
@@ -62,17 +47,7 @@ const textarea = await sheetRules('components/Textarea/style.css')
 const fieldSize = await sheetRules('styles/shared/field-size.css')
 
 /** The classes of a text field with these axes, in the order it writes them. */
-const look = ({ variant = 'outline', color = 'neutral', size = 'md', radius = 'md', own = 'ui-input' } = {}) => ['ui-component', ...own.split(' '), 'ui-focus-ring', `ui-variant-${variant}`, `tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
-
-const sorted = (classes) => [...new Set(typeof classes === 'string' ? classes.split(' ') : classes)].sort()
-
-/**
- * A read-only field, which only the attribute of the element marks: not `:read-only`, which also matches a button (the
- * trigger of a select) and a disabled field. Its background is the panel of its context (`--ui-panel`, step 2 of the
- * neutral scale, whose contrast with the text is the one tokens.test.mjs checks for `--ui-color-surface`), the same under
- * the pointer, and it shows the arrow, not the I-beam.
- */
-const readOnly = ['[&[readonly]:not(:disabled)]:cursor-default', '[&[readonly]:not(:disabled)]:bg-ui-panel', '[&[readonly]:not(:disabled):hover]:bg-ui-panel']
+const look = ({ variant = 'outline', color = 'neutral', size = 'md', radius = 'md', own = 'ui-input' } = {}) => ['ui-component', ...own.split(' '), 'ui-focus-ring', `ui-variant-${variant}`, `ui-tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
 
 const treatments = ['outline', 'surface', 'soft', 'ghost']
 const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger', 'auto']
@@ -85,7 +60,7 @@ test('without props UIInput and UITextarea are the field of always', async (cont
 	const field = styleOf(input, '.ui-input')
 	assert.equal(field['border-color'], 'var(--ui-border-strong)')
 	assert.equal(field['line-height'], 'normal', 'a single-line field writes on the natural line of its font')
-	assert.equal(styleOf(input, '.ui-input.ui-variant-outline.tone-neutral')['background-color'], 'var(--ui-field)')
+	assert.equal(styleOf(input, '.ui-input.ui-variant-outline.ui-tone-neutral')['background-color'], 'var(--ui-field)')
 	assert.equal(styleOf(input, ".ui-input[aria-invalid='true']")['border-color'], 'var(--ui-invalid)')
 	assert.equal(styleOf(input, ".ui-input:focus-visible:not([aria-invalid='true'])")['border-color'], 'var(--ui-focus)')
 	assert.equal(styleOf(input, '.ui-input::placeholder').color, 'var(--ui-placeholder)')
@@ -115,50 +90,26 @@ test('every pair of variant and color paints the background and the text of the 
 	assert.equal(styleOf(input, '.ui-input.ui-variant-outline')['background-color'], 'transparent')
 	assert.equal(styleOf(input, '.ui-input.ui-variant-ghost')['background-color'], 'transparent')
 	assert.equal(styleOf(input, '.ui-input.ui-variant-ghost')['border-color'], 'transparent', 'a ghost field has no box at rest')
-	assert.equal(styleOf(input, '.ui-input.tone-neutral').color, 'var(--ui-foreground)', 'a neutral field writes with the text of its context')
+	assert.equal(styleOf(input, '.ui-input.ui-tone-neutral').color, 'var(--ui-foreground)', 'a neutral field writes with the text of its context')
 	assert.ok(!input.some(({ selector }) => selector.includes(':active')), 'a click does not flash the field')
 	assert.doesNotMatch(html, /\s(?:variant|color)=/, 'the look is classes, not attributes')
 })
 
 test('a read-only field takes the panel background, shows the arrow and does not change under the pointer, whatever its variant', async (context) => {
-	for (const variant of treatments) {
-		for (const color of ['neutral', 'primary']) {
-			const classes = inputTheme({ variant, color }).split(' ')
-			for (const name of readOnly) assert.ok(classes.includes(name), `${variant}/${color}: ${name}`)
-		}
-	}
-	for (const [name, classes] of Object.entries({ textarea: textareaTheme(), 'trigger of a select': inputControlTheme() })) for (const wanted of readOnly) assert.ok(classes.split(' ').includes(wanted), `${name}: ${wanted}`)
+	// The extra `[class]` puts it over every variant. It is the attribute, not `:read-only`, which a button (the trigger
+	// of a select) and a disabled field also match.
 	const plain = input.find(({ selector }) => selector === '.ui-input[class]:is([readonly]:not(:disabled), [data-readonly])')
 	assert.deepEqual(plain.declarations, { cursor: 'default', 'background-color': 'var(--ui-panel)' })
 	assert.ok(
 		input.filter(({ media, selector }) => media && selector.includes(':hover.ui-')).every(({ selector }) => selector.includes('[readonly]')),
 		'the pointer does not repaint it',
 	)
-	// It is the attribute, not `:read-only`, which a button (the trigger of a select) and a disabled field also match.
-	assert.ok(
-		!inputTheme()
-			.split(' ')
-			.some((name) => name.includes('read-only:')),
-	)
+	assert.ok(!input.some(({ selector }) => selector.includes(':read-only')))
 	// The attribute reaches the element, and a disabled field keeps the cursor of disabled.
 	const html = await render(context, '<UIInput readonly value="x" /><UITextarea readonly />')
 	assert.match(html, /<input[^>]*\sreadonly(?:=""|[\s>/])/)
 	assert.match(html, /<textarea[^>]*\sreadonly(?:=""|[\s>/])/)
-	assert.ok(inputTheme().split(' ').includes('disabled:cursor-not-allowed'))
-})
-
-test('every pair of variant and color has exactly one resting background, transparent when the catalog gives none', () => {
-	for (const variant of treatments) {
-		for (const color of colors) {
-			const classes = inputTheme({ variant, color }).split(' ')
-			const label = `${variant}/${color}`
-			const resting = classes.filter((name) => /^bg-/.test(name))
-			assert.equal(resting.length, 1, `${label}: one resting background in ${classes.join(' ')}`)
-			if (variant === 'outline' && color === 'neutral') assert.deepEqual(resting, ['bg-ui-field'], label)
-			else if (variant === 'outline' || variant === 'ghost') assert.deepEqual(resting, ['bg-transparent'], label)
-			else assert.notEqual(resting[0], 'bg-transparent', label)
-		}
-	}
+	assert.equal(styleOf(input, '.ui-input:disabled').cursor, 'not-allowed')
 })
 
 test('size and radius are classes, and the button of reveal is as wide as the field of its size is tall', async (context) => {
@@ -178,66 +129,30 @@ test('xs and sm read the text of a field from tokens that a coarse pointer raise
 	assert.match(css, /--ui-input-font-size-xs: var\(--ui-control-font-size-xs\)/)
 	assert.match(css, /--ui-input-font-size-sm: var\(--ui-control-font-size-sm\)/)
 	for (const name of ['--ui-input-font-size-xs', '--ui-input-font-size-sm']) assert.ok(coarse.includes(`${name}: var(--ui-input-font-size)`), `${name} follows the field in a coarse pointer`)
-	assert.ok(!inputTheme({ size: 'xs' }).includes('text-control-xs') && !inputTheme({ size: 'sm' }).includes('text-control-sm'))
-	// The class of the consumer still wins over the font size of the size, and the size keeps the rest.
-	const merged = inputTheme({ size: 'xs', class: 'text-lg' }).split(' ')
-	assert.ok(merged.includes('text-lg') && !merged.some((name) => name.startsWith('text-(length:')), merged.join(' '))
 	const html = await render(context, '<UIInput size="sm" />')
 	assert.ok(classesOf(html, 'input')[0].includes('ui-size-sm'))
 	for (const size of ['xs', 'sm']) assert.equal(styleOf(fieldSize, `:where(.ui-input, .ui-input-group).ui-size-${size}`)['--_field-font'], `var(--ui-input-font-size-${size})`)
 })
 
 test('each size fits its line, padding and border in the height of its token, the one of a button of that size', () => {
-	// The vertical padding and the font of each size; md is the field of always (checked class by class above).
-	const expected = {
-		xs: ['min-h-(--ui-control-height-xs)', 'py-0.5', 'text-(length:--ui-input-font-size-xs)'],
-		sm: ['min-h-(--ui-control-height-sm)', 'py-0.5', 'text-(length:--ui-input-font-size-sm)'],
-		md: ['min-h-(--ui-control-height-md)', 'py-1.5', 'text-(length:--ui-input-font-size)'],
-		lg: ['min-h-(--ui-control-height-lg)', 'py-1.5', 'text-(length:--ui-input-font-size)'],
-		xl: ['min-h-(--ui-control-height-xl)', 'py-1.5', 'text-control-xl'],
-	}
-	const vertical = (name) => /^(?:min-h|h|py|pt|pb)-|^text-(?:control|\(length)/.test(name)
-	for (const [size, classes] of Object.entries(expected)) {
-		const field = inputTheme({ size }).split(' ')
-		assert.deepEqual(sorted(field.filter(vertical)), sorted(classes), size)
-		assert.ok(field.includes('leading-[normal]') && !field.includes('leading-snug'), `${size}: the line of the font, centered between the borders`)
-		// With reveal, the button keeps the square of the size: the end padding is its height.
-		const secret = inputTheme({ size, reveal: true }).split(' ')
-		assert.deepEqual(sorted(secret.filter(vertical)), sorted(classes), `${size} with reveal`)
-		assert.ok(secret.includes(`pe-(--ui-control-height-${size})`), `${size}: room for the button of reveal`)
-	}
-	// The trigger of a select or a combobox does not take a size, and a textarea starts at `md`: they keep the structure of always.
-	for (const classes of [textareaTheme(), inputControlTheme(), inputControlTheme({ clearable: true })]) {
-		const list = classes.split(' ')
-		assert.ok(list.includes('py-1.5') && list.includes('text-(length:--ui-input-font-size)') && !list.includes('py-0.5'), classes)
-	}
-	// A box of several lines keeps the leading of running text and starts at the top.
-	for (const classes of [textareaTheme({ size: 'lg' }), inputControlTheme({ multiline: true })]) assert.ok(classes.split(' ').includes('leading-snug') && !classes.includes('leading-[normal]'), classes)
+	const field = styleOf(input, '.ui-input')
+	assert.deepEqual([field['min-height'], field.padding, field['font-size']], ['var(--_size-height)', 'var(--_field-pad) var(--_field-inset)', 'var(--_field-font)'])
+	const sizeOf = (size) => ({ ...styleOf(fieldSize, ':where(.ui-input, .ui-input-group)'), ...(size === 'md' ? {} : styleOf(fieldSize, `:where(.ui-input, .ui-input-group).ui-size-${size}`)) })
+	const pads = { xs: '0-5', sm: '0-5', md: '1-5', lg: '1-5', xl: '1-5' }
+	for (const [size, pad] of Object.entries(pads)) assert.equal(sizeOf(size)['--_field-pad'], `var(--ui-space-${pad})`, size)
+	assert.equal(sizeOf('lg')['--_field-font'], 'var(--ui-input-font-size)')
+	assert.equal(sizeOf('xl')['--_field-font'], 'var(--ui-control-font-size-xl)')
+	// With reveal, the button keeps the square of the size: the end padding is its height.
+	assert.equal(styleOf(input, '.ui-input__box > .ui-input')['padding-inline-end'], 'var(--_size-height)')
 })
 
-test('the class of the instance is merged with Tailwind Merge and wins over the recipe of each form control', async (context) => {
+test('the class of the instance goes after those of the field, whose sheet is under the utilities of the app', async (context) => {
 	const html = await render(context, '<UIInput variant="surface" color="primary" class="bg-red-500 rounded-none ps-8 my-field" /><UITextarea class="min-h-40 bg-red-500" />')
 	const [field] = classesOf(html, 'input')
 	const [area] = classesOf(html, 'textarea')
 	// The sheet is under the utilities of the app (`underApp`), so the class only has to reach the element.
 	assert.deepEqual(field.slice(-4), ['bg-red-500', 'rounded-none', 'ps-8', 'my-field'])
 	assert.deepEqual(area.slice(-2), ['min-h-40', 'bg-red-500'])
-	// The recipes with slots merge the class of each slot too.
-	const slotted = [
-		[checkboxTheme().input({ class: 'size-6' }), 'size-6', 'size-4'],
-		[switchTheme().input({ class: 'bg-red-500' }), 'bg-red-500', 'bg-ui-control'],
-		[radioGroupTheme().options({ class: 'gap-6' }), 'gap-6', 'gap-2'],
-		[segmentedControlTheme().options({ class: 'rounded-none' }), 'rounded-none', 'rounded-lg'],
-		[fieldTheme().label({ class: 'text-lg' }), 'text-lg', 'text-sm/[inherit]'],
-		[sliderTheme().base({ class: 'gap-4' }), 'gap-4', 'gap-2'],
-		[selectTheme().clear({ class: 'rounded-none' }), 'rounded-none', 'rounded-md'],
-		[comboboxTheme().chip({ class: 'rounded-sm' }), 'rounded-sm', 'rounded-full'],
-		[markdownEditorTheme().surface({ class: 'rounded-none' }), 'rounded-none', 'rounded-lg'],
-	]
-	for (const [classes, wins, loses] of slotted) {
-		const list = classes.split(' ')
-		assert.ok(list.includes(wins) && !list.includes(loses), `${wins} over ${loses}: ${classes}`)
-	}
 })
 
 test('ui.defaults.input gives the base variant, color, size and radius, and the props of the instance win', async (context) => {
@@ -258,51 +173,23 @@ test('the removed appearance prop neither changes the look nor reaches the eleme
 	assert.deepEqual(legacy, plain, 'appearance adds no class: the look is variant, color, size and radius')
 })
 
-test('the controls paint with the colors of their context, and none of the utilities of the old palette is left', () => {
-	const slots = (recipe, props) => Object.values(recipe(props)).flatMap((slot) => (typeof slot === 'function' ? slot().split(' ') : []))
-	const all = [
-		...inputTheme().split(' '),
-		...inputControlTheme().split(' '),
-		...textareaTheme().split(' '),
-		...inputRevealTheme().toggle().split(' '),
-		...slots(checkboxTheme),
-		...slots(switchTheme),
-		...slots(radioGroupTheme),
-		...slots(radioGroupTheme, { layout: 'segmented' }),
-		...slots(segmentedControlTheme),
-		...slots(sliderTheme),
-		...slots(dateRangeTheme),
-		...slots(themeToggleTheme),
-		...slots(themeToggleTheme, { mode: 'select' }),
-		...slots(fieldTheme),
-		...slots(skeletonTheme),
-		...slots(statTheme, { color: 'success' }),
-		...slots(statTheme, { color: 'danger' }),
-		...slots(markdownEditorTheme),
-	]
-	const old = /^(?:[a-z-]+:)*(?:\[[^\]]+\]:)?(?:text|bg|border|outline|accent)-(?:text|text-soft|border|border-strong|control-border|control|control-hover|control-active|surface|surface-raised|bg|primary|primary-soft|primary-soft-hover|primary-border|primary-text|primary-contrast|ring|(?:success|danger|warning|info)-(?:text|soft|\d+))(?:\/\d+)?$/
-	assert.deepEqual(
-		all.filter((name) => old.test(name) || name.includes('--ui-focus-ring-color') || name.includes('--ui-color-')),
-		[],
-	)
-	// A checked control, the thumb and the filled track read the accent of the context: inverted on a solid colored surface.
-	const checkbox = checkboxTheme().input().split(' ')
-	for (const name of ['checked:bg-ui-accent', 'checked:before:bg-ui-accent-foreground', 'checked:border-ui-accent', 'border-ui-border-strong']) assert.ok(checkbox.includes(name), name)
-	const track = switchTheme().input().split(' ')
-	for (const name of ['checked:bg-ui-accent', 'checked:border-ui-accent', 'checked:before:bg-ui-accent-foreground', 'before:bg-ui-muted', 'bg-ui-control']) assert.ok(track.includes(name), name)
-	// The checked segment is filled with the accent (by the track where the fill slides, by itself elsewhere), without a frame, and has an outline under forced colors. The others
-	// are muted, and all of them take the radius of the track.
-	const segment = radioGroupTheme({ layout: 'segmented' }).option().split(' ')
-	for (const name of ['text-ui-muted', 'rounded-[inherit]', 'not-supports-[anchor-name:--ui-segment-current]:has-checked:bg-ui-accent', 'has-checked:text-ui-accent-foreground', 'forced-colors:has-checked:outline-solid', 'has-focus-visible:outline-ui-focus']) assert.ok(segment.includes(name), name)
-	assert.ok(!segmentedControlTheme().option().split(' ').includes('text-ui-foreground'))
-	const segments = radioGroupTheme({ layout: 'segmented' }).options().split(' ')
-	for (const name of ['border-transparent', 'has-aria-invalid:border-ui-invalid', 'before:bg-ui-accent']) assert.ok(segments.includes(name), name)
-	const range = sliderTheme().input()
-	for (const name of ['accent-ui-accent', '[&::-webkit-slider-thumb]:bg-ui-accent-foreground', '[&::-moz-range-progress]:bg-ui-accent', '[&::-moz-range-track]:bg-ui-border-strong', 'focus-visible:outline-ui-focus', 'focus-visible:ring-ui-focus/25']) assert.ok(range.includes(name), name)
-	assert.ok(range.includes('var(--ui-accent-9)_var(--slider-fill,0%),var(--ui-border-strong)'), 'the filled part of the track')
+test('a checked control, a thumb and a filled track read the accent of the context: inverted on a solid colored surface', async () => {
+	const [choice, track, slider, stat] = await Promise.all(['styles/shared/choice.css', 'components/Switch/style.css', 'components/Slider/style.css', 'components/Stat/style.css'].map(sheetRules))
+	const paint = (rules, selector) => styleOf(rules, selector)['background-color']
+	assert.equal(paint(choice, '.ui-choice__input--box:checked'), 'var(--ui-accent-9)')
+	assert.equal(paint(choice, '.ui-choice__input--box:checked::before'), 'var(--ui-accent-contrast)')
+	assert.match(styleOf(choice, '.ui-choice__input--box').border, /var\(--ui-border-strong\)$/)
+	assert.equal(paint(track, '.ui-switch__input'), 'var(--ui-control)')
+	assert.equal(paint(track, '.ui-switch__input:checked'), 'var(--ui-accent-9)')
+	assert.equal(paint(track, '.ui-switch__input:checked::before'), 'var(--ui-accent-contrast)')
+	// The two engines draw the range with parts of their own.
+	for (const thumb of ['-webkit-slider-thumb', '-moz-range-thumb']) assert.equal(paint(slider, `.ui-slider__input::${thumb}`), 'var(--ui-accent-contrast)', thumb)
+	assert.match(styleOf(slider, '.ui-slider__input::-webkit-slider-runnable-track').background, /var\(--ui-accent-9\) var\(--slider-fill, 0%\), var\(--ui-border-strong\)/, 'the filled part of the track')
+	assert.equal(paint(slider, '.ui-slider__input::-moz-range-progress'), 'var(--ui-accent-9)')
+	assert.equal(paint(slider, '.ui-slider__input::-moz-range-track'), 'var(--ui-border-strong)')
 	// The change of a stat keeps its meaning on any surface: the tone of its direction, not a color of the context.
-	assert.ok(statTheme({ color: 'success' }).delta().includes('tone-success') && statTheme({ color: 'danger' }).delta().includes('tone-danger'))
-	assert.ok(statTheme().delta().includes('text-ui-foreground'), 'no change is the text')
+	assert.equal(styleOf(stat, '.ui-stat__delta').color, 'var(--ui-foreground)', 'no change is the text')
+	assert.equal(styleOf(stat, '.ui-stat__delta:is(.ui-tone-success, .ui-tone-danger)').color, 'var(--ui-tone-11)')
 })
 
 // A textarea takes the variant, color, size and radius of a field, and its size pads and writes as the same size of an input does.

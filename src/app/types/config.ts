@@ -1,124 +1,123 @@
-import type { VariantProps } from 'tailwind-variants/lite'
-
-import type { markdownEditorTheme } from '../../editor/components/MarkdownEditor/theme'
-import type { accordionTheme } from '../components/Accordion/theme'
-import type { accountSwitcherTheme } from '../components/AccountSwitcher/theme'
-import type { alertTheme } from '../components/Alert/theme'
-import type { aspectRatioTheme } from '../components/AspectRatio/theme'
-import type { attachmentGroupTheme } from '../components/Attachment/Group/theme'
-import type { attachmentTheme } from '../components/Attachment/theme'
-import type { avatarTheme } from '../components/Avatar/theme'
+import type { UIMarkdownEditorProps } from '../../editor/components/MarkdownEditor/types'
+import type { UIAccordionProps } from '../components/Accordion/types'
+import type { UIAccountSwitcherProps } from '../components/AccountSwitcher/types'
+import type { UIAlertProps } from '../components/Alert/types'
+import type { UIAspectRatioProps } from '../components/AspectRatio/types'
+import type { UIAttachmentGroupProps } from '../components/Attachment/Group/types'
+import type { UIAttachmentProps } from '../components/Attachment/types'
+import type { UIAvatarProps } from '../components/Avatar/types'
 import type { UIBadgeProps } from '../components/Badge/types'
-import type { barListTheme } from '../components/BarList/theme'
-import type { blogArticleTheme } from '../components/Blog/Article/theme'
-import type { blogPostsTheme } from '../components/Blog/Posts/theme'
-import type { breadcrumbTheme } from '../components/Breadcrumb/theme'
-import type { bubbleGroupTheme } from '../components/Bubble/Group/theme'
-import type { bubbleTheme } from '../components/Bubble/theme'
-import type { buttonTheme } from '../components/Button/theme'
-import type { buttonGroupTheme } from '../components/ButtonGroup/theme'
-import type { calendarTheme } from '../components/Calendar/theme'
-import type { cardTheme } from '../components/Card/theme'
-import type { carouselTheme } from '../components/Carousel/theme'
-import type { chartTheme } from '../components/Chart/theme'
-import type { checkboxTheme } from '../components/Checkbox/theme'
-import type { codeTheme } from '../components/Code/theme'
-import type { codeBlockTheme } from '../components/CodeBlock/theme'
-import type { colorInputTheme } from '../components/ColorInput/theme'
-import type { comboboxTheme } from '../components/Combobox/theme'
-import type { commandPaletteTheme } from '../components/CommandPalette/theme'
-import type { composerTheme } from '../components/Composer/theme'
-import type { containerTheme } from '../components/Container/theme'
-import type { contextMenuTheme } from '../components/ContextMenu/theme'
-import type { conversationsTheme } from '../components/Conversations/theme'
-import type { copyButtonTheme } from '../components/CopyButton/theme'
-import type { dataTableTheme } from '../components/DataTable/theme'
-import type { dateFieldTheme } from '../components/DateField/theme'
-import type { datePickerTheme } from '../components/DatePicker/theme'
-import type { dateRangeTheme } from '../components/DateRange/theme'
-import type { descriptionListTheme } from '../components/DescriptionList/theme'
-import type { diffTheme } from '../components/Diff/theme'
-import type { disclosureTheme } from '../components/Disclosure/theme'
-import type { drawerTheme } from '../components/Drawer/theme'
-import type { emptyTheme } from '../components/Empty/theme'
-import type { fieldTheme } from '../components/Field/theme'
-import type { fieldGroupTheme } from '../components/FieldGroup/theme'
-import type { fileInputTheme } from '../components/FileInput/theme'
-import type { footerTheme } from '../components/Footer/theme'
-import type { formErrorsTheme } from '../components/FormErrors/theme'
-import type { headerTheme } from '../components/Header/theme'
-import type { UIHeaderMenuMode } from '../components/Header/types'
-import type { hintTheme } from '../components/Hint/theme'
-import type { hoverCardTheme } from '../components/HoverCard/theme'
-import type { iconButtonTheme } from '../components/IconButton/theme'
-import type { inputTheme } from '../components/Input/theme'
-import type { inputGroupTheme } from '../components/InputGroup/theme'
-import type { inputOtpTheme } from '../components/InputOTP/theme'
-import type { itemGroupTheme } from '../components/Item/Group/theme'
-import type { itemTheme } from '../components/Item/theme'
-import type { kbdTheme } from '../components/Kbd/theme'
-import type { layoutAuthTheme } from '../components/Layout/Auth/theme'
-import type { layoutBlogTheme } from '../components/Layout/Blog/theme'
-import type { layoutChatTheme } from '../components/Layout/Chat/theme'
-import type { layoutDashboardTheme } from '../components/Layout/Dashboard/theme'
-import type { layoutDefaultTheme } from '../components/Layout/Default/theme'
-import type { layoutDocsTheme } from '../components/Layout/Docs/theme'
-import type { layoutLandingTheme } from '../components/Layout/Landing/theme'
-import type { linkCardTheme } from '../components/LinkCard/theme'
-import type { localeSuggestionTheme } from '../components/LocaleSuggestion/theme'
-import type { localeSwitcherTheme } from '../components/LocaleSwitcher/theme'
-import type { markerTheme } from '../components/Marker/theme'
-import type { menuTheme } from '../components/Menu/theme'
-import type { menubarTheme } from '../components/Menubar/theme'
-import type { messageTheme } from '../components/Message/theme'
-import type { messageScrollerTheme } from '../components/MessageScroller/theme'
-import type { modalTheme } from '../components/Modal/theme'
-import type { navigationMenuTheme } from '../components/NavigationMenu/theme'
-import type { navigationTabsTheme } from '../components/NavigationTabs/theme'
-import type { navigationTreeTheme } from '../components/NavigationTree/theme'
-import type { numberInputTheme } from '../components/NumberInput/theme'
-import type { pageTheme } from '../components/Page/theme'
-import type { pageFeedbackTheme } from '../components/PageFeedback/theme'
-import type { pageHeaderTheme } from '../components/PageHeader/theme'
-import type { pageNavigationTheme } from '../components/PageNavigation/theme'
-import type { paginationTheme } from '../components/Pagination/theme'
-import type { postMetaTheme } from '../components/PostMeta/theme'
-import type { progressTheme } from '../components/Progress/theme'
-import type { questionnaireTheme } from '../components/Questionnaire/theme'
-import type { radioGroupTheme } from '../components/RadioGroup/theme'
-import type { resizableTheme } from '../components/Resizable/theme'
-import type { scrollAreaTheme } from '../components/ScrollArea/theme'
-import type { sectionTheme } from '../components/Section/theme'
-import type { sectionHeaderTheme } from '../components/SectionHeader/theme'
-import type { segmentedControlTheme } from '../components/SegmentedControl/theme'
-import type { selectTheme } from '../components/Select/theme'
-import type { separatorTheme } from '../components/Separator/theme'
-import type { settingsModalTheme } from '../components/SettingsModal/theme'
-import type { sidebarTheme } from '../components/Sidebar/theme'
-import type { skeletonTheme } from '../components/Skeleton/theme'
-import type { sliderTheme } from '../components/Slider/theme'
-import type { sparklineTheme } from '../components/Sparkline/theme'
-import type { spinnerTheme } from '../components/Spinner/theme'
-import type { splitViewTheme } from '../components/SplitView/theme'
-import type { statTheme } from '../components/Stat/theme'
-import type { statusDotTheme } from '../components/StatusDot/theme'
-import type { stepsTheme } from '../components/Steps/theme'
-import type { switchTheme } from '../components/Switch/theme'
-import type { tableTheme } from '../components/Table/theme'
-import type { tableOfContentsTheme } from '../components/TableOfContents/theme'
-import type { tabsTheme } from '../components/Tabs/theme'
-import type { textTheme } from '../components/Text/theme'
-import type { textareaTheme } from '../components/Textarea/theme'
-import type { textLinkTheme } from '../components/TextLink/theme'
-import type { themeToggleTheme } from '../components/ThemeToggle/theme'
-import type { toastTheme } from '../components/Toast/theme'
-import type { toggleTheme } from '../components/Toggle/theme'
-import type { toggleGroupTheme } from '../components/ToggleGroup/theme'
-import type { tourTheme } from '../components/Tour/theme'
-import type { traceTheme } from '../components/Trace/theme'
-import type { UIDensity } from './forms'
+import type { UIBarListProps } from '../components/BarList/types'
+import type { UIBlogArticleProps } from '../components/Blog/Article/types'
+import type { UIBlogPostsProps } from '../components/Blog/Posts/types'
+import type { UIBreadcrumbProps } from '../components/Breadcrumb/types'
+import type { UIBubbleGroupProps } from '../components/Bubble/Group/types'
+import type { UIBubbleProps } from '../components/Bubble/types'
+import type { UIButtonProps } from '../components/Button/types'
+import type { UIButtonGroupProps } from '../components/ButtonGroup/types'
+import type { UICalendarProps } from '../components/Calendar/types'
+import type { UICardProps } from '../components/Card/types'
+import type { UICarouselProps } from '../components/Carousel/types'
+import type { UIChartProps } from '../components/Chart/types'
+import type { UICheckboxProps } from '../components/Checkbox/types'
+import type { UICodeProps } from '../components/Code/types'
+import type { UICodeBlockProps } from '../components/CodeBlock/types'
+import type { UIColorInputProps } from '../components/ColorInput/types'
+import type { UIComboboxProps } from '../components/Combobox/types'
+import type { UICommandPaletteProps } from '../components/CommandPalette/types'
+import type { UIComposerProps } from '../components/Composer/types'
+import type { UIContainerProps } from '../components/Container/types'
+import type { UIContextMenuProps } from '../components/ContextMenu/types'
+import type { UIConversationsProps } from '../components/Conversations/types'
+import type { UICopyButtonProps } from '../components/CopyButton/types'
+import type { UIDataTableProps } from '../components/DataTable/types'
+import type { UIDateFieldProps } from '../components/DateField/types'
+import type { UIDatePickerProps } from '../components/DatePicker/types'
+import type { UIDateRangeProps } from '../components/DateRange/types'
+import type { UIDescriptionListProps } from '../components/DescriptionList/types'
+import type { UIDiffProps } from '../components/Diff/types'
+import type { UIDisclosureProps } from '../components/Disclosure/types'
+import type { UIDrawerProps } from '../components/Drawer/types'
+import type { UIEmptyProps } from '../components/Empty/types'
+import type { UIFieldProps } from '../components/Field/types'
+import type { UIFieldGroupProps } from '../components/FieldGroup/types'
+import type { UIFileInputProps } from '../components/FileInput/types'
+import type { UIFooterProps } from '../components/Footer/types'
+import type { UIFormErrorsProps } from '../components/FormErrors/types'
+import type { UIHeaderProps } from '../components/Header/types'
+import type { UIHintProps } from '../components/Hint/types'
+import type { UIHoverCardProps } from '../components/HoverCard/types'
+import type { UIIconButtonProps } from '../components/IconButton/types'
+import type { UIInputProps } from '../components/Input/types'
+import type { UIInputGroupProps } from '../components/InputGroup/types'
+import type { UIInputOTPProps } from '../components/InputOTP/types'
+import type { UIItemGroupProps } from '../components/Item/Group/types'
+import type { UIItemProps } from '../components/Item/types'
+import type { UIKbdProps } from '../components/Kbd/types'
+import type { UILayoutAuthProps } from '../components/Layout/Auth/types'
+import type { UILayoutBlogProps } from '../components/Layout/Blog/types'
+import type { UILayoutChatProps } from '../components/Layout/Chat/types'
+import type { UILayoutDashboardProps } from '../components/Layout/Dashboard/types'
+import type { UILayoutDefaultProps } from '../components/Layout/Default/types'
+import type { UILayoutDocsProps } from '../components/Layout/Docs/types'
+import type { UILayoutLandingProps } from '../components/Layout/Landing/types'
+import type { UILinkProps } from '../components/Link/types'
+import type { UILinkCardProps } from '../components/LinkCard/types'
+import type { UILocaleSuggestionProps } from '../components/LocaleSuggestion/types'
+import type { UILocaleSwitcherProps } from '../components/LocaleSwitcher/types'
+import type { UIMarkerProps } from '../components/Marker/types'
+import type { UIMenuProps } from '../components/Menu/types'
+import type { UIMenubarProps } from '../components/Menubar/types'
+import type { UIMessageProps } from '../components/Message/types'
+import type { UIMessageScrollerProps } from '../components/MessageScroller/types'
+import type { UIModalProps } from '../components/Modal/types'
+import type { UINavigationMenuProps } from '../components/NavigationMenu/types'
+import type { UINavigationTabsProps } from '../components/NavigationTabs/types'
+import type { UINavigationTreeProps } from '../components/NavigationTree/types'
+import type { UINumberInputProps } from '../components/NumberInput/types'
+import type { UIPageProps } from '../components/Page/types'
+import type { UIPageFeedbackProps } from '../components/PageFeedback/types'
+import type { UIPageHeaderProps } from '../components/PageHeader/types'
+import type { UIPageNavigationProps } from '../components/PageNavigation/types'
+import type { UIPaginationProps } from '../components/Pagination/types'
+import type { UIPopoverProps } from '../components/Popover/types'
+import type { UIPostMetaProps } from '../components/PostMeta/types'
+import type { UIProgressProps } from '../components/Progress/types'
+import type { UIProseProps } from '../components/Prose/types'
+import type { UIQuestionnaireProps } from '../components/Questionnaire/types'
+import type { UIRadioGroupProps } from '../components/RadioGroup/types'
+import type { UIResizableProps } from '../components/Resizable/types'
+import type { UIScrollAreaProps } from '../components/ScrollArea/types'
+import type { UISectionProps } from '../components/Section/types'
+import type { UISectionHeaderProps } from '../components/SectionHeader/types'
+import type { UISegmentedControlProps } from '../components/SegmentedControl/types'
+import type { UISelectProps } from '../components/Select/types'
+import type { UISeparatorProps } from '../components/Separator/types'
+import type { UISettingsModalProps } from '../components/SettingsModal/types'
+import type { UISidebarProps } from '../components/Sidebar/types'
+import type { UISkeletonProps } from '../components/Skeleton/types'
+import type { UISliderProps } from '../components/Slider/types'
+import type { UISparklineProps } from '../components/Sparkline/types'
+import type { UISpinnerProps } from '../components/Spinner/types'
+import type { UISplitViewProps } from '../components/SplitView/types'
+import type { UIStatProps } from '../components/Stat/types'
+import type { UIStatusDotProps } from '../components/StatusDot/types'
+import type { UIStepsProps } from '../components/Steps/types'
+import type { UISwitchProps } from '../components/Switch/types'
+import type { UITableProps } from '../components/Table/types'
+import type { UITableOfContentsProps } from '../components/TableOfContents/types'
+import type { UITabsProps } from '../components/Tabs/types'
+import type { UITextProps } from '../components/Text/types'
+import type { UITextareaProps } from '../components/Textarea/types'
+import type { UITextLinkProps } from '../components/TextLink/types'
+import type { UIThemeToggleProps } from '../components/ThemeToggle/types'
+import type { UIToastProps } from '../components/Toast/types'
+import type { UIToggleProps } from '../components/Toggle/types'
+import type { UIToggleGroupProps } from '../components/ToggleGroup/types'
+import type { UITooltipProps } from '../components/Tooltip/types'
+import type { UITourProps } from '../components/Tour/types'
+import type { UITraceProps } from '../components/Trace/types'
 import type { UIMessageOverrides } from './messages'
-import type { UIVariantSlots } from './theme'
 
 /** Aplana una intersección para que el editor muestre las claves como un solo objeto. */
 type Simplify<T> = { [K in keyof T]: T[K] } & {}
@@ -133,44 +132,25 @@ type Simplify<T> = { [K in keyof T]: T[K] } & {}
 export type UICardActionsWrap = 'inline' | 'below' | 'auto'
 
 /**
- * Lo que `ui.defaults` acepta para un componente: `class`, que se suma a la de cada instancia; `ui`, con
- * clases por slot (los de su `tv()`), si el componente tiene varias partes; y, en algunos componentes, el
- * valor de base de ciertas variantes (`V`). `T` es la función que devuelve `tv()`; un componente sin ella
- * (`UIProse`, `UITooltip`) sólo admite `class`.
+ * Lo que `ui.defaults` acepta de un componente a partir de sus props `P`: `class`, que se suma a la de cada
+ * instancia; `ui`, con clases por parte, si el componente tiene varias; y, en algunos componentes, el valor de base
+ * de las props `K`.
  *
  * @since 1.10.0
+ * @since 3.0.0 el primer parámetro son las props del componente; antes era su receta.
  * @example
  * ```ts
- * import type { statTheme } from '../components/Stat/theme'
+ * import type { UIComponentDefaults, UIStatProps } from '@meekojs/ui/runtime'
  *
- * type StatDefaults = UIComponentDefaults<typeof statTheme> // { class?: string; ui?: { base?, label?, value?, detail?, change?, … } }
+ * type StatDefaults = UIComponentDefaults<UIStatProps> // { class?: string; ui?: { base?, label?, value?, … } }
  * ```
  */
-export type UIComponentDefaults<T extends ((...args: never[]) => unknown) | undefined = undefined, V = NonNullable<unknown>> = Simplify<
+export type UIComponentDefaults<P, K extends keyof P = never> = Simplify<
 	{
 		/** Clases que se suman a las de cada instancia en su elemento raíz (allí donde llega su `class`). */
 		readonly class?: string
-	} & (T extends (...args: never[]) => unknown ? Readonly<UIVariantSlots<T>> : NonNullable<unknown>) &
-		Readonly<V>
+	} & Readonly<Partial<Pick<P, K | Extract<'ui', keyof P>>>>
 >
-
-/**
- * Lo que `ui.defaults` admite de un componente a partir de sus props `P`: `class`, su `ui` si la tiene, y las
- * props `K`, que pueden tener un valor de base.
- */
-type UIDefaultsOf<P, K extends keyof P = never> = { readonly class?: string } & Readonly<Partial<Pick<P, K | Extract<'ui', keyof P>>>>
-
-/** Las variantes de botón que admiten un valor por aplicación: tratamiento, color, tamaño y radio. */
-type UIActionChoices = 'color' | 'radius' | 'size' | 'variant'
-
-/** Las variantes de una card enlazada que admiten un valor por aplicación: tratamiento, color, radio y sombra. */
-type UILinkCardChoices = 'color' | 'elevation' | 'radius' | 'variant'
-
-/** Las variantes de `UICard` que admiten un valor por aplicación: las de `UILinkCard` y el padding. */
-type UICardChoices = 'padding' | UILinkCardChoices
-
-/** Variantes de una acción (`UIButton`, `UILink`) que admiten un valor por aplicación. */
-type UIActionDefaults = UIComponentDefaults<typeof buttonTheme, Pick<VariantProps<typeof buttonTheme>, UIActionChoices>>
 
 /**
  * Valores por defecto por aplicación, por componente: la clave es su nombre en camelCase sin el prefijo
@@ -215,315 +195,303 @@ export interface UIDefaults {
 	 *
 	 * @since 1.15.0
 	 */
-	readonly accordion?: UIComponentDefaults<typeof accordionTheme, Pick<VariantProps<typeof accordionTheme>, 'layout'>>
+	readonly accordion?: UIComponentDefaults<UIAccordionProps, 'layout'>
 	/** `UIAccountSwitcher`, desde `2.0`. */
-	readonly accountSwitcher?: UIComponentDefaults<typeof accountSwitcherTheme>
-	readonly alert?: UIComponentDefaults<typeof alertTheme>
-	readonly aspectRatio?: UIComponentDefaults<typeof aspectRatioTheme, Pick<VariantProps<typeof aspectRatioTheme>, 'radius'>>
+	readonly accountSwitcher?: UIComponentDefaults<UIAccountSwitcherProps>
+	readonly alert?: UIComponentDefaults<UIAlertProps>
+	readonly aspectRatio?: UIComponentDefaults<UIAspectRatioProps, 'radius'>
 	/**
 	 * `UIAttachment`: `class` llega a la raíz, y `orientation` (`row` o `card`) y `size` (`sm` o `md`) son sus valores de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly attachment?: UIComponentDefaults<typeof attachmentTheme, Pick<VariantProps<typeof attachmentTheme>, 'orientation' | 'size'>>
+	readonly attachment?: UIComponentDefaults<UIAttachmentProps, 'orientation' | 'size'>
 	/**
 	 * `UIAttachmentGroup`: `class` llega al `<ul>`, y `layout` (`list`, `grid` o `scroll`) es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly attachmentGroup?: UIComponentDefaults<typeof attachmentGroupTheme, Pick<VariantProps<typeof attachmentGroupTheme>, 'layout'>>
+	readonly attachmentGroup?: UIComponentDefaults<UIAttachmentGroupProps, 'layout'>
 	/**
 	 * `UIAvatar`: `class` llega a la caja, y `size`, `variant`, `color` y `radius` son sus valores de base.
 	 *
 	 * @since 1.10.0
 	 * @since 1.12.0 `variant`, `color` y `radius` sustituyen a `shape`.
 	 */
-	readonly avatar?: UIComponentDefaults<typeof avatarTheme, Pick<VariantProps<typeof avatarTheme>, 'color' | 'radius' | 'size' | 'variant'>>
+	readonly avatar?: UIComponentDefaults<UIAvatarProps, 'color' | 'radius' | 'size' | 'variant'>
 	/**
 	 * `UIBadge`: `class` llega a la etiqueta, y `variant`, `color` y `radius` son sus valores de base.
 	 *
 	 * @since 1.12.0 `variant`, `color` y `radius`.
 	 */
-	readonly badge?: UIDefaultsOf<UIBadgeProps, 'color' | 'radius' | 'variant'>
+	readonly badge?: UIComponentDefaults<UIBadgeProps, 'color' | 'radius' | 'variant'>
 	/**
 	 * `UIBarList`: `class` llega a la lista, y `color`, `size` y `variant` son los valores de base de sus barras; `ui` añade clases a `base`, `item`, `label`, `link`, `value`, `note`, `bar` e `indicator`.
 	 *
 	 * @since 2.4.0
 	 */
-	readonly barList?: UIComponentDefaults<typeof barListTheme, Pick<VariantProps<typeof barListTheme>, 'color' | 'size' | 'variant'>>
-	readonly breadcrumb?: UIComponentDefaults<typeof breadcrumbTheme>
+	readonly barList?: UIComponentDefaults<UIBarListProps, 'color' | 'size' | 'variant'>
+	readonly breadcrumb?: UIComponentDefaults<UIBreadcrumbProps>
 	/**
 	 * `UIBubble`: `class` llega a la raíz, y `variant` y `align` son sus valores de base; `ui` añade clases a `base`, `content`, `toggle` y `reactions`.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly bubble?: UIComponentDefaults<typeof bubbleTheme, Pick<VariantProps<typeof bubbleTheme>, 'align' | 'variant'>>
+	readonly bubble?: UIComponentDefaults<UIBubbleProps, 'align' | 'variant'>
 	/**
 	 * `UIBubbleGroup`: `class` llega al `<div>`, y `align` es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly bubbleGroup?: UIComponentDefaults<typeof bubbleGroupTheme, Pick<VariantProps<typeof bubbleGroupTheme>, 'align'>>
-	readonly button?: UIActionDefaults
+	readonly bubbleGroup?: UIComponentDefaults<UIBubbleGroupProps, 'align'>
+	readonly button?: UIComponentDefaults<UIButtonProps, 'color' | 'radius' | 'size' | 'variant'>
 	/**
 	 * `UIButtonGroup`: `class` llega al `role="group"`, como la prop de la instancia.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly buttonGroup?: UIComponentDefaults<typeof buttonGroupTheme>
+	readonly buttonGroup?: UIComponentDefaults<UIButtonGroupProps>
 	/**
 	 * `UICalendar`: `class` llega al elemento raíz, como la prop de la instancia.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly calendar?: UIComponentDefaults<typeof calendarTheme>
-	/** `UICard`: `variant`, `color`, `radius`, `elevation` y `padding` son valores de base de su receta (`cardTheme`). */
-	readonly card?: UIComponentDefaults<
-		typeof cardTheme,
-		Pick<VariantProps<typeof cardTheme>, UICardChoices> & {
-			/** Densidad de base; un `padding` de `ui.defaults` o de la instancia gana sobre ella. */
-			readonly density?: UIDensity
-			/**
-			 * Posición de base de las acciones; la prop `actionsWrap` de la instancia gana sobre ella.
-			 *
-			 * @since 1.10.0
-			 */
-			readonly actionsWrap?: UICardActionsWrap
-		}
-	>
+	readonly calendar?: UIComponentDefaults<UICalendarProps>
+	/** `UICard`: `variant`, `color`, `radius`, `elevation`, `padding`, `density` y `actionsWrap` son sus valores de base; un `padding` gana sobre `density`. */
+	readonly card?: UIComponentDefaults<UICardProps, 'actionsWrap' | 'color' | 'density' | 'elevation' | 'padding' | 'radius' | 'variant'>
 	/**
 	 * `UICarousel`: `class` llega a la región, y `orientation` es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly carousel?: UIComponentDefaults<typeof carouselTheme, Pick<VariantProps<typeof carouselTheme>, 'orientation'>>
+	readonly carousel?: UIComponentDefaults<UICarouselProps, 'orientation'>
 	/**
 	 * `UIChart`: `class` llega al `<figure>`, `ui` a sus slots y `size` es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly chart?: UIComponentDefaults<typeof chartTheme, Pick<VariantProps<typeof chartTheme>, 'size'>>
-	readonly checkbox?: UIComponentDefaults<typeof checkboxTheme, Pick<VariantProps<typeof checkboxTheme>, 'size'>>
+	readonly chart?: UIComponentDefaults<UIChartProps<object>, 'size'>
+	readonly checkbox?: UIComponentDefaults<UICheckboxProps, 'size'>
 	/**
 	 * `UICode`: `class` llega al `<code>`, y `variant`, `color` y `size` son sus valores de base.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly code?: UIComponentDefaults<typeof codeTheme, Pick<VariantProps<typeof codeTheme>, 'color' | 'size' | 'variant'>>
-	readonly codeBlock?: UIComponentDefaults<typeof codeBlockTheme>
+	readonly code?: UIComponentDefaults<UICodeProps, 'color' | 'size' | 'variant'>
+	readonly codeBlock?: UIComponentDefaults<UICodeBlockProps>
 	/**
 	 * `UIColorInput`: `class` llega a la fila, `ui` a sus slots (`base`, `swatches`, `swatch`, `custom`, `pick`, `picker`, `value`
 	 * y `clear`) y `size` es su valor de base.
 	 *
 	 * @since 2.4.0
 	 */
-	readonly colorInput?: UIComponentDefaults<typeof colorInputTheme, Pick<VariantProps<typeof colorInputTheme>, 'size'>>
-	readonly combobox?: UIComponentDefaults<typeof comboboxTheme, Pick<VariantProps<typeof inputTheme>, UIActionChoices>>
-	readonly commandPalette?: UIComponentDefaults<typeof commandPaletteTheme>
+	readonly colorInput?: UIComponentDefaults<UIColorInputProps, 'size'>
+	readonly combobox?: UIComponentDefaults<UIComboboxProps<unknown>, 'color' | 'radius' | 'size' | 'variant'>
+	readonly commandPalette?: UIComponentDefaults<UICommandPaletteProps<unknown>>
 	/**
 	 * `UIComposer`: `class` llega a la raíz (el `<form>`), `ui` a sus slots (`base`, `field`, `attachments`, `input`,
 	 * `toolbar`, `actions`, `submit` y `footer`), y `size` y `radius` son sus valores de base.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly composer?: UIComponentDefaults<typeof composerTheme, Pick<VariantProps<typeof composerTheme>, 'radius' | 'size'>>
-	readonly container?: UIComponentDefaults<typeof containerTheme>
+	readonly composer?: UIComponentDefaults<UIComposerProps, 'radius' | 'size'>
+	readonly container?: UIComponentDefaults<UIContainerProps>
 	/**
 	 * `UIContextMenu`: `class` llega a la zona que abre el menú, como la prop de la instancia.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly contextMenu?: UIComponentDefaults<typeof contextMenuTheme>
+	readonly contextMenu?: UIComponentDefaults<UIContextMenuProps>
 	/** `UIConversations`, desde `2.0`. */
-	readonly conversations?: UIComponentDefaults<typeof conversationsTheme>
+	readonly conversations?: UIComponentDefaults<UIConversationsProps>
 	/**
 	 * `UICopyButton`: `class` llega al botón, y `variant`, `color`, `size` y `radius` son sus valores de base.
 	 *
 	 * @since 1.10.0
 	 */
-	readonly copyButton?: UIComponentDefaults<typeof copyButtonTheme, Pick<VariantProps<typeof copyButtonTheme>, UIActionChoices>>
+	readonly copyButton?: UIComponentDefaults<UICopyButtonProps, 'color' | 'radius' | 'size' | 'variant'>
 	/**
 	 * `UIDateField`: `class` llega al campo y `ui` a sus slots (`base`, `field`, `segment`, `literal` y `error`); el aspecto del campo (`variant`, `color`, `size` y `radius`) sale de `ui.defaults.input`.
 	 *
 	 * @since 1.16.0
 	 */
-	readonly dateField?: UIComponentDefaults<typeof dateFieldTheme>
+	readonly dateField?: UIComponentDefaults<UIDateFieldProps>
 	/**
 	 * `UIDatePicker`: `class` llega al `<input>`, `ui` a sus slots (`base`, `input`, `trigger` y `popover`) y `size` es su valor de base; el resto del aspecto del campo (`variant`, `color` y `radius`) sale de `ui.defaults.input`.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly datePicker?: UIComponentDefaults<typeof datePickerTheme, Pick<VariantProps<typeof datePickerTheme>, 'size'>>
+	readonly datePicker?: UIComponentDefaults<UIDatePickerProps, 'size'>
 	/**
 	 * `UIDataTable`: `class` llega al elemento raíz, como la prop de la instancia.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly dataTable?: UIComponentDefaults<typeof dataTableTheme>
+	readonly dataTable?: UIComponentDefaults<UIDataTableProps<object>>
 	/**
 	 * `UIDateRange`: `class` llega al `<fieldset>`, como la prop de la instancia.
 	 *
 	 * @since 1.11.0
 	 */
-	readonly dateRange?: UIComponentDefaults<typeof dateRangeTheme, Pick<VariantProps<typeof dateRangeTheme>, 'size'>>
-	readonly descriptionList?: UIComponentDefaults<typeof descriptionListTheme>
-	readonly diff?: UIComponentDefaults<typeof diffTheme>
-	readonly disclosure?: UIComponentDefaults<typeof disclosureTheme>
-	readonly drawer?: UIComponentDefaults<typeof drawerTheme>
-	readonly empty?: UIComponentDefaults<typeof emptyTheme>
-	readonly field?: UIComponentDefaults<typeof fieldTheme, Pick<VariantProps<typeof fieldTheme>, 'width'>>
+	readonly dateRange?: UIComponentDefaults<UIDateRangeProps, 'size'>
+	readonly descriptionList?: UIComponentDefaults<UIDescriptionListProps>
+	readonly diff?: UIComponentDefaults<UIDiffProps>
+	readonly disclosure?: UIComponentDefaults<UIDisclosureProps>
+	readonly drawer?: UIComponentDefaults<UIDrawerProps>
+	readonly empty?: UIComponentDefaults<UIEmptyProps>
+	readonly field?: UIComponentDefaults<UIFieldProps, 'width'>
 	/**
 	 * `UIFieldGroup`: `class` llega al elemento raíz, `ui` a sus slots (`base`, `legend`, `description`, `items` y
 	 * `footer`) y `gap` es su valor de base.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly fieldGroup?: UIComponentDefaults<typeof fieldGroupTheme, Pick<VariantProps<typeof fieldGroupTheme>, 'gap'>>
-	readonly fileInput?: UIComponentDefaults<typeof fileInputTheme>
-	readonly footer?: UIComponentDefaults<typeof footerTheme>
+	readonly fieldGroup?: UIComponentDefaults<UIFieldGroupProps, 'gap'>
+	readonly fileInput?: UIComponentDefaults<UIFileInputProps>
+	readonly footer?: UIComponentDefaults<UIFooterProps>
 	/**
 	 * `UIFormErrors`: `class` llega al `<UIAlert>` y `ui`, a sus slots (`base`, `list` y `link`).
 	 *
 	 * @since 2.1.0
 	 */
-	readonly formErrors?: UIComponentDefaults<typeof formErrorsTheme>
+	readonly formErrors?: UIComponentDefaults<UIFormErrorsProps>
 	/**
 	 * `UIHeader`: `class` llega a la raíz, `ui` a sus slots y `menuMode` (`dropdown` o `drawer`) es cómo se abre su menú
 	 * de pantallas estrechas; la prop de la instancia gana.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly header?: UIComponentDefaults<typeof headerTheme, { readonly menuMode?: UIHeaderMenuMode }>
+	readonly header?: UIComponentDefaults<UIHeaderProps, 'menuMode'>
 	/**
 	 * `UIHint`: `class` llega al botón, como la prop de la instancia.
 	 *
 	 * @since 1.10.0
 	 */
-	readonly hint?: UIComponentDefaults<typeof hintTheme>
+	readonly hint?: UIComponentDefaults<UIHintProps>
 	/**
 	 * `UIHoverCard`: `class` llega al contenido de la tarjeta, como la prop de la instancia.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly hoverCard?: UIComponentDefaults<typeof hoverCardTheme>
+	readonly hoverCard?: UIComponentDefaults<UIHoverCardProps>
 	/**
 	 * `UIIconButton`: `class` llega al botón o al enlace, y `variant`, `color`, `size` y `radius` son sus valores de base.
 	 *
 	 * @since 1.10.0
 	 */
-	readonly iconButton?: UIComponentDefaults<typeof iconButtonTheme, Pick<VariantProps<typeof iconButtonTheme>, UIActionChoices>>
+	readonly iconButton?: UIComponentDefaults<UIIconButtonProps, 'color' | 'radius' | 'size' | 'variant'>
 	/** `UIInput`: `class` llega al `<input>`, y `variant`, `color`, `size` y `radius` son sus valores de base. */
-	readonly input?: UIComponentDefaults<typeof inputTheme, Pick<VariantProps<typeof inputTheme>, UIActionChoices>>
+	readonly input?: UIComponentDefaults<UIInputProps, 'color' | 'radius' | 'size' | 'variant'>
 	/**
 	 * `UIInputGroup`: `class` llega a la caja del campo, y `ui` a sus slots (`base`, `top`, `start`, `control`, `end` y `bottom`).
 	 *
 	 * @since 1.15.0
 	 */
-	readonly inputGroup?: UIComponentDefaults<typeof inputGroupTheme>
+	readonly inputGroup?: UIComponentDefaults<UIInputGroupProps>
 	/**
 	 * `UIInputOTP`: `class` llega al elemento raíz, y `size` es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly inputOtp?: UIComponentDefaults<typeof inputOtpTheme, Pick<VariantProps<typeof inputOtpTheme>, 'size'>>
+	readonly inputOtp?: UIComponentDefaults<UIInputOTPProps, 'size'>
 	/** `UIBlogArticle`, desde `2.0`. */
-	readonly blogArticle?: UIComponentDefaults<typeof blogArticleTheme>
+	readonly blogArticle?: UIComponentDefaults<UIBlogArticleProps>
 	/** `UIPageFeedback`, desde `2.0`. */
-	readonly pageFeedback?: UIComponentDefaults<typeof pageFeedbackTheme>
+	readonly pageFeedback?: UIComponentDefaults<UIPageFeedbackProps>
 	/** `UIPostMeta`, desde `2.0`. */
-	readonly postMeta?: UIComponentDefaults<typeof postMetaTheme>
+	readonly postMeta?: UIComponentDefaults<UIPostMetaProps>
 	/** `UIBlogPosts`, desde `2.0`: `layout` (`list` o `grid`) es su valor de base. */
-	readonly blogPosts?: UIComponentDefaults<typeof blogPostsTheme, Pick<VariantProps<typeof blogPostsTheme>, 'layout'>>
+	readonly blogPosts?: UIComponentDefaults<UIBlogPostsProps, 'layout'>
 	/**
 	 * `UIItem`: `class` llega a la fila, y `variant` y `size` son sus valores de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly item?: UIComponentDefaults<typeof itemTheme, Pick<VariantProps<typeof itemTheme>, 'size' | 'variant'>>
+	readonly item?: UIComponentDefaults<UIItemProps, 'size' | 'variant'>
 	/**
 	 * `UIItemGroup`: `class` llega a la lista (`<ul>` u `<ol>`), y `layout` (`divided`, `card` o `spaced`) es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly itemGroup?: UIComponentDefaults<typeof itemGroupTheme, Pick<VariantProps<typeof itemGroupTheme>, 'layout'>>
-	readonly kbd?: UIComponentDefaults<typeof kbdTheme, Pick<VariantProps<typeof kbdTheme>, 'size'>>
+	readonly itemGroup?: UIComponentDefaults<UIItemGroupProps, 'layout'>
+	readonly kbd?: UIComponentDefaults<UIKbdProps, 'size'>
 	/** `UILayoutAuth`, desde `1.16`. */
-	readonly layoutAuth?: UIComponentDefaults<typeof layoutAuthTheme>
+	readonly layoutAuth?: UIComponentDefaults<UILayoutAuthProps>
 	/** `UILayoutBlog`, desde `1.16`. */
-	readonly layoutBlog?: UIComponentDefaults<typeof layoutBlogTheme>
+	readonly layoutBlog?: UIComponentDefaults<UILayoutBlogProps>
 	/** `UILayoutChat`, desde `1.16`. */
-	readonly layoutChat?: UIComponentDefaults<typeof layoutChatTheme>
+	readonly layoutChat?: UIComponentDefaults<UILayoutChatProps>
 	/** `UILayoutDashboard`, desde `1.16`; `align` (`center` o `start`), desde `2.2`. */
-	readonly layoutDashboard?: UIComponentDefaults<typeof layoutDashboardTheme, Pick<VariantProps<typeof layoutDashboardTheme>, 'align'>>
+	readonly layoutDashboard?: UIComponentDefaults<UILayoutDashboardProps, 'align'>
 	/** `UILayoutDefault`, desde `1.15`. */
-	readonly layoutDefault?: UIComponentDefaults<typeof layoutDefaultTheme>
+	readonly layoutDefault?: UIComponentDefaults<UILayoutDefaultProps>
 	/** `UILayoutDocs`, desde `2.0`. */
-	readonly layoutDocs?: UIComponentDefaults<typeof layoutDocsTheme>
+	readonly layoutDocs?: UIComponentDefaults<UILayoutDocsProps>
 	/** `UILayoutLanding`, desde `1.16`. */
-	readonly layoutLanding?: UIComponentDefaults<typeof layoutLandingTheme>
-	readonly link?: UIActionDefaults
-	/** `UILinkCard`: `variant`, `color`, `radius` y `elevation` son valores de base de su receta (`linkCardTheme`). */
-	readonly linkCard?: UIComponentDefaults<typeof linkCardTheme, Pick<VariantProps<typeof linkCardTheme>, UILinkCardChoices>>
-	readonly localeSuggestion?: UIComponentDefaults<typeof localeSuggestionTheme>
-	readonly localeSwitcher?: UIComponentDefaults<typeof localeSwitcherTheme>
+	readonly layoutLanding?: UIComponentDefaults<UILayoutLandingProps>
+	readonly link?: UIComponentDefaults<UILinkProps, 'color' | 'radius' | 'size' | 'variant'>
+	/** `UILinkCard`: `variant`, `color`, `radius` y `elevation` son sus valores de base. */
+	readonly linkCard?: UIComponentDefaults<UILinkCardProps, 'color' | 'elevation' | 'radius' | 'variant'>
+	readonly localeSuggestion?: UIComponentDefaults<UILocaleSuggestionProps>
+	readonly localeSwitcher?: UIComponentDefaults<UILocaleSwitcherProps>
 	/** `UIMarkdownEditor`, del módulo `@meekojs/ui/editor`. */
-	readonly markdownEditor?: UIComponentDefaults<typeof markdownEditorTheme>
+	readonly markdownEditor?: UIComponentDefaults<UIMarkdownEditorProps>
 	/**
 	 * `UIMarker`: `class` llega a la raíz, y `variant` es su valor de base; `ui` añade clases a `base`, `icon`, `label` y `dots`.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly marker?: UIComponentDefaults<typeof markerTheme, Pick<VariantProps<typeof markerTheme>, 'variant'>>
+	readonly marker?: UIComponentDefaults<UIMarkerProps, 'variant'>
 	/**
 	 * `class` llega a la lista del menú, como la prop de la instancia.
 	 *
 	 * @since 1.10.0
 	 */
-	readonly menu?: UIComponentDefaults<typeof menuTheme>
+	readonly menu?: UIComponentDefaults<UIMenuProps>
 	/**
 	 * `UIMenubar`: `class` llega a la barra, y `ui` a sus slots (`base`, `wrapper`, `trigger`, `menu`, `submenu`, `item`,
 	 * `icon`, `label`, `shortcut`, `separator`, `group`, `groupLabel`, `indicator` y `chevron`).
 	 *
 	 * @since 1.15.0
 	 */
-	readonly menubar?: UIComponentDefaults<typeof menubarTheme>
+	readonly menubar?: UIComponentDefaults<UIMenubarProps>
 	/**
 	 * `UIMessage`: `class` llega al `<article>`, y `align` es su valor de base; `ui` añade clases a sus slots.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly message?: UIComponentDefaults<typeof messageTheme, Pick<VariantProps<typeof messageTheme>, 'align' | 'continued'>>
+	readonly message?: UIComponentDefaults<UIMessageProps, 'align'>
 	/**
 	 * `UIMessageScroller`: `class` llega a la raíz, y `ui` a sus slots (`base`, `scroller`, `list`, `sentinel`, `controls`,
 	 * `button`, `count`, `loading` e `indicator`); `position` y `maxHeight` son sus valores de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly messageScroller?: UIComponentDefaults<typeof messageScrollerTheme, Pick<VariantProps<typeof messageScrollerTheme>, 'maxHeight' | 'position'>>
-	readonly modal?: UIComponentDefaults<typeof modalTheme>
+	readonly messageScroller?: UIComponentDefaults<UIMessageScrollerProps, 'maxHeight' | 'position'>
+	readonly modal?: UIComponentDefaults<UIModalProps>
 	/**
 	 * `UINavigationMenu`: `class` llega a la navegación, y `ui` a sus slots (`base`, `list`, `item`, `link`, `trigger`,
 	 * `chevron`, `panel`, `grid`, `entry`, `title`, `description` y `icon`).
 	 *
 	 * @since 1.15.0
 	 */
-	readonly navigationMenu?: UIComponentDefaults<typeof navigationMenuTheme>
-	readonly navigationTabs?: UIComponentDefaults<typeof navigationTabsTheme, Pick<VariantProps<typeof navigationTabsTheme>, 'radius'>>
-	readonly navigationTree?: UIComponentDefaults<typeof navigationTreeTheme>
+	readonly navigationMenu?: UIComponentDefaults<UINavigationMenuProps>
+	readonly navigationTabs?: UIComponentDefaults<UINavigationTabsProps, 'radius'>
+	readonly navigationTree?: UIComponentDefaults<UINavigationTreeProps>
 	/**
 	 * `UINumberInput`: `class` llega al `<input>`, `ui` a sus slots (`base`, `input`, `stepper` y `button`) y `size`
 	 * es su valor de base; el resto del aspecto del campo (`variant`, `color` y `radius`) sale de `ui.defaults.input`.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly numberInput?: UIComponentDefaults<typeof numberInputTheme, Pick<VariantProps<typeof numberInputTheme>, 'size'>>
-	readonly page?: UIComponentDefaults<typeof pageTheme>
-	readonly pageHeader?: UIComponentDefaults<typeof pageHeaderTheme>
-	readonly pageNavigation?: UIComponentDefaults<typeof pageNavigationTheme>
-	readonly pagination?: UIComponentDefaults<typeof paginationTheme>
+	readonly numberInput?: UIComponentDefaults<UINumberInputProps, 'size'>
+	readonly page?: UIComponentDefaults<UIPageProps>
+	readonly pageHeader?: UIComponentDefaults<UIPageHeaderProps>
+	readonly pageNavigation?: UIComponentDefaults<UIPageNavigationProps>
+	readonly pagination?: UIComponentDefaults<UIPaginationProps>
 	/** `class` llega al contenido del popover, como la prop de la instancia. */
-	readonly popover?: UIComponentDefaults
-	readonly prose?: UIComponentDefaults
+	readonly popover?: UIComponentDefaults<UIPopoverProps>
+	readonly prose?: UIComponentDefaults<UIProseProps>
 	/**
 	 * `UIQuestionnaire`: `class` llega al `<form>`, y `ui` a sus slots (`base`, `progress`, `status`, `bar`, `question`,
 	 * `title`, `optional`, `description`, `options`, `error`, `actions`, `end`, `summary`, `summaryList`, `summaryItem`,
@@ -536,125 +504,125 @@ export interface UIDefaults {
 	 *
 	 * @since 1.18.0
 	 */
-	readonly progress?: UIComponentDefaults<typeof progressTheme, Pick<VariantProps<typeof progressTheme>, 'color' | 'size' | 'variant'>>
-	readonly questionnaire?: UIComponentDefaults<typeof questionnaireTheme>
-	readonly radioGroup?: UIComponentDefaults<typeof radioGroupTheme, Pick<VariantProps<typeof radioGroupTheme>, 'radius'>>
+	readonly progress?: UIComponentDefaults<UIProgressProps, 'color' | 'size' | 'variant'>
+	readonly questionnaire?: UIComponentDefaults<UIQuestionnaireProps>
+	readonly radioGroup?: UIComponentDefaults<UIRadioGroupProps, 'radius'>
 	/**
 	 * `UIResizable`: `class` llega al grupo, y `orientation` es su valor de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly resizable?: UIComponentDefaults<typeof resizableTheme, Pick<VariantProps<typeof resizableTheme>, 'orientation'>>
+	readonly resizable?: UIComponentDefaults<UIResizableProps, 'orientation'>
 	/**
 	 * `UIScrollArea`: `class` llega a la caja, y `orientation` y `maxHeight` son sus valores de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly scrollArea?: UIComponentDefaults<typeof scrollAreaTheme, Pick<VariantProps<typeof scrollAreaTheme>, 'maxHeight' | 'orientation'>>
+	readonly scrollArea?: UIComponentDefaults<UIScrollAreaProps, 'maxHeight' | 'orientation'>
 	/**
 	 * `UISection`: `class` llega a la banda, y `ui` a sus partes (`base` y `container`).
 	 *
 	 * @since 1.18.0
 	 */
-	readonly section?: UIComponentDefaults<typeof sectionTheme>
+	readonly section?: UIComponentDefaults<UISectionProps>
 	/**
 	 * `UISectionHeader`: `class` llega al bloque, y `ui` a sus partes.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly sectionHeader?: UIComponentDefaults<typeof sectionHeaderTheme>
+	readonly sectionHeader?: UIComponentDefaults<UISectionHeaderProps>
 	/**
 	 * `size` de base; la prop de la instancia gana sobre él.
 	 *
 	 * @since 1.10.0
 	 */
-	readonly segmentedControl?: UIComponentDefaults<typeof segmentedControlTheme, Pick<VariantProps<typeof segmentedControlTheme>, 'radius' | 'size'>>
-	readonly select?: UIComponentDefaults<typeof selectTheme, Pick<VariantProps<typeof inputTheme>, UIActionChoices>>
-	readonly separator?: UIComponentDefaults<typeof separatorTheme>
+	readonly segmentedControl?: UIComponentDefaults<UISegmentedControlProps, 'radius' | 'size'>
+	readonly select?: UIComponentDefaults<UISelectProps<unknown>, 'color' | 'radius' | 'size' | 'variant'>
+	readonly separator?: UIComponentDefaults<UISeparatorProps>
 	/** `UISettingsModal`, desde `2.1`. */
-	readonly settingsModal?: UIComponentDefaults<typeof settingsModalTheme>
-	readonly sidebar?: UIComponentDefaults<typeof sidebarTheme>
-	readonly skeleton?: UIComponentDefaults<typeof skeletonTheme>
-	readonly slider?: UIComponentDefaults<typeof sliderTheme, Pick<VariantProps<typeof sliderTheme>, 'size'>>
+	readonly settingsModal?: UIComponentDefaults<UISettingsModalProps>
+	readonly sidebar?: UIComponentDefaults<UISidebarProps>
+	readonly skeleton?: UIComponentDefaults<UISkeletonProps>
+	readonly slider?: UIComponentDefaults<UISliderProps, 'size'>
 	/**
 	 * `UISparkline`, también el de `UIStat trend`: `class` llega al `<svg>`, y `ui` a `base`, `area` y `line`.
 	 *
 	 * @since 1.10.0
 	 */
-	readonly sparkline?: UIComponentDefaults<typeof sparklineTheme>
-	readonly spinner?: UIComponentDefaults<typeof spinnerTheme, Pick<VariantProps<typeof spinnerTheme>, 'color' | 'size'>>
+	readonly sparkline?: UIComponentDefaults<UISparklineProps>
+	readonly spinner?: UIComponentDefaults<UISpinnerProps, 'color' | 'size'>
 	/**
 	 * `UISplitView`: `class` llega a la card, y `ui` a `base` y `body` (los de la card) y a los paneles.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly splitView?: UIComponentDefaults<typeof splitViewTheme>
-	readonly stat?: UIComponentDefaults<typeof statTheme>
+	readonly splitView?: UIComponentDefaults<UISplitViewProps>
+	readonly stat?: UIComponentDefaults<UIStatProps>
 	/**
 	 * `UIStatusDot`: `color` y `size` de base; `class` llega al punto y `ui` a `base` y `ping`.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly statusDot?: UIComponentDefaults<typeof statusDotTheme, Pick<VariantProps<typeof statusDotTheme>, 'color' | 'size'>>
+	readonly statusDot?: UIComponentDefaults<UIStatusDotProps, 'color' | 'size'>
 	/**
 	 * `UISteps`: `variant`, `orientation`, `size` y `color` de base; `class` llega al `<ol>` y `ui` a sus slots.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly steps?: UIComponentDefaults<typeof stepsTheme, Pick<VariantProps<typeof stepsTheme>, 'color' | 'orientation' | 'size' | 'variant'>>
-	readonly switch?: UIComponentDefaults<typeof switchTheme, Pick<VariantProps<typeof switchTheme>, 'size'>>
+	readonly steps?: UIComponentDefaults<UIStepsProps, 'color' | 'orientation' | 'size' | 'variant'>
+	readonly switch?: UIComponentDefaults<UISwitchProps, 'size'>
 	/** `class` llega a la `<table>`, como la prop de la instancia; el contenedor es `ui.base`. */
-	readonly table?: UIComponentDefaults<typeof tableTheme, Pick<VariantProps<typeof tableTheme>, 'density'>>
-	readonly tableOfContents?: UIComponentDefaults<typeof tableOfContentsTheme>
-	readonly tabs?: UIComponentDefaults<typeof tabsTheme>
+	readonly table?: UIComponentDefaults<UITableProps<object>, 'density'>
+	readonly tableOfContents?: UIComponentDefaults<UITableOfContentsProps>
+	readonly tabs?: UIComponentDefaults<UITabsProps>
 	/**
 	 * `UIText`: `class` llega al elemento del texto.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly text?: UIComponentDefaults<typeof textTheme>
+	readonly text?: UIComponentDefaults<UITextProps>
 	/**
 	 * `UITextarea`: `class` llega al `<textarea>`, y `variant`, `color`, `size` y `radius` son sus valores de base, como en `input`.
 	 *
 	 * @since 1.16.0 admite `variant`, `color`, `size` y `radius`.
 	 */
-	readonly textarea?: UIComponentDefaults<typeof textareaTheme, Pick<VariantProps<typeof textareaTheme>, UIActionChoices>>
+	readonly textarea?: UIComponentDefaults<UITextareaProps, 'color' | 'radius' | 'size' | 'variant'>
 	/**
 	 * `UITextLink`: `class` llega al enlace, `ui` a sus slots (`base`, `start`, `end` e `icon`), y `color` y
 	 * `underline` son sus valores de base.
 	 *
 	 * @since 1.18.0
 	 */
-	readonly textLink?: UIComponentDefaults<typeof textLinkTheme, Pick<VariantProps<typeof textLinkTheme>, 'color' | 'underline'>>
+	readonly textLink?: UIComponentDefaults<UITextLinkProps, 'color' | 'underline'>
 	/**
 	 * `UIThemeToggle`: `class` llega al `<form>`, `ui` a sus slots, y `variant`, `color`, `size` y `radius` son sus
 	 * valores de base, desde 2.1.0.
 	 */
-	readonly themeToggle?: UIComponentDefaults<typeof themeToggleTheme, Pick<VariantProps<typeof themeToggleTheme>, UIActionChoices>>
+	readonly themeToggle?: UIComponentDefaults<UIThemeToggleProps, 'color' | 'radius' | 'size' | 'variant'>
 	/** Sólo `ui`: un `UIToast` no recibe `class`. También se aplica a los avisos de `useToast()`. */
-	readonly toast?: Omit<UIComponentDefaults<typeof toastTheme>, 'class'>
+	readonly toast?: Omit<UIComponentDefaults<UIToastProps>, 'class'>
 	/**
 	 * `UIToggle`: `class` llega al botón, y `variant`, `color`, `size` y `radius` son sus valores de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly toggle?: UIComponentDefaults<typeof toggleTheme, Pick<VariantProps<typeof toggleTheme>, UIActionChoices>>
+	readonly toggle?: UIComponentDefaults<UIToggleProps, 'color' | 'radius' | 'size' | 'variant'>
 	/**
 	 * `UIToggleGroup`: `class` llega al `role="group"`, `ui` a sus slots (`base`, `item` e `icon`), y `variant`, `color`,
 	 * `size` y `radius` son sus valores de base.
 	 *
 	 * @since 1.15.0
 	 */
-	readonly toggleGroup?: UIComponentDefaults<typeof toggleGroupTheme, Pick<VariantProps<typeof toggleGroupTheme>, UIActionChoices>>
-	readonly tooltip?: UIComponentDefaults
+	readonly toggleGroup?: UIComponentDefaults<UIToggleGroupProps, 'color' | 'radius' | 'size' | 'variant'>
+	readonly tooltip?: UIComponentDefaults<UITooltipProps>
 	/**
 	 * `UITrace`: `class` llega a la raíz y `ui` a sus slots (`list`, `item`, `marker`, `line`, `title`, `detail`…).
 	 *
 	 * @since 1.15.0
 	 */
-	readonly trace?: UIComponentDefaults<typeof traceTheme>
+	readonly trace?: UIComponentDefaults<UITraceProps>
 	/** `UITour`, desde `2.1`. */
-	readonly tour?: UIComponentDefaults<typeof tourTheme>
+	readonly tour?: UIComponentDefaults<UITourProps>
 }
 
 /**
@@ -755,59 +723,13 @@ export interface UIPageTokens {
 	readonly dark?: UIPageNeutral
 }
 
-/**
- * Lo que el Tailwind Merge de UI debe saber de las utilidades del proyecto para fusionar bien las clases de un
- * componente (`class`, `ui`, `ui.defaults`) con las de su receta.
- *
- * El módulo lee solo los `--text-*`, `--tracking-*`, `--font-weight-*` y `--radius-*` del `@theme` de
- * `app/styles/main.css` y de sus `@import` (locales y de paquetes que se resuelven), y los suma a estas listas: solo
- * hay que escribirlas para un nombre que no sale de ahí (un `@theme` en otro archivo, o un `@source inline`).
- *
- * @since 1.18.0
- */
-export interface UIMergeOptions {
-	/**
-	 * Nombres de los tamaños de texto propios del proyecto, sin `text-`: `['body', 'lead']` para `--text-body` y
-	 * `--text-lead` en su `@theme`. Sin registrarlo, Tailwind Merge toma `text-body` por un color y lo fusiona con el
-	 * de la receta (`text-ui-muted`), que desaparece sin aviso. Los tamaños de Tailwind (`text-sm`, `text-2xl`…) y los
-	 * papeles de `UIText` ya se reconocen.
-	 *
-	 * @since 1.18.0
-	 * @example
-	 * ```ts
-	 * export default defineMeekoConfig({ modules: ['@meekojs/ui'], ui: { merge: { textSizes: ['body', 'lead'] } } })
-	 * ```
-	 */
-	readonly textSizes?: readonly string[]
-	/**
-	 * Nombres de los interletrados propios (`--tracking-wide-xl` → `'wide-xl'`), que Tailwind Merge confundiría con
-	 * otra utilidad `tracking-*`.
-	 *
-	 * @since 2.0.0
-	 */
-	readonly trackings?: readonly string[]
-	/**
-	 * Nombres de los pesos de fuente propios (`--font-weight-heavy` → `'heavy'`), que Tailwind Merge tomaría por una
-	 * familia (`font-heavy`).
-	 *
-	 * @since 2.0.0
-	 */
-	readonly fontWeights?: readonly string[]
-	/**
-	 * Nombres de los radios propios (`--radius-pill` → `'pill'`) que Tailwind Merge no reconoce en `rounded-pill`.
-	 *
-	 * @since 2.0.0
-	 */
-	readonly radii?: readonly string[]
-}
-
 /** Configuración del módulo UI en `meeko.config.ts`. */
 export interface UIOptions {
 	readonly tokens?: UITokens
 	readonly defaults?: UIDefaults
 	/**
-	 * Carga la base global de UI: reset, `body`, selección y foco, en la capa `ui-base`, que cualquier
-	 * regla sin capa de la aplicación sobrescribe. `true` por defecto; `false` la omite y la aplicación
+	 * Da estilo a los elementos nativos (`body`, títulos, selección, foco…), en la capa `ui.base`, que cualquier regla
+	 * de la aplicación sobrescribe. `true` por defecto; `false` la omite y la aplicación
 	 * escribe la suya.
 	 */
 	readonly base?: boolean
@@ -818,10 +740,4 @@ export interface UIOptions {
 	readonly locale?: string
 	/** Textos por idioma: sobrescriben los del paquete (`es`, `en`) o añaden otros idiomas. */
 	readonly messages?: Readonly<Record<string, UIMessageOverrides>>
-	/**
-	 * Utilidades del proyecto que el Tailwind Merge de los componentes debe reconocer, como sus tamaños de texto.
-	 *
-	 * @since 1.18.0
-	 */
-	readonly merge?: UIMergeOptions
 }

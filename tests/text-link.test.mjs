@@ -15,7 +15,7 @@ test('UITextLink with href is an <a> of text: the accent of the surface, underli
 	assert.equal(link.attributes.href, '/privacy')
 	assert.equal(link.attributes.id, 'legal')
 	assert.equal(link.attributes.target, undefined)
-	assert.deepEqual(link.classes, ['ui-component', 'ui-text-link', 'ui-focus-ring', 'tone-auto', 'ui-text-link--color-tone', 'ui-text-link--underline-always'])
+	assert.deepEqual(link.classes, ['ui-component', 'ui-text-link', 'ui-focus-ring', 'ui-tone-auto', 'ui-text-link--color-tone', 'ui-text-link--underline-always'])
 	const rules = await sheetRules('components/TextLink/style.css')
 	assert.ok(underApp(rules))
 	const tone = styleOf(rules, '.ui-text-link--color-tone')

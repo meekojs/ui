@@ -1,7 +1,7 @@
 <script lang="ts" generic="T">
 	// <UICommandPalette>: a search dialog that knows nothing about where the results come from. The parent reads
 	// `query` and passes `results` and `status`. The dialog is the one of <UIModal>, with its entrance, exit and
-	// backdrop; the look lives in ./theme.ts.
+	// backdrop; the look lives in ./style.css.
 	import { onMounted, useId } from '@meekojs/meeko'
 
 	import type { CommandPaletteSnippets, UICommandPaletteProps } from './types'

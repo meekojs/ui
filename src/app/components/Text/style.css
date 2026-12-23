@@ -11,7 +11,7 @@
 	.ui-text--color-muted {
 		color: var(--ui-foreground-muted);
 	}
-	/* The step 11 of the tone that its `tone-<color>` class declares. */
+	/* The step 11 of the tone that its `ui-tone-<color>` class declares. */
 	.ui-text--color-tone {
 		color: var(--ui-tone-11);
 	}

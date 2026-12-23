@@ -15,8 +15,8 @@ const cases = [
 	['Switch', '<Component label="Notifications" name="notifications" model="signal(true)" />', [/type="checkbox"/, /role="switch"/, /checked/, /Notifications/]],
 	['Slider', '<Component label="Volume" name="volume" bind:min="0" bind:max="10" bind:step="2" model="signal(4)" />', [/type="range"/, /min="0"/, /max="10"/, /step="2"/, /value="4"/]],
 	['Alert', '<Component title="Failed" description="Try again" color="danger" bind:dismiss="true"><snippet name="actions"><a href="/retry">Retry</a></snippet></Component>', [/role="alert"/, /Failed/, /Try again/, /href="\/retry"/, /aria-label="Cerrar aviso"/]],
-	['Alert', '<div role="status"><Component description="Sent" color="success" role="none" /></div>', [/class="[^"]*\btone-success\b/, /role="none"/, /class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-paint-soft\b)[^"]*"/, /Sent/, /^(?![\s\S]*\s(?:variant|color)=)/]],
-	['Alert', '<Component description="Sent" variant="solid" color="danger" bind:dismiss="true" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<section class="(?=[^"]*\bui-variant-solid\b)(?=[^"]*\bui-paint-solid\b)[^"]*"/, /<button[^>]*class="[^"]*\bui-notice__dismiss ui-context-solid\b[^"]*"/]],
+	['Alert', '<div role="status"><Component description="Sent" color="success" role="none" /></div>', [/class="[^"]*\bui-tone-success\b/, /role="none"/, /class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-paint-soft\b)[^"]*"/, /Sent/, /^(?![\s\S]*\s(?:variant|color)=)/]],
+	['Alert', '<Component description="Sent" variant="solid" color="danger" bind:dismiss="true" />', [/class="[^"]*\bui-tone-danger\b/, /role="alert"/, /<section class="(?=[^"]*\bui-variant-solid\b)(?=[^"]*\bui-paint-solid\b)[^"]*"/, /<button[^>]*class="[^"]*\bui-notice__dismiss ui-context-solid\b[^"]*"/]],
 	['Disclosure', '<Component summary="More" bind:open="true"><p>Inside</p></Component>', [/<details[^>]*open/, /<summary[^>]*class="[^"]*\bui-fold__summary\b[^"]*"[^>]*>[\s\S]*More/, /<p>Inside<\/p>/]],
 	['Disclosure', '<Component summary="More"><p>Inside</p></Component>', [/<details(?![^>]*\sopen[\s=>])/, /<p>Inside<\/p>/]],
 	['Table', `<Component rowKey="id" bind:rows="[{ id: 1 }]" bind:columns="[{ key: 'id', label: 'Id' }]"><snippet name="caption"><span lang="es">Título</span></snippet></Component>`, [/role="region"/, /aria-labelledby="[^"]*-caption"/, /<caption[^>]*>\s*<span lang="es">Título<\/span>/]],
@@ -27,25 +27,25 @@ const cases = [
 	['Stat', '<Component label="Visits" bind:value="1200" detail="This week" />', [/<dl/, /<dt[^>]*>Visits<\/dt>/, />1200<\/dd>/, /This week/]],
 	['DescriptionList', "<Component bind:columns=\"2\" bind:items=\"[{ label: 'Status', value: 'Active', detail: 'Today' }]\" />", [/<dl class="[^"]*\bui-description-list--columns-2\b/, /<dt[^>]*>Status<\/dt>/, /<dd[^>]*>Active<\/dd>/, /Today/]],
 	['DescriptionList', "<Component bind:items=\"[{ label: 'Fecha', labelLang: 'es', value: '15 يناير' }]\" />", [/<dt lang="es"[^>]*>Fecha<\/dt>/, /<dd[^>]*>15 يناير<\/dd>/]],
-	['Toast', '<Component text="Saved" color="success" bind:duration="0" />', [/class="[^"]*\btone-success\b/, /popover="manual"/, /role="status"/, /Saved/, /aria-label="Cerrar aviso"/, /<div class="(?=[^"]*\bui-toast\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-paint-soft\b)[^"]*"/]],
-	['Toast', '<Component text="Saved" bind:duration="0" />', [/<div class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\btone-neutral\b)(?=[^"]*\bui-surface-raised\b)[^"]*"/]],
-	['Toast', '<Component text="Failed" color="danger" variant="outline" bind:duration="0" />', [/class="[^"]*\btone-danger\b/, /role="alert"/, /<div class="(?=[^"]*\bui-variant-outline\b)(?![^"]*\bui-(?:paint|surface)-)[^"]*"/]],
+	['Toast', '<Component text="Saved" color="success" bind:duration="0" />', [/class="[^"]*\bui-tone-success\b/, /popover="manual"/, /role="status"/, /Saved/, /aria-label="Cerrar aviso"/, /<div class="(?=[^"]*\bui-toast\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-paint-soft\b)[^"]*"/]],
+	['Toast', '<Component text="Saved" bind:duration="0" />', [/<div class="(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-tone-neutral\b)(?=[^"]*\bui-surface-raised\b)[^"]*"/]],
+	['Toast', '<Component text="Failed" color="danger" variant="outline" bind:duration="0" />', [/class="[^"]*\bui-tone-danger\b/, /role="alert"/, /<div class="(?=[^"]*\bui-variant-outline\b)(?![^"]*\bui-(?:paint|surface)-)[^"]*"/]],
 	['Input', '<Component type="datetime-local" autocomplete="off" autocapitalize="none" bind:spellcheck="false" min="2026-01-01T00:00" max="2026-12-31T00:00" bind:step="60" />', [/type="datetime-local"/, /autocomplete="off"/, /autocapitalize="none"/, /spellcheck="false"/, /min="2026-01-01T00:00"/, /max="2026-12-31T00:00"/, /step="60"/]],
 	['Input', '<Component type="number" min="0" max="10" step="0.5" inputmode="decimal" model="signal(\'2.5\')" />', [/type="number"/, /min="0"/, /max="10"/, /step="0.5"/, /inputmode="decimal"/, /value="2.5"/, /class="[^"]*\bui-input\b/]],
 	['Input', '<Component type="time" step="900" model="signal(\'09:30\')" />', [/type="time"/, /step="900"/, /value="09:30"/, /class="[^"]*\bui-input\b/]],
 	['Input', '<Component type="month" min="2026-01" model="signal(\'2026-11\')" />', [/type="month"/, /min="2026-01"/, /value="2026-11"/, /class="[^"]*\bui-input\b/]],
 	['Input', '<Component name="q" model="signal(\'hola\')" />', [/type="text"/, /value="hola"/, /class="[^"]*\bui-input\b/]],
 	['Field', '<Component id="comment" label="Comment" hint="Optional" counter="10/200" error="Too long"><snippet name="default" params="id, describedBy"><input bind:id="id" bind:aria-describedby="describedBy" /></snippet></Component>', [/aria-describedby="comment-error comment-hint comment-counter"/, /id="comment-hint"/, /id="comment-counter"/, /10\/200/, /role="alert"/]],
-	['Badge', '<Component color="warning" bind:dot="true">Pending</Component>', [/class="[^"]*\btone-warning\b/, /class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)[^"]*"/, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, /Pending/]],
+	['Badge', '<Component color="warning" bind:dot="true">Pending</Component>', [/class="[^"]*\bui-tone-warning\b/, /class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)[^"]*"/, /<span(?=[^>]*aria-hidden="true")[^>]*class="ui-badge__dot"/, /Pending/]],
 	['Badge', '<Component bind:dot="true" bind:ui="{ base: \'my-base\', dot: \'my-dot\' }" class="my-class">Ok</Component>', [/<span class="[^"]*\bui-radius-full\b[^"]* my-base my-class"/, /class="ui-badge__dot my-dot"/]],
-	['Button', '<Component type="submit" name="intent" value="save" form="editor" color="danger" bind:loading="true" ariaLabel="Save" bind:iconOnly="true">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /name="intent"/, /value="save"/, /form="editor"/, /aria-busy="true"/, /aria-disabled="true"/, /aria-label="Save"/, /class="(?=[^"]*\bui-variant-solid\b)[^"]*\bui-button--icon[ "]/]],
+	['Button', '<Component type="submit" name="intent" value="save" form="editor" color="danger" bind:loading="true" ariaLabel="Save" bind:iconOnly="true">Save</Component>', [/class="[^"]*\bui-tone-danger\b/, /type="submit"/, /name="intent"/, /value="save"/, /form="editor"/, /aria-busy="true"/, /aria-disabled="true"/, /aria-label="Save"/, /class="(?=[^"]*\bui-variant-solid\b)[^"]*\bui-button--icon[ "]/]],
 	['Card', '<Component title="Summary" density="compact" padding="none">Details</Component>', [/<section class="[^"]*\bui-card--padding-none\b/, /^(?![\s\S]*ui-card--padding-sm)/, /Summary/, /Details/]],
 	['Card', '<Component id="box" title="Summary" headingId="summary-title" description="Why"><snippet name="actions"><button>Go</button></snippet>Details</Component>', [/<section[^>]*id="box"/, /<section[^>]*aria-labelledby="summary-title"/, /<h2[^>]*id="summary-title"[^>]*tabindex="-1"/, /<section class="[^"]*\bui-card--actions-inline\b/, /<div class="ui-card__actions"[^>]*>\s*<button>Go<\/button>/]],
-	['Button', '<Component type="submit" variant="ghost" color="danger" radius="full">Save</Component>', [/class="[^"]*\btone-danger\b/, /type="submit"/, /class="(?=[^"]*\bui-variant-ghost\b)(?=[^"]*\bui-radius-full\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|radius)=)/]],
-	['Badge', '<Component variant="solid" color="success" radius="sm" dot>Ready</Component>', [/class="[^"]*\btone-success\b/, /class="(?=[^"]*\bui-radius-sm\b)(?=[^"]*\bui-variant-solid\b)(?![^"]*\bui-radius-full\b)[^"]*"/, /aria-hidden="true"/, /Ready/, /^(?![\s\S]*\s(?:variant|color|radius)=)/]],
-	['Badge', '<Component>Draft</Component>', [/<span class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\btone-neutral\b)(?=[^"]*\bui-radius-full\b)[^"]*"/]],
-	['Input', `<Component variant="soft" color="danger" size="lg" bind:invalid="true" name="email" />`, [/class="[^"]*\btone-danger\b/, /name="email"/, /aria-invalid="true"/, /class="(?=[^"]*\bui-size-lg\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-input\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|size)=)/]],
-	['Card', '<Component title="Summary" variant="glass" color="primary" elevation="lg">Details</Component>', [/class="[^"]*\btone-primary\b/, /<section class="(?=[^"]*\bui-elevation-lg\b)(?=[^"]*\bui-variant-glass\b)/, /^(?![\s\S]*\s(?:variant|color|elevation)=)/, /aria-labelledby=/, /Details/]],
+	['Button', '<Component type="submit" variant="ghost" color="danger" radius="full">Save</Component>', [/class="[^"]*\bui-tone-danger\b/, /type="submit"/, /class="(?=[^"]*\bui-variant-ghost\b)(?=[^"]*\bui-radius-full\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|radius)=)/]],
+	['Badge', '<Component variant="solid" color="success" radius="sm" dot>Ready</Component>', [/class="[^"]*\bui-tone-success\b/, /class="(?=[^"]*\bui-radius-sm\b)(?=[^"]*\bui-variant-solid\b)(?![^"]*\bui-radius-full\b)[^"]*"/, /aria-hidden="true"/, /Ready/, /^(?![\s\S]*\s(?:variant|color|radius)=)/]],
+	['Badge', '<Component>Draft</Component>', [/<span class="(?=[^"]*\bui-badge\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-tone-neutral\b)(?=[^"]*\bui-radius-full\b)[^"]*"/]],
+	['Input', `<Component variant="soft" color="danger" size="lg" bind:invalid="true" name="email" />`, [/class="[^"]*\bui-tone-danger\b/, /name="email"/, /aria-invalid="true"/, /class="(?=[^"]*\bui-size-lg\b)(?=[^"]*\bui-variant-soft\b)(?=[^"]*\bui-input\b)[^"]*"/, /^(?![\s\S]* (?:variant|color|size)=)/]],
+	['Card', '<Component title="Summary" variant="glass" color="primary" elevation="lg">Details</Component>', [/class="[^"]*\bui-tone-primary\b/, /<section class="(?=[^"]*\bui-elevation-lg\b)(?=[^"]*\bui-variant-glass\b)/, /^(?![\s\S]*\s(?:variant|color|elevation)=)/, /aria-labelledby=/, /Details/]],
 	['Card', '<Component aria-label="Totals">Details</Component>', [/<section[^>]*aria-label="Totals"/, /^(?![\s\S]*aria-labelledby)/, /^(?![\s\S]*<header)/]],
 	['Stat', '<Component label="Snapshot"><snippet name="value"><a href="/snapshots">#7</a></snippet><snippet name="detail"><em>Today</em></snippet></Component>', [/<dd class="[^"]*\bui-stat__value\b[^"]*"[^>]*>\s*<a href="\/snapshots">#7<\/a>/, /<dd class="[^"]*\bui-stat__detail\b[^"]*"[^>]*>\s*<em>Today<\/em>/]],
 	['DescriptionList', "<Component bind:items=\"[{ label: 'Hash', value: 'abc123', code: true, title: 'abc123def456' }, { label: 'Note', value: 'Plain' }]\" />", [/<code[^>]*title="abc123def456"[^>]*>\s*abc123\s*<\/code>/, /<dd[^>]*>Plain<\/dd>/]],
@@ -91,22 +91,22 @@ test('layout="collapsible" folds UITableOfContents, and the removed variant leav
 	assert.doesNotMatch(collapsible, /\slayout=/)
 })
 
-test('the class of the consumer replaces the conflicting classes of a theme recipe, and keeps the rest', { timeout: 30_000 }, async (context) => {
-	// In a recipe, Tailwind Merge drops the conflicting classes. In a sheet every class stays, and the layer decides.
+test('the class of the consumer goes after those of the component, whose sheet is under every utility', { timeout: 30_000 }, async (context) => {
+	// Every class stays, and the layer decides.
 	const field = classesOf(await render(context, 'Input', '<Component name="q" class="bg-amber-500 text-blue-600 rounded-none my-field" />'), 'input')
 	assert.deepEqual(field.slice(-4), ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field'])
 	const themed = classesOf(await render(context, 'Input', `<Component name="q" variant="soft" color="danger" class="border-amber-500 bg-amber-100 px-6" />`), 'input')
-	for (const name of ['ui-input', 'ui-variant-soft', 'tone-danger', 'border-amber-500', 'bg-amber-100', 'px-6']) assert.ok(themed.includes(name), `${name} in ${themed.join(' ')}`)
+	for (const name of ['ui-input', 'ui-variant-soft', 'ui-tone-danger', 'border-amber-500', 'bg-amber-100', 'px-6']) assert.ok(themed.includes(name), `${name} in ${themed.join(' ')}`)
 	assert.ok(underApp(await sheetRules('components/Input/style.css')), 'a utility of the consumer wins over the sheet')
 	const badgeHtml = await render(context, 'Badge', `<Component color="warning" bind:dot="true" class="bg-amber-500 text-sm" bind:ui="{ dot: 'bg-red-500' }">Pending</Component>`)
 	const badge = classesOf(badgeHtml, 'span')
-	for (const name of ['ui-badge', 'ui-variant-soft', 'tone-warning', 'ui-radius-full', 'bg-amber-500', 'text-sm']) assert.ok(badge.includes(name), `${name} in ${badge.join(' ')}`)
+	for (const name of ['ui-badge', 'ui-variant-soft', 'ui-tone-warning', 'ui-radius-full', 'bg-amber-500', 'text-sm']) assert.ok(badge.includes(name), `${name} in ${badge.join(' ')}`)
 	assert.ok(underApp(await sheetRules('components/Badge/style.css')), 'a utility of the consumer wins over the sheet')
 	const dot = badgeHtml.match(/<span[^>]*aria-hidden="true"[^>]*class="([^"]*)"|<span[^>]*class="([^"]*)"[^>]*aria-hidden="true"/)
 	const dotClasses = (dot[1] ?? dot[2]).split(' ')
 	assert.deepEqual(dotClasses, ['ui-badge__dot', 'bg-red-500'])
 	const box = classesOf(await render(context, 'Alert', '<Component title="Hi" color="info" class="rounded-none p-1" />'), 'section')
-	for (const name of ['ui-notice', 'ui-variant-soft', 'tone-info', 'rounded-none', 'p-1']) assert.ok(box.includes(name), `${name} in ${box.join(' ')}`)
+	for (const name of ['ui-notice', 'ui-variant-soft', 'ui-tone-info', 'rounded-none', 'p-1']) assert.ok(box.includes(name), `${name} in ${box.join(' ')}`)
 	assert.ok(underApp(await sheetRules('styles/shared/notice.css')), 'a utility of the consumer wins over the sheet')
 })
 

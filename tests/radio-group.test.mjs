@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { navigationTabsTheme } from '../dist/app/components/NavigationTabs/theme.js'
-import { radioGroupTheme } from '../dist/app/components/RadioGroup/theme.js'
-import { segmentedControlTheme } from '../dist/app/components/SegmentedControl/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
@@ -27,27 +24,25 @@ for (const [props, expected] of [
 		for (const tag of radios(html)) assert.equal(invalidOf(tag), expected, tag)
 	})
 
-test('an invalid radio group frames its radios, or its segmented track, with the invalid border', () => {
-	assert.ok(radioGroupTheme().input().includes('aria-[invalid=true]:not-checked:border-ui-invalid'))
-	assert.ok(radioGroupTheme({ layout: 'segmented' }).options().includes('has-aria-invalid:border-ui-invalid'))
+test('an invalid radio group frames its radios, or its segmented track, with the invalid border', async () => {
+	const choice = await sheetRules('styles/shared/choice.css')
+	assert.ok(choice.some(({ selector, declarations }) => selector.startsWith(".ui-choice__input--box[aria-invalid='true']") && declarations['border-color'] === 'var(--ui-invalid)'))
+	assert.equal(styleOf(await sheetRules('styles/shared/segmented.css'), ".ui-segments:has([aria-invalid='true'])")['border-color'], 'var(--ui-invalid)')
 })
 
-// The radius of a segmented track is a variant of the three recipes that share it: `lg` by default, none outside the segmented layout.
-for (const [radius, expected] of [
-	[undefined, 'rounded-lg'],
-	['none', 'rounded-none'],
-	['full', 'rounded-full'],
-]) {
-	test(`the radius ${radius ?? 'by default'} of a segmented track is ${expected} in the three recipes`, () => {
-		assert.ok(segmentedControlTheme({ radius }).options().includes(expected))
-		assert.ok(radioGroupTheme({ layout: 'segmented', radius }).options().includes(expected))
-		assert.ok(navigationTabsTheme({ layout: 'segmented', radius }).base().includes(expected))
+const track = { SegmentedControl: 'legend="A" bind:options="options"', RadioGroup: 'legend="A" bind:options="options"', NavigationTabs: 'label="A" bind:items="[{ label: \'A\', href: \'/a\' }]"' }
+const radii = async (context, component, props) => (await renderComponent(context, component, `<Component ${track[component]} ${props} />`, { script })).match(/\bui-radius-\w+/g) ?? []
+
+// The radius of a segmented track is the same prop in the three components that have one: `lg` by default, none outside the segmented layout.
+for (const component of Object.keys(track)) {
+	test(`the segmented track of UI${component} takes the radius, lg by default`, async (context) => {
+		const layout = component === 'SegmentedControl' ? '' : 'layout="segmented"'
+		for (const [radius, expected] of Object.entries({ '': 'lg', 'radius="none"': 'none', 'radius="full"': 'full' })) assert.deepEqual(await radii(context, component, `${layout} ${radius}`), [`ui-radius-${expected}`])
 	})
 }
 
-test('the radius does not round the plain layouts of a radio group and of navigation tabs', () => {
-	assert.doesNotMatch(radioGroupTheme({ radius: 'full' }).options(), /rounded/)
-	assert.doesNotMatch(navigationTabsTheme({ radius: 'full' }).base(), /rounded-full/)
+test('the radius does not round the plain layouts of a radio group and of navigation tabs', async (context) => {
+	for (const component of ['RadioGroup', 'NavigationTabs']) assert.deepEqual(await radii(context, component, 'radius="full"'), [], component)
 })
 
 test('ui.defaults takes the radius of the three segmented controls, and rejects another', () => {
@@ -55,8 +50,9 @@ test('ui.defaults takes the radius of the three segmented controls, and rejects 
 	assert.throws(() => validateDefaults({ radioGroup: { radius: 'huge' } }), /invalid defaults\.radioGroup\.radius/)
 })
 
-test('the input of a segment covers its option, unseen, so that it can be checked by its role', () => {
-	for (const input of [segmentedControlTheme().input(), radioGroupTheme({ layout: 'segmented' }).input()]) for (const name of ['absolute', 'inset-0', 'size-full', 'opacity-(--ui-opacity-hidden)']) assert.ok(input.includes(name), name)
+test('the input of a segment covers its option, unseen, so that it can be checked by its role', async () => {
+	const { position, inset, opacity } = styleOf(await sheetRules('styles/shared/segmented.css'), '.ui-segment__input')
+	assert.deepEqual([position, inset, opacity], ['absolute', '0', 'var(--ui-opacity-hidden)'])
 })
 
 // UISegmentedControl is the same group with a track: `invalid` and `describedBy` come by props or from the field.

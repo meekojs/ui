@@ -194,7 +194,7 @@
 	--ui-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 	/* The press of a <UIButton> or <UIIconButton>: the scale it takes while it is pressed (Button/theme) */
 	--ui-press-scale: 0.98;
-	/* Where a result pops in from, as the copied or failed state of <UICopyButton> and <UICodeBlock> (ui-pop in components.css) */
+	/* Where a result pops in from, as the copied or failed state of <UICopyButton> and <UICodeBlock> (ui-pop in shared/visuals.css) */
 	--ui-pop-scale: 0.6;
 
 	/* Layout */
@@ -502,7 +502,7 @@
 	--ui-navigation-progress-delay: var(--ui-duration-fast);
 	--ui-navigation-progress-duration: 8s;
 	--ui-z-progress: 40;
-	/* How wide the fade is on the edge of a row or a stack that scrolls, where content is hidden (`ui-scroll-fade-x` and `ui-scroll-fade-y`, navigation.css). */
+	/* How wide the fade is on the edge of a row or a stack that scrolls, where content is hidden (`ui-scroll-fade-x` and `ui-scroll-fade-y`, scroll-fade.css). */
 	--ui-scroll-fade-size: 1.5rem;
 }
 

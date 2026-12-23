@@ -1,4 +1,4 @@
-// The bar of a navigation (navigation.css) as it really goes: it moves with what each route and each request of
+// The bar of a navigation (navigation-progress.css) as it really goes: it moves with what each route and each request of
 // the page took before, ends only with the real answer and turns red if something fails. The bar that is drawn
 // follows the real progress as a spring, so an answer that arrives early speeds it up instead of making it jump.
 import type { AppLoad, LoadResult } from '@meekojs/meeko/framework'
@@ -10,7 +10,7 @@ import type { LoadHistory } from './load-history'
 import { createLoadHistory } from './load-history'
 
 /** On `<html>` while the bar is in use: `loading`, or `error` while it shows a failure. */
-export const navigationProgressAttribute = 'data-meeko-ui-navigation-progress'
+export const navigationProgressAttribute = 'data-ui-navigation-progress'
 
 /** What an unknown load is expected to take, and the part of the bar of a navigation before its requests. */
 const defaultDuration = 800
@@ -193,7 +193,7 @@ export function createNavigationProgress({ view, history, now, frame }: Navigati
 	return (load) => (load.kind === 'navigation' ? startNavigation(load) : startRequest(load))
 }
 
-/** The bar of `navigation.css`, the `::before` of `<html>`. Its scale is an animation moved by hand: it restyles only that box. */
+/** The bar of `navigation-progress.css`, the `::before` of `<html>`. Its scale is an animation moved by hand: it restyles only that box. */
 function documentView(root: HTMLElement): NavigationProgressView {
 	let scale: Animation | undefined
 	return {

@@ -5,7 +5,6 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { buttonTheme } from '../dist/app/components/Button/theme.js'
 import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
 import { buttonClass, sizes } from '../dist/app/utils/look.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
@@ -53,7 +52,7 @@ const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning',
 const button = await sheetRules('components/Button/style.css')
 const axes = await sheetRules('styles/shared/axes.css')
 /** The classes of the look of a UIButton with these axes, in the order it writes them. */
-const look = ({ variant = 'solid', color = 'primary', size = 'md', radius = 'md' } = {}) => [...buttonClass.split(' '), `ui-variant-${variant}`, `tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
+const look = ({ variant = 'solid', color = 'primary', size = 'md', radius = 'md' } = {}) => [...buttonClass.split(' '), `ui-variant-${variant}`, `ui-tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
 
 test('without props UIButton is a solid primary button of size md and radius md, with its native states', async (context) => {
 	const [classes] = classesOf(await render(context, '<UIButton>Guardar</UIButton>'))
@@ -78,7 +77,7 @@ test('every pair of variant and color paints with the variant class on the tone 
 		for (const color of colors) assert.deepEqual(rendered[index++], look({ variant, color }), `${variant}/${color}: one variant and one tone`)
 	}
 	// A neutral outline keeps the strong border of the controls of its context, for its contrast: a later layer than the hover.
-	const neutral = button.find(({ selector }) => selector === '.ui-button.ui-variant-outline.tone-neutral')
+	const neutral = button.find(({ selector }) => selector === '.ui-button.ui-variant-outline.ui-tone-neutral')
 	assert.equal(neutral.declarations['border-color'], 'var(--ui-border-strong)')
 	assert.equal(neutral.layer, 'ui.components')
 })
@@ -100,7 +99,7 @@ test('the removed tone and shape neither change the look nor reach the element',
 	const html = await render(context, '<UIButton>A</UIButton><UIButton tone="danger" shape="pill">B</UIButton>')
 	const [plain, legacy] = classesOf(html)
 	assert.deepEqual(legacy, plain, 'tone and shape add no class: the color is `color` and the radius is `radius`')
-	assert.ok(!legacy.includes('tone-danger') && !legacy.includes('rounded-full'))
+	assert.ok(!legacy.includes('ui-tone-danger') && !legacy.includes('ui-radius-full'))
 	assert.doesNotMatch(html, /\s(?:tone|shape)=/, 'nor are they attributes')
 })
 
@@ -149,7 +148,7 @@ test('ui.defaults.button and ui.defaults.link give the base values, and the prop
 	assert.deepEqual(ownLink, linkLook({ variant: 'ghost', color: 'info' }))
 })
 
-test('color="auto" paints with the accent of the surface the button is on: the tone-auto class, no color of its own', async (context) => {
+test('color="auto" paints with the accent of the surface the button is on: the ui-tone-auto class, no color of its own', async (context) => {
 	const [solid, ghost, defaults] = classesOf(await render(context, '<UIButton color="auto">A</UIButton><UIButton color="auto" variant="ghost">B</UIButton><UIButton>C</UIButton>', { button: { color: 'auto' } }))
 	for (const classes of [solid, defaults]) assert.deepEqual(classes, look({ color: 'auto' }))
 	assert.deepEqual(ghost, look({ variant: 'ghost', color: 'auto' }))
@@ -159,11 +158,13 @@ test('color="auto" paints with the accent of the surface the button is on: the t
 	assert.equal(axes.find(({ selector, media }) => media && selector === '.ui-interactive:not(:disabled):hover.ui-variant-ghost').declarations['background-color'], 'var(--ui-tone-3)')
 })
 
-test('a button consumes the context: its focus, its control border and its pressed neutral read the colors of the surface', () => {
-	const outline = buttonTheme({ variant: 'outline', color: 'neutral' }).split(' ')
-	for (const name of ['focus-visible:outline-ui-focus', 'focus-visible:ring-ui-focus/25', 'border-ui-border-strong', 'focus-visible:not-disabled:border-ui-focus', 'aria-pressed:bg-ui-accent-soft', 'aria-pressed:text-ui-accent-text']) assert.ok(outline.includes(name), name)
-	assert.ok(!outline.some((name) => /ui-surface/.test(name)), 'a button never declares a surface')
-	const solid = buttonTheme({ color: 'success' }).split(' ')
-	for (const name of ['aria-pressed:bg-tone-10', 'aria-pressed:text-tone-contrast-hover']) assert.ok(solid.includes(name), name)
-	assert.ok(!solid.includes('aria-pressed:bg-ui-accent-soft'))
+test('a button consumes the context: its control border and its pressed neutral read the colors of the surface', () => {
+	assert.equal(styleOf(button, '.ui-button.ui-variant-outline.ui-tone-neutral')['border-color'], 'var(--ui-border-strong)')
+	const pressed = (state = '') => {
+		const { 'background-color': background, color } = styleOf(button, `.ui-button[aria-pressed='true']${state}`)
+		return [background, color]
+	}
+	assert.deepEqual(pressed(), ['var(--ui-tone-3)', 'var(--ui-tone-11)'])
+	assert.deepEqual(pressed('.ui-tone-neutral'), ['var(--ui-accent-3)', 'var(--ui-accent-11)'])
+	assert.deepEqual(pressed('.ui-variant-solid'), ['var(--ui-tone-10)', 'var(--ui-tone-contrast-hover)'])
 })

@@ -35,9 +35,9 @@
 	 * it declare the context again, so that the text, the links and the code of a `primary` one keep their contrast.
 	 */
 	const paints = {
-		primary: { tone: 'tone-primary', family: 'solid' },
-		soft: { tone: 'tone-neutral', family: 'soft' },
-		danger: { tone: 'tone-danger', family: 'soft' },
+		primary: { tone: 'ui-tone-primary', family: 'solid' },
+		soft: { tone: 'ui-tone-neutral', family: 'soft' },
+		danger: { tone: 'ui-tone-danger', family: 'soft' },
 	} as const
 	const look = computed(() => {
 		const value = variant ?? theme.defaults?.variant ?? 'default'

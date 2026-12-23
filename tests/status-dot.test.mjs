@@ -11,7 +11,7 @@ test('UIStatusDot is a decorative success dot by default: aria-hidden, round, st
 	const html = await page(context, '<UIStatusDot />')
 	const dot = element(html, 'span')
 	assert.equal(dot.attributes['aria-hidden'], 'true')
-	assert.deepEqual(dot.classes, ['ui-component', 'ui-status-dot', 'tone-success', 'ui-status-dot--size-md'])
+	assert.deepEqual(dot.classes, ['ui-component', 'ui-status-dot', 'ui-tone-success', 'ui-status-dot--size-md'])
 	const rules = await sheetRules('components/StatusDot/style.css')
 	assert.ok(underApp(rules.filter(({ selector }) => selector.startsWith('.'))), 'the keyframes have no layer')
 	const look = styleOf(rules, '.ui-status-dot')
@@ -28,10 +28,10 @@ test('UIStatusDot label is a text for screen readers and takes the dot out of ar
 
 test('UIStatusDot color and size choose the tone and the diameter', async (context) => {
 	const primary = element(await page(context, '<UIStatusDot color="primary" size="lg" />'), 'span')
-	for (const name of ['tone-primary', 'ui-status-dot--size-lg']) assert.ok(primary.classes.includes(name), name)
-	assert.ok(!primary.classes.includes('tone-success'))
+	for (const name of ['ui-tone-primary', 'ui-status-dot--size-lg']) assert.ok(primary.classes.includes(name), name)
+	assert.ok(!primary.classes.includes('ui-tone-success'))
 	assert.ok(element(await page(context, '<UIStatusDot size="sm" color="auto" />'), 'span').classes.includes('ui-status-dot--size-sm'))
-	assert.ok(element(await page(context, '<UIStatusDot color="neutral" />'), 'span').classes.includes('tone-neutral'))
+	assert.ok(element(await page(context, '<UIStatusDot color="neutral" />'), 'span').classes.includes('ui-tone-neutral'))
 })
 
 test('UIStatusDot glow adds a halo of step 8 and pulse a ring that only moves without reduced motion', async (context) => {
@@ -63,9 +63,9 @@ test('ui.defaults.statusDot gives color, size, class and ui, the instance wins, 
 	const defaults = { statusDot: { color: 'info', size: 'lg', class: 'app-dot', ui: { ping: 'app-ping' } } }
 	validateDefaults(defaults)
 	const themed = element(await page(context, '<UIStatusDot />', { defaults }), 'span')
-	for (const name of ['tone-info', 'ui-status-dot--size-lg', 'app-dot']) assert.ok(themed.classes.includes(name), name)
+	for (const name of ['ui-tone-info', 'ui-status-dot--size-lg', 'app-dot']) assert.ok(themed.classes.includes(name), name)
 	const own = element(await page(context, '<UIStatusDot color="danger" size="sm" />', { defaults }), 'span')
-	for (const name of ['tone-danger', 'ui-status-dot--size-sm']) assert.ok(own.classes.includes(name), name)
+	for (const name of ['ui-tone-danger', 'ui-status-dot--size-sm']) assert.ok(own.classes.includes(name), name)
 	assert.match(await page(context, '<UIStatusDot pulse />', { defaults }), /app-ping/)
 	assert.throws(() => validateDefaults({ statusDot: { size: 'xl' } }), /invalid defaults\.statusDot\.size/)
 	assert.throws(() => validateDefaults({ statusDot: { pulse: true } }), /unknown option defaults\.statusDot\.pulse/)

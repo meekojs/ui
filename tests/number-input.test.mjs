@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { inputTheme } from '../dist/app/components/Input/theme.js'
-import { numberInputIconSizes, numberInputTheme } from '../dist/app/components/NumberInput/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
@@ -30,7 +28,7 @@ test('SSR: <UINumberInput> is a native number field with the value of its model,
 	assert.equal(attribute(input, 'placeholder'), '0')
 	assert.match(input, /\srequired(?:=""|[\s>/])/)
 	// The field is painted as <UIInput>, with the room of the two buttons at its end.
-	for (const name of ['ui-input', 'ui-number-input__input', 'ui-variant-outline', 'tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(classes(input).includes(name), name)
+	for (const name of ['ui-input', 'ui-number-input__input', 'ui-variant-outline', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(classes(input).includes(name), name)
 	const field = styleOf(sheet, '.ui-input.ui-number-input__input')
 	assert.equal(field['padding-inline-end'], 'calc(var(--_step) * 2 + var(--ui-space-2) + var(--ui-space-0-5))')
 	assert.equal(field.appearance, 'textfield')
@@ -138,13 +136,15 @@ test('SSR: class goes to the input and ui to the slots', async (context) => {
 	for (const button of tags(html, /<button/)) assert.ok(classes(button).includes('my-button'))
 })
 
-test('the recipe gives each size a button as tall as the control minus a margin, and the icons of the two smallest are small', () => {
-	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.ok(numberInputTheme({ size }).base().includes(`--ui-control-height-${size})_-_var(--ui-space-2)`), size)
-	assert.deepEqual(numberInputIconSizes, { xs: 'sm', sm: 'sm', md: 'md', lg: 'md', xl: 'md' })
-	const slots = numberInputTheme()
-	for (const slot of ['base', 'input', 'stepper', 'button']) assert.equal(typeof slots[slot], 'function', slot)
-	// The look of the field is the one of <UIInput>: the same recipe, so the same size.
-	assert.ok(inputTheme({ size: 'sm' }).includes('min-h-(--ui-control-height-sm)'))
+test('each button is as tall as the control of its size minus a margin, and the icons of the two smallest are small', async (context) => {
+	assert.equal(styleOf(sheet, '.ui-number-input')['--_step'], 'calc(var(--_size-height) - var(--ui-space-2))')
+	assert.equal(styleOf(sheet, '.ui-number-input__button').height, 'var(--_step)')
+	for (const [size, small] of Object.entries({ xs: true, sm: true, md: false, lg: false, xl: false })) {
+		const html = await page(context, `<Component size="${size}" />`)
+		// The field and the box of the buttons carry the size, the one of <UIInput>.
+		for (const tag of [tags(html, /^<span/)[0], tags(html, /<input/)[0]]) assert.ok(classes(tag).includes(`ui-size-${size}`), size)
+		for (const icon of tags(html, /<svg/)) assert.equal(classes(icon).includes('ui-icon--sm'), small, size)
+	}
 })
 
 test('the texts of the buttons are in every language of the package', () => {

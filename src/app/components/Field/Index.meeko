@@ -66,7 +66,7 @@
 				if:when="error.value"
 				role="alert"
 				bind:id="id.value + '-error'"
-				bind:class="['ui-field__error ui-field-error tone-danger', theme.ui.error]"
+				bind:class="['ui-field__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>
 				{error.value}
 			</p>

@@ -22,7 +22,7 @@ test('UIProgress with a value is a determinate progressbar: its range, its value
 	assert.equal(track.attributes['aria-label'], 'Subida')
 	assert.equal(track.attributes['aria-busy'], undefined)
 	assert.equal(bar.attributes.style, 'width: 42%')
-	assert.deepEqual(track.classes, ['ui-component', 'ui-progress', 'tone-primary', 'ui-progress--size-md', 'ui-progress--variant-solid'])
+	assert.deepEqual(track.classes, ['ui-component', 'ui-progress', 'ui-tone-primary', 'ui-progress--size-md', 'ui-progress--variant-solid'])
 	assert.deepEqual(bar.classes, ['ui-progress__indicator'])
 	const rules = await sheetRules('components/Progress/style.css')
 	assert.ok(underApp(rules))
@@ -68,13 +68,13 @@ test('the indeterminate bar slides, and stands still and faded with reduced moti
 
 test('UIProgress color, size and variant paint the track and the bar with the steps of the tone', async (context) => {
 	const soft = parts(await page(context, '<UIProgress aria-label="x" bind:value="10" color="success" size="lg" variant="soft" />'))
-	for (const name of ['tone-success', 'ui-progress--variant-soft', 'ui-progress--size-lg']) assert.ok(soft.track.classes.includes(name), name)
+	for (const name of ['ui-tone-success', 'ui-progress--variant-soft', 'ui-progress--size-lg']) assert.ok(soft.track.classes.includes(name), name)
 	const rules = await sheetRules('components/Progress/style.css')
 	assert.equal(styleOf(rules, '.ui-progress--variant-soft')['background-color'], 'var(--ui-tone-3)')
 	assert.equal(styleOf(rules, '.ui-progress--variant-soft > .ui-progress__indicator')['background-color'], 'var(--ui-tone-8)')
 	assert.equal(styleOf(rules, '.ui-progress--size-lg').height, 'calc(var(--ui-progress-height) * 1.5)')
 	const small = parts(await page(context, '<UIProgress aria-label="x" bind:value="10" size="sm" color="auto" />'))
-	for (const name of ['tone-auto', 'ui-progress--size-sm']) assert.ok(small.track.classes.includes(name), name)
+	for (const name of ['ui-tone-auto', 'ui-progress--size-sm']) assert.ok(small.track.classes.includes(name), name)
 })
 
 test('UIProgress sends the other attributes to the track and merges class, ui.base and ui.indicator', async (context) => {
@@ -88,11 +88,11 @@ test('UIProgress thresholds take the color of the highest `at` the value reaches
 	const thresholds = "bind:thresholds=\"[{ at: 80, color: 'warning' }, { at: 100, color: 'danger' }, { at: 50, color: 'info' }]\""
 	const classesOf = async (attributes) => parts(await page(context, `<UIProgress aria-label="x" ${thresholds} color="success" ${attributes} />`)).track.classes
 	for (const [attributes, tone] of [
-		['bind:value="10"', 'tone-success'],
-		['bind:value="50"', 'tone-info'],
-		['bind:value="90"', 'tone-warning'],
-		['bind:value="100"', 'tone-danger'],
-		['', 'tone-success'],
+		['bind:value="10"', 'ui-tone-success'],
+		['bind:value="50"', 'ui-tone-info'],
+		['bind:value="90"', 'ui-tone-warning'],
+		['bind:value="100"', 'ui-tone-danger'],
+		['', 'ui-tone-success'],
 	]) {
 		assert.ok((await classesOf(attributes)).includes(tone), `${attributes}: ${tone}`)
 	}
@@ -102,9 +102,9 @@ test('ui.defaults.progress gives color, size, variant, class and ui, the instanc
 	const defaults = { progress: { color: 'info', size: 'sm', variant: 'soft', class: 'app-progress', ui: { indicator: 'app-bar' } } }
 	validateDefaults(defaults)
 	const themed = parts(await page(context, '<UIProgress aria-label="x" bind:value="5" />', { defaults }))
-	for (const name of ['tone-info', 'ui-progress--variant-soft', 'app-progress']) assert.ok(themed.track.classes.includes(name), name)
+	for (const name of ['ui-tone-info', 'ui-progress--variant-soft', 'app-progress']) assert.ok(themed.track.classes.includes(name), name)
 	assert.ok(themed.bar.classes.includes('app-bar'))
-	assert.ok(parts(await page(context, '<UIProgress aria-label="x" bind:value="5" color="danger" />', { defaults })).track.classes.includes('tone-danger'))
+	assert.ok(parts(await page(context, '<UIProgress aria-label="x" bind:value="5" color="danger" />', { defaults })).track.classes.includes('ui-tone-danger'))
 	assert.throws(() => validateDefaults({ progress: { size: 'xl' } }), /invalid defaults\.progress\.size/)
 	assert.throws(() => validateDefaults({ progress: { indeterminate: true } }), /unknown option defaults\.progress\.indeterminate/)
 })

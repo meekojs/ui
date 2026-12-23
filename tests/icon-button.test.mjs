@@ -38,7 +38,7 @@ test('UIIconButton is a <button> named by its label, with its icon and a tooltip
 	// The icon of the package, hidden from the accessibility tree.
 	assert.match(html, new RegExp(`<svg[^>]*aria-hidden="true"[^>]*>\\s*<path d="${icons.close}"`))
 	// Neutral ghost by default, square, of the size md: a button with only an icon.
-	for (const name of ['ui-icon-button', 'ui-button', 'ui-button--icon', 'ui-focus-ring', 'ui-interactive', 'ui-variant-ghost', 'tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-icon-button', 'ui-button', 'ui-button--icon', 'ui-focus-ring', 'ui-interactive', 'ui-variant-ghost', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(button.classes.includes(name), name)
 	const sheet = await sheetRules('components/Button/style.css')
 	const square = styleOf(sheet, '.ui-button--icon')
 	assert.deepEqual([square.padding, square['min-width']], ['0', 'var(--_size-height)'], 'no padding of a button with text, and as wide as tall')
@@ -48,10 +48,10 @@ test('UIIconButton is a <button> named by its label, with its icon and a tooltip
 test('UIIconButton variant, color, size and radius are those of UIButton', async (context) => {
 	const html = await render(context, '<UIIconButton label="Borrar" icon="close" variant="solid" color="danger" size="lg" radius="full" />')
 	const { classes } = element(html, 'button')
-	for (const name of ['ui-variant-solid', 'tone-danger', 'ui-size-lg', 'ui-radius-full']) assert.ok(classes.includes(name), name)
-	for (const name of ['ui-variant-ghost', 'ui-radius-md', 'tone-neutral']) assert.ok(!classes.includes(name), name)
+	for (const name of ['ui-variant-solid', 'ui-tone-danger', 'ui-size-lg', 'ui-radius-full']) assert.ok(classes.includes(name), name)
+	for (const name of ['ui-variant-ghost', 'ui-radius-md', 'ui-tone-neutral']) assert.ok(!classes.includes(name), name)
 	const soft = element(await render(context, '<UIIconButton label="Avisar" icon="info" variant="soft" color="warning" size="xs" />'), 'button')
-	for (const name of ['ui-variant-soft', 'tone-warning', 'ui-size-xs']) assert.ok(soft.classes.includes(name), name)
+	for (const name of ['ui-variant-soft', 'ui-tone-warning', 'ui-size-xs']) assert.ok(soft.classes.includes(name), name)
 })
 
 test('UIButton pressed is aria-pressed of a toggle with text, with the pressed look, and a link never takes it', async (context) => {
@@ -61,7 +61,7 @@ test('UIButton pressed is aria-pressed of a toggle with text, with the pressed l
 	assert.match(off, /aria-pressed="false"/)
 	assert.doesNotMatch(plain, /\saria-pressed=/, 'not a toggle without pressed')
 	// The pressed look is read from aria-pressed, on the tone of the button. Its layer wins over the hover of the variant.
-	for (const name of ['ui-button', 'ui-variant-outline', 'tone-primary']) assert.match(on, new RegExp(`class="[^"]*\\b${name}\\b`), name)
+	for (const name of ['ui-button', 'ui-variant-outline', 'ui-tone-primary']) assert.match(on, new RegExp(`class="[^"]*\\b${name}\\b`), name)
 	assert.match(plain, /class="[^"]*\bui-variant-solid\b/)
 	const sheet = await sheetRules('components/Button/style.css')
 	const soft = styleOf(sheet, ".ui-button[aria-pressed='true']")
@@ -89,11 +89,11 @@ test('UIIconButton pressed is aria-pressed of a toggle, and a link never takes i
 test('UIIconButton pressed keeps the accent border under the pointer, also in outline and surface', async (context) => {
 	const html = await render(context, '<UIIconButton label="A" icon="check" variant="outline" bind:pressed="true" /><UIIconButton label="B" icon="check" variant="surface" color="danger" bind:pressed="true" />')
 	const [outline, surface] = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map(([, value]) => value.split(' '))
-	assert.ok(outline.includes('ui-variant-outline') && outline.includes('tone-neutral'), outline.join(' '))
-	assert.ok(surface.includes('ui-variant-surface') && surface.includes('tone-danger'), surface.join(' '))
+	assert.ok(outline.includes('ui-variant-outline') && outline.includes('ui-tone-neutral'), outline.join(' '))
+	assert.ok(surface.includes('ui-variant-surface') && surface.includes('ui-tone-danger'), surface.join(' '))
 	// The pressed hover is more specific than the hover of the variant, so the border stays.
 	const sheet = await sheetRules('components/Button/style.css')
-	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].tone-neutral")['border-color'], 'var(--ui-accent-7)')
+	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].ui-tone-neutral")['border-color'], 'var(--ui-accent-7)')
 	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true']")['border-color'], 'var(--ui-tone-7)')
 })
 
@@ -254,8 +254,8 @@ test('UIIconButton badge works without tooltip, on a link, and takes badgeColor 
 	assert.ok(badgeBox(link), link)
 	const fallback = await render(context, '<UIIconButton label="Avisos" icon="menu" bind:badge="1" />')
 	const primary = await render(context, '<UIIconButton label="Avisos" icon="menu" bind:badge="1" badgeColor="primary" bind:ui="{ badge: \'my-corner\' }" />')
-	assert.match(fallback, /tone-danger/, 'danger by default')
-	assert.match(primary, /tone-primary/)
-	assert.doesNotMatch(primary.replace(/<button[^>]*>/, ''), /tone-danger/)
+	assert.match(fallback, /ui-tone-danger/, 'danger by default')
+	assert.match(primary, /ui-tone-primary/)
+	assert.doesNotMatch(primary.replace(/<button[^>]*>/, ''), /ui-tone-danger/)
 	assert.match(primary, /my-corner/)
 })

@@ -268,7 +268,7 @@
 			role="alert"
 			data-meeko-select-error
 			bind:id="combobox.requiredId"
-			bind:class="['ui-combobox__error ui-listbox__error ui-field-error tone-danger', theme.ui.error]"
+			bind:class="['ui-combobox__error ui-listbox__error ui-field-error ui-tone-danger', theme.ui.error]"
 			>{text.required}</p
 		></div
 	></template>

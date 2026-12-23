@@ -155,7 +155,7 @@
 		<p
 			if:when="state.value === 'unsafe' || state.value === 'failed'"
 			role="status"
-			bind:class="['ui-markdown-editor__notice tone-warning', theme.ui.notice]"
+			bind:class="['ui-markdown-editor__notice ui-tone-warning', theme.ui.notice]"
 			>{state.value === 'unsafe' ? messages.unsafe : messages.failed}</p
 		>
 		<div bind:class="['ui-markdown-editor__surface', theme.ui.surface]">

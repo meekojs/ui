@@ -1,10 +1,29 @@
 import type { UIActionAppearance, UIAnchorAttributes, UIForwardedAttributes, UILinkTargetProps, UIOptionalRouteTarget, UIRouteResolveProps, UIRouteTarget } from '../../types/action'
-import type { UIButtonColor, UIButtonElevation, UIButtonRadius, UIButtonSize, UIButtonVariant, UIButtonWidth } from './theme'
+import type { UIColor, UIElevation, UIRadius, UISize, UIVariant } from '../../utils/look'
 
 /** Los atributos de {@link UIAnchorAttributes} prohibidos en un `<button>`. */
 type NoAnchorAttributes = { readonly [Name in keyof UIAnchorAttributes]?: never }
 
-export type { UIButtonColor, UIButtonElevation, UIButtonRadius, UIButtonSize, UIButtonVariant, UIButtonWidth }
+/** Tratamiento visual de un botón: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`. */
+export type UIButtonVariant = Exclude<UIVariant, 'glass' | 'plain'>
+
+/**
+ * Color de un botón: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento
+ * de la superficie en la que está.
+ */
+export type UIButtonColor = UIColor
+
+/** Tamaño de un botón, de `xs` a `xl`: alto, padding y texto. */
+export type UIButtonSize = UISize
+
+/** Radio del contorno de un botón, de `none` a `full`. */
+export type UIButtonRadius = UIRadius
+
+/** Ancho de un botón: `auto` (el de su contenido) o `full` (el de su contenedor). */
+export type UIButtonWidth = 'auto' | 'full'
+
+/** Sombra de un botón, de `none` a `2xl`. */
+export type UIButtonElevation = UIElevation
 
 /** `<UIButton to>`: navega a una ruta de la aplicación con `<MeekoLink>`. */
 export type UIButtonRouteProps = UIRouteTarget &

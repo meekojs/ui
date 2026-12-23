@@ -209,7 +209,7 @@ test('what was unreleased takes the version of the package when it goes up', () 
 	assert.deepEqual(indexed.UITabs.members['2.1.0'], ['items.badge'])
 })
 
-const manifest = { name: '@meekojs/ui', version: '2.0.0', exports: { '.': {}, './runtime': {}, './theme': {}, './package.json': '', './api.json': '' } }
+const manifest = { name: '@meekojs/ui', version: '2.0.0', exports: { '.': {}, './runtime': {}, './editor': {}, './package.json': '', './api.json': '' } }
 const metadata = { UITabs: { group: 'navigation', summary: 'Tabs' }, UINew: { group: 'forms', summary: 'New' } }
 const since = sinceIndex(symbols, stored, '2.0.0')
 
@@ -226,7 +226,7 @@ test('the catalog has a line per entry and per component, and its entries keep t
 		[
 			['@meekojs/ui', 'module', '1.8.0'],
 			['@meekojs/ui/runtime', 'module', 'unreleased'],
-			['@meekojs/ui/theme', 'module', 'unreleased'],
+			['@meekojs/ui/editor', 'module', 'unreleased'],
 			['UINew', 'component', 'unreleased'],
 			['UITabs', 'component', '1.9.0'],
 		],

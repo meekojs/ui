@@ -40,7 +40,7 @@
 		const painted = neutral ? { root: 'ui-surface-raised', content: undefined } : surfaceClasses(kind, 'custom')
 		return {
 			content: painted.content,
-			root: [look({ variant: kind, color: props.surface ? undefined : props.color }, undefined, { variant: 'soft', color: props.surface ? undefined : 'neutral' }), props.surface && 'tone-custom ui-custom-paint', painted.root],
+			root: [look({ variant: kind, color: props.surface ? undefined : props.color }, undefined, { variant: 'soft', color: props.surface ? undefined : 'neutral' }), props.surface && 'ui-tone-custom ui-custom-paint', painted.root],
 		}
 	})
 	const visible = signal(true)
@@ -48,7 +48,7 @@
 	let timer: ToastTimer | undefined
 	let closing = false
 
-	const dismissOf = (toast: Element | null) => toast?.querySelector<HTMLElement>('[data-meeko-ui-message-dismiss]')
+	const dismissOf = (toast: Element | null) => toast?.querySelector<HTMLElement>('[data-ui-message-dismiss]')
 
 	/** Removing the toast would drop the focus on <body>: it goes to the next toast, back to where it was, or to what is left around. */
 	function passFocus(root: HTMLElement) {
@@ -71,7 +71,7 @@
 		closing = true
 		// The timer does not ask: it must not cut short a transition the user started, such as a navigation.
 		if ((document as { activeViewTransition?: unknown }).activeViewTransition) return finish()
-		element.value?.setAttribute('data-meeko-ui-toast-state', 'closing')
+		element.value?.setAttribute('data-ui-toast-state', 'closing')
 		withViewTransition(finish, { types: ['ui-toast-close'] })
 	}
 

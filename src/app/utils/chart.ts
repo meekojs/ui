@@ -3,7 +3,7 @@
 // their width cap come from CSS, in pixels that do not stretch), and the lines and areas are paths on a box of 100 by
 // 100 that the <svg> stretches to the plot (preserveAspectRatio="none") with a stroke that does not scale. The labels
 // of the axes are HTML placed with the same percentages, so the text never stretches with the plot. Right to left is
-// not in the geometry: the same <svg> is mirrored by CSS (the recipe), and the labels use logical insets.
+// not in the geometry: the same <svg> is mirrored by CSS (Chart/style.css), and the labels use logical insets.
 
 /** Tipo de gráfico de `UIChart`: barras, líneas, áreas o circular (`pie`, anillo con `donut`). */
 export type ChartType = 'bar' | 'line' | 'area' | 'pie'
@@ -387,7 +387,7 @@ export function sliceAt(slices: readonly ChartSlice[], angle: number): ChartSlic
 }
 
 /**
- * The widths of the chart at which the labels of the categories thin out, the container queries of its recipe: below
+ * The widths of the chart at which the labels of the categories thin out, the container queries of its sheet: below
  * each one, at most that many labels fit. Above the widest one, `wide` labels.
  */
 export const chartLabelTiers = [

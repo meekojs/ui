@@ -34,7 +34,7 @@
 		width: 100%;
 		pointer-events: auto;
 
-		&:not([data-meeko-ui-toast-settled]) {
+		&:not([data-ui-toast-settled]) {
 			@starting-style {
 				translate: var(--toast-shift) 0;
 			}
@@ -63,7 +63,7 @@
 	}
 
 	/* A name only during its own type, by the side it leaves through: the end of the line. */
-	html:active-view-transition-type(ui-toast-close) .ui-toast[data-meeko-ui-toast-state='closing'] {
+	html:active-view-transition-type(ui-toast-close) .ui-toast[data-ui-toast-state='closing'] {
 		view-transition-name: ui-toast-right;
 
 		&:dir(rtl) {

@@ -70,7 +70,7 @@
 	<button
 		if:when="props.dismiss"
 		type="button"
-		data-meeko-ui-message-dismiss
+		data-ui-message-dismiss
 		bind:class="'ui-focus-ring ' + part('dismiss', 'ui-notice__dismiss', true)"
 		bind:aria-label="props.closeLabel ?? text.close"
 		on:click="() => emit('dismiss')"

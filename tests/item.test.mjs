@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { itemGroupTheme } from '../dist/app/components/Item/Group/theme.js'
-import { itemTheme } from '../dist/app/components/Item/theme.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
-import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
+import { sheetRules, styleAt, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const sheet = await sheetRules('components/Item/style.css')
 const groupSheet = await sheetRules('components/Item/Group/style.css')
@@ -41,11 +39,11 @@ test('an item with href is a link stretched over the row, and its actions stay o
 	assert.match(styleOf(sheet, '.ui-item__link:focus-visible::after').outline, /var\(--ui-focus\)$/, 'the ring is drawn on the row, not on the title')
 })
 
-test('variant and size choose the recipe, and ui and class add to it', { timeout: 30_000 }, async (context) => {
-	assert.ok(itemTheme({ variant: 'outline' }).base().split(' ').includes('border-ui-border'))
-	assert.ok(itemTheme({ variant: 'muted' }).base().split(' ').includes('bg-ui-panel'))
-	assert.ok(itemTheme({ size: 'sm' }).media().split(' ').includes('size-(--ui-item-media-size-sm)'))
-	assert.ok(itemTheme().base().split(' ').includes('border-transparent'), 'every variant has a border, so none moves the content')
+test('variant and size choose the classes, and ui and class add to it', { timeout: 30_000 }, async (context) => {
+	assert.equal(styleOf(sheet, '.ui-item--variant-outline')['border-color'], 'var(--ui-border)')
+	assert.equal(styleOf(sheet, '.ui-item--variant-muted')['background-color'], 'var(--ui-panel)')
+	assert.equal(styleOf(sheet, '.ui-item--size-sm')['--_media-size'], 'var(--ui-item-media-size-sm)')
+	assert.equal(styleOf(sheet, '.ui-item').border, 'var(--ui-border-width) solid transparent', 'every variant has a border, so none moves the content')
 	const html = await renderComponent(context, 'Item', `<Component title="Ana" variant="muted" size="sm" class="mine" bind:ui="{ title: 'my-title' }">${media}</Component>`)
 	assert.match(html, /^<div class="[^"]*\bui-item--size-sm ui-item--variant-muted\b[^"]* mine"/)
 	assert.match(html, /<p[^>]*class="[^"]*\bui-item__title\b[^"]* my-title"/)
@@ -81,7 +79,7 @@ test('a spaced group keeps the corners of its rows, a card is a box, and an item
 	const card = await renderComponent(context, 'ItemGroup', '<Component layout="card"><Item as="li" title="Ana" /></Component>', { also: ['Item'] })
 	assert.match(card, /^<ul[^>]*class="(?=[^"]*\bui-item-group--layout-card\b)(?=[^"]*\bui-surface-neutral\b)/)
 	assert.equal(styleOf(groupSheet, '.ui-item-group--layout-card').overflow, 'hidden')
-	assert.ok(itemGroupTheme({ layout: 'card' }).split(' ').includes('rounded-lg'))
+	assert.equal(styleOf(groupSheet, '.ui-item-group--layout-card')['border-radius'], 'var(--ui-radius-lg)')
 })
 
 test('with type="button" the title is a button stretched over the row that answers the pointer, and the actions stay outside it', { timeout: 30_000 }, async (context) => {
@@ -96,7 +94,7 @@ test('with type="button" the title is a button stretched over the row that answe
 test('selected marks the chosen row: aria-pressed on a button, aria-current="true" on a link, and the tone of color', { timeout: 30_000 }, async (context) => {
 	const pressed = await renderComponent(context, 'Item', '<Component type="button" title="Ana" color="primary" bind:selected="true" />')
 	assert.match(pressed, /<button[^>]*\saria-pressed="true"/)
-	assert.match(pressed, /^<div class="(?=[^"]*\btone-primary\b)(?=[^"]*\bui-item--tinted\b)(?=[^"]*\bui-item--linked\b)(?=[^"]*\bui-item--selected\b)[^"]*"/)
+	assert.match(pressed, /^<div class="(?=[^"]*\bui-tone-primary\b)(?=[^"]*\bui-item--tinted\b)(?=[^"]*\bui-item--linked\b)(?=[^"]*\bui-item--selected\b)[^"]*"/)
 	assert.equal(styleOf(sheet, '.ui-item--tinted')['background-color'], 'var(--ui-tone-3)')
 	assert.equal(hover('.ui-item--linked.ui-item--tinted:hover'), 'var(--ui-tone-4)', 'the neutral hover does not paint over a tinted selection')
 	const released = await renderComponent(context, 'Item', '<Component type="button" title="Luis" bind:selected="false" />')
@@ -108,8 +106,9 @@ test('selected marks the chosen row: aria-pressed on a button, aria-current="tru
 	assert.equal(styleOf(sheet, '.ui-item--selected')['background-color'], 'var(--ui-selected)', 'without color, the neutral background of the selection')
 	const unlinked = await renderComponent(context, 'Item', '<Component href="/ana" title="Ana" />')
 	assert.doesNotMatch(unlinked, /aria-current/)
-	assert.ok(itemTheme({ selected: true, variant: 'outline', color: 'success' }).base().split(' ').includes('border-tone-7'))
-	assert.doesNotMatch(itemTheme({ color: 'success' }).base(), /bg-tone-3/, 'the color tints only a selected row')
+	assert.equal(styleOf(sheet, '.ui-item--tinted.ui-item--variant-outline')['border-color'], 'var(--ui-tone-7)')
+	const colored = await renderComponent(context, 'Item', '<Component title="Ana" color="success" />')
+	assert.doesNotMatch(colored, /ui-item--tinted/, 'the color tints only a selected row')
 })
 
 test('headingLevel makes the title a heading, and as an article or a list item', { timeout: 30_000 }, async (context) => {
@@ -131,19 +130,16 @@ test('the snippets title, meta, description and footer take the place of the tex
 	assert.match(html, /<\/a>[\s\S]*<span data-badge="1">/, 'the footer is after the link, above it')
 })
 
-test('size lg, orientation split and mediaVariant choose the recipe, and the side padding follows --ui-item-padding-x', () => {
-	const large = itemTheme({ size: 'lg' })
-	assert.ok(large.base().split(' ').includes('px-[var(--ui-item-padding-x,var(--ui-space-6))]'))
-	assert.ok(large.title().split(' ').includes('font-semibold'))
-	assert.ok(itemTheme().base().split(' ').includes('px-[var(--ui-item-padding-x,var(--ui-space-4))]'))
-	const split = itemTheme({ orientation: 'split' })
-	assert.ok(split.content().split(' ').includes('sm:grid'))
-	assert.ok(split.description().split(' ').includes('sm:col-start-2'))
-	assert.ok(itemTheme({ mediaVariant: 'plain' }).media().split(' ').includes('size-auto'))
-	assert.ok(!itemTheme({ mediaVariant: 'plain' }).media().includes('--ui-item-media-size'), 'a plain medium has its own size')
-	assert.ok(itemTheme({ mediaVariant: 'icon' }).media().split(' ').includes('bg-ui-control'))
-	assert.ok(itemTheme({ mediaVariant: 'avatar' }).media().split(' ').includes('rounded-full'))
-	assert.equal(itemTheme({ size: 'sm' }).base({ class: 'px-0' }).match(/\bpx-/g).length, 1, 'a class of the instance replaces the side padding')
+test('size lg, orientation split and mediaVariant change the row, and the side padding follows --ui-item-padding-x', () => {
+	assert.equal(styleOf(sheet, '.ui-item--size-lg').padding, 'var(--ui-space-6) var(--ui-item-padding-x, var(--ui-space-6))')
+	assert.equal(styleOf(sheet, '.ui-item--size-md').padding, 'var(--ui-space-3) var(--ui-item-padding-x, var(--ui-space-4))')
+	assert.equal(styleOf(sheet, '.ui-item--size-lg > .ui-item__content > .ui-item__header > .ui-item__title')['font-weight'], 'var(--ui-font-weight-semibold)')
+	const split = '.ui-item--orientation-split > .ui-item__content'
+	assert.equal(styleAt(sheet, '(width >= 40rem)', split).display, 'grid')
+	assert.equal(styleAt(sheet, '(width >= 40rem)', `${split} > :is(.ui-item__description, .ui-item__extra, .ui-item__footer)`)['grid-column-start'], '2')
+	assert.equal(styleOf(sheet, '.ui-item--media-plain > .ui-item__media').width, 'auto', 'a plain medium has its own size')
+	assert.equal(styleOf(sheet, '.ui-item--media-icon > .ui-item__media')['background-color'], 'var(--ui-control)')
+	assert.equal(styleOf(sheet, '.ui-item--media-avatar > .ui-item__media')['border-radius'], 'var(--ui-radius-full)')
 })
 
 test('a group can be an ordered list with a name, closed by lines, in columns and flush with the text around it', { timeout: 30_000 }, async (context) => {
@@ -155,8 +151,8 @@ test('a group can be an ordered list with a name, closed by lines, in columns an
 	assert.equal(styleOf(groupSheet, `${grid} > *`)['border-block-start-color'], 'var(--ui-border)', 'in a grid every cell opens with its line')
 	assert.equal(styleOf(groupSheet, `${grid}.ui-item-group--bordered`)['border-block-start-width'], '0', 'the first line is the one of the list')
 	assert.equal([...html.matchAll(/<li\b/g)].length, 2)
-	const spaced = itemGroupTheme({ layout: 'spaced', columns: 3 })
-	assert.ok(spaced.split(' ').includes('lg:grid-cols-3'))
-	assert.doesNotMatch(spaced, /border-t-ui-border|border-b-ui-border/, 'a spaced grid has no lines')
-	assert.match(itemGroupTheme(), /\[&>:not\(:last-child\)\]:border-b-ui-border/, 'one divided column keeps its lines')
+	assert.equal(styleAt(groupSheet, '(width >= 64rem)', '.ui-item-group--columns-3')['grid-template-columns'], 'repeat(3, minmax(0, 1fr))')
+	assert.ok(!groupSheet.some(({ selector, declarations }) => selector.includes('layout-spaced') && Object.keys(declarations).some((name) => name.startsWith('border'))), 'a spaced grid has no lines')
+	const column = '.ui-item-group--layout-divided:not(.ui-item-group--columns-2, .ui-item-group--columns-3) > :not(:last-child)'
+	assert.equal(styleOf(groupSheet, column)['border-block-end-color'], 'var(--ui-border)', 'one divided column keeps its lines')
 })

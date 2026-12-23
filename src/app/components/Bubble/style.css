@@ -94,7 +94,7 @@
 
 /* A <UIProse> inside loses the margins of its first and last block. */
 @layer ui.compose {
-	.ui-bubble__content > .meeko-ui-prose {
+	.ui-bubble__content > .ui-prose {
 		> :first-child {
 			margin-block-start: 0;
 		}

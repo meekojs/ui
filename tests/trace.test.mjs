@@ -111,15 +111,15 @@ test('the status of each step is text for a reader, and only the running step is
 
 test('the marker says the status: a spinner while it runs, a check when done, a cross on error and a dot while it waits', { timeout: 30_000 }, async (context) => {
 	const [plan, search, read, source] = itemsOf(await render(context))
-	assert.match(plan, /class="[^"]*\btone-success\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m3\.5 8\.5 3 3 6-7"/)
-	assert.match(search, /class="[^"]*\btone-primary\b[^"]*"[^>]*><span aria-hidden="true" class="[^"]*\bui-spinner-ring\b/)
+	assert.match(plan, /class="[^"]*\bui-tone-success\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m3\.5 8\.5 3 3 6-7"/)
+	assert.match(search, /class="[^"]*\bui-tone-primary\b[^"]*"[^>]*><span aria-hidden="true" class="[^"]*\bui-spinner-ring\b/)
 	assert.match(read, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	assert.match(source, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	const error = (await render(context, '', '', `[{ id: 'a', title: 'Falla', status: 'error' }]`)).split('<li')[1]
-	assert.match(error, /\btone-danger\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m4\.5 4\.5 7 7M11\.5 4\.5l-7 7"/)
+	assert.match(error, /\bui-tone-danger\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m4\.5 4\.5 7 7M11\.5 4\.5l-7 7"/)
 	const rules = await sheet()
-	assert.match(error, /<p class="ui-trace__title tone-danger"/, 'the title of a failed step is red')
-	assert.equal(styleOf(rules, '.ui-trace__title.tone-danger').color, 'var(--ui-tone-11)')
+	assert.match(error, /<p class="ui-trace__title ui-tone-danger"/, 'the title of a failed step is red')
+	assert.equal(styleOf(rules, '.ui-trace__title.ui-tone-danger').color, 'var(--ui-tone-11)')
 	assert.match(read, /^[^>]*\sdata-status="pending"/)
 	assert.equal(styleOf(rules, ".ui-trace__item[data-status='pending'] .ui-trace__title").color, 'var(--ui-foreground-muted)', 'the title of a waiting step is muted')
 })
@@ -196,7 +196,7 @@ test('class and ui add to the parts, and the status paints the marker and the ti
 	assert.equal([...html.matchAll(/ my-line"/g)].length, 4)
 	const rules = await sheet()
 	assert.equal(styleOf(rules, '.ui-trace__marker').width, 'var(--ui-trace-marker-size)')
-	assert.equal(styleOf(rules, '.ui-trace__marker:is(.tone-primary, .tone-success, .tone-danger)').color, 'var(--ui-tone-11)')
+	assert.equal(styleOf(rules, '.ui-trace__marker:is(.ui-tone-primary, .ui-tone-success, .ui-tone-danger)').color, 'var(--ui-tone-11)')
 })
 
 test('the texts are in the messages, per language, and ui.defaults.trace is validated', () => {

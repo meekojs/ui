@@ -1,5 +1,5 @@
 // The horizontal drag that dismisses <UIToast> and <UIDrawer>. The decisions (which way, how far, how fast) are pure
-// functions; `trackSwipe` reads the pointer and writes the position of the element, in the properties its recipe
+// functions; `trackSwipe` reads the pointer and writes the position of the element, in the properties its sheet
 // lets it: `translate`, `--ui-swipe` (how far it has gone, 0 to 1) and `transition: none` while the finger is down.
 
 /** The edge of the line an element leaves through. */
@@ -118,7 +118,7 @@ interface Session {
 
 /**
  * Makes `element` leave by dragging it sideways toward an edge, with a finger or a pen. Where the drag goes the browser
- * does not scroll (`touch-action: pan-y` in the recipe), and a drag that turns out vertical is left to it. Reading the
+ * does not scroll (`touch-action: pan-y` in the sheet), and a drag that turns out vertical is left to it. Reading the
  * layout happens once, when the direction is confirmed; the pointer is captured then and not before.
  */
 export function trackSwipe(element: HTMLElement, options: SwipeOptions): Swipe {

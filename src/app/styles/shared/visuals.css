@@ -1,4 +1,4 @@
-/* The small drawings that several components share: an icon, the spinner, the chevron of a fold; and the text that only a screen reader gets. */
+/* The small drawings that several components share: an icon, the spinner, the chevron of a fold; the text that only a screen reader gets; and the animations of more than one component. */
 @layer ui.pieces {
 	/* An icon of the package: lines of the current color. */
 	.ui-icon {
@@ -77,7 +77,7 @@
 
 /* A body that waits for its content: the loading or the error state takes its place, and the content is mounted but hidden. */
 @layer ui.compose {
-	.ui-pending > :not([data-meeko-ui-content-status]) {
+	.ui-pending > :not([data-ui-content-status]) {
 		display: none;
 	}
 }
@@ -85,5 +85,30 @@
 @keyframes ui-spin {
 	to {
 		rotate: 1turn;
+	}
+}
+
+/* The result of an action, such as a copy: its icon or its text pops in from small and clear. */
+@keyframes ui-pop {
+	from {
+		scale: var(--ui-pop-scale);
+		opacity: var(--ui-opacity-hidden);
+	}
+}
+
+/* A series uncovers itself once, from the start of the time axis (the left of its box). */
+@keyframes ui-sparkline-draw {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		clip-path: inset(0);
+	}
+}
+
+/* What waits for its content breathes. */
+@keyframes ui-skeleton-pulse {
+	to {
+		opacity: var(--ui-opacity-subtle);
 	}
 }

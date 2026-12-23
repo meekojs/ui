@@ -10,7 +10,7 @@
 
 <template>
 	<div
-		data-meeko-ui-modal-spinner
+		data-ui-modal-spinner
 		role="status"
 		class="ui-modal__spinner ui-surface-raised"
 		bind:aria-label="text.loading"

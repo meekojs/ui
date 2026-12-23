@@ -27,11 +27,11 @@
 		&.ui-variant-ghost {
 			background-color: transparent;
 		}
-		&.tone-neutral {
+		&.ui-tone-neutral {
 			color: var(--ui-foreground);
 		}
 		/* The field of always: the background of the fields of its context. */
-		&.ui-variant-outline.tone-neutral {
+		&.ui-variant-outline.ui-tone-neutral {
 			background-color: var(--ui-field);
 		}
 		/* No box at rest; the focus and the error still draw their border, since they say something. */
@@ -82,7 +82,7 @@
 			&.ui-variant-soft {
 				background-color: var(--ui-tone-4);
 			}
-			&.ui-variant-outline.tone-neutral {
+			&.ui-variant-outline.ui-tone-neutral {
 				background-color: var(--ui-field-hover);
 			}
 		}

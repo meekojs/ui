@@ -121,7 +121,7 @@
 		color: var(--ui-foreground-muted);
 		line-height: var(--ui-line-height-normal);
 
-		&:is(.tone-success, .tone-danger) {
+		&:is(.ui-tone-success, .ui-tone-danger) {
 			color: var(--ui-tone-11);
 		}
 	}

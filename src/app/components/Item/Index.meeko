@@ -32,7 +32,7 @@
 	/** A toggle only when the page says whether it is chosen: an action button without `selected` is announced as one. */
 	const pressed = computed(() => (selected === undefined ? undefined : selected ? 'true' : 'false'))
 	// `color` tints the selected row only.
-	const tone = computed(() => (selected && color ? 'ui-item--tinted tone-' + color : undefined))
+	const tone = computed(() => (selected && color ? 'ui-item--tinted ui-tone-' + color : undefined))
 </script>
 
 <template>

@@ -28,11 +28,11 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-accordion"},
-				{"name":"body","class":"ui-accordion__body"},
+				{"name":"item","class":"ui-accordion__item"},
 				{"name":"summary","class":"ui-accordion__summary"},
 				{"name":"title","class":"ui-accordion__title"},
-				{"name":"item","class":"ui-accordion__item"},
-				{"name":"icon","class":"ui-accordion__icon"}
+				{"name":"icon","class":"ui-accordion__icon"},
+				{"name":"body","class":"ui-accordion__body"}
 			],
 			"variables": []
 		},
@@ -69,20 +69,20 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-account-switcher"},
-				{"name":"option","class":"ui-account-switcher__option"},
-				{"name":"search","class":"ui-account-switcher__search"},
+				{"name":"trigger","class":"ui-account-switcher__trigger"},
 				{"name":"text","class":"ui-account-switcher__text"},
-				{"name":"popover","class":"ui-account-switcher__popover"},
-				{"name":"description","class":"ui-account-switcher__description"},
 				{"name":"name","class":"ui-account-switcher__name"},
-				{"name":"action","class":"ui-account-switcher__action"},
+				{"name":"description","class":"ui-account-switcher__description"},
+				{"name":"icon","class":"ui-account-switcher__icon"},
+				{"name":"popover","class":"ui-account-switcher__popover"},
+				{"name":"panel","class":"ui-account-switcher__panel"},
+				{"name":"search","class":"ui-account-switcher__search"},
 				{"name":"list","class":"ui-account-switcher__list"},
 				{"name":"item","class":"ui-account-switcher__item"},
-				{"name":"icon","class":"ui-account-switcher__icon"},
-				{"name":"trigger","class":"ui-account-switcher__trigger"},
-				{"name":"panel","class":"ui-account-switcher__panel"},
+				{"name":"option","class":"ui-account-switcher__option"},
 				{"name":"check","class":"ui-account-switcher__check"},
-				{"name":"status","class":"ui-account-switcher__status"}
+				{"name":"status","class":"ui-account-switcher__status"},
+				{"name":"action","class":"ui-account-switcher__action"}
 			],
 			"variables": []
 		},
@@ -95,7 +95,7 @@
 			"props": [
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
-				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el aviso es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: el aviso se pinta como `variant=\"solid\"` con el tono `tone-custom`.","since":"1.12.0","control":"text"},
+				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el aviso es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: el aviso se pinta como `variant=\"solid\"` con el tono `ui-tone-custom`.","since":"1.12.0","control":"text"},
 				{"name":"layout","type":"banner | box","description":"Disposición: `box`, una caja con borde y esquinas redondeadas, o `banner`, una franja de lado a lado con sólo el borde inferior, cuyo contenido (icono, texto y cierre) va en un contenedor del ancho de la página (`ui.container`); `\"box\"` por defecto.","default":"box","since":"2.2.0","control":"select","options":["banner","box"]},
 				{"name":"title","type":"string","description":"Título visible, sobre la descripción.","control":"text"},
 				{"name":"description","type":"string","description":"Contenido breve del aviso.","control":"text"},
@@ -116,11 +116,11 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-alert"},
+				{"name":"container","class":"ui-alert__container"},
+				{"name":"icon","class":"ui-notice__icon"},
+				{"name":"content","class":"ui-notice__content"},
 				{"name":"title","class":"ui-notice__title"},
 				{"name":"description","class":"ui-notice__description"},
-				{"name":"content","class":"ui-notice__content"},
-				{"name":"icon","class":"ui-notice__icon"},
-				{"name":"container","class":"ui-alert__container"},
 				{"name":"actions","class":"ui-notice__actions"},
 				{"name":"dismiss","class":"ui-notice__dismiss"}
 			],
@@ -210,18 +210,18 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-attachment"},
+				{"name":"media","class":"ui-attachment__media"},
+				{"name":"icon","class":"ui-attachment__icon"},
+				{"name":"content","class":"ui-attachment__content"},
+				{"name":"name","class":"ui-attachment__name"},
+				{"name":"nameStart","class":"ui-attachment__name-start"},
+				{"name":"nameEnd","class":"ui-attachment__name-end"},
 				{"name":"link","class":"ui-attachment__link"},
 				{"name":"meta","class":"ui-attachment__meta"},
-				{"name":"progress","class":"ui-attachment__progress"},
-				{"name":"live","class":"ui-attachment__live"},
-				{"name":"name","class":"ui-attachment__name"},
-				{"name":"media","class":"ui-attachment__media"},
-				{"name":"content","class":"ui-attachment__content"},
-				{"name":"icon","class":"ui-attachment__icon"},
 				{"name":"status","class":"ui-attachment__status"},
+				{"name":"progress","class":"ui-attachment__progress"},
 				{"name":"actions","class":"ui-attachment__actions"},
-				{"name":"nameStart","class":"ui-attachment__name-start"},
-				{"name":"nameEnd","class":"ui-attachment__name-end"}
+				{"name":"live","class":"ui-attachment__live"}
 			],
 			"variables": [
 				{"name":"--ui-attachment-card-ratio","default":"4 / 3"},
@@ -376,10 +376,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-bar-list"},
+				{"name":"item","class":"ui-bar-list__item"},
 				{"name":"label","class":"ui-bar-list__label"},
 				{"name":"link","class":"ui-bar-list__link"},
 				{"name":"value","class":"ui-bar-list__value"},
-				{"name":"item","class":"ui-bar-list__item"},
 				{"name":"note","class":"ui-bar-list__note"},
 				{"name":"bar","class":"ui-bar-list__bar"},
 				{"name":"indicator","class":"ui-bar-list__indicator"}
@@ -414,15 +414,15 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-blog-article"},
-				{"name":"body","class":"ui-blog-article__body"},
-				{"name":"details","class":"ui-blog-article__details"},
-				{"name":"footer","class":"ui-blog-article__footer"},
 				{"name":"header","class":"ui-blog-article__header"},
-				{"name":"meta","class":"ui-blog-article__meta"},
 				{"name":"title","class":"ui-blog-article__title"},
-				{"name":"image","class":"ui-blog-article__image"},
 				{"name":"description","class":"ui-blog-article__description"},
+				{"name":"details","class":"ui-blog-article__details"},
 				{"name":"actions","class":"ui-blog-article__actions"},
+				{"name":"image","class":"ui-blog-article__image"},
+				{"name":"body","class":"ui-blog-article__body"},
+				{"name":"footer","class":"ui-blog-article__footer"},
+				{"name":"meta","class":"ui-blog-article__meta"},
 				{"name":"author","class":"ui-blog-article__author"},
 				{"name":"tags","class":"ui-blog-article__tags"}
 			],
@@ -450,17 +450,17 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-blog-posts"},
-				{"name":"link","class":"ui-blog-posts__link"},
-				{"name":"meta","class":"ui-blog-posts__meta"},
-				{"name":"title","class":"ui-blog-posts__title"},
-				{"name":"image","class":"ui-blog-posts__image"},
-				{"name":"text","class":"ui-blog-posts__text"},
-				{"name":"description","class":"ui-blog-posts__description"},
 				{"name":"list","class":"ui-blog-posts__list"},
 				{"name":"item","class":"ui-blog-posts__item"},
+				{"name":"image","class":"ui-blog-posts__image"},
+				{"name":"text","class":"ui-blog-posts__text"},
+				{"name":"title","class":"ui-blog-posts__title"},
+				{"name":"link","class":"ui-blog-posts__link"},
+				{"name":"description","class":"ui-blog-posts__description"},
+				{"name":"empty","class":"ui-blog-posts__empty"},
+				{"name":"meta","class":"ui-blog-posts__meta"},
 				{"name":"author","class":"ui-blog-posts__author"},
-				{"name":"tags","class":"ui-blog-posts__tags"},
-				{"name":"empty","class":"ui-blog-posts__empty"}
+				{"name":"tags","class":"ui-blog-posts__tags"}
 			],
 			"variables": []
 		},
@@ -480,10 +480,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-breadcrumb"},
-				{"name":"link","class":"ui-breadcrumb__link"},
-				{"name":"current","class":"ui-breadcrumb__current"},
 				{"name":"list","class":"ui-breadcrumb__list"},
-				{"name":"item","class":"ui-breadcrumb__item"}
+				{"name":"item","class":"ui-breadcrumb__item"},
+				{"name":"link","class":"ui-breadcrumb__link"},
+				{"name":"current","class":"ui-breadcrumb__current"}
 			],
 			"variables": []
 		},
@@ -557,12 +557,12 @@
 				{"name":"rel","type":"string","description":"Relación con el destino; gana sobre el valor por defecto de `target=\"_blank\"`.","control":"text"},
 				{"name":"download","type":"string | boolean","description":"Descarga el destino, con el nombre de archivo indicado o el del servidor con `true`.","control":"text"},
 				{"name":"pressed","type":"boolean","description":"Estado de un conmutador: pinta `aria-pressed` (`\"true\"` o `\"false\"`) y el aspecto de activo. Sin ella, el botón no es un conmutador y no lleva `aria-pressed`.","since":"1.11.0","control":"boolean"},
-				{"name":"variant","type":"ghost | link | outline | soft | solid | subtle | surface","description":"Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `\"solid\"` por defecto.","default":"solid","control":"select","options":["ghost","link","outline","soft","solid","subtle","surface"]},
-				{"name":"color","type":"auto | danger | info | neutral | primary | secondary | success | warning","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"primary\"` por defecto. `auto` es el acento de la superficie en la que está: el primario en la página y en una card neutra, el color de contraste sobre una card sólida (un botón claro sobre una card violeta) y la escala de una card suave.","default":"primary","since":"1.12.0","control":"select","options":["auto","danger","info","neutral","primary","secondary","success","warning"]},
-				{"name":"size","type":"lg | md | sm | xl | xs","description":"Tamaño del control, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["lg","md","sm","xl","xs"]},
-				{"name":"radius","type":"2xl | 3xl | full | lg | md | none | sm | xl | xs","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["2xl","3xl","full","lg","md","none","sm","xl","xs"]},
+				{"name":"variant","type":"solid | soft | outline | ghost | surface | subtle | link","description":"Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `\"solid\"` por defecto.","default":"solid","control":"select","options":["solid","soft","outline","ghost","surface","subtle","link"]},
+				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"primary\"` por defecto. `auto` es el acento de la superficie en la que está: el primario en la página y en una card neutra, el color de contraste sobre una card sólida (un botón claro sobre una card violeta) y la escala de una card suave.","default":"primary","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
+				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño del control, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
+				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"width","type":"auto | full","description":"Ancho: `auto` (el de su contenido) o `full` (el de su contenedor).","since":"1.12.0","control":"select","options":["auto","full"]},
-				{"name":"elevation","type":"2xl | lg | md | none | sm | xl | xs","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["2xl","lg","md","none","sm","xl","xs"]},
+				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente, que van en capas de CSS.","control":"text"},
 				{"name":"loading","type":"boolean","description":"Ocupado: muestra un indicador de carga delante del texto, lo anuncia (`aria-busy`) y bloquea la activación sin perder el foco.","control":"boolean"},
 				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: requiere un nombre accesible; `false` por defecto.","default":"false","control":"boolean"},
@@ -639,18 +639,18 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-calendar"},
-				{"name":"header","class":"ui-calendar__header"},
-				{"name":"nav","class":"ui-calendar__nav"},
-				{"name":"title","class":"ui-calendar__title"},
-				{"name":"grid","class":"ui-calendar__grid"},
-				{"name":"empty","class":"ui-calendar__empty"},
 				{"name":"months","class":"ui-calendar__months"},
 				{"name":"month","class":"ui-calendar__month"},
+				{"name":"header","class":"ui-calendar__header"},
+				{"name":"title","class":"ui-calendar__title"},
+				{"name":"nav","class":"ui-calendar__nav"},
 				{"name":"navSpacer","class":"ui-calendar__nav-spacer"},
 				{"name":"navIcon","class":"ui-calendar__nav-icon"},
+				{"name":"grid","class":"ui-calendar__grid"},
 				{"name":"weekday","class":"ui-calendar__weekday"},
 				{"name":"cell","class":"ui-calendar__cell"},
-				{"name":"day","class":"ui-calendar__day"}
+				{"name":"day","class":"ui-calendar__day"},
+				{"name":"empty","class":"ui-calendar__empty"}
 			],
 			"variables": []
 		},
@@ -667,7 +667,7 @@
 				{"name":"description","type":"string","description":"Texto secundario debajo del título.","control":"text"},
 				{"name":"variant","type":"surface | outline | soft | subtle | solid | glass | plain","description":"Tratamiento visual: `surface`, `outline`, `soft`, `subtle`, `solid`, `glass` o `plain`; `\"surface\"` por defecto. `plain` no pinta fondo, borde ni color.","default":"surface","control":"select","options":["surface","outline","soft","subtle","solid","glass","plain"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
-				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la card es un sólido de ese color, con el texto que más contraste le da, y su contenido toma colores derivados de él. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: la card se pinta como `variant=\"solid\"` con el tono `tone-custom`. En un contenedor propio, la clase `ui-surface` con la misma variable.","since":"1.12.0","control":"text"},
+				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la card es un sólido de ese color, con el texto que más contraste le da, y su contenido toma colores derivados de él. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: la card se pinta como `variant=\"solid\"` con el tono `ui-tone-custom`. En un contenedor propio, la clase `ui-surface` con la misma variable.","since":"1.12.0","control":"text"},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"lg\"` por defecto.","default":"lg","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`; sin ella, ninguna.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"density","type":"compact | normal | comfortable","description":"Espacio predeterminado entre el contenido y el borde.","control":"select","options":["compact","normal","comfortable"]},
@@ -685,12 +685,12 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-card"},
-				{"name":"body","class":"ui-card__body"},
-				{"name":"footer","class":"ui-card__footer"},
 				{"name":"header","class":"ui-card__header"},
 				{"name":"title","class":"ui-card__title"},
 				{"name":"description","class":"ui-card__description"},
-				{"name":"actions","class":"ui-card__actions"}
+				{"name":"actions","class":"ui-card__actions"},
+				{"name":"body","class":"ui-card__body"},
+				{"name":"footer","class":"ui-card__footer"}
 			],
 			"variables": [
 				{"name":"--ui-card-description-size","default":"var(--ui-font-size-md)"},
@@ -728,12 +728,12 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-carousel"},
-				{"name":"button","class":"ui-carousel__button"},
-				{"name":"controls","class":"ui-carousel__controls"},
-				{"name":"indicator","class":"ui-carousel__indicator"},
 				{"name":"viewport","class":"ui-carousel__viewport"},
 				{"name":"slide","class":"ui-carousel__slide"},
-				{"name":"indicators","class":"ui-carousel__indicators"}
+				{"name":"controls","class":"ui-carousel__controls"},
+				{"name":"button","class":"ui-carousel__button"},
+				{"name":"indicators","class":"ui-carousel__indicators"},
+				{"name":"indicator","class":"ui-carousel__indicator"}
 			],
 			"variables": [
 				{"name":"--ui-carousel-gap","default":"var(--ui-space-4)"},
@@ -777,31 +777,31 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"area","class":"ui-chart__area"},
 				{"name":"base","class":"ui-chart"},
-				{"name":"legend","class":"ui-chart__legend"},
-				{"name":"table","class":"ui-chart__table"},
-				{"name":"line","class":"ui-chart__line"},
-				{"name":"marker","class":"ui-chart__marker"},
-				{"name":"svg","class":"ui-chart__svg"},
-				{"name":"loading","class":"ui-chart__loading"},
-				{"name":"grid","class":"ui-chart__grid"},
-				{"name":"bar","class":"ui-chart__bar"},
-				{"name":"empty","class":"ui-chart__empty"},
-				{"name":"slice","class":"ui-chart__slice"},
 				{"name":"frame","class":"ui-chart__frame"},
 				{"name":"yAxis","class":"ui-chart__y-axis"},
 				{"name":"xAxis","class":"ui-chart__x-axis"},
 				{"name":"tick","class":"ui-chart__tick"},
 				{"name":"plot","class":"ui-chart__plot"},
+				{"name":"svg","class":"ui-chart__svg"},
+				{"name":"grid","class":"ui-chart__grid"},
 				{"name":"baseline","class":"ui-chart__baseline"},
 				{"name":"band","class":"ui-chart__band"},
+				{"name":"bar","class":"ui-chart__bar"},
+				{"name":"area","class":"ui-chart__area"},
+				{"name":"line","class":"ui-chart__line"},
+				{"name":"marker","class":"ui-chart__marker"},
 				{"name":"cursor","class":"ui-chart__cursor"},
+				{"name":"slice","class":"ui-chart__slice"},
 				{"name":"tooltip","class":"ui-chart__tooltip"},
 				{"name":"tooltipTitle","class":"ui-chart__tooltip-title"},
 				{"name":"tooltipRow","class":"ui-chart__tooltip-row"},
 				{"name":"swatch","class":"ui-chart__swatch"},
-				{"name":"legendItem","class":"ui-chart__legend-item"}
+				{"name":"legend","class":"ui-chart__legend"},
+				{"name":"legendItem","class":"ui-chart__legend-item"},
+				{"name":"empty","class":"ui-chart__empty"},
+				{"name":"loading","class":"ui-chart__loading"},
+				{"name":"table","class":"ui-chart__table"}
 			],
 			"variables": [
 				{"name":"--ui-chart-area-opacity","default":"0.16"},
@@ -850,8 +850,8 @@
 			"parts": [
 				{"name":"base","class":"ui-checkbox"},
 				{"name":"input","class":"ui-checkbox__input"},
-				{"name":"description","class":"ui-checkbox__description"},
 				{"name":"content","class":"ui-checkbox__content"},
+				{"name":"description","class":"ui-checkbox__description"},
 				{"name":"error","class":"ui-checkbox__error"}
 			],
 			"variables": []
@@ -911,13 +911,13 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-code-block"},
-				{"name":"code","class":"ui-code-block__code"},
 				{"name":"head","class":"ui-code-block__head"},
+				{"name":"verdict","class":"ui-code-block__verdict"},
 				{"name":"label","class":"ui-code-block__label"},
 				{"name":"lang","class":"ui-code-block__lang"},
-				{"name":"content","class":"ui-code-block__content"},
-				{"name":"verdict","class":"ui-code-block__verdict"},
-				{"name":"copy","class":"ui-code-block__copy"}
+				{"name":"copy","class":"ui-code-block__copy"},
+				{"name":"code","class":"ui-code-block__code"},
+				{"name":"content","class":"ui-code-block__content"}
 			],
 			"variables": []
 		},
@@ -945,13 +945,13 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-color-input"},
-				{"name":"clear","class":"ui-color-input__clear"},
-				{"name":"value","class":"ui-color-input__value"},
-				{"name":"swatch","class":"ui-color-input__swatch"},
 				{"name":"swatches","class":"ui-color-input__swatches"},
+				{"name":"swatch","class":"ui-color-input__swatch"},
 				{"name":"custom","class":"ui-color-input__custom"},
 				{"name":"pick","class":"ui-color-input__pick"},
-				{"name":"picker","class":"ui-color-input__picker"}
+				{"name":"picker","class":"ui-color-input__picker"},
+				{"name":"value","class":"ui-color-input__value"},
+				{"name":"clear","class":"ui-color-input__clear"}
 			],
 			"variables": []
 		},
@@ -1009,24 +1009,24 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-combobox"},
-				{"name":"option","class":"ui-combobox__option"},
-				{"name":"placeholder","class":"ui-combobox__placeholder"},
-				{"name":"clear","class":"ui-combobox__clear"},
-				{"name":"value","class":"ui-combobox__value"},
-				{"name":"loading","class":"ui-combobox__loading"},
-				{"name":"list","class":"ui-combobox__list"},
 				{"name":"trigger","class":"ui-combobox__trigger"},
-				{"name":"error","class":"ui-combobox__error"},
-				{"name":"field","class":"ui-combobox__field"},
-				{"name":"indicator","class":"ui-combobox__indicator"},
-				{"name":"empty","class":"ui-combobox__empty"},
-				{"name":"values","class":"ui-combobox__value"},
+				{"name":"value","class":"ui-combobox__value"},
 				{"name":"valueItem","class":"ui-combobox__value-item"},
+				{"name":"placeholder","class":"ui-combobox__placeholder"},
 				{"name":"chevron","class":"ui-combobox__chevron"},
+				{"name":"list","class":"ui-combobox__list"},
 				{"name":"group","class":"ui-combobox__group"},
 				{"name":"groupLabel","class":"ui-combobox__group-label"},
+				{"name":"option","class":"ui-combobox__option"},
+				{"name":"indicator","class":"ui-combobox__indicator"},
+				{"name":"empty","class":"ui-combobox__empty"},
+				{"name":"clear","class":"ui-combobox__clear"},
+				{"name":"error","class":"ui-combobox__error"},
+				{"name":"values","class":"ui-combobox__value"},
 				{"name":"chips","class":"ui-combobox__chips"},
 				{"name":"chip","class":"ui-combobox__chip"},
+				{"name":"loading","class":"ui-combobox__loading"},
+				{"name":"field","class":"ui-combobox__field"},
 				{"name":"arrow","class":"ui-combobox__arrow"},
 				{"name":"arrowIcon","class":"ui-combobox__arrow-icon"}
 			],
@@ -1072,15 +1072,15 @@
 				{"name":"choose","description":"Al elegir una fila con un clic o con `Enter`, con su elemento de `results`; a continuación la paleta se cierra.","params":["item"]}
 			],
 			"parts": [
-				{"name":"base","class":"ui-command-palette"},
-				{"name":"input","class":"ui-command-palette__input"},
-				{"name":"list","class":"ui-command-palette__list"},
-				{"name":"icon","class":"ui-command-palette__icon"},
 				{"name":"trigger","class":"ui-command-palette__trigger"},
-				{"name":"status","class":"ui-command-palette__status"},
-				{"name":"row","class":"ui-command-palette__row"},
+				{"name":"base","class":"ui-command-palette"},
 				{"name":"field","class":"ui-command-palette__field"},
-				{"name":"close","class":"ui-command-palette__close"}
+				{"name":"icon","class":"ui-command-palette__icon"},
+				{"name":"input","class":"ui-command-palette__input"},
+				{"name":"close","class":"ui-command-palette__close"},
+				{"name":"status","class":"ui-command-palette__status"},
+				{"name":"list","class":"ui-command-palette__list"},
+				{"name":"row","class":"ui-command-palette__row"}
 			],
 			"variables": []
 		},
@@ -1128,13 +1128,13 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-composer"},
-				{"name":"footer","class":"ui-composer__footer"},
-				{"name":"input","class":"ui-composer__input"},
-				{"name":"actions","class":"ui-composer__actions"},
 				{"name":"field","class":"ui-composer__field"},
-				{"name":"submit","class":"ui-composer__submit"},
 				{"name":"attachments","class":"ui-composer__attachments"},
-				{"name":"toolbar","class":"ui-composer__toolbar"}
+				{"name":"input","class":"ui-composer__input"},
+				{"name":"toolbar","class":"ui-composer__toolbar"},
+				{"name":"actions","class":"ui-composer__actions"},
+				{"name":"submit","class":"ui-composer__submit"},
+				{"name":"footer","class":"ui-composer__footer"}
 			],
 			"variables": [
 				{"name":"--ui-composer-max-rows","default":"8"},
@@ -1210,8 +1210,8 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-context-menu"},
-				{"name":"menu","class":"ui-context-menu__menu"},
-				{"name":"anchor","class":"ui-context-menu__anchor"}
+				{"name":"anchor","class":"ui-context-menu__anchor"},
+				{"name":"menu","class":"ui-context-menu__menu"}
 			],
 			"variables": []
 		},
@@ -1247,21 +1247,21 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-conversations"},
-				{"name":"mark","class":"ui-conversations__mark"},
-				{"name":"picture","class":"ui-conversations__picture"},
 				{"name":"search","class":"ui-conversations__search"},
-				{"name":"time","class":"ui-conversations__time"},
-				{"name":"line","class":"ui-conversations__line"},
-				{"name":"text","class":"ui-conversations__text"},
-				{"name":"name","class":"ui-conversations__name"},
 				{"name":"list","class":"ui-conversations__list"},
 				{"name":"item","class":"ui-conversations__item"},
-				{"name":"actions","class":"ui-conversations__actions"},
 				{"name":"row","class":"ui-conversations__row"},
-				{"name":"empty","class":"ui-conversations__empty"},
+				{"name":"actions","class":"ui-conversations__actions"},
+				{"name":"picture","class":"ui-conversations__picture"},
 				{"name":"online","class":"ui-conversations__online"},
+				{"name":"text","class":"ui-conversations__text"},
+				{"name":"line","class":"ui-conversations__line"},
+				{"name":"name","class":"ui-conversations__name"},
+				{"name":"time","class":"ui-conversations__time"},
 				{"name":"preview","class":"ui-conversations__preview"},
-				{"name":"marks","class":"ui-conversations__marks"}
+				{"name":"marks","class":"ui-conversations__marks"},
+				{"name":"mark","class":"ui-conversations__mark"},
+				{"name":"empty","class":"ui-conversations__empty"}
 			],
 			"variables": []
 		},
@@ -1356,19 +1356,19 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-data-table"},
-				{"name":"footer","class":"ui-data-table__footer"},
-				{"name":"select","class":"ui-data-table__select"},
-				{"name":"table","class":"ui-data-table__table"},
-				{"name":"filter","class":"ui-data-table__filter"},
 				{"name":"toolbar","class":"ui-data-table__toolbar"},
+				{"name":"filter","class":"ui-data-table__filter"},
 				{"name":"tools","class":"ui-data-table__tools"},
+				{"name":"table","class":"ui-data-table__table"},
 				{"name":"bodyRow","class":"ui-data-table__body-row"},
 				{"name":"rowButton","class":"ui-data-table__row-button"},
 				{"name":"sortButton","class":"ui-data-table__sort-button"},
 				{"name":"sortIcon","class":"ui-data-table__sort-icon"},
 				{"name":"selectLabel","class":"ui-data-table__select-label"},
+				{"name":"select","class":"ui-data-table__select"},
 				{"name":"columns","class":"ui-data-table__columns"},
 				{"name":"column","class":"ui-data-table__column"},
+				{"name":"footer","class":"ui-data-table__footer"},
 				{"name":"selection","class":"ui-data-table__selection"},
 				{"name":"pagination","class":"ui-data-table__pagination"}
 			],
@@ -1411,10 +1411,10 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-date-field"},
-				{"name":"error","class":"ui-date-field__error"},
 				{"name":"field","class":"ui-date-field__field"},
 				{"name":"segment","class":"ui-date-field__segment"},
-				{"name":"literal","class":"ui-date-field__literal"}
+				{"name":"literal","class":"ui-date-field__literal"},
+				{"name":"error","class":"ui-date-field__error"}
 			],
 			"variables": []
 		},
@@ -1451,8 +1451,8 @@
 			"parts": [
 				{"name":"base","class":"ui-date-picker"},
 				{"name":"input","class":"ui-date-picker__input"},
-				{"name":"popover","class":"ui-date-picker__popover"},
-				{"name":"trigger","class":"ui-date-picker__trigger"}
+				{"name":"trigger","class":"ui-date-picker__trigger"},
+				{"name":"popover","class":"ui-date-picker__popover"}
 			],
 			"variables": []
 		},
@@ -1493,17 +1493,17 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-date-range"},
-				{"name":"input","class":"ui-date-range__input"},
 				{"name":"legend","class":"ui-date-range__legend"},
-				{"name":"popover","class":"ui-date-range__popover"},
-				{"name":"trigger","class":"ui-date-range__trigger"},
-				{"name":"panel","class":"ui-date-range__panel"},
-				{"name":"error","class":"ui-date-range__error"},
-				{"name":"field","class":"ui-date-range__field"},
 				{"name":"fields","class":"ui-date-range__fields"},
+				{"name":"field","class":"ui-date-range__field"},
 				{"name":"fieldLabel","class":"ui-date-range__field-label"},
+				{"name":"input","class":"ui-date-range__input"},
+				{"name":"trigger","class":"ui-date-range__trigger"},
+				{"name":"popover","class":"ui-date-range__popover"},
+				{"name":"panel","class":"ui-date-range__panel"},
 				{"name":"presets","class":"ui-date-range__presets"},
-				{"name":"preset","class":"ui-date-range__preset"}
+				{"name":"preset","class":"ui-date-range__preset"},
+				{"name":"error","class":"ui-date-range__error"}
 			],
 			"variables": []
 		},
@@ -1523,10 +1523,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-description-list"},
-				{"name":"code","class":"ui-description-list__code"},
+				{"name":"item","class":"ui-description-list__item"},
 				{"name":"label","class":"ui-description-list__label"},
 				{"name":"value","class":"ui-description-list__value"},
-				{"name":"item","class":"ui-description-list__item"},
+				{"name":"code","class":"ui-description-list__code"},
 				{"name":"detail","class":"ui-description-list__detail"}
 			],
 			"variables": []
@@ -1580,8 +1580,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-disclosure"},
-				{"name":"body","class":"ui-disclosure__body"},
-				{"name":"summary","class":"ui-disclosure__summary"}
+				{"name":"summary","class":"ui-disclosure__summary"},
+				{"name":"body","class":"ui-disclosure__body"}
 			],
 			"variables": []
 		},
@@ -1621,13 +1621,13 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-drawer"},
-				{"name":"body","class":"ui-drawer__body"},
-				{"name":"footer","class":"ui-drawer__footer"},
-				{"name":"title","class":"ui-drawer__title"},
 				{"name":"trigger","class":"ui-drawer__trigger"},
 				{"name":"panel","class":"ui-drawer__panel"},
+				{"name":"heading","class":"ui-drawer__heading"},
+				{"name":"title","class":"ui-drawer__title"},
 				{"name":"close","class":"ui-drawer__close"},
-				{"name":"heading","class":"ui-drawer__heading"}
+				{"name":"body","class":"ui-drawer__body"},
+				{"name":"footer","class":"ui-drawer__footer"}
 			],
 			"variables": [
 				{"name":"--ui-drawer-width","default":"19rem"}
@@ -1687,10 +1687,10 @@
 			"parts": [
 				{"name":"base","class":"ui-field"},
 				{"name":"label","class":"ui-field__label"},
-				{"name":"meta","class":"ui-field__meta"},
-				{"name":"description","class":"ui-field__description"},
 				{"name":"content","class":"ui-field__content"},
+				{"name":"description","class":"ui-field__description"},
 				{"name":"error","class":"ui-field__error"},
+				{"name":"meta","class":"ui-field__meta"},
 				{"name":"hint","class":"ui-field__hint"},
 				{"name":"counter","class":"ui-field__counter"}
 			],
@@ -1726,10 +1726,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-field-group"},
-				{"name":"footer","class":"ui-field-group__footer"},
 				{"name":"legend","class":"ui-field-group__legend"},
 				{"name":"description","class":"ui-field-group__description"},
-				{"name":"items","class":"ui-field-group__items"}
+				{"name":"items","class":"ui-field-group__items"},
+				{"name":"footer","class":"ui-field-group__footer"}
 			],
 			"variables": []
 		},
@@ -1761,12 +1761,12 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-file-input"},
+				{"name":"zone","class":"ui-file-input__zone"},
 				{"name":"input","class":"ui-file-input__input"},
+				{"name":"icon","class":"ui-file-input__icon"},
 				{"name":"label","class":"ui-file-input__label"},
 				{"name":"description","class":"ui-file-input__description"},
-				{"name":"icon","class":"ui-file-input__icon"},
-				{"name":"error","class":"ui-file-input__error"},
-				{"name":"zone","class":"ui-file-input__zone"}
+				{"name":"error","class":"ui-file-input__error"}
 			],
 			"variables": [
 				{"name":"--ui-file-input-compact-size","default":"6rem"}
@@ -1801,15 +1801,15 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-footer"},
-				{"name":"link","class":"ui-footer__link"},
-				{"name":"title","class":"ui-footer__title"},
-				{"name":"list","class":"ui-footer__list"},
-				{"name":"icon","class":"ui-footer__icon"},
-				{"name":"actions","class":"ui-footer__actions"},
 				{"name":"inner","class":"ui-footer__inner"},
 				{"name":"about","class":"ui-footer__about"},
+				{"name":"actions","class":"ui-footer__actions"},
 				{"name":"groups","class":"ui-footer__groups"},
+				{"name":"title","class":"ui-footer__title"},
 				{"name":"groupDescription","class":"ui-footer__group-description"},
+				{"name":"list","class":"ui-footer__list"},
+				{"name":"link","class":"ui-footer__link"},
+				{"name":"icon","class":"ui-footer__icon"},
 				{"name":"legal","class":"ui-footer__legal"},
 				{"name":"legalText","class":"ui-footer__legal-text"},
 				{"name":"legalNav","class":"ui-footer__legal-nav"}
@@ -1833,8 +1833,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-form-errors"},
-				{"name":"link","class":"ui-form-errors__link"},
-				{"name":"list","class":"ui-form-errors__list"}
+				{"name":"list","class":"ui-form-errors__list"},
+				{"name":"link","class":"ui-form-errors__link"}
 			],
 			"variables": []
 		},
@@ -1870,12 +1870,12 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-header"},
-				{"name":"link","class":"ui-header__link"},
-				{"name":"menu","class":"ui-header__menu"},
-				{"name":"nav","class":"ui-header__nav"},
-				{"name":"actions","class":"ui-header__actions"},
 				{"name":"bar","class":"ui-header__bar"},
+				{"name":"nav","class":"ui-header__nav"},
+				{"name":"link","class":"ui-header__link"},
+				{"name":"actions","class":"ui-header__actions"},
 				{"name":"toggle","class":"ui-header__toggle"},
+				{"name":"menu","class":"ui-header__menu"},
 				{"name":"menuNav","class":"ui-header__menu-nav"},
 				{"name":"menuHeading","class":"ui-header__menu-heading"},
 				{"name":"menuTitle","class":"ui-header__menu-title"},
@@ -2056,11 +2056,11 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-input-group"},
-				{"name":"start","class":"ui-input-group__start"},
 				{"name":"top","class":"ui-input-group__top"},
-				{"name":"bottom","class":"ui-input-group__bottom"},
+				{"name":"start","class":"ui-input-group__start"},
+				{"name":"control","class":"ui-input-group__control"},
 				{"name":"end","class":"ui-input-group__end"},
-				{"name":"control","class":"ui-input-group__control"}
+				{"name":"bottom","class":"ui-input-group__bottom"}
 			],
 			"variables": []
 		},
@@ -2090,12 +2090,12 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-input-otp"},
-				{"name":"input","class":"ui-input-otp__input"},
-				{"name":"slot","class":"ui-input-otp__slot"},
-				{"name":"group","class":"ui-input-otp__group"},
 				{"name":"groups","class":"ui-input-otp__groups"},
+				{"name":"group","class":"ui-input-otp__group"},
 				{"name":"separator","class":"ui-input-otp__separator"},
-				{"name":"caret","class":"ui-input-otp__caret"}
+				{"name":"slot","class":"ui-input-otp__slot"},
+				{"name":"caret","class":"ui-input-otp__caret"},
+				{"name":"input","class":"ui-input-otp__input"}
 			],
 			"variables": [
 				{"name":"--ui-input-otp-caret-duration","default":"1000ms"}
@@ -2145,16 +2145,16 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-item"},
-				{"name":"footer","class":"ui-item__footer"},
-				{"name":"header","class":"ui-item__header"},
-				{"name":"link","class":"ui-item__link"},
-				{"name":"meta","class":"ui-item__meta"},
-				{"name":"title","class":"ui-item__title"},
-				{"name":"description","class":"ui-item__description"},
 				{"name":"media","class":"ui-item__media"},
 				{"name":"content","class":"ui-item__content"},
-				{"name":"actions","class":"ui-item__actions"},
-				{"name":"extra","class":"ui-item__extra"}
+				{"name":"header","class":"ui-item__header"},
+				{"name":"title","class":"ui-item__title"},
+				{"name":"link","class":"ui-item__link"},
+				{"name":"meta","class":"ui-item__meta"},
+				{"name":"description","class":"ui-item__description"},
+				{"name":"extra","class":"ui-item__extra"},
+				{"name":"footer","class":"ui-item__footer"},
+				{"name":"actions","class":"ui-item__actions"}
 			],
 			"variables": [
 				{"name":"--ui-item-media-size-md","default":"2.5rem"},
@@ -2205,8 +2205,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-kbd"},
-				{"name":"separator","class":"ui-kbd__separator"},
-				{"name":"key","class":"ui-kbd__key"}
+				{"name":"key","class":"ui-kbd__key"},
+				{"name":"separator","class":"ui-kbd__separator"}
 			],
 			"variables": [
 				{"name":"--ui-kbd-min-width","default":"1.5em"}
@@ -2240,18 +2240,18 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"aside","class":"ui-layout-auth__aside"},
 				{"name":"base","class":"ui-layout-auth"},
+				{"name":"skip","class":"ui-skip-link"},
 				{"name":"body","class":"ui-layout-auth__body"},
-				{"name":"footer","class":"ui-layout-auth__footer"},
+				{"name":"column","class":"ui-layout-auth__column"},
 				{"name":"header","class":"ui-layout-auth__header"},
 				{"name":"main","class":"ui-layout-auth__main"},
-				{"name":"content","class":"ui-layout-auth__content"},
 				{"name":"panel","class":"ui-layout-auth__panel"},
-				{"name":"column","class":"ui-layout-auth__column"},
-				{"name":"heading","class":"ui-layout-auth__heading"},
 				{"name":"brand","class":"ui-layout-auth__brand"},
-				{"name":"skip","class":"ui-skip-link"}
+				{"name":"heading","class":"ui-layout-auth__heading"},
+				{"name":"content","class":"ui-layout-auth__content"},
+				{"name":"footer","class":"ui-layout-auth__footer"},
+				{"name":"aside","class":"ui-layout-auth__aside"}
 			],
 			"variables": [
 				{"name":"--ui-layout-auth-width","default":"26rem"}
@@ -2283,16 +2283,16 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"aside","class":"ui-layout-blog__aside"},
 				{"name":"base","class":"ui-layout-default"},
-				{"name":"body","class":"ui-layout-blog__body"},
-				{"name":"footer","class":"ui-layout-default__footer"},
+				{"name":"skip","class":"ui-skip-link"},
 				{"name":"header","class":"ui-layout-default__header"},
 				{"name":"main","class":"ui-layout-default__main"},
+				{"name":"footer","class":"ui-layout-default__footer"},
+				{"name":"body","class":"ui-layout-blog__body"},
 				{"name":"content","class":"ui-layout-blog__content"},
-				{"name":"collapsible","class":"ui-layout-blog__collapsible"},
-				{"name":"skip","class":"ui-skip-link"},
-				{"name":"after","class":"ui-layout-blog__after"}
+				{"name":"aside","class":"ui-layout-blog__aside"},
+				{"name":"after","class":"ui-layout-blog__after"},
+				{"name":"collapsible","class":"ui-layout-blog__collapsible"}
 			],
 			"variables": []
 		},
@@ -2333,14 +2333,14 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-layout-chat"},
-				{"name":"header","class":"ui-layout-chat__header"},
-				{"name":"main","class":"ui-layout-chat__main"},
-				{"name":"menu","class":"ui-menu-only"},
-				{"name":"list","class":"ui-layout-chat__list"},
-				{"name":"column","class":"ui-layout-chat__column"},
 				{"name":"skip","class":"ui-skip-link"},
+				{"name":"list","class":"ui-layout-chat__list"},
 				{"name":"listHeader","class":"ui-layout-chat__list-header"},
+				{"name":"column","class":"ui-layout-chat__column"},
+				{"name":"header","class":"ui-layout-chat__header"},
+				{"name":"menu","class":"ui-menu-only"},
 				{"name":"back","class":"ui-layout-chat__back"},
+				{"name":"main","class":"ui-layout-chat__main"},
 				{"name":"composer","class":"ui-layout-chat__composer"}
 			],
 			"variables": [
@@ -2380,13 +2380,13 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-layout-dashboard"},
-				{"name":"header","class":"ui-layout-dashboard__header"},
-				{"name":"main","class":"ui-layout-dashboard__main"},
-				{"name":"menu","class":"ui-menu-only"},
-				{"name":"content","class":"ui-layout-dashboard__content"},
-				{"name":"column","class":"ui-layout-dashboard__column"},
 				{"name":"skip","class":"ui-skip-link"},
-				{"name":"subheader","class":"ui-layout-dashboard__subheader"}
+				{"name":"column","class":"ui-layout-dashboard__column"},
+				{"name":"header","class":"ui-layout-dashboard__header"},
+				{"name":"subheader","class":"ui-layout-dashboard__subheader"},
+				{"name":"menu","class":"ui-menu-only"},
+				{"name":"main","class":"ui-layout-dashboard__main"},
+				{"name":"content","class":"ui-layout-dashboard__content"}
 			],
 			"variables": []
 		},
@@ -2413,11 +2413,11 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-layout-default"},
-				{"name":"body","class":"ui-layout-default__body"},
-				{"name":"footer","class":"ui-layout-default__footer"},
+				{"name":"skip","class":"ui-skip-link"},
 				{"name":"header","class":"ui-layout-default__header"},
+				{"name":"body","class":"ui-layout-default__body"},
 				{"name":"main","class":"ui-layout-default__main"},
-				{"name":"skip","class":"ui-skip-link"}
+				{"name":"footer","class":"ui-layout-default__footer"}
 			],
 			"variables": []
 		},
@@ -2444,14 +2444,14 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"aside","class":"ui-layout-docs__aside"},
 				{"name":"base","class":"ui-layout-docs"},
-				{"name":"body","class":"ui-layout-docs__body"},
-				{"name":"main","class":"ui-layout-docs__main"},
-				{"name":"bar","class":"ui-layout-docs__bar"},
 				{"name":"skip","class":"ui-skip-link"},
+				{"name":"notices","class":"ui-layout-docs__notices"},
+				{"name":"bar","class":"ui-layout-docs__bar"},
+				{"name":"body","class":"ui-layout-docs__body"},
 				{"name":"sidebar","class":"ui-layout-docs__sidebar"},
-				{"name":"notices","class":"ui-layout-docs__notices"}
+				{"name":"main","class":"ui-layout-docs__main"},
+				{"name":"aside","class":"ui-layout-docs__aside"}
 			],
 			"variables": []
 		},
@@ -2475,10 +2475,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-layout-landing"},
-				{"name":"footer","class":"ui-layout-landing__footer"},
+				{"name":"skip","class":"ui-skip-link"},
 				{"name":"main","class":"ui-layout-landing__main"},
 				{"name":"action","class":"ui-layout-landing__action"},
-				{"name":"skip","class":"ui-skip-link"}
+				{"name":"footer","class":"ui-layout-landing__footer"}
 			],
 			"variables": []
 		},
@@ -2497,12 +2497,12 @@
 				{"name":"target","type":"_self | _blank | _parent | _top","description":"Dónde se abre el enlace. Con `\"_blank\"` y sin `rel`, añade `rel=\"noopener noreferrer\"`.","control":"select","options":["_self","_blank","_parent","_top"]},
 				{"name":"rel","type":"string","description":"Relación con el destino; gana sobre el valor por defecto de `target=\"_blank\"`.","control":"text"},
 				{"name":"download","type":"string | boolean","description":"Descarga el destino, con el nombre de archivo indicado o el del servidor con `true`.","control":"text"},
-				{"name":"variant","type":"ghost | link | outline | soft | solid | subtle | surface","description":"Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `\"solid\"` por defecto.","default":"solid","control":"select","options":["ghost","link","outline","soft","solid","subtle","surface"]},
-				{"name":"color","type":"auto | danger | info | neutral | primary | secondary | success | warning","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"primary\"` por defecto. `auto` es el acento de la superficie en la que está: el primario en la página y en una card neutra, el color de contraste sobre una card sólida (un botón claro sobre una card violeta) y la escala de una card suave.","default":"primary","since":"1.12.0","control":"select","options":["auto","danger","info","neutral","primary","secondary","success","warning"]},
-				{"name":"size","type":"lg | md | sm | xl | xs","description":"Tamaño del control, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["lg","md","sm","xl","xs"]},
-				{"name":"radius","type":"2xl | 3xl | full | lg | md | none | sm | xl | xs","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["2xl","3xl","full","lg","md","none","sm","xl","xs"]},
+				{"name":"variant","type":"solid | soft | outline | ghost | surface | subtle | link","description":"Tratamiento visual: `solid`, `soft`, `surface`, `outline`, `subtle`, `ghost` o `link`; `\"solid\"` por defecto.","default":"solid","control":"select","options":["solid","soft","outline","ghost","surface","subtle","link"]},
+				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"primary\"` por defecto. `auto` es el acento de la superficie en la que está: el primario en la página y en una card neutra, el color de contraste sobre una card sólida (un botón claro sobre una card violeta) y la escala de una card suave.","default":"primary","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
+				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño del control, de `xs` a `xl`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
+				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"width","type":"auto | full","description":"Ancho: `auto` (el de su contenido) o `full` (el de su contenedor).","since":"1.12.0","control":"select","options":["auto","full"]},
-				{"name":"elevation","type":"2xl | lg | md | none | sm | xl | xs","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["2xl","lg","md","none","sm","xl","xs"]},
+				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente, que van en capas de CSS.","control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible cuando el contenido visible no basta; equivale a `aria-label`.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
@@ -2535,7 +2535,7 @@
 				{"name":"download","type":"string | boolean","description":"Descarga el destino, con el nombre de archivo indicado o el del servidor con `true`.","control":"text"},
 				{"name":"variant","type":"surface | outline | soft | subtle | solid | glass | plain","description":"Tratamiento visual, como en `<UICard>`; `\"surface\"` por defecto.","default":"surface","since":"1.12.0","control":"select","options":["surface","outline","soft","subtle","solid","glass","plain"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color, como en `<UICard>` (también `auto`); `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
-				{"name":"surface","type":"string","description":"Color de fondo cualquiera (un color CSS), como `surface` en `<UICard>`: la card es un sólido de ese color (`variant=\"solid\"` con el tono `tone-custom`, de `--ui-tone-source`), con el texto que más contraste le da y un tono más intenso bajo el puntero. Gana a `variant` y `color`.","control":"text"},
+				{"name":"surface","type":"string","description":"Color de fondo cualquiera (un color CSS), como `surface` en `<UICard>`: la card es un sólido de ese color (`variant=\"solid\"` con el tono `ui-tone-custom`, de `--ui-tone-source`), con el texto que más contraste le da y un tono más intenso bajo el puntero. Gana a `variant` y `color`.","control":"text"},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"lg\"` por defecto.","default":"lg","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"title","type":"string","description":"Texto principal de la card.","required":true,"control":"text"},
@@ -2583,8 +2583,8 @@
 			"parts": [
 				{"name":"base","class":"ui-locale-suggestion"},
 				{"name":"icon","class":"ui-locale-suggestion__icon"},
-				{"name":"actions","class":"ui-locale-suggestion__actions"},
 				{"name":"message","class":"ui-locale-suggestion__message"},
+				{"name":"actions","class":"ui-locale-suggestion__actions"},
 				{"name":"go","class":"ui-locale-suggestion__go"},
 				{"name":"stay","class":"ui-locale-suggestion__stay"}
 			],
@@ -2636,18 +2636,18 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-markdown-editor"},
-				{"name":"code","class":"ui-markdown-editor__code"},
-				{"name":"label","class":"ui-markdown-editor__label"},
-				{"name":"marker","class":"ui-markdown-editor__marker"},
-				{"name":"surface","class":"ui-markdown-editor__surface"},
 				{"name":"bar","class":"ui-markdown-editor__bar"},
-				{"name":"mode","class":"ui-markdown-editor__mode"},
+				{"name":"label","class":"ui-markdown-editor__label"},
 				{"name":"tools","class":"ui-markdown-editor__tools"},
 				{"name":"modes","class":"ui-markdown-editor__modes"},
+				{"name":"mode","class":"ui-markdown-editor__mode"},
 				{"name":"notice","class":"ui-markdown-editor__notice"},
+				{"name":"surface","class":"ui-markdown-editor__surface"},
+				{"name":"marker","class":"ui-markdown-editor__marker"},
 				{"name":"markerText","class":"ui-markdown-editor__marker-text"},
 				{"name":"markerLine","class":"ui-markdown-editor__marker-line"},
-				{"name":"host","class":"ui-markdown-editor__host"}
+				{"name":"host","class":"ui-markdown-editor__host"},
+				{"name":"code","class":"ui-markdown-editor__code"}
 			],
 			"variables": []
 		},
@@ -2673,8 +2673,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-marker"},
-				{"name":"label","class":"ui-marker__label"},
 				{"name":"icon","class":"ui-marker__icon"},
+				{"name":"label","class":"ui-marker__label"},
 				{"name":"dots","class":"ui-marker__dots"}
 			],
 			"variables": [
@@ -2693,9 +2693,9 @@
 				{"name":"triggerLabel","type":"string","description":"Texto del botón disparador, seguido de un chevron.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre accesible del disparador. Sin `triggerLabel` ni snippet `trigger`, por defecto el texto `menu.trigger` de los mensajes («Más acciones»).","control":"text"},
 				{"name":"label","type":"string","description":"`aria-label` de la lista. Sin ella, el menú se nombra con su disparador.","control":"text"},
-				{"name":"variant","type":"ghost | link | outline | soft | solid | subtle | surface","description":"Tratamiento del disparador, el de `<UIButton>`: `\"surface\"` por defecto, `\"ghost\"` en el de sólo icono.","default":"surface","control":"select","options":["ghost","link","outline","soft","solid","subtle","surface"]},
-				{"name":"color","type":"auto | danger | info | neutral | primary | secondary | success | warning","description":"Color del disparador, el de `<UIButton>`; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["auto","danger","info","neutral","primary","secondary","success","warning"]},
-				{"name":"size","type":"lg | md | sm | xl | xs","description":"Tamaño del disparador; `\"md\"` por defecto.","default":"md","control":"select","options":["lg","md","sm","xl","xs"]},
+				{"name":"variant","type":"solid | soft | outline | ghost | surface | subtle | link","description":"Tratamiento del disparador, el de `<UIButton>`: `\"surface\"` por defecto, `\"ghost\"` en el de sólo icono.","default":"surface","control":"select","options":["solid","soft","outline","ghost","surface","subtle","link"]},
+				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color del disparador, el de `<UIButton>`; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
+				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño del disparador; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
 				{"name":"disabled","type":"boolean","description":"Desactiva el disparador.","control":"boolean"},
 				{"name":"tooltip","type":"string","description":"Texto de un tooltip en el disparador, el de `<UIPopover tooltip>`: también con el snippet `anchor`, cuyo disparador debe llevar `aria-describedby` e `interestfor`. No sustituye a `ariaLabel`, que es el nombre accesible.","since":"1.15.0","control":"text"},
 				{"name":"tooltipPlacement","type":"top | bottom | left | right | bottom-end | bottom-start | left-end | left-start | right-end | right-start | top-end | top-start","description":"Dónde se abre el tooltip del disparador; `\"top\"` por defecto.","default":"top","since":"2.0.0","control":"select","options":["top","bottom","left","right","bottom-end","bottom-start","left-end","left-start","right-end","right-start","top-end","top-start"]},
@@ -2721,15 +2721,15 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-menu"},
-				{"name":"label","class":"ui-menu__label"},
-				{"name":"description","class":"ui-menu__description"},
+				{"name":"trigger","class":"ui-menu__trigger"},
+				{"name":"chevron","class":"ui-menu__chevron"},
 				{"name":"item","class":"ui-menu__item"},
 				{"name":"icon","class":"ui-menu__icon"},
-				{"name":"trigger","class":"ui-menu__trigger"},
+				{"name":"label","class":"ui-menu__label"},
+				{"name":"description","class":"ui-menu__description"},
 				{"name":"check","class":"ui-menu__check"},
-				{"name":"chevron","class":"ui-menu__chevron"},
-				{"name":"separator","class":"ui-menu__separator"},
-				{"name":"shortcut","class":"ui-menu__shortcut"}
+				{"name":"shortcut","class":"ui-menu__shortcut"},
+				{"name":"separator","class":"ui-menu__separator"}
 			],
 			"variables": [
 				{"name":"--ui-menu-font-size","default":"inherit"},
@@ -2758,20 +2758,20 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-menubar"},
-				{"name":"label","class":"ui-menubar__label"},
+				{"name":"wrapper","class":"ui-menubar__wrapper"},
+				{"name":"trigger","class":"ui-menubar__trigger"},
 				{"name":"menu","class":"ui-menubar__menu"},
+				{"name":"submenu","class":"ui-menubar__submenu"},
 				{"name":"item","class":"ui-menubar__item"},
 				{"name":"icon","class":"ui-menubar__icon"},
-				{"name":"trigger","class":"ui-menubar__trigger"},
-				{"name":"dot","class":"ui-menubar__dot"},
-				{"name":"indicator","class":"ui-menubar__indicator"},
-				{"name":"chevron","class":"ui-menubar__chevron"},
+				{"name":"label","class":"ui-menubar__label"},
+				{"name":"shortcut","class":"ui-menubar__shortcut"},
+				{"name":"separator","class":"ui-menubar__separator"},
 				{"name":"group","class":"ui-menubar__group"},
 				{"name":"groupLabel","class":"ui-menubar__group-label"},
-				{"name":"separator","class":"ui-menubar__separator"},
-				{"name":"submenu","class":"ui-menubar__submenu"},
-				{"name":"shortcut","class":"ui-menubar__shortcut"},
-				{"name":"wrapper","class":"ui-menubar__wrapper"}
+				{"name":"indicator","class":"ui-menubar__indicator"},
+				{"name":"dot","class":"ui-menubar__dot"},
+				{"name":"chevron","class":"ui-menubar__chevron"}
 			],
 			"variables": []
 		},
@@ -2804,15 +2804,15 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-message"},
+				{"name":"avatar","class":"ui-message__avatar"},
 				{"name":"body","class":"ui-message__body"},
-				{"name":"footer","class":"ui-message__footer"},
 				{"name":"header","class":"ui-message__header"},
+				{"name":"author","class":"ui-message__author"},
 				{"name":"time","class":"ui-message__time"},
 				{"name":"content","class":"ui-message__content"},
+				{"name":"footer","class":"ui-message__footer"},
 				{"name":"status","class":"ui-message__status"},
-				{"name":"actions","class":"ui-message__actions"},
-				{"name":"author","class":"ui-message__author"},
-				{"name":"avatar","class":"ui-message__avatar"}
+				{"name":"actions","class":"ui-message__actions"}
 			],
 			"variables": []
 		},
@@ -2848,15 +2848,15 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-message-scroller"},
-				{"name":"button","class":"ui-message-scroller__button"},
-				{"name":"controls","class":"ui-message-scroller__controls"},
-				{"name":"loading","class":"ui-message-scroller__loading"},
-				{"name":"list","class":"ui-message-scroller__list"},
 				{"name":"scroller","class":"ui-message-scroller__scroller"},
-				{"name":"indicator","class":"ui-message-scroller__indicator"},
-				{"name":"empty","class":"ui-message-scroller__empty"},
+				{"name":"list","class":"ui-message-scroller__list"},
 				{"name":"sentinel","class":"ui-message-scroller__sentinel"},
-				{"name":"count","class":"ui-message-scroller__count"}
+				{"name":"controls","class":"ui-message-scroller__controls"},
+				{"name":"button","class":"ui-message-scroller__button"},
+				{"name":"count","class":"ui-message-scroller__count"},
+				{"name":"loading","class":"ui-message-scroller__loading"},
+				{"name":"empty","class":"ui-message-scroller__empty"},
+				{"name":"indicator","class":"ui-message-scroller__indicator"}
 			],
 			"variables": [
 				{"name":"--ui-message-scroller-gap","default":"var(--ui-space-4)"},
@@ -2899,15 +2899,16 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-modal"},
-				{"name":"body","class":"ui-modal__body"},
-				{"name":"footer","class":"ui-modal__footer"},
+				{"name":"heading","class":"ui-modal__heading"},
 				{"name":"title","class":"ui-modal__title"},
 				{"name":"description","class":"ui-modal__description"},
 				{"name":"close","class":"ui-modal__close"},
-				{"name":"heading","class":"ui-modal__heading"}
+				{"name":"body","class":"ui-modal__body"},
+				{"name":"footer","class":"ui-modal__footer"}
 			],
 			"variables": [
 				{"name":"--ui-modal-spinner-from","default":"var(--ui-opacity-hidden)"},
+				{"name":"--ui-modal-stack-scale","default":"0.04"},
 				{"name":"--ui-modal-width-lg","default":"48rem"},
 				{"name":"--ui-modal-width-md","default":"34rem"},
 				{"name":"--ui-modal-width-sm","default":"26rem"}
@@ -2935,17 +2936,17 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-navigation-menu"},
-				{"name":"link","class":"ui-navigation-menu__link"},
-				{"name":"title","class":"ui-navigation-menu__title"},
-				{"name":"description","class":"ui-navigation-menu__description"},
 				{"name":"list","class":"ui-navigation-menu__list"},
 				{"name":"item","class":"ui-navigation-menu__item"},
-				{"name":"icon","class":"ui-navigation-menu__icon"},
+				{"name":"link","class":"ui-navigation-menu__link"},
 				{"name":"trigger","class":"ui-navigation-menu__trigger"},
+				{"name":"chevron","class":"ui-navigation-menu__chevron"},
 				{"name":"panel","class":"ui-navigation-menu__panel"},
 				{"name":"grid","class":"ui-navigation-menu__grid"},
-				{"name":"chevron","class":"ui-navigation-menu__chevron"},
-				{"name":"entry","class":"ui-navigation-menu__entry"}
+				{"name":"entry","class":"ui-navigation-menu__entry"},
+				{"name":"icon","class":"ui-navigation-menu__icon"},
+				{"name":"title","class":"ui-navigation-menu__title"},
+				{"name":"description","class":"ui-navigation-menu__description"}
 			],
 			"variables": [
 				{"name":"--ui-navigation-menu-column-width","default":"17rem"}
@@ -3001,14 +3002,14 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-navigation-tree"},
-				{"name":"label","class":"ui-navigation-tree__label"},
-				{"name":"link","class":"ui-navigation-tree__link"},
-				{"name":"title","class":"ui-navigation-tree__title"},
-				{"name":"list","class":"ui-navigation-tree__list"},
-				{"name":"empty","class":"ui-navigation-tree__empty"},
-				{"name":"chevron","class":"ui-navigation-tree__chevron"},
 				{"name":"group","class":"ui-navigation-tree__group"},
-				{"name":"titleText","class":"ui-navigation-tree__title-text"}
+				{"name":"title","class":"ui-navigation-tree__title"},
+				{"name":"titleText","class":"ui-navigation-tree__title-text"},
+				{"name":"chevron","class":"ui-navigation-tree__chevron"},
+				{"name":"list","class":"ui-navigation-tree__list"},
+				{"name":"link","class":"ui-navigation-tree__link"},
+				{"name":"label","class":"ui-navigation-tree__label"},
+				{"name":"empty","class":"ui-navigation-tree__empty"}
 			],
 			"variables": []
 		},
@@ -3043,9 +3044,9 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-number-input"},
-				{"name":"button","class":"ui-number-input__button"},
 				{"name":"input","class":"ui-number-input__input"},
-				{"name":"stepper","class":"ui-number-input__stepper"}
+				{"name":"stepper","class":"ui-number-input__stepper"},
+				{"name":"button","class":"ui-number-input__button"}
 			],
 			"variables": []
 		},
@@ -3088,8 +3089,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-page-feedback"},
-				{"name":"title","class":"ui-page-feedback__title"},
 				{"name":"question","class":"ui-page-feedback__question"},
+				{"name":"title","class":"ui-page-feedback__title"},
 				{"name":"answers","class":"ui-page-feedback__answers"}
 			],
 			"variables": []
@@ -3117,11 +3118,11 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-page-header"},
-				{"name":"title","class":"ui-page-header__title"},
+				{"name":"row","class":"ui-page-header__row"},
 				{"name":"text","class":"ui-page-header__text"},
+				{"name":"title","class":"ui-page-header__title"},
 				{"name":"description","class":"ui-page-header__description"},
-				{"name":"actions","class":"ui-page-header__actions"},
-				{"name":"row","class":"ui-page-header__row"}
+				{"name":"actions","class":"ui-page-header__actions"}
 			],
 			"variables": []
 		},
@@ -3144,10 +3145,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-page-navigation"},
-				{"name":"label","class":"ui-page-navigation__label"},
 				{"name":"link","class":"ui-page-navigation__link"},
-				{"name":"icon","class":"ui-page-navigation__icon"},
-				{"name":"hint","class":"ui-page-navigation__hint"}
+				{"name":"hint","class":"ui-page-navigation__hint"},
+				{"name":"label","class":"ui-page-navigation__label"},
+				{"name":"icon","class":"ui-page-navigation__icon"}
 			],
 			"variables": []
 		},
@@ -3187,13 +3188,13 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-pagination"},
+				{"name":"count","class":"ui-pagination__count"},
 				{"name":"action","class":"ui-pagination__action"},
 				{"name":"list","class":"ui-pagination__list"},
 				{"name":"item","class":"ui-pagination__item"},
-				{"name":"icon","class":"ui-pagination__icon"},
-				{"name":"control","class":"ui-pagination__control"},
 				{"name":"page","class":"ui-pagination__page"},
-				{"name":"count","class":"ui-pagination__count"},
+				{"name":"control","class":"ui-pagination__control"},
+				{"name":"icon","class":"ui-pagination__icon"},
 				{"name":"ellipsis","class":"ui-pagination__ellipsis"}
 			],
 			"variables": []
@@ -3303,7 +3304,7 @@
 			"group": "data",
 			"summary": "Content typography",
 			"since": "1.8.0",
-			"notes": "Estilos de lectura para un texto largo, como Markdown ya renderizado: títulos, listas, enlaces, código, tablas, avisos y anclas. Para una frase o un párrafo suelto de la interfaz, `UIText`.\n\n`html` recibe HTML de confianza, como el de un snapshot, y no lo sanea: nunca le pases lo que escriba un visitante sin limpiar. También viste sus `.code-block`, `.callout`, `.table-wrap` y `.heading-anchor`, y un `button[data-copy]` dentro de un `.code-block` copia su código al hidratar. El snippet `default` recibe marcado propio. La clase pública `meeko-ui-prose` sirve en cualquier elemento.\n\n**Accesibilidad.** Es un `<div>`, `<article>` o `<section>` según `as`; la semántica y el orden de los encabezados son los de tu contenido.",
+			"notes": "Estilos de lectura para un texto largo, como Markdown ya renderizado: títulos, listas, enlaces, código, tablas, avisos y anclas. Para una frase o un párrafo suelto de la interfaz, `UIText`.\n\n`html` recibe HTML de confianza, como el de un snapshot, y no lo sanea: nunca le pases lo que escriba un visitante sin limpiar. También viste sus `.code-block`, `.callout`, `.table-wrap` y `.heading-anchor`, y un `button[data-copy]` dentro de un `.code-block` copia su código al hidratar. El snippet `default` recibe marcado propio. La clase pública `ui-prose` sirve en cualquier elemento.\n\n**Accesibilidad.** Es un `<div>`, `<article>` o `<section>` según `as`; la semántica y el orden de los encabezados son los de tu contenido.",
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"div | article | section","description":"Etiqueta raíz: `div`, `article` o `section`; `\"div\"` por defecto.","default":"div","control":"select","options":["div","article","section"]},
@@ -3342,17 +3343,17 @@
 			"parts": [
 				{"name":"base","class":"ui-questionnaire"},
 				{"name":"progress","class":"ui-questionnaire__progress"},
-				{"name":"summary","class":"ui-questionnaire__summary"},
-				{"name":"title","class":"ui-questionnaire__title"},
-				{"name":"description","class":"ui-questionnaire__description"},
 				{"name":"status","class":"ui-questionnaire__status"},
+				{"name":"bar","class":"ui-questionnaire__bar"},
+				{"name":"question","class":"ui-questionnaire__question"},
+				{"name":"title","class":"ui-questionnaire__title"},
+				{"name":"optional","class":"ui-questionnaire__optional"},
+				{"name":"description","class":"ui-questionnaire__description"},
+				{"name":"options","class":"ui-questionnaire__options"},
 				{"name":"error","class":"ui-questionnaire__error"},
 				{"name":"actions","class":"ui-questionnaire__actions"},
-				{"name":"bar","class":"ui-questionnaire__bar"},
 				{"name":"end","class":"ui-questionnaire__end"},
-				{"name":"question","class":"ui-questionnaire__question"},
-				{"name":"optional","class":"ui-questionnaire__optional"},
-				{"name":"options","class":"ui-questionnaire__options"},
+				{"name":"summary","class":"ui-questionnaire__summary"},
 				{"name":"summaryList","class":"ui-questionnaire__summary-list"},
 				{"name":"summaryItem","class":"ui-questionnaire__summary-item"},
 				{"name":"summaryTerm","class":"ui-questionnaire__summary-term"},
@@ -3390,14 +3391,14 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-radio-group"},
-				{"name":"input","class":"ui-radio-group__input"},
 				{"name":"legend","class":"ui-radio-group__legend"},
-				{"name":"option","class":"ui-radio-group__option"},
-				{"name":"description","class":"ui-radio-group__description"},
-				{"name":"content","class":"ui-radio-group__content"},
-				{"name":"error","class":"ui-radio-group__error"},
 				{"name":"options","class":"ui-radio-group__options"},
-				{"name":"optionDescription","class":"ui-radio-group__option-description"}
+				{"name":"option","class":"ui-radio-group__option"},
+				{"name":"input","class":"ui-radio-group__input"},
+				{"name":"content","class":"ui-radio-group__content"},
+				{"name":"optionDescription","class":"ui-radio-group__option-description"},
+				{"name":"description","class":"ui-radio-group__description"},
+				{"name":"error","class":"ui-radio-group__error"}
 			],
 			"variables": []
 		},
@@ -3538,15 +3539,15 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"aside","class":"ui-section-header__aside"},
 				{"name":"base","class":"ui-section-header"},
-				{"name":"meta","class":"ui-section-header__meta"},
-				{"name":"title","class":"ui-section-header__title"},
-				{"name":"text","class":"ui-section-header__text"},
-				{"name":"description","class":"ui-section-header__description"},
-				{"name":"actions","class":"ui-section-header__actions"},
 				{"name":"leading","class":"ui-section-header__leading"},
-				{"name":"eyebrow","class":"ui-section-header__eyebrow"}
+				{"name":"text","class":"ui-section-header__text"},
+				{"name":"eyebrow","class":"ui-section-header__eyebrow"},
+				{"name":"title","class":"ui-section-header__title"},
+				{"name":"description","class":"ui-section-header__description"},
+				{"name":"meta","class":"ui-section-header__meta"},
+				{"name":"actions","class":"ui-section-header__actions"},
+				{"name":"aside","class":"ui-section-header__aside"}
 			],
 			"variables": []
 		},
@@ -3578,10 +3579,10 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-segmented-control"},
-				{"name":"input","class":"ui-segmented-control__input"},
 				{"name":"legend","class":"ui-segmented-control__legend"},
+				{"name":"options","class":"ui-segmented-control__options"},
 				{"name":"option","class":"ui-segmented-control__option"},
-				{"name":"options","class":"ui-segmented-control__options"}
+				{"name":"input","class":"ui-segmented-control__input"}
 			],
 			"variables": []
 		},
@@ -3637,19 +3638,19 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-select"},
-				{"name":"option","class":"ui-select__option"},
-				{"name":"placeholder","class":"ui-select__placeholder"},
-				{"name":"clear","class":"ui-select__clear"},
-				{"name":"value","class":"ui-select__value"},
-				{"name":"list","class":"ui-select__list"},
 				{"name":"trigger","class":"ui-select__trigger"},
-				{"name":"error","class":"ui-select__error"},
+				{"name":"value","class":"ui-select__value"},
+				{"name":"valueItem","class":"ui-select__value-item"},
+				{"name":"placeholder","class":"ui-select__placeholder"},
+				{"name":"chevron","class":"ui-select__chevron"},
+				{"name":"list","class":"ui-select__list"},
+				{"name":"group","class":"ui-select__group"},
+				{"name":"groupLabel","class":"ui-select__group-label"},
+				{"name":"option","class":"ui-select__option"},
 				{"name":"indicator","class":"ui-select__indicator"},
 				{"name":"empty","class":"ui-select__empty"},
-				{"name":"valueItem","class":"ui-select__value-item"},
-				{"name":"chevron","class":"ui-select__chevron"},
-				{"name":"group","class":"ui-select__group"},
-				{"name":"groupLabel","class":"ui-select__group-label"}
+				{"name":"clear","class":"ui-select__clear"},
+				{"name":"error","class":"ui-select__error"}
 			],
 			"variables": []
 		},
@@ -3709,20 +3710,20 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-settings-modal"},
-				{"name":"body","class":"ui-settings-modal__body"},
-				{"name":"label","class":"ui-settings-modal__label"},
-				{"name":"link","class":"ui-settings-modal__link"},
-				{"name":"nav","class":"ui-settings-modal__nav"},
+				{"name":"heading","class":"ui-settings-modal__heading"},
 				{"name":"title","class":"ui-modal__title"},
 				{"name":"description","class":"ui-modal__description"},
+				{"name":"close","class":"ui-modal__close"},
+				{"name":"body","class":"ui-settings-modal__body"},
+				{"name":"nav","class":"ui-settings-modal__nav"},
+				{"name":"group","class":"ui-settings-modal__group"},
+				{"name":"groupTitle","class":"ui-settings-modal__group-title"},
 				{"name":"list","class":"ui-settings-modal__list"},
 				{"name":"item","class":"ui-settings-modal__item"},
+				{"name":"link","class":"ui-settings-modal__link"},
 				{"name":"icon","class":"ui-settings-modal__icon"},
+				{"name":"label","class":"ui-settings-modal__label"},
 				{"name":"panel","class":"ui-settings-modal__panel"},
-				{"name":"group","class":"ui-settings-modal__group"},
-				{"name":"close","class":"ui-modal__close"},
-				{"name":"heading","class":"ui-settings-modal__heading"},
-				{"name":"groupTitle","class":"ui-settings-modal__group-title"},
 				{"name":"panelHeading","class":"ui-settings-modal__panel-heading"},
 				{"name":"panelTitle","class":"ui-settings-modal__panel-title"},
 				{"name":"panelDescription","class":"ui-settings-modal__panel-description"}
@@ -3774,31 +3775,31 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-sidebar"},
-				{"name":"body","class":"ui-sidebar__body"},
-				{"name":"footer","class":"ui-sidebar__footer"},
+				{"name":"panel","class":"ui-sidebar__panel"},
 				{"name":"header","class":"ui-sidebar__header"},
-				{"name":"label","class":"ui-sidebar__label"},
-				{"name":"link","class":"ui-sidebar__link"},
+				{"name":"heading","class":"ui-sidebar__heading"},
+				{"name":"toggle","class":"ui-sidebar__toggle"},
+				{"name":"body","class":"ui-sidebar__body"},
 				{"name":"nav","class":"ui-sidebar__nav"},
-				{"name":"summary","class":"ui-sidebar__summary"},
-				{"name":"action","class":"ui-sidebar__action"},
+				{"name":"group","class":"ui-sidebar__group"},
+				{"name":"groupTitle","class":"ui-sidebar__group-title"},
 				{"name":"list","class":"ui-sidebar__list"},
 				{"name":"item","class":"ui-sidebar__item"},
+				{"name":"link","class":"ui-sidebar__link"},
 				{"name":"icon","class":"ui-sidebar__icon"},
-				{"name":"panel","class":"ui-sidebar__panel"},
-				{"name":"bar","class":"ui-sidebar__bar"},
-				{"name":"toggle","class":"ui-sidebar__toggle"},
-				{"name":"chevron","class":"ui-sidebar__chevron"},
-				{"name":"group","class":"ui-sidebar__group"},
-				{"name":"heading","class":"ui-sidebar__heading"},
-				{"name":"brand","class":"ui-sidebar__brand"},
-				{"name":"badge","class":"ui-sidebar__badge"},
-				{"name":"groupTitle","class":"ui-sidebar__group-title"},
 				{"name":"initial","class":"ui-sidebar__initial"},
+				{"name":"label","class":"ui-sidebar__label"},
+				{"name":"badge","class":"ui-sidebar__badge"},
+				{"name":"action","class":"ui-sidebar__action"},
+				{"name":"footer","class":"ui-sidebar__footer"},
+				{"name":"bar","class":"ui-sidebar__bar"},
 				{"name":"submenu","class":"ui-sidebar__submenu"},
+				{"name":"summary","class":"ui-sidebar__summary"},
+				{"name":"chevron","class":"ui-sidebar__chevron"},
 				{"name":"sublist","class":"ui-sidebar__sublist"},
 				{"name":"flyout","class":"ui-sidebar__flyout"},
 				{"name":"flyoutTitle","class":"ui-sidebar__flyout-title"},
+				{"name":"brand","class":"ui-sidebar__brand"},
 				{"name":"accounts","class":"ui-sidebar__accounts"},
 				{"name":"identity","class":"ui-sidebar__identity"},
 				{"name":"identityText","class":"ui-sidebar__identity-text"},
@@ -3832,8 +3833,8 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-skeleton"},
-				{"name":"line","class":"ui-skeleton__line"},
-				{"name":"row","class":"ui-skeleton__row"}
+				{"name":"row","class":"ui-skeleton__row"},
+				{"name":"line","class":"ui-skeleton__line"}
 			],
 			"variables": [
 				{"name":"--ui-skeleton-circle-size","default":"var(--ui-avatar-size-lg)"},
@@ -3866,9 +3867,9 @@
 			"parts": [
 				{"name":"base","class":"ui-slider"},
 				{"name":"header","class":"ui-slider__header"},
-				{"name":"input","class":"ui-slider__input"},
 				{"name":"label","class":"ui-slider__label"},
 				{"name":"value","class":"ui-slider__value"},
+				{"name":"input","class":"ui-slider__input"},
 				{"name":"bubble","class":"ui-slider__bubble"}
 			],
 			"variables": [
@@ -3899,12 +3900,12 @@
 			"snippets": [],
 			"events": [],
 			"parts": [
-				{"name":"area","class":"ui-sparkline__area"},
 				{"name":"base","class":"ui-sparkline"},
+				{"name":"area","class":"ui-sparkline__area"},
 				{"name":"line","class":"ui-sparkline__line"},
+				{"name":"frame","class":"ui-sparkline__frame"},
 				{"name":"svg","class":"ui-sparkline__svg"},
 				{"name":"dot","class":"ui-sparkline__dot"},
-				{"name":"frame","class":"ui-sparkline__frame"},
 				{"name":"tooltip","class":"ui-sparkline__tooltip"}
 			],
 			"variables": [
@@ -3975,14 +3976,14 @@
 				{"name":"base","class":"ui-split-view"},
 				{"name":"body","class":"ui-split-view__body"},
 				{"name":"list","class":"ui-split-view__list"},
-				{"name":"empty","class":"ui-split-view__empty"},
-				{"name":"detail","class":"ui-split-view__detail"},
 				{"name":"listHeader","class":"ui-split-view__list-header"},
-				{"name":"back","class":"ui-split-view__back"},
 				{"name":"listBody","class":"ui-split-view__list-body"},
+				{"name":"detail","class":"ui-split-view__detail"},
 				{"name":"detailHeader","class":"ui-split-view__detail-header"},
 				{"name":"detailBody","class":"ui-split-view__detail-body"},
-				{"name":"detailFooter","class":"ui-split-view__detail-footer"}
+				{"name":"detailFooter","class":"ui-split-view__detail-footer"},
+				{"name":"empty","class":"ui-split-view__empty"},
+				{"name":"back","class":"ui-split-view__back"}
 			],
 			"variables": [
 				{"name":"--ui-split-view-detail-min-width","default":"28rem"},
@@ -4028,16 +4029,16 @@
 			"parts": [
 				{"name":"base","class":"ui-stat"},
 				{"name":"label","class":"ui-stat__label"},
-				{"name":"link","class":"ui-stat__link"},
-				{"name":"value","class":"ui-stat__value"},
-				{"name":"action","class":"ui-stat__action"},
-				{"name":"icon","class":"ui-stat__icon"},
 				{"name":"hint","class":"ui-stat__hint"},
+				{"name":"value","class":"ui-stat__value"},
 				{"name":"detail","class":"ui-stat__detail"},
 				{"name":"change","class":"ui-stat__change"},
 				{"name":"delta","class":"ui-stat__delta"},
+				{"name":"icon","class":"ui-stat__icon"},
 				{"name":"period","class":"ui-stat__period"},
-				{"name":"trend","class":"ui-stat__trend"}
+				{"name":"trend","class":"ui-stat__trend"},
+				{"name":"action","class":"ui-stat__action"},
+				{"name":"link","class":"ui-stat__link"}
 			],
 			"variables": [
 				{"name":"--ui-stat-detail-size","default":"var(--ui-font-size-sm)"},
@@ -4097,18 +4098,18 @@
 			],
 			"events": [],
 			"parts": [
-				{"name":"aside","class":"ui-steps__aside"},
 				{"name":"base","class":"ui-steps"},
+				{"name":"item","class":"ui-steps__item"},
+				{"name":"connector","class":"ui-steps__connector"},
+				{"name":"indicator","class":"ui-steps__indicator"},
+				{"name":"icon","class":"ui-steps__icon"},
+				{"name":"dot","class":"ui-steps__dot"},
+				{"name":"numeral","class":"ui-steps__numeral"},
+				{"name":"content","class":"ui-steps__content"},
+				{"name":"date","class":"ui-steps__date"},
 				{"name":"title","class":"ui-steps__title"},
 				{"name":"description","class":"ui-steps__description"},
-				{"name":"content","class":"ui-steps__content"},
-				{"name":"item","class":"ui-steps__item"},
-				{"name":"icon","class":"ui-steps__icon"},
-				{"name":"date","class":"ui-steps__date"},
-				{"name":"dot","class":"ui-steps__dot"},
-				{"name":"indicator","class":"ui-steps__indicator"},
-				{"name":"connector","class":"ui-steps__connector"},
-				{"name":"numeral","class":"ui-steps__numeral"}
+				{"name":"aside","class":"ui-steps__aside"}
 			],
 			"variables": []
 		},
@@ -4137,8 +4138,8 @@
 			"parts": [
 				{"name":"base","class":"ui-switch"},
 				{"name":"input","class":"ui-switch__input"},
-				{"name":"description","class":"ui-switch__description"},
 				{"name":"content","class":"ui-switch__content"},
+				{"name":"description","class":"ui-switch__description"},
 				{"name":"error","class":"ui-switch__error"}
 			],
 			"variables": [
@@ -4191,16 +4192,16 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-table"},
+				{"name":"table","class":"ui-table__table"},
 				{"name":"caption","class":"ui-table__caption"},
 				{"name":"section","class":"ui-table__section"},
-				{"name":"table","class":"ui-table__table"},
 				{"name":"row","class":"ui-table__row"},
-				{"name":"empty","class":"ui-table__cell"},
-				{"name":"cell","class":"ui-table__cell"},
 				{"name":"bodyRow","class":"ui-table__body-row"},
 				{"name":"rowButton","class":"ui-table__row-button"},
 				{"name":"headerCell","class":"ui-table__header-cell"},
-				{"name":"footerCell","class":"ui-table__footer-cell"}
+				{"name":"cell","class":"ui-table__cell"},
+				{"name":"footerCell","class":"ui-table__footer-cell"},
+				{"name":"empty","class":"ui-table__cell"}
 			],
 			"variables": [
 				{"name":"--ui-table-cell-padding-x"},
@@ -4229,13 +4230,13 @@
 			"events": [],
 			"parts": [
 				{"name":"base","class":"ui-table-of-contents"},
-				{"name":"link","class":"ui-table-of-contents__link"},
-				{"name":"summary","class":"ui-table-of-contents__summary"},
 				{"name":"title","class":"ui-table-of-contents__title"},
 				{"name":"list","class":"ui-table-of-contents__list"},
-				{"name":"panel","class":"ui-table-of-contents__panel"},
 				{"name":"collapsible","class":"ui-table-of-contents__collapsible"},
-				{"name":"chevron","class":"ui-chevron"}
+				{"name":"summary","class":"ui-table-of-contents__summary"},
+				{"name":"chevron","class":"ui-chevron"},
+				{"name":"panel","class":"ui-table-of-contents__panel"},
+				{"name":"link","class":"ui-table-of-contents__link"}
 			],
 			"variables": []
 		},
@@ -4271,9 +4272,9 @@
 			"parts": [
 				{"name":"base","class":"ui-tabs"},
 				{"name":"list","class":"ui-tabs__list"},
-				{"name":"panel","class":"ui-tabs__panel"},
+				{"name":"tab","class":"ui-tabs__tab"},
 				{"name":"indicator","class":"ui-tabs__indicator"},
-				{"name":"tab","class":"ui-tabs__tab"}
+				{"name":"panel","class":"ui-tabs__panel"}
 			],
 			"variables": [
 				{"name":"--ui-tabs-indicator-height","default":"2px"}
@@ -4340,8 +4341,8 @@
 			"parts": [
 				{"name":"base","class":"ui-text-link"},
 				{"name":"start","class":"ui-text-link__start"},
-				{"name":"icon","class":"ui-text-link__icon"},
-				{"name":"end","class":"ui-text-link__end"}
+				{"name":"end","class":"ui-text-link__end"},
+				{"name":"icon","class":"ui-text-link__icon"}
 			],
 			"variables": []
 		},
@@ -4399,8 +4400,8 @@
 			"parts": [
 				{"name":"base","class":"ui-theme-toggle"},
 				{"name":"button","class":"ui-theme-toggle__button"},
-				{"name":"icon","class":"ui-theme-toggle__icon"},
-				{"name":"group","class":"ui-theme-toggle__group"}
+				{"name":"group","class":"ui-theme-toggle__group"},
+				{"name":"icon","class":"ui-theme-toggle__icon"}
 			],
 			"variables": []
 		},
@@ -4417,7 +4418,7 @@
 				{"name":"actions","type":"Snippet<[]>","description":"Las acciones del aviso como snippet, para `useToast().add()`; en `<UIToast>` basta el snippet `actions`, que gana a la prop.","control":"none"},
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"neutral\"` por defecto. `danger` se anuncia con `role=\"alert\"`. El host de `UIApp` pinta la notificación, así que `auto` es el acento del contexto de la app, no el de donde se llamó a `useToast().add()`.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
-				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la notificación es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`. Va en `--ui-surface-source`: la notificación se pinta como `variant=\"solid\"` con el tono `tone-custom`.","since":"1.12.0","control":"text"},
+				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la notificación es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`. Va en `--ui-surface-source`: la notificación se pinta como `variant=\"solid\"` con el tono `ui-tone-custom`.","since":"1.12.0","control":"text"},
 				{"name":"duration","type":"number","description":"Milisegundos hasta cerrar; `0` e `Infinity` conservan el aviso. Se pausa con hover, con foco y mientras la pestaña está oculta; en `UIApp`, con toda la pila. Sin `duration` son 5000, o 10000 si lleva `actions` o `color=\"danger\"`; una `duration` explícita gana siempre.","control":"number"},
 				{"name":"closeLabel","type":"string","description":"Nombre accesible del botón de cerrar; por defecto, el de los mensajes de UI.","control":"text"}
 			],
@@ -4430,12 +4431,12 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-toast"},
+				{"name":"content","class":"ui-notice__content"},
+				{"name":"message","class":"ui-notice__message"},
 				{"name":"title","class":"ui-notice__title"},
 				{"name":"description","class":"ui-notice__description"},
-				{"name":"content","class":"ui-notice__content"},
 				{"name":"actions","class":"ui-notice__actions"},
-				{"name":"dismiss","class":"ui-notice__dismiss"},
-				{"name":"message","class":"ui-notice__message"}
+				{"name":"dismiss","class":"ui-notice__dismiss"}
 			],
 			"variables": [
 				{"name":"--ui-toast-width","default":"24rem"}
@@ -4571,13 +4572,13 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-tour"},
-				{"name":"footer","class":"ui-tour__footer"},
-				{"name":"progress","class":"ui-tour__progress"},
+				{"name":"highlight","class":"ui-tour__highlight"},
+				{"name":"panel","class":"ui-tour__panel"},
 				{"name":"title","class":"ui-tour__title"},
 				{"name":"description","class":"ui-tour__description"},
-				{"name":"panel","class":"ui-tour__panel"},
-				{"name":"actions","class":"ui-tour__actions"},
-				{"name":"highlight","class":"ui-tour__highlight"}
+				{"name":"footer","class":"ui-tour__footer"},
+				{"name":"progress","class":"ui-tour__progress"},
+				{"name":"actions","class":"ui-tour__actions"}
 			],
 			"variables": [
 				{"name":"--ui-tour-width","default":"22rem"}
@@ -4606,21 +4607,21 @@
 			],
 			"parts": [
 				{"name":"base","class":"ui-trace"},
-				{"name":"body","class":"ui-trace__body"},
-				{"name":"link","class":"ui-trace__link"},
-				{"name":"summary","class":"ui-trace__summary"},
-				{"name":"title","class":"ui-trace__title"},
-				{"name":"line","class":"ui-trace__line"},
-				{"name":"marker","class":"ui-trace__marker"},
-				{"name":"live","class":"ui-trace__live"},
-				{"name":"description","class":"ui-trace__description"},
-				{"name":"action","class":"ui-trace__action"},
 				{"name":"list","class":"ui-trace__list"},
 				{"name":"item","class":"ui-trace__item"},
+				{"name":"rail","class":"ui-trace__rail"},
+				{"name":"marker","class":"ui-trace__marker"},
+				{"name":"line","class":"ui-trace__line"},
+				{"name":"body","class":"ui-trace__body"},
 				{"name":"row","class":"ui-trace__row"},
+				{"name":"title","class":"ui-trace__title"},
+				{"name":"link","class":"ui-trace__link"},
+				{"name":"description","class":"ui-trace__description"},
+				{"name":"summary","class":"ui-trace__summary"},
 				{"name":"chevron","class":"ui-trace__chevron"},
 				{"name":"detail","class":"ui-trace__detail"},
-				{"name":"rail","class":"ui-trace__rail"}
+				{"name":"action","class":"ui-trace__action"},
+				{"name":"live","class":"ui-trace__live"}
 			],
 			"variables": [
 				{"name":"--ui-trace-marker-size","default":"1.5rem"}

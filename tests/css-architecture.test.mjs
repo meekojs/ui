@@ -22,10 +22,7 @@ const kebab = (name) =>
 const sheets = list('{app,editor}/components/**/style.css').map((path) => ({ path, name: `ui-${dirname(path).split('/').slice(2).map(kebab).join('-')}`, css: read(path), tree: parseCss(read(path)) }))
 const shared = list('app/styles/shared/*.css').map((path) => ({ path, css: read(path), tree: parseCss(read(path)) }))
 /** What writes the classes: the templates and the code beside them. */
-const templates = list('{app,editor}/{components,utils,plugins}/**/*.{meeko,ts}')
-	.filter((path) => !path.endsWith('theme.ts'))
-	.map(read)
-	.join('\n')
+const templates = list('{app,editor}/{components,utils,plugins}/**/*.{meeko,ts}').map(read).join('\n')
 
 const atRules = /^@(?:keyframes|property|font-face|supports|media|container|starting-style|layer|scope)\b/
 const isRule = ({ prelude }) => !prelude.startsWith('@')
@@ -36,7 +33,11 @@ const rulesOf = ({ tree }) => [...walkCss(tree)].filter(({ block, parents }) => 
 test('every rule is in its layer, and none is !important', () => {
 	for (const sheet of [...sheets, ...shared]) {
 		const allowed = sheets.includes(sheet) ? ['ui.components', 'ui.compose'] : ['ui.pieces', 'ui.axes', 'ui.compose']
-		for (const { prelude, layer } of rulesOf(sheet)) assert.ok(allowed.includes(layer), `${sheet.path}: ${prelude} is in ${layer ?? 'no layer'}`)
+		for (const { prelude, layer } of rulesOf(sheet)) {
+			// A component styles what the app writes inside it, without a class of UI, under the look of any component.
+			const ofTheApp = layer === 'ui.pieces' && !/\.ui-/.test(prelude)
+			assert.ok(allowed.includes(layer) || ofTheApp, `${sheet.path}: ${prelude} is in ${layer ?? 'no layer'}`)
+		}
 		for (const { block } of walkCss(sheet.tree)) {
 			if (!isRule(block)) assert.match(block.prelude, atRules, sheet.path)
 			for (const [property, value] of block.declarations) assert.doesNotMatch(value ?? '', /!important/, `${sheet.path}: ${property}`)

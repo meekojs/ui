@@ -248,7 +248,7 @@ test('UIDateRange renders on the server without reading the clock: a named group
 			['hasta', '2026-11-24', true],
 		],
 	)
-	for (const name of ['ui-input', 'ui-variant-outline', 'tone-neutral']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
+	for (const name of ['ui-input', 'ui-variant-outline', 'ui-tone-neutral']) assert.ok(classes(fields[0]).includes(name), `the look of <UIInput>: ${name}`)
 	assert.ok(classes(fields[1]).includes('ui-date-range__input--last'), 'the last field leaves room for the button')
 	assert.equal(styleOf(await sheetRules('components/DateRange/style.css'), '.ui-input.ui-date-range__input--last')['padding-inline-end'], 'var(--_size-height)')
 	// The button opens a popover with the shortcuts and a calendar of two months in range mode.

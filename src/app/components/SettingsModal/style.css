@@ -167,7 +167,7 @@
 
 /* The dialog of <UIModal>. While its content loads it is as small as the spinner, as any other. */
 @layer ui.compose {
-	.ui-modal.ui-settings-modal:not([data-meeko-ui-modal-content='loading']) {
+	.ui-modal.ui-settings-modal:not([data-ui-modal-content='loading']) {
 		width: min(var(--ui-settings-modal-width), calc(100vw - var(--ui-space-8) - 2 * var(--modal-inset-x)));
 		height: min(var(--ui-settings-modal-height), calc(100dvh - var(--ui-space-8) - 2 * var(--modal-inset-y)));
 	}

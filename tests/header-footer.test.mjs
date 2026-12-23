@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { footerStrongLink, footerTheme } from '../dist/app/components/Footer/theme.js'
-import { headerTheme } from '../dist/app/components/Header/theme.js'
 import { resolveUIMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
@@ -23,12 +21,11 @@ const groups = [
 
 const render = (context, template, defaults) => renderGroup(context, components, template, { script, defaults })
 
-test('the link of UIHeader leaves a gap for its icon, and UIFooter has the slots of the text of a column, the icon and the legal text', () => {
-	assert.ok(headerTheme().link().split(' ').includes('gap-2'))
-	assert.equal(footerStrongLink, 'font-medium')
-	assert.ok(footerTheme().groupDescription().split(' ').includes('max-w-(--ui-prose-measure)'))
-	assert.ok(footerTheme().icon().split(' ').includes('align-(--ui-icon-text-align)'))
-	assert.equal(footerTheme().legalText(), '')
+test('UIFooter bounds the text of a column, keeps the icon of a link on its baseline and makes a strong link heavier', async () => {
+	const rules = await sheetRules('components/Footer/style.css')
+	assert.equal(styleOf(rules, '.ui-footer__link--strong')['font-weight'], 'var(--ui-font-weight-medium)')
+	assert.equal(styleOf(rules, '.ui-footer__group-description')['max-width'], 'var(--ui-prose-measure)')
+	assert.equal(styleOf(rules, '.ui-footer__icon')['vertical-align'], 'var(--ui-icon-text-align)')
 	assert.doesNotThrow(() => validateDefaults({ footer: { ui: { groupDescription: 'a', icon: 'b', legalText: 'c' } }, header: { ui: { link: 'd' } } }))
 })
 

@@ -116,7 +116,7 @@ test('the control is one real input with the attributes of a one-time code, and 
 	assert.match(html, /<div aria-hidden="true"/, 'the boxes are hidden from assistive technology')
 	assert.equal(count(html, /data-otp-slot/g), 6)
 	// Before hydrating the input is a plain field as wide as the boxes, which wait invisible.
-	for (const name of ['ui-input-otp__input', 'ui-input', 'ui-variant-outline', 'tone-neutral']) assert.ok(input.classes.includes(name), name)
+	for (const name of ['ui-input-otp__input', 'ui-input', 'ui-variant-outline', 'ui-tone-neutral']) assert.ok(input.classes.includes(name), name)
 	assert.ok(element(html, 'div').classes.includes('ui-input-otp'))
 	assert.doesNotMatch(element(html, 'div').tag, /data-ready/)
 	assert.equal(styleOf(sheet, '.ui-input-otp:not([data-ready]) .ui-input-otp__groups').visibility, 'hidden')

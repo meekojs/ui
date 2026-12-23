@@ -35,7 +35,7 @@ export type UILinkCardProps = (UILinkAnchorProps | UILinkRouteProps | UILinkOpti
 			readonly color?: UICardColor
 			/**
 			 * Color de fondo cualquiera (un color CSS), como `surface` en `<UICard>`: la card es un sólido de ese
-			 * color (`variant="solid"` con el tono `tone-custom`, de `--ui-tone-source`), con el texto que más
+			 * color (`variant="solid"` con el tono `ui-tone-custom`, de `--ui-tone-source`), con el texto que más
 			 * contraste le da y un tono más intenso bajo el puntero. Gana a `variant` y `color`.
 			 *
 			 * @since 1.15.0

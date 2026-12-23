@@ -73,12 +73,12 @@ test('UISection: width and gutter reach the container with the classes of <UICon
 
 test('UISection: variant paints the band, and surface takes over with its own source', async (context) => {
 	for (const [attributes, present, absent] of [
-		['', [], ['ui-surface-neutral', 'tone-primary', 'ui-surface-solid', 'ui-surface']],
+		['', [], ['ui-surface-neutral', 'ui-tone-primary', 'ui-surface-solid', 'ui-surface']],
 		['variant="muted"', ['ui-surface-neutral'], ['ui-surface-solid', 'ui-surface']],
-		['variant="accent"', ['tone-primary', 'ui-surface-solid'], ['ui-surface-neutral', 'ui-surface']],
+		['variant="accent"', ['ui-tone-primary', 'ui-surface-solid'], ['ui-surface-neutral', 'ui-surface']],
 		['variant="inverse"', ['ui-surface', 'ui-section--variant-inverse'], ['ui-surface-neutral', 'ui-surface-solid']],
 		['variant="muted" surface="#0f172a"', ['ui-surface'], ['ui-surface-solid']],
-		['variant="accent" surface="oklch(0.4 0.1 250)"', ['ui-surface'], ['ui-surface-solid', 'tone-primary']],
+		['variant="accent" surface="oklch(0.4 0.1 250)"', ['ui-surface'], ['ui-surface-solid', 'ui-tone-primary']],
 	]) {
 		const { root } = await render(context, attributes)
 		for (const value of present) assert.ok(classes(root).includes(value), `${attributes}: ${value}`)

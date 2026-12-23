@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fieldGroupTheme } from '../dist/app/components/FieldGroup/theme.js'
 import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
@@ -78,13 +77,16 @@ test('UIFieldGroup columns, gap, divided and hideLegend change the classes of th
 	assert.equal(styleOf(sheet, own)['--_gap'], '0', 'divided rows touch')
 })
 
-test('the recipe has the slots of the group and its variants, and without them is one column with a gap of md', () => {
-	const slots = fieldGroupTheme()
-	for (const slot of ['base', 'legend', 'description', 'items', 'footer']) assert.equal(typeof slots[slot], 'function', slot)
-	assert.ok(slots.items().includes('gap-4'))
-	assert.ok(!slots.items().includes('sm:grid-cols-2'))
-	assert.ok(fieldGroupTheme({ hideLegend: true }).legend().includes('sr-only'))
-	assert.ok(fieldGroupTheme({ divided: true }).footer().includes('border-t'))
+test('without props a group is one column with a gap of md; divided closes its rows with a line over the footer', async (context) => {
+	const plain = element(await page(context, '<UIFieldGroup legend="A"><snippet name="default"><input /></snippet></UIFieldGroup>'), 'fieldset')
+	assert.deepEqual(
+		plain.classes.filter((name) => name.startsWith('ui-field-group--')),
+		[],
+	)
+	assert.equal(styleOf(sheet, '.ui-field-group')['--_gap'], 'var(--ui-space-4)')
+	assert.match(styleOf(sheet, '.ui-field-group.ui-field-group--divided > .ui-field-group__footer')['border-block-start'], /var\(--ui-border\)$/)
+	const hidden = await page(context, '<UIFieldGroup legend="A" hideLegend><snippet name="default"><input /></snippet></UIFieldGroup>')
+	assert.ok(element(hidden, 'legend').classes.includes('ui-sr-only'))
 })
 
 test('ui and class add classes to the slots and ui.defaults.fieldGroup is validated and applied', async (context) => {

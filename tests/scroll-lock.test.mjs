@@ -89,7 +89,7 @@ test('the lock of a modal publishes --ui-scroll-lock-gutter and the base font si
 	const { readFile } = await import('node:fs/promises')
 	const { sheetRules } = await import('./helpers/ui-sheets.mjs')
 	const lock = await sheetRules('styles/shared/dialog.css')
-	assert.ok(lock.some((rule) => rule.declarations['--ui-scroll-lock-gutter'] === 'var(--ui-scrollbar-gutter)' && rule.selector.includes("data-meeko-ui-modal-state='closing'")))
+	assert.ok(lock.some((rule) => rule.declarations['--ui-scroll-lock-gutter'] === 'var(--ui-scrollbar-gutter)' && rule.selector.includes("data-ui-modal-state='closing'")))
 	const base = await readFile(new URL('../src/app/styles/base.css', import.meta.url), 'utf8')
 	assert.match(base, /font-size: clamp\(100%, 82% \+ \(100vw - var\(--ui-scroll-lock-gutter\)\) \* 0\.002, 137\.5%\)/)
 	const tokens = await readFile(new URL('../src/app/styles/tokens.css', import.meta.url), 'utf8')

@@ -1,7 +1,7 @@
 import { createRoot, provide } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -12,8 +12,8 @@ import { uiDefaults } from '../dist/app/utils/defaults.js'
 import { normalizeDefaults } from '../dist/defaults.js'
 import ui from '../dist/index.js'
 import { tokenStyles, validateOptions } from '../dist/options.js'
-import { detectThemeNames, guardTailwind, importsEntry, insertRules, mergedNames, tailwindPlugins } from '../dist/styles.js'
-import { importVite, tsc } from '../scripts/meeko-package.mjs'
+import { guardTailwind, importsTailwind, tailwindPlugins } from '../dist/styles.js'
+import { tsc } from '../scripts/meeko-package.mjs'
 
 test('UI validates finite token and default options and keeps CSS values within declarations', () => {
 	assert.doesNotThrow(() => validateOptions({ tokens: { primary: 'var(--pill)', font: 'Inter, sans-serif', fontMono: 'ui-monospace, monospace' }, defaults: { link: { radius: 'full', variant: 'outline', color: 'neutral' } } }))
@@ -70,7 +70,7 @@ test('ui.defaults accepts class and ui for every component, and the variants of 
 		[{ alert: { tone: 'danger' } }, /unknown option defaults\.alert\.tone/],
 		[{ button: { ui: { base: 'x' } } }, /unknown option defaults\.button\.ui; button accepts class, variant, color, size, radius/],
 		[{ button: { tone: 'danger' } }, /unknown option defaults\.button\.tone; button accepts class, variant, color, size, radius/],
-		[{ button: { variant: 'secondary' } }, /invalid defaults\.button\.variant; use one of solid, soft, surface, outline, subtle, ghost, link/],
+		[{ button: { variant: 'secondary' } }, /invalid defaults\.button\.variant; use one of solid, soft, outline, ghost, surface, subtle, link/],
 		[{ link: { color: 'crimson' } }, /invalid defaults\.link\.color; use one of primary, secondary, neutral, success, info, warning, danger/],
 		[{ toast: { class: 'x' } }, /unknown option defaults\.toast\.class; toast accepts ui/],
 		[{ stat: { class: '' } }, /ui: defaults\.stat\.class must be a non-empty string of classes/],
@@ -196,65 +196,16 @@ test('configured UI installs only a static defaults plugin and puts its tokens a
 	assert.match(code, /^@import '\.\/layers\.css';\n+:root, :root\[data-theme\], \[data-theme\] \{\n {2}--ui-color-primary: var\(--pill\);/)
 })
 
-test('the rules of a build go after the imports of the sheet, which keeps them valid CSS', () => {
-	const tokens = ':root { --ui-color-primary: blue; }\n'
-	assert.equal(insertRules("@import 'tailwindcss';\n.a {}", tokens), undefined)
-	assert.equal(insertRules("@import '@meekojs/ui/hues';", tokens), undefined, 'the optional entry alone is not the stylesheet of UI')
-	assert.equal(insertRules("/* @import '@meekojs/ui'; */ .a {}", tokens), undefined, 'a commented import')
-	assert.equal(insertRules("@import url('@meekojs/ui');", tokens), "@import url('@meekojs/ui');\n" + tokens)
-	const css = "@import 'tailwindcss';\n/* UI; */\n@import \"@meekojs/ui\";\n@import '@meekojs/ui/hues';\n@import './brand.css';\n.app { color: red; }\n"
-	const result = insertRules(css, tokens)
-	assert.equal(result, css.replace("@import './brand.css';", "@import './brand.css';\n" + tokens))
-	assert.equal(importsEntry(undefined), false)
-	assert.equal(importsEntry("@import 'tailwindcss';"), false)
-	assert.equal(importsEntry("@import 'tailwindcss';\n@import '@meekojs/ui';"), true)
-	// Tailwind without its preflight: the theme and the utilities in their layers, then UI.
-	const withoutPreflight = "@layer theme, base, components, utilities;\n@import 'tailwindcss/theme.css' layer(theme);\n@import 'tailwindcss/utilities.css' layer(utilities);\n@import '@meekojs/ui';\n.app {}\n"
-	assert.equal(importsEntry(withoutPreflight), true)
-	assert.equal(insertRules(withoutPreflight, tokens), withoutPreflight.replace("@import '@meekojs/ui';", "@import '@meekojs/ui';\n" + tokens))
-})
-
-test('the rules of a build and the check of meeko dev follow the local imports of the sheet, without looping on a cycle', async (context) => {
-	const tokens = ':root { --ui-color-primary: blue; }\n'
-	const sheets = {
-		'/app/styles/main.css': "@import 'tailwindcss';\n@import './ui.css';\n.app {}\n",
-		'/app/styles/ui.css': "@import './theme/base.css';\n",
-		'/app/styles/theme/base.css': "/* @import './nothing.css'; */\n@import '@meekojs/ui';\n",
-		'/app/styles/a.css': "@import './b.css';",
-		'/app/styles/b.css': '@import "./a.css";\n@import url(\'../styles/a.css\');',
-		'/app/styles/deep.css': "@import './d1.css';",
+test('the sheet of an app that imports Tailwind, or the bridge, needs its Vite plugin', () => {
+	const cases = {
+		"@import 'tailwindcss';": true,
+		"@import '@meekojs/ui';": true,
+		'@import "@meekojs/ui/tailwind.css";': true,
+		"@layer theme, base;\n@import 'tailwindcss/theme.css' layer(theme);": false,
+		"@import '@meekojs/ui/hues';": false,
+		"/* @import 'tailwindcss'; */\n.app { color: red; }": false,
 	}
-	for (let level = 1; level <= 10; level++) sheets[`/app/styles/d${level}.css`] = level === 10 ? "@import '@meekojs/ui';" : `@import './d${level + 1}.css';`
-	const reads = []
-	const read = (path) => {
-		const key = path.replaceAll('\\', '/').replace(/^[A-Za-z]:/, '')
-		reads.push(key)
-		return sheets[key]
-	}
-	const main = sheets['/app/styles/main.css']
-	assert.equal(importsEntry(main, '/app/styles/main.css', read), true, 'main.css → ui.css → theme/base.css → @meekojs/ui')
-	assert.equal(importsEntry(main), false, 'without the path of the sheet only a direct import counts')
-	assert.equal(insertRules(main, tokens, '/app/styles/main.css', read), main.replace("@import './ui.css';", "@import './ui.css';\n" + tokens), 'after the imports of the sheet that Vite loads')
-	assert.ok(!reads.includes('/app/styles/nothing.css'), 'a commented import is not followed')
-	reads.length = 0
-	assert.equal(importsEntry(sheets['/app/styles/a.css'], '/app/styles/a.css', read), false, 'a cycle ends')
-	assert.deepEqual(reads, ['/app/styles/b.css'], 'each sheet is read once')
-	assert.equal(insertRules(sheets['/app/styles/a.css'], tokens, '/app/styles/a.css', read), undefined)
-	assert.equal(importsEntry(sheets['/app/styles/deep.css'], '/app/styles/deep.css', read), false, 'the depth is bounded')
-	assert.equal(importsEntry("@import './missing.css';", '/app/styles/main.css', read), false)
-
-	// The module, on disk: no warning.
-	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-import-'))
-	context.after(() => rm(root, { recursive: true, force: true }))
-	await mkdir(join(root, 'app', 'styles'), { recursive: true })
-	await writeFile(join(root, 'app', 'styles', 'main.css'), "@import 'tailwindcss';\n@import './ui.css';\n")
-	await writeFile(join(root, 'app', 'styles', 'ui.css'), "@import '@meekojs/ui';\n")
-	const warnings = []
-	await ui.setup({}, { rootDir: root, dev: true, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, warn: (message) => warnings.push(message) })
-	assert.deepEqual(warnings, [], 'main.css reaches UI through ui.css')
-	await writeFile(join(root, 'app', 'styles', 'ui.css'), '.nothing {}\n')
-	await ui.setup({}, { rootDir: root, dev: true, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, warn: (message) => warnings.push(message) })
-	assert.match(warnings[0] ?? '', /no importa @meekojs\/ui/, 'and it still warns when nothing reaches UI')
+	for (const [css, expected] of Object.entries(cases)) assert.equal(importsTailwind(css), expected, css)
 })
 
 test('UI registers @tailwindcss/vite once, lazily, and no precompiled sheet', async () => {
@@ -273,9 +224,7 @@ test('UI registers @tailwindcss/vite once, lazily, and no precompiled sheet', as
 		['@tailwindcss/vite:scan', '@tailwindcss/vite:generate:serve', '@tailwindcss/vite:generate:build'],
 	)
 	assert.notEqual((await pending[0])[0], plugins[0], 'each configuration of Vite gets its own instances')
-	assert.deepEqual(warnings, [], 'only meeko dev warns')
-	await ui.setup({}, context(true, '/consumer'))
-	assert.match(warnings[0], /app\/styles\/main\.css no importa @meekojs\/ui/)
+	assert.deepEqual(warnings, [])
 })
 
 test('UI declares Tailwind as the class provider of the editor, also on a Meeko without class providers', async () => {
@@ -354,97 +303,8 @@ test('a sheet that stays empty is served empty', async (context) => {
 	assert.ok(!(await transform('')))
 })
 
-test('ui.merge.textSizes accepts the names of the sizes of the project, and rejects anything else with a clear error', () => {
-	assert.doesNotThrow(() => validateOptions({ merge: { textSizes: ['body', 'lead', '2xs', 'display-lg'] } }))
-	assert.doesNotThrow(() => validateOptions({ merge: {} }))
-	const errors = [
-		[{ merge: 'body' }, /ui: merge must be an object/],
-		[{ merge: { sizes: ['body'] } }, /ui: unknown option merge\.sizes; merge accepts textSizes, trackings, fontWeights, radii/],
-		[{ merge: { textSizes: 'body' } }, /ui: merge\.textSizes must be an array of size names such as "body"/],
-		[{ merge: { textSizes: [''] } }, /ui: invalid merge\.textSizes\[0\] ""; use the name of the size, such as "body"/],
-		[{ merge: { textSizes: ['body', 'lead large'] } }, /ui: invalid merge\.textSizes\[1\] "lead large"/],
-		[{ merge: { textSizes: ['text-body'] } }, /ui: merge\.textSizes\[0\] "text-body" names the class; write the size alone, "body"/],
-	]
-	for (const [options, message] of errors) assert.throws(() => validateOptions(options), message)
-})
-
-test('with ui.merge.textSizes the recipes and mergeClasses keep a size of the project beside a color, on the server and the client', async (context) => {
-	const vite = []
-	ui.setup({ merge: { textSizes: ['body', 'lead'] } }, { rootDir: '/consumer', addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {} })
-	const merge = vite.find((plugin) => plugin.name === 'meeko-ui:merge')
-	const { createServer } = await importVite()
-	const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, plugins: [merge], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent' })
-	context.after(() => server.close())
-	const { mergeClasses, textTheme } = await server.ssrLoadModule(fileURLToPath(new URL('../dist/app/theme/index.js', import.meta.url)))
-	assert.equal(mergeClasses('text-ui-muted', 'text-body'), 'text-ui-muted text-body')
-	assert.equal(mergeClasses('text-body', 'text-lead'), 'text-lead', 'two sizes are still one group')
-	assert.match(textTheme({ color: 'muted', class: 'text-lead' }), /\btext-ui-muted\b.*\btext-lead\b/)
-	// The client loads the same module of the package, with the same sizes.
-	assert.match((await server.transformRequest('/dist/app/utils/merge-options.js')).code, /\["body","lead"\]/)
-	const unconfigured = await import('../dist/app/theme/index.js')
-	assert.equal(unconfigured.mergeClasses('text-ui-muted', 'text-body'), 'text-body', 'without the option, a size of the project is a color')
-})
-
-test('the @theme of the sheet of the app registers its text sizes, trackings, weights and radii for Tailwind Merge without ui.merge', () => {
-	const sheets = {
-		'/app/main.css': "@import 'tailwindcss';\n@import '@meekojs/ui';\n@import './theme.css';\n/* @theme { --text-ghost: 1rem; } */\n@theme { --text-body: 1rem; --text-body--line-height: 1.5; --radius-pill: 2rem; }",
-		'/app/theme.css': "@theme inline { --text-*: initial; --text-lead: 1.25rem; --tracking-wide-xl: 0.1em; --font-weight-heavy: 850; }\n@import './cycle.css';",
-		'/app/cycle.css': "@import './main.css';\n@theme static { --text-lead: 1.25rem; --color-brand: red; }",
-	}
-	const detected = detectThemeNames('/app/main.css', (path) => sheets[path])
-	assert.deepEqual({ ...detected, files: undefined }, { textSizes: ['lead', 'body'], trackings: ['wide-xl'], fontWeights: ['heavy'], radii: ['pill'], files: undefined }, 'a modifier and a color are not names, a comment is not a theme, and a reset drops what came before')
-	assert.deepEqual(detected.files, ['/app/main.css', '/app/theme.css', '/app/cycle.css'])
-	assert.equal(
-		mergedNames(
-			undefined,
-			detectThemeNames('/app/none.css', () => undefined),
-		).code,
-		undefined,
-		'without names the module of the package stays as it is',
-	)
-	assert.equal(mergedNames({ textSizes: ['body', 'x'], radii: ['pill'] }, detected).code, 'export const projectTextSizes = ["body","x","lead"]\nexport const projectTrackings = ["wide-xl"]\nexport const projectFontWeights = ["heavy"]\nexport const projectRadii = ["pill"]\n', 'ui.merge and the sheet add up, once each')
-})
-
-test('ui.merge validates trackings, fontWeights and radii like the text sizes', () => {
-	assert.doesNotThrow(() => validateOptions({ merge: { trackings: ['wide-xl'], fontWeights: ['heavy'], radii: ['pill'] } }))
-	assert.throws(() => validateOptions({ merge: { radii: ['rounded-pill'] } }), /merge\.radii\[0\] "rounded-pill" names the class; write the name alone, "pill"/)
-	assert.throws(() => validateOptions({ merge: { fontWeights: 'heavy' } }), /merge\.fontWeights must be an array of names/)
-})
-
-test('with the names of the project the recipes keep a tracking, a weight and a radius of the project apart from the ones of Tailwind', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-theme-'))
-	context.after(() => rm(root, { recursive: true, force: true }))
-	await mkdir(join(root, 'app', 'styles'), { recursive: true })
-	await writeFile(join(root, 'app', 'styles', 'main.css'), "@import 'tailwindcss';\n@import '@meekojs/ui';\n@theme { --text-body: 1rem; --radius-pill: 2rem; --font-weight-heavy: 850; --tracking-wide-xl: 0.1em; }")
-	const vite = []
-	ui.setup({}, { rootDir: root, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {} })
-	const merge = vite.find((plugin) => plugin.name === 'meeko-ui:merge')
-	const { createServer } = await importVite()
-	const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, plugins: [merge], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent' })
-	context.after(() => server.close())
-	const { mergeClasses } = await server.ssrLoadModule(fileURLToPath(new URL('../dist/app/theme/index.js', import.meta.url)))
-	assert.equal(mergeClasses('text-ui-muted', 'text-body'), 'text-ui-muted text-body', 'detected from the @theme, no ui.merge')
-	assert.equal(mergeClasses('rounded-md', 'rounded-pill'), 'rounded-pill')
-	assert.equal(mergeClasses('rounded-pill', 'rounded-md'), 'rounded-md')
-	assert.equal(mergeClasses('tracking-tight', 'tracking-wide-xl'), 'tracking-wide-xl')
-	assert.equal(mergeClasses('font-sans', 'font-heavy'), 'font-sans font-heavy', 'a weight is not a family')
-	assert.equal(mergeClasses('font-bold', 'font-heavy'), 'font-heavy')
-})
-
-test('a new name in the @theme reloads the page even if the change is announced before the save is written', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'meeko-ui-theme-'))
-	context.after(() => rm(root, { recursive: true, force: true }))
-	const file = join(root, 'app', 'styles', 'main.css')
-	await mkdir(join(root, 'app', 'styles'), { recursive: true })
-	await writeFile(file, '')
-	const vite = []
-	ui.setup({}, { rootDir: root, addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {} })
-	const sent = []
-	const server = { moduleGraph: { getModulesByFile: () => new Set([{}]), invalidateModule() {} }, ws: { send: ({ type }) => sent.push(type) } }
-	// As Vite does, `read` waits for the text of a file that it finds empty.
-	const read = () => writeFile(file, '@theme { --text-hero: 4rem; }')
-	await vite.find((plugin) => plugin.name === 'meeko-ui:merge').handleHotUpdate({ file, read, server })
-	assert.deepEqual(sent, ['full-reload'])
+test('ui.merge no longer exists, and its error says why', () => {
+	assert.throws(() => validateOptions({ merge: { textSizes: ['body'] } }), /ui: merge no longer exists since 3\.0: the classes of a component are not merged; remove the option/)
 })
 
 test('UI defaults remain isolated between providers and fall back outside a configured application', () => {

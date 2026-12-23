@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { menubarTheme } from '../dist/app/components/Menubar/theme.js'
 import { menubarChecked, menubarKeys, menubarStop, menubarView, nextMenubarChecked, nextMenubarRadio } from '../dist/app/utils/menubar.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
@@ -183,17 +182,16 @@ test('UIMenubar paints items, shortcuts, separators, labelled groups, checkboxes
 	assert.equal(attribute(submenu, 'aria-labelledby'), attribute(opener, 'id'))
 	// A disabled item is marked and still colored; a link is an <a>.
 	const disabled = tag(html, /aria-disabled="true"/)
-	assert.ok(classes(disabled).includes('tone-danger'), 'the color of UIMenu')
+	assert.ok(classes(disabled).includes('ui-tone-danger'), 'the color of UIMenu')
 	const links = tags(html, /^<a\b(?=[^>]*\brole="menuitem")/)
 	assert.equal(links.length, 2)
 	assert.equal(attribute(links[0], 'rel'), 'noopener noreferrer')
 	assert.equal(attribute(links[0], 'tabindex'), '-1')
 })
 
-test('ui.defaults.menubar adds classes, its slots are the ones the recipe has and the default label comes from the messages', { timeout: 30_000 }, async (context) => {
+test('ui.defaults.menubar adds classes, only to its parts, and the default label comes from the messages', { timeout: 30_000 }, async (context) => {
 	assert.doesNotThrow(() => validateDefaults({ menubar: { class: 'mine', ui: { trigger: 'my-trigger' } } }))
-	assert.throws(() => validateDefaults({ menubar: { ui: { nope: 'x' } } }))
-	assert.deepEqual(Object.keys(menubarTheme.slots).sort(), ['base', 'chevron', 'dot', 'group', 'groupLabel', 'icon', 'indicator', 'item', 'label', 'menu', 'separator', 'shortcut', 'submenu', 'trigger', 'wrapper'])
+	assert.throws(() => validateDefaults({ menubar: { ui: { nope: 'x' } } }), /its slots are base, wrapper, trigger, menu, submenu, item, icon, label, shortcut, separator, group, groupLabel, indicator, dot, chevron/)
 	const html = await renderGroup(context, components, '<UIMenubar bind:menus="menus" />', { script, defaults: { menubar: { class: 'mine', ui: { trigger: 'my-trigger' } } } })
 	const bar = tag(html, /^<div role="menubar"/)
 	assert.ok(classes(bar).includes('mine'))

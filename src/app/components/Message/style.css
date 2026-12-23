@@ -88,7 +88,7 @@
 		gap: var(--ui-space-1);
 
 		/* A delivery that failed takes the text of the danger tone, which follows the surface. */
-		&.tone-danger {
+		&.ui-tone-danger {
 			color: var(--ui-tone-11);
 		}
 	}

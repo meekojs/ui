@@ -6,7 +6,7 @@ import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 
 /** The classes of a toggle: those of a button with these axes, plus its own. */
-const toggleClasses = ({ variant = 'ghost', color = 'neutral', size = 'md', radius = 'md' } = {}) => [...buttonClass.split(' '), 'ui-toggle', `ui-variant-${variant}`, `tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
+const toggleClasses = ({ variant = 'ghost', color = 'neutral', size = 'md', radius = 'md' } = {}) => [...buttonClass.split(' '), 'ui-toggle', `ui-variant-${variant}`, `ui-tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]
 
 test('UIToggle is a <button type="button"> that paints aria-pressed from its model, and has the look of UIButton', async (context) => {
 	const html = await renderGroup(context, ['Toggle'], '<UIToggle model:pressed="on">Negrita</UIToggle><UIToggle>Suelto</UIToggle>', { script: 'const on = signal(true)' })

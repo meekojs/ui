@@ -159,7 +159,7 @@ test('processing shows a spinner without its own name, and the text of the state
 test('an error shows its message with the border of an invalid control, a button to retry and an announcement', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, 'state="error" error="El servidor no responde" removable')
 	assert.match(html, /^<div[^>]*class="[^"]*\bui-attachment--state-error\b/)
-	assert.match(html, /<p[^>]*class="[^"]*\btone-danger\b[^"]*"[^>]*>[\s\S]*<span[^>]*>El servidor no responde<\/span>/)
+	assert.match(html, /<p[^>]*class="[^"]*\bui-tone-danger\b[^"]*"[^>]*>[\s\S]*<span[^>]*>El servidor no responde<\/span>/)
 	assert.match(html, /<button type="button" aria-label="Reintentar informe-final-2026\.pdf"/)
 	assert.match(html, /<button type="button" aria-label="Quitar informe-final-2026\.pdf"/)
 	assert.match(html, /<span role="status" class="ui-attachment__live ui-sr-only"[^>]*>informe-final-2026\.pdf: no se pudo subir\. El servidor no responde<\/span>/, 'the reason is announced too')
@@ -172,7 +172,7 @@ test('an error shows its message with the border of an invalid control, a button
 
 test('done shows its text and a check, and announces the end of the upload', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, 'state="done"')
-	assert.match(html, /<p[^>]*class="[^"]*\btone-success\b[^"]*"[^>]*>[\s\S]*<path d="m3\.5 8\.5 3 3 6-7"[\s\S]*<span[^>]*>Subido<\/span>/)
+	assert.match(html, /<p[^>]*class="[^"]*\bui-tone-success\b[^"]*"[^>]*>[\s\S]*<path d="m3\.5 8\.5 3 3 6-7"[\s\S]*<span[^>]*>Subido<\/span>/)
 	assert.match(html, /<span role="status" class="ui-attachment__live ui-sr-only"[^>]*>informe-final-2026\.pdf: subida completada<\/span>/)
 	assert.doesNotMatch(html, /aria-busy/)
 })

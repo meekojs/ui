@@ -16,7 +16,7 @@
 
 	const classes = computed(() => {
 		const color = props.color ?? theme.defaults?.color
-		return ['ui-component ui-spinner ui-spinner-ring', `ui-spinner--size-${props.size ?? theme.defaults?.size ?? 'md'}`, color && `tone-${color} ui-spinner--color-tone`, theme.ui.base, theme.class]
+		return ['ui-component ui-spinner ui-spinner-ring', `ui-spinner--size-${props.size ?? theme.defaults?.size ?? 'md'}`, color && `ui-tone-${color} ui-spinner--color-tone`, theme.ui.base, theme.class]
 	})
 </script>
 

@@ -13,7 +13,11 @@
 @import './tones.css' layer(ui.context);
 @import './surfaces.css' layer(ui.context);
 
-@import './components.css' layer(ui.pieces);
+@import './view-transitions.css' layer(ui.pieces);
+@import './navigation-progress.css' layer(ui.pieces);
+@import './scroll-fade.css' layer(ui.pieces);
+@import './code.css' layer(ui.pieces);
+@import './prose.css' layer(ui.pieces);
 @import './shared/component.css';
 @import './shared/shadow.css';
 @import './shared/focus-ring.css';

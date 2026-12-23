@@ -2,7 +2,7 @@
 
 /*
  * A series as a line that stretches to its box. With `interactive` the box holds the <svg> and, over it, a dot and a
- * tooltip of HTML placed in percent: a circle inside the <svg> would stretch too. The keyframes are in styles/feedback.css.
+ * tooltip of HTML placed in percent: a circle inside the <svg> would stretch too.
  */
 @layer ui.components {
 	/* It uncovers itself once, from its start: a clip, because a dash of a stroke that does not scale is measured on the screen. */

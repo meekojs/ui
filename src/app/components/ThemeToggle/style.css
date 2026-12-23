@@ -81,7 +81,7 @@
 		background-color: var(--ui-tone-3);
 		color: var(--ui-tone-12);
 	}
-	.ui-theme-toggle--mode-cycle.tone-neutral .ui-theme-toggle__button.ui-variant-outline {
+	.ui-theme-toggle--mode-cycle.ui-tone-neutral .ui-theme-toggle__button.ui-variant-outline {
 		border-color: var(--ui-border-strong);
 	}
 	.ui-theme-toggle--mode-cycle .ui-theme-toggle__button.ui-variant-outline:focus-visible:not(:disabled) {
@@ -129,7 +129,7 @@
 		color: var(--ui-tone-contrast);
 	}
 	/* By default a segmented control: the chosen radio takes the accent instead of the gray of its tone. */
-	.ui-theme-toggle--mode-select.ui-theme-toggle--variant-control.tone-neutral .ui-theme-toggle__button[aria-checked='true'] {
+	.ui-theme-toggle--mode-select.ui-theme-toggle--variant-control.ui-tone-neutral .ui-theme-toggle__button[aria-checked='true'] {
 		background-color: var(--ui-accent-9);
 		color: var(--ui-accent-contrast);
 	}
@@ -143,7 +143,7 @@
 			background-color: var(--ui-tone-10);
 			color: var(--ui-tone-contrast-hover);
 		}
-		.ui-theme-toggle--mode-select.ui-theme-toggle--variant-control.tone-neutral .ui-theme-toggle__button[aria-checked='true']:hover {
+		.ui-theme-toggle--mode-select.ui-theme-toggle--variant-control.ui-tone-neutral .ui-theme-toggle__button[aria-checked='true']:hover {
 			background-color: var(--ui-accent-10);
 			color: var(--ui-accent-contrast-hover);
 		}

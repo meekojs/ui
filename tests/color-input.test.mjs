@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { colorInputTheme } from '../dist/app/components/ColorInput/theme.js'
 import { colorSwatches, normalizeHex } from '../dist/app/utils/color-input.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { validateDefaults } from '../dist/defaults.js'
@@ -170,10 +169,10 @@ test('SSR: class goes to the row and ui to the slots', async (context) => {
 	assert.match(html, /class="[^"]*my-value[^"]*"/)
 })
 
-test('the recipe measures the box with the height of a control of its size, and has the slots of the component', () => {
-	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.ok(colorInputTheme({ size }).base().includes(`[--color-input-height:var(--ui-control-height-${size})]`), size)
-	const slots = colorInputTheme()
-	for (const slot of ['base', 'swatches', 'swatch', 'custom', 'pick', 'picker', 'value', 'clear']) assert.equal(typeof slots[slot], 'function', slot)
+test('the box and the swatches measure what a control of the size does', async (context) => {
+	for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) assert.ok(classes(tags(await page(context, `<Component size="${size}" />`), /^<div/)[0]).includes(`ui-size-${size}`), size)
+	assert.equal(styleOf(sheet, '.ui-color-input__custom')['min-height'], 'var(--_size-height)')
+	assert.equal(styleOf(sheet, '.ui-color-input__swatch').width, 'calc(var(--_size-height) - var(--ui-space-1))')
 })
 
 test('the texts are in every language of the package', () => {

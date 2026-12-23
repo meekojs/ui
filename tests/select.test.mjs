@@ -6,8 +6,6 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { comboboxTheme } from '../dist/app/components/Combobox/theme.js'
-import { selectTheme } from '../dist/app/components/Select/theme.js'
 import { createCombobox } from '../dist/app/utils/combobox.js'
 import { builtinMessages, selectStatusText } from '../dist/app/utils/messages.js'
 import { createSelect } from '../dist/app/utils/select.js'
@@ -164,7 +162,7 @@ test('the trigger is a field, and class, ui and ui.defaults reach every part', a
 	for (const name of ['ui-select', 'ui-listbox', 'ui-listbox--clearable', 'ui-size-md', 'app-select', 'mine']) assert.ok(root.includes(name), name)
 	const trigger = classes(tag(html, /data-meeko-select-trigger/))
 	// The look of a field, as <UIInput>, with what a button adds; a class of the consumer, a utility, wins over its layers.
-	for (const name of ['ui-input', 'ui-focus-ring', 'ui-variant-outline', 'tone-neutral', 'ui-size-md', 'ui-radius-md', 'ui-select__trigger', 'ui-listbox__trigger', 'app-trigger', 'my-trigger', 'bg-red-500']) assert.ok(trigger.includes(name), name)
+	for (const name of ['ui-input', 'ui-focus-ring', 'ui-variant-outline', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md', 'ui-select__trigger', 'ui-listbox__trigger', 'app-trigger', 'my-trigger', 'bg-red-500']) assert.ok(trigger.includes(name), name)
 	const shared = await sheetRules('styles/shared/listbox.css')
 	assert.ok(underApp(shared), 'a utility of the app wins over the list')
 	const button = styleOf(shared, '.ui-input.ui-listbox__trigger')
@@ -180,18 +178,14 @@ test('the trigger is a field, and class, ui and ui.defaults reach every part', a
 	assert.ok(shared.some(({ selector, media, declarations }) => selector === '.ui-listbox__chevron' && media === '(prefers-reduced-motion: reduce)' && declarations.transition === 'none'))
 	assert.ok(classes(tag(html, /role="listbox"/)).includes('my-listbox'))
 	assert.ok(classes(tag(html, /data-meeko-select-clear/)).includes('my-clear'))
-	// The slots of the recipe, the ones `ui` and `ui.defaults` accept.
-	assert.deepEqual(Object.keys(selectTheme()), ['base', 'trigger', 'value', 'valueItem', 'placeholder', 'chevron', 'list', 'group', 'groupLabel', 'option', 'indicator', 'clear', 'error', 'empty'])
-	assert.throws(() => validateDefaults({ select: { ui: { arrow: 'x' } } }), /unknown slot arrow in defaults\.select\.ui; its slots are base, trigger, value, valueItem, placeholder, chevron, list, group, groupLabel, option, indicator, clear, error, empty/)
+	// The parts that `ui` and `ui.defaults` accept.
+	assert.throws(() => validateDefaults({ select: { ui: { arrow: 'x' } } }), /unknown slot arrow in defaults\.select\.ui; its slots are base, trigger, value, valueItem, placeholder, chevron, list, group, groupLabel, option, indicator, empty, clear, error/)
 	// An option of both lists: the row of <UICombobox>, with the mark of the chosen one at its end.
-	const option = selectTheme().option().split(' ')
-	for (const name of comboboxTheme().option().split(' ')) assert.ok(option.includes(name), name)
-	assert.ok(selectTheme().indicator().split(' ').includes('ms-auto'))
-	assert.ok(selectTheme({ disabled: true }).base().includes('opacity-(--ui-opacity-disabled)'))
+	for (const name of ['Select', 'Combobox']) assert.match(await readFile(new URL(`../src/app/components/${name}/Index.meeko`, import.meta.url), 'utf8'), /ui-listbox__option'/, name)
+	assert.equal(styleOf(shared, '.ui-listbox__indicator')['margin-inline-start'], 'auto')
+	assert.equal(styleOf(shared, '.ui-listbox[data-disabled]').opacity, 'var(--ui-opacity-disabled)')
 	// Nothing left of the native select.
-	const recipe = await readFile(new URL('../src/app/components/Select/theme.ts', import.meta.url), 'utf8')
-	assert.doesNotMatch(recipe, /base-select|supports-\[/)
-	assert.doesNotMatch(await readFile(new URL('../src/app/styles/components.css', import.meta.url), 'utf8'), /select\.css/)
+	assert.doesNotMatch(await readFile(new URL('../src/app/components/Select/style.css', import.meta.url), 'utf8'), /base-select/)
 })
 
 /** A keydown as the trigger hears it. */
@@ -705,13 +699,9 @@ test('a reset of the form goes back to the value the select was mounted with, an
 	})
 })
 
-test('the root of a select and a combobox is as wide as its container, also in a flex row or a grid', () => {
-	for (const [name, look] of Object.entries({ select: selectTheme, combobox: comboboxTheme })) {
-		for (const clearable of [false, true]) {
-			const classes = look({ clearable }).base().split(' ')
-			assert.ok(classes.includes('w-full') && classes.includes('block'), `${name} clearable=${clearable}: ${classes.join(' ')}`)
-		}
-	}
+test('the root of a select and a combobox is as wide as its container, also in a flex row or a grid', async () => {
+	const { display, width } = styleOf(await sheetRules('styles/shared/listbox.css'), '.ui-listbox')
+	assert.deepEqual([display, width], ['block', '100%'])
 })
 
 test('an input method keeps its Enter and its Escape: while composing, neither chooses nor closes', () => {
@@ -818,7 +808,7 @@ test('the active option of a list stays marked with forced colors', async () => 
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl']
 
 test('size, variant, color and radius paint the trigger as UIInput does, and the clear button and the chevron follow the size', async (context) => {
-	const pieces = ['ui-input', 'ui-size-sm', 'ui-variant-soft', 'tone-primary', 'ui-radius-full']
+	const pieces = ['ui-input', 'ui-size-sm', 'ui-variant-soft', 'ui-tone-primary', 'ui-radius-full']
 	for (const [tagName, extra] of [
 		['UISelect', ''],
 		['UICombobox', ''],
@@ -835,14 +825,15 @@ test('size, variant, color and radius paint the trigger as UIInput does, and the
 	assert.deepEqual([clear.width, clear.height], ['var(--_size-height)', 'var(--_size-height)'])
 })
 
-test('every size of the recipe gives the clear button its height, and md is the one without props', () => {
-	for (const size of sizes) {
-		for (const look of [selectTheme, comboboxTheme]) {
-			assert.ok(look({ size, clearable: true }).clear().split(' ').includes(`size-(--ui-control-height-${size})`), size)
-			assert.ok(look({ size, clearable: true }).trigger().split(' ').includes(`pe-(--ui-control-height-${size})`), size)
+test('the clear button and the room it leaves in the trigger are the height of the size, and md is the one without props', async (context) => {
+	const rules = await sheetRules('styles/shared/listbox.css')
+	assert.equal(styleOf(rules, '.ui-listbox--clearable .ui-input.ui-listbox__trigger')['padding-inline-end'], 'var(--_size-height)')
+	for (const tagName of ['UISelect', 'UICombobox']) {
+		for (const size of [undefined, ...sizes]) {
+			const html = await render(context, `<${tagName} label="A" clearable ${size ? `size="${size}"` : ''} bind:options="['a']" />`)
+			assert.ok(classes(tag(html, /data-meeko-select[\s>=]/)).includes(`ui-size-${size ?? 'md'}`), `${tagName} ${size}`)
 		}
 	}
-	assert.equal(selectTheme({ clearable: true }).clear(), selectTheme({ size: 'md', clearable: true }).clear())
 })
 
 test('ui.defaults.select and ui.defaults.combobox give size, variant, color and radius, and the instance wins', async (context) => {
@@ -851,7 +842,7 @@ test('ui.defaults.select and ui.defaults.combobox give size, variant, color and 
 	assert.throws(() => validateDefaults({ select: { size: 'huge' } }), /invalid defaults\.select\.size; use one of xs, sm, md, lg, xl/)
 	const html = await render(context, `<UISelect bind:options="['a']" /><UISelect size="sm" bind:options="['a']" /><UICombobox bind:options="['a']" />`, defaults)
 	const [first, second, third] = tags(html, /data-meeko-select-trigger/).map(classes)
-	for (const name of ['ui-size-lg', 'ui-radius-none', 'ui-variant-ghost', 'tone-danger']) assert.ok(first.includes(name), `the default of the application: ${name}`)
+	for (const name of ['ui-size-lg', 'ui-radius-none', 'ui-variant-ghost', 'ui-tone-danger']) assert.ok(first.includes(name), `the default of the application: ${name}`)
 	assert.ok(second.includes('ui-size-sm'), 'the prop of the instance')
 	assert.ok(third.includes('ui-size-xs'))
 })

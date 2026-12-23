@@ -2,7 +2,7 @@
 	// <UIMessageScroller>: the scroll box of a conversation, a `role="log"`. With `position="end"` it is a `column-reverse`
 	// box with a single child, the list, which is what makes the browser paint it already scrolled to the last message
 	// without a script, keep it there when a message grows, and not move what is read when older ones are added at the
-	// top (see ./theme.ts). The script adds what CSS cannot know: it keeps the reader at the end if that is where they were
+	// top (see ./style.css). The script adds what CSS cannot know: it keeps the reader at the end if that is where they were
 	// (a `ResizeObserver` on the list follows the replies that grow) and does not move them if they scrolled up to read,
 	// counts what arrives meanwhile, shows the «go to the end» button, asks for older messages when the reader reaches the
 	// top (an `IntersectionObserver` on a sentinel), and, in the layouts where the browser does not anchor the scroll

@@ -32,10 +32,10 @@
 
 	const ready = signal(false)
 	/** The class and the tone of the button for each state of the copy. */
-	const copyLooks = { idle: 'ui-code-block__copy--state-idle', copied: 'tone-success ui-code-block__copy--state-done', failed: 'tone-danger ui-code-block__copy--state-error' } as const
+	const copyLooks = { idle: 'ui-code-block__copy--state-idle', copied: 'ui-tone-success ui-code-block__copy--state-done', failed: 'ui-tone-danger ui-code-block__copy--state-error' } as const
 	const { state, copy: copyWithFeedback } = useCopyFeedback()
 
-	const verdictTone = computed(() => (props.verdict === 'good' ? 'tone-success ui-code-block--verdict' : props.verdict === 'bad' ? 'tone-danger ui-code-block--verdict' : ''))
+	const verdictTone = computed(() => (props.verdict === 'good' ? 'ui-tone-success ui-code-block--verdict' : props.verdict === 'bad' ? 'ui-tone-danger ui-code-block--verdict' : ''))
 	// A verdict's header keeps its own color; otherwise the button says its state with it.
 	const copyLook = computed(() => (props.verdict ? '' : copyLooks[state.value]))
 	const showsCopy = computed(() => props.copy ?? props.mode !== 'log')

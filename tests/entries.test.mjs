@@ -30,5 +30,5 @@ test(`${manifest.name}/package.json is exported, and its style condition names t
 	assert.equal(typeof style, 'string')
 	const sheet = join(dirname(path), style)
 	assert.ok(sheet.endsWith('.css') && existsSync(sheet), sheet)
-	assert.match(await readFile(sheet, 'utf8'), /@source/)
+	assert.match(await readFile(sheet, 'utf8'), /@theme/)
 })

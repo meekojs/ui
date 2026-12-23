@@ -16,7 +16,7 @@
 		white-space: nowrap;
 
 		/* The default one reads the context, with a border of its own: inside a colored surface it takes the colors of it. */
-		&.ui-variant-soft.tone-neutral {
+		&.ui-variant-soft.ui-tone-neutral {
 			border-color: var(--ui-border);
 			background-color: var(--ui-control);
 			color: var(--ui-foreground-muted);

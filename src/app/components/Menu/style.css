@@ -1,6 +1,6 @@
 /*
  * A menu of actions. Its list is the `menu` role of UIPopover, and the box of an item (padding, width, hover and focus)
- * is in ../../styles/popover.css: here, the trigger, the parts of an item, its color, the disabled state and the
+ * is in Popover/style.css: here, the trigger, the parts of an item, its color, the disabled state and the
  * separator. UIMenubar paints its items with these classes too.
  */
 @import '../Button/style.css';

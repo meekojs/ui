@@ -92,7 +92,7 @@
 	.ui-notice.ui-variant-soft {
 		border-color: var(--ui-tone-7);
 	}
-	.ui-notice.ui-variant-soft.tone-neutral {
+	.ui-notice.ui-variant-soft.ui-tone-neutral {
 		border-color: var(--ui-border);
 		background-color: var(--ui-surface);
 		color: var(--ui-foreground);

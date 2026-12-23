@@ -567,7 +567,7 @@ for (const [name, start] of engines) {
 			const left = async (closes) => {
 				await page.locator('#drawer-out', { hasText: `false|${closes}` }).waitFor()
 				await finished(page)
-				assert.equal(await dialog.evaluate((element) => [element.open, element.hasAttribute('data-meeko-ui-modal-state'), element.hasAttribute('data-meeko-ui-modal-order')].join()), 'false,false,false')
+				assert.equal(await dialog.evaluate((element) => [element.open, element.hasAttribute('data-ui-modal-state'), element.hasAttribute('data-ui-modal-order')].join()), 'false,false,false')
 				assert.equal(await trigger.evaluate((element) => element === element.ownerDocument.activeElement), true, 'the focus comes back')
 			}
 			await opened()

@@ -11,7 +11,7 @@
 	 * move and the dialog and its ::backdrop reach the edge of the window. Without it, as before the hydration, the
 	 * gutter stays. A `:modal` dialog makes the rest of the page inert, but the wheel would still scroll it.
 	 */
-	:root:has(.ui-dialog-lock:is([open], [data-meeko-ui-modal-state='closing'])) {
+	:root:has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
 		overflow: hidden;
 		scrollbar-gutter: stable;
 	}
@@ -19,17 +19,17 @@
 	 * `100vw` includes the gutter again while the lock hands it back, so what the app measures in `vw` would grow by
 	 * its width: the variable tells how much to take off.
 	 */
-	:root[data-meeko-ui-scrollbar-gutter]:has(.ui-dialog-lock:is([open], [data-meeko-ui-modal-state='closing'])) {
+	:root[data-ui-scrollbar-gutter]:has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
 		scrollbar-gutter: auto;
 		--ui-scroll-lock-gutter: var(--ui-scrollbar-gutter);
 	}
 	/* The gutter is on a physical side: `dir` says which logical one that is. */
-	:root[data-meeko-ui-scrollbar-gutter='right']:dir(ltr):has(.ui-dialog-lock:is([open], [data-meeko-ui-modal-state='closing'])),
-	:root[data-meeko-ui-scrollbar-gutter='left']:dir(rtl):has(.ui-dialog-lock:is([open], [data-meeko-ui-modal-state='closing'])) {
+	:root[data-ui-scrollbar-gutter='right']:dir(ltr):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])),
+	:root[data-ui-scrollbar-gutter='left']:dir(rtl):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
 		padding-inline-end: var(--ui-scrollbar-gutter);
 	}
-	:root[data-meeko-ui-scrollbar-gutter='left']:dir(ltr):has(.ui-dialog-lock:is([open], [data-meeko-ui-modal-state='closing'])),
-	:root[data-meeko-ui-scrollbar-gutter='right']:dir(rtl):has(.ui-dialog-lock:is([open], [data-meeko-ui-modal-state='closing'])) {
+	:root[data-ui-scrollbar-gutter='left']:dir(ltr):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])),
+	:root[data-ui-scrollbar-gutter='right']:dir(rtl):has(.ui-dialog-lock:is([open], [data-ui-modal-state='closing'])) {
 		padding-inline-start: var(--ui-scrollbar-gutter);
 	}
 
@@ -79,8 +79,8 @@
 			display: flex;
 			flex-direction: column;
 		}
-		&[data-meeko-ui-modal-behind],
-		&[data-meeko-ui-modal-state='closing'] {
+		&[data-ui-modal-behind],
+		&[data-ui-modal-state='closing'] {
 			pointer-events: none;
 		}
 		&::backdrop {
@@ -89,7 +89,7 @@
 			transition-timing-function: linear;
 			background-color: transparent;
 		}
-		&[data-meeko-ui-modal-top]::backdrop {
+		&[data-ui-modal-top]::backdrop {
 			background-color: var(--ui-color-overlay);
 		}
 	}
@@ -107,10 +107,10 @@
 	 * The exit has a name only during its own type: any other transition, such as a navigation with a modal open,
 	 * neither captures the modal nor plays its animation again (../view-transitions.css).
 	 */
-	html:active-view-transition-type(ui-modal-close) .ui-dialog[data-meeko-ui-modal-state='closing'] {
+	html:active-view-transition-type(ui-modal-close) .ui-dialog[data-ui-modal-state='closing'] {
 		view-transition-name: ui-modal;
 	}
-	:root:not([data-meeko-ui-scrollbar-gutter]):has(.ui-dialog:modal) {
+	:root:not([data-ui-scrollbar-gutter]):has(.ui-dialog:modal) {
 		background-color: var(--ui-color-overlay-solid);
 	}
 

@@ -1,4 +1,4 @@
-/* Bars that pulse while the content loads. The keyframes are in styles/feedback.css. */
+/* Bars that pulse while the content loads. */
 @layer ui.components {
 	.ui-skeleton {
 		display: grid;

@@ -3,7 +3,7 @@ import type { ClassProvider, MeekoModuleContext } from '@meekojs/meeko/framework
 import { defineMeekoModule } from '@meekojs/meeko/framework'
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { extname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import type { UIOptions } from './options'
@@ -11,8 +11,8 @@ import type { UIOptions } from './options'
 import { indexComponentNames } from './component-names'
 import { normalizeDefaults } from './defaults'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
-import { detectThemeNames, importsEntry, insertRules, mergedNames, sheetPath, tailwindPlugins } from './styles'
-import { type ModuleGraph, unusedSources, type UsedFiles, usedFiles, usedSheets } from './used-styles'
+import { hasTailwind, importsTailwind, sheetPath, tailwindPlugins } from './styles'
+import { type ModuleGraph, type UsedFiles, usedFiles, usedSheets } from './used-styles'
 
 declare module '@meekojs/meeko/framework' {
 	interface MeekoConfig {
@@ -72,14 +72,6 @@ export default defineMeekoModule<UIOptions>({
 				}),
 			})
 		}
-		// Meeko keeps module packages out of the optimizer, so Vite would find the recipes' runtime only on the
-		// first visit, optimize it then and reload the page in the middle of it.
-		if (meeko.dev)
-			meeko.addVitePlugin({
-				name: 'meeko-ui:optimize-deps',
-				config: () => ({ optimizeDeps: { include: ['@meekojs/ui > tailwind-variants/config'] } }),
-			})
-
 		const componentsDir = new URL('components', app)
 		meeko.addComponentsDir(componentsDir, {
 			prefix: 'UI',
@@ -94,10 +86,6 @@ export default defineMeekoModule<UIOptions>({
 		const stylesheets = ['reset.css', ...(options.base === false ? [] : ['base.css']), 'ui.css', 'component-sheets.css']
 		for (const name of stylesheets) meeko.addStylesheet(styles(name))
 		const isStylesheet = (file: string, name: string) => sheetPath(file) === sheetPath(fileURLToPath(styles(name)))
-		// The recipes that remain are classes of Tailwind: they need the entry `@import '@meekojs/ui'` in the app's sheet.
-		const appStyles = join(meeko.rootDir, 'app', 'styles', 'main.css')
-		// The sheet may import UI through a local sheet of its own (`@import './ui.css'`), which is followed too.
-		if (meeko.dev && !importsEntry(existsSync(appStyles) ? readFileSync(appStyles, 'utf8') : undefined, appStyles)) meeko.warn("app/styles/main.css no importa @meekojs/ui: los componentes no tendrán estilos. Empiece la hoja con @import 'tailwindcss'; @import '@meekojs/ui';")
 		// With CORS: fonts always load with it, and a document with an opaque origin, such as a sandboxed preview, is another origin.
 		// Immutable: the hash in its name changes with its content, so the browser keeps it for a year. Meeko before 1.13 ignores the option.
 		for (const { file } of fonts) meeko.addPublicFile(fontPath(file), () => readFile(new URL(`../src/app/styles/fonts/${file}`, import.meta.url)), { headers: { 'Access-Control-Allow-Origin': '*' }, immutable: true })
@@ -116,9 +104,8 @@ export default defineMeekoModule<UIOptions>({
 				},
 			})
 		const components = join(meeko.rootDir, '.meeko', 'generated', 'components.ts')
-		// component-sheets.css has the sheet of every component, and `main.css` offers Tailwind every recipe. The browser
-		// build knows which ones the app reaches and takes the rest out; `meeko dev` keeps them all, so a new component does
-		// not recompile the sheet.
+		// component-sheets.css has the sheet of every component. The browser build knows which ones the app reaches and takes
+		// the rest out; `meeko dev` keeps them all, so a new component does not recompile the sheet.
 		let entries: readonly string[] = []
 		let used: Promise<UsedFiles | undefined> | undefined
 		if (!meeko.dev)
@@ -134,50 +121,14 @@ export default defineMeekoModule<UIOptions>({
 					order: 'pre',
 					async handler(this: ModuleGraph, code: string, id: string) {
 						const file = id.replace(/[?#].*$/, '')
-						if (!entries.length || !file.endsWith('.css')) return
-						const isIndex = isStylesheet(file, 'component-sheets.css')
-						if (!isIndex && !importsEntry(code, file)) return
+						if (!entries.length || !isStylesheet(file, 'component-sheets.css')) return
 						const packageFolders = [fileURLToPath(source), fileURLToPath(new URL('.', import.meta.url))]
 						used ??= usedFiles(this, { root: meeko.rootDir, entries, registry: components, packageFolders, warn: (message) => meeko.warn(message) })
 						const files = await used
-						if (!files) return
-						return { code: isIndex ? usedSheets(code, files) : (insertRules(code, unusedSources(files, packageFolders), file) ?? code), map: null }
+						if (files) return { code: usedSheets(code, files), map: null }
 					},
 				},
 			})
-		// Each recipe compiles its Tailwind Merge when it is imported, before any plugin of the app is installed, so the
-		// names of the project reach it in the module of the package that holds them, rewritten wherever the app loads
-		// it: on the server and on the client, from the build or, in the repository, from the source. The names are those
-		// of `ui.merge` plus the ones the @theme of the app's sheet declares, read when the module loads.
-		const mergeOptions = new Set([new URL('app/utils/merge-options.ts', source), new URL('app/utils/merge-options.js', import.meta.url)].map((file) => fileURLToPath(file).replaceAll('\\', '/')))
-		const projectNames = () => mergedNames(options.merge, detectThemeNames(appStyles))
-		/** The names that the recipes in use were compiled with. */
-		let servedNames: string | undefined
-		meeko.addVitePlugin({
-			name: 'meeko-ui:merge',
-			enforce: 'pre',
-			load(this: { addWatchFile?(file: string): void }, id: string) {
-				if (!mergeOptions.has(id.replace(/[?#].*$/, ''))) return
-				const { files, code } = projectNames()
-				for (const file of files) this.addWatchFile?.(file)
-				servedNames = code
-				return code === undefined ? undefined : { code, map: null }
-			},
-			// The names come from the sheet: when they change the recipes must compile again, and a module already in the page
-			// cannot. Any other edit of the sheet is left to the hot update of its styles.
-			async handleHotUpdate(context: { file: string; read(): string | Promise<string>; server: { moduleGraph: { getModulesByFile(file: string): Set<unknown> | undefined; invalidateModule(module: unknown): void }; ws: { send(payload: { type: 'full-reload' }): void } } }) {
-				if (!extname(context.file).startsWith('.css')) return
-				// A save empties the sheet before it writes it, and Vite announces the first of the two: `read` waits for the text.
-				await context.read()
-				const { files, code } = projectNames()
-				if (code === servedNames || !files.includes(sheetPath(context.file))) return
-				const { moduleGraph, ws } = context.server
-				const reload = [...mergeOptions].flatMap((file) => [...(moduleGraph.getModulesByFile(file) ?? [])])
-				if (!reload.length) return
-				for (const module of reload) moduleGraph.invalidateModule(module)
-				ws.send({ type: 'full-reload' })
-			},
-		})
 		// Only the validated plain values reach the client, where every page reads them.
 		const defaults = options.defaults && normalizeDefaults(options.defaults)
 		if (defaults && Object.keys(defaults).length) meeko.addPlugin({ src: plugin('config'), options: defaults })
@@ -202,12 +153,17 @@ export default defineMeekoModule<UIOptions>({
 		meeko.addPlugin(plugin('scrollbar-gutter'))
 		// The progress of each navigation, with the times of this tab, for the bar at the top of the page.
 		meeko.addPlugin(plugin('navigation-progress'))
-		// The one compilation of the app's sheet, with the classes of UI and those of the app. Loaded only when
-		// Vite resolves its configuration; it steps aside if the app already registers @tailwindcss/vite.
-		meeko.addVitePlugin(tailwindPlugins())
-		// Tailwind generates those classes and its editor extension offers them: the editor of Meeko leaves them to it.
-		// Meeko before 1.12 has no class providers, and the module runs from 1.8.
-		const providers: Partial<Pick<MeekoModuleContext, 'addClassProvider'>> = meeko
-		providers.addClassProvider?.(tailwindClassProvider)
+		// Tailwind is of the app: with its Vite plugin installed, the module registers it for the sheet of the app. Loaded only
+		// when Vite resolves its configuration; it steps aside if the app already registers @tailwindcss/vite.
+		if (hasTailwind()) {
+			meeko.addVitePlugin(tailwindPlugins())
+			// Tailwind generates those classes and its editor extension offers them: the editor of Meeko leaves them to it.
+			// Meeko before 1.12 has no class providers, and the module runs from 1.8.
+			const providers: Partial<Pick<MeekoModuleContext, 'addClassProvider'>> = meeko
+			providers.addClassProvider?.(tailwindClassProvider)
+			return
+		}
+		const appStyles = join(meeko.rootDir, 'app', 'styles', 'main.css')
+		if (existsSync(appStyles) && importsTailwind(readFileSync(appStyles, 'utf8'))) meeko.warn('app/styles/main.css importa Tailwind, pero @meekojs/ui 3 ya no lo instala y sus utilidades no tendrán estilos. Instale tailwindcss y @tailwindcss/vite en la aplicación.')
 	},
 })

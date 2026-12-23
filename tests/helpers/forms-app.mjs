@@ -93,8 +93,6 @@ export async function startForms(context, { port = 4568, timeout = 120_000, page
 		'package.json': JSON.stringify({ name: 'ui-forms-test', private: true, type: 'module' }),
 		'meeko.config.ts': `import { defineMeekoConfig } from '@meekojs/meeko/framework'\nexport default defineMeekoConfig({ modules: ['@meekojs/ui'] })\n`,
 		'app/app.meeko': '<template><UIApp><MeekoOutlet /></UIApp></template>',
-		// The app compiles the entry of UI with its Tailwind: without it the components have no styles.
-		'app/styles/main.css': "@import 'tailwindcss';\n@import '@meekojs/ui';\n",
 		'app/pages/index.meeko': page,
 	}
 	const fixture = await createFixture(context, parent, 'd1-forms-', { files, links: { '@meekojs/ui': packageRoot } })

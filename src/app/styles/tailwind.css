@@ -1,15 +1,17 @@
 /*
- * The design system of the components for Tailwind: each name reads its --ui-* token, so `ui: { tokens }`,
- * the dark theme and an app that redefines a token keep working. `inline` puts the var() in the utility and
- * `reference` emits no variable: the tokens are already in tokens.css. Each section follows a group of
- * tokens.css; the last one names the tokens of the controls. A token without a Tailwind namespace
- * (durations, control heights…) is read with `prop-(--ui-token)`.
+ * The bridge between Tailwind and @meekojs/ui, for an app that uses both: it names the tokens for the utilities of the
+ * app (`bg-ui-surface`, `text-tone-11`, `max-w-lg`…).
  *
- * It adds to Tailwind's default theme instead of replacing it: the app keeps bg-red-500, md: and the rest,
- * and each text-* size keeps the line height of Tailwind, as each transition-* keeps its duration and easing.
- * The recipes of UI do not depend on those defaults: a text-* of UI carries its own leading-*, or
- * `text-<size>/[inherit]` when it keeps the line height of its parent, and a transition-* of UI carries its
- * duration-* and ease-* (`ease-[ease]`, the easing of CSS, where it had none).
+ *   @import 'tailwindcss';
+ *   @import '@meekojs/ui/tailwind.css';
+ *
+ * The components do not need it: their look is plain CSS that the module adds, in layers under the utilities of the app
+ * (layers.css). Each name reads its --ui-* token, so `ui: { tokens }`, the dark theme and an app that redefines a token
+ * keep working. `inline` puts the var() in the utility and `reference` emits no variable: the tokens are already in
+ * tokens.css. A token without a Tailwind namespace (durations, control heights…) is read with `prop-(--ui-token)`.
+ *
+ * It adds to Tailwind's default theme instead of replacing it: the app keeps bg-red-500, md: and the rest, and each
+ * text-* size keeps the line height of Tailwind, as each transition-* keeps its duration and easing.
  */
 @theme inline reference {
 	/* The default fonts of the preflight stay those of Tailwind: base.css sets the font of the page. */
@@ -136,7 +138,7 @@
 	--color-danger-contrast-hover: var(--ui-color-danger-contrast-hover);
 
 	/*
-	 * The twelve steps of each semantic color of the appearance catalog (theme/base): bg-primary-9,
+	 * The twelve steps of each semantic color: bg-primary-9,
 	 * text-danger-11… --color-<color>-contrast, the text on step 9, is above for the scales that had it.
 	 */
 	--color-primary-1: var(--ui-color-primary-1);
@@ -305,16 +307,19 @@
 	--ease-in: var(--ui-ease-in);
 	--ease-in-out: var(--ui-ease-in-out);
 
-	/* Containers */
-	--container-xs: var(--ui-container-xs);
-	--container-sm: var(--ui-container-sm);
-	--container-md: var(--ui-container-md);
-	--container-lg: var(--ui-container-lg);
-	--container-6xl: var(--ui-container-6xl);
-	--container-xl: var(--ui-container-xl);
-	--container-2xl: var(--ui-container-2xl);
-	--container-3xl: var(--ui-container-3xl);
-	--container-4k: var(--ui-container-4k);
+	/*
+	 * Widths. In --max-width, not in --container: the container queries (@2xl:) read that one, take no var() and keep the
+	 * sizes of Tailwind.
+	 */
+	--max-width-xs: var(--ui-container-xs);
+	--max-width-sm: var(--ui-container-sm);
+	--max-width-md: var(--ui-container-md);
+	--max-width-lg: var(--ui-container-lg);
+	--max-width-xl: var(--ui-container-xl);
+	--max-width-2xl: var(--ui-container-2xl);
+	--max-width-3xl: var(--ui-container-3xl);
+	--max-width-6xl: var(--ui-container-6xl);
+	--max-width-4k: var(--ui-container-4k);
 
 	/* Controls: the text of buttons and inputs, and the busy spinner */
 	--text-control-xs: var(--ui-control-font-size-xs);
@@ -323,7 +328,7 @@
 	--text-control-lg: var(--ui-control-font-size-lg);
 	--text-control-xl: var(--ui-control-font-size-xl);
 	--font-weight-control: var(--ui-control-font-weight);
-	--animate-spin: meeko-ui-spin var(--ui-duration-spin) linear infinite;
+	--animate-spin: ui-spin var(--ui-duration-spin) linear infinite;
 
 	/* Breakpoints: a media or container query takes no var(), so these are the only raw lengths; the same as the sheets' @media */
 	--breakpoint-phone: 30rem;
@@ -332,15 +337,4 @@
 	/* Below it <UILayoutDocs> folds its sidebar into the bar above the content. */
 	--breakpoint-sidebar: 54rem;
 	--breakpoint-desktop: 75rem;
-	/* Of a container query (@max-card-narrow:): below this width of its header, <UICard actionsWrap="auto"> puts its actions under the title. */
-	--container-card-narrow: 24rem;
-	/* Of a container query (@max-stat-narrow:): below this width, a key figure of <UIStat> puts its sparkline under the value and makes the value smaller. */
-	--container-stat-narrow: 20rem;
-	/* Of container queries (@blog-medium/posts:, @blog-wide/posts:): from each width, <UIBlogPosts> puts the image beside the text or adds columns. */
-	--container-blog-medium: 36rem;
-	--container-blog-wide: 56rem;
-	/* Of container queries (@max-chart-narrow:, -medium:, -wide:): below each width, <UIChart> shows fewer labels of its categories. */
-	--container-chart-narrow: 24rem;
-	--container-chart-medium: 36rem;
-	--container-chart-wide: 52rem;
 }

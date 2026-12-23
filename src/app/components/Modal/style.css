@@ -1,6 +1,6 @@
 /*
  * A modal <dialog> in the middle of the screen. Its surface is the shared one (../../styles/shared/dialog.css).
- * While its content loads (`data-meeko-ui-modal-content`, of composables/useModalVeil) only the backdrop and the
+ * While its content loads (`data-ui-modal-content`, of composables/useModalVeil) only the backdrop and the
  * spinner are in sight.
  */
 @import '../../styles/shared/custom-surface.css';
@@ -30,18 +30,18 @@
 	 * The dialog shrinks to the spinner, so that a click anywhere else is on the backdrop. The toasts, a popover in the
 	 * top modal, stay. Then the modal comes in with the same movement as an entrance of its own.
 	 */
-	.ui-modal[data-meeko-ui-modal-content='loading'] {
+	.ui-modal[data-ui-modal-content='loading'] {
 		box-shadow: none;
 		border-color: transparent;
 		background-color: transparent;
 		width: fit-content;
 		overflow: visible;
 
-		> :not([data-meeko-ui-modal-spinner], [popover]) {
+		> :not([data-ui-modal-spinner], [popover]) {
 			display: none;
 		}
 	}
-	.ui-modal[data-meeko-ui-modal-content='revealed'] {
+	.ui-modal[data-ui-modal-content='revealed'] {
 		animation: ui-modal-in var(--ui-duration-slow) var(--ui-ease-out);
 	}
 
@@ -160,7 +160,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ui-modal[data-meeko-ui-modal-content='revealed'] {
+		.ui-modal[data-ui-modal-content='revealed'] {
 			animation: none;
 		}
 	}
@@ -168,7 +168,16 @@
 
 /* A dialog of its own color is transparent too while only the spinner is in sight. */
 @layer ui.compose {
-	.ui-modal.ui-custom-surface[data-meeko-ui-modal-content='loading'] {
+	.ui-modal.ui-custom-surface[data-ui-modal-content='loading'] {
 		background-color: transparent;
+	}
+}
+
+/* Its entrance once its content has loaded behind the backdrop, the same as the one of a modal that opens. */
+@keyframes ui-modal-in {
+	from {
+		translate: 0 var(--ui-space-4);
+		scale: calc(1 - var(--ui-modal-stack-scale));
+		opacity: var(--ui-opacity-hidden);
 	}
 }

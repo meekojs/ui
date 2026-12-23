@@ -19,7 +19,7 @@
 	}>()
 
 	const text = uiMessages().code
-	const classes = computed(() => ['meeko-ui-prose', theme.class].filter(Boolean).join(' '))
+	const classes = computed(() => ['ui-prose', theme.class].filter(Boolean).join(' '))
 </script>
 
 <template>

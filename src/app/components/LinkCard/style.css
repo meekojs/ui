@@ -26,7 +26,7 @@
 	}
 
 	/* A neutral one reads the colors of its context, as a neutral card does. */
-	.ui-link-card.tone-neutral:is(.ui-variant-surface, .ui-variant-soft, .ui-variant-outline, .ui-variant-subtle, .ui-variant-glass) {
+	.ui-link-card.ui-tone-neutral:is(.ui-variant-surface, .ui-variant-soft, .ui-variant-outline, .ui-variant-subtle, .ui-variant-glass) {
 		color: var(--ui-foreground);
 
 		> .ui-link-card__description {
@@ -34,7 +34,7 @@
 		}
 	}
 	/* The default one marks itself with the strong border and the background of a hovered control. */
-	.ui-link-card.tone-neutral.ui-variant-surface {
+	.ui-link-card.ui-tone-neutral.ui-variant-surface {
 		border-color: var(--ui-border);
 		background-color: var(--ui-surface);
 
@@ -43,7 +43,7 @@
 		}
 	}
 	@media (hover: hover) {
-		.ui-link-card.tone-neutral.ui-variant-surface:hover {
+		.ui-link-card.ui-tone-neutral.ui-variant-surface:hover {
 			border-color: var(--ui-border-strong);
 			background-color: var(--ui-control-hover);
 		}

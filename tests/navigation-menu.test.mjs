@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { navigationMenuTheme } from '../dist/app/components/NavigationMenu/theme.js'
 import { builtinMessages } from '../dist/app/utils/messages.js'
 import { navigationMenuColumns, navigationMenuView, navigationMenuWait } from '../dist/app/utils/navigation-menu.js'
 import { validateDefaults } from '../dist/defaults.js'
@@ -91,10 +90,9 @@ test('the entries of a panel are rows of UIItem with a title that is a link, its
 	assert.match(html, /<a[^>]*aria-current="page"[^>]*>Blog<\/a>/)
 })
 
-test('ui.defaults.navigationMenu adds classes, the slots are the ones of the recipe and the default label comes from the messages', { timeout: 30_000 }, async (context) => {
+test('ui.defaults.navigationMenu adds classes, only to its parts, and the default label comes from the messages', { timeout: 30_000 }, async (context) => {
 	assert.doesNotThrow(() => validateDefaults({ navigationMenu: { class: 'mine', ui: { trigger: 'my-trigger' } } }))
-	assert.throws(() => validateDefaults({ navigationMenu: { ui: { nope: 'x' } } }))
-	assert.deepEqual(Object.keys(navigationMenuTheme.slots).sort(), ['base', 'chevron', 'description', 'entry', 'grid', 'icon', 'item', 'link', 'list', 'panel', 'title', 'trigger'])
+	assert.throws(() => validateDefaults({ navigationMenu: { ui: { nope: 'x' } } }), /its slots are base, list, item, link, trigger, chevron, panel, grid, entry, icon, title, description/)
 	const html = await renderGroup(context, components, '<UINavigationMenu bind:items="items" />', { script, defaults: { navigationMenu: { class: 'mine', ui: { trigger: 'my-trigger', link: 'my-link' } } } })
 	const nav = tag(html, /^<nav/)
 	assert.ok(classes(nav).includes('mine'))

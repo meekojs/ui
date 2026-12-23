@@ -122,13 +122,13 @@ test('a long label and note wrap instead of widening the row, and the bar does n
 
 test('color, size and variant paint the bar with the steps of the tone, as UIProgress does', async (context) => {
 	const html = await page(context, `<UIBarList label="x" color="success" size="lg" variant="soft" bind:items="${channels}" />`)
-	for (const name of ['tone-success', 'ui-bar-list--size-lg', 'ui-bar-list--variant-soft']) assert.ok(html.includes(name), name)
+	for (const name of ['ui-tone-success', 'ui-bar-list--size-lg', 'ui-bar-list--variant-soft']) assert.ok(html.includes(name), name)
 	const rules = await sheet()
 	const bar = '.ui-bar-list--variant-soft > .ui-bar-list__item > .ui-bar-list__bar'
 	assert.equal(styleOf(rules, bar)['background-color'], 'var(--ui-tone-3)')
 	assert.equal(styleOf(rules, bar + ' > .ui-bar-list__indicator')['background-color'], 'var(--ui-tone-8)')
 	assert.equal(styleOf(rules, '.ui-bar-list--size-lg > .ui-bar-list__item > .ui-bar-list__bar').height, 'calc(var(--ui-progress-height) * 1.5)')
-	assert.ok((await page(context, `<UIBarList label="x" bind:items="${channels}" />`)).includes('tone-primary'), 'primary by default')
+	assert.ok((await page(context, `<UIBarList label="x" bind:items="${channels}" />`)).includes('ui-tone-primary'), 'primary by default')
 })
 
 test('class and ui reach the list and its slots, and ui.defaults.barList gives the rest and is validated', async (context) => {
@@ -138,6 +138,6 @@ test('class and ui reach the list and its slots, and ui.defaults.barList gives t
 	const defaults = { barList: { color: 'info', size: 'sm', variant: 'soft', class: 'app-list' } }
 	validateDefaults(defaults)
 	const themed = await page(context, `<UIBarList label="x" bind:items="${channels}" />`, { defaults })
-	for (const name of ['tone-info', 'ui-bar-list--size-sm', 'ui-bar-list--variant-soft', 'app-list']) assert.ok(themed.includes(name), name)
+	for (const name of ['ui-tone-info', 'ui-bar-list--size-sm', 'ui-bar-list--variant-soft', 'app-list']) assert.ok(themed.includes(name), name)
 	assert.throws(() => validateDefaults({ barList: { size: 'xl' } }), /invalid defaults\.barList\.size/)
 })

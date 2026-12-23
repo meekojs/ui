@@ -41,7 +41,7 @@
 		height: var(--ui-trace-marker-size);
 		color: var(--ui-foreground-subtle);
 
-		&:is(.tone-primary, .tone-success, .tone-danger) {
+		&:is(.ui-tone-primary, .ui-tone-success, .ui-tone-danger) {
 			border-color: var(--ui-tone-7);
 			background-color: var(--ui-tone-3);
 			color: var(--ui-tone-11);
@@ -113,7 +113,7 @@
 	.ui-trace__item[data-status='pending'] .ui-trace__title {
 		color: var(--ui-foreground-muted);
 	}
-	.ui-trace__title.tone-danger {
+	.ui-trace__title.ui-tone-danger {
 		color: var(--ui-tone-11);
 	}
 	/* The link or the button of a title, with the look of the text and a line under it that hovering darkens. */
