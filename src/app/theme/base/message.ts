@@ -32,10 +32,21 @@ export const messageBox = [
 /** The buttons of the `actions` snippet, under the message. */
 export const messageActions = 'mt-3 flex flex-wrap gap-2'
 
-/** The close button of an alert and a toast: a square as tall as a control, centered on the first line, in the color of its message. */
+/**
+ * The close button of an alert and a toast: a square as tall as a control, centered on the first line, in the color of
+ * its message. Its margins take as much above as below, so it is as tall as the line and does not stretch the box.
+ */
 export const messageDismiss = [
-	'ms-auto mt-[calc((var(--ui-font-size-md)*var(--ui-line-height-normal)-var(--ui-control-height-md))/2)]',
+	'ms-auto my-[calc((var(--ui-font-size-md)*var(--ui-line-height-normal)-var(--ui-control-height-md))/2)]',
 	'inline-flex size-(--ui-control-height-md) flex-none cursor-pointer items-center justify-center',
 	'rounded-md [border:0] bg-transparent text-inherit hover:bg-ui-hover hover:text-ui-foreground',
 	focusRing,
 ]
+
+type MessageSlot = 'icon' | 'content' | 'message' | 'title' | 'description' | 'actions' | 'dismiss'
+
+/** What internal/NoticeBody.meeko paints with: the slots of the recipe of its owner, which may lack some. */
+export type MessageClasses = Partial<Record<MessageSlot, (options?: { class?: string | undefined }) => string | undefined>>
+
+/** The classes that the instance and the app add to those slots (`ui`). */
+export type MessageSlots = Partial<Record<MessageSlot, string | undefined>>

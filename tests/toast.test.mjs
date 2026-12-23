@@ -83,6 +83,9 @@ test('past the maximum the oldest dismissible toast goes, persistent ones stay a
 		['pinned', 'c', 'd'],
 		'the persistent one is skipped',
 	)
+	const endless = createToastManager(1)
+	for (const text of ['a', 'b']) endless.add({ text, duration: Infinity })
+	assert.equal(endless.entries.value.length, 2, 'Infinity is persistent, as zero')
 	const all = createToastManager(2)
 	for (const text of ['a', 'b', 'c']) all.add({ text, duration: 0 })
 	assert.equal(all.entries.value.length, 3, 'when every toast is persistent there is nothing to dismiss')

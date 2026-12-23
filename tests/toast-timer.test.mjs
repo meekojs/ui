@@ -21,7 +21,7 @@ function page() {
 function timer(t, duration, source = page()) {
 	t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
 	let expired = 0
-	return { source, expired: () => expired, timer: createToastTimer(duration, () => expired++, source) }
+	return { source, expired: () => expired, timer: createToastTimer(duration, () => expired++, { page: source }) }
 }
 
 test('a toast expires after its duration', (t) => {
@@ -72,6 +72,22 @@ test('the pointer and the focus hold it together with the page: it runs only whe
 	assert.equal(expired(), 1)
 })
 
+test('the timers of a stack wait for one another, and one that ends lets go of the rest', (t) => {
+	t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+	const timers = new Map()
+	const expired = []
+	const start = (id) => createToastTimer(1000, () => expired.push(id), { page: page(), timers, id })
+	const [first] = [start(1), start(2)]
+	first.hold('pointer', true)
+	start(3)
+	t.mock.timers.tick(5000)
+	assert.deepEqual(expired, [], 'none runs, not even one that starts meanwhile')
+	first.dispose()
+	t.mock.timers.tick(1000)
+	assert.deepEqual(expired, [2, 3])
+	assert.equal(timers.size, 0)
+})
+
 test('a duration of zero never expires', (t) => {
 	const { timer: toast, expired } = timer(t, 0)
 	toast.hold('pointer', true)
@@ -98,6 +114,11 @@ test('the default duration is longer with actions or a danger color, and an expl
 		[{ color: 'danger', actions: {}, duration: 2000 }, 2000],
 		[{ actions: {}, duration: 0 }, 0],
 		[{ duration: -5 }, 0],
+		// A browser timer would fire these at once: they are longer than it can count.
+		[{ duration: Infinity }, 0],
+		[{ duration: 2 ** 31 }, 0],
+		[{ duration: 2 ** 31 - 1 }, 2 ** 31 - 1],
+		[{ duration: Number.NaN }, toastDefaultDuration],
 	]
 	for (const [source, expected] of cases) assert.equal(toastDuration(source), expected, JSON.stringify(source))
 	assert.equal(toastDefaultDuration, 5000)

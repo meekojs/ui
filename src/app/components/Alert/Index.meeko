@@ -5,10 +5,8 @@
 
 	import { uiTheme } from '../../utils/defaults'
 	import { nextTabbable, releaseFocus } from '../../utils/dismiss-focus'
-	import { icons } from '../../utils/icons'
-	import { uiMessages } from '../../utils/messages'
 	import { paintedCustomSurface } from '../Card/theme'
-	import * as Icon from '../internal/Icon.meeko'
+	import * as NoticeBody from '../internal/NoticeBody.meeko'
 	import { alertTheme } from './theme'
 
 	const { variant, color, layout = 'box', surface, title, description, icon, dismiss, closeLabel, role, class: ownClass, ui: ownUi, style, ...rest } = defineProps<UIAlertProps>()
@@ -22,7 +20,6 @@
 	const section = useElementRef('section')
 
 	const visible = signal(true)
-	const text = uiMessages().feedback
 	const classes = computed(() => alertTheme({ variant: surface ? 'solid' : variant, color, layout }))
 
 	/** The close button: removing the alert would drop the focus on <body>, so it goes to what comes next in the page. */
@@ -46,53 +43,18 @@
 		bind="rest"
 	>
 		<div bind:class="classes.value.container({ class: theme.ui.container })">
-			<span
-				if:when="icon || snippets.icon"
-				aria-hidden="true"
-				bind:class="classes.value.icon({ class: theme.ui.icon })"
-			>
-				<render
-					if:when="snippets.icon"
-					snippet="snippets.icon"
-				/>
-				<render
-					if:when="!snippets.icon && icon"
-					snippet="icon"
-				/>
-			</span>
-			<div bind:class="classes.value.content({ class: theme.ui.content })">
-				<p
-					if:when="title"
-					bind:class="classes.value.title({ class: theme.ui.title })"
-				>
-					{title}
-				</p>
-				<p
-					if:when="description"
-					bind:class="classes.value.description({ class: theme.ui.description })"
-				>
-					{description}
-				</p>
-				<render
-					if:when="snippets.default"
-					snippet="snippets.default"
-				/>
-				<div
-					if:when="snippets.actions"
-					bind:class="classes.value.actions({ class: theme.ui.actions })"
-				>
-					<render snippet="snippets.actions" />
-				</div>
-			</div>
-			<button
-				if:when="dismiss"
-				type="button"
-				bind:class="classes.value.dismiss({ class: theme.ui.dismiss })"
-				bind:aria-label="closeLabel ?? text.close"
-				on:click="dismissAlert"
-			>
-				<Icon bind:path="icons.close" />
-			</button>
+			<NoticeBody
+				bind:classes="classes.value"
+				bind:ui="theme.ui"
+				bind:title="title"
+				bind:description="description"
+				bind:icon="snippets.icon ?? icon"
+				bind:body="snippets.default"
+				bind:actions="snippets.actions"
+				bind:dismiss="dismiss"
+				bind:closeLabel="closeLabel"
+				on:dismiss="dismissAlert"
+			/>
 		</div>
 	</section>
 </template>
