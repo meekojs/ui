@@ -162,7 +162,11 @@ test('UIHint is a button named by the UI texts and described by its help, of the
 	assert.equal(button.attributes.type, 'button')
 	assert.match(html, /role="tooltip"[^>]*>Sin impuestos ni devoluciones\.<\/span>/)
 	assert.match(html, new RegExp(`<svg[^>]*class="[^"]*ui-icon--text[^"]*"[^>]*>\\s*<path d="${icons.info.replace(/\./g, '\\.')}"`))
-	for (const name of ['align-(--ui-icon-text-align)', 'cursor-help', 'text-ui-muted', 'before:-inset-(--ui-hint-hit-area)']) assert.ok(button.classes.includes(name), name)
+	for (const name of ['ui-hint', 'ui-focus-ring']) assert.ok(button.classes.includes(name), name)
+	const sheet = await sheetRules('components/Hint/style.css')
+	const hint = styleOf(sheet, '.ui-hint')
+	assert.deepEqual([hint['vertical-align'], hint.cursor, hint.color], ['var(--ui-icon-text-align)', 'help', 'var(--ui-foreground-muted)'])
+	assert.equal(styleOf(sheet, '.ui-hint::before').inset, 'calc(var(--ui-hint-hit-area) * -1)', 'a hit area beyond the icon')
 	// Phrasing content: the heading keeps the button and the tooltip inside it.
 	assert.match(html, /^<h2>Ingresos <button[^>]*>[\s\S]*<\/button><span[^>]*>[^<]*<\/span><\/h2>$/)
 })

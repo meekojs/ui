@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { PopoverPlacement } from '../Popover/types'
-import type { hintTheme } from './theme'
 
 /**
  * Snippets de `<UIHint>`: `default` es una ayuda con formato, en lugar de `text`.
@@ -30,8 +29,8 @@ export interface HintSnippets {
  * <p>Margen <UIHint label="Qué es el margen" placement="right">Ingresos menos <em>costes directos</em>.</UIHint></p>
  * ```
  */
-export type UIHintProps = UIThemeProps<
-	typeof hintTheme,
+export type UIHintProps = UIPartProps<
+	'base' | 'icon' | 'tooltip',
 	{
 		/** El texto de la ayuda; o el snippet `default`, para un contenido con formato. */
 		readonly text?: string

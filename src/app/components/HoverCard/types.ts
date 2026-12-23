@@ -1,6 +1,5 @@
-import type { UIThemeProps } from '../../types/theme'
+import type { UIPartProps } from '../../types/theme'
 import type { PopoverPlacement, PopoverToggleEvent, PopoverTrigger } from '../Popover/types'
-import type { hoverCardTheme } from './theme'
 
 /**
  * Snippets de `<UIHoverCard>`: `default` es el contenido de la tarjeta, `trigger` el contenido del botón que pinta
@@ -67,8 +66,8 @@ export type HoverCardToggleEvent = PopoverToggleEvent
  * </UIHoverCard>
  * ```
  */
-export type UIHoverCardProps = UIThemeProps<
-	typeof hoverCardTheme,
+export type UIHoverCardProps = UIPartProps<
+	'base' | 'trigger',
 	{
 		/** Dónde se abre respecto al disparador; `"bottom"` por defecto. */
 		placement?: PopoverPlacement
