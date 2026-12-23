@@ -1,4 +1,5 @@
 // Pilot (not for main): compares the computed styles of every element of both cards, for every combination of props.
+/* global document, getComputedStyle -- used inside the functions that run in the browser */
 import { launchChromium } from '../../tests/helpers/browser.mjs'
 import { cardCss, classesOf, renderBoth, sheet } from './render.mjs'
 

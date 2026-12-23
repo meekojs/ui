@@ -1,4 +1,6 @@
 // Pilot (not for main): the browser build of real apps with both packages.
+// Needs .meeko/pilot/css and .meeko/pilot/tailwind: the published files of the package (`files` of package.json) built with each
+// card; in the css one, dist/app/components/Card/theme.js without the classes of cardTheme, which other components still import.
 import { buildProject } from '@meekojs/meeko/build'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'

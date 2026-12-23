@@ -1,4 +1,5 @@
 // Pilot (not for main): the card of both dev servers (main on 4180, this branch on 4190), hydrated and with its real sheets.
+/* global document, getComputedStyle -- used inside the functions that run in the browser */
 import { launchChromium } from '../../tests/helpers/browser.mjs'
 const browser = await launchChromium()
 const looks = ['', '?variant=solid&color=primary', '?variant=soft&color=danger', '?variant=outline', '?variant=glass&color=info', '?density=compact&radius=xl&elevation=lg', '?title=Hola&description=Texto']

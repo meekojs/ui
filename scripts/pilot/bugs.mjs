@@ -1,4 +1,5 @@
 // Pilot (not for main): what the card of main does with a class on its title and with the lower headings.
+/* global document, getComputedStyle -- used inside the functions that run in the browser */
 import { launchChromium } from '../../tests/helpers/browser.mjs'
 import { cardCss, classesOf, renderBoth, sheet } from './render.mjs'
 
