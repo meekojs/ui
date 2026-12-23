@@ -14,7 +14,23 @@
 
 	const theme = uiTheme('layoutAuth', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ header?: []; brand?: []; heading?: []; default: []; footer?: []; aside?: [] }>()
+	const snippets = defineSnippets<{
+		/** Una franja arriba de la columna: «Volver al sitio», el selector de idioma o de tema. */
+		header?: []
+		/** La marca, sobre el formulario. */
+		brand?: []
+		/**
+		 * Un texto común a todas las pantallas, entre la marca y el formulario; el título de cada una va en su
+		 * `<UIPage>`.
+		 */
+		heading?: []
+		/** La `<UIPage>` de cada página, con el formulario. */
+		default: []
+		/** Bajo el formulario: el enlace a registrarse o a entrar, los términos. */
+		footer?: []
+		/** La otra mitad con `layout="split"`: una imagen, una cita, las ventajas del producto. */
+		aside?: []
+	}>()
 
 	const text = uiMessages().page
 

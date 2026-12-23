@@ -2176,10 +2176,10 @@
 			"group": "structure",
 			"summary": "Access screen shell: centered form, optional card and split aside",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutAuth>`, el armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña, verificación y un onboarding de un paso. La página mide al menos la altura de la ventana y tiene el contenido (la `<UIPage>` de cada página, que pinta el único `<main>`, con un enlace para saltar a ella) centrado, en vertical y en horizontal, en una columna estrecha; si el formulario es más alto que la ventana, la columna crece y la página se desplaza.\n\nLos snippets son `brand` (la marca sobre el formulario), `heading` (un texto común a todas las pantallas; el título de cada una va en su `<UIPage>`), el snippet por defecto (la `<UIPage>` con el formulario), `footer` (bajo el formulario: el enlace a registro o a iniciar sesión, los términos), `header` (una franja arriba de la columna, por ejemplo «Volver al sitio» y el selector de idioma o de tema; sin landmark propio) y `aside` (sólo con `layout=\"split\"`). El orden del documento es cabecera, marca, encabezado, formulario, pie y panel, sea cual sea `asideSide`.\n\nCon `layout=\"split\"`, desde el punto de ruptura `desktop` la página son dos mitades a toda la altura: el formulario centrado en la suya y, en la otra, el `<aside>` (una imagen, una cita, las ventajas del producto), que queda fijo a la altura de la ventana si el formulario es más alto. Por debajo de `desktop` el panel se oculta y la pantalla es la de `centered`. `asideSide` elige el lado del panel (`end` por defecto) sin cambiar el orden del documento.\n\n`variant=\"card\"` pone la marca, el encabezado y el formulario sobre la superficie de una `<UICard>` (su receta, `cardTheme`) y el fondo de la página en la superficie tenue de `<UISection variant=\"muted\">`; el pie queda fuera de la tarjeta, debajo. `width` es el ancho máximo de la columna del formulario, con los pasos de `<UIContainer>` (el menor, `sm`, mide 40rem); sin él es la variable `--ui-layout-auth-width`, de 26rem por defecto, que una aplicación puede declarar. `gutter` es el margen lateral mínimo y `align` la alineación de la marca, el encabezado y el pie.\n\n`mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `main`, `column` (la columna del formulario), `panel` (lo que agrupa marca, encabezado y formulario: la tarjeta con `variant=\"card\"`), `brand`, `heading`, `content`, `footer` y `aside`.",
+			"notes": "El armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña o un primer paso de bienvenida. Centra el formulario en una columna estrecha, a toda la altura de la ventana; para una web con cabecera y pie, `<UILayoutDefault>`.\n\nEl formulario es la `<UIPage>` de cada página. Con `layout=\"split\"` y el snippet `aside`, desde 75rem la pantalla son dos mitades; por debajo el panel se oculta. `asideSide` cambia su lado, no el orden del documento, y `variant=\"card\"` pone el formulario en una tarjeta.\n\nEl ancho de la columna es `--ui-layout-auth-width` (26rem) o, con `width`, el de `<UIContainer>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido, y el único `<main>` lo pinta `<UIPage>`. La franja `header` no es un landmark, y `aside` es un `<aside>`.",
 			"attributes": true,
 			"props": [
-				{"name":"layout","type":"centered | split","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["centered","split"]},
+				{"name":"layout","type":"centered | split","description":"Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde 75rem, con el snippet `aside`); `\"centered\"` por defecto.","default":"centered","control":"select","options":["centered","split"]},
 				{"name":"asideSide","type":"start | end","description":"Lado del panel `aside` con `layout=\"split\"`: `start` o `end`; `\"end\"` por defecto. Sólo cambia las columnas, no el orden del documento.","default":"end","control":"select","options":["start","end"]},
 				{"name":"variant","type":"plain | card","description":"Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `\"plain\"` por defecto.","default":"plain","control":"select","options":["plain","card"]},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem).","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
@@ -2191,12 +2191,12 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"brand","params":[]},
-				{"name":"heading","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]},
-				{"name":"aside","params":[]}
+				{"name":"header","description":"Una franja arriba de la columna: «Volver al sitio», el selector de idioma o de tema.","params":[]},
+				{"name":"brand","description":"La marca, sobre el formulario.","params":[]},
+				{"name":"heading","description":"Un texto común a todas las pantallas, entre la marca y el formulario; el título de cada una va en su `<UIPage>`.","params":[]},
+				{"name":"default","description":"La `<UIPage>` de cada página, con el formulario.","params":[]},
+				{"name":"footer","description":"Bajo el formulario: el enlace a registrarse o a entrar, los términos.","params":[]},
+				{"name":"aside","description":"La otra mitad con `layout=\"split\"`: una imagen, una cita, las ventajas del producto.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2221,25 +2221,25 @@
 			"group": "structure",
 			"summary": "Blog or article shell: header, reading column, optional aside, footer",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutBlog>`, el armazón de las páginas de un blog o de cualquier contenido editorial: un artículo y también el listado de entradas. Es un `<UILayoutDefault>` (la zona `header`, el contenido, con un enlace para saltar a él, y la zona `footer`, que queda abajo aunque la página sea corta) cuyo contenido lleva una columna de lectura centrada y, si hay snippet `aside`, una columna lateral.\n\nLos snippets son `header` y `footer` (las zonas del sitio, `<div>` sin landmark propio: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`), el snippet por defecto (la `<UIPage>` de cada página, que pinta el único `<main>`: un `<UIBlogArticle>` o la lista de entradas, `<UIBlogPosts>`), `aside` (la columna lateral: un `<UITableOfContents>`, el autor, compartir) y `after` (lo que va tras el contenido: anterior y siguiente, relacionados, comentarios). El orden del documento es cabecera, cuerpo, lateral, `after` y pie, sea cual sea `asideSide`.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de la columna de lectura (`md`, 48rem, por defecto) y su margen lateral. Desde el punto de ruptura `desktop`, `aside` va en una columna de `--ui-page-aside-width` (la de `<UILayoutDocs>`) junto a la de lectura, a su `asideSide` (`end` por defecto), pegada bajo la cabecera con scroll propio si no cabe, y el conjunto queda centrado; por debajo de `desktop` se oculta: para enseñar ahí el índice, un `<UITableOfContents layout=\"collapsible\">` dentro de la página.\n\n`sticky`, `mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `body` (la rejilla), `content`, `aside`, `after` y `collapsible` (el plegable de `asideLabel`), y los de `<UILayoutDefault>`: `base`, `skip`, `header`, `main` y `footer`.",
+			"notes": "El armazón de un blog o de cualquier contenido editorial, para una entrada y para el listado. Es un `<UILayoutDefault>` con una columna de lectura centrada y, si quieres, una lateral. Para una documentación con navegación, `<UILayoutDocs>`.\n\nEl contenido es la `<UIPage>` de cada página, con un `<UIBlogArticle>` o un `<UIBlogPosts>`. Desde 75rem, `aside` va junto a la columna de lectura, fija bajo la cabecera; por debajo se oculta, salvo que des `asideLabel`, que la ofrece en un plegable sobre el texto.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de la columna de lectura (`md`, 48rem) y su margen. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva el enlace para saltar al contenido. Las zonas `header` y `footer` son `<div>`: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`.",
 			"attributes": true,
 			"props": [
 				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho de la columna de lectura, el de `<UIContainer>`; `\"md\"` (48rem) por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
-				{"name":"asideSide","type":"start | end","description":"Lado de la columna lateral (snippet `aside`): `start` o `end`; `\"end\"` por defecto. Por debajo del punto de ruptura `desktop` se oculta.","default":"end","control":"select","options":["start","end"]},
-				{"name":"asideLabel","type":"string","description":"Texto del resumen de un plegable con el snippet `aside` que aparece sobre la columna de lectura por debajo de `desktop`, donde la columna lateral se oculta (por ejemplo «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable), solo uno visible.","since":"2.0.0","control":"text"},
+				{"name":"asideSide","type":"start | end","description":"Lado de la columna lateral (snippet `aside`): `start` o `end`; `\"end\"` por defecto. Por debajo de 75rem se oculta.","default":"end","control":"select","options":["start","end"]},
+				{"name":"asideLabel","type":"string","description":"Texto del plegable que, por debajo de 75rem, ofrece el snippet `aside` sobre la columna de lectura (por ejemplo, «En esta página»). Sin él, el `aside` se oculta sin más. El snippet se pinta dos veces (columna y plegable) y sólo se ve una.","since":"2.0.0","control":"text"},
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
 				{"name":"skipLabel","type":"string","description":"Texto del enlace para saltar al contenido; por defecto, el de `ui.messages` en el idioma del documento.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"default","params":[]},
-				{"name":"aside","params":[]},
-				{"name":"after","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"header","description":"La cabecera del sitio, normalmente un `<UIHeader>`.","params":[]},
+				{"name":"default","description":"La `<UIPage>` de cada página: un `<UIBlogArticle>` o un `<UIBlogPosts>`.","params":[]},
+				{"name":"aside","description":"La columna lateral: un `<UITableOfContents>`, el autor, compartir.","params":[]},
+				{"name":"after","description":"Tras el contenido: anterior y siguiente, entradas relacionadas, comentarios.","params":[]},
+				{"name":"footer","description":"El pie del sitio, normalmente un `<UIFooter>`; queda abajo aunque la página sea corta.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2260,14 +2260,14 @@
 			"group": "structure",
 			"summary": "Chat app shell: `sidebar` (nav, accounts, user), list of conversations, top bar, messages, composer; one pane on phones (`model:detail`)",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutChat>`, el armazón de una pantalla de conversación, a la manera de una aplicación de mensajería: la barra lateral de la aplicación, la lista de conversaciones y la conversación. Ocupa exactamente la altura de la ventana (o la de su padre, con `embedded`) y no se desplaza por sí mismo: se desplazan la lista y los mensajes.\n\n- La barra lateral es la de `<UILayoutDashboard>`: con la prop `sidebar` el layout pinta una `<UISidebar>` con esas props (los grupos, la marca, las cuentas, el usuario) y enlaza su botón del menú, y el modelo `collapsed` la pliega. El snippet `sidebar` pinta una propia; con `sidebarId`, su `id`, la barra superior pinta el botón que abre su panel.\n- El snippet `list` es la lista de conversaciones (un `<UIConversations>`), bajo una barra con `listHeader`. Desde `lg` está junto a la conversación; por debajo sólo se ve una de las dos, la del modelo `detail`: ponlo en `true` al elegir una conversación. La barra superior lleva entonces el botón que vuelve a la lista, y el foco sigue a lo que aparece.\n- La conversación es la barra superior (`header`), la zona de mensajes (el snippet por defecto), que llena el resto de la altura, y el `composer`, anclado abajo con un relleno que respeta `env(safe-area-inset-bottom)`. La zona no tiene scroll propio: dentro va un `<UIMessageScroller>`, que la llena. Sin una conversación elegida, con `selected` en `false`, no hay `header` ni `composer`, y la zona es el sitio de un `<UIEmpty>`.\n\nPor defecto ocupa la ventana: en la zona de mensajes va una `<UIPage fill>`, que pinta el único `<main>`, y hay un enlace para saltar a ella. Con `embedded` la zona es una `<section>` (con `aria-label` si se da `label`), sin enlace para saltar ni `<UIPage>`: para ponerlo dentro de un `<UILayoutDashboard scroll=\"main\" flush>` o de un panel, que ya tienen el suyo.\n\n`width` y `gutter` son los de `<UIContainer>` y dan el ancho de lectura de los mensajes y de la caja de envío (`md`, 48rem, por defecto). No hay un contenedor estrecho alrededor: la barra de desplazamiento queda en el borde de la columna y los dos se alinean con un margen lateral, la variable `--ui-layout-chat-margin`, que la zona de mensajes pasa a la lista de `<UIMessageScroller>` en `--ui-message-scroller-padding-inline`. La lista de conversaciones mide `--ui-layout-chat-list-width` (20rem). Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `list`, `listHeader`, `column`, `header`, `menu`, `back`, `main` y `composer`.",
+			"notes": "El armazón de una pantalla de conversación, como la de una aplicación de mensajería: la barra lateral, la lista de conversaciones y la conversación. Para una lista y un detalle dentro de una página, `<UISplitView>`.\n\nMide exactamente la ventana (o su padre, con `embedded`) y no se desplaza: se desplazan la lista (`<UIConversations>`) y los mensajes (`<UIMessageScroller>`). La barra lateral sale de la prop `sidebar`, con las props de `<UISidebar>`, o del snippet `sidebar`.\n\nDesde 64rem la lista y la conversación están juntas; por debajo se ve una, la del modelo `detail`: ponlo en `true` al elegir una conversación. Con `selected` en `false` no hay `header` ni `composer`, y la zona de mensajes queda para un `<UIEmpty>`.\n\nLa lista mide `--ui-layout-chat-list-width` (20rem). `width` y `gutter`, los de `<UIContainer>`, dan el ancho de lectura de los mensajes y de la caja de envío.\n\n**Accesibilidad.** Sin `embedded`, la zona de mensajes lleva una `<UIPage fill>`, que pinta el `<main>`, y hay un enlace para saltar a ella; con `embedded` es una `<section>` llamada `label`. Al pasar de la lista a la conversación y al volver, el foco sigue a lo que aparece.",
 			"attributes": true,
 			"props": [
 				{"name":"sidebar","type":"Omit<UISidebarProps, 'bar'>","description":"La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`… Su botón para pantallas estrechas va en la barra superior, sin `sidebarId`. El snippet `sidebar` la sustituye.","control":"none"},
 				{"name":"selected","type":"boolean","description":"Hay una conversación elegida; con `false` no se pintan `header` ni `composer`, y la zona de mensajes queda para un estado vacío. `true` por defecto.","default":"true","since":"2.0.0","control":"boolean"},
 				{"name":"listLabel","type":"string","description":"Nombre accesible de la zona `list`; por defecto, `conversations.label` de los mensajes.","since":"2.0.0","control":"text"},
 				{"name":"backLabel","type":"string","description":"Nombre accesible del botón que vuelve a la lista; por defecto, `splitView.back` de los mensajes.","since":"2.0.0","control":"text"},
-				{"name":"embedded","type":"boolean","description":"Llena a su padre (`h-full`) en vez de la ventana, con la zona de mensajes como `<section>` y sin enlace para saltar; `false` por defecto.","default":"false","control":"boolean"},
+				{"name":"embedded","type":"boolean","description":"Llena la altura de su padre en vez de la de la ventana, con la zona de mensajes como `<section>` y sin enlace para saltar; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho de lectura de los mensajes y de la caja de envío, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral mínimo de los mensajes y de la caja de envío, el de `<UIContainer>`; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"sidebarId","type":"string","description":"`id` de la `<UISidebar>` de la zona `sidebar`: la barra superior pinta, en una pantalla estrecha, el botón que abre su panel.","control":"text"},
@@ -2312,7 +2312,7 @@
 			"group": "structure",
 			"summary": "Admin panel shell: sidebar, top bar, content",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutDashboard>`, el armazón estándar de un panel de administración: la zona `sidebar` (una `<UISidebar>`) a toda la altura de la ventana, la barra superior (`header`) sobre la columna de contenido y el contenido (la `<UIPage>` de cada página, que pinta el único `<main>`) con un enlace para saltar a él. La barra superior es un `<header>` que pinta el propio layout, con el contenido del snippet `header`; la zona `sidebar` se pinta tal cual, para que la `<UISidebar>` sea hija directa de la fila.\n\nCon la prop `sidebar` (desde 2.0.0) el layout pinta la `<UISidebar>` con esas props (los grupos, la marca, las cuentas, el usuario) y enlaza su botón del menú; el modelo `collapsed` la pliega. El snippet `sidebar` pinta una propia.\n\n`scroll` decide qué se desplaza. Con `\"page\"` (por defecto) es el documento: la barra superior se queda fija (`position: sticky`) y la lateral ya lo es por sí misma, y se conserva la restauración del scroll del router, los anclajes y el comportamiento del navegador móvil. Con `\"main\"` el armazón mide exactamente la ventana y sólo se desplaza el contenido, para las pantallas que llenan la altura (tablas, chat); esa zona lleva `data-meeko-scroll`, con lo que el router la sube al navegar y le devuelve su posición al volver atrás, como a la ventana.\n\n`width` y `gutter` dan al contenido el ancho y los márgenes de `<UIContainer>` (todo el ancho, por defecto); la barra superior ocupa siempre todo el ancho, con el mismo margen de `gutter` (con `\"none\"`, el de `\"md\"`). Con `flush` no hay margen lateral ni relleno vertical y el contenido ocupa toda la altura, para tablas o paneles a sangre (con `<UIPage fill>`). El snippet `subheader` (desde 1.18.0) pinta una segunda fila a todo el ancho bajo el título, dentro de la misma barra fija, para pestañas o una subnavegación; el botón del panel lateral se queda en la primera fila y, sin el snippet `header`, la barra existe igualmente. Con `sidebarId`, el `id` de la `<UISidebar id=\"…\" bind:bar=\"false\">` de la zona `sidebar`, la barra superior pinta, sólo en una pantalla estrecha, el botón que abre su panel; sin el snippet `header`, la barra existe sólo entonces. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `column` (la columna de la barra superior y el contenido), `header`, `subheader`, `menu`, `main` y `content`.",
+			"notes": "El armazón de un panel de administración: la barra lateral a toda la altura, la barra superior y el contenido. Para una web pública, `<UILayoutDefault>`.\n\nCon la prop `sidebar` pinta la `<UISidebar>` y enlaza su botón del menú (modelo `collapsed` para plegarla); el snippet `sidebar` pone una propia, y con `sidebarId` la barra superior pinta el botón que la abre en pantallas estrechas. El contenido es la `<UIPage>` de cada página.\n\nCon `scroll=\"page\"` se desplaza el documento y la barra superior queda fija. Con `\"main\"` el armazón mide la ventana y sólo se desplaza el contenido, para tablas o chats; el router restaura igual su posición.\n\n`width` y `gutter` son los de `<UIContainer>` (por defecto, todo el ancho). `flush` quita los márgenes para paneles a sangre, con `<UIPage fill>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** La barra superior es un `<header>`, hay un enlace para saltar al contenido y el único `<main>` lo pinta `<UIPage>`.",
 			"attributes": true,
 			"props": [
 				{"name":"sidebar","type":"Omit<UISidebarProps, 'bar'>","description":"La barra lateral, con las props de `<UISidebar>`: `groups`, `brand`, `accounts`, `user`, `collapsible`, `persist`… Su botón para pantallas estrechas va en la barra superior, sin `sidebarId`. El snippet `sidebar` la sustituye.","control":"none"},
@@ -2354,7 +2354,7 @@
 			"group": "structure",
 			"summary": "Site shell: sticky or overlaid header, optional sidebar, content, footer",
 			"since": "1.15.0",
-			"notes": "Props de `<UILayoutDefault>`, el armazón de una web normal a todo el ancho de la ventana (la portada, los servicios, el contacto): la zona `header`, con la barra de navegación, la zona `sidebar` (opcional: la fila de una `<UISidebar>` y el contenido, que se apilan en una pantalla estrecha), el contenido, con un enlace para saltar a él, y la zona `footer`, que queda abajo aunque la página sea corta. El contenido es la `<UIPage>` de cada página, que pinta el único `<main>`. Las zonas son `<div>`: el landmark lo pone lo que llevan dentro, como `<UIHeader>` y `<UIFooter>`, que pintan su propio `<header>` y `<footer>`. Cada página decide el ancho de su contenido, con `<UIContainer>` o `<UISection>`.\n\nDesde 2.0.0, `sticky` (por defecto) deja la zona `header` arriba al desplazarse; la fija el propio layout, así que sirve igual con `<UIHeader>` que con un `<header>` propio. `overlay` quita la cabecera del flujo y la pone, transparente y sin borde, encima del principio del contenido (el hero): sin `sticky` se va con la página, y con `sticky` queda fija, transparente mientras la página está arriba y con su fondo y borde normales en cuanto se desplaza (el estado es el atributo `data-scrolled` de la raíz, que se pone al hidratar; sin JavaScript queda transparente). Con `overlay`, la primera sección reserva el alto de la cabecera (`offsetHeader` de `<UISection>`) y, si el hero es oscuro, `<UIHeader data-theme=\"dark\">` da el texto claro.\n\nLos demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `body` (la fila de la zona `sidebar` y el contenido), `main` (la zona del contenido) y `footer`.",
+			"notes": "El armazón de una web normal a todo el ancho (portada, servicios, contacto): cabecera, contenido y pie, y una barra lateral opcional. Para una página de venta sin navegación, `<UILayoutLanding>`; para un panel, `<UILayoutDashboard>`.\n\nEl contenido es la `<UIPage>` de cada página, y su ancho lo decide ella, con `<UIContainer>` o `<UISection>`. El pie queda abajo aunque la página sea corta, y la barra lateral se apila sobre el contenido por debajo de 54rem.\n\nLa cabecera se queda arriba al desplazarse (`sticky`). Con `overlay` va transparente sobre el principio del contenido: la primera sección reserva su alto con `offsetHeader` de `<UISection>` y, sobre un fondo oscuro, `<UIHeader data-theme=\"dark\">` da el texto claro. Con las dos, recupera su fondo al desplazarse; sin JavaScript sigue transparente.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido. Las zonas son `<div>`: el landmark lo pone lo que llevan dentro.",
 			"attributes": true,
 			"props": [
 				{"name":"sticky","type":"boolean","description":"La zona `header` se queda arriba al desplazarse; `true` por defecto.","default":"true","since":"2.0.0","control":"boolean"},
@@ -2365,10 +2365,10 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"sidebar","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"header","description":"La cabecera del sitio, normalmente un `<UIHeader>`.","params":[]},
+				{"name":"sidebar","description":"Una `<UISidebar>`, en una fila junto al contenido.","params":[]},
+				{"name":"default","description":"La `<UIPage>` de cada página.","params":[]},
+				{"name":"footer","description":"El pie del sitio, normalmente un `<UIFooter>`.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2385,7 +2385,7 @@
 			"group": "structure",
 			"summary": "Documentation shell: navigation, article, table of contents",
 			"since": "2.0.0",
-			"notes": "Props de `<UILayoutDocs>`, el armazón de una documentación: un enlace para saltar al contenido, la navegación, el artículo y su índice. El contenido es la `<UIPage>` de cada página, que pinta el único `<main>`. Sus snippets son `header`, `notices` (avisos bajo la cabecera), `bar`, `sidebar`, `aside` y `footer`. `sidebar` y `aside` se ocultan en pantallas estrechas: `bar` es la barra que entonces lleva el `<UIDrawer>`. Los demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `notices`, `bar`, `body`, `sidebar`, `main` (la columna del artículo) y `aside`.",
+			"notes": "El armazón de una documentación: la navegación, el artículo y su índice, en columnas. Para un blog, `<UILayoutBlog>`.\n\nEl contenido es la `<UIPage>` de cada página. Por debajo de 75rem se oculta `aside`, y por debajo de 54rem, `sidebar`: ahí se ve `bar`, una barra fija para el botón de un `<UIDrawer>` con la navegación. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido, el único `<main>` lo pinta `<UIPage>` y el índice va en un `<aside>`. La columna de `sidebar` es un `<div>`: pon dentro una navegación, como `<UINavigationTree>`.",
 			"attributes": true,
 			"props": [
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
@@ -2394,13 +2394,13 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"header","params":[]},
-				{"name":"notices","params":[]},
-				{"name":"bar","params":[]},
-				{"name":"sidebar","params":[]},
-				{"name":"aside","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"default","description":"La `<UIPage>` de cada página, con el artículo.","params":[]},
+				{"name":"header","description":"La cabecera del sitio.","params":[]},
+				{"name":"notices","description":"Avisos bajo la cabecera.","params":[]},
+				{"name":"bar","description":"La barra que se ve por debajo de 54rem, donde `sidebar` se oculta.","params":[]},
+				{"name":"sidebar","description":"La columna de navegación, normalmente un `<UINavigationTree>`.","params":[]},
+				{"name":"aside","description":"La columna del índice, normalmente un `<UITableOfContents>`.","params":[]},
+				{"name":"footer","description":"El pie, bajo las columnas.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -2419,7 +2419,7 @@
 			"group": "structure",
 			"summary": "Sales page shell without navigation: full-bleed content, sticky action bar, footer",
 			"since": "1.16.0",
-			"notes": "Props de `<UILayoutLanding>`, el armazón de una página de venta o de publicidad, a todo el ancho de la ventana. No tiene cabecera ni navegación, para que nada saque a quien la lee de su única acción: el contenido va a sangre, con un enlace para saltar a él, y la zona `footer` queda abajo aunque la página sea corta. Para una web con su barra de navegación, también sobre un hero, está `<UILayoutDefault>`.\n\nEl snippet `action` es la acción de la página en una barra que se queda al pie de la ventana y, al final, descansa sobre el pie. El contenido es la `<UIPage>` de la página, que pinta el único `<main>`, y no tiene ancho máximo ni relleno: cada sección decide el suyo con `<UISection>`. La zona `footer` es un `<div>`: el landmark lo pone lo que lleva dentro, como `<UIFooter>`.\n\nLos demás atributos, como `lang` y `dir`, llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `main` (la zona del contenido), `action` y `footer`.",
+			"notes": "El armazón de una página de venta o de publicidad, a todo el ancho. No tiene cabecera ni navegación, para que nada aparte de la única acción; para una web con barra de navegación, también sobre un hero, `<UILayoutDefault>`.\n\nEl contenido es la `<UIPage>` de la página y va a sangre: cada `<UISection>` decide su ancho. El snippet `action` queda al pie de la ventana y, al final de la página, descansa sobre el pie. Los demás atributos, como `lang` y `dir`, llegan a la raíz.\n\n**Accesibilidad.** Lleva un enlace para saltar al contenido y el único `<main>` lo pinta `<UIPage>`. El `footer` es un `<div>`: el landmark lo pone lo que lleva dentro, como `<UIFooter>`.",
 			"attributes": true,
 			"props": [
 				{"name":"mainId","type":"string","description":"`id` de la `<UIPage>` de cada página, destino del enlace para saltar; `\"contenido\"` por defecto.","default":"contenido","control":"text"},
@@ -2575,7 +2575,7 @@
 			"summary": "Markdown editor, module `@meekojs/ui/editor`",
 			"since": "1.8.0",
 			"module": "@meekojs/ui/editor",
-			"notes": "Props de `<UIMarkdownEditor>`. El texto va en `model` y el modo en `model:mode`. `ui` añade clases a los slots de su marco: `base`, `bar`, `label`, `tools`, `modes`, `mode` (cada botón), `notice`, `surface`, `marker`, `markerText`, `markerLine`, `host` (donde se monta Crepe) y `code` (el área de texto). El contenido de Crepe se viste con CSS bajo la clase `ui-markdown-editor` de la raíz.",
+			"notes": "Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.\n\nNo está en el módulo principal: registra `@meekojs/ui/editor/module` e instala sus dependencias opcionales, como `@milkdown/crepe`. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.\n\nEl modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se insertan.\n\n**Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El modo se elige con dos botones con `aria-pressed`.",
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre accesible y etiqueta visible del editor.","required":true,"control":"text"},
@@ -2591,7 +2591,7 @@
 				{"name":"model:mode","type":"UIMarkdownEditorMode","default":"visual","control":"select","options":["code","visual"]}
 			],
 			"snippets": [
-				{"name":"tools","params":[]}
+				{"name":"tools","description":"Controles propios en la barra del editor, entre la etiqueta y los botones de modo.","params":[]}
 			],
 			"events": [],
 			"parts": [

@@ -3,12 +3,14 @@ import type { ElementAttributes } from '@meekojs/meeko'
 import type { UIPartProps } from '../../../types/theme'
 
 /**
- * Props de `<UILayoutDocs>`, el armazón de una documentación: un enlace para saltar al contenido, la navegación, el
- * artículo y su índice. El contenido es la `<UIPage>` de cada página, que pinta el único `<main>`. Sus snippets son
- * `header`, `notices` (avisos bajo la cabecera), `bar`, `sidebar`, `aside` y `footer`. `sidebar` y `aside` se ocultan en
- * pantallas estrechas: `bar` es la barra que entonces lleva el `<UIDrawer>`. Los demás atributos, como `lang` y `dir`,
- * llegan a la raíz. `ui` añade clases a sus slots: `base`, `skip`, `notices`, `bar`, `body`, `sidebar`, `main` (la
- * columna del artículo) y `aside`.
+ * El armazón de una documentación: la navegación, el artículo y su índice, en columnas. Para un blog, `<UILayoutBlog>`.
+ *
+ * El contenido es la `<UIPage>` de cada página. Por debajo de 75rem se oculta `aside`, y por debajo de 54rem,
+ * `sidebar`: ahí se ve `bar`, una barra fija para el botón de un `<UIDrawer>` con la navegación. Los demás atributos,
+ * como `lang` y `dir`, llegan a la raíz.
+ *
+ * **Accesibilidad.** Lleva un enlace para saltar al contenido, el único `<main>` lo pinta `<UIPage>` y el índice va en
+ * un `<aside>`. La columna de `sidebar` es un `<div>`: pon dentro una navegación, como `<UINavigationTree>`.
  *
  * @since 2.0.0
  * @example

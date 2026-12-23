@@ -17,7 +17,10 @@
 
 	const mode = defineModel<UIMarkdownEditorMode>('mode', { default: 'visual' })
 
-	const snippets = defineSnippets<{ tools?: [] }>()
+	const snippets = defineSnippets<{
+		/** Controles propios en la barra del editor, entre la etiqueta y los botones de modo. */
+		tools?: []
+	}>()
 
 	const host = useElementRef('host')
 

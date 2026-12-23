@@ -16,33 +16,19 @@ export type UILayoutAuthVariant = 'plain' | 'card'
 export type UILayoutAuthAlign = 'start' | 'center'
 
 /**
- * Props de `<UILayoutAuth>`, el armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña,
- * verificación y un onboarding de un paso. La página mide al menos la altura de la ventana y tiene el contenido
- * (la `<UIPage>` de cada página, que pinta el único `<main>`, con un enlace para saltar a ella) centrado, en vertical y en
- * horizontal, en una columna estrecha; si el formulario es más alto que la ventana, la columna crece y la página se
- * desplaza.
+ * El armazón de las pantallas de acceso: iniciar sesión, registro, recuperar la contraseña o un primer paso de
+ * bienvenida. Centra el formulario en una columna estrecha, a toda la altura de la ventana; para una web con cabecera y
+ * pie, `<UILayoutDefault>`.
  *
- * Los snippets son `brand` (la marca sobre el formulario), `heading` (un texto común a
- * todas las pantallas; el título de cada una va en su `<UIPage>`), el snippet por defecto (la `<UIPage>` con el formulario), `footer` (bajo el formulario: el
- * enlace a registro o a iniciar sesión, los términos), `header` (una franja arriba de la columna, por ejemplo
- * «Volver al sitio» y el selector de idioma o de tema; sin landmark propio) y `aside` (sólo con `layout="split"`). El
- * orden del documento es cabecera, marca, encabezado, formulario, pie y panel, sea cual sea `asideSide`.
+ * El formulario es la `<UIPage>` de cada página. Con `layout="split"` y el snippet `aside`, desde 75rem la pantalla son
+ * dos mitades; por debajo el panel se oculta. `asideSide` cambia su lado, no el orden del documento, y `variant="card"`
+ * pone el formulario en una tarjeta.
  *
- * Con `layout="split"`, desde el punto de ruptura `desktop` la página son dos mitades a toda la altura: el formulario
- * centrado en la suya y, en la otra, el `<aside>` (una imagen, una cita, las ventajas del producto), que queda fijo a la
- * altura de la ventana si el formulario es más alto. Por debajo de `desktop` el panel se oculta y la pantalla es la de
- * `centered`. `asideSide` elige el lado del panel (`end` por defecto) sin cambiar el orden del documento.
+ * El ancho de la columna es `--ui-layout-auth-width` (26rem) o, con `width`, el de `<UIContainer>`. Los demás
+ * atributos, como `lang` y `dir`, llegan a la raíz.
  *
- * `variant="card"` pone la marca, el encabezado y el formulario sobre la superficie de una `<UICard>` (su receta,
- * `cardTheme`) y el fondo de la página en la superficie tenue de `<UISection variant="muted">`; el pie queda fuera de la
- * tarjeta, debajo. `width` es el ancho máximo de la columna del formulario, con los pasos de `<UIContainer>` (el menor,
- * `sm`, mide 40rem); sin él es la variable `--ui-layout-auth-width`, de 26rem por defecto, que una aplicación puede
- * declarar. `gutter` es el margen lateral mínimo y `align` la alineación de la marca, el encabezado y el pie.
- *
- * `mainId` y `skipLabel` son los de `<UILayoutDefault>`. Los demás atributos, como `lang` y `dir`, llegan a
- * la raíz. `ui` añade clases a sus slots: `base`, `skip`, `header`, `main`, `column` (la columna del formulario),
- * `panel` (lo que agrupa marca, encabezado y formulario: la tarjeta con `variant="card"`), `brand`, `heading`,
- * `content`, `footer` y `aside`.
+ * **Accesibilidad.** Lleva un enlace para saltar al contenido, y el único `<main>` lo pinta `<UIPage>`. La franja
+ * `header` no es un landmark, y `aside` es un `<aside>`.
  *
  * @since 1.16.0
  * @example
@@ -61,11 +47,17 @@ export type UILayoutAuthProps = Omit<ElementAttributes<'div'>, 'class'> &
 	UIPartProps<
 		'base' | 'skip' | 'body' | 'column' | 'header' | 'main' | 'panel' | 'brand' | 'heading' | 'content' | 'footer' | 'aside',
 		{
-			/** Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde `desktop`, con el snippet `aside`); `"centered"` por defecto. */
+			/**
+			 * Disposición: `centered` (el formulario en la ventana) o `split` (dos mitades desde 75rem, con el snippet
+			 * `aside`); `"centered"` por defecto.
+			 */
 			readonly layout?: UILayoutAuthLayout
 			/** Lado del panel `aside` con `layout="split"`: `start` o `end`; `"end"` por defecto. Sólo cambia las columnas, no el orden del documento. */
 			readonly asideSide?: UILayoutAuthAsideSide
-			/** Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `"plain"` por defecto. */
+			/**
+			 * Superficie del formulario: `plain` o `card` (una tarjeta sobre un fondo tenue, con el pie fuera); `"plain"`
+			 * por defecto.
+			 */
 			readonly variant?: UILayoutAuthVariant
 			/** Ancho máximo de la columna del formulario, el de `<UIContainer>`; sin él, `--ui-layout-auth-width` (26rem). */
 			readonly width?: UIContainerSize
