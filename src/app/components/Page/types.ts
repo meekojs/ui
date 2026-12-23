@@ -9,9 +9,14 @@ import type { UIPartProps } from '../../types/theme'
 export type UIPageTag = 'main' | 'div'
 
 /**
- * Props de `<UIPage>`, la raíz de cada página de `app/pages`: pinta el único `<main>` del documento, enfocable, y es
- * el destino del enlace para saltar al contenido que pintan los `UILayout*`. No fija ancho ni márgenes: los pone
- * `<UIContainer>` o `<UISection>` dentro. Los demás atributos, como `lang`, llegan al elemento.
+ * La raíz de cada página de `app/pages`: pinta el `<main>` del documento. No fija ancho ni márgenes; los ponen
+ * `<UIContainer>` o `<UISection>` dentro.
+ *
+ * Su `id` es el destino del enlace para saltar al contenido que pintan los `UILayout*`. Con `fill` ocupa la altura que
+ * deja el layout. Los demás atributos, como `lang`, llegan al elemento.
+ *
+ * **Accesibilidad.** Debe haber un solo `<main>` por documento: en una página que se muestra dentro de otra usa
+ * `as="div"`. Puede recibir el foco (`tabindex="-1"`) para que el salto funcione.
  *
  * @since 2.0.0
  * @example

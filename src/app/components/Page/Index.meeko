@@ -10,7 +10,7 @@
 
 	const theme = uiTheme('page', () => ({ class: ownClass, ui: ownUi }))
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{ /** El contenido de la página. */ default: [] }>()
 </script>
 
 <template>

@@ -2886,14 +2886,14 @@
 			"group": "navigation",
 			"summary": "Tabs that are links",
 			"since": "1.8.0",
-			"notes": "Props de `<UINavigationTabs>`: enlaces entre páginas con aspecto de pestañas, con `aria-current` y un indicador que se desplaza con CSS. Son navegación, no un `tablist`: cada uno lleva a otra URL. `layout=\"segmented\"` da a la fila la forma de un `<UIRadioGroup layout=\"segmented\">`, para filtros en la URL, sin indicador: varias filas conviven en una página sin repetir su View Transition. El evento `select` recibe el clic y la pestaña; `event.preventDefault()` cancela la navegación. `ui` añade clases a sus slots: `base`, `link` e `indicator`.",
+			"notes": "Enlaces entre las secciones de una zona, con aspecto de pestañas: cada uno lleva a otra URL. Para cambiar de vista sin salir de la página, `UITabs`; para elegir una opción en un formulario, `<UIRadioGroup layout=\"segmented\">` o `UISegmentedControl`.\n\n`layout=\"underline\"` es una fila subrayada con un indicador que se desplaza con CSS; donde no hay anchor positioning, el enlace actual se marca solo. `layout=\"segmented\"` da a la fila forma de control segmentado, para filtros en la URL, sin indicador, así que varias filas conviven sin repetir su View Transition. En una pantalla estrecha la fila se desplaza en horizontal. El evento `select` permite filtrar sin navegar con `event.preventDefault()`.\n\n**Accesibilidad.** Es un `<nav>` con enlaces, no un `tablist`: se recorre con el tabulador. Su nombre es `label` o, sin él, el de los mensajes de UI. El enlace actual lleva `aria-current=\"page\"` y el contador forma parte del nombre del enlace.",
 			"attributes": false,
 			"props": [
-				{"name":"items","type":"readonly UINavigationTabsItem[]","description":"Enlaces.","required":true,"control":"none"},
+				{"name":"items","type":"readonly UINavigationTabsItem[]","description":"Los enlaces, en orden: cada uno con su `label`, su destino (`to` o `href`) y, si quieres, un contador (`badge`).","required":true,"control":"none"},
 				{"name":"layout","type":"underline | segmented","description":"Disposición: una fila subrayada (`underline`, por defecto) o un control segmentado (`segmented`).","default":"underline","since":"1.12.0","control":"select","options":["underline","segmented"]},
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio de la pista de `layout=\"segmented\"`, de `none` a `full`, que heredan los enlaces; `\"lg\"` por defecto.","default":"lg","since":"1.18.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
-				{"name":"current","type":"string","description":"Ruta actual, para marcar el enlace con `aria-current=\"page\"`.","control":"text"},
-				{"name":"label","type":"string","description":"`aria-label` de la navegación.","control":"text"},
+				{"name":"current","type":"string","description":"Ruta actual, para marcar con `aria-current=\"page\"` el enlace con ese `href`; los enlaces con `to` siguen la ruta activa.","control":"text"},
+				{"name":"label","type":"string","description":"Nombre accesible de la navegación (`aria-label`), en lugar del de los mensajes de UI.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
@@ -2947,7 +2947,7 @@
 			"group": "forms",
 			"summary": "Native number input with decrease/increase buttons; `model` is `number | null` (`string` with `modelAs=\"string\"`)",
 			"since": "1.16.0",
-			"notes": "Props de `<UINumberInput>`, un campo numérico con botones para disminuir y aumentar. Es un `<input type=\"number\">` nativo (se envía con `name`, valida `min`, `max`, `step` y `required`, y las flechas del teclado cambian su valor en `step`) con dos botones al final del campo. A diferencia del `model` de `<UIInput type=\"number\">`, que es el texto del control, el valor es un `number`, o `null` si el campo está vacío o a medio escribir («-», «1e»), y se enlaza con `model`; con `modelAs=\"string\"` el modelo (y el campo de `useForm`) es la cadena del número y `\"\"` es el campo vacío, para un valor guardado como texto sin convertirlo en cada cambio. Los botones no entran en el orden del tabulador (el campo ya se maneja con el teclado), no quitan el foco del campo al pulsarlos con un puntero preciso, se desactivan al llegar a `min` o `max`, y esperan invisibles hasta hidratar porque sin JavaScript no podrían hacer nada. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id`, el `name`, el valor, `aria-invalid` y `aria-describedby`. Su aspecto es el de `<UIInput>` (`variant`, `color`, `size` y `radius`), así que mide lo mismo que un `<UIInput>` del mismo tamaño y también va dentro de `<UIInputGroup>`. `class` llega al `<input>`; `ui` añade clases a sus partes: `base` (la caja, para el ancho), `input`, `stepper` (la pareja de botones) y `button`.",
+			"notes": "Campo para una cantidad, con botones para disminuir y aumentar. Para un número que no se ajusta de uno en uno, como un teléfono o un código, `UIInput` o `UIInputOTP`; para elegir en un rango a ojo, `UISlider`.\n\nA diferencia de `<UIInput type=\"number\">`, el valor es un `number`, o `null` con el campo vacío o a medio escribir («-», «1e»); con `modelAs=\"string\"` es el texto del número y `\"\"` el campo vacío. Se envía con `name` y valida `min`, `max`, `step` y `required`. Los botones se desactivan en los límites y esperan invisibles hasta hidratar. Dentro de `<UIField>` o con `useForm` funciona como `<UIInput>`, con su mismo aspecto, y también va dentro de `<UIInputGroup>`. `class` llega al `<input>`; para el ancho de la caja, `ui.base`.\n\n**Accesibilidad.** Es un `<input type=\"number\">` nativo: las flechas cambian su valor en `step`. Los botones tienen nombre pero quedan fuera del tabulador, y no le quitan el foco al campo. La etiqueta la pones tú.",
 			"attributes": true,
 			"props": [
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Alto del campo y lado de los botones, de `xs` a `xl`, como en `<UIInput>`; `\"md\"` por defecto.","default":"md","control":"select","options":["xs","sm","md","lg","xl"]},
@@ -2984,7 +2984,7 @@
 			"group": "structure",
 			"summary": "Root of each page in `app/pages`: the only `<main>`, target of the skip link of the layouts",
 			"since": "1.8.0",
-			"notes": "Props de `<UIPage>`, la raíz de cada página de `app/pages`: pinta el único `<main>` del documento, enfocable, y es el destino del enlace para saltar al contenido que pintan los `UILayout*`. No fija ancho ni márgenes: los pone `<UIContainer>` o `<UISection>` dentro. Los demás atributos, como `lang`, llegan al elemento.",
+			"notes": "La raíz de cada página de `app/pages`: pinta el `<main>` del documento. No fija ancho ni márgenes; los ponen `<UIContainer>` o `<UISection>` dentro.\n\nSu `id` es el destino del enlace para saltar al contenido que pintan los `UILayout*`. Con `fill` ocupa la altura que deja el layout. Los demás atributos, como `lang`, llegan al elemento.\n\n**Accesibilidad.** Debe haber un solo `<main>` por documento: en una página que se muestra dentro de otra usa `as=\"div\"`. Puede recibir el foco (`tabindex=\"-1\"`) para que el salto funcione.",
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"div | main","description":"Etiqueta: `main`, o `div` si la página se muestra dentro de otra que ya tiene su `<main>`; `\"main\"` por defecto.","default":"main","since":"1.15.0","control":"select","options":["div","main"]},
@@ -3029,21 +3029,21 @@
 			"group": "structure",
 			"summary": "Page title block",
 			"since": "1.8.0",
-			"notes": "Props de `<UIPageHeader>`, el encabezado con el único `<h1>` de una página. Sus snippets son `title`, `breadcrumb`, `actions` y `default`, éste bajo la descripción. `title` permite títulos con marcado, como los de una portada traducida. `ui` añade clases a sus slots: `base`, `row`, `text`, `title`, `description` y `actions`. Los demás atributos (`id`, `data-*`, `lang`…) llegan a la raíz.",
+			"notes": "Encabezado de una página, con su título, descripción, ruta de migas y acciones. Para el encabezado de una sección dentro de la página, `UISectionHeader`.\n\n`layout` elige `docs`, con una línea bajo la descripción; `dashboard`, compacto; o `landing`, con el título grande de una portada. Los demás atributos (`id`, `data-*`, `lang`…) llegan a la raíz.\n\n**Accesibilidad.** Pinta un `<header>` con el `<h1>` de la página: usa uno solo. `headingId` pone un `id` al título para nombrar con él una región.",
 			"attributes": true,
 			"props": [
-				{"name":"title","type":"string","description":"Título de la página; puede sustituirse por el snippet `title`.","control":"text"},
-				{"name":"headingId","type":"string","description":"Identificador del título, para enlazarlo con aria-labelledby.","since":"1.10.0","control":"text"},
+				{"name":"title","type":"string","description":"El texto del `<h1>`; para un título con marcado, el snippet `title`, que lo sustituye.","control":"text"},
+				{"name":"headingId","type":"string","description":"`id` del `<h1>`, para enlazarlo con `aria-labelledby`.","since":"1.10.0","control":"text"},
 				{"name":"description","type":"string","description":"Texto bajo el título.","control":"text"},
 				{"name":"layout","type":"docs | dashboard | landing","description":"Disposición de la página, que fija el tamaño del título y el borde; `\"docs\"` por defecto.","default":"docs","control":"select","options":["docs","dashboard","landing"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"title","params":[]},
-				{"name":"breadcrumb","params":[]},
-				{"name":"actions","params":[]}
+				{"name":"default","description":"Contenido libre al final del encabezado, bajo la descripción y las acciones.","params":[]},
+				{"name":"title","description":"Dentro del `<h1>`, en lugar de `title`: un título con marcado.","params":[]},
+				{"name":"breadcrumb","description":"Encima del título: la ruta de migas, normalmente `<UIBreadcrumb>`.","params":[]},
+				{"name":"actions","description":"Junto al título y la descripción: los botones de la página.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -3060,14 +3060,14 @@
 			"group": "navigation",
 			"summary": "Previous / next links",
 			"since": "1.8.0",
-			"notes": "Props de `<UIPageNavigation>`: los enlaces a la página anterior y a la siguiente de un documento. Para una lista larga, `<UIPagination>`. `ui` añade clases a sus slots: `base`, `link`, `hint` (el texto sobre el enlace), `label` e `icon`.",
+			"notes": "Los enlaces a la página anterior y a la siguiente de un documento o de un curso, al final del contenido. Para recorrer una lista larga por páginas, `<UIPagination>`.\n\nSin `previous` ni `next` no pinta nada. Los enlaces llevan `rel=\"prev\"` y `rel=\"next\"` salvo que traigan otro, y el bloque queda fuera del índice de Pagefind. Funciona sin JavaScript.\n\n**Accesibilidad.** Es un `<nav>` llamado `label` o, sin él, el de los mensajes de UI. El nombre de cada enlace incluye el texto «anterior» o «siguiente» y el de la página.",
 			"attributes": false,
 			"props": [
-				{"name":"previous","type":"UINavigationLink","description":"Página anterior.","control":"none"},
-				{"name":"next","type":"UINavigationLink","description":"Página siguiente.","control":"none"},
-				{"name":"label","type":"string","description":"`aria-label` de la navegación.","control":"text"},
-				{"name":"previousLabel","type":"string","description":"Texto sobre el enlace anterior.","control":"text"},
-				{"name":"nextLabel","type":"string","description":"Texto sobre el enlace siguiente.","control":"text"},
+				{"name":"previous","type":"UINavigationLink","description":"La página anterior: su `label` y su destino (`to` o `href`).","control":"none"},
+				{"name":"next","type":"UINavigationLink","description":"La página siguiente: su `label` y su destino (`to` o `href`).","control":"none"},
+				{"name":"label","type":"string","description":"Nombre accesible de la navegación (`aria-label`), en lugar del de los mensajes de UI.","control":"text"},
+				{"name":"previousLabel","type":"string","description":"Texto pequeño sobre el enlace anterior, en lugar del de los mensajes de UI.","control":"text"},
+				{"name":"nextLabel","type":"string","description":"Texto pequeño sobre el enlace siguiente, en lugar del de los mensajes de UI.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
@@ -3086,7 +3086,7 @@
 			"group": "navigation",
 			"summary": "Pages or load-more",
 			"since": "1.8.0",
-			"notes": "Props de `<UIPagination>`. Tiene dos modos:\n\n- **Cargar más** (por defecto): recuento de una lista y acción de cargar más, con estado ocupado. Sin `moreLink` emite `loadMore`; con él es un enlace, que funciona sin JavaScript (un cursor en la URL).\n- **Numerado**, con `pageCount` o `pageSize`: página anterior y siguiente, los números con elipsis y, con `edges`, la primera y la última. La página actual va en el modelo `page` (`model:page`) y cada cambio emite `change`; con `pageLink`, las páginas son enlaces, que funcionan sin JavaScript.\n\n`ui` añade clases a sus slots: `base`, `count`, `action`, `list`, `item`, `page`, `control`, `icon` y `ellipsis`.",
+			"notes": "Recorre una lista larga: cargando más o por páginas numeradas. Para ir a la página anterior y siguiente de un documento, `UIPageNavigation`.\n\nPor defecto es **cargar más**: el recuento y una acción que emite `loadMore` o, con `moreLink`, es un enlace que funciona sin JavaScript (un cursor en la URL). Con `pageCount` o `pageSize` es **numerada**: anterior, siguiente, los números con elipsis y, con `edges`, la primera y la última. La página va en el modelo `page` (`model:page`) y cada cambio emite `change`; con `pageLink` las páginas son enlaces, que navegan sin JavaScript. No guarda nada en la URL por su cuenta.\n\nSi `total` se reduce y la página queda fuera, el modelo pasa a la última. Sin recuento, acción, páginas ni snippet no pinta nada.\n\n**Accesibilidad.** Es un `<nav>` llamado `label` o el de los mensajes de UI. El recuento es un `role=\"status\"`, la página actual lleva `aria-current=\"page\"` y con `busy` los controles conservan el foco. Se recorre con el tabulador, y si el botón pulsado va a desactivarse, el foco pasa a su vecino.",
 			"attributes": false,
 			"props": [
 				{"name":"shown","type":"number","description":"Elementos visibles.","control":"number"},
@@ -3113,8 +3113,8 @@
 				{"name":"default","params":[]}
 			],
 			"events": [
-				{"name":"loadMore","params":[]},
-				{"name":"change","params":["page"],"since":"1.10.0"}
+				{"name":"loadMore","description":"Al pulsar la acción de cargar más sin `moreLink` y sin `busy`; la aplicación carga y actualiza `shown`.","params":[]},
+				{"name":"change","description":"Cuando cambia la página del modo numerado, por un botón o porque `total` la deja fuera; lleva el número.","params":["page"],"since":"1.10.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-pagination"},
@@ -3133,7 +3133,7 @@
 			"group": "feedback",
 			"summary": "Anchored popover",
 			"since": "1.8.0",
-			"notes": "Props de la etiqueta propia `<UIPopover>`: un contenido en la capa superior (`popover`), anclado a su disparador con *CSS anchor positioning*; un navegador que no lo tenga lo abre sin anclar. El contenido es una superficie elevada (`ui-surface-raised`): lo que lleva dentro toma sus colores y no los de la página ni los de la superficie donde se abrió. El modelo por defecto (`model=\"open\"`) es la señal de apertura. Se autoimporta en `app/` como el resto de tipos de las etiquetas.",
+			"notes": "Contenido flotante anclado a un disparador, en la capa superior (`popover`): un menú, un panel de filtros o una ayuda. Ya montados hay `UIMenu` para menús de datos, `UITooltip` para una ayuda breve y `UIHoverCard` para una vista previa.\n\nEl contenido es una superficie elevada: lo que lleva dentro toma sus colores y no los de la página. Se ancla con *CSS anchor positioning*; un navegador que no lo tenga lo abre sin anclar. Con `mode=\"auto\"` y `\"manual\"` el botón lo abre sin JavaScript. El modelo (`model=\"open\"`) es la señal de apertura, y un `ref:` expone `show()`, `hide()` y `toggle()`.\n\n**Accesibilidad.** `role` elige el patrón: `menu` (flechas, `Inicio`, `Fin`, búsqueda por letras, y `Tab` lo cierra), `dialog` o `tooltip`. `Esc` lo cierra. Un menú o un diálogo sin `label` se nombran con el disparador, y un disparador de sólo icono necesita su `aria-label`.",
 			"attributes": false,
 			"props": [
 				{"name":"mode","type":"auto | hint | manual","description":"`\"auto\"` (por defecto), `\"manual\"` o `\"hint\"`; véase {@link PopoverMode}.","default":"auto","control":"select","options":["auto","hint","manual"]},
@@ -3164,8 +3164,8 @@
 				{"name":"error","description":"Lo que se pinta cuando el contenido no se pudo cargar, con el error y `retry`, que vuelve a cargarlo; sin él, un aviso con «Reintentar».","params":["error","retry"],"since":"2.2.0"}
 			],
 			"events": [
-				{"name":"toggle","params":["event"]},
-				{"name":"close","params":[],"since":"1.18.0"}
+				{"name":"toggle","description":"Cada vez que el contenido se abre o se cierra, por el usuario o por el modelo; lleva `{ open }`.","params":["event"]},
+				{"name":"close","description":"Cada vez que el contenido se cierra, después de `toggle`.","params":[],"since":"1.18.0"}
 			],
 			"parts": [
 				{"name":"base"},

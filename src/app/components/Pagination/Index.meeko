@@ -32,11 +32,16 @@
 
 	const theme = uiTheme('pagination', () => props)
 
-	const emit = defineEmits<{ loadMore: []; change: [page: number] }>()
+	const emit = defineEmits<{
+		/** Al pulsar la acción de cargar más sin `moreLink` y sin `busy`; la aplicación carga y actualiza `shown`. */
+		loadMore: []
+		/** Cuando cambia la página del modo numerado, por un botón o porque `total` la deja fuera; lleva el número. */
+		change: [page: number]
+	}>()
 
 	const page = defineModel<number>('page', { default: 1 })
 
-	const snippets = defineSnippets<{ default?: [] }>()
+	const snippets = defineSnippets<{ /** Contenido propio entre el recuento y los controles. */ default?: [] }>()
 
 	const messages = uiMessages()
 	const text = messages.pagination
