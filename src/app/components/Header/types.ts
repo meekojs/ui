@@ -39,14 +39,19 @@ export type UIHeaderItem = UINavigationLink & {
 export type UIHeaderMenuMode = 'dropdown' | 'drawer'
 
 /**
- * Props de `<UIHeader>`: una barra de altura fija (`--ui-header-height`) con marca, enlaces y
- * acciones. En una pantalla estrecha los enlaces pasan a un menú nativo con `popover`, sin JavaScript
- * y sin mover la página, o, con `menuMode="drawer"`, a un panel modal. Sus snippets son `brand`, `nav`, `actions`, `menu` e `icon` (el icono de un
- * enlace, con el enlace y si se pinta en el menú). `ui` añade clases a sus slots: `base`, `bar`, `nav`,
- * `link` (cada enlace de la barra y del menú), `actions`, `toggle`, `menu` y `menuNav`, y, con `menuMode="drawer"`,
- * los del panel: `menuHeading`, `menuTitle`, `menuClose` y `menuBody`. Desde `1.16`, los
- * demás atributos (`id`, `data-*`, `aria-*`…) llegan al `<header>`: `data-theme="dark"` hace de la barra y de
- * su menú una isla del tema oscuro.
+ * La cabecera de una web: una barra de alto fijo (`--ui-header-height`) con la marca, los enlaces y las acciones. Para
+ * la navegación de una aplicación, `<UISidebar>`.
+ *
+ * Por debajo de 48rem los enlaces pasan a un menú que se abre sin JavaScript: un desplegable o, con
+ * `menuMode="drawer"`, un panel modal. Las acciones siguen en la barra. Si los enlaces no caben, se desplazan en
+ * horizontal.
+ *
+ * Los demás atributos (`id`, `data-*`, `aria-*`) llegan al `<header>`: `data-theme="dark"` hace de la barra y de su
+ * menú una isla del tema oscuro.
+ *
+ * **Accesibilidad.** Es un `<header>` con un `<nav>` llamado `label`, y el enlace actual lleva `aria-current="page"`.
+ * El botón del menú se llama `menuLabel`. El desplegable se cierra con `Esc` y al pulsar fuera, sin retener el foco; el
+ * panel lo retiene.
  *
  * @since 1.8.0
  * @example
@@ -60,15 +65,20 @@ export type UIHeaderProps = Omit<ElementAttributes<'header'>, 'class'> &
 	UIPartProps<
 		'base' | 'bar' | 'nav' | 'link' | 'actions' | 'toggle' | 'menu' | 'menuNav' | 'menuHeading' | 'menuTitle' | 'menuClose' | 'menuBody',
 		{
-			/** Marca; el snippet `brand` la sustituye. */
+			/**
+			 * La marca, al inicio de la barra: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.
+			 */
 			readonly brand?: UIBrand
 			/** Enlaces principales; el snippet `nav` los sustituye en pantallas anchas. */
 			readonly items?: readonly UIHeaderItem[]
 			/** Ruta actual, para marcar el enlace con `aria-current="page"`. */
 			readonly current?: string
-			/** `aria-label` de la navegación. */
+			/** Nombre accesible de la navegación (`aria-label`); por defecto, el de los mensajes de UI. */
 			readonly label?: string
-			/** `aria-label` del botón del menú en pantallas estrechas; con `menuMode="drawer"`, también el título del panel. */
+			/**
+			 * Nombre accesible del botón del menú y de su navegación y, con `menuMode="drawer"`, título del panel; por
+			 * defecto, el de los mensajes de UI.
+			 */
 			readonly menuLabel?: string
 			/**
 			 * Cómo se abre el menú de las pantallas estrechas: `"dropdown"` (por defecto) es un desplegable bajo la barra,

@@ -26,7 +26,17 @@
 
 	const theme = uiTheme('accountSwitcher', () => ({ class: ownClass, ui: ownUi }))
 
-	const emit = defineEmits<{ choose: [account: UIAccount]; create: []; load: [] }>()
+	const emit = defineEmits<{
+		/** Al elegir una cuenta distinta de la actual, con el panel ya cerrado; lleva la cuenta. */
+		choose: [account: UIAccount]
+		/** Al pulsar la acción de `createLabel`, con el panel ya cerrado. */
+		create: []
+		/**
+		 * Con `loadOnOpen`, al abrir el panel si no hay cuentas o la carga falló; y al pulsar el botón de reintentar del
+		 * error.
+		 */
+		load: []
+	}>()
 
 	const open = defineModel<boolean>('open', { default: false })
 

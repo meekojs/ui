@@ -18,7 +18,10 @@
 
 	const theme = uiTheme('localeSuggestion', () => props)
 
-	const emit = defineEmits<{ stay: [] }>()
+	const emit = defineEmits<{
+		/** Al pulsar el botón para seguir en el idioma actual; la aplicación lo oculta y guarda la elección. */
+		stay: []
+	}>()
 
 	const messages = uiMessages()
 	const textsOf = uiMessagesFor()

@@ -18,7 +18,16 @@
 
 	const theme = uiTheme('navigationTree', () => props)
 
-	const snippets = defineSnippets<{ item?: [item: UINavigationTreeItem, current: boolean]; icon?: [entry: UINavigationTreeGroup | UINavigationTreeItem]; empty?: [] }>()
+	const snippets = defineSnippets<{
+		/**
+		 * El interior de cada enlace, en lugar de su icono, su texto y su etiqueta; recibe el enlace y si es el actual.
+		 */
+		item?: [item: UINavigationTreeItem, current: boolean]
+		/** El icono de un grupo o de un enlace con `icon`, en lugar del trazo SVG; recibe el grupo o el enlace. */
+		icon?: [entry: UINavigationTreeGroup | UINavigationTreeItem]
+		/** Lo que se ve sin grupos, en lugar de `emptyText`. */
+		empty?: []
+	}>()
 
 	const text = uiMessages().navigationTree
 	const root = useElementRef('root')

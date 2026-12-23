@@ -53,12 +53,14 @@ export interface UIFooterGroup {
 }
 
 /**
- * Props de `<UIFooter>`: marca y descripción, columnas de enlaces (`groups`), una fila de enlaces
- * (`items`) y una línea legal. Sus snippets son `brand`, `about`, `actions`, `legal` e `icon` (el icono de
- * un enlace, con el enlace). `ui` añade clases a sus slots: `base`, `inner`, `about`, `actions`, `groups`,
- * `title`, `groupDescription`, `list`, `link` (cada enlace de las columnas y de la fila), `icon`, `legal`,
- * `legalText` (el contenido del snippet `legal`) y `legalNav`. Desde `1.16`, los demás atributos (`id`,
- * `data-*`, `aria-*`…) llegan al `<footer>`.
+ * El pie de una web: la marca y su descripción, columnas de enlaces (`groups`) y una fila final con la línea legal y
+ * más enlaces (`items`).
+ *
+ * Cada parte se pinta sólo si le das contenido. Por debajo de 48rem las dos zonas se apilan. Los demás atributos (`id`,
+ * `data-*`, `aria-*`) llegan al `<footer>`.
+ *
+ * **Accesibilidad.** Las columnas son un `<nav>` llamado `label` y la fila de `items`, otro llamado `legalLabel`: dos
+ * navegaciones necesitan nombres distintos.
  *
  * @since 1.8.0
  * @example
@@ -72,15 +74,19 @@ export type UIFooterProps = Omit<ElementAttributes<'footer'>, 'class'> &
 	UIPartProps<
 		'base' | 'inner' | 'about' | 'actions' | 'groups' | 'title' | 'groupDescription' | 'list' | 'link' | 'icon' | 'legal' | 'legalText' | 'legalNav',
 		{
-			/** Marca; el snippet `brand` la sustituye. */
+			/**
+			 * La marca, sobre la descripción: un enlace con su logotipo y su nombre. El snippet `brand` la sustituye.
+			 */
 			readonly brand?: UIBrand
 			/** Texto bajo la marca; el snippet `about` lo sustituye. */
 			readonly description?: string
-			/** Columnas de enlaces. */
+			/** Las columnas de enlaces, cada una con su `title`, sus `items` y, si quieres, una `description`. */
 			readonly groups?: readonly UIFooterGroup[]
 			/** Fila de enlaces, sin columnas. */
 			readonly items?: readonly UIFooterItem[]
-			/** `aria-label` de la navegación de las columnas. */
+			/**
+			 * Nombre accesible de la navegación de las columnas (`aria-label`); por defecto, el de los mensajes de UI.
+			 */
 			readonly label?: string
 			/**
 			 * `aria-label` de la fila de enlaces `items`, que es otra navegación y necesita su propio nombre. Por
@@ -102,7 +108,7 @@ export type UIFooterProps = Omit<ElementAttributes<'footer'>, 'class'> &
 			 * las clases de `ui.inner`.
 			 *
 			 * @since 1.16.0
-			 * @example `<UIFooter width="xl" gutter="none" bind:ui="{ inner: 'w-[calc(100%-2rem)]' }" />`
+			 * @example `<UIFooter width="xl" gutter="none" bind:ui="{ inner: 'site-footer-inner' }" />`
 			 */
 			readonly gutter?: UIContainerGutter
 			/** Clases adicionales del elemento raíz; equivale a `ui.base`. */
