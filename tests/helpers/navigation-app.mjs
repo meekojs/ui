@@ -331,7 +331,7 @@ export async function createNavigationApp(context) {
 
 <template>
 	<UISidebar label="Principal" bind:groups="groups">
-		<snippet name="footer"><div id="own" class="border-t-4">Ana</div></snippet>
+		<snippet name="footer"><UIFooter id="own" description="Ana" /></snippet>
 	</UISidebar>
 </template>
 `,

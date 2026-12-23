@@ -261,11 +261,11 @@ test('the navigation components work in a browser, with and without JavaScript',
 	await t.test('UILayoutDocs: the column of the aside is there before the aside, so the text does not move when it arrives', async () => {
 		const html = await (await globalThis.fetch(origin + '/aside')).text()
 		// The column of the aside is a class of the body, in its opening tag.
-		const mark = html.search(/<div[^>]*class="[^"]*--ui-page-aside-width/)
+		const mark = html.search(/<div[^>]*class="[^"]*ui-layout-docs__body--aside/)
 		assert.ok(mark >= 0, 'the opening tag carries the column')
 		assert.ok(mark < html.indexOf('<main'), 'before the text')
 		const dashboard = await (await globalThis.fetch(origin + '/dashboard')).text()
-		assert.equal(dashboard.includes('--ui-page-aside-width'), false, 'a page without an aside has no column for it')
+		assert.equal(dashboard.includes('ui-layout-docs__body--aside'), false, 'a page without an aside has no column for it')
 
 		// The document stops right before <aside>, as a long guide does on a slow network.
 		const split = html.indexOf('<aside')
@@ -319,7 +319,7 @@ test('the navigation components work in a browser, with and without JavaScript',
 		const state = () =>
 			page.evaluate(() => {
 				const body = globalThis.document.querySelector('main').parentElement.parentElement
-				return { mark: body.className.includes('--ui-page-aside-width'), aside: Boolean(body.querySelector(':scope > aside')), columns: globalThis.getComputedStyle(body).gridTemplateColumns.split(' ').length, main: Math.round(body.querySelector('main').getBoundingClientRect().width) }
+				return { mark: body.classList.contains('ui-layout-docs__body--aside'), aside: Boolean(body.querySelector(':scope > aside')), columns: globalThis.getComputedStyle(body).gridTemplateColumns.split(' ').length, main: Math.round(body.querySelector('main').getBoundingClientRect().width) }
 			})
 		const shown = await state()
 		assert.deepEqual([shown.mark, shown.aside, shown.columns], [true, true, 2])
