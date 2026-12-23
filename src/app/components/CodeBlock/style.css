@@ -64,6 +64,7 @@
 		border-radius: var(--ui-radius-sm);
 		background-color: transparent;
 		padding: var(--ui-space-0-5) var(--ui-space-2);
+		min-height: var(--ui-space-6);
 		font-weight: var(--ui-font-weight-medium);
 		font-size: var(--ui-font-size-xs);
 		line-height: var(--ui-line-height-normal);

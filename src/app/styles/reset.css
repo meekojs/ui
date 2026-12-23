@@ -117,6 +117,16 @@
 	}
 
 	/*
+	  Code and keys read from left to right in every language: inside a text that goes from right to left, the browser
+	  would move their brackets and signs. An element with its own `dir` keeps it.
+	*/
+
+	:is(code, kbd, samp, pre):not([dir]) {
+		direction: ltr;
+		unicode-bidi: isolate;
+	}
+
+	/*
 	  Add the correct font size in all browsers.
 	*/
 

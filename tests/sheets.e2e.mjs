@@ -65,3 +65,27 @@ test('the caption of a table starts where its cells do', async (context) => {
 	const starts = await page.locator('table').evaluateAll((tables) => tables.map((element) => ['caption', 'td'].map((name) => element.querySelector(`${name} span`).getBoundingClientRect().left)))
 	for (const [index, [caption, cell]] of starts.entries()) assert.equal(caption, cell, captions[index][0])
 })
+
+test('the code keeps its order in a page that goes from right to left', async (context) => {
+	const page = await openSheets(context, '<div dir="rtl"><pre class="ui-component ui-diff"><span class="ui-diff__line">/a</span></pre><p>x <code class="ui-component ui-code">/a</code> <code dir="rtl">/a</code></p></div>')
+	/** Whether the slash, the first character, is painted before the letter. */
+	const inOrder = await page.locator('.ui-diff__line, code').evaluateAll((elements) =>
+		elements.map((element) => {
+			const at = (start) => {
+				const range = globalThis.document.createRange()
+				range.setStart(element.firstChild, start)
+				range.setEnd(element.firstChild, start + 1)
+				return range.getBoundingClientRect().left
+			}
+			return at(0) < at(1)
+		}),
+	)
+	assert.deepEqual(inOrder, [true, true, false])
+})
+
+test('the edge of an index is one line, without gaps between its links', async (context) => {
+	const page = await openSheets(context, '<nav class="ui-component ui-table-of-contents"><ul class="ui-table-of-contents__list"><li><a class="ui-table-of-contents__link" href="#a">Uno</a></li><li><a class="ui-table-of-contents__link" href="#b">Dos</a></li></ul></nav>')
+	const [first, second] = await page.locator('a').evaluateAll((links) => links.map((link) => ({ top: link.getBoundingClientRect().top, bottom: link.getBoundingClientRect().bottom, radius: globalThis.getComputedStyle(link).borderStartStartRadius })))
+	assert.equal(first.bottom, second.top)
+	assert.equal(first.radius, '0px')
+})
