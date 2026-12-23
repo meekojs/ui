@@ -27,12 +27,15 @@ export interface CodeSnippets {
 }
 
 /**
- * Props de `<UICode>`, un fragmento de código dentro de un texto: un `<code>` para un nombre de archivo, un
- * identificador o un valor. Por defecto tiene los colores del código de UI, los del código en línea de `UIProse`; con
- * `color` pinta con un tono del catálogo y con `variant` elige fondo (`soft`), borde (`outline`) o sólo la familia
- * monoespaciada (`plain`). Su tamaño es relativo al del texto que lo rodea, así que sigue a un título o a un párrafo.
- * Para un bloque de código está `UICodeBlock`. Los demás atributos, como `id`, `title` o `lang`, llegan al `<code>`. Su
- * aspecto es la receta `codeTheme` de `@meekojs/ui/theme`.
+ * Fragmento de código dentro de un texto: un nombre de archivo, un identificador o un valor. Para un bloque de código,
+ * `UICodeBlock`.
+ *
+ * Por defecto tiene los colores del código en línea de `UIProse`; con `color` toma un tono del catálogo y `variant`
+ * elige fondo (`soft`), borde (`outline`) o sólo la familia monoespaciada (`plain`). Su tamaño es relativo al del texto
+ * que lo rodea, así que sigue a un título o a un párrafo. Los demás atributos, como `id`, `title` o `lang`, llegan al
+ * elemento.
+ *
+ * **Accesibilidad.** Es un `<code>` sin más: no es un control ni tiene nombre propio.
  *
  * @since 1.16.0
  * @example
@@ -51,6 +54,6 @@ export type UICodeProps = Omit<ElementAttributes<'code'>, 'class' | 'color'> & {
 	color?: UICodeColor
 	/** Tamaño: `inherit` (`--ui-prose-code-size` del texto que lo rodea, por defecto), `xs`, `sm` o `md`. */
 	size?: UICodeSize
-	/** Clases adicionales, fusionadas con Tailwind Merge: ganan a las de la receta. */
+	/** Clases adicionales del elemento: ganan a las del componente. */
 	class?: string
 }

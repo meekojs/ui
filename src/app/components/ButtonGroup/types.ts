@@ -1,17 +1,18 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
 /**
- * Props de `<UIButtonGroup>`, un `role="group"` que une sus hijos como una sola pieza: `<UIButton>`,
- * `<UIIconButton>`, `<UICopyButton>`, el disparador de un `<UIMenu>` o de un `<UIPopover>`, un `<UIInput>` o
- * cualquier `<button>` o `<input>`. Les quita el radio de los lados que se tocan, los solapa un píxel para que
- * compartan un solo borde y sube el que tiene el foco o el puntero por encima de sus vecinos; los hijos no saben que
- * están en un grupo y conservan sus propios `variant`, `color` y `size`. Un campo ocupa el ancho que dejan los
- * botones. Lo flotante de un `<UIMenu>` o de un `<UITooltip>`, que es hermano de su disparador, no cuenta como
- * hijo. Con `orientation="vertical"` los apila. Los tratamientos sin borde (`solid`, `soft`, `ghost`) quedarían
- * fundidos: `divided` dibuja una línea entre ellos. Un `<UISelect>` o un `<UICombobox>` no son hijos que se
- * puedan unir (su raíz es una caja que contiene el disparador); para un campo con complementos, `<UIInputGroup>`.
- * Dale un nombre con `label` o `labelledBy` cuando el grupo signifique algo (los botones de una misma acción);
- * un grupo sólo decorativo no lo necesita. Para botones que se pulsan y se sueltan, `<UIToggleGroup>`.
+ * Une varios botones, o un campo con sus botones, en una sola pieza: `<UIButton>`, `<UIIconButton>`, `<UICopyButton>`,
+ * el disparador de un `<UIMenu>` o de un `<UIPopover>`, un `<UIInput>` o cualquier `<button>` o `<input>`. Para botones
+ * que se quedan pulsados, `<UIToggleGroup>`; para un campo con complementos, `<UIInputGroup>`.
+ *
+ * Les quita el radio de los lados que se tocan y los solapa un píxel para que compartan borde, con el que tiene el foco o el puntero por encima de sus vecinos; cada hijo conserva su
+ * `variant`, `color` y `size`. Un campo ocupa el ancho que dejan los botones, y el panel de un menú o de un tooltip,
+ * hermano de su disparador, no cuenta como hijo. Los tratamientos sin borde (`solid`, `soft`, `ghost`) quedan fundidos:
+ * `divided` dibuja una línea entre ellos. Un `<UISelect>` o un `<UICombobox>` no se pueden unir así, porque su raíz es
+ * una caja que contiene el disparador.
+ *
+ * **Accesibilidad.** Es un `<div role="group">`. Dale un nombre con `label` o `labelledBy` cuando el grupo signifique
+ * algo; uno sólo decorativo no lo necesita. No añade teclado: cada hijo sigue siendo una parada del tabulador.
  *
  * @since 1.15.0
  * @example
@@ -31,7 +32,7 @@ export type UIButtonGroupProps = Omit<ElementAttributes<'div'>, 'aria-label' | '
 	readonly label?: string
 	/** `id` de un título visible que nombra al grupo: su `aria-labelledby`. */
 	readonly labelledBy?: string
-	/** Dirección: `horizontal` (por defecto) o `vertical`. */
+	/** Dirección en la que se unen los hijos: `horizontal` (por defecto), en fila, o `vertical`, apilados. */
 	readonly orientation?: 'horizontal' | 'vertical'
 	/** Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`); `false` por defecto. */
 	readonly divided?: boolean

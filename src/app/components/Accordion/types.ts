@@ -67,14 +67,18 @@ export interface AccordionSnippets {
 }
 
 /**
- * Props de `<UIAccordion>`, varias secciones plegables. Cada sección es un `<details>` nativo con su `<summary>`, como
- * `<UIDisclosure>` y con el mismo aspecto: se abre con el teclado y sin JavaScript, y su contenido está en el documento
- * aunque esté plegado. Por defecto es exclusivo: todos los `<details>` comparten el atributo `name`, así que el
- * navegador cierra el abierto cuando se abre otro; con `multiple` cada sección es independiente. El modelo `open`
- * (`model:open`) sigue al evento `toggle` de cada una: es el `value` abierto (`string | null`) o, con `multiple`, la lista
- * de los abiertos (`string[]`). `layout` elige filas separadas por líneas o dentro de una card. `ui` añade clases a
- * sus slots: `base`, `item`, `summary`, `title`, `icon` y `body`. Los demás atributos, como `id` o `aria-label`, llegan
+ * Varias secciones plegables en columna, para preguntas frecuentes, ajustes por bloques o detalles que no hacen falta
+ * de entrada. Para una sola sección, `UIDisclosure`, que tiene el mismo aspecto; para vistas que se sustituyen unas a
+ * otras, `UITabs`.
+ *
+ * Por defecto es exclusivo: todos los `<details>` comparten el atributo `name` y el navegador cierra el abierto cuando
+ * se abre otro. Se abre sin JavaScript y el contenido está en el HTML aunque esté plegado, salvo con `lazy`. El modelo
+ * `open` (`model:open`) sigue al evento `toggle` de cada sección. Los demás atributos, como `id` o `aria-label`, llegan
  * al elemento raíz.
+ *
+ * **Accesibilidad.** Cada sección es un `<details>` nativo cuyo `<summary>` es su título y su nombre accesible, y se
+ * abre con el teclado. Una sección `disabled` sale del orden de tabulación y lleva `aria-disabled`. El título es texto
+ * salvo que se indique `headingLevel`.
  *
  * @since 1.15.0
  * @example
@@ -89,7 +93,10 @@ export interface AccordionSnippets {
  */
 export type UIAccordionProps<Multiple extends boolean = false> = Omit<ElementAttributes<'div'>, 'class'> &
 	UIParts<'base' | 'item' | 'summary' | 'title' | 'icon' | 'body'> & {
-		/** Las secciones, en orden. */
+		/**
+		 * Las secciones, en el orden en que se pintan: cada una con su `value`, su `title` y, si no se puede abrir ni
+		 * cerrar, `disabled`.
+		 */
 		readonly items: readonly UIAccordionItem[]
 		/** Varias secciones abiertas a la vez; el modelo `open` pasa a ser la lista de las abiertas. `false` por defecto: sólo se abre una. */
 		readonly multiple?: Multiple

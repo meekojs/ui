@@ -9,7 +9,7 @@
 
 	const theme = uiTheme('badge', () => props)
 
-	const snippets = defineSnippets<{ default: [] }>()
+	const snippets = defineSnippets<{ /** El texto de la etiqueta, después del punto de `dot`. */ default: [] }>()
 </script>
 
 <template>

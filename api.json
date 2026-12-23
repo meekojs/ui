@@ -5,10 +5,10 @@
 			"group": "data",
 			"summary": "`<details>` sections",
 			"since": "1.15.0",
-			"notes": "Props de `<UIAccordion>`, varias secciones plegables. Cada sección es un `<details>` nativo con su `<summary>`, como `<UIDisclosure>` y con el mismo aspecto: se abre con el teclado y sin JavaScript, y su contenido está en el documento aunque esté plegado. Por defecto es exclusivo: todos los `<details>` comparten el atributo `name`, así que el navegador cierra el abierto cuando se abre otro; con `multiple` cada sección es independiente. El modelo `open` (`model:open`) sigue al evento `toggle` de cada una: es el `value` abierto (`string | null`) o, con `multiple`, la lista de los abiertos (`string[]`). `layout` elige filas separadas por líneas o dentro de una card. `ui` añade clases a sus slots: `base`, `item`, `summary`, `title`, `icon` y `body`. Los demás atributos, como `id` o `aria-label`, llegan al elemento raíz.",
+			"notes": "Varias secciones plegables en columna, para preguntas frecuentes, ajustes por bloques o detalles que no hacen falta de entrada. Para una sola sección, `UIDisclosure`, que tiene el mismo aspecto; para vistas que se sustituyen unas a otras, `UITabs`.\n\nPor defecto es exclusivo: todos los `<details>` comparten el atributo `name` y el navegador cierra el abierto cuando se abre otro. Se abre sin JavaScript y el contenido está en el HTML aunque esté plegado, salvo con `lazy`. El modelo `open` (`model:open`) sigue al evento `toggle` de cada sección. Los demás atributos, como `id` o `aria-label`, llegan al elemento raíz.\n\n**Accesibilidad.** Cada sección es un `<details>` nativo cuyo `<summary>` es su título y su nombre accesible, y se abre con el teclado. Una sección `disabled` sale del orden de tabulación y lleva `aria-disabled`. El título es texto salvo que se indique `headingLevel`.",
 			"attributes": true,
 			"props": [
-				{"name":"items","type":"readonly UIAccordionItem[]","description":"Las secciones, en orden.","required":true,"control":"none","shape":"{value, title, disabled?}[]"},
+				{"name":"items","type":"readonly UIAccordionItem[]","description":"Las secciones, en el orden en que se pintan: cada una con su `value`, su `title` y, si no se puede abrir ni cerrar, `disabled`.","required":true,"control":"none","shape":"{value, title, disabled?}[]"},
 				{"name":"multiple","type":"Multiple","description":"Varias secciones abiertas a la vez; el modelo `open` pasa a ser la lista de las abiertas. `false` por defecto: sólo se abre una.","default":"false","control":"boolean"},
 				{"name":"layout","type":"divided | card","description":"Disposición: `divided`, filas separadas por líneas, o `card`, dentro de una caja con borde; `\"divided\"` por defecto.","default":"divided","control":"select","options":["divided","card"]},
 				{"name":"headingLevel","type":"2 | 3 | 4 | 5 | 6","description":"Nivel del encabezado (`2` a `6`) que envuelve el título dentro del `<summary>`, para que cada sección aparezca en la lista de encabezados. Sin él, el título es texto: elige el nivel que sigue al de la sección donde está el acordeón.","control":"select","options":[2,3,4,5,6]},
@@ -90,16 +90,16 @@
 			"group": "feedback",
 			"summary": "Inline notice",
 			"since": "1.8.0",
-			"notes": "Aviso con acciones y cierre opcionales, con tratamiento (`variant`) y color (`color`). Sin ellas es `soft` y `neutral`, una superficie neutra con su borde. Un aviso con fondo (`soft`, `surface`, `solid`) es una superficie: su contenido (un `<UIButton color=\"auto\">`, un enlace) toma sus colores; `outline` toma los de la superficie en la que está.",
+			"notes": "Aviso que forma parte de la página, con icono, título, texto, acciones y cierre opcionales: una incidencia, una advertencia o el resultado de un formulario. Para un aviso que se va solo, `UIToast`; para una etiqueta de estado de una o dos palabras, `UIBadge`.\n\nSin `variant` ni `color` es `soft` y `neutral`, una superficie neutra con borde. Un aviso con fondo (`soft`, `surface`, `solid`) es una superficie: su contenido (un `<UIButton color=\"auto\">`, un enlace) toma sus colores; `outline` toma los de la superficie en la que está. Al cerrarlo desaparece sin guardar nada: si no debe volver a salir, recuérdalo en la app con el evento `dismiss`. El cierre necesita JavaScript.\n\n**Accesibilidad.** Pinta una `<section>` con `role=\"alert\"` si el color es `danger` y `role=\"note\"` en los demás casos; `role` lo cambia. El título es un párrafo, no un encabezado, y el icono queda oculto a los lectores de pantalla. Si el foco estaba dentro al cerrarlo, pasa a lo siguiente de la página que alcance el tabulador.",
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el aviso es un sólido de ese color, con el texto que más contraste le da. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: el aviso se pinta como `variant=\"solid\"` con el tono `tone-custom`.","since":"1.12.0","control":"text"},
 				{"name":"layout","type":"banner | box","description":"Disposición: `box`, una caja con borde y esquinas redondeadas, o `banner`, una franja de lado a lado con sólo el borde inferior, cuyo contenido (icono, texto y cierre) va en un contenedor del ancho de la página (`ui.container`); `\"box\"` por defecto.","default":"box","since":"2.2.0","control":"select","options":["banner","box"]},
-				{"name":"title","type":"string","description":"Título visible.","control":"text"},
+				{"name":"title","type":"string","description":"Título visible, sobre la descripción.","control":"text"},
 				{"name":"description","type":"string","description":"Contenido breve del aviso.","control":"text"},
-				{"name":"icon","type":"Snippet<[]>","description":"Snippet de icono decorativo, sin depender de una biblioteca.","control":"none"},
+				{"name":"icon","type":"Snippet<[]>","description":"Icono decorativo delante del texto, como snippet, sin depender de una biblioteca; si además hay un snippet `icon`, gana el snippet.","control":"none"},
 				{"name":"dismiss","type":"boolean","description":"Permite cerrar el aviso y emite `dismiss`.","control":"boolean"},
 				{"name":"closeLabel","type":"string","description":"Nombre accesible del cierre; usa los mensajes de UI por defecto.","control":"text"},
 				{"name":"role","type":"status | alert | note | none","description":"Semántica; el color `danger` usa alert y los demás note por defecto. `none`, dentro de una región viva que ya existía.","control":"select","options":["status","alert","note","none"]},
@@ -107,9 +107,9 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"icon","params":[]},
-				{"name":"actions","params":[]}
+				{"name":"default","description":"Contenido libre debajo del título y la descripción, antes de las acciones.","params":[]},
+				{"name":"icon","description":"Icono decorativo delante del texto; gana a la prop `icon`.","params":[]},
+				{"name":"actions","description":"Botones o enlaces del aviso, debajo de su contenido.","params":[]}
 			],
 			"events": [
 				{"name":"dismiss","params":[]}
@@ -147,7 +147,7 @@
 			"group": "structure",
 			"summary": "Fixed aspect-ratio box",
 			"since": "1.15.0",
-			"notes": "Props de `<UIAspectRatio>`, una caja con el `aspect-ratio` de CSS: su alto sigue a su ancho. La imagen, el vídeo o el iframe que lleva dentro llena la caja con `object-fit: cover`. No usa JavaScript. `ui` añade clases a su slot: `base`.",
+			"notes": "Caja cuyo alto sigue a su ancho en la proporción que indiques, para que una imagen, un vídeo o un iframe ocupen su sitio antes de cargar y la página no salte.\n\nUsa el `aspect-ratio` de CSS, así que funciona igual sin JavaScript. Lo que lleva dentro llena la caja con `object-fit: cover`: una imagen con otra proporción se recorta.\n\n**Accesibilidad.** Es un `<div>` sin papel ni nombre: el texto alternativo de la imagen o el `title` del iframe los pone el contenido.",
 			"attributes": false,
 			"props": [
 				{"name":"ratio","type":"number | `${number}/${number}`","description":"Proporción ancho/alto, como número (`1.5`) o como fracción (`\"16/9\"`); `\"16/9\"` por defecto.","default":"16/9","control":"number"},
@@ -288,7 +288,7 @@
 			"group": "actions",
 			"summary": "Avatar with fallback",
 			"since": "1.10.0",
-			"notes": "Props de `<UIAvatar>`, la imagen o las iniciales de una persona. Sin `src` pinta las iniciales de `name` (la primera letra de hasta dos palabras; de un correo, sólo la primera letra de lo que va antes de la `@`); sin nombre, el snippet `fallback` o el glifo de una persona. Si la imagen no carga, pasa a las iniciales al hidratar. El tamaño sale de los tokens `--ui-avatar-size-*`; el fondo y el texto, de la receta `avatarTheme` de `@meekojs/ui/theme` (`variant` y `color`), y las esquinas, de `radius`. `ui` añade clases a sus slots: `base`, `image` y `glyph`.",
+			"notes": "La foto de una persona o, sin ella, sus iniciales, para listas, mensajes y menús de cuenta.\n\nSin `src` pinta las iniciales de `name`: la primera letra de hasta dos palabras y, de un correo, sólo la primera. Sin nombre pinta el snippet `fallback` o el glifo de una persona. Si la imagen no carga, pasa a las iniciales al hidratar; sin JavaScript se queda la imagen rota con su texto alternativo. El tamaño sale de los tokens `--ui-avatar-size-*`.\n\n**Accesibilidad.** Con nombre (`label` o `name`) es una imagen con ese nombre: el `alt` de la foto o, sin ella, `role=\"img\"` con `aria-label`. Si el nombre ya está escrito al lado o el avatar va dentro de un control que lo tiene, usa `decorative` para que no se lea dos veces.",
 			"attributes": false,
 			"props": [
 				{"name":"name","type":"string","description":"Nombre de la persona: da las iniciales y el nombre accesible.","control":"text"},
@@ -303,7 +303,7 @@
 			],
 			"models": [],
 			"snippets": [
-				{"name":"fallback","description":"Contenido sin imagen ni nombre, en lugar del glifo de una persona.","params":[]}
+				{"name":"fallback","description":"Lo que llena el avatar cuando no hay imagen ni nombre, en lugar del glifo de una persona.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -324,7 +324,7 @@
 			"group": "actions",
 			"summary": "Badge / chip",
 			"since": "1.8.0",
-			"notes": "Props de una etiqueta de estado, tratamiento (`variant`), color semántico (`color`) y radio. Sin ellas, se usan los valores de `ui.defaults` y, después, una píldora `soft` y `neutral` de radio `full`. `ui` añade clases a sus slots: `base` y `dot`.",
+			"notes": "Etiqueta corta de estado o categoría junto a un título, una fila o un elemento: «Publicado», «Beta», un contador. No es interactiva; para un estado que es sólo un punto de color, `UIStatusDot`, y para un mensaje con título o acciones, `UIAlert`.\n\nSin `variant`, `color` ni `radius` se usan los de `ui.defaults` y, si no los hay, una píldora `soft` y `neutral`.\n\n**Accesibilidad.** Es un `<span>` con su texto, sin papel ni región viva: un cambio no se anuncia. El punto de `dot` es decorativo, así que el significado tiene que estar en el texto y no sólo en el color.",
 			"attributes": false,
 			"props": [
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `solid`, `surface` u `outline`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
@@ -459,11 +459,11 @@
 			"group": "navigation",
 			"summary": "Breadcrumb",
 			"since": "1.8.0",
-			"notes": "Props de `<UIBreadcrumb>`: una lista ordenada dentro de un `<nav>`, con el último paso como página actual. `ui` añade clases a sus slots: `base`, `list`, `item`, `link` y `current` (un paso sin enlace).",
+			"notes": "La ruta de migas hasta la página actual, para webs con varios niveles. Para moverse entre secciones del mismo nivel, `UINavigationTabs`.\n\nEl último paso es la página actual salvo que otro diga `current`, y la actual se pinta como texto aunque tenga destino. Un paso sin `to` ni `href` también es texto. Sin pasos no pinta nada.\n\n**Accesibilidad.** Es un `<nav>` con una lista ordenada; su nombre es `label` o, sin él, el de los mensajes de UI. La página actual lleva `aria-current=\"page\"` y las barras que separan los pasos no se leen.",
 			"attributes": false,
 			"props": [
-				{"name":"items","type":"readonly UIBreadcrumbItem[]","description":"Pasos, del más general al actual.","required":true,"control":"none"},
-				{"name":"label","type":"string","description":"`aria-label` de la navegación.","control":"text"},
+				{"name":"items","type":"readonly UIBreadcrumbItem[]","description":"Los pasos, del más general al actual: cada uno con su `label` y, para que sea un enlace, `to` o `href`.","required":true,"control":"none"},
+				{"name":"label","type":"string","description":"Nombre accesible de la navegación (`aria-label`), en lugar del de los mensajes de UI.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
@@ -531,7 +531,7 @@
 			"group": "actions",
 			"summary": "Button; renders `<MeekoLink>` with `to`, `<a>` with `href`, else `<button>`",
 			"since": "1.8.0",
-			"notes": "Props de `<UIButton>`, una acción con tres formas y el mismo aspecto: con `to` navega a una ruta de la aplicación con `<MeekoLink>` (navegación del cliente, `params` y `search` tipados), con `href` es un `<a>` (`target`, `rel` y `download`) y sin ninguno es un `<button>` (`type`, por defecto `\"button\"`, `disabled` y, en un conmutador, `pressed`). Las combinaciones que no tienen sentido son errores de tipos: `to` con `href`, `type` o `disabled` en un enlace, `target` o `hreflang` en un botón. Un enlace no se puede deshabilitar: no lo pinte, o use un `<button disabled>`. Los atributos de {@link UIForwardedAttributes} (`id`, `title`, `aria-*`, `data-*`…) llegan al elemento, y los de {@link UIAnchorAttributes} (`hreflang`…), a un enlace. Con `to`, el `href` pasa por los resolvedores de enlaces de la aplicación, como en `<MeekoLink>` (`bind:resolve=\"false\"` lo evita).",
+			"notes": "Botón para una acción o para ir a otro sitio. Con `to` navega a una ruta de la aplicación con `<MeekoLink>` (navegación del cliente, `params` y `search` tipados), con `href` es un `<a>` (`target`, `rel` y `download`) y sin ninguno es un `<button>` (`type`, `disabled` y, en un conmutador, `pressed`). Para un botón sólo de icono, `UIIconButton`; para un enlace dentro de un texto, `UITextLink`.\n\nLas combinaciones sin sentido son errores de tipos: `to` con `href`, `type` o `disabled` en un enlace, `target` o `hreflang` en un botón. Un enlace no se puede deshabilitar: no lo pintes, o usa un `<button disabled>`. Los atributos de {@link UIForwardedAttributes} (`id`, `title`, `aria-*`, `data-*`…) llegan al elemento, y los de {@link * UIAnchorAttributes} (`hreflang`…), a un enlace. Con `to`, el `href` pasa por los resolvedores de enlaces de la aplicación, como en `<MeekoLink>` (`bind:resolve=\"false\"` lo evita).\n\n**Accesibilidad.** Es el `<button>` o el `<a>` nativo, con su teclado. Su nombre es el texto o `label`, obligatorio con `iconOnly`. Con `loading` lleva `aria-busy` y `aria-disabled`, conserva el foco y no emite `click`; `pressed` pinta `aria-pressed`.",
 			"attributes": true,
 			"props": [
 				{"name":"href","type":"string","description":"URL de destino; pinta un `<a>`.","control":"text"},
@@ -551,8 +551,8 @@
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"width","type":"auto | full","description":"Ancho: `auto` (el de su contenido) o `full` (el de su contenedor).","since":"1.12.0","control":"select","options":["auto","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
-				{"name":"class","type":"string","description":"Clases adicionales, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"},
-				{"name":"loading","type":"boolean","description":"Ocupado: anuncia el estado y bloquea la activación. Conserva el texto visible.","control":"boolean"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente, que van en capas de CSS.","control":"text"},
+				{"name":"loading","type":"boolean","description":"Ocupado: muestra un indicador de carga delante del texto, lo anuncia (`aria-busy`) y bloquea la activación sin perder el foco.","control":"boolean"},
 				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: requiere un nombre accesible; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible, necesario para `iconOnly`; sin él, el texto del botón. Es el mismo nombre que en `<UIIconButton>`.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
@@ -575,12 +575,12 @@
 			"group": "actions",
 			"summary": "Joins buttons, inputs and menu triggers",
 			"since": "1.15.0",
-			"notes": "Props de `<UIButtonGroup>`, un `role=\"group\"` que une sus hijos como una sola pieza: `<UIButton>`, `<UIIconButton>`, `<UICopyButton>`, el disparador de un `<UIMenu>` o de un `<UIPopover>`, un `<UIInput>` o cualquier `<button>` o `<input>`. Les quita el radio de los lados que se tocan, los solapa un píxel para que compartan un solo borde y sube el que tiene el foco o el puntero por encima de sus vecinos; los hijos no saben que están en un grupo y conservan sus propios `variant`, `color` y `size`. Un campo ocupa el ancho que dejan los botones. Lo flotante de un `<UIMenu>` o de un `<UITooltip>`, que es hermano de su disparador, no cuenta como hijo. Con `orientation=\"vertical\"` los apila. Los tratamientos sin borde (`solid`, `soft`, `ghost`) quedarían fundidos: `divided` dibuja una línea entre ellos. Un `<UISelect>` o un `<UICombobox>` no son hijos que se puedan unir (su raíz es una caja que contiene el disparador); para un campo con complementos, `<UIInputGroup>`. Dale un nombre con `label` o `labelledBy` cuando el grupo signifique algo (los botones de una misma acción); un grupo sólo decorativo no lo necesita. Para botones que se pulsan y se sueltan, `<UIToggleGroup>`.",
+			"notes": "Une varios botones, o un campo con sus botones, en una sola pieza: `<UIButton>`, `<UIIconButton>`, `<UICopyButton>`, el disparador de un `<UIMenu>` o de un `<UIPopover>`, un `<UIInput>` o cualquier `<button>` o `<input>`. Para botones que se quedan pulsados, `<UIToggleGroup>`; para un campo con complementos, `<UIInputGroup>`.\n\nLes quita el radio de los lados que se tocan y los solapa un píxel para que compartan borde, con el que tiene el foco o el puntero por encima de sus vecinos; cada hijo conserva su `variant`, `color` y `size`. Un campo ocupa el ancho que dejan los botones, y el panel de un menú o de un tooltip, hermano de su disparador, no cuenta como hijo. Los tratamientos sin borde (`solid`, `soft`, `ghost`) quedan fundidos: `divided` dibuja una línea entre ellos. Un `<UISelect>` o un `<UICombobox>` no se pueden unir así, porque su raíz es una caja que contiene el disparador.\n\n**Accesibilidad.** Es un `<div role=\"group\">`. Dale un nombre con `label` o `labelledBy` cuando el grupo signifique algo; uno sólo decorativo no lo necesita. No añade teclado: cada hijo sigue siendo una parada del tabulador.",
 			"attributes": true,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre accesible del grupo: su `aria-label`.","control":"text"},
 				{"name":"labelledBy","type":"string","description":"`id` de un título visible que nombra al grupo: su `aria-labelledby`.","control":"text"},
-				{"name":"orientation","type":"horizontal | vertical","description":"Dirección: `horizontal` (por defecto) o `vertical`.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
+				{"name":"orientation","type":"horizontal | vertical","description":"Dirección en la que se unen los hijos: `horizontal` (por defecto), en fila, o `vertical`, apilados.","default":"horizontal","control":"select","options":["horizontal","vertical"]},
 				{"name":"divided","type":"boolean","description":"Dibuja una línea entre los hijos que no tienen borde propio (`solid`, `soft`, `subtle`, `ghost`); `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz, ganan a las del componente.","control":"text"}
 			],
@@ -646,13 +646,13 @@
 			"group": "structure",
 			"summary": "Card / colored surface",
 			"since": "1.8.0",
-			"notes": "Superficie de contenido con cabecera, cuerpo y pie. Sus snippets son `default`, `header`, `actions`, junto al título, y `footer`. Los demás atributos, como `id` o `aria-label`, llegan a la `<section>`. Una `<UITable>` sola en el cuerpo llega hasta el borde de la card. Una card que pinta un fondo (`solid`, `soft`, `subtle`, `surface`) es una superficie: su contenido (un `<UIButton color=\"auto\">`, un campo, un enlace) toma sus colores; `outline`, `glass` y `plain` toman los de la superficie en la que está. Su aspecto lo dan `variant`, `color`, `radius` y `elevation`, las props compartidas; sin ellas, los valores de `ui.defaults.card` y, después, `surface`, `neutral` y radio `lg`. Una utilidad o una regla tuya sin capa gana al aspecto de la librería. `ui` añade clases a sus partes: `base`, `header`, `title`, `description`, `actions`, `body` y `footer`.",
+			"notes": "Caja para un bloque de contenido con cabecera, cuerpo y pie: un resumen, un plan, un apartado de un panel. Si toda la caja es un enlace, `UILinkCard`; para una sección de página sin caja, `UISection`.\n\nLa cabecera sólo se pinta si hay `title`, `description` o los snippets `header` o `actions`; `header` sustituye al título y a la descripción. Una `<UITable>` sola en el cuerpo llega hasta el borde. Sin `variant`, `color` ni `radius` se usan los de `ui.defaults.card` y, después, `surface`, `neutral` y `lg`.\n\nUna card que pinta un fondo (`solid`, `soft`, `subtle`, `surface`) es una superficie: su contenido (un `<UIButton color=\"auto\">`, un campo, un enlace) toma sus colores; `outline`, `glass` y `plain` toman los de la superficie en la que está. Una clase o una regla de la app gana al aspecto de la librería. Los demás atributos, como `id` o `aria-label`, llegan a la raíz.\n\n**Accesibilidad.** Es una `<section>` que su `title` nombra con `aria-labelledby`. El título es un `<h2>` salvo que cambies `headingLevel`. Con el snippet `header`, el nombre lo pones tú.",
 			"attributes": true,
 			"props": [
-				{"name":"title","type":"string","description":"Título de la sección.","control":"text"},
+				{"name":"title","type":"string","description":"Título visible de la card, en un encabezado que además la nombra.","control":"text"},
 				{"name":"headingLevel","type":"2 | 3 | 4 | 5 | 6","description":"Nivel del encabezado del título, de `2` a `6`; `2` por defecto. Elige el que sigue al de la sección donde está la card: una card dentro de un `<h2>` lleva `3`. La card sigue nombrada por su título con `aria-labelledby`.","default":"2","since":"1.16.0","control":"select","options":[2,3,4,5,6]},
 				{"name":"headingId","type":"string","description":"`id` del título, que también recibe `tabindex=\"-1\"`: sirve para llevarle el foco desde código.","control":"text"},
-				{"name":"description","type":"string","description":"Descripción de la sección.","control":"text"},
+				{"name":"description","type":"string","description":"Texto secundario debajo del título.","control":"text"},
 				{"name":"variant","type":"soft | surface | outline | solid | subtle | plain | glass","description":"Tratamiento visual: `surface`, `outline`, `soft`, `subtle`, `solid`, `glass` o `plain`; `\"surface\"` por defecto. `plain` no pinta fondo, borde ni color.","default":"surface","control":"select","options":["soft","surface","outline","solid","subtle","plain","glass"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está; `\"neutral\"` por defecto.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): la card es un sólido de ese color, con el texto que más contraste le da, y su contenido toma colores derivados de él. Gana a `variant` y `color`, que no pintan el fondo. Va en `--ui-surface-source`: la card se pinta como `variant=\"solid\"` con el tono `tone-custom`. En un contenedor propio, la clase `ui-surface` con la misma variable.","since":"1.12.0","control":"text"},
@@ -660,15 +660,15 @@
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`; sin ella, ninguna.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"density","type":"compact | normal | comfortable","description":"Espacio predeterminado entre el contenido y el borde.","control":"select","options":["compact","normal","comfortable"]},
 				{"name":"padding","type":"none | sm | md | lg","description":"Padding explícito; gana sobre density. `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
-				{"name":"actionsWrap","type":"auto | inline | below","description":"Dónde van las acciones del snippet `actions` respecto al título: `inline` (por defecto) a su lado, `below` siempre debajo y `auto` debajo cuando la cabecera es más estrecha que el tamaño de contenedor `card-narrow` del tema (24rem). Es CSS puro, con una container query sobre la cabecera, así que no salta al hidratar, y el orden del DOM no cambia: título, descripción y acciones. Con `auto` la cabecera no aporta ancho intrínseco a la card. Admite `ui.defaults.card.actionsWrap`.","default":"inline","since":"1.10.0","control":"select","options":["auto","inline","below"]},
+				{"name":"actionsWrap","type":"auto | inline | below","description":"Dónde van las acciones del snippet `actions` respecto al título: `inline` (por defecto) a su lado, `below` siempre debajo y `auto` debajo cuando la cabecera mide menos de 24rem. Es CSS puro, con una container query sobre la cabecera, así que no salta al hidratar, y el orden del DOM no cambia: título, descripción y acciones. Con `auto` la cabecera no aporta ancho intrínseco a la card. Admite `ui.defaults.card.actionsWrap`.","default":"inline","since":"1.10.0","control":"select","options":["auto","inline","below"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"header","params":[]},
-				{"name":"actions","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]}
+				{"name":"header","description":"Contenido propio de la cabecera, en lugar del título y la descripción de las props.","params":[]},
+				{"name":"actions","description":"Junto al título, en la cabecera: los botones o enlaces de la card.","params":[]},
+				{"name":"default","description":"El cuerpo de la card.","params":[]},
+				{"name":"footer","description":"El pie, debajo del cuerpo.","params":[]}
 			],
 			"events": [],
 			"parts": [
@@ -794,16 +794,16 @@
 			"group": "forms",
 			"summary": "Checkbox with label and description; `model` is a boolean",
 			"since": "1.8.0",
-			"notes": "Casilla nativa con modelo booleano. `ui` añade clases a sus slots: `base`, `input`, `content`, `description` y `error`.",
+			"notes": "Casilla nativa para aceptar algo o marcar varias opciones de una lista, con un modelo booleano. Para un ajuste que se aplica al momento, `UISwitch`; para elegir una sola opción entre varias, `UIRadioGroup`.\n\nCon `field` se conecta a `useForm` sin modelo. El mensaje de `error`, o el del campo, se pinta debajo del texto; con `describedBy` o `hideLabel` el del campo no se repite. El estado `indeterminate` se dibuja al hidratar. Los demás atributos, como `name` o `required`, llegan al `<input>`.\n\n**Accesibilidad.** Es un `<input type=\"checkbox\">` dentro de su `<label>`, así que pulsar el texto la marca. `label` es su nombre y `description` y el error, su descripción; el error se anuncia como `alert`. Con `required`, el asterisco no se lee.",
 			"attributes": true,
 			"props": [
 				{"name":"indeterminate","type":"boolean","description":"Estado mixto: ni marcada ni desmarcada, con una raya. Pone la propiedad `indeterminate` del `<input>` (que ningún atributo expresa) y `aria-checked=\"mixed\"`, que ya viene en el HTML del servidor. Pulsar la casilla lo resuelve como el control nativo: la marca o la desmarca y el estado mixto desaparece, hasta que la prop vuelva a ponerlo.","since":"1.16.0","control":"boolean"},
 				{"name":"label","type":"string","description":"Etiqueta visible y accesible.","required":true,"control":"text"},
 				{"name":"description","type":"string","description":"Ayuda asociada al control.","control":"text"},
 				{"name":"hideLabel","type":"boolean","description":"Oculta el texto de `label`: no se escribe en el DOM y pasa a ser el `aria-label` del control, que sigue teniendo nombre accesible, como en una casilla de una fila de tabla (así `textContent` y Ctrl+F de la tabla no lo recogen). La `description`, si hay, se sigue viendo.","since":"1.16.0","control":"boolean"},
-				{"name":"invalid","type":"boolean","description":"Estado de validación.","control":"boolean"},
+				{"name":"invalid","type":"boolean","description":"Marca el control como inválido (`aria-invalid`), sin mensaje; para explicar por qué, `error`.","control":"boolean"},
 				{"name":"error","type":"string","description":"Mensaje de validación, debajo del texto; marca el control como inválido. Sin él se muestra el de `field`, salvo con `describedBy` o `hideLabel`, que indican que el mensaje ya está en otro sitio (un `<UIField>`, por ejemplo).","since":"2.1.0","control":"text"},
-				{"name":"describedBy","type":"string","description":"Identificadores de ayuda adicionales.","control":"text"},
+				{"name":"describedBy","type":"string","description":"`id` de otros textos de ayuda de la app, que se suman a `aria-describedby`.","control":"text"},
 				{"name":"field","type":"UIFormField<boolean | undefined>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props. Admite el campo de una clave opcional (`boolean | undefined`), que se pinta desmarcado mientras vale `undefined`.","since":"1.15.0","control":"none"},
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño de la fila, la casilla o la pista, de `xs` a `xl`, sobre los tokens `--ui-control-*`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["xs","sm","md","lg","xl"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz (`<label>`); equivale a `ui.base`.","control":"text"}
@@ -826,13 +826,13 @@
 			"group": "actions",
 			"summary": "Inline `<code>`",
 			"since": "1.16.0",
-			"notes": "Props de `<UICode>`, un fragmento de código dentro de un texto: un `<code>` para un nombre de archivo, un identificador o un valor. Por defecto tiene los colores del código de UI, los del código en línea de `UIProse`; con `color` pinta con un tono del catálogo y con `variant` elige fondo (`soft`), borde (`outline`) o sólo la familia monoespaciada (`plain`). Su tamaño es relativo al del texto que lo rodea, así que sigue a un título o a un párrafo. Para un bloque de código está `UICodeBlock`. Los demás atributos, como `id`, `title` o `lang`, llegan al `<code>`. Su aspecto es la receta `codeTheme` de `@meekojs/ui/theme`.",
+			"notes": "Fragmento de código dentro de un texto: un nombre de archivo, un identificador o un valor. Para un bloque de código, `UICodeBlock`.\n\nPor defecto tiene los colores del código en línea de `UIProse`; con `color` toma un tono del catálogo y `variant` elige fondo (`soft`), borde (`outline`) o sólo la familia monoespaciada (`plain`). Su tamaño es relativo al del texto que lo rodea, así que sigue a un título o a un párrafo. Los demás atributos, como `id`, `title` o `lang`, llegan al elemento.\n\n**Accesibilidad.** Es un `<code>` sin más: no es un control ni tiene nombre propio.",
 			"attributes": true,
 			"props": [
 				{"name":"variant","type":"soft | outline | plain","description":"Tratamiento: `soft` (fondo), `outline` (borde) o `plain` (sólo la familia monoespaciada); `\"soft\"` por defecto.","default":"soft","control":"select","options":["soft","outline","plain"]},
 				{"name":"color","type":"code | primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `code` (los colores del código de UI, por defecto) o un tono del catálogo (`primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`). En `neutral` el texto es el del contexto.","default":"code","control":"select","options":["code","primary","secondary","neutral","success","info","warning","danger","auto"]},
 				{"name":"size","type":"xs | sm | md | inherit","description":"Tamaño: `inherit` (`--ui-prose-code-size` del texto que lo rodea, por defecto), `xs`, `sm` o `md`.","default":"inherit","control":"select","options":["xs","sm","md","inherit"]},
-				{"name":"class","type":"string","description":"Clases adicionales, fusionadas con Tailwind Merge: ganan a las de la receta.","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -846,22 +846,22 @@
 			"group": "data",
 			"summary": "Code with copy button",
 			"since": "1.8.0",
-			"notes": "Props de `<UICodeBlock>`: código con etiqueta, lenguaje, veredicto y botón de copiar. `html` recibe un `<pre>` ya resaltado (Shiki, por ejemplo) y el snippet `default`, marcado propio; `code` es lo que se copia. `mode=\"log\"` es una salida de texto: `role=\"log\"`, líneas partidas y sin botón por defecto. Desde `2.4`, al copiar emite `copy` (el texto copiado) o `copyError` (el error), como `<UICopyButton>`. `ui` añade clases a sus slots: `base`, `head` (la cabecera), `verdict`, `label`, `lang`, `copy`, `code` (el `<pre>` que pinta desde `code`) y `content` (el que envuelve `html` o el snippet).",
+			"notes": "Bloque de código o de salida de texto con título, lenguaje, veredicto y botón de copiar. Para un nombre o un valor dentro de una frase, `UICode`.\n\nNo resalta: `html` recibe un `<pre>` ya resaltado (Shiki, por ejemplo) y el snippet `default`, marcado propio. Si hay varios, gana `html`, después el snippet y por último `code`, que es siempre lo que se copia; sin él se copia el texto del primer `<pre>`. El botón de copiar aparece al hidratar, en una cabecera cuya altura no cambia. `mode=\"log\"` es una salida de texto, con las líneas partidas y sin botón salvo que pidas `copy`.\n\n**Accesibilidad.** Es un `<figure>`. El `<pre>` que pinta desde `code` recibe el foco para desplazarlo con el teclado, se nombra con `label`, `lang` o un texto de los mensajes y, con `mode=\"log\"`, lleva `role=\"log\"`; con `html` o el snippet, el marcado es el tuyo. El resultado de copiar se anuncia.",
 			"attributes": false,
 			"props": [
 				{"name":"code","type":"string","description":"Texto del bloque y lo que se copia. Sin él, se copia el texto pintado.","control":"text"},
 				{"name":"html","type":"TrustedHtml","description":"Un `<pre>` ya resaltado, en lugar de pintar `code`.","control":"text"},
-				{"name":"label","type":"string","description":"Título del bloque.","control":"text"},
-				{"name":"lang","type":"string","description":"Lenguaje, junto al título.","control":"text"},
+				{"name":"label","type":"string","description":"Título del bloque, en la cabecera; también nombra el `<pre>` que se pinta desde `code`.","control":"text"},
+				{"name":"lang","type":"string","description":"Nombre del lenguaje que se escribe en la cabecera; no resalta el código.","control":"text"},
 				{"name":"verdict","type":"bad | good","description":"Veredicto del ejemplo.","control":"select","options":["bad","good"]},
-				{"name":"verdictLabel","type":"string","description":"Texto del veredicto.","control":"text"},
+				{"name":"verdictLabel","type":"string","description":"Texto del veredicto, en lugar del de los mensajes de UI.","control":"text"},
 				{"name":"mode","type":"code | log","description":"Presentación; `\"code\"` por defecto.","default":"code","control":"select","options":["code","log"]},
 				{"name":"wrap","type":"boolean","description":"Parte las líneas largas en lugar de desplazarlas en horizontal. Es independiente de `mode`: no cambia el rol ni el botón de copiar.","since":"1.15.0","control":"boolean"},
 				{"name":"copy","type":"boolean","description":"Muestra el botón de copiar; por defecto, salvo en `mode=\"log\"`.","control":"boolean"},
-				{"name":"copyLabel","type":"string","description":"Texto del botón de copiar.","control":"text"},
+				{"name":"copyLabel","type":"string","description":"Texto del botón antes de copiar, en lugar del de los mensajes de UI.","control":"text"},
 				{"name":"copyAriaLabel","type":"string","description":"Nombre accesible del botón de copiar, si el texto visible no basta.","control":"text"},
-				{"name":"copiedLabel","type":"string","description":"Texto tras copiar.","control":"text"},
-				{"name":"copyFailedLabel","type":"string","description":"Texto si la copia falla.","control":"text"},
+				{"name":"copiedLabel","type":"string","description":"Texto del botón y del aviso cuando se ha copiado.","control":"text"},
+				{"name":"copyFailedLabel","type":"string","description":"Texto del botón y del aviso si la copia falla.","control":"text"},
 				{"name":"uiLang","type":"string","description":"Idioma del botón de copiar y de su aviso, si no es el del documento.","control":"text"},
 				{"name":"labelLang","type":"string","description":"Idioma del título, si no es el del documento.","control":"text"},
 				{"name":"textLang","type":"string","description":"Idioma del texto de `code`, si es lenguaje natural, como un log o un Markdown.","control":"text"},
@@ -872,8 +872,8 @@
 				{"name":"default","params":[]}
 			],
 			"events": [
-				{"name":"copy","params":["value"],"since":"2.4.0"},
-				{"name":"copyError","params":["error"],"since":"2.4.0"}
+				{"name":"copy","description":"Después de copiar al portapapeles con el botón; lleva el texto copiado.","params":["value"],"since":"2.4.0"},
+				{"name":"copyError","description":"Cuando el botón no consigue copiar; lleva el error.","params":["error"],"since":"2.4.0"}
 			],
 			"parts": [
 				{"name":"base","class":"ui-code-block"},
@@ -891,7 +891,7 @@
 			"group": "forms",
 			"summary": "Native color picker with its hex value, optional swatches and a clear button; `model` is `#rrggbb` or `\"\"`",
 			"since": "2.4.0",
-			"notes": "Props de `<UIColorInput>`, un campo para elegir un color. Es un `<input type=\"color\">` nativo (el selector del sistema) con su valor en hexadecimal al lado y, con `swatches`, una fila de colores sugeridos que se eligen de un gesto (cada una es un `<input type=\"radio\">`: `Tab` entra al grupo y las flechas cambian de muestra, y cada una tiene como nombre accesible su `label`). El `model` es un `string`: `#rrggbb` en minúsculas, o `\"\"` si no hay color. El selector del navegador no puede estar vacío (enseñaría negro), así que sin color dibuja una raya en su lugar y el texto dice «Sin color»; con `clearable`, un botón vuelve a vaciarlo. Sin canal alfa. Se envía con `name`: un `<input type=\"hidden\">` lleva el valor, `\"\"` incluido, y ni el selector ni las muestras entran en el envío. Dentro de `<UIField>` o con `useForm`, funciona como `<UIInput>`: `bind:field` da el `id` (el del selector, que es lo que nombra la etiqueta), el `name`, el valor, `aria-invalid` y `aria-describedby`. `required` no valida un campo sin color; exígelo en el esquema de `useForm`. `class` llega a la fila; `ui` añade clases a sus slots: `base`, `swatches`, `swatch`, `custom`, `pick`, `picker`, `value` y `clear`.",
+			"notes": "Campo para elegir un color: el `<input type=\"color\">` del sistema con su valor en hexadecimal al lado y, con `swatches`, una fila de colores sugeridos. No admite canal alfa.\n\nEl `model` es un `string`: `#rrggbb` en minúsculas, o `\"\"` si no hay color. El selector del navegador no puede estar vacío (enseñaría negro), así que sin color dibuja una raya y el texto lo dice; con `clearable`, un botón vuelve a vaciarlo. Con `name` se envía un `<input type=\"hidden\">` con el valor, `\"\"` incluido, y ni el selector ni las muestras entran en el envío. `required` no valida un campo sin color: exígelo en el esquema de `useForm`.\n\nDentro de `<UIField>` o con `useForm` funciona como `<UIInput>`: `bind:field` da el `id` del selector, el `name`, el valor, `aria-invalid` y `aria-describedby`.\n\n**Accesibilidad.** Las muestras son radios nativos de un grupo con nombre: el tabulador entra al grupo, las flechas cambian de muestra y cada una se llama como su `label`. El selector necesita su etiqueta (`<UIField>`, un `<label>` o `aria-label`). Al vaciar, el foco vuelve a él.",
 			"attributes": true,
 			"props": [
 				{"name":"swatches","type":"readonly UIColorSwatch[]","description":"Colores sugeridos, en una fila antes del selector; el que coincide con el valor queda marcado.","control":"none","shape":"{value, label?}[]"},
@@ -1108,17 +1108,17 @@
 			"group": "structure",
 			"summary": "Width-limited wrapper",
 			"since": "1.8.0",
-			"notes": "Props de `<UIContainer>`, que centra su contenido con un ancho máximo y un margen lateral. Las variables `--ui-container-max-width` y `--ui-container-gutter` de la aplicación ganan a `width` y `gutter`. Los demás atributos (`aria-labelledby`, `data-*`, `lang`…) llegan a la raíz. Con un `id` es el destino de un enlace con `#`: la página se detiene por debajo de una cabecera fija.",
+			"notes": "Centra su contenido con un ancho máximo y un margen lateral: la columna de una página o de una sección. Para una sección con su cabecera, `UISection`.\n\nLas variables `--ui-container-max-width` y `--ui-container-gutter` de la aplicación ganan a `width` y `gutter`. Los demás atributos (`aria-labelledby`, `data-*`, `lang`…) llegan a la raíz. Con un `id` es el destino de un enlace con `#` y la página se detiene por debajo de una cabecera fija.\n\n**Accesibilidad.** Es un `<div>` salvo que `as` elija otra etiqueta. Usa `label` sólo para nombrar una región, con una etiqueta como `section` o `nav`.",
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"article | aside | div | footer | header | main | nav | section","description":"Etiqueta del elemento; `\"div\"` por defecto.","default":"div","control":"select","options":["article","aside","div","footer","header","main","nav","section"]},
-				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho máximo; `\"xl\"` por defecto.","default":"xl","since":"1.10.0","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
+				{"name":"width","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Ancho máximo del contenido, de `xs` (26rem) a `4k` (240rem), o `full`; `\"xl\"` por defecto.","default":"xl","since":"1.10.0","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
 				{"name":"size","type":"xs | sm | md | lg | xl | 2xl | 3xl | full | 6xl | 4k","description":"Nombre anterior de `width`; `width` gana. Sin ninguno, `\"xl\"` por defecto.","default":"xl","control":"select","options":["xs","sm","md","lg","xl","2xl","3xl","full","6xl","4k"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"center","type":"padding | margin","description":"Cómo se centra el contenido: `\"margin\"` (por defecto) limita el ancho de la caja con `width` y la centra con `margin: auto`; `\"padding\"` deja la caja tan ancha como su padre y centra el contenido con un relleno lateral, el de `gutter` o la mitad de lo que el padre tiene de más sobre `width` si es mayor. Sirve para una columna que se desplaza por sí misma: su barra de desplazamiento queda en el borde de la columna, no pegada al contenido.","default":"margin","since":"1.18.0","control":"select","options":["padding","margin"]},
-				{"name":"label","type":"string","description":"Nombre accesible, para una región con nombre.","control":"text"},
+				{"name":"label","type":"string","description":"Nombre accesible (`aria-label`) de la región.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales.","control":"text"}
+				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente.","control":"text"}
 			],
 			"models": [],
 			"snippets": [
@@ -2448,7 +2448,7 @@
 				{"name":"radius","type":"none | xs | sm | md | lg | xl | 2xl | 3xl | full","description":"Radio del contorno, de `none` a `full`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl","3xl","full"]},
 				{"name":"width","type":"auto | full","description":"Ancho: `auto` (el de su contenido) o `full` (el de su contenedor).","since":"1.12.0","control":"select","options":["auto","full"]},
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
-				{"name":"class","type":"string","description":"Clases adicionales, fusionadas tras las de la receta: ganan en un conflicto.","control":"text"},
+				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente, que van en capas de CSS.","control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible cuando el contenido visible no basta; equivale a `aria-label`.","control":"text"},
 				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
 				{"name":"prefetch","type":"data","description":"Precarga los datos de la ruta al pasar el puntero por el enlace (`data-meeko-prefetch=\"data\"`), para que el clic los use sin esperar. Sólo con `to`, o con un `href` que sea una ruta de la aplicación; sin él, el enlace precarga sólo el código de la ruta.","since":"1.18.0","control":"none"}
@@ -4031,9 +4031,9 @@
 				{"name":"label","type":"string","description":"Etiqueta visible y accesible.","required":true,"control":"text"},
 				{"name":"description","type":"string","description":"Ayuda asociada al control.","control":"text"},
 				{"name":"hideLabel","type":"boolean","description":"Oculta el texto de `label`: no se escribe en el DOM y pasa a ser el `aria-label` del control, que sigue teniendo nombre accesible, como en una casilla de una fila de tabla (así `textContent` y Ctrl+F de la tabla no lo recogen). La `description`, si hay, se sigue viendo.","since":"1.16.0","control":"boolean"},
-				{"name":"invalid","type":"boolean","description":"Estado de validación.","control":"boolean"},
+				{"name":"invalid","type":"boolean","description":"Marca el control como inválido (`aria-invalid`), sin mensaje; para explicar por qué, `error`.","control":"boolean"},
 				{"name":"error","type":"string","description":"Mensaje de validación, debajo del texto; marca el control como inválido. Sin él se muestra el de `field`, salvo con `describedBy` o `hideLabel`, que indican que el mensaje ya está en otro sitio (un `<UIField>`, por ejemplo).","since":"2.1.0","control":"text"},
-				{"name":"describedBy","type":"string","description":"Identificadores de ayuda adicionales.","control":"text"},
+				{"name":"describedBy","type":"string","description":"`id` de otros textos de ayuda de la app, que se suman a `aria-describedby`.","control":"text"},
 				{"name":"field","type":"UIFormField<boolean | undefined>","description":"El campo de `useForm` (`form.field('x')`): su señal sustituye al modelo, y da el `id`, el `name`, `aria-invalid` y `aria-describedby` que no lleguen por props. Admite el campo de una clave opcional (`boolean | undefined`), que se pinta desmarcado mientras vale `undefined`.","since":"1.15.0","control":"none"},
 				{"name":"size","type":"xs | sm | md | lg | xl","description":"Tamaño de la fila, la casilla o la pista, de `xs` a `xl`, sobre los tokens `--ui-control-*`; `\"md\"` por defecto.","default":"md","since":"1.12.0","control":"select","options":["xs","sm","md","lg","xl"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz (`<label>`); equivale a `ui.base`.","control":"text"}
