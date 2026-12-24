@@ -1,6 +1,7 @@
 <script lang="ts" generic="T extends object">
 	import type { Snippet } from '@meekojs/meeko'
-	import type { TableCellValue, TableColumn, UITableProps } from '@meekojs/ui/runtime'
+
+	import type { TableCellValue, TableColumn, UITableProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { uiMessages } from '../../../messages/resolve'

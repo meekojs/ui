@@ -305,7 +305,7 @@ Los estilos de los elementos nativos van en la base, con `:where()`: especificid
 
 ## Hojas y clases
 
-Cada componente se pinta con su `style.css`: CSS puro, sin Tailwind ni un paso de compilación. `tests/css-architecture.test.mjs` comprueba los nombres, las capas y buena parte de estas reglas.
+Cada componente se pinta con su `style.css`: CSS puro, sin Tailwind ni un paso de compilación. `tests/css-architecture.test.mjs` comprueba los nombres, las capas y buena parte de estas reglas; `tests/css-usage.test.mjs`, que no sobre nada y que cada hoja importe las que necesita.
 
 ### Nombres
 

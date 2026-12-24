@@ -1,10 +1,12 @@
 // The folders of src/app say who may use what: `components/public` and `components/optional` are registered in the app,
-// `components/shared` and `lib` are for several components, and `internal/` and `logic.ts`, for the one that holds them.
+// `components/shared`, `styles/shared`, `lib` and `types` are for several components, and `internal/` and `logic.ts`, for the one that holds them.
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path/posix'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+
+import { shared as pieces, read, sheets } from './helpers/css-sources.mjs'
 
 const folder = 'app/components/'
 const root = fileURLToPath(new URL(`../src/${folder}`, import.meta.url))
@@ -65,17 +67,27 @@ test('the logic of a component is only used by it, and by the entries of the pac
 	}
 })
 
-test('a module of lib is used by two or more components, or by the app itself', () => {
+test('a piece of CSS is used by the sheets of two or more components, or by all of them, in ui.css', () => {
+	assert.ok(pieces.length > 0)
+	const base = read('app/styles/ui.css')
+	for (const { path } of pieces) {
+		const file = path.slice('app/styles/'.length)
+		const owners = sheets.filter(({ css }) => css.includes(`/styles/${file}'`)).map((sheet) => dirname(sheet.path))
+		assert.ok(base.includes(`'./${file}'`) || owners.length > 1, `${path} is only used by ${owners.join() || 'nobody'}: move it to its style.css`)
+	}
+})
+
+test('a module of lib or a contract of types is used by two or more components, or by the app itself', () => {
 	/** Who ends up using a module of lib, through others of lib too: its components, or `app` for the plugins, the entries and the shared ones. */
 	const reach = (path, seen = new Set()) => {
 		if (seen.has(path)) return []
 		seen.add(path)
 		return [...users.get(path)].flatMap((user) => (user.startsWith('app/lib/') ? reach(user, seen) : /^app\/components\/(?:public|optional)\//.test(user) ? [familyOf(user.slice(folder.length))] : ['app', 'shared']))
 	}
-	const lib = modules.filter((path) => path.startsWith('app/lib/'))
-	assert.ok(lib.length > 0)
-	for (const path of lib) {
+	const common = modules.filter((path) => /^app\/(?:lib|types)\//.test(path) && !/\.(?:generated|d)\.ts$/.test(path))
+	assert.ok(common.length > 0)
+	for (const path of common) {
 		const families = new Set(reach(path))
-		assert.ok(families.size > 1, `${path} is only used by ${[...families].join() || 'nobody'}: move it to its logic.ts`)
+		assert.ok(families.size > 1, `${path} is only used by ${[...families].join() || 'nobody'}: move it to its folder`)
 	}
 })

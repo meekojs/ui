@@ -1,31 +1,14 @@
-// The rules of the plain CSS of the components (DESIGN.md): the layer of each rule, the names of the classes, and that
-// the sheets and the templates name the same ones.
+// The rules of the plain CSS of the components (DESIGN.md): the layer of each rule and the names of the classes. That
+// nothing of it is left over is in css-usage.test.mjs.
 import assert from 'node:assert/strict'
-import { globSync, readFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
 
-import { parseCss, selectorsOf, walkCss } from './helpers/css-rules.mjs'
-
-const root = fileURLToPath(new URL('../src/', import.meta.url))
-const list = (pattern) => globSync(pattern, { cwd: root }).map((path) => path.replaceAll('\\', '/'))
-const read = (path) => readFileSync(`${root}/${path}`, 'utf8')
-
-const kebab = (name) =>
-	name
-		.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
-		.toLowerCase()
-
-/** The sheet of each component, with the class of its root: `Item/Group/style.css` is `ui-item-group`. */
-const sheets = list('app/components/{public,optional}/**/style.css').map((path) => ({ path, name: `ui-${dirname(path).split('/').slice(3).map(kebab).join('-')}`, css: read(path), tree: parseCss(read(path)) }))
-const shared = list('app/styles/shared/*.css').map((path) => ({ path, css: read(path), tree: parseCss(read(path)) }))
-/** What writes the classes: the templates and the code beside them. */
-const templates = list('app/{components,lib,plugins}/**/*.{meeko,ts}').map(read).join('\n')
+import { kebab } from '../scripts/generate/names.ts'
+import { selectorsOf, walkCss } from './helpers/css-rules.mjs'
+import { isRule, shared, sheets, styles } from './helpers/css-sources.mjs'
 
 const atRules = /^@(?:keyframes|property|font-face|supports|media|container|starting-style|layer|scope)\b/
-const isRule = ({ prelude }) => !prelude.startsWith('@')
 const inKeyframes = (parents) => parents.some(({ prelude }) => prelude.startsWith('@keyframes'))
 /** The rules of a sheet, each with its layer. */
 const rulesOf = ({ tree }) => [...walkCss(tree)].filter(({ block, parents }) => isRule(block) && !inKeyframes(parents)).map(({ block, parents }) => ({ ...block, parents, layer: parents.find(({ prelude }) => prelude.startsWith('@layer'))?.prelude.slice(7) }))
@@ -65,20 +48,6 @@ test('the class of an option with values carries the name of its prop', () => {
 	}
 })
 
-test('a class of a sheet is one that a template writes', () => {
-	// `ui-text--align-${align}` writes every class that starts like it.
-	const composed = [...templates.matchAll(/\b(ui-[a-z0-9_-]+-)\$\{/g)].map(([, prefix]) => prefix)
-	// The shared pieces join when the last recipe leaves: until then some wait for their components.
-	for (const { path, tree } of sheets) {
-		const classes = new Set([...walkCss(tree)].flatMap(({ block }) => (isRule(block) ? [...block.prelude.matchAll(/\.(ui-[\w-]+)/g)].map(([, name]) => name) : [])))
-		for (const name of classes) {
-			// The classes of the axes are written by look(), from the name of the prop.
-			if (/^ui-(?:variant|size|radius|elevation)-/.test(name)) continue
-			assert.ok(new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(templates) || composed.some((prefix) => name.startsWith(prefix)), `${path}: no template writes ${name}`)
-		}
-	}
-})
-
 test('a sheet reads left to right and right to left: no physical sides', () => {
 	for (const { path, tree } of [...sheets, ...shared])
 		for (const { block } of walkCss(tree))
@@ -111,7 +80,7 @@ const longhands = {
 	gap: /^(?:row|column)-gap$/,
 }
 test('a shorthand comes before its longhands, which it would undo', () => {
-	const undone = [...sheets, ...shared, ...list('app/styles/*.css').map((path) => ({ path, tree: parseCss(read(path)) }))].flatMap((sheet) =>
+	const undone = [...sheets, ...styles].flatMap((sheet) =>
 		rulesOf(sheet).flatMap(({ prelude, declarations }) =>
 			declarations.flatMap(([shorthand], index) =>
 				declarations
