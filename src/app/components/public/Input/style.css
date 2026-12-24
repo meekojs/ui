@@ -4,6 +4,7 @@
  * controls of its context.
  */
 @import '../../../styles/shared/field-size.css';
+@import '../../../styles/shared/icon-action.css';
 
 @layer ui.components {
 	.ui-input {
@@ -108,34 +109,12 @@
 		}
 	}
 	.ui-input__toggle {
-		display: inline-flex;
+		--_action-hover: transparent;
 		position: absolute;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
 		inset-block: 0;
 		inset-inline-end: 0;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: 0;
 		width: var(--_size-height);
-		color: var(--ui-foreground-muted);
-
-		&:disabled {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-		/* Until hydration it could do nothing: it waits without moving anything. */
-		&[data-waiting] {
-			visibility: hidden;
-		}
-	}
-
-	@media (hover: hover) {
-		.ui-input__toggle:not(:disabled):hover {
-			color: var(--ui-foreground);
-		}
+		height: auto;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

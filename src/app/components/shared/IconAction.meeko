@@ -1,0 +1,25 @@
+<script lang="ts">
+	// A quiet action with only an icon, inside another component (`ui-icon-action`, styles/shared/icon-action.css): the owner
+	// gives its class, which puts it in its place, and any other attribute of a <button>. <UIIconButton> is the one of the app:
+	// it has the variants, sizes and tooltip of a button, and weighs as much.
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import * as Icon from './Icon.meeko'
+
+	type Classes = string | false | undefined
+
+	const { icon, label, size, class: ownClass, ...rest } = defineProps<{ icon: string; label: string | undefined; size?: 'md' | 'sm'; class?: Classes | readonly Classes[] } & Omit<ElementAttributes<'button'>, 'class' | 'type'>>()
+
+	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+</script>
+
+<template><button
+		type="button"
+		bind:aria-label="label"
+		bind:class="['ui-icon-action ui-focus-ring', ownClass]"
+		bind="rest"
+		on:click="(event) => emit('click', event)"
+		><Icon
+			bind:name="icon"
+			bind:size="size"
+	/></button></template>

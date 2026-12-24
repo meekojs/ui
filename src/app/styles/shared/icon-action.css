@@ -1,0 +1,48 @@
+/*
+ * A quiet action with only an icon, inside another component: close, clear, show the password, one more. It is
+ * components/shared/IconAction.meeko, or the class on its own where the owner needs the element. A square without a
+ * border, muted until the pointer is on it. The owner puts it in its place and, if it needs to, sets `--_action-size`,
+ * `--_action-hover` (its background under the pointer), `--_action-color` and `--_action-hover-color`.
+ */
+@layer ui.pieces {
+	.ui-icon-action {
+		display: inline-flex;
+		flex: none;
+		justify-content: center;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		box-sizing: border-box;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0;
+		width: var(--_action-size, var(--ui-control-height-md));
+		height: var(--_action-size, var(--ui-control-height-md));
+		color: var(--_action-color, var(--ui-foreground-muted));
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		/* Until hydration it could do nothing: it waits without moving anything. */
+		&[data-waiting] {
+			visibility: hidden;
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-icon-action:not(:disabled):hover {
+			background-color: var(--_action-hover, var(--ui-hover));
+			color: var(--_action-hover-color, var(--ui-foreground));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-icon-action {
+			transition: none;
+		}
+	}
+}

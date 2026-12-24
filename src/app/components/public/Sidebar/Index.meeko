@@ -15,6 +15,7 @@
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Brand from '../../shared/Brand.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Drawer from '../Drawer/Index.meeko'
 	import * as SidebarAccounts from './internal/SidebarAccounts.meeko'
 	import * as SidebarGroups from './internal/SidebarGroups.meeko'
@@ -221,18 +222,16 @@
 						bind:ui="theme.ui"
 					/>
 				</div>
-				<button
+				<IconAction
 					if="props.collapsible !== 'none'"
-					type="button"
-					bind:class="['ui-sidebar__toggle ui-focus-ring', rail.value && 'ui-sidebar__toggle--rail', theme.ui.toggle]"
-					bind:aria-label="toggleLabel.value"
+					icon="panelStart"
+					bind:label="toggleLabel.value"
+					bind:class="['ui-sidebar__toggle', rail.value && 'ui-sidebar__toggle--rail', theme.ui.toggle]"
 					bind:aria-expanded="folded.value ? 'false' : 'true'"
 					bind:aria-controls="panelId()"
 					bind:aria-keyshortcuts="keyShortcuts.value"
 					on:click="toggle"
-				>
-					<Icon name="panelStart" />
-				</button>
+				/>
 			</div>
 			<div
 				if="!snippets.header && rail.value && props.accounts"

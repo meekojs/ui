@@ -1,6 +1,7 @@
 @import '../../../styles/shared/brand.css';
 @import '../../../styles/shared/fold.css';
 @import '../../../styles/shared/initial-scroll.css';
+@import '../../../styles/shared/icon-action.css';
 @import '../Button/style.css';
 @import '../Avatar/style.css';
 @import '../Spinner/style.css';
@@ -176,32 +177,10 @@
 	}
 
 	.ui-sidebar__toggle {
-		display: inline-flex;
-		flex: none;
-		justify-content: center;
-		align-items: center;
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
 		margin-inline-start: auto;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: 0;
-		width: var(--ui-control-height-md);
-		height: var(--ui-control-height-md);
-		color: var(--ui-foreground-muted);
 
-		@media (hover: hover) {
-			&:hover {
-				background-color: var(--ui-hover);
-				color: var(--ui-foreground);
-			}
-		}
 		@media (pointer: coarse) {
-			width: var(--ui-control-height-lg);
-			height: var(--ui-control-height-lg);
+			--_action-size: var(--ui-control-height-lg);
 		}
 		/* The arrow of the icon points the way the panel goes, in both directions of the text. */
 		&:dir(rtl) > svg {
@@ -380,34 +359,16 @@
 
 	/* A second action of the row (add, more). */
 	.ui-sidebar__action {
-		display: inline-flex;
+		--_action-size: var(--ui-space-6);
+		--_action-hover: var(--ui-control-hover);
 		position: absolute;
-		justify-content: center;
-		align-items: center;
 		translate: 0 -50%;
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
 		inset-block-start: 50%;
 		inset-inline-end: var(--ui-space-1);
-		border: 0;
 		border-radius: var(--ui-radius-sm);
-		background-color: transparent;
-		padding: 0;
-		width: var(--ui-space-6);
-		height: var(--ui-space-6);
-		color: var(--ui-foreground-muted);
 
-		@media (hover: hover) {
-			&:hover {
-				background-color: var(--ui-control-hover);
-				color: var(--ui-foreground);
-			}
-		}
 		@media (pointer: coarse) {
-			width: var(--ui-space-8);
-			height: var(--ui-space-8);
+			--_action-size: var(--ui-space-8);
 		}
 	}
 	.ui-sidebar__footer {
@@ -510,9 +471,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.ui-sidebar.ui-sidebar,
 		.ui-sidebar__identity.ui-sidebar__identity,
-		.ui-sidebar__toggle.ui-sidebar__toggle,
-		.ui-sidebar__link.ui-sidebar__link,
-		.ui-sidebar__action.ui-sidebar__action {
+		.ui-sidebar__link.ui-sidebar__link {
 			transition: none;
 		}
 	}

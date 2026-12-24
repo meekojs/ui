@@ -46,6 +46,18 @@ export function importedCopies(name, code) {
 	return [...code.matchAll(/from ["'](\.[^"']*\.meeko)["']/g)].map(([, specifier]) => copyName(resolve(dirname(read.get(name)), specifier)))
 }
 
+/** The components `names` and the ones they import, each once, with their source: what a test that compiles them by hand has to write. */
+export async function sourcesWithImports(names) {
+	const sources = new Map()
+	const add = async (name) => {
+		if (sources.has(name)) return
+		sources.set(name, await readComponent(name))
+		for (const imported of importedCopies(name, sources.get(name))) await add(imported)
+	}
+	for (const name of names) await add(name)
+	return sources
+}
+
 /**
  * Rewrites the relative import of a component compiled in a temporary folder: another component is
  * its copy beside it (`./Icon.ts`), and a module of the package is its build in `dist`. `name` is the

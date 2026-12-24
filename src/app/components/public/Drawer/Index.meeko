@@ -16,6 +16,7 @@
 	import { uiMessages } from '../../../messages/resolve'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 
 	const props = defineProps<UIDrawerProps>({ side: 'start', closedBy: 'any', closeOnNavigate: true })
 
@@ -228,16 +229,14 @@
 					args="boundary.ready.value"
 				/>
 			</footer>
-			<button
-				type="button"
+			<IconAction
+				icon="close"
 				command="close"
 				bind:commandfor="dialogId()"
-				bind:aria-label="props.closeLabel ?? text.close"
-				bind:class="['ui-drawer__close ui-focus-ring', theme.ui.close]"
+				bind:label="props.closeLabel ?? text.close"
+				bind:class="['ui-drawer__close', theme.ui.close]"
 				on:click="onCloseClick"
-			>
-				<Icon name="close" />
-			</button>
+			/>
 		</div>
 	</dialog>
 </template>

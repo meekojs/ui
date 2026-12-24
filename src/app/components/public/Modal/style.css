@@ -5,6 +5,7 @@
  */
 @import '../../../styles/shared/custom-surface.css';
 @import '../../../styles/shared/dialog.css';
+@import '../../../styles/shared/icon-action.css';
 
 @layer ui.components {
 	.ui-modal {
@@ -67,20 +68,9 @@
 	}
 	/* Last in the DOM, so that the native focus starts on the content, and put at the corner of the heading. */
 	.ui-modal__close {
-		display: inline-flex;
 		position: absolute;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
 		inset-block-start: var(--ui-space-3);
 		inset-inline-end: var(--ui-space-3);
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: 0;
-		width: var(--ui-control-height-md);
-		height: var(--ui-control-height-md);
-		color: var(--ui-foreground-muted);
 	}
 	.ui-modal__body {
 		position: relative;
@@ -126,13 +116,6 @@
 	@starting-style {
 		.ui-modal__spinner {
 			opacity: var(--ui-modal-spinner-from, var(--ui-opacity-hidden));
-		}
-	}
-
-	@media (hover: hover) {
-		.ui-modal__close:hover {
-			background-color: var(--ui-active);
-			color: var(--ui-foreground);
 		}
 	}
 

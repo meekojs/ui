@@ -11,6 +11,7 @@
 	import { look } from '../../../lib/theme/look'
 	import { fillMessage, selectStatusText, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Popover from '../Popover/Index.meeko'
 
 	const props = defineProps<UIComboboxProps<T, Multiple>>()
@@ -141,17 +142,13 @@
 						bind="combobox.triggerAttributes.value"
 						on:input="combobox.input"
 						on:click="combobox.inputClick"
-						on:keydown="combobox.keydown" /><button
+						on:keydown="combobox.keydown" /><IconAction
 						if="combobox.showClear.value"
-						type="button"
-						data-meeko-select-clear
-						bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
-						bind:aria-label="props.clearLabel ?? text.clear"
-						on:click="combobox.clear"
-						><Icon
-							name="close"
-							bind:size="iconSize.value" /></button
-					><span
+						icon="close"
+						bind:label="props.clearLabel ?? text.clear"
+						bind:size="iconSize.value"
+						bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring--inset', theme.ui.clear]"
+						on:click="combobox.clear" /><span
 						aria-hidden="true"
 						data-meeko-select-arrow
 						bind:class="['ui-combobox__arrow', theme.ui.arrow]"
@@ -234,17 +231,14 @@
 			data-meeko-select-status
 			class="ui-sr-only"
 			>{selectStatusText(text, combobox.status.value)}</div
-		><button
+		><IconAction
 			if="combobox.showClear.value && !props.searchable"
-			type="button"
-			data-meeko-select-clear
-			bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
-			bind:aria-label="props.clearLabel ?? text.clear"
+			icon="close"
+			bind:label="props.clearLabel ?? text.clear"
+			bind:size="iconSize.value"
+			bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring--inset', theme.ui.clear]"
 			on:click="combobox.clear"
-			><Icon
-				name="close"
-				bind:size="iconSize.value" /></button
-		><input
+		/><input
 			each:of="combobox.hiddenValues.value"
 			each:as="value"
 			type="hidden"

@@ -13,7 +13,7 @@
 	import { closePopoverIn } from '../../../lib/overlay/popover'
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { uiMessages } from '../../../messages/resolve'
-	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Calendar from '../Calendar/Index.meeko'
 	import * as DateField from '../DateField/Index.meeko'
 	import * as Popover from '../Popover/Index.meeko'
@@ -51,7 +51,7 @@
 
 	const fieldSize = computed(() => size ?? look.defaults?.size ?? 'md')
 	const fieldClass = computed(() => ['ui-date-picker__input', theme.ui.input, theme.class].filter(Boolean).join(' '))
-	const triggerClass = computed(() => ['ui-input__toggle ui-focus-ring ui-focus-ring--inset ui-date-picker__trigger', theme.ui.trigger])
+	const triggerClass = computed(() => ['ui-input__toggle ui-focus-ring--inset ui-date-picker__trigger', theme.ui.trigger])
 
 	/** The text of an attribute of the field, as the native one took it. */
 	const attribute = (value: unknown): string | undefined => (typeof value === 'string' && value !== '' ? value : undefined)
@@ -111,20 +111,19 @@
 						name="anchor"
 						params="trigger"
 					>
-						<button
-							type="button"
+						<IconAction
+							icon="calendar"
 							data-date-picker-trigger
+							bind:label="openLabel ?? text.open"
 							bind:id="trigger.id"
 							bind:popovertarget="trigger.popovertarget"
 							bind:aria-controls="trigger['aria-controls']"
 							bind:aria-expanded="trigger['aria-expanded']"
 							bind:aria-haspopup="trigger['aria-haspopup']"
-							bind:aria-label="openLabel ?? text.open"
 							bind:disabled="locked.value"
 							bind:data-waiting="ready.value ? undefined : ''"
 							bind:class="triggerClass.value"
-							><Icon name="calendar"
-						/></button>
+						/>
 					</snippet>
 					<Calendar
 						required

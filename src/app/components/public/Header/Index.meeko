@@ -156,7 +156,7 @@
 					bind:commandfor="drawer() ? id + '-menu' : undefined"
 					bind:aria-haspopup="drawer() ? 'dialog' : undefined"
 					bind:aria-label="menuLabel ?? text.menu"
-					bind:class="['ui-header__toggle ui-focus-ring', theme.ui.toggle]"
+					bind:class="['ui-icon-action ui-header__toggle ui-focus-ring', theme.ui.toggle]"
 					on:click="openDrawer"
 				>
 					<Icon name="menu" />

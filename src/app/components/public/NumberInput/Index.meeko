@@ -18,7 +18,7 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
-	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 
 	const { variant, color, size, radius, buttons, invalid, describedBy, field, modelAs, min, max, step = 1, inputmode = 'decimal', decreaseLabel, increaseLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UINumberInputProps<As>>()
 
@@ -59,7 +59,7 @@
 	])
 	// The icons of the buttons are small in the two smallest fields.
 	const iconSize = computed(() => (fieldSize.value === 'xs' || fieldSize.value === 'sm' ? 'sm' : 'md'))
-	const buttonClass = computed(() => ['ui-number-input__button ui-focus-ring ui-focus-ring--inset', theme.ui.button])
+	const buttonClass = computed(() => ['ui-number-input__button ui-focus-ring--inset', theme.ui.button])
 
 	/** Whether the field cannot be changed with the buttons. */
 	const locked = computed(() => rest.disabled === true || rest.readonly === true)
@@ -131,36 +131,28 @@
 			bind:class="['ui-number-input__stepper', theme.ui.stepper]"
 			on:mousedown="keepFocus"
 		>
-			<button
-				type="button"
+			<IconAction
+				icon="minus"
 				tabindex="-1"
-				bind:aria-label="decreaseLabel ?? text.decrease"
+				bind:label="decreaseLabel ?? text.decrease"
+				bind:size="iconSize.value"
 				bind:aria-controls="control.id.value"
 				bind:disabled="locked.value || atMin.value"
 				bind:class="buttonClass.value"
 				bind:data-waiting="ready.value ? undefined : ''"
 				on:click="() => stepBy(-1)"
-			>
-				<Icon
-					name="minus"
-					bind:size="iconSize.value"
-				/>
-			</button>
-			<button
-				type="button"
+			/>
+			<IconAction
+				icon="plus"
 				tabindex="-1"
-				bind:aria-label="increaseLabel ?? text.increase"
+				bind:label="increaseLabel ?? text.increase"
+				bind:size="iconSize.value"
 				bind:aria-controls="control.id.value"
 				bind:disabled="locked.value || atMax.value"
 				bind:class="buttonClass.value"
 				bind:data-waiting="ready.value ? undefined : ''"
 				on:click="() => stepBy(1)"
-			>
-				<Icon
-					name="plus"
-					bind:size="iconSize.value"
-				/>
-			</button>
+			/>
 		</span>
 	</span>
 </template>

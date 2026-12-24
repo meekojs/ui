@@ -68,7 +68,7 @@ test('SSR: the trigger is a button with the combobox pattern, and a closed list 
 		tags(html, /type="hidden"/).map((input) => [attribute(input, 'name'), attribute(input, 'value')]),
 		[['plan', '']],
 	)
-	assert.doesNotMatch(html, /data-meeko-select-clear|data-meeko-select-validity/)
+	assert.doesNotMatch(html, /ui-listbox__clear|data-meeko-select-validity/)
 	// The chevron is decoration.
 	assert.match(html, /<svg[^>]*aria-hidden="true"[^>]*>/)
 })
@@ -106,7 +106,7 @@ test('SSR: the value, the form value by `by`, required, disabled, label, clearab
 	assert.equal(attribute(validity, 'aria-hidden'), 'true')
 	assert.equal(attribute(validity, 'value'), 'selected')
 	assert.equal(attribute(validity, 'name'), undefined, 'it is never sent')
-	assert.equal(attribute(tag(chosen, /data-meeko-select-clear/), 'aria-label'), 'Quitar selección')
+	assert.equal(attribute(tag(chosen, /ui-listbox__clear/), 'aria-label'), 'Quitar selección')
 	assert.ok(classes(tag(chosen, /data-meeko-select[\s>=]/)).includes('ui-listbox--clearable'), 'room for the clear button')
 	const shared = await sheetRules('styles/shared/listbox.css')
 	assert.equal(styleOf(shared, '.ui-listbox--clearable .ui-input.ui-listbox__trigger')['padding-inline-end'], 'var(--_size-height)')
@@ -126,7 +126,7 @@ test('SSR: the value, the form value by `by`, required, disabled, label, clearab
 	assert.match(tag(disabled, /data-meeko-select-trigger/), /\sdisabled/)
 	assert.deepEqual(hidden(disabled), [['plan', 'Personal', true]], 'a disabled control is not sent')
 	assert.match(tag(disabled, /data-meeko-select-validity/), /\sdisabled/)
-	assert.doesNotMatch(disabled, /data-meeko-select-clear/)
+	assert.doesNotMatch(disabled, /ui-listbox__clear/)
 	assert.match(tag(disabled, /data-meeko-select[\s>=]/), /data-disabled/)
 	assert.equal(styleOf(shared, '.ui-listbox[data-disabled]').opacity, 'var(--ui-opacity-disabled)')
 
@@ -177,7 +177,7 @@ test('the trigger is a field, and class, ui and ui.defaults reach every part', a
 	assert.match(styleOf(shared, '.ui-listbox__chevron').transition, /^rotate /)
 	assert.ok(shared.some(({ selector, media, declarations }) => selector === '.ui-listbox__chevron' && media === '(prefers-reduced-motion: reduce)' && declarations.transition === 'none'))
 	assert.ok(classes(tag(html, /role="listbox"/)).includes('my-listbox'))
-	assert.ok(classes(tag(html, /data-meeko-select-clear/)).includes('my-clear'))
+	assert.ok(classes(tag(html, /ui-listbox__clear/)).includes('my-clear'))
 	// The parts that `ui` and `ui.defaults` accept.
 	assert.throws(() => validateDefaults({ select: { ui: { arrow: 'x' } } }), /unknown slot arrow in defaults\.select\.ui; its slots are base, trigger, value, valueItem, placeholder, chevron, list, group, groupLabel, option, indicator, empty, clear, error/)
 	// An option of both lists: the row of <UICombobox>, with the mark of the chosen one at its end.
@@ -819,10 +819,10 @@ test('size, variant, color and radius paint the trigger as UIInput does, and the
 		// The room of the clear button and its square are the height of the size, which the root carries.
 		const root = classes(tag(html, /data-meeko-select[\s>=]/))
 		assert.ok(root.includes('ui-size-sm') && root.includes('ui-listbox--clearable'), `${tagName} room for the clear button of its size`)
-		assert.ok(classes(tag(html, /data-meeko-select-clear/)).includes('ui-listbox__clear'), `${tagName} clear`)
+		assert.ok(classes(tag(html, /ui-listbox__clear/)).includes('ui-icon-action'), `${tagName} clear`)
 	}
 	const clear = styleOf(await sheetRules('styles/shared/listbox.css'), '.ui-listbox__clear')
-	assert.deepEqual([clear.width, clear.height], ['var(--_size-height)', 'var(--_size-height)'])
+	assert.equal(clear['--_action-size'], 'var(--_size-height)')
 })
 
 test('the clear button and the room it leaves in the trigger are the height of the size, and md is the one without props', async (context) => {

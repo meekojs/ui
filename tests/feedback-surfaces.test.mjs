@@ -29,8 +29,7 @@ test('an alert with a background is the surface of its treatment, painted on the
 		assert.deepEqual(marks(contents[index]), family && !neutral ? [`ui-context-${family}`] : [], `${variant}/${color}: the content`)
 		assert.ok(roots[index].includes(`ui-tone-${color}`), `${variant}/${color}: its tone`)
 	})
-	const dismiss = (await sheetRules('styles/shared/notice.css')).find(({ selector }) => selector === '.ui-notice__dismiss:hover')
-	assert.equal(dismiss.declarations['background-color'], 'var(--_dismiss-hover, var(--ui-hover))', 'the close button reads the context')
+	assert.equal(styleOf(await sheetRules('styles/shared/notice.css'), '.ui-notice__dismiss')['--_action-hover'], 'var(--_dismiss-hover, var(--ui-hover))', 'the close button reads the context')
 })
 
 test('UIAlert takes color="auto" and surface, which replaces the tone, the surface and the background of the treatment', async (context) => {
@@ -100,7 +99,7 @@ test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table
 	assert.equal(dialogs.length, 3)
 	for (const names of dialogs) assert.deepEqual(surfacesOf(names), ['ui-surface-raised'], names.join(' '))
 
-	const [dialog, drawer, palette, modal] = await Promise.all(['styles/shared/dialog.css', 'components/public/Drawer/style.css', 'components/public/CommandPalette/style.css', 'components/public/Modal/style.css'].map(sheetRules))
+	const [dialog, drawer, palette] = await Promise.all(['styles/shared/dialog.css', 'components/public/Drawer/style.css', 'components/public/CommandPalette/style.css'].map(sheetRules))
 	for (const [name, rules, selector] of [
 		['modal and palette', dialog, '.ui-dialog'],
 		['drawer', drawer, '.ui-drawer'],
@@ -113,20 +112,9 @@ test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table
 	assert.deepEqual(surfacesOf(classesOf(table, 'table')[0]), ['ui-surface-neutral'])
 	assert.equal((await sheetRules('components/public/Table/style.css')).find(({ selector }) => selector === '.ui-table__body-row:hover').declarations['background-color'], 'var(--ui-hover)')
 	// The close buttons and the rows read the context, and the options mark the active one with the ring of the context.
-	assert.equal(
-		styleOf(
-			modal.filter((rule) => rule.media?.includes('hover')).map(({ media, ...rule }) => rule),
-			'.ui-modal__close:hover',
-		)['background-color'],
-		'var(--ui-active)',
-	)
-	assert.equal(
-		styleOf(
-			drawer.filter((rule) => rule.media?.includes('hover')).map(({ media, ...rule }) => rule),
-			'.ui-drawer__close:hover',
-		)['background-color'],
-		'var(--ui-hover)',
-	)
+	const action = (await sheetRules('styles/shared/icon-action.css')).find(({ selector }) => selector === '.ui-icon-action:not(:disabled):hover')
+	assert.equal(action.declarations['background-color'], 'var(--_action-hover, var(--ui-hover))')
+	assert.match(action.media, /hover/)
 	assert.equal(styleOf(palette, ".ui-command-palette__row[aria-selected='true']")['box-shadow'], 'var(--ui-option-active-ring)')
 	assert.equal(styleOf(palette, '.ui-command-palette mark')['background-color'], 'var(--ui-accent-3)')
 	assert.equal(styleOf(await sheetRules('components/public/LocaleSwitcher/style.css'), '.ui-locale-switcher__link[aria-current]')['background-color'], 'var(--ui-active)')

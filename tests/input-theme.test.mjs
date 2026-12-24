@@ -10,7 +10,7 @@ import { validateDefaults } from '../dist/module/defaults.js'
 import { meekoUrl } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
-import { readComponent, relink } from './helpers/ui-source.mjs'
+import { relink, sourcesWithImports } from './helpers/ui-source.mjs'
 
 const components = ['Input', 'Textarea']
 
@@ -28,8 +28,7 @@ async function render(context, template, defaults) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	await write('Icon', await readComponent('Icon'))
-	for (const name of components) await write(name, await readComponent(name))
+	for (const [name, source] of await sourcesWithImports(components)) await write(name, source)
 	const imports = components.map((name) => `import * as UI${name} from "./${name}.meeko"`).join('; ')
 	await write('Page', `<script lang="ts">${imports}</script><template>${template}</template>`)
 	const page = await import(pathToFileURL(`${directory}/Page.ts`).href)

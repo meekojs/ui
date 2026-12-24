@@ -16,7 +16,7 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
-	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Calendar from '../Calendar/Index.meeko'
 	import * as DateField from '../DateField/Index.meeko'
 	import * as Popover from '../Popover/Index.meeko'
@@ -103,7 +103,7 @@
 	const presetClass = computed(() => [buttonClass, look({}, undefined, { variant: 'outline', color: 'neutral', size: PRESET_SIZE[size.value], radius: 'md' }), 'ui-date-range__preset', theme.ui.preset])
 	const inputClass = computed(() => ['ui-date-range__input', theme.ui.input].filter(Boolean).join(' '))
 	const lastInputClass = computed(() => ['ui-date-range__input ui-date-range__input--last', theme.ui.input].filter(Boolean).join(' '))
-	const triggerClass = computed(() => ['ui-input__toggle ui-focus-ring ui-focus-ring--inset ui-date-range__trigger', theme.ui.trigger])
+	const triggerClass = computed(() => ['ui-input__toggle ui-focus-ring--inset ui-date-range__trigger', theme.ui.trigger])
 
 	const trigger = 'button[data-date-range-trigger]'
 
@@ -201,20 +201,19 @@
 								name="anchor"
 								params="anchor"
 							>
-								<button
-									type="button"
+								<IconAction
+									icon="calendar"
 									data-date-range-trigger
+									bind:label="text.open"
 									bind:id="anchor.id"
 									bind:popovertarget="anchor.popovertarget"
 									bind:aria-controls="anchor['aria-controls']"
 									bind:aria-expanded="anchor['aria-expanded']"
 									bind:aria-haspopup="anchor['aria-haspopup']"
-									bind:aria-label="text.open"
 									bind:disabled="props.disabled"
 									bind:data-waiting="ready.value ? undefined : ''"
 									bind:class="triggerClass.value"
-									><Icon name="calendar"
-								/></button>
+								/>
 							</snippet>
 							<div
 								data-date-range-panel
