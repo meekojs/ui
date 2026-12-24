@@ -4,7 +4,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 
 ## Estructura
 
-- `src/app/components/`: cada componente en su carpeta, con su `Index.meeko`, `style.css`, `types.ts` y, si la necesita, `logic.ts`. La carpeta dice quién lo puede usar (ver [Dónde va un componente](#dónde-va-un-componente)).
+- `src/app/components/`: cada componente en su carpeta, con su `Index.meeko`, `style.css`, `types.ts`, `info.ts` y, si la necesita, `logic.ts`. La carpeta dice quién lo puede usar (ver [Dónde va un componente](#dónde-va-un-componente)).
 - `src/app/styles/`: tokens, capas y hojas comunes; `shared/` lleva lo que comparten varios componentes.
 - `src/app/lib/`: lógica que usan varios componentes, por tema (`theme`, `forms`, `overlay`, `navigation`, `dates`, `data`, `dom`), con sus composables. Busca ahí antes de escribir otra.
 - `src/app/messages/`: los textos, uno por idioma (`es.ts`, `en.ts`), y `resolve.ts`, que elige los del documento.
@@ -12,7 +12,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 - `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: los dos módulos (`ui.ts` y `editor.ts`), sus opciones, las fuentes, Tailwind y el recorte de estilos. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
 - `src/index.ts`, `runtime.ts` y `editor.ts`: las entradas del paquete; sólo reexportan.
 - `playground/`: app Meeko local para probar los componentes uno por uno; no se publica ni se despliega (ver [Playground](#playground)).
-- `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
+- `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`), la plantilla de `bun run new` (`new-component.ts`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: pruebas `node:test`; auxiliares en `tests/helpers/` y contratos de tipos en `tests/types/`.
 
 ### Dónde va un componente
@@ -25,6 +25,14 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
 Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. La lógica sigue la misma regla: nace en el `logic.ts` de su componente y pasa a `lib/` cuando la necesita otro. ESLint y `tests/component-folders.test.mjs` fallan si no se cumple.
+
+### Añadir un componente
+
+1. `bun run new Rating` crea `UIRating`: su carpeta en `public/`, su demo y su prueba, y ejecuta la generación, que lo registra. `bun run new Item/Badge` crea `UIItemBadge`, de la familia de `UIItem`.
+2. Escribe lo que dice `TODO` en `info.ts` y `types.ts`: mientras quede alguno, `bun run generate:check` falla.
+3. Tras cambiar props o `info.ts`, `bun run generate`. No hay que apuntarlo en ningún otro archivo.
+
+`info.ts` dice lo que las fuentes no dicen, y no se publica: `group`, `summary` (una línea en inglés) y `defaults`, las props que admiten un valor de base en `ui.defaults`. Con la lista vacía admite sólo `class` y `ui`; sin ella, el componente no está en `ui.defaults`. El JSDoc de `defaults` es el de su clave. Lo que exporta un `types.ts` es público en `@meekojs/ui/runtime`, salvo lo que lleve `@internal`.
 
 ## Comandos
 
@@ -49,17 +57,19 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 
 ## Archivos generados
 
-Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo al añadir, quitar o cambiar props, snippets, eventos, modelos, exportaciones o la versión.
+Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo al añadir, quitar o cambiar un `info.ts`, props, snippets, eventos, modelos, exportaciones o la versión.
 
 | Archivo                                                                               | Qué es                                                             |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `hues.css`, `tailwind-hues.css` y el gris alfa de `palette.css`, en `src/app/styles/` | Escalas de `@radix-ui/colors`.                                     |
 | `src/app/styles/component-sheets.css`                                                 | Importa la hoja de cada componente.                                |
+| `src/app/types/components.generated.ts`                                               | Los tipos públicos de los componentes, que reexporta `runtime.ts`. |
+| `src/app/types/defaults.generated.ts` y `src/module/default-props.generated.ts`       | Los tipos de `ui.defaults` y las props que valida el módulo.       |
 | `since.json`                                                                          | Versión que añadió cada símbolo; la lee `meeko check` (MEEK153).   |
 | `catalog.json`                                                                        | Una línea por entrada de `exports` y por componente, para agentes. |
 | `api.json`                                                                            | API de cada componente, para el playground y la documentación.     |
 
-Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada componente en `scripts/generate/components.json`, y la descripción de cada entrada de `exports` en `scripts/generate/metadata.ts`. Un componente o una entrada sin su línea, una prop, un snippet o un evento sin JSDoc, o una parte sin su clase en la hoja, hacen fallar la generación.
+Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada componente en su `info.ts`, y la descripción de cada entrada de `exports` en `scripts/generate/metadata.ts`. Un componente o una entrada sin su línea, una prop, un snippet o un evento sin JSDoc, o una parte sin su clase en la hoja, hacen fallar la generación.
 
 `since.json` y `catalog.json` son su propia historia: cada símbolo conserva su versión y uno nuevo queda como `unreleased` hasta que sube la `version` de `package.json`, que se la pone. Por eso la subida de versión es lo último que entra antes de la etiqueta: lo que se añada después se marcaría como de la siguiente.
 

@@ -75,6 +75,7 @@
 		"generate": "bun scripts/generate/index.ts",
 		"generate:check": "bun scripts/generate/index.ts --check",
 		"lint": "eslint .",
+		"new": "bun scripts/new-component.ts",
 		"prepack": "bun run build",
 		"playground:build": "bun run build && meeko build playground",
 		"playground:check": "bun run build && meeko check playground",

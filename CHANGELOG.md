@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **`api.json` lista `--ui-markdown-editor-height`,** la variable pública con la altura de `UIMarkdownEditor` ([#838](https://github.com/meekojs/meeko/issues/838)).
+- **`@meekojs/ui/runtime` exporta también los tipos de `UIContainer`** (`UIContainerProps`, `UIContainerSize`…), como los de los demás componentes ([#849](https://github.com/meekojs/meeko/issues/849)). `@meekojs/ui` los sigue exportando.
 
 ## 3.0.1 — 2026-12-24
 

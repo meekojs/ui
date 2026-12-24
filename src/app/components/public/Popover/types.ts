@@ -1,4 +1,8 @@
-/** Lado del disparador en el que se abre el contenido. */
+/**
+ * Lado del disparador en el que se abre el contenido.
+ *
+ * @internal
+ */
 export type PopoverSide = 'top' | 'bottom' | 'left' | 'right'
 
 /**

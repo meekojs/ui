@@ -1,136 +1,13 @@
 // What `ui.defaults` accepts for each component: `class`, the parts of its `ui` and the props that take an application
-// default. The parts and the values of each prop come from `api.json`, generated from the sources. It runs only in Node,
-// when the module loads: the components read the validated defaults, so the browser does not get every value.
+// default. Those props come from the `info.ts` of the component; its parts and the values of each prop, from `api.json`.
+// It runs only in Node, when the module loads: the components read the validated defaults, so the browser does not get
+// every value.
 import { readFileSync } from 'node:fs'
 
 import type { UIDefaults } from '../app/types/config'
 
+import { defaultProps } from './default-props.generated'
 import { distDir } from './paths'
-
-/** The props of a component that take an application default: the same keys as those of `UIDefaults`. */
-type Choice<K extends keyof UIDefaults> = Exclude<keyof NonNullable<UIDefaults[K]>, 'class' | 'ui'>
-
-const choiceProps = {
-	accordion: ['layout'],
-	accountSwitcher: [],
-	alert: [],
-	aspectRatio: ['radius'],
-	attachment: ['orientation', 'size'],
-	attachmentGroup: ['layout'],
-	avatar: ['size', 'variant', 'color', 'radius'],
-	badge: ['variant', 'color', 'radius'],
-	barList: ['color', 'size', 'variant'],
-	breadcrumb: [],
-	bubble: ['variant', 'align'],
-	bubbleGroup: ['align'],
-	button: ['variant', 'color', 'size', 'radius'],
-	buttonGroup: [],
-	calendar: [],
-	card: ['density', 'variant', 'color', 'radius', 'elevation', 'padding', 'actionsWrap'],
-	carousel: ['orientation'],
-	chart: ['size'],
-	checkbox: ['size'],
-	code: ['variant', 'color', 'size'],
-	codeBlock: [],
-	colorInput: ['size'],
-	combobox: ['variant', 'color', 'size', 'radius'],
-	commandPalette: [],
-	composer: ['size', 'radius'],
-	container: [],
-	contextMenu: [],
-	conversations: [],
-	copyButton: ['variant', 'color', 'size', 'radius'],
-	dateField: [],
-	datePicker: ['size'],
-	dataTable: [],
-	dateRange: ['size'],
-	descriptionList: [],
-	diff: [],
-	disclosure: [],
-	drawer: [],
-	empty: [],
-	field: ['width'],
-	fieldGroup: ['gap'],
-	fileInput: [],
-	footer: [],
-	formErrors: [],
-	header: ['menuMode'],
-	hint: [],
-	hoverCard: [],
-	iconButton: ['variant', 'color', 'size', 'radius'],
-	inputGroup: [],
-	input: ['variant', 'color', 'size', 'radius'],
-	inputOtp: ['size'],
-	kbd: ['size'],
-	blogArticle: [],
-	blogPosts: ['layout'],
-	pageFeedback: [],
-	postMeta: [],
-	item: ['variant', 'size'],
-	itemGroup: ['layout'],
-	layoutAuth: [],
-	layoutBlog: [],
-	layoutChat: [],
-	layoutDashboard: ['align'],
-	layoutDefault: [],
-	layoutDocs: [],
-	layoutLanding: [],
-	link: ['variant', 'color', 'size', 'radius'],
-	linkCard: ['variant', 'color', 'radius', 'elevation'],
-	localeSuggestion: [],
-	localeSwitcher: [],
-	markdownEditor: [],
-	marker: ['variant'],
-	menu: [],
-	menubar: [],
-	message: ['align'],
-	messageScroller: ['position', 'maxHeight'],
-	modal: [],
-	navigationMenu: [],
-	navigationTabs: ['radius'],
-	navigationTree: [],
-	numberInput: ['size'],
-	page: [],
-	pageHeader: [],
-	pageNavigation: [],
-	pagination: [],
-	popover: [],
-	prose: [],
-	progress: ['color', 'size', 'variant'],
-	questionnaire: [],
-	radioGroup: ['radius'],
-	resizable: ['orientation'],
-	scrollArea: ['orientation', 'maxHeight'],
-	section: [],
-	sectionHeader: [],
-	segmentedControl: ['radius', 'size'],
-	select: ['variant', 'color', 'size', 'radius'],
-	separator: [],
-	settingsModal: [],
-	sidebar: [],
-	skeleton: [],
-	slider: ['size'],
-	sparkline: [],
-	spinner: ['size', 'color'],
-	splitView: [],
-	stat: [],
-	statusDot: ['color', 'size'],
-	steps: ['color', 'orientation', 'size', 'variant'],
-	switch: ['size'],
-	table: ['density'],
-	tableOfContents: [],
-	tabs: [],
-	text: [],
-	textarea: ['variant', 'color', 'size', 'radius'],
-	textLink: ['color', 'underline'],
-	themeToggle: ['variant', 'color', 'size', 'radius'],
-	toast: [],
-	toggle: ['variant', 'color', 'size', 'radius'],
-	toggleGroup: ['variant', 'color', 'size', 'radius'],
-	tooltip: [],
-	tour: [],
-	trace: [],
-} satisfies { readonly [K in keyof Required<UIDefaults>]: readonly Choice<K>[] }
 
 const list = (values: readonly unknown[]): string => values.join(', ')
 
@@ -159,13 +36,13 @@ function componentApi(name: string): ComponentApi {
 export function validateDefaults(defaults: unknown): void {
 	plainObject(defaults, 'defaults')
 	for (const [component, settings] of Object.entries(defaults)) {
-		if (!Object.hasOwn(choiceProps, component)) throw new TypeError(`ui: unknown defaults component ${component}; use one of ${list(Object.keys(choiceProps))}`)
+		if (!Object.hasOwn(defaultProps, component)) throw new TypeError(`ui: unknown defaults component ${component}; use one of ${list(Object.keys(defaultProps))}`)
 		const { props, parts = [] } = componentApi(component)
 		const name = `defaults.${component}`
 		plainObject(settings, name)
-		const choices = Object.fromEntries(choiceProps[component as keyof typeof choiceProps].map((prop) => [prop, props.find(({ name: known }) => known === prop)!.options!]))
+		const choices = Object.fromEntries(defaultProps[component]!.map((prop) => [prop, props.find(({ name: known }) => known === prop)!.options!]))
 		const slots = parts.map((part) => part.name)
-		const hasClass = component !== 'toast'
+		const hasClass = props.some((prop) => prop.name === 'class')
 		for (const [key, value] of Object.entries(settings)) {
 			if (value === undefined) continue
 			if (key === 'class' && hasClass) {

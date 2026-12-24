@@ -3,11 +3,23 @@ import type { ComponentArgs, ComponentName, ReadonlySignal, ResolvedComponent } 
 import type { UIPartProps } from '../../../types/theme'
 import type { UIButtonColor } from '../Button/types'
 
-/** Nombres de componentes de aplicación que pueden abrirse como modales. */
+/**
+ * Nombres de componentes de aplicación que pueden abrirse como modales.
+ *
+ * @internal
+ */
 export type ModalName = Extract<ComponentName, `Modal${string}`>
-/** Pares correlacionados de nombre y props; conserva los requisitos de cada componente. */
+/**
+ * Pares correlacionados de nombre y props; conserva los requisitos de cada componente.
+ *
+ * @internal
+ */
 export type ModalArgs = Extract<ComponentArgs, [name: ModalName, props: unknown]>
-/** Componente listo para montar, con sus props ya resueltas. */
+/**
+ * Componente listo para montar, con sus props ya resueltas.
+ *
+ * @internal
+ */
 export interface ModalInstance {
 	id: number
 	component: ResolvedComponent<ModalName>
@@ -106,12 +118,17 @@ export interface UIConfirmOptions {
 	readonly surface?: string
 }
 
-/** Una confirmación pendiente, tal como la pinta el host; uso interno. */
+/**
+ * Una confirmación pendiente, tal como la pinta el host; uso interno.
+ *
+ * @internal
+ */
 export interface ModalConfirmInstance {
 	readonly id: number
 	readonly options: UIConfirmOptions
 }
 
+/** @internal */
 export type ModalResolver = (...request: ModalArgs) => Promise<ResolvedComponent<ModalName>>
 
 /** Motivo de cierre sin resultado del contenedor visual. */

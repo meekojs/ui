@@ -172,7 +172,11 @@ export interface SelectBaseProps<T> {
 	readonly offset?: number
 }
 
-/** What a searched list says to a screen reader: nothing, loading, nothing found or how many options are left. */
+/**
+ * What a searched list says to a screen reader: nothing, loading, nothing found or how many options are left.
+ *
+ * @internal
+ */
 export type SelectStatus = { readonly state: 'off' } | { readonly state: 'loading' } | { readonly state: 'empty' } | { readonly state: 'results'; readonly count: number }
 
 /** The message of the type error for a prop of `<UICombobox>` on `<UISelect>`: a string nobody passes by chance. */
@@ -237,15 +241,27 @@ export interface UISelectProps<T, Multiple extends boolean = false> extends Sele
 	readonly loading?: OnlyInCombobox<'filter'>
 }
 
-/** The props as the controller reads them: the field's value of any type. */
+/**
+ * The props as the controller reads them: the field's value of any type.
+ *
+ * @internal
+ */
 export type SelectSettings<T> = Omit<UISelectProps<T, boolean>, 'field'> & {
 	readonly field?: Omit<SelectField<unknown>, 'value'> & { readonly value: { value: unknown } }
 }
 
-/** What the helpers of the options read. */
+/**
+ * What the helpers of the options read.
+ *
+ * @internal
+ */
 export type SelectOptionSettings<T> = Pick<SelectBaseProps<T>, 'by' | 'labelBy' | 'disabledBy' | 'groupBy'>
 
-/** An option as the list renders it. */
+/**
+ * An option as the list renders it.
+ *
+ * @internal
+ */
 export interface SelectEntry<T> {
 	readonly option: T
 	/** Position in the list as shown, grouped: the index that the keyboard moves. */
@@ -258,7 +274,11 @@ export interface SelectEntry<T> {
 	readonly create?: true
 }
 
-/** A group of the list; the one of the options without a group has no name. */
+/**
+ * A group of the list; the one of the options without a group has no name.
+ *
+ * @internal
+ */
 export interface SelectGroup<T> {
 	readonly key: string
 	readonly name: string | undefined

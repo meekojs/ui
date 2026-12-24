@@ -129,7 +129,11 @@ export interface UIComboboxProps<T, Multiple extends boolean = false> extends Se
 	readonly field?: SelectField<ComboboxModel<T, Multiple>>
 }
 
-/** The props as the controller reads them: the field's value of any type. */
+/**
+ * The props as the controller reads them: the field's value of any type.
+ *
+ * @internal
+ */
 export type ComboboxSettings<T> = Omit<UIComboboxProps<T, boolean>, 'field'> & {
 	readonly field?: Omit<SelectField<unknown>, 'value'> & { readonly value: { value: unknown } }
 }

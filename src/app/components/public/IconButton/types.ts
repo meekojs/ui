@@ -29,6 +29,8 @@ export type UIIconName = keyof typeof icons
  * ```ts
  * const icons: UIItemIcon[] = ['close', 'M8 3v10M3 8h10', 'lucide:pencil']
  * ```
+ *
+ * @internal
  */
 export type UIItemIcon = UIIconName | IconPath | IconReference
 

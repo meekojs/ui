@@ -1,17 +1,13 @@
+import type { ComponentInfo } from '../../src/app/components/info.ts'
+
+import { groups } from '../../src/app/components/info.ts'
+
 /*
- * What the sources cannot say, written by hand: the group and the one-line purpose of each component
- * (components.json) and the description of each entry of `exports` (below). A component or an entry without its
- * line fails the generation.
+ * What the sources cannot say, written by hand: the group and the one-line purpose of each component (its info.ts) and
+ * the description of each entry of `exports` (below). A component or an entry without its line fails the generation.
  */
 
-/** The groups of the components, in reading order. */
-export const groups = ['structure', 'actions', 'forms', 'navigation', 'data', 'feedback', 'conversation'] as const
-
-export interface ComponentMetadata {
-	readonly group: (typeof groups)[number]
-	/** One line, in English, for an agent: what it is for. */
-	readonly summary: string
-}
+export type ComponentMetadata = Pick<ComponentInfo<object>, 'group' | 'summary'>
 
 export interface ModuleMetadata {
 	readonly summary: string

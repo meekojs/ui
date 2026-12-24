@@ -13,6 +13,7 @@
  *
  * @since 1.16.0 `toastMax`.
  * @example `<UIApp bind:toastMax="3"><MeekoOutlet /></UIApp>`
+ * @internal
  */
 export interface UIAppProps {
 	/**

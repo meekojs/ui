@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
+import { kebab } from './names.ts'
 import { root } from './sources.ts'
 
 /*
@@ -24,14 +25,6 @@ export interface ComponentStyles {
 	readonly parts: readonly StyledPart[]
 	readonly variables: readonly StyleVariable[]
 }
-
-/** The word of a component in its classes: `UIBarList` is `bar-list`. */
-const kebab = (name: string): string =>
-	name
-		.replace(/^UI/, '')
-		.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
-		.toLowerCase()
 
 const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '')
 

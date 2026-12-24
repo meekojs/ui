@@ -1,18 +1,30 @@
 import type { UIActionAppearance, UIAnchorAttributes, UIForwardedAttributes, UILinkTargetProps, UIOptionalRouteTarget, UIRouteResolveProps, UIRouteTarget } from '../../../types/action'
 
-/** `<UILink to>`: navega a una ruta de la aplicación con `<MeekoLink>`. */
+/**
+ * `<UILink to>`: navega a una ruta de la aplicación con `<MeekoLink>`.
+ *
+ * @internal
+ */
 export type UILinkRouteProps = UIRouteTarget &
 	UIRouteResolveProps & {
 		readonly href?: never
 	}
 
-/** `<UILink to>` con un destino que puede faltar: `to` está siempre, pero puede valer `undefined`, y entonces pinta un `<a>` sin `href`. */
+/**
+ * `<UILink to>` con un destino que puede faltar: `to` está siempre, pero puede valer `undefined`, y entonces pinta un `<a>` sin `href`.
+ *
+ * @internal
+ */
 export type UILinkOptionalRouteProps = UIOptionalRouteTarget &
 	UIRouteResolveProps & {
 		readonly href?: never
 	}
 
-/** `<UILink href>`: un `<a>` a cualquier URL. */
+/**
+ * `<UILink href>`: un `<a>` a cualquier URL.
+ *
+ * @internal
+ */
 export interface UILinkAnchorProps {
 	/** La URL del enlace, interna o externa. */
 	readonly href: string

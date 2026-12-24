@@ -25,7 +25,11 @@ export type UIButtonWidth = 'auto' | 'full'
 /** Sombra de un botón, de `none` a `2xl`. */
 export type UIButtonElevation = UIElevation
 
-/** `<UIButton to>`: navega a una ruta de la aplicación con `<MeekoLink>`. */
+/**
+ * `<UIButton to>`: navega a una ruta de la aplicación con `<MeekoLink>`.
+ *
+ * @internal
+ */
 export type UIButtonRouteProps = UIRouteTarget &
 	UILinkTargetProps &
 	UIRouteResolveProps &
@@ -35,7 +39,11 @@ export type UIButtonRouteProps = UIRouteTarget &
 		readonly disabled?: never
 	}
 
-/** `<UIButton to>` con un destino que puede faltar: sin él, un `<button>` que sólo admite lo de un enlace. */
+/**
+ * `<UIButton to>` con un destino que puede faltar: sin él, un `<button>` que sólo admite lo de un enlace.
+ *
+ * @internal
+ */
 export type UIButtonOptionalRouteProps = UIOptionalRouteTarget &
 	UILinkTargetProps &
 	UIRouteResolveProps &
@@ -45,7 +53,11 @@ export type UIButtonOptionalRouteProps = UIOptionalRouteTarget &
 		readonly disabled?: never
 	}
 
-/** `<UIButton href>`: un `<a>` a cualquier URL. */
+/**
+ * `<UIButton href>`: un `<a>` a cualquier URL.
+ *
+ * @internal
+ */
 export interface UIButtonAnchorProps extends UILinkTargetProps, UIAnchorAttributes {
 	/** URL de destino; pinta un `<a>`. */
 	readonly href: string
@@ -57,7 +69,11 @@ export interface UIButtonAnchorProps extends UILinkTargetProps, UIAnchorAttribut
 	readonly disabled?: never
 }
 
-/** `<UIButton>` sin `to` ni `href`: un `<button>` nativo. */
+/**
+ * `<UIButton>` sin `to` ni `href`: un `<button>` nativo.
+ *
+ * @internal
+ */
 export interface UIButtonNativeProps extends NoAnchorAttributes {
 	/** Nombre del submitter enviado por el formulario. */
 	readonly name?: string
@@ -87,12 +103,20 @@ export interface UIButtonNativeProps extends NoAnchorAttributes {
 	readonly download?: never
 }
 
-/** `pressed` sólo existe en un `<button>`: un enlace no es un conmutador. */
+/**
+ * `pressed` sólo existe en un `<button>`: un enlace no es un conmutador.
+ *
+ * @internal
+ */
 export interface UIToggleLinkState {
 	readonly pressed?: never
 }
 
-/** `pressed` de un `<button>` conmutador. */
+/**
+ * `pressed` de un `<button>` conmutador.
+ *
+ * @internal
+ */
 export interface UIToggleState {
 	/**
 	 * Estado de un conmutador: pinta `aria-pressed` (`"true"` o `"false"`) y el aspecto de activo. Sin ella,

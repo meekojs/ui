@@ -3,7 +3,11 @@ import test from 'node:test'
 
 import { apiText, packageApi } from '../scripts/generate/api.ts'
 import { catalogText, packageCatalog } from '../scripts/generate/catalog.ts'
+import { defaultProps, defaultsProblems, defaultsTypes } from '../scripts/generate/defaults.ts'
+import { publicTypes } from '../scripts/generate/exports.ts'
+import { parseInfo } from '../scripts/generate/info.ts'
 import { metadataProblems } from '../scripts/generate/metadata.ts'
+import { defaultsKey } from '../scripts/generate/names.ts'
 import { componentSymbols, entryExports, sinceIndex, sinceText } from '../scripts/generate/since.ts'
 import { describedDefault, readComponents } from '../scripts/generate/sources.ts'
 import { colors } from '../src/app/lib/theme/look.ts'
@@ -285,3 +289,40 @@ for (const [name, names, entries, expected] of problemCases) {
 		assert.deepEqual(metadataProblems(names, entries, 'file.json'), expected)
 	})
 }
+
+const boxInfo = parseInfo(
+	`export default {
+	group: 'data',
+	summary: 'Box',
+	/** \`class\` llega a la caja. */
+	defaults: ['size'],
+} satisfies ComponentInfo<UIBoxProps<object>>`,
+	'public/Box',
+)
+const boxProps = [{ name: 'class' }, { name: 'size', options: ['sm', 'md'] }]
+
+test('an info.ts gives the metadata of its component, the type of its props and the JSDoc of its defaults', () => {
+	assert.deepEqual(boxInfo, { folder: 'public/Box', group: 'data', summary: 'Box', propsType: 'UIBoxProps<object>', defaults: ['size'], defaultsDoc: '/** `class` llega a la caja. */' })
+})
+
+test('ui.defaults has a typed key for each component with defaults, without class if the component has none', () => {
+	const infos = { UIBox: boxInfo, UINote: { folder: 'public/Note', propsType: 'UINoteProps', defaults: [] }, UIPlain: { folder: 'public/Plain', propsType: 'UIPlainProps' } }
+	const types = defaultsTypes(infos, { UIBox: { props: boxProps }, UINote: { props: [] }, UIPlain: { props: [] } })
+	assert.match(types, /^import type \{ UIBoxProps \} from '\.\.\/components\/public\/Box\/types'$/m)
+	assert.match(types, /\t\/\*\* `class` llega a la caja\. \*\/\n\treadonly box\?: UIComponentDefaults<UIBoxProps<object>, 'size'>\n/)
+	assert.match(types, /\treadonly note\?: Omit<UIComponentDefaults<UINoteProps>, 'class'>\n/)
+	assert.doesNotMatch(types, /plain/i)
+	assert.match(defaultProps(infos), /\{\n\tbox: \['size'\],\n\tnote: \[\],\n\}/)
+})
+
+test('a default that is not a prop with a list of values fails the generation', () => {
+	assert.deepEqual(defaultsProblems({ UIBox: { ...boxInfo, defaults: ['size', 'title'] } }, { UIBox: { props: [...boxProps, { name: 'title' }] } }), ['UIBox: `defaults` of its info.ts has title, which is not a prop with a list of values'])
+})
+
+test('the key of a component in ui.defaults is its name in camelCase, with an acronym as a word', () => {
+	assert.deepEqual(['UICard', 'UIBarList', 'UIInputOTP'].map(defaultsKey), ['card', 'barList', 'inputOtp'])
+})
+
+test('a types.ts publishes what it exports, also from another file, except what is @internal', () => {
+	assert.deepEqual(publicTypes("export type { Mode }\nexport interface UIBoxProps {}\n/** @internal */\nexport type BoxState = 'on'\ntype Own = string\n"), ['Mode', 'UIBoxProps'])
+})

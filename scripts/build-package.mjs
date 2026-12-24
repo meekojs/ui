@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { isModuleSpecifier } from './rebase-component-declaration.mjs'
@@ -53,7 +53,15 @@ if (result.status !== 0) {
 }
 
 // `meeko dev` writes a `.d.meeko.ts` beside each linked component: like any declaration, it is no module.
-const sources = (await filesIn(sourceRoot)).filter((file) => file.endsWith('.ts') && !/\.d\.(?:meeko\.)?ts$/.test(file))
+// The `info.ts` of a component is for `bun run generate`, so it is not published.
+const sources = (await filesIn(sourceRoot)).filter((file) => file.endsWith('.ts') && !/\.d\.(?:meeko\.)?ts$/.test(file) && basename(file) !== 'info.ts')
+/** The files that dist has for these sources. */
+const expected = new Set(
+	sources.flatMap((file) => {
+		const base = join(outdir, relative(sourceRoot, file).replace(/\.ts$/, ''))
+		return [`${base}.js`, `${base}.js.map`, `${base}.d.ts`]
+	}),
+)
 // esbuild resolves extensionless local imports; marking each resolved module external
 // preserves module boundaries while writing explicit ESM extensions for Node consumers.
 await build({
@@ -129,6 +137,8 @@ async function moveWithRetries(from, to) {
 await mkdir(outdir, { recursive: true })
 for (const file of await filesIn(building)) {
 	const target = join(outdir, relative(building, file))
+	// TypeScript declares also what is not published.
+	if (!expected.has(target)) continue
 	const previous = await readFile(target).catch(() => undefined)
 	if (previous?.equals(await readFile(file))) continue
 	await mkdir(dirname(target), { recursive: true })
@@ -137,12 +147,6 @@ for (const file of await filesIn(building)) {
 await rm(building, { recursive: true, force: true, maxRetries: 5 })
 
 // Delete stale outputs only after successful compilation. dist is a fixed child of root.
-const expected = new Set(
-	sources.flatMap((file) => {
-		const base = join(outdir, relative(sourceRoot, file).replace(/\.ts$/, ''))
-		return [`${base}.js`, `${base}.js.map`, `${base}.d.ts`]
-	}),
-)
 for (const file of await filesIn(outdir)) {
 	if (/\.(?:js(?:\.map)?|d\.ts)$/.test(file) && !expected.has(file)) await rm(file)
 }

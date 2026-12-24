@@ -4,10 +4,18 @@ import type { UISize } from '../../../lib/theme/look'
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
 
-/** Tamaño de una casilla, un interruptor o un rango, de `xs` a `xl`. */
+/**
+ * Tamaño de una casilla, un interruptor o un rango, de `xs` a `xl`.
+ *
+ * @internal
+ */
 export type UIChoiceSize = UISize
 
-/** Props propias de una casilla y de un interruptor. */
+/**
+ * Props propias de una casilla y de un interruptor.
+ *
+ * @internal
+ */
 export interface UIChoiceOwnProps {
 	/** Etiqueta visible y accesible. */
 	label: string
