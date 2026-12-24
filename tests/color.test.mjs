@@ -3,8 +3,9 @@ import { access, readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import * as library from '../dist/color/index.js'
-import { contrast, fromOklch, isColorLiteral, luminance, normalizeColor, parseColor, semanticColors, toHex, toOklch } from '../dist/color/index.js'
+import { fromOklch, isColorLiteral, parseColor } from '../dist/color/index.js'
 import { tokenStyles, validateOptions } from '../dist/options.js'
+import { contrast, luminance, normalizeColor, toHex, toOklch } from './helpers/color.mjs'
 
 const close = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual - expected) <= tolerance, `${message ?? ''} ${actual} is not ${expected} ± ${tolerance}`)
 
@@ -72,9 +73,8 @@ test('OKLCH goes back and forth to the same sRGB color, and out of gamut it keep
 	close(toOklch(mapped).l, 0.9, 0.005)
 })
 
-test('the library only reads colors, measures their contrast and converts OKLCH: the scales are computed by the browser', async () => {
-	assert.deepEqual(Object.keys(library).sort(), ['contrast', 'fromOklch', 'isColorLiteral', 'luminance', 'normalizeColor', 'parseColor', 'semanticColors', 'toHex', 'toOklch'])
-	assert.deepEqual(semanticColors, ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger'])
+test('the library only reads colors: the scales are computed by the browser', async () => {
+	assert.deepEqual(Object.keys(library).sort(), ['fromOklch', 'isColorLiteral', 'parseColor'])
 	// What generated and adapted the fixed palette is gone, from the package and from its build.
 	const root = new URL('../', import.meta.url)
 	for (const gone of ['dist/color/palette.js', 'src/color/palette.ts', 'src/app/styles/adapted.css', 'scripts/build-adapted.mjs']) await assert.rejects(access(new URL(gone, root)), { code: 'ENOENT' }, gone)

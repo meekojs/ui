@@ -4,8 +4,8 @@
  * `--ui-navigation-progress-height: 0` turns it off.
  *
  * With the module, utils/navigation-progress.ts moves its scale and says with `data-ui-navigation-progress`
- * when it shows and whether something failed. Without it (the sheet alone, or Meeko 2.0), <html> has
- * `data-navigating` while the router navigates, and the bar crawls towards the end for
+ * when it shows and whether something failed. Without it (the sheet alone, or a browser that cannot animate
+ * the bar), <html> has `data-navigating` while the router navigates, and the bar crawls towards the end for
  * `--ui-navigation-progress-duration`.
  */
 :root::before {

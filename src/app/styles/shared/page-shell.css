@@ -1,0 +1,23 @@
+/*
+ * The root of a shell as wide as the window whose document scrolls: a column at least as tall as the window, and
+ * `ui-page-shell-body`, the zone that takes the height that its header and its footer leave. A shell whose zones scroll
+ * instead is `ui-window-shell`.
+ */
+@layer ui.pieces {
+	.ui-page-shell {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		width: 100%;
+		min-height: var(--ui-viewport-height);
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-page-shell-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		width: 100%;
+		min-width: 0;
+	}
+}

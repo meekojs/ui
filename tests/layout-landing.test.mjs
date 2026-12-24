@@ -20,11 +20,12 @@ test('UILayoutLanding: the content goes before the footer, without a width or a 
 	// The root is a column at least as tall as the window.
 	const root = tag(html, /^<div\b/)
 	assert.equal(attribute(root, 'data-shell'), 'site')
-	assert.ok(classes(root).includes('ui-layout-landing'))
+	assert.ok(classes(root).includes('ui-layout-landing') && classes(root).includes('ui-page-shell'))
 	const rules = await sheetRules('components/Layout/Landing/style.css')
-	const column = styleOf(rules, '.ui-layout-landing')
+	const column = styleOf(await sheetRules('styles/shared/page-shell.css'), '.ui-page-shell')
 	assert.deepEqual([column['min-height'], column['flex-direction'], column.position], ['var(--ui-viewport-height)', 'column', 'relative'])
-	const main = styleOf(rules, '.ui-layout-landing__main')
+	assert.ok(!rules.some(({ selector }) => selector.includes('ui-layout-landing__main')), 'the zone only has the style of the shell')
+	const main = styleOf(await sheetRules('styles/shared/page-shell.css'), '.ui-page-shell-body')
 	assert.deepEqual(
 		Object.keys(main).filter((name) => /^(max-width|padding)/.test(name)),
 		[],

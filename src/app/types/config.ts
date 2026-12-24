@@ -627,7 +627,7 @@ export interface UIDefaults {
 
 /**
  * Sustituciones de los tokens `--ui-*` para una aplicación; admiten valores CSS o referencias a sus
- * variables. `packages/ui/DESIGN.md` explica cada token.
+ * variables. `DESIGN.md` explica cada token.
  *
  * Un color de marca (`primary`, `secondary`, `success`, `info`, `warning` o `danger`) es el paso 9 de su escala, en
  * los dos temas: el resto de pasos y su texto se derivan de él en el navegador (`styles/palette.css`), así que un

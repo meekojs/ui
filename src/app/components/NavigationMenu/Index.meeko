@@ -113,7 +113,7 @@
 							><div class="ui-item__content"
 								><p bind:class="['ui-item__title ui-navigation-menu__title', theme.ui.title]"
 									><ItemLink
-										class="ui-item__link"
+										class="ui-item__link ui-stretched-link"
 										bind:link="linkTarget(entry)"
 										bind:current="current(entry)"
 										>{entry.label}</ItemLink

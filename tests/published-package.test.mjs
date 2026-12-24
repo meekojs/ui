@@ -26,7 +26,7 @@ test('meeko dev uses the compiled files of an installed package, whose src/ only
 		const { default: module } = await import(pathToFileURL(join(root, entry)).href)
 		const directories = []
 		const record = (directory, { generateTypesInDev }) => directories.push([resolve(fileURLToPath(directory)), generateTypesInDev])
-		module.setup({}, { rootDir: root, dev: true, addComponentsDir: record, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, warn() {} })
+		module.setup({}, { rootDir: root, dev: true, addComponentsDir: record, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, addClassProvider() {}, warn() {} })
 		assert.deepEqual(directories, [[join(root, components), false]], entry)
 	}
 })

@@ -30,9 +30,10 @@ for (const [name, components] of Object.entries(layouts)) {
 			assert.equal(styleOf(await sheetRules('styles/shared/window-shell.css'), '.ui-window-shell').height, 'var(--ui-viewport-height)')
 			return
 		}
-		const shell = name === 'Dashboard' ? 'ui-layout-dashboard--scroll-page' : `ui-layout-${name === 'Blog' ? 'default' : name.toLowerCase()}`
+		const own = { Dashboard: 'ui-layout-dashboard--scroll-page', Docs: 'ui-layout-docs' }[name]
+		const shell = own ?? 'ui-page-shell'
 		assert.ok(root.includes(shell))
-		assert.equal(styleOf(await sheetRules(`components/Layout/${name === 'Blog' ? 'Default' : name}/style.css`), `.${shell}`)['min-height'], 'var(--ui-viewport-height)')
+		assert.equal(styleOf(await sheetRules(own ? `components/Layout/${name}/style.css` : 'styles/shared/page-shell.css'), `.${shell}`)['min-height'], 'var(--ui-viewport-height)')
 	})
 
 	test(`UILayout${name}: mainId and skipLabel change the skip link`, async (context) => {

@@ -18,12 +18,12 @@ test('UILayoutDefault: the content goes between the header and the footer and ta
 	// The content brings the landmarks: the zones are <div>, so a <header> never nests in another one.
 	assert.equal(tags(html, /^<header\b/).length, 1)
 	assert.equal(tags(html, /^<footer\b/).length, 1)
-	assert.ok(classes(wrapperOf(html, '<p>Body</p>')).includes('ui-layout-default__main'))
-	assert.ok(classes(tag(html, /^<div\b/)).includes('ui-layout-default'))
-	const rules = await sheetRules('components/Layout/Default/style.css')
-	const root = styleOf(rules, '.ui-layout-default')
+	assert.deepEqual(classes(wrapperOf(html, '<p>Body</p>')), ['ui-layout-default__main', 'ui-page-shell-body'])
+	assert.deepEqual(classes(tag(html, /^<div\b/)), ['ui-component', 'ui-layout-default', 'ui-page-shell', 'ui-layout-default--sticky'])
+	const rules = await sheetRules('styles/shared/page-shell.css')
+	const root = styleOf(rules, '.ui-page-shell')
 	assert.deepEqual([root['flex-direction'], root['min-height']], ['column', 'var(--ui-viewport-height)'])
-	assert.equal(styleOf(rules, '.ui-layout-default__main').flex, '1')
+	assert.equal(styleOf(rules, '.ui-page-shell-body').flex, '1')
 })
 
 test('UILayoutDefault: without the header and footer snippets their zones are not painted', async (context) => {

@@ -21,7 +21,7 @@
 
 <template>
 	<div
-		bind:class="['ui-component ui-layout-landing', theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-layout-landing ui-page-shell', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<a
@@ -30,7 +30,7 @@
 		>
 			{skipLabel ?? text.skip}
 		</a>
-		<div bind:class="['ui-layout-landing__main', theme.ui.main]">
+		<div bind:class="['ui-layout-landing__main ui-page-shell-body', theme.ui.main]">
 			<render snippet="snippets.default" />
 		</div>
 		<div
