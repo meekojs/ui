@@ -17,7 +17,7 @@ test('hot-replacing UIApp with a modal open keeps the modal and a single host', 
 	// loads more modules than that, so whether UIApp is among them depends on the order in which they arrive.
 	let appUrl
 	page.on('request', (request) => {
-		if (/components\/App\/Index\.meeko/.test(request.url())) appUrl ??= request.url()
+		if (/components\/public\/App\/Index\.meeko/.test(request.url())) appUrl ??= request.url()
 	})
 	await page.goto(`${origin}/components/modal`, { waitUntil: 'networkidle' })
 	await page.getByRole('button', { name: 'Abrir confirmación', exact: true }).click()
