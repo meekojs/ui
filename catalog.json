@@ -1,13 +1,13 @@
 {
-	"version": "2.8.0",
+	"version": "3.0.0",
 	"pieces": [
 		{ "id": "@meekojs/ui", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.", "guide": "tooling#@meekojs/ui" },
 		{ "id": "@meekojs/ui/runtime", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `copyText` and `withViewTransition`." },
 		{ "id": "@meekojs/ui/editor", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The light half of the Markdown editor: the splicer of the source and the types of `UIMarkdownEditor`." },
 		{ "id": "@meekojs/ui/editor/module", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Meeko module that registers `UIMarkdownEditor` and its lazy editor chunk." },
 		{ "id": "@meekojs/ui/hues", "kind": "module", "audience": "app", "since": "1.12.0", "summary": "Optional CSS with the raw Radix hues and their tones, which the package leaves out of its sheets." },
-		{ "id": "@meekojs/ui/tailwind.css", "kind": "module", "audience": "app", "since": "unreleased", "summary": "Optional bridge for an app with Tailwind 4: the tokens as utilities, such as `bg-ui-surface` and `text-tone-11`." },
-		{ "id": "@meekojs/ui/tailwind-hues.css", "kind": "module", "audience": "app", "since": "unreleased", "summary": "The raw Radix hues as Tailwind utilities, such as `bg-crimson-3`; it needs `@meekojs/ui/hues`." },
+		{ "id": "@meekojs/ui/tailwind.css", "kind": "module", "audience": "app", "since": "3.0.0", "summary": "Optional bridge for an app with Tailwind 4: the tokens as utilities, such as `bg-ui-surface` and `text-tone-11`." },
+		{ "id": "@meekojs/ui/tailwind-hues.css", "kind": "module", "audience": "app", "since": "3.0.0", "summary": "The raw Radix hues as Tailwind utilities, such as `bg-crimson-3`; it needs `@meekojs/ui/hues`." },
 		{ "id": "@meekojs/ui/styles/code.css", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The code blocks of rendered Markdown, with the look of `UICodeBlock`." },
 		{ "id": "@meekojs/ui/styles/fonts.css", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Geist and Geist Mono variable fonts, self-hosted." },
 		{ "id": "@meekojs/ui/styles/prose.css", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The `ui-prose` class: long-form text rendered from Markdown, with a reading measure." },

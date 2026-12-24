@@ -1,6 +1,6 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 3.0.0 — 2026-12-24
 
 **Cambios que rompen.** La guía para actualizar está en [Migrar a la 3.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
 
