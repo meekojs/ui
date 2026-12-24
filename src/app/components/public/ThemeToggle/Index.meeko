@@ -12,7 +12,6 @@
 
 	import { withViewTransition } from '../../../lib/dom/view-transition'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -24,8 +23,8 @@
 
 	const snippets = defineSnippets<ThemeToggleSnippets>()
 
-	const themeIcons: Readonly<Record<string, string | undefined>> = { light: icons.themeLight, dark: icons.themeDark, system: icons.themeSystem }
-	/** The stroke of a choice for `icons`; a snippet or another theme keep their own content. */
+	const themeIcons: Readonly<Record<string, string | undefined>> = { light: 'themeLight', dark: 'themeDark', system: 'themeSystem' }
+	/** The icon of a choice for `icons`; a snippet or another theme keep their own content. */
 	const iconOf = (name: string): string | undefined => (props.icons && !named[name] ? themeIcons[name] : undefined)
 
 	// The template reads them by the name of each choice, a string: in an application, the names of
@@ -127,7 +126,7 @@
 					snippet="named[item.name]"
 				/><Icon
 					if="iconOf(item.name)"
-					bind:path="iconOf(item.name) ?? ''"
+					bind:name="iconOf(item.name) ?? ''"
 				/><template if="!named[item.name] && !iconOf(item.name)">{item.label}</template></span
 			></button
 		></form
@@ -166,7 +165,7 @@
 					snippet="named[item.name]"
 				/><Icon
 					if="iconOf(item.name)"
-					bind:path="iconOf(item.name) ?? ''"
+					bind:name="iconOf(item.name) ?? ''"
 				/><template if="!named[item.name] && !iconOf(item.name)">{item.label}</template></button
 			></div
 		></form

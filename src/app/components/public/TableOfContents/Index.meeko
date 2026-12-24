@@ -7,7 +7,6 @@
 
 	import { followsLink } from '../../../lib/navigation/navigation'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
@@ -151,8 +150,8 @@
 		<summary bind:class="['ui-table-of-contents__summary ui-focus-ring ui-focus-ring--inset', theme.ui.summary]">
 			{props.label ?? text.label}
 			<Icon
+				name="chevron"
 				bind:class="['ui-chevron', theme.ui.chevron].filter(Boolean).join(' ')"
-				bind:path="icons.chevron"
 			/>
 		</summary>
 		<nav

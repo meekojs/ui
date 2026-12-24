@@ -37,7 +37,7 @@
 				args="item, true"
 			/><Icon
 				if="!snippets.icon && item.icon"
-				bind:path="item.icon!"
+				bind:name="item.icon!"
 			/>{item.label}</ItemLink
 		>
 	</nav>

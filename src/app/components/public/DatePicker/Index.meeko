@@ -12,7 +12,6 @@
 	import { useFormControl } from '../../../lib/forms/form-control'
 	import { closePopoverIn } from '../../../lib/overlay/popover'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Calendar from '../Calendar/Index.meeko'
@@ -124,7 +123,7 @@
 							bind:disabled="locked.value"
 							bind:data-waiting="ready.value ? undefined : ''"
 							bind:class="triggerClass.value"
-							><Icon bind:path="icons.calendar"
+							><Icon name="calendar"
 						/></button>
 					</snippet>
 					<Calendar

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from '@meekojs/meeko'
 
-	import { icons } from '../../lib/theme/icons'
 	import { uiMessages } from '../../messages/resolve'
 	import * as Icon from './Icon.meeko'
 
@@ -75,6 +74,6 @@
 		bind:aria-label="props.closeLabel ?? text.close"
 		on:click="() => emit('dismiss')"
 	>
-		<Icon bind:path="icons.close" />
+		<Icon name="close" />
 	</button>
 </template>

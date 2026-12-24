@@ -7,7 +7,6 @@
 	import type { AccordionModel, AccordionSnippets, UIAccordionItem, UIAccordionProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import * as ContentBody from '../../shared/ContentBody.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
 	import { accordionOpen, accordionToggle } from './logic'
@@ -75,8 +74,8 @@
 					<template if="!snippets.title">{item.title}</template>
 				</component>
 				<Icon
+					name="chevron"
 					bind:class="['ui-chevron ui-accordion__icon', theme.ui.icon].filter(Boolean).join(' ')"
-					bind:path="icons.chevron"
 				/>
 			</summary>
 			<ContentBody

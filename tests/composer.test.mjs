@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { builtinMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
+import { drawing } from './helpers/icons.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -72,7 +73,7 @@ test('SSR: the send button is a named submit button, active before hydration, an
 	assert.equal(attribute(button, 'type'), 'submit')
 	assert.equal(attribute(button, 'aria-label'), 'Enviar')
 	assert.ok(!flag(button, 'disabled'), 'without the script the form must be able to send')
-	assert.match(html, /<path d="M8 13V3M4 7l4-4 4 4"/)
+	assert.match(html, new RegExp(drawing('arrowUp')))
 	assert.ok(flag(tags(await render(context, 'disabled'), /^<button/)[0], 'disabled'))
 	const custom = tags(await render(context, 'sendLabel="Mandar"'), /^<button/)[0]
 	assert.equal(attribute(custom, 'aria-label'), 'Mandar')
@@ -85,7 +86,7 @@ test('SSR: while loading, the button stops the reply and is not a submit button'
 	assert.equal(attribute(button, 'type'), 'button')
 	assert.equal(attribute(button, 'aria-label'), 'Detener')
 	assert.ok(!flag(button, 'disabled'))
-	assert.match(html, /<path d="M5\.25 5\.25h5\.5v5\.5h-5\.5Z"/)
+	assert.match(html, new RegExp(drawing('stop')))
 	assert.equal(attribute(tags(await render(context, 'loading stopLabel="Parar"'), /^<button/)[0], 'aria-label'), 'Parar')
 	// The field stays editable to write the next message.
 	assert.ok(!flag(tags(html, /^<textarea/)[0], 'disabled'))

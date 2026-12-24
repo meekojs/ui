@@ -10,8 +10,8 @@
 
 	import { imageFailure } from '../../../lib/dom/image-failure'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
+	import * as Icon from '../../shared/Icon.meeko'
 	import { avatarInitials } from './logic'
 
 	const props = defineProps<UIAvatarProps>()
@@ -55,10 +55,8 @@
 			on:error="fail" /><template if="!showImage.value && initials.value">{initials.value}</template
 		><render
 			if="showFallback.value"
-			snippet="snippets.fallback" /><svg
+			snippet="snippets.fallback" /><Icon
 			if="showGlyph.value"
-			viewBox="0 0 16 16"
-			aria-hidden="true"
-			bind:class="['ui-icon ui-avatar__glyph', theme.ui.glyph]"
-			><path bind:d="icons.person" /></svg
-	></span></template>
+			name="person"
+			bind:class="['ui-avatar__glyph', theme.ui.glyph].filter(Boolean).join(' ')"
+	/></span></template>

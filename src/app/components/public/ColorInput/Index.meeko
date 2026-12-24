@@ -13,7 +13,6 @@
 
 	import { useFormControl } from '../../../lib/forms/form-control'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -100,7 +99,7 @@
 				bind:class="['ui-color-input__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
 				on:click="clear"
 			>
-				<Icon bind:path="icons.close" />
+				<Icon name="close" />
 			</button>
 		</div>
 		<input

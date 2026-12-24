@@ -75,9 +75,6 @@
 	.ui-command-palette__trigger > svg,
 	.ui-command-palette__icon {
 		flex: none;
-		fill: none;
-		stroke: currentColor;
-		stroke-linecap: round;
 		stroke-width: var(--ui-command-icon-stroke);
 		width: var(--ui-command-icon-size);
 		height: var(--ui-command-icon-size);

@@ -4,7 +4,6 @@
 	// only paints what `menubarView` worked out; the classes and what the reader does come from the bar, through `bar`.
 	import type { MenubarContext, MenubarListView } from '../logic'
 
-	import { icons } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Kbd from '../../Kbd/Index.meeko'
 	import * as MenubarList from './MenubarList.meeko'
@@ -71,12 +70,12 @@
 					><Icon
 						if="props.bar.checked(row) === 'true' && row.kind === 'checkbox'"
 						size="sm"
-						bind:path="icons.check" /><span
+						name="check" /><span
 						if="props.bar.checked(row) === 'true' && row.kind === 'radio'"
 						bind:class="props.bar.dot()" /></span
 				><Icon
 					if="row.item.icon"
-					bind:path="row.item.icon ?? ''"
+					bind:name="row.item.icon ?? ''"
 					bind:class="props.bar.icon()" /><span
 					data-menubar-label
 					bind:class="props.bar.label()"
@@ -90,7 +89,7 @@
 				><Icon
 					if="row.submenu"
 					size="sm"
-					bind:path="icons.chevronEnd"
+					name="chevronEnd"
 					bind:class="props.bar.chevron()" /></component></div
 		><MenubarList
 			each:of="props.list.submenus"

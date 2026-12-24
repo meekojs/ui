@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { canCopy, copyFeedbackTime } from '../dist/app/lib/dom/clipboard.js'
-import { icons } from '../dist/app/lib/theme/icons.js'
 import { validateDefaults } from '../dist/module/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'IconButton', 'Button', 'CopyButton']
@@ -44,7 +44,7 @@ test('UICopyButton with iconOnly is a ghost UIIconButton named by its label, wit
 	assert.equal(button.attributes['aria-label'], 'Copiar el token')
 	assert.equal(button.attributes['data-copy-state'], 'idle')
 	for (const name of ['ui-icon-button', 'ui-button--icon', 'ui-variant-ghost', 'ui-tone-neutral', 'ui-copy-button--waiting']) assert.ok(button.classes.includes(name), name)
-	assert.match(html, new RegExp(`<path d="${icons.copy}"`))
+	assert.match(html, new RegExp(drawing('copy')))
 	assert.match(html, /role="tooltip"[^>]*>Copiar el token<\/span>/)
 	// The sheet of the result, the same as with text, reaches it.
 	assert.ok(button.classes.includes('ui-copy-button'))

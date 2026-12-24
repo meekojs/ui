@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { iconPath, icons } from '../dist/app/lib/theme/icons.js'
+import { itemIcon } from '../dist/app/lib/theme/icons.js'
+import { strokeOf } from './helpers/icons.mjs'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
@@ -12,7 +13,7 @@ test('UIMenu: the icon of an item is a name of the package or a stroke, and a na
 	const items = `[{ label: 'A', icon: 'close' }, { label: 'B', icon: 'M2 2h4' }, { label: 'C', icon: 'lucide:pencil' }]`
 	const html = await page(context, `<UIMenu open bind:items="${items}" />`)
 	const drawn = paths(html)
-	assert.ok(drawn.includes(icons.close) && drawn.includes('M2 2h4'))
+	assert.ok(drawn.includes(strokeOf('close')) && drawn.includes('M2 2h4'))
 	assert.ok(!drawn.includes('lucide:pencil'), 'a name is not a stroke: no broken <path>')
 })
 
@@ -35,9 +36,9 @@ test('UIMenu and UIPopover: tooltip puts a hint over the trigger without taking 
 	assert.equal(plain.attributes['aria-describedby'], undefined, 'without `tooltip` there is no hint')
 })
 
-test('iconPath: a name of the package gives its stroke, a stroke goes as it is and anything else draws nothing', () => {
+test('itemIcon: a name of the package and a stroke go as they are, and anything else draws nothing', () => {
 	for (const [icon, expected] of [
-		['close', icons.close],
+		['close', 'close'],
 		['M8 3v10M3 8h10', 'M8 3v10M3 8h10'],
 		['m3.5 8.5 3 3 6-7', 'm3.5 8.5 3 3 6-7'],
 		['M 2 2h4', 'M 2 2h4'],
@@ -50,7 +51,7 @@ test('iconPath: a name of the package gives its stroke, a stroke goes as it is a
 		['', undefined],
 		[undefined, undefined],
 	])
-		assert.equal(iconPath(icon, 'UIMenu'), expected, String(icon))
+		assert.equal(itemIcon(icon, 'UIMenu'), expected, String(icon))
 })
 
 test('UIMenu: a danger or auto item is a tone with its steps, a neutral one reads the context', async (context) => {

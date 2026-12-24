@@ -10,7 +10,7 @@
 	import type { UISidebarItem } from '../types'
 
 	import { isCurrentLink, linkTarget } from '../../../../lib/navigation/navigation'
-	import { iconPath } from '../../../../lib/theme/icons'
+	import { itemIcon } from '../../../../lib/theme/icons'
 	import { uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 
@@ -80,7 +80,7 @@
 			/>
 			<Icon
 				if="!snippets.icon && props.item.icon"
-				bind:path="iconPath(props.item.icon, 'UISidebar') ?? ''"
+				bind:name="itemIcon(props.item.icon, 'UISidebar') ?? ''"
 				bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 			/>
 			<span

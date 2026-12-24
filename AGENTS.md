@@ -66,6 +66,7 @@ Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo 
 | Archivo                                                                               | Qué es                                                             |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `hues.css`, `tailwind-hues.css` y el gris alfa de `palette.css`, en `src/app/styles/` | Escalas de `@radix-ui/colors`.                                     |
+| `src/app/lib/theme/icons.generated.ts`                                                | Los iconos de los componentes, de Lucide (`@iconify-json/lucide`). |
 | `src/app/styles/component-sheets.css`                                                 | Importa la hoja de cada componente.                                |
 | `src/app/types/components.generated.ts`                                               | Los tipos públicos de los componentes, que reexporta `runtime.ts`. |
 | `src/app/types/defaults.generated.ts` y `src/module/default-props.generated.ts`       | Los tipos de `ui.defaults` y las props que valida el módulo.       |
@@ -88,6 +89,10 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 - `parts`: `{ name, class? }`, las partes que admite `ui`, que no sale en `props`, con su clase. `variables`: `{ name, default? }`, las `--ui-<componente>-*` que lee su hoja. `notes`: el JSDoc del tipo de sus props, con su apartado de accesibilidad. `attributes`: si los demás atributos llegan a la raíz.
 
 `since` sólo aparece en un miembro posterior a su componente. `control` es con qué se edita el valor: `select` (con todos sus literales en `options`, que pueden ser textos, números o booleanos), `boolean`, `number`, `text` o `none`. Un tipo que admite texto, número o booleano además de otra cosa (`string | Date`) toma ese control, porque lo que escribe siempre vale; un parámetro de tipo, el de su restricción; y un único literal, `none`.
+
+## Iconos
+
+Los componentes pintan sus iconos con `shared/Icon.meeko` y el nombre: `<Icon name="close" />`; ninguno escribe su `<svg>` ni su trazo. Para añadir uno, apúntalo con su nombre en Lucide en `scripts/generate/icons.ts` y ejecuta `bun run generate`: los de `icons` son públicos (`UIIconName`), y los de un solo componente van en su propia lista. `<UIIcon>` de `@meekojs/icon` no sirve aquí: resuelve los nombres con el módulo y las colecciones de la app.
 
 ## Playground
 

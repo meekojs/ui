@@ -26,21 +26,21 @@ test('UIMarker default snippet replaces the label', async (context) => {
 	assert.doesNotMatch(html, /ignorada/)
 })
 
-for (const [name, attributes, content, path] of [
-	['an icon of the package by name', 'icon="info" label="Ana"', '', icons.info],
-	['the path of its own icon', 'icon="M8 2v12" label="Ana"', '', 'M8 2v12'],
+for (const [name, attributes, content, drawn] of [
+	['an icon of the package by name', 'icon="info" label="Ana"', '', icons.info[1]],
+	['the path of its own icon', 'icon="M8 2v12" label="Ana"', '', '<path d="M8 2v12"'],
 ]) {
 	test(`UIMarker draws ${name}, hidden from assistive technology`, async (context) => {
 		const html = await page(context, attributes, content)
 		assert.ok(tags(html, /^<span[^>]*aria-hidden="true"/).length >= 1, html)
-		assert.ok(html.includes(`<path d="${path}"`), html)
+		assert.ok(html.includes(drawn), html)
 	})
 }
 
 test('UIMarker icon snippet replaces the icon, hidden from assistive technology', async (context) => {
 	const html = await page(context, 'icon="info" label="Ana"', '<snippet name="icon"><svg id="own" viewBox="0 0 16 16"><path d="M1 1" /></svg></snippet>')
 	assert.match(html, /<span[^>]*aria-hidden="true"[^>]*>\s*<svg id="own"/)
-	assert.ok(!html.includes(icons.info))
+	assert.ok(!html.includes(icons.info[1]))
 })
 
 test('UIMarker indicators are decorative: three dots, or a spinner without a status role', async (context) => {

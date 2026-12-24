@@ -1,26 +1,7 @@
 // What <UIAttachment> works out from a file: its kind (the icon), the label of its type, its size in the language of the
 // document, the progress of its upload and the two parts of a name that is cut in the middle.
-import { icons } from '../../../lib/theme/icons'
-
 /** The kinds of file that have an icon of their own. */
 export type AttachmentKind = 'archive' | 'audio' | 'code' | 'file' | 'image' | 'sheet' | 'text' | 'video'
-
-/** The strokes of the icons of a file and of its actions, on a grid of 16 by 16. */
-export const attachmentIcons = {
-	archive: 'M2.75 2.5h10.5v3H2.75v-3ZM3.5 5.5v7.75a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5.5M6.5 8.25h3',
-	audio: 'M6.5 11.75V3.25L12.75 2v8.5M6.5 11.75a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0ZM12.75 10.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Z',
-	code: 'M6 5 2.5 8 6 11M10 5l3.5 3L10 11M8.75 3.5l-1.5 9',
-	download: 'M8 2.5v8M4.75 7.5 8 10.75 11.25 7.5M3 13.25h10',
-	file: 'M9.5 1.75H4.5a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V4.75l-3-3ZM9.5 1.75v3h3',
-	image: 'M3.5 2.75h9a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1ZM2.5 11.25l3-3 2.5 2.5 2-2 3.5 3.5M6 5.75v.01',
-	retry: 'M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33M14 2v3.33h-3.33',
-	sheet: 'M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM2.5 6.5h11M2.5 10h11M6.5 6.5v6.5',
-	text: 'M9.5 1.75H4.5a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V4.75l-3-3ZM9.5 1.75v3h3M5.75 8.25h4.5M5.75 10.75h4.5',
-	video: 'M2.75 3.5h10.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM6.75 6l3 2-3 2V6Z',
-} as const
-
-/** The icon of the action that removes an attachment: the cross of the package. */
-export const attachmentRemoveIcon = icons.close
 
 const extensions: Readonly<Record<string, AttachmentKind>> = {
 	'7z': 'archive',

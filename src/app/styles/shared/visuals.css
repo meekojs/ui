@@ -1,6 +1,6 @@
 /* The small drawings that several components share: an icon, the spinner, the chevron of a fold; the text that only a screen reader gets; and the animations of more than one component. */
 @layer ui.pieces {
-	/* An icon of the package: lines of the current color. */
+	/* An icon: lines of the current color, on a grid of 16 by 16. */
 	.ui-icon {
 		flex: none;
 		fill: none;
@@ -10,6 +10,10 @@
 		stroke-width: var(--ui-icon-stroke-width);
 		width: var(--ui-icon-size);
 		height: var(--ui-icon-size);
+	}
+	/* Those of the package are drawn on a grid of 24: the same width on the screen. */
+	.ui-icon--grid-24 {
+		stroke-width: calc(var(--ui-icon-stroke-width) * 1.5);
 	}
 	.ui-icon--sm {
 		width: var(--ui-icon-size-sm);

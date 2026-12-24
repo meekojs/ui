@@ -6,7 +6,7 @@
 	import type { UISettingsGroup, UISettingsSection } from '../types'
 
 	import { revealCurrentOnChange } from '../../../../lib/navigation/navigation'
-	import { iconPath } from '../../../../lib/theme/icons'
+	import { itemIcon } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 
 	const props = defineProps<{
@@ -84,7 +84,7 @@
 						/>
 						<Icon
 							if="!snippets.icon && item.icon"
-							bind:path="iconPath(item.icon, 'UISettingsModal') ?? ''"
+							bind:name="itemIcon(item.icon, 'UISettingsModal') ?? ''"
 							bind:class="'ui-settings-modal__icon ' + (props.ui?.icon ?? '')"
 						/>
 						<span bind:class="['ui-settings-modal__label', props.ui?.label]">{item.label}</span>

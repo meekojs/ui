@@ -12,7 +12,6 @@
 	import { claimModalInstance, modalExitRegistration, optionalModalInstance } from '../../../lib/overlay/useModal'
 	import { useOverlayContent } from '../../../lib/overlay/useOverlayContent'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
@@ -183,7 +182,7 @@
 		bind:commandfor="dialogId()"
 		on:click="show"
 	>
-		<Icon bind:path="icons.menu" />
+		<Icon name="menu" />
 		{props.triggerLabel}
 	</button>
 	<dialog
@@ -237,7 +236,7 @@
 				bind:class="['ui-drawer__close ui-focus-ring', theme.ui.close]"
 				on:click="onCloseClick"
 			>
-				<Icon bind:path="icons.close" />
+				<Icon name="close" />
 			</button>
 		</div>
 	</dialog>
