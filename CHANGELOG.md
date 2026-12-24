@@ -17,6 +17,8 @@
 
 **El resto:**
 
+- **`ui.fonts` pone una fuente de Google Fonts con una línea** ([#830](https://github.com/meekojs/meeko/issues/830)). Instala su paquete de [Fontsource](https://fontsource.org) y nómbralo: `ui: { fonts: { sans: '@fontsource-variable/open-sans' } }`, y también `mono` y `display`. El módulo la declara, la sirve desde tu web y precarga su alfabeto principal.
+- **Geist ya no se precarga si la app usa otra fuente.** Con otra en `ui.tokens.font`, cada página descargaba igualmente unos 29 KB de Geist.
 - **Una clase de la app ya no cambia un componente por llamarse como una utilidad de Tailwind.** Una regla `.grid { … }` propia también alcanzaba la cabecera de `UICard` y las casillas. Ahora sus clases empiezan por `ui-`.
 - **`api.json` describe cada componente entero.** `parts` sustituye a `slots` y da a cada parte su clase (`{ name: 'header', class: 'ui-card__header' }`); `variables` lista las `--ui-<componente>-*` con su valor, también las que lee la hoja de otro componente ([#815](https://github.com/meekojs/meeko/issues/815)); `notes` es su documentación, y cada snippet y evento lleva su `description`. Las opciones salen en el orden en que las escribe el código (`xs`, `sm`, `md`…), no en uno que cambiaba al tocar otro componente.
 - **`UIProse` enseña las viñetas y los números de sus listas.** El preflight de Tailwind los quitaba y la prosa no los devolvía. Una lista de tareas sigue sin ellos.

@@ -1,9 +1,10 @@
-import type { UIDefaults, UIOptions, UITokens } from './app/types/config'
+import type { UIDefaults, UIFonts, UIOptions, UITokens } from './app/types/config'
 import type { UIMessageOverrides, UIMessages, UIMessagesConfig } from './app/types/messages'
 
 import { builtinMessages, canonicalLocale } from './app/utils/messages'
 import { isColorLiteral, parseColor } from './color'
 import { validateDefaults } from './defaults'
+import { fontRoles } from './fonts'
 
 /**
  * The variables each option sets. `surface` and `surfaceHover` predate the split into surfaces,
@@ -101,11 +102,22 @@ function validatePage(page: unknown): void {
 	}
 }
 
+/** Valida `ui.fonts`: un paquete de Fontsource por papel, sin otro valor para la misma variable en `ui.tokens`. */
+function validateFonts(fonts: unknown, tokens: UITokens | undefined): void {
+	object(fonts, 'fonts')
+	for (const [role, name] of Object.entries(fonts)) {
+		if (!Object.hasOwn(fontRoles, role)) throw new TypeError(`ui: unknown font fonts.${role}; use "sans", "mono" or "display"`)
+		if (typeof name !== 'string' || !/^@fontsource(?:-variable)?\/[a-z0-9-]+$/.test(name)) throw new TypeError(`ui: fonts.${role} must be a package of Fontsource, such as "@fontsource-variable/open-sans"`)
+		const { token } = fontRoles[role as keyof UIFonts]
+		if (token && tokens?.[token] !== undefined) throw new TypeError(`ui: fonts.${role} and tokens.${token} set the same font; keep one`)
+	}
+}
+
 /** Valida opciones antes de escribir CSS o serializar defaults al cliente. */
 export function validateOptions(options: UIOptions): void {
 	object(options, 'options')
 	if (Object.hasOwn(options, 'merge')) throw new TypeError('ui: merge no longer exists since 3.0: the classes of a component are not merged; remove the option')
-	for (const key of Object.keys(options)) if (!['tokens', 'defaults', 'locale', 'messages', 'base'].includes(key)) throw new TypeError(`ui: unknown option ${key}`)
+	for (const key of Object.keys(options)) if (!['tokens', 'fonts', 'defaults', 'locale', 'messages', 'base'].includes(key)) throw new TypeError(`ui: unknown option ${key}`)
 	if (options.base !== undefined && typeof options.base !== 'boolean') throw new TypeError('ui: base must be a boolean')
 	if (options.locale !== undefined && (typeof options.locale !== 'string' || !validLocale(options.locale))) throw new TypeError('ui: locale must be a language tag such as "en" or "pt-BR"')
 	if (options.messages !== undefined) validateMessages(options.messages)
@@ -127,6 +139,7 @@ export function validateOptions(options: UIOptions): void {
 			}
 		}
 	}
+	if (options.fonts !== undefined) validateFonts(options.fonts, options.tokens)
 	if (options.defaults !== undefined) validateDefaults(options.defaults)
 }
 
@@ -159,4 +172,4 @@ export function tokenStyles(tokens: UITokens | undefined): string {
 	return css
 }
 
-export type { UIDefaults, UIMessageOverrides, UIMessages, UIOptions, UITokens }
+export type { UIDefaults, UIFonts, UIMessageOverrides, UIMessages, UIOptions, UITokens }
