@@ -24,8 +24,8 @@ test('UIToggle is quiet by default (ghost, neutral) and takes variant, color and
 	assert.deepEqual(classes(tag(html, /^<button/)), toggleClasses({ variant: 'solid', color: 'primary', size: 'lg' }))
 })
 
-test('UIToggle names an icon-only toggle with ariaLabel and keeps disabled and rest attributes', async (context) => {
-	const html = await renderGroup(context, ['Toggle'], '<UIToggle iconOnly ariaLabel="Favorito" disabled id="fav"><UIIcon name="lucide:star" /></UIToggle>', { script: 'import * as UIIcon from "./Icon.meeko"' })
+test('UIToggle names an icon-only toggle with label and keeps disabled and rest attributes', async (context) => {
+	const html = await renderGroup(context, ['Toggle'], '<UIToggle iconOnly label="Favorito" disabled id="fav"><UIIcon name="lucide:star" /></UIToggle>', { script: 'import * as UIIcon from "./Icon.meeko"' })
 	const button = tag(html, /^<button/)
 	assert.equal(attribute(button, 'aria-label'), 'Favorito')
 	assert.equal(attribute(button, 'id'), 'fav')

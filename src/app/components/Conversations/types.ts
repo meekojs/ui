@@ -52,7 +52,7 @@ export type UIConversation = {
  * @example
  * ```html
  * <UIConversations filterable bind:items="conversations">
- * 	<snippet name="filters"><UISegmentedControl model="only" ariaLabel="Mostrar" bind:options="options" /></snippet>
+ * 	<snippet name="filters"><UISegmentedControl model="only" label="Mostrar" bind:options="options" /></snippet>
  * 	<snippet name="actions" params="item"><UIMenu bind:items="actionsFor(item)" /></snippet>
  * </UIConversations>
  * ```

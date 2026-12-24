@@ -11,16 +11,12 @@
 
 	import { useOverlayContent } from '../../composables/useOverlayContent'
 	import { uiTheme } from '../../utils/defaults'
-	import { warnDeprecatedProp } from '../../utils/deprecated'
 	import { createPopover, popoverClasses } from '../../utils/popover'
 	import * as ContentStatus from '../internal/ContentStatus.meeko'
 
 	const props = defineProps<UIHoverCardProps>()
 
 	const theme = uiTheme('hoverCard', () => props)
-
-	// `triggerClass` is the old name of `ui.trigger`; both apply, the classes of `triggerClass` last.
-	warnDeprecatedProp('UIHoverCard', 'triggerClass', 'ui.trigger', props.triggerClass)
 
 	const emit = defineEmits<{
 		/** Cada vez que la tarjeta se abre o se cierra; `event.open` dice cuál de las dos. */
@@ -76,7 +72,7 @@
 	})
 
 	const contentClass = computed(() => [popoverClasses(undefined, popover.placement.value, props.surface), 'ui-hover-card', { 'ui-pending': boundary.covered.value }, theme.ui.base, theme.class])
-	const triggerClass = computed(() => ['ui-hover-card__trigger ui-focus-ring', theme.ui.trigger, props.triggerClass])
+	const triggerClass = computed(() => ['ui-hover-card__trigger ui-focus-ring', theme.ui.trigger])
 	defineExpose({ show: popover.show, hide: popover.hide, toggle: popover.toggle })
 </script>
 

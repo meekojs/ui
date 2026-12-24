@@ -89,7 +89,8 @@ link({ href: '/', tone: 'danger' })
 // UILink keeps `href` and accepts `to`.
 link({ href: '/installation' })
 link({ href: 'https://example.com', target: '_blank', label: 'Example' })
-link({ href: 'https://example.com', target: '_blank', ariaLabel: 'Example' })
+// @ts-expect-error `ariaLabel` was removed in 3.0: use `label`.
+link({ href: 'https://example.com', ariaLabel: 'Example' })
 link({ to: '/' })
 link({ to: '/users/[id]', params: { id: '7' }, 'aria-label': 'Profile', 'data-testid': 'profile' })
 // @ts-expect-error UILink needs `to` or `href`.
@@ -110,6 +111,7 @@ link({ to: '/', autocomplete: 'off' })
 
 button({ type: 'submit', name: 'intent', value: 'save', form: 'editor', loading: true, color: 'danger' })
 button({ iconOnly: true, label: 'Close' })
+// @ts-expect-error `ariaLabel` was removed in 3.0: use `label`.
 button({ iconOnly: true, ariaLabel: 'Close' })
 button({ iconOnly: true, 'aria-label': 'Close' })
 // @ts-expect-error An icon-only action requires an accessible name.

@@ -16,7 +16,6 @@ type UISegmentedControlName =
 			/** Oculta la leyenda a la vista sin quitársela a los lectores de pantalla; `false` por defecto. */
 			hideLegend?: boolean
 			label?: never
-			ariaLabel?: never
 	  }
 	| {
 			/**
@@ -25,18 +24,6 @@ type UISegmentedControlName =
 			 * @since 2.0.0
 			 */
 			label: string
-			/**
-			 * Nombre anterior de `label`; `label` gana.
-			 *
-			 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
-			 */
-			ariaLabel?: string
-			legend?: never
-			hideLegend?: never
-	  }
-	| {
-			label?: never
-			ariaLabel: string
 			legend?: never
 			hideLegend?: never
 	  }

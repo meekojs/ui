@@ -567,7 +567,6 @@
 				{"name":"loading","type":"boolean","description":"Ocupado: muestra un indicador de carga delante del texto, lo anuncia (`aria-busy`) y bloquea la activación sin perder el foco.","control":"boolean"},
 				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: requiere un nombre accesible; `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"label","type":"string","description":"Nombre accesible, necesario para `iconOnly`; sin él, el texto del botón. Es el mismo nombre que en `<UIIconButton>`.","control":"text"},
-				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
 				{"name":"aria-label","type":"string","description":"Nombre accesible, alternativa a `label`.","control":"text"}
 			],
 			"models": [],
@@ -1053,8 +1052,7 @@
 				{"name":"trigger","type":"boolean","description":"Con `false`, no pinta el botón que abre la paleta: se abre con el modelo o con el teclado. `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"shortcut","type":"boolean","description":"Con `false`, ni `Ctrl` o `⌘` + `K` ni `/` abren la paleta. `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`): el diálogo es un sólido de ese color, con el texto que más contraste le da, y lo que lleva dentro toma colores derivados de él, en lugar de los de la superficie elevada. Va en `--ui-surface-source`, con la clase `ui-surface`.","since":"1.15.0","control":"text"},
-				{"name":"class","type":"string","description":"Clases del diálogo.","control":"text"},
-				{"name":"triggerClass","type":"string","description":"Nombre anterior de `ui.trigger`: clases del botón que abre la paleta, que se suman a las de `ui.trigger`.","control":"text"}
+				{"name":"class","type":"string","description":"Clases del diálogo.","control":"text"}
 			],
 			"models": [
 				{"name":"model","type":"boolean","default":"false","control":"boolean"},
@@ -1151,11 +1149,9 @@
 			"props": [
 				{"name":"as","type":"div | section | main | article | header | footer | nav | aside","description":"Etiqueta del elemento; `\"div\"` por defecto.","default":"div","control":"select","options":["div","section","main","article","header","footer","nav","aside"]},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo del contenido, de `xs` (26rem) a `4k` (240rem), o `full`; `\"xl\"` por defecto.","default":"xl","since":"1.10.0","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
-				{"name":"size","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Nombre anterior de `width`; `width` gana. Sin ninguno, `\"xl\"` por defecto.","default":"xl","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral; `\"md\"` por defecto.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"center","type":"margin | padding","description":"Cómo se centra el contenido: `\"margin\"` (por defecto) limita el ancho de la caja con `width` y la centra con `margin: auto`; `\"padding\"` deja la caja tan ancha como su padre y centra el contenido con un relleno lateral, el de `gutter` o la mitad de lo que el padre tiene de más sobre `width` si es mayor. Sirve para una columna que se desplaza por sí misma: su barra de desplazamiento queda en el borde de la columna, no pegada al contenido.","default":"margin","since":"1.18.0","control":"select","options":["margin","padding"]},
 				{"name":"label","type":"string","description":"Nombre accesible (`aria-label`) de la región.","control":"text"},
-				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente.","control":"text"}
 			],
 			"models": [],
@@ -1786,7 +1782,6 @@
 				{"name":"label","type":"string","description":"Nombre accesible de la navegación de las columnas (`aria-label`); por defecto, el de los mensajes de UI.","control":"text"},
 				{"name":"legalLabel","type":"string","description":"`aria-label` de la fila de enlaces `items`, que es otra navegación y necesita su propio nombre. Por defecto, «Enlaces legales»; sin `groups`, la fila usa `label`.","since":"1.16.0","control":"text"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo del contenido, como en `<UIContainer>`; `\"2xl\"` por defecto, el de `<UILayoutDocs>`.","default":"2xl","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
-				{"name":"size","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Nombre anterior de `width`; `width` gana.","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral del contenido, como en `<UIContainer>`; `\"md\"` por defecto. `\"none\"` deja el margen a las clases de `ui.inner`.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
 			],
@@ -1854,7 +1849,6 @@
 				{"name":"menuSide","type":"start | end","description":"Lado por el que entra el panel con `menuMode=\"drawer\"`: `\"end\"` (por defecto, el del botón del menú) o `\"start\"`, como `side` de `<UISidebar>`.","default":"end","since":"1.18.0","control":"select","options":["start","end"]},
 				{"name":"sticky","type":"boolean","description":"Se queda fija arriba al desplazarse; `true` por defecto.","default":"true","control":"boolean"},
 				{"name":"width","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Ancho máximo del contenido, como en `<UIContainer>`; `\"2xl\"` por defecto, el de `<UILayoutDocs>`.","default":"2xl","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
-				{"name":"size","type":"xs | sm | md | lg | 6xl | xl | 2xl | 3xl | 4k | full","description":"Nombre anterior de `width`; `width` gana.","control":"select","options":["xs","sm","md","lg","6xl","xl","2xl","3xl","4k","full"]},
 				{"name":"gutter","type":"none | sm | md | lg","description":"Margen lateral del contenido, como en `<UIContainer>`; `\"md\"` por defecto. `\"none\"` deja el margen a las clases de `ui.bar`.","default":"md","control":"select","options":["none","sm","md","lg"]},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#0f172a`, `oklch(…)`, `var(--marca)`): la barra y el menú pasan a ser un sólido de ese color, con el texto que más contraste le da, y sus enlaces, botones y campos toman colores derivados de él. Sin ella la barra pinta la superficie de su contexto (la de la página) y el menú es una superficie elevada. Va en `--ui-surface-source`, con la clase `ui-surface`.","since":"1.15.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
@@ -1927,7 +1921,6 @@
 				{"name":"label","type":"string","description":"Nombre accesible de la tarjeta: la pone como un grupo (`role=\"group\"`) con ese `aria-label`. Sin él, no tiene rol.","control":"text"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) en lugar de la superficie elevada de la tarjeta; véase `UIPopover`.","control":"text"},
 				{"name":"class","type":"string","description":"Clases del contenido, el elemento con `popover`; equivale a `ui.base`.","control":"text"},
-				{"name":"triggerClass","type":"string","description":"Nombre anterior de `ui.trigger`: clases del `<button>` disparador que pinta Meeko, que se suman a las de `ui.trigger`.","control":"text"},
 				{"name":"triggerId","type":"string","description":"`id` del disparador; por defecto, uno de `useId`. Con el snippet `anchor`, el `id` que lleva.","control":"text"},
 				{"name":"lazy","type":"boolean","description":"Monta el contenido la primera vez que se abre, en lugar de con la página, y lo conserva al cerrar: una tarjeta de perfil no pide sus datos hasta que alguien la mira. Lo que carga (`await useApi(…)` en un componente del contenido) se pide entonces, con el snippet `loading` mientras llega.","since":"2.2.0","control":"boolean"},
 				{"name":"loadingDelay","type":"number","description":"Milisegundos que espera antes de pintar `loading`, para que una carga rápida no parpadee; 0 por defecto.","default":"0","since":"2.2.0","control":"number"}
@@ -2505,7 +2498,6 @@
 				{"name":"elevation","type":"none | xs | sm | md | lg | xl | 2xl","description":"Sombra, de `none` a `2xl`.","since":"1.12.0","control":"select","options":["none","xs","sm","md","lg","xl","2xl"]},
 				{"name":"class","type":"string","description":"Clases adicionales del elemento: ganan a las del componente, que van en capas de CSS.","control":"text"},
 				{"name":"label","type":"string","description":"Nombre accesible cuando el contenido visible no basta; equivale a `aria-label`.","control":"text"},
-				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"},
 				{"name":"prefetch","type":"data","description":"Precarga los datos de la ruta al pasar el puntero por el enlace (`data-meeko-prefetch=\"data\"`), para que el clic los use sin esperar. Sólo con `to`, o con un `href` que sea una ruta de la aplicación; sin él, el enlace precarga sólo el código de la ruta.","since":"1.18.0","control":"none"}
 			],
 			"models": [],
@@ -3213,7 +3205,6 @@
 				{"name":"label","type":"string","description":"`aria-label` del contenido. Sin ella, un menú o un diálogo se nombran con el disparador.","control":"text"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) en lugar de la superficie elevada: el contenido es un sólido de ese color, con el texto que más contraste le da, y lo que lleva dentro toma colores derivados de él. Va en `--ui-surface-source`, con la clase `ui-surface`.","since":"1.15.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases del contenido, el elemento con `popover`; equivale a `ui.base`.","control":"text"},
-				{"name":"triggerClass","type":"string","description":"Nombre anterior de `ui.trigger`: clases del `<button>` disparador que pinta Meeko, que se suman a las de `ui.trigger`.","control":"text"},
 				{"name":"triggerId","type":"string","description":"`id` del disparador; por defecto, uno de `useId`. Con un disparador propio, el `id` que lleva.","control":"text"},
 				{"name":"matchWidth","type":"boolean","description":"Con `true`, el contenido mide al menos lo que el disparador (`anchor-size(width)`); `false` por defecto.","default":"false","control":"boolean"},
 				{"name":"lazy","type":"boolean","description":"Monta el contenido la primera vez que se abre, en lugar de con la página, y lo conserva al cerrar. Lo que carga (`await useApi(…)` en un componente del contenido) se pide entonces, con el snippet `loading` mientras llega. Sin ella, el contenido va en el HTML del servidor. Un popover que se abre sin JavaScript (`popovertarget`) no monta su contenido hasta hidratar.","since":"2.2.0","control":"boolean"},
@@ -3569,8 +3560,7 @@
 				{"name":"class","type":"string","description":"Clases adicionales del `<fieldset>`; equivale a `ui.base`.","control":"text"},
 				{"name":"legend","type":"string","description":"Leyenda del grupo, su nombre accesible. Con `hideLegend`, sólo la leen los lectores de pantalla.","control":"text"},
 				{"name":"hideLegend","type":"boolean","description":"Oculta la leyenda a la vista sin quitársela a los lectores de pantalla; `false` por defecto.","default":"false","control":"boolean"},
-				{"name":"label","type":"string","description":"Nombre accesible del grupo cuando no tiene leyenda: el `aria-label` del `<fieldset>`.","control":"text"},
-				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
+				{"name":"label","type":"string","description":"Nombre accesible del grupo cuando no tiene leyenda: el `aria-label` del `<fieldset>`.","control":"text"}
 			],
 			"models": [
 				{"name":"model","type":"string","default":"","control":"text"}
@@ -4458,8 +4448,7 @@
 				{"name":"disabled","type":"boolean","description":"Desactiva el botón: no recibe foco ni clics y no cambia.","default":"false","control":"boolean"},
 				{"name":"class","type":"string","description":"Clases adicionales del botón, ganan a las del componente.","control":"text"},
 				{"name":"iconOnly","type":"boolean","description":"Contenido sólo de icono: un cuadrado del alto de su tamaño, que requiere un nombre accesible (`label`); `false` por defecto.","default":"false","control":"boolean"},
-				{"name":"label","type":"string","description":"Nombre accesible del botón (`aria-label`), obligatorio con `iconOnly`; sin él, lo nombra su texto.","control":"text"},
-				{"name":"ariaLabel","type":"string","description":"Nombre anterior de `label`; `label` gana.","control":"text"}
+				{"name":"label","type":"string","description":"Nombre accesible del botón (`aria-label`), obligatorio con `iconOnly`; sin él, lo nombra su texto.","control":"text"}
 			],
 			"models": [
 				{"name":"model:pressed","type":"boolean","default":"false","control":"boolean"}
@@ -4529,7 +4518,6 @@
 				{"name":"closeDelay","type":"number","description":"Milisegundos antes de cerrar al salir el puntero; `150` por defecto.","default":"150","control":"number"},
 				{"name":"surface","type":"string","description":"Superficie de un color cualquiera (un color CSS: `#7c3aed`, `oklch(…)`, `var(--marca)`) en lugar de la superficie elevada del tooltip. Va en `--ui-surface-source`; véase `UIPopover`.","since":"1.15.0","control":"text"},
 				{"name":"class","type":"string","description":"Clases del tooltip; equivale a `ui.base`.","control":"text"},
-				{"name":"triggerClass","type":"string","description":"Nombre anterior de `ui.trigger`: clases del `<button>` disparador que pinta Meeko, que se suman a las de `ui.trigger`.","control":"text"},
 				{"name":"triggerId","type":"string","description":"`id` del disparador; por defecto, uno de `useId`.","control":"text"}
 			],
 			"models": [

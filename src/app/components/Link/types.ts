@@ -55,12 +55,6 @@ export type UILinkProps = (UILinkAnchorProps | UILinkRouteProps | UILinkOptional
 		 */
 		readonly label?: string
 		/**
-		 * Nombre anterior de `label`; `label` gana.
-		 *
-		 * @deprecated Usa `label`; `ariaLabel` desaparece en la 3.0.
-		 */
-		readonly ariaLabel?: string
-		/**
 		 * Precarga los datos de la ruta al pasar el puntero por el enlace (`data-meeko-prefetch="data"`), para que el clic
 		 * los use sin esperar. Sólo con `to`, o con un `href` que sea una ruta de la aplicación; sin él, el enlace precarga
 		 * sólo el código de la ruta.

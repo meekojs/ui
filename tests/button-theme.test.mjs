@@ -104,7 +104,7 @@ test('the removed tone and shape neither change the look nor reach the element',
 })
 
 test('iconOnly is a square without padding, and loading keeps the focus and announces the spinner', async (context) => {
-	const html = await render(context, '<UIButton iconOnly ariaLabel="Cerrar" size="sm" variant="ghost" color="neutral"><svg aria-hidden="true"></svg></UIButton><UIButton bind:loading="true">Guardando</UIButton>')
+	const html = await render(context, '<UIButton iconOnly label="Cerrar" size="sm" variant="ghost" color="neutral"><svg aria-hidden="true"></svg></UIButton><UIButton bind:loading="true">Guardando</UIButton>')
 	const [icon, busy] = classesOf(html)
 	assert.deepEqual(icon, [...look({ variant: 'ghost', color: 'neutral', size: 'sm' }), 'ui-button--icon'])
 	assert.deepEqual(busy, look())

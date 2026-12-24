@@ -7,7 +7,7 @@ import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 test('UIContainer centers with a margin by default and with a side padding with center="padding"', async (context) => {
 	for (const [attributes, present, absent] of [
 		['', ['ui-container', 'ui-container--width-xl', 'ui-container--gutter-md'], ['ui-container--center-padding']],
-		['center="padding" size="md"', ['ui-container--center-padding', 'ui-container--width-md'], []],
+		['center="padding" width="md"', ['ui-container--center-padding', 'ui-container--width-md'], []],
 	]) {
 		const html = await renderGroup(context, ['Container'], `<UIContainer ${attributes}>Body</UIContainer>`)
 		const [root] = tags(html, /^<div\b/)
@@ -35,7 +35,7 @@ test('UIContainer: the target of an anchor, named by its heading, with its other
 		['data-section', 'precios'],
 	])
 		assert.equal(attribute(root, name), value)
-	const named = await renderGroup(context, ['Container'], '<UIContainer as="nav" ariaLabel="Secciones">Body</UIContainer>')
+	const named = await renderGroup(context, ['Container'], '<UIContainer as="nav" label="Secciones">Body</UIContainer>')
 	assert.equal(attribute(tag(named, /^<nav\b/), 'aria-label'), 'Secciones')
 })
 
@@ -54,18 +54,8 @@ for (const [component, tagName] of [
 	['Header', 'header'],
 	['Footer', 'footer'],
 ]) {
-	test(`UI${component}: width sets the maximum width, and its old name size still does`, async (context) => {
-		const step = (size) => `ui-container--width-${size}`
-		for (const [attributes, size] of [
-			['width="md"', 'md'],
-			['size="md"', 'md'],
-			['width="md" size="lg"', 'md'],
-		]) {
-			const html = await renderGroup(context, component === 'Header' ? ['Header', 'Drawer'] : [component], `<UI${component} ${attributes} />`)
-			assert.ok(
-				tags(html, new RegExp(`^<(?:${tagName}|div)\\b`)).some((value) => classes(value).includes(step(size))),
-				attributes,
-			)
-		}
+	test(`UI${component}: width sets the maximum width`, async (context) => {
+		const html = await renderGroup(context, component === 'Header' ? ['Header', 'Drawer'] : [component], `<UI${component} width="md" />`)
+		assert.ok(tags(html, new RegExp(`^<(?:${tagName}|div)\\b`)).some((value) => classes(value).includes('ui-container--width-md')))
 	})
 }

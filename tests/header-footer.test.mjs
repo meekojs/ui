@@ -49,9 +49,9 @@ test('UIHeader passes its other attributes to the <header>: a data-theme makes i
 test('UIHeader takes the gutter of a container: md by default, none to leave it to ui.bar', { timeout: 30_000 }, async (context) => {
 	const bar = (html) => tags(html, /^<div/)[0]
 	assert.ok(classes(bar(await render(context, '<UIHeader bind:items="items" />'))).includes('ui-container--gutter-md'))
-	const none = classes(bar(await render(context, '<UIHeader gutter="none" size="full" bind:items="items" />')))
+	const none = classes(bar(await render(context, '<UIHeader gutter="none" width="full" bind:items="items" />')))
 	assert.ok(none.includes('ui-container--gutter-none'))
-	assert.ok(none.includes('ui-container--width-full'), 'size full')
+	assert.ok(none.includes('ui-container--width-full'), 'width full')
 	const own = classes(bar(await render(context, '<UIHeader gutter="none" bind:ui="{ bar: \'px-4\' }" bind:items="items" />')))
 	// A utility of the app is above the whole `ui` layer: it wins over the gutter without removing its class.
 	assert.ok(own.includes('px-4') && underApp(await sheetRules('components/Container/style.css')), 'ui.bar wins over the gutter')

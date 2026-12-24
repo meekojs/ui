@@ -1,6 +1,6 @@
 # Migrar a la 3.0
 
-En la 3.0 los componentes se pintan con CSS puro. Las props, los modelos, los eventos y los snippets no cambian: una app que sólo usa los componentes y `ui.tokens` apenas toca su instalación. Tiene más trabajo la que usa las recetas de `@meekojs/ui/theme`, las clases `tone-*` o los selectores `meeko-ui-*`.
+En la 3.0 los componentes se pintan con CSS puro. Los modelos, los eventos y los snippets no cambian, y de las props sólo se retiran las que ya estaban en desuso: una app que sólo usa los componentes y `ui.tokens` apenas toca su instalación. Tiene más trabajo la que usa las recetas de `@meekojs/ui/theme`, las clases `tone-*` o los selectores `meeko-ui-*`.
 
 La lista completa de cambios está en el [CHANGELOG](CHANGELOG.md).
 
@@ -43,6 +43,22 @@ Busca lo que queda, también en las clases que se componen en el código (`'tone
 ```sh
 grep -rnE "(^|[^-])tone-(primary|secondary|neutral|success|info|warning|danger|auto|custom)|'tone-'|meeko-ui-|@meekojs/ui/theme|group/(page|sidebar)" app
 ```
+
+### Props en desuso
+
+| Antes          | Ahora        | Componentes                                                           |
+| -------------- | ------------ | --------------------------------------------------------------------- |
+| `ariaLabel`    | `label`      | `UIButton`, `UIToggle`, `UILink`, `UIContainer`, `UISegmentedControl` |
+| `triggerClass` | `ui.trigger` | `UIPopover`, `UITooltip`, `UIHoverCard`, `UICommandPalette`           |
+| `size`         | `width`      | `UIContainer`, `UIHeader`, `UIFooter`                                 |
+
+```html
+<!-- Antes: <UIPopover triggerClass="filters">, <UIButton iconOnly ariaLabel="Cerrar"> -->
+<UIPopover bind:ui="{ trigger: 'filters' }">…</UIPopover>
+<UIButton iconOnly label="Cerrar">…</UIButton>
+```
+
+`meeko check` señala cada una. Corrígelas antes de publicar: un botón de icono con `ariaLabel` se queda sin nombre para un lector de pantalla. `UIMenu`, `UIDateRange` y `brand` conservan su `ariaLabel`: no lo cambies en toda la app a la vez.
 
 ## 3. Sustituye las recetas
 
@@ -95,7 +111,7 @@ Dentro de `UIProse` vuelven las viñetas y los números de las listas, que el pr
 
 ## Comprueba el resultado
 
-1. `meeko check` encuentra los imports y los tipos retirados.
+1. `meeko check` encuentra los imports, los tipos y las props retirados.
 2. El `grep` del paso 2 encuentra las clases, que `meeko check` no ve.
 3. Abre las pantallas donde ajustas un componente con `class` o `ui`, en claro, en oscuro y con el puntero encima.
 4. Repasa los campos de formulario: ahora tienen el fondo de la página, no el gris de los controles. Con `variant="soft"` vuelve el relleno gris.

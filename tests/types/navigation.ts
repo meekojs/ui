@@ -22,7 +22,7 @@ const items: UINavigationLink[] = [
 	{ label: 'B', href: '/b' },
 	{ label: 'C', to: '/about', current: false },
 ]
-const header: HeaderProps = { items, sticky: false, size: '2xl', brand: { name: 'Meeko', product: 'UI', to: '/', image: { src: '/logo.svg', width: 24, height: 24 } } }
+const header: HeaderProps = { items, sticky: false, width: '2xl', brand: { name: 'Meeko', product: 'UI', to: '/', image: { src: '/logo.svg', width: 24, height: 24 } } }
 // Since 1.16 a link of the header or the footer takes an icon, and the header its attributes and its gutter.
 const headerItems: UIHeaderItem[] = [{ label: 'A', to: '/', icon: 'M0 0' }]
 const islandHeader: HeaderProps = { items: headerItems, gutter: 'none', 'data-theme': 'dark' }

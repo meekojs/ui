@@ -9,7 +9,7 @@
 	import * as ItemLink from '../internal/ItemLink.meeko'
 
 	// The other attributes (`id`, `data-*`, `aria-*`…) go to the <footer>.
-	const { brand, description, groups, items, label, legalLabel, width, size, gutter, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFooterProps>({ gutter: 'md' })
+	const { brand, description, groups, items, label, legalLabel, width, gutter, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFooterProps>({ gutter: 'md' })
 
 	const theme = uiTheme('footer', () => ({ class: ownClass, ui: ownUi }))
 
@@ -44,7 +44,7 @@
 		bind:class="['ui-component ui-footer', theme.ui.base, theme.class]"
 		bind="rest"
 	>
-		<div bind:class="['ui-container', `ui-container--width-${width ?? size ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-footer__inner', theme.ui.inner]">
+		<div bind:class="['ui-container', `ui-container--width-${width ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-footer__inner', theme.ui.inner]">
 			<div
 				if:when="snippets.brand || brand || snippets.about || description || snippets.actions"
 				bind:class="['ui-footer__about', theme.ui.about]"
