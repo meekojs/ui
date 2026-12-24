@@ -125,14 +125,14 @@
 				<ItemLink
 					if:when="linked.value"
 					bind:link="link.value"
-					bind:class="part('ui-attachment__link', theme.ui.link)"
+					bind:class="part('ui-attachment__link ui-stretched-link', theme.ui.link)"
 				>
 					<span class="ui-sr-only">{name}</span>
 				</ItemLink>
 				<button
 					if:when="!linked.value && openable"
 					type="button"
-					bind:class="part('ui-attachment__link', theme.ui.link)"
+					bind:class="part('ui-attachment__link ui-stretched-link', theme.ui.link)"
 					on:click="() => emit('open')"
 				>
 					<span class="ui-sr-only">{name}</span>

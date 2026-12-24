@@ -4,26 +4,11 @@
  * <UIContainer> (`ui-container--width-*` and `--gutter-*`), and `variant="card"` puts the panel on a <UICard>.
  */
 @import '../../../styles/shared/skip-link.css';
+@import '../../../styles/shared/page-shell.css';
 @import '../../Container/style.css';
 @import '../../Card/style.css';
 
 @layer ui.components {
-	.ui-layout-auth {
-		display: flex;
-		position: relative;
-		flex-direction: column;
-		width: 100%;
-		min-height: var(--ui-viewport-height);
-		color: var(--ui-foreground);
-		font-family: var(--ui-font-sans);
-	}
-	.ui-layout-auth__body {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		width: 100%;
-		min-width: 0;
-	}
 	/* Clear of the edges, and of the safe area of a phone. */
 	.ui-layout-auth__column {
 		display: flex;

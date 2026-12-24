@@ -8,7 +8,8 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { compile } from 'tailwindcss'
 
-import { contrast, fromOklch, toHex, toOklch } from '../dist/color/index.js'
+import { fromOklch } from '../dist/color/index.js'
+import { contrast, toHex, toOklch } from './helpers/color.mjs'
 import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent } from './helpers/ui-source.mjs'
 

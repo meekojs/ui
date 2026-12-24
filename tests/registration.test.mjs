@@ -80,6 +80,7 @@ test('UI registers a static app plugin and only aliases the consumer component r
 			},
 			addPublicFile() {},
 			addHead() {},
+			addClassProvider() {},
 		},
 	)
 	assert.equal(plugins.length, 4)

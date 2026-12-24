@@ -1,4 +1,4 @@
-import type { ClassProvider, MeekoModuleContext } from '@meekojs/meeko/framework'
+import type { ClassProvider } from '@meekojs/meeko/framework'
 
 import { defineMeekoModule } from '@meekojs/meeko/framework'
 import { existsSync, readFileSync } from 'node:fs'
@@ -35,7 +35,7 @@ export default defineMeekoModule<UIOptions>({
 		name: '@meekojs/ui',
 		configKey: 'ui',
 		compatibility: {
-			meeko: '>=2 <3',
+			meeko: '>=2.1 <3',
 		},
 	},
 	defaults: {},
@@ -71,7 +71,7 @@ export default defineMeekoModule<UIOptions>({
 		for (const name of stylesheets) meeko.addStylesheet(styles(name))
 		const isStylesheet = (file: string, name: string) => sheetPath(file) === sheetPath(fileURLToPath(styles(name)))
 		// With CORS: fonts always load with it, and a document with an opaque origin, such as a sandboxed preview, is another origin.
-		// Immutable: its path changes with its content, so the browser keeps it for a year. Meeko before 1.13 ignores the option.
+		// Immutable: its path changes with its content, so the browser keeps it for a year.
 		const fonts = resolveFonts(options, meeko.rootDir)
 		for (const { path, file } of fonts.files) meeko.addPublicFile(path, () => readFile(file), { headers: { 'Access-Control-Allow-Origin': '*' }, immutable: true })
 		const preloads = fonts.files.filter(({ preload }) => preload)
@@ -150,9 +150,7 @@ export default defineMeekoModule<UIOptions>({
 		if (hasTailwind()) {
 			meeko.addVitePlugin(tailwindPlugins())
 			// Tailwind generates those classes and its editor extension offers them: the editor of Meeko leaves them to it.
-			// Meeko before 1.12 has no class providers, and the module runs from 1.8.
-			const providers: Partial<Pick<MeekoModuleContext, 'addClassProvider'>> = meeko
-			providers.addClassProvider?.(tailwindClassProvider)
+			meeko.addClassProvider(tailwindClassProvider)
 			return
 		}
 		const appStyles = join(meeko.rootDir, 'app', 'styles', 'main.css')

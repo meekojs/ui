@@ -4,18 +4,10 @@
  * page, or fixed (`sticky`) and transparent until the page scrolls (`data-scrolled` on the root).
  */
 @import '../../../styles/shared/skip-link.css';
+@import '../../../styles/shared/page-shell.css';
 @import '../../../styles/shared/clear-of-header.css';
 
 @layer ui.components {
-	.ui-layout-default {
-		display: flex;
-		position: relative;
-		flex-direction: column;
-		width: 100%;
-		min-height: var(--ui-viewport-height);
-		color: var(--ui-foreground);
-		font-family: var(--ui-font-sans);
-	}
 	/* The pixel at the top of the root whose leaving the window means the page scrolled. */
 	.ui-layout-default__sentinel {
 		position: absolute;
@@ -57,13 +49,6 @@
 		.ui-layout-default__body {
 			flex-direction: column;
 		}
-	}
-	.ui-layout-default__main {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		width: 100%;
-		min-width: 0;
 	}
 	.ui-layout-default__footer {
 		flex-shrink: 0;
