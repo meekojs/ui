@@ -97,6 +97,14 @@ for (const [name, component, part, expected] of partClasses) {
 	})
 }
 
+test('the variables of a component that the sheet of another reads are its own, and only its own', () => {
+	const names = (component) => components[component].variables.map(({ name }) => name)
+	assert.equal(components.UIMenu.variables.find(({ name }) => name === '--ui-menu-min-width')?.default, 'var(--ui-page-aside-width)', 'its panel is a `UIPopover`')
+	assert.deepEqual(names('UITooltip'), ['--ui-tooltip-max-width'])
+	assert.ok(!names('UIPopover').includes('--ui-menu-min-width'))
+	assert.ok(!names('UICode').includes('--ui-code-max-height'), 'it is of `UICodeBlock`, which it does not render')
+})
+
 test('the variables of a component are those of its sheet, with a default when it is always the same', () => {
 	const variables = Object.fromEntries(components.UICard.variables.map(({ name, default: value }) => [name, value]))
 	assert.equal(variables['--ui-card-title-size'], 'var(--ui-font-size-xl)')

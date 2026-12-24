@@ -133,10 +133,13 @@ export function componentStyles(name: string, path: string, slots: readonly stri
 	const source = readTemplates(folder)
 	const sheet = existsSync(`${folder}/style.css`) ? readFolder(folder, '.css') : ''
 	tokens ??= readTokens()
+	// A component also reads its variables in the sheet of one it renders: the panel of `UIMenu` is a `UIPopover`.
+	const rendered = [...new Set([...source.matchAll(/<UI([A-Z]\w*)/g)].map(([, other]) => `${root}/src/app/components/${other}`))].filter((other) => other !== folder && existsSync(`${other}/style.css`))
+	const sheets = [sheet, ...rendered.map((other) => readFolder(other, '.css'))].join('\n')
 	const fallbacks = new Map<string, Set<string>>()
-	for (const match of sheet.matchAll(new RegExp(`var\\((--ui-${word}-[\\w-]+)`, 'g'))) {
+	for (const match of sheets.matchAll(new RegExp(`var\\((--ui-${word}-[\\w-]+)`, 'g'))) {
 		const values = fallbacks.get(match[1]!) ?? new Set()
-		const value = fallback(sheet, match.index + match[0].length) ?? tokens.get(match[1]!)
+		const value = fallback(sheets, match.index + match[0].length) ?? tokens.get(match[1]!)
 		// A private variable is one of the sheet, which another prop decides.
 		if (value !== undefined) values.add(value.includes('--_') ? '' : value)
 		fallbacks.set(match[1]!, values)

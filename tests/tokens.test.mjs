@@ -421,8 +421,9 @@ test('the base goes in a layer, so that any rule of the app wins', async () => {
 })
 
 test('the bridge of Tailwind paints nothing, and the sheets of UI go in layers under the utilities of the app', async () => {
-	const bridge = strip(await read('tailwind.css'))
+	const bridge = strip(await read('theme.css'))
 	const ui = strip(await read('ui.css'))
+	assert.match(strip(await read('tailwind.css')), /^\s*@import '\.\/theme\.css';\s*$/)
 	assert.match(bridge, /^\s*@theme inline reference \{[^{}]*\}\s*$/, 'it only names the tokens: the look is in the sheets of the module')
 	assert.match(ui, /^\s*@import '\.\/layers\.css';/)
 	assert.match(strip(await read('layers.css')), /^\s*@layer ui-reset, theme, base, ui, components, utilities;\s*@layer ui\.base, ui\.context, ui\.pieces, ui\.axes, ui\.components, ui\.compose;\s*$/, 'the preflight stays under the components')
@@ -431,7 +432,7 @@ test('the bridge of Tailwind paints nothing, and the sheets of UI go in layers u
 
 test('the raw hues and their tones reach the CSS only through their own entry', async () => {
 	const hues = strip(await read('hues.css'))
-	assert.doesNotMatch(strip(await read('tailwind.css')) + strip(await read('ui.css')), /hues/)
+	assert.doesNotMatch(strip(await read('theme.css')) + strip(await read('ui.css')), /hues/)
 	assert.match(hues, /@layer ui\.context \{\s*\.ui-tone-gray \{/)
 	assert.doesNotMatch(hues, /@theme|@source/, 'plain CSS: an app without Tailwind uses it too')
 	assert.doesNotMatch(await read('tones.css'), /\.ui-tone-(?:gray|crimson)\b/)
@@ -781,7 +782,7 @@ test('every surface declares again the whole context, and what derives from it, 
 })
 
 test('the panel is a token of the context that the keycaps, the quote and the table header read', async () => {
-	assert.match(await read('tailwind.css'), /--color-ui-panel: var\(--ui-panel\);/)
+	assert.match(await read('theme.css'), /--color-ui-panel: var\(--ui-panel\);/)
 	assert.match(await read('base.css'), /:where\(kbd\) \{[^}]*background: var\(--ui-panel\);/)
 	const prose = await read('prose.css')
 	assert.match(prose, /:scope blockquote \{[^}]*background: var\(--ui-panel\);/)
@@ -789,13 +790,19 @@ test('the panel is a token of the context that the keycaps, the quote and the ta
 	assert.equal(styleOf(await sheetRules('components/CommandPalette/style.css'), '.ui-command-palette__trigger kbd')['background-color'], 'var(--ui-panel)')
 })
 
+test('theme.css, where @meekojs/eslint-plugin looks for the color classes, declares them itself', async () => {
+	const css = strip(await read('theme.css'))
+	for (const name of ['ui-foreground', 'tone-9', 'tone-contrast', 'danger-11']) assert.match(css, new RegExp(`--color-${name}\\s*:`), name)
+	assert.ok(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).files.includes('src/app/styles/'), 'the package ships it')
+})
+
 test('the bridge exposes the 12 steps of the accent as colors of Tailwind, like those of a tone', async () => {
-	const css = await read('tailwind.css')
+	const css = await read('theme.css')
 	for (const step of steps) assert.match(css, new RegExp(`--color-ui-accent-${step}: var\\(--ui-accent-${step}\\);`), `--color-ui-accent-${step}`)
 })
 
 test('the bridge keeps no color that duplicates one of the context: the page and the surfaces read --ui-*', async () => {
-	const css = await read('tailwind.css')
+	const css = await read('theme.css')
 	for (const name of ['bg', 'bg-subtle', 'surface', 'surface-raised', 'control', 'control-hover', 'control-active', 'border', 'border-strong', 'control-border', 'text', 'text-soft', 'ring', 'selection', 'autofill', 'primary-soft', 'primary-soft-hover', 'primary-border', 'primary-text', 'primary-hover', 'primary-active', ...['info', 'success', 'warning', 'danger'].flatMap((color) => ['hover', 'soft', 'border', 'text'].map((suffix) => `${color}-${suffix}`))]) assert.doesNotMatch(css, new RegExp(`--color-${name}:`), `--color-${name}`)
 	// The scales and the colors of the states, which an app uses, stay.
 	for (const name of ['primary', 'primary-9', 'danger', 'danger-11', 'overlay', 'tone-9', 'ui-foreground']) assert.match(css, new RegExp(`--color-${name}:`), `--color-${name}`)

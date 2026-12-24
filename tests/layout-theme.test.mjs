@@ -20,7 +20,7 @@ test('a container centers its size with a margin, and with center="padding" with
 })
 
 test('every container size is a token, a class and a name of Tailwind', async () => {
-	const [tokens, bridge] = await Promise.all(['tokens', 'tailwind'].map((name) => readFile(new URL(`../src/app/styles/${name}.css`, import.meta.url), 'utf8')))
+	const [tokens, bridge] = await Promise.all(['tokens', 'theme'].map((name) => readFile(new URL(`../src/app/styles/${name}.css`, import.meta.url), 'utf8')))
 	for (const [size, length] of Object.entries({ xs: '26rem', sm: '40rem', md: '48rem', lg: '64rem', '6xl': '72rem', xl: '80rem', '2xl': '96rem', '3xl': '120rem', '4k': '240rem' })) {
 		assert.ok(tokens.includes(`--ui-container-${size}: ${length};`), `${size} token`)
 		assert.ok(bridge.includes(`--max-width-${size}: var(--ui-container-${size});`), `${size} in the Tailwind theme`)
