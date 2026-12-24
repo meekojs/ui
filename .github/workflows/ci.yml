@@ -83,7 +83,7 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      # Firefox y WebKit, sólo en el fragmento que reúne las pruebas que los abren.
+      # Firefox y WebKit, sólo en los fragmentos con alguna prueba que los abre.
       - name: Instalar los navegadores
         run: |
           bunx playwright-core install --with-deps $(node scripts/browser-tests.mjs ${{ matrix.shard }}/4 --browsers)

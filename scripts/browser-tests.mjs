@@ -11,8 +11,8 @@
 //
 // `node --test-shard` spreads by alphabetical position, so a shard can take twice as long as another. Here each file
 // weighs the seconds it took and goes to the least loaded shard, the heaviest first. A file without a weight counts as
-// the median, so a new test does not need one. The files that also open Firefox and WebKit stay together, so only one
-// shard has to install them.
+// the median, so a new test does not need one. The files that also open Firefox and WebKit are spread like any other:
+// installing both takes half a minute, and keeping them in one shard made it last far longer than the rest.
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -45,19 +45,15 @@ function median(values) {
 	return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-/**
- * Spreads the files in `total` shards of a similar load, the same way on every machine: each file is in one of them,
- * and those of `together`, all in the same one.
- */
-export function assignShards(files, weights, total, together = []) {
+/** Spreads the files in `total` shards of a similar load, the same way on every machine: each file is in one of them. */
+export function assignShards(files, weights, total) {
 	const unknown = median(files.flatMap((file) => weights[file] ?? []))
-	const weightOf = (group) => group.reduce((sum, file) => sum + (weights[file] ?? unknown), 0)
-	const groups = [together, ...files.filter((file) => !together.includes(file)).map((file) => [file])].filter((group) => group.length)
+	const weightOf = (file) => weights[file] ?? unknown
 	const shards = Array.from({ length: total }, () => ({ files: [], load: 0 }))
-	for (const group of groups.sort((a, b) => weightOf(b) - weightOf(a) || a[0].localeCompare(b[0]))) {
+	for (const file of [...files].sort((a, b) => weightOf(b) - weightOf(a) || a.localeCompare(b))) {
 		const lightest = shards.reduce((best, shard) => (shard.load < best.load ? shard : best))
-		lightest.files.push(...group)
-		lightest.load += weightOf(group)
+		lightest.files.push(file)
+		lightest.load += weightOf(file)
 	}
 	return shards.map((shard) => shard.files.sort())
 }
@@ -103,10 +99,12 @@ function main() {
 		return
 	}
 	const { index, total } = parseShard(positionals[0])
-	const multiBrowser = multiBrowserFiles()
-	const files = assignShards(browserTestFiles(), readWeights(), total, multiBrowser)[index - 1]
+	const files = assignShards(browserTestFiles(), readWeights(), total)[index - 1]
 	if (values.list) return console.log(files.join('\n'))
-	if (values.browsers) return console.log(files.some((file) => multiBrowser.includes(file)) ? 'chromium firefox webkit' : 'chromium')
+	if (values.browsers) {
+		const multiBrowser = multiBrowserFiles()
+		return console.log(files.some((file) => multiBrowser.includes(file)) ? 'chromium firefox webkit' : 'chromium')
+	}
 	// Without files, `node --test` would look for its own in the whole repository.
 	if (!files.length) return
 	const reporters = values.durations ? ['--test-reporter=spec', '--test-reporter-destination=stdout', `--test-reporter=${import.meta.url}`, `--test-reporter-destination=${values.durations}`] : []
