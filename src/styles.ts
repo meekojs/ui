@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { isAbsolute, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 /** Lo mínimo que este módulo lee de un plugin de Vite: Meeko los pasa tal cual a Vite. */
@@ -156,6 +155,3 @@ function readText(path: string): string | undefined {
 		return undefined
 	}
 }
-
-/** A path of a sheet to compare: absolute and with `/`, whichever the platform; a rooted one is kept as it is. */
-export const sheetPath = (file: string): string => (isAbsolute(file) ? file : resolve(file)).replaceAll('\\', '/')

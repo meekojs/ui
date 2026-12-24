@@ -1,7 +1,7 @@
 import { createRoot, provide } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, symlink, unlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -194,6 +194,18 @@ test('configured UI installs only a static defaults plugin and puts its tokens a
 	for (const id of ['/consumer/app/styles/main.css', '/consumer/app/styles/ui.css', uiSheet.replace(/ui\.css$/, 'base.css'), '/consumer/app/components/Card.meeko?meeko&type=script']) assert.equal(transform("@import '@meekojs/ui';", id), undefined, id)
 	const { code } = transform("@import './layers.css';\n", `${uiSheet}?direct`)
 	assert.match(code, /^@import '\.\/layers\.css';\n+:root, :root\[data-theme\], \[data-theme\] \{\n {2}--ui-color-primary: var\(--pill\);/)
+})
+
+// A short Windows name, such as RUNNER~1, is another path of the same file too, and it only exists on some disks.
+test('ui.tokens reach ui.css when the bundler names it by another path of the same file', async (context) => {
+	const link = join(tmpdir(), `meeko-ui-styles-${process.pid}`)
+	await symlink(fileURLToPath(new URL('../src/app/styles', import.meta.url)), link, 'junction')
+	context.after(() => unlink(link))
+	const vite = []
+	const ignore = () => {}
+	ui.setup({ tokens: { primary: 'var(--pill)' } }, { rootDir: '/consumer', addComponentsDir: ignore, addStylesheet: ignore, addAutoImports: ignore, addPlugin: ignore, addPublicFile: ignore, addHead: ignore, addVitePlugin: (plugin) => vite.push(plugin) })
+	const tokens = vite.find(({ name }) => name === 'meeko-ui:tokens')
+	assert.match(tokens.transform.handler('', join(link, 'ui.css'))?.code ?? '', /--ui-color-primary: var\(--pill\);/)
 })
 
 test('the sheet of an app that imports Tailwind, or the bridge, needs its Vite plugin', () => {

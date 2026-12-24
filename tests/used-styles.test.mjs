@@ -1,6 +1,6 @@
 import { buildProject } from '@meekojs/meeko/build'
 import assert from 'node:assert/strict'
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, symlink, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -19,9 +19,9 @@ const declaration = "import type { ComponentModule } from '@meekojs/meeko'\ndecl
 
 /**
  * The CSS of the browser build of an app with these files. It stays on the drive of the packages, because Meeko imports
- * their components by relative path.
+ * their components by relative path. With `linked`, the project opens through a link, as a short Windows name does.
  */
-async function builtCss(context, files) {
+async function builtCss(context, files, { linked = false } = {}) {
 	const { root } = await createFixture(context, join(packageRoot, '.meeko', 'tests'), 'used-styles-', {
 		files: {
 			'package.json': '{ "private": true, "type": "module" }',
@@ -37,7 +37,12 @@ export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meek
 		},
 		links: { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot },
 	})
-	await buildProject(root)
+	const link = `${root}-link`
+	if (linked) {
+		await symlink(root, link, 'junction')
+		context.after(() => unlink(link))
+	}
+	await buildProject(linked ? link : root)
 	const assets = join(root, '.meeko', 'output', 'client', 'assets')
 	const sheets = (await readdir(assets)).filter((name) => name.endsWith('.css'))
 	const css = (await Promise.all(sheets.map((name) => readFile(join(assets, name), 'utf8')))).join('\n').replaceAll('\\', '')
@@ -46,12 +51,13 @@ export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meek
 
 const sheetsIn = (css) => Object.keys(sheetClass).filter((name) => new RegExp(`\\${sheetClass[name]}(?![\\w-])`).test(css))
 
-for (const { title, template, expected } of [
+for (const { title, template, expected, linked } of [
 	{ title: 'leaves out the sheet of a component that nothing uses', template: '<UIButton>Ok</UIButton>', expected: ['Button'] },
+	{ title: 'leaves it out too if the project opens through a link', template: '<UIButton>Ok</UIButton>', expected: ['Button'], linked: true },
 	{ title: 'keeps the sheet of a component that only another one imports', template: "<UINavigationTabs label=\"Secciones\" bind:items=\"[{ label: 'A', href: '#a', badge: '1' }]\" />", expected: ['Badge'] },
 ]) {
 	test(`the browser build ${title}`, async (context) => {
-		const css = await builtCss(context, { 'app/pages/index.meeko': `<template>${template}</template>` })
+		const css = await builtCss(context, { 'app/pages/index.meeko': `<template>${template}</template>` }, { linked })
 		assert.deepEqual(sheetsIn(css), expected)
 	})
 }
