@@ -675,6 +675,10 @@ export interface UITokens {
 	 */
 	readonly ring?: string
 	readonly radius?: string
+	/**
+	 * La fuente de la interfaz (`--ui-font-sans`), si la app ya la declara. Una de Google Fonts se pone con
+	 * {@link UIOptions.fonts}, que también la sirve.
+	 */
 	readonly font?: string
 	/**
 	 * La fuente monoespaciada (`--ui-font-mono`), la del código y los textos técnicos.
@@ -723,9 +727,40 @@ export interface UIPageTokens {
 	readonly dark?: UIPageNeutral
 }
 
+/**
+ * Las fuentes de la aplicación: el nombre de un paquete de [Fontsource](https://fontsource.org), que tiene las de Google
+ * Fonts, instalado en ella. El módulo la declara, la sirve desde la propia web y precarga el alfabeto principal de `sans`.
+ *
+ * `@fontsource-variable/*` trae todos los pesos en un archivo por alfabeto; de `@fontsource/*` se declaran los pesos que
+ * usa UI (400, 500, 600 y 700) y la cursiva normal.
+ *
+ * @since 3.0.0
+ * @example
+ * ```ts
+ * export default defineMeekoConfig({
+ * 	modules: ['@meekojs/ui'],
+ * 	ui: { fonts: { sans: '@fontsource-variable/open-sans', mono: '@fontsource-variable/jetbrains-mono' } },
+ * })
+ * ```
+ */
+export interface UIFonts {
+	/** La de la interfaz (`--ui-font-sans`); Geist por defecto. */
+	readonly sans?: string
+	/** La del código y los textos técnicos (`--ui-font-mono`); Geist Mono por defecto. */
+	readonly mono?: string
+	/** La de los títulos de marca (`--ui-font-display`); la de la interfaz por defecto. */
+	readonly display?: string
+}
+
 /** Configuración del módulo UI en `meeko.config.ts`. */
 export interface UIOptions {
 	readonly tokens?: UITokens
+	/**
+	 * Fuentes de Fontsource en lugar de Geist y Geist Mono; véase {@link UIFonts}.
+	 *
+	 * @since 3.0.0
+	 */
+	readonly fonts?: UIFonts
 	readonly defaults?: UIDefaults
 	/**
 	 * Da estilo a los elementos nativos (`body`, títulos, selección, foco…), en la capa `ui.base`, que cualquier regla

@@ -356,9 +356,10 @@ Cualquier regla sin capa de la app gana a todas, así que ninguna hoja necesita 
 La app sólo escribe `modules: ['@meekojs/ui']`. El módulo registra, antes que la hoja de la app:
 
 - **`reset.css` y `base.css`:** el reset de los componentes, `body`, `color-scheme`, los elementos nativos, la selección de texto (el de una acción no se selecciona; el contenido, sí) y las barras de desplazamiento. `ui: { base: false }` quita la base.
-- **`ui.css`:** tokens, paleta, fuentes, tonos, superficies, ejes y piezas. `ui.tokens` va al final de esta hoja.
+- **`ui.css`:** tokens, paleta, fuentes, tonos, superficies, ejes y piezas. `ui.fonts` y `ui.tokens` van al final de esta hoja.
 - **`component-sheets.css`:** la hoja de cada componente. `meeko build` deja sólo las de los que la app alcanza (`src/used-styles.ts`); `meeko dev` las sirve todas.
-- **La fuente:** se sirve en `/_meeko-ui/fonts/`, con el subconjunto latino en `preload`. La app no copia archivos ni escribe `@font-face`. La CSP sólo necesita `font-src 'self'`, y se sirve con CORS, así que también la carga un `<iframe sandbox srcdoc>` que lea `@meekojs/ui/styles/fonts.css`.
+- **La fuente:** Geist se sirve en `/_meeko-ui/fonts/`, con el subconjunto latino en `preload`, que se omite si `ui.tokens.font` nombra otra. La app no copia archivos ni escribe `@font-face`. La CSP sólo necesita `font-src 'self'`, y se sirve con CORS, así que también la carga un `<iframe sandbox srcdoc>` que lea `@meekojs/ui/styles/fonts.css`.
+- **Otra fuente:** `ui.fonts` recibe un paquete de Fontsource instalado en la app para `sans`, `mono` o `display`, y lo sirve igual que Geist (`src/fonts.ts`). No pasa por Vite, que incrusta los archivos pequeños como `data:`, bloqueados por esa CSP, y no da una URL que precargar.
 
 Una app no debe escribir su propio `body`: borra el suyo al migrar. El contenido que escribe (párrafos, listas, enlaces) conserva el aspecto del navegador, con el color y el foco de la base.
 
@@ -378,7 +379,7 @@ Una app no debe escribir su propio `body`: borra el suyo al migrar. El contenido
 
 ## Personalizar
 
-Para una marca propia, `ui.tokens` o una hoja de la app:
+Para una marca propia, `ui.fonts` con la fuente y `ui.tokens` o una hoja de la app con el resto:
 
 ```css
 :root {
