@@ -30,7 +30,7 @@
 		name: ['ui-sidebar__identity-name', props.ui?.identityName],
 		description: ['ui-sidebar__identity-description', props.ui?.identityDescription],
 	})
-	const row = (): string => ['ui-sidebar__identity ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__identity--rail', props.ui?.identity].filter(Boolean).join(' ')
+	const row = (): string => ['ui-sidebar__identity ui-row ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__identity--rail', props.ui?.identity].filter(Boolean).join(' ')
 	const iconClass = (): string => ['ui-sidebar__identity-icon', props.rail && 'ui-sidebar__identity-icon--rail', props.ui?.identityIcon].filter(Boolean).join(' ')
 </script>
 

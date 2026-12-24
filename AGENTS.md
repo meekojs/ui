@@ -96,6 +96,8 @@ Un botón de sólo icono dentro de un componente es `shared/IconAction.meeko`: `
 
 Quién es una cuenta o una persona (imagen, nombre y segunda línea) es `shared/Identity.meeko`; el dueño pinta la fila y pasa las clases de sus partes en `classes`.
 
+Una fila que se pulsa entera (un enlace lateral, una cuenta, una conversación) lleva la clase `ui-row` (`styles/shared/row.css`), y además `ui-row--nav` si es de una lista de enlaces. Es sólo CSS porque puede ser un `<a>`, un `<button>`, un `<summary>` o un `<div>`.
+
 Los componentes pintan sus iconos con `shared/Icon.meeko` y el nombre: `<Icon name="close" />`; ninguno escribe su `<svg>` ni su trazo. Para añadir uno, apúntalo con su nombre en Lucide en `scripts/generate/icons.ts` y ejecuta `bun run generate`: los de `icons` son públicos (`UIIconName`), y los de un solo componente van en su propia lista. `<UIIcon>` de `@meekojs/icon` no sirve aquí: resuelve los nombres con el módulo y las colecciones de la app.
 
 ## Playground

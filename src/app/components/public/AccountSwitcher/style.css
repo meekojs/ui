@@ -1,4 +1,5 @@
 @import '../../../styles/shared/identity.css';
+@import '../../../styles/shared/row.css';
 @import '../Avatar/style.css';
 @import '../Button/style.css';
 @import '../Input/style.css';
@@ -17,49 +18,13 @@
 		font-family: var(--ui-font-sans);
 	}
 
-	.ui-account-switcher__trigger,
-	.ui-account-switcher__option {
-		display: flex;
-		align-items: center;
-		gap: var(--ui-space-2);
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color;
-		transition-timing-function: ease;
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		min-width: 0;
-		color: var(--ui-foreground);
-		font-family: inherit;
-		text-align: start;
-
-		&:disabled {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-		@media (hover: hover) {
-			&:where(:not(:disabled)):hover {
-				background-color: var(--ui-hover);
-			}
-		}
-	}
 	.ui-account-switcher__trigger {
-		padding: var(--ui-space-1) var(--ui-space-2);
 		width: 100%;
 		min-height: var(--ui-control-height-lg);
-
-		&[aria-expanded='true'] {
-			background-color: var(--ui-hover);
-		}
 	}
 	.ui-account-switcher__option {
 		flex: 1;
-		padding: var(--ui-space-1-5) var(--ui-space-2);
-
-		&[aria-current='true'] {
-			background-color: var(--ui-accent-3);
-		}
+		padding-block: var(--ui-space-1-5);
 	}
 
 	.ui-account-switcher__icon {
@@ -114,40 +79,14 @@
 	}
 	/* The last action, set apart from the list by a line. */
 	.ui-account-switcher__action {
-		display: flex;
 		flex: none;
-		align-items: center;
-		gap: var(--ui-space-2);
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color;
-		transition-timing-function: ease;
-		cursor: pointer;
 		margin: var(--ui-space-1) calc(var(--ui-space-1) * -1) calc(var(--ui-space-1) * -1);
-		border: 0;
 		border-top: var(--ui-border-width) solid var(--ui-border);
 		border-radius: 0;
-		background-color: transparent;
 		padding: calc(var(--ui-space-1) * 2.5) var(--ui-space-3);
-		color: var(--ui-foreground);
 		font-weight: var(--ui-font-weight-medium);
 		font-size: var(--ui-font-size-sm);
 		line-height: var(--ui-line-height-snug);
-		font-family: inherit;
-		text-align: start;
-
-		@media (hover: hover) {
-			&:hover {
-				background-color: var(--ui-hover);
-			}
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-account-switcher__trigger.ui-account-switcher__trigger,
-		.ui-account-switcher__option.ui-account-switcher__option,
-		.ui-account-switcher__action.ui-account-switcher__action {
-			transition: none;
-		}
 	}
 }
 

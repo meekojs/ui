@@ -125,7 +125,7 @@
 					bind:aria-haspopup="trigger['aria-haspopup']"
 					bind:aria-label="(current?.label ?? placeholder ?? text.placeholder) + '. ' + name.value"
 					bind:disabled="disabled"
-					bind:class="['ui-account-switcher__trigger ui-focus-ring ui-focus-ring--inset', theme.ui.trigger]"
+					bind:class="['ui-account-switcher__trigger ui-row ui-focus-ring ui-focus-ring--inset', theme.ui.trigger]"
 				>
 					<Identity
 						square
@@ -177,7 +177,7 @@
 							data-account-option
 							bind:disabled="account.disabled"
 							bind:aria-current="isCurrent(account) ? 'true' : undefined"
-							bind:class="['ui-account-switcher__option ui-focus-ring ui-focus-ring--inset', theme.ui.option]"
+							bind:class="['ui-account-switcher__option ui-row ui-focus-ring ui-focus-ring--inset', theme.ui.option]"
 							on:click="() => choose(account)"
 						>
 							<Identity
@@ -235,7 +235,7 @@
 				<button
 					if="createLabel"
 					type="button"
-					bind:class="['ui-account-switcher__action ui-focus-ring', theme.ui.action]"
+					bind:class="['ui-account-switcher__action ui-row ui-focus-ring', theme.ui.action]"
 					on:click="create"
 				>
 					<Icon name="plus" />
