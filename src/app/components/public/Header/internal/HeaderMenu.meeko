@@ -30,7 +30,7 @@
 			each:key="itemKey(item, itemIndex)"
 			bind:link="linkTarget(item)"
 			bind:current="isCurrentLink(item, props.current) ? 'page' : undefined"
-			bind:class="['ui-header__link ui-focus-ring', props.ui?.link].filter(Boolean).join(' ')"
+			bind:class="['ui-header__link ui-row ui-row--bar ui-focus-ring', props.ui?.link].filter(Boolean).join(' ')"
 			><render
 				if="snippets.icon && item.icon"
 				snippet="snippets.icon"

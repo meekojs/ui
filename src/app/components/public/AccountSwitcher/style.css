@@ -1,5 +1,6 @@
 @import '../../../styles/shared/identity.css';
 @import '../../../styles/shared/row.css';
+@import '../../../styles/shared/scroll-list.css';
 @import '../Avatar/style.css';
 @import '../Button/style.css';
 @import '../Input/style.css';
@@ -43,17 +44,7 @@
 		flex: none;
 	}
 	.ui-account-switcher__list {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ui-space-0-5);
-		margin: 0;
-		padding: 0;
-		min-height: 0;
 		max-height: calc(var(--ui-space-1) * 72);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		list-style: none;
 	}
 	.ui-account-switcher__item {
 		display: flex;

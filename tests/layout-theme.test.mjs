@@ -33,8 +33,7 @@ test('navigation links read the context: hover and selected from it, the accent 
 	assert.deepEqual(hover(row, '.ui-row:where(a, button, summary):where(:not(:disabled)):hover'), ['var(--ui-hover)', 'var(--ui-foreground)'])
 	assert.deepEqual(paint(styleOf(row, '.ui-row[aria-current]')), ['var(--_row-current, var(--ui-accent-3))', 'var(--_row-current-color, var(--ui-foreground))'])
 	assert.equal(styleOf(row, '.ui-row--nav')['--_row-current-color'], 'var(--ui-accent-11)')
-	assert.deepEqual(hover(header, '.ui-header__link:hover'), ['var(--ui-hover)', 'var(--ui-foreground)'])
-	assert.equal(styleOf(header, '.ui-header__link[aria-current]')['background-color'], 'var(--ui-selected)')
+	assert.equal(styleOf(row, '.ui-row--bar')['--_row-current'], 'var(--ui-selected)')
 	const segmented = '.ui-navigation-tabs--layout-segmented .ui-navigation-tabs__link'
 	assert.equal(styleOf(navigationTabs, segmented)['border-radius'], 'inherit')
 	assert.deepEqual(paint(styleOf(navigationTabs, `${segmented}[aria-current]`)), ['var(--ui-accent-9)', 'var(--ui-accent-contrast)'])

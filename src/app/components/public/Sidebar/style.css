@@ -193,19 +193,6 @@
 		}
 	}
 
-	.ui-sidebar__group-title,
-	.ui-sidebar__flyout-title {
-		margin: 0;
-		padding: var(--ui-space-1) var(--ui-space-2);
-		overflow: hidden;
-		color: var(--ui-foreground-muted);
-		font-weight: var(--ui-font-weight-medium);
-		font-size: var(--ui-font-size-sm);
-		line-height: var(--ui-line-height-normal);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
 	.ui-sidebar__list {
 		display: grid;
 		gap: var(--ui-space-0-5);

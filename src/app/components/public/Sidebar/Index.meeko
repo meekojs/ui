@@ -11,7 +11,7 @@
 	import { closeWhenWide, offcanvasSidebarWarning, revealCurrentLink, revealCurrentOnChange } from '../../../lib/navigation/navigation'
 	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { buttonClass, look } from '../../../lib/theme/look'
+	import { quietIconButtonClass } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Brand from '../../shared/Brand.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -173,7 +173,6 @@
 	)
 
 	// The button of the bar of the narrow screens: a ghost button with the icon of the menu.
-	const triggerClass = (): string => `${buttonClass} ${look(undefined, undefined, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md' })} ui-button--icon`
 
 	/** Until the script loads the button opens it natively, by `command`. From then on the model does, alone: the command would open it again. */
 	function show(event: MouseEvent): void {
@@ -332,7 +331,7 @@
 						aria-haspopup="dialog"
 						bind:commandfor="id"
 						bind:aria-label="props.openLabel ?? text.open"
-						bind:class="triggerClass()"
+						bind:class="quietIconButtonClass()"
 						on:click="show"
 					>
 						<Icon name="menu" />

@@ -64,6 +64,9 @@ export function look<const B extends UILook>(props: LookSource<keyof B>, default
  */
 export const buttonClass = 'ui-component ui-button ui-interactive ui-focus-ring'
 
+/** Las clases del botón cuadrado y discreto, sólo con un icono, que abre el menú o vuelve atrás dentro de otro componente. */
+export const quietIconButtonClass = (size: UISize = 'md'): string => `${buttonClass} ui-button--icon ${look({}, undefined, { variant: 'ghost', color: 'neutral', size, radius: 'md' })}`
+
 /** Lo que pinta una superficie de color y lo que declara el contexto de su contenido, por tratamiento (`styles/surfaces.css`). */
 const surfaceFamilies: Partial<Record<UIVariant, 'soft' | 'solid' | 'subtle'>> = { solid: 'solid', soft: 'soft', subtle: 'subtle', surface: 'subtle' }
 

@@ -67,7 +67,7 @@
 					if="!view.panel"
 					bind:link="linkTarget(view.item as UINavigationLink)"
 					bind:current="current(view.item as UINavigationLink)"
-					bind:class="['ui-navigation-menu__link ui-row ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
+					bind:class="['ui-navigation-menu__link ui-row ui-row--bar ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					>{view.item.label}</ItemLink
 				><button
 					if="view.panel"
@@ -77,7 +77,7 @@
 					bind:popovertarget="view.panelId"
 					bind:aria-controls="view.panelId"
 					bind:aria-expanded="opened.value.includes(view.panelId) ? 'true' : 'false'"
-					bind:class="['ui-navigation-menu__trigger ui-row ui-focus-ring', theme.ui.trigger]"
+					bind:class="['ui-navigation-menu__trigger ui-row ui-row--bar ui-focus-ring', theme.ui.trigger]"
 					>{view.item.label
 					}<Icon
 						size="sm"

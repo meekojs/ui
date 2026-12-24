@@ -9,19 +9,10 @@
 @layer ui.components {
 	.ui-input {
 		display: block;
-		transition: background-color var(--ui-duration-fast) ease;
-		box-sizing: border-box;
-		border-width: var(--ui-border-width);
-		border-style: solid;
 		border-color: var(--ui-border-strong);
 		padding: var(--_field-pad) var(--_field-inset);
-		width: 100%;
-		min-height: var(--_size-height);
-		font-weight: var(--ui-font-weight-regular);
-		font-size: var(--_field-font);
 		/* The browser centers this line in the field; with a taller leading Chromium moves the text off center. */
 		line-height: normal;
-		font-family: var(--ui-font-sans);
 
 		/* The catalog gives these no resting background, and a field would keep the one of the browser. */
 		&.ui-variant-outline,
@@ -115,11 +106,5 @@
 		inset-inline-end: 0;
 		width: var(--_size-height);
 		height: auto;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-input {
-			transition: none;
-		}
 	}
 }

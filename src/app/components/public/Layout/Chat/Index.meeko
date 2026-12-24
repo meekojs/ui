@@ -9,7 +9,7 @@
 	import { defaultMainId, warnMissingPage } from '../../../../lib/navigation/skip-target'
 	import { usePaneFocus } from '../../../../lib/navigation/usePaneFocus'
 	import { uiTheme } from '../../../../lib/theme/defaults'
-	import { buttonClass, look } from '../../../../lib/theme/look'
+	import { quietIconButtonClass } from '../../../../lib/theme/look'
 	import { uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Sidebar from '../../Sidebar/Index.meeko'
@@ -31,7 +31,7 @@
 	const conversationId = generated + '-conversation'
 
 	const text = uiMessages()
-	const backClasses = [buttonClass, look({}, undefined, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md' }), 'ui-button--icon']
+	const backClasses = quietIconButtonClass()
 
 	/** What a narrow screen hides: the conversation while it shows the list, and the list while it shows the conversation. */
 	const conversationPane = (): string | undefined => (snippets.list && !detail.value ? 'ui-layout-chat__other-pane' : undefined)

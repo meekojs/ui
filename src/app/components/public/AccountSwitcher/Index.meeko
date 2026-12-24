@@ -164,7 +164,7 @@
 					if="shown.value.length > 0"
 					bind:aria-label="name.value"
 					bind:aria-busy="loading ? 'true' : undefined"
-					bind:class="['ui-account-switcher__list', theme.ui.list]"
+					bind:class="['ui-account-switcher__list ui-scroll-list', theme.ui.list]"
 				>
 					<li
 						each:of="shown.value"
