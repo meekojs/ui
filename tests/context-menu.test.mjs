@@ -23,7 +23,7 @@ test('UIContextMenu renders the zone and the list of UIMenu, closed, with a poin
 	const html = await page(context, `<UIContextMenu class="mine" bind:items="${items}"><p>Zona</p></UIContextMenu>`)
 	const zone = element(html, 'div')
 	assert.ok(zone.classes.includes('ui-context-menu') && zone.classes.includes('mine'))
-	const rules = await sheetRules('components/ContextMenu/style.css')
+	const rules = await sheetRules('components/public/ContextMenu/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-context-menu').display, 'block')
 	assert.equal(zone.attributes.tabindex, undefined, 'the zone is not a tab stop by itself')

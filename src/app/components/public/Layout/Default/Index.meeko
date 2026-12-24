@@ -1,0 +1,89 @@
+<script lang="ts">
+	// <UILayoutDefault>: the shell of a site, as wide as the window. The zones are <div>: their content
+	// (<UIHeader>, <UIFooter>) brings its own <header> and <footer>, which cannot nest.
+	// Over the page (`overlay` with `sticky`) the header is fixed and transparent until the page scrolls. The state is
+	// `data-scrolled` on the root, set from a sentinel at the top of the page that an observer watches after mounting:
+	// without JavaScript the header stays transparent, which is right at the top.
+	// The look lives in ./style.css.
+	import type { UILayoutDefaultProps } from './types'
+
+	import { useScrolled } from '../../../../composables/useScrolled'
+	import { uiTheme } from '../../../../utils/defaults'
+	import { uiMessages } from '../../../../utils/messages'
+	import { defaultMainId, warnMissingPage } from '../../../../utils/skip-target'
+
+	const { sticky = true, overlay = false, mainId = defaultMainId, skipLabel, ui: ownUi, class: ownClass, ...rest } = defineProps<UILayoutDefaultProps>()
+
+	const theme = uiTheme('layoutDefault', () => ({ class: ownClass, ui: ownUi }))
+
+	const snippets = defineSnippets<{
+		/** La cabecera del sitio, normalmente un `<UIHeader>`. */
+		header?: []
+		/** Una `<UISidebar>`, en una fila junto al contenido. */
+		sidebar?: []
+		/** La `<UIPage>` de cada página. */
+		default: []
+		/** El pie del sitio, normalmente un `<UIFooter>`. */
+		footer?: []
+	}>()
+
+	const text = uiMessages().page
+	// The zone of the page makes room for a header that floats over it; without a header there is nothing to make room for.
+	const main = () => ['ui-layout-default__main ui-page-shell-body', snippets.header && overlay ? 'ui-layout-default__main--overlay' : undefined, theme.ui.main]
+	const body = () => ['ui-layout-default__body', theme.ui.body]
+
+	const sentinel = useElementRef('sentinel')
+
+	const tracksScroll = (): boolean => Boolean(snippets.header && overlay && sticky)
+	const scrolled = useScrolled(() => sentinel.value, { enabled: tracksScroll })
+
+	onMounted(() => warnMissingPage(mainId))
+</script>
+
+<template>
+	<div
+		bind:class="['ui-component ui-layout-default ui-page-shell', sticky && 'ui-layout-default--sticky', overlay && 'ui-layout-default--overlay', theme.ui.base, theme.class]"
+		bind:data-scrolled="scrolled.value ? 'true' : undefined"
+		bind="rest"
+	>
+		<span
+			ref:sentinel
+			if:when="tracksScroll()"
+			aria-hidden="true"
+			class="ui-layout-default__sentinel"
+		/>
+		<a
+			bind:class="['ui-skip-link ui-focus-ring', theme.ui.skip]"
+			bind:href="'#' + mainId"
+		>
+			{skipLabel ?? text.skip}
+		</a>
+		<div
+			if:when="snippets.header"
+			bind:class="['ui-layout-default__header', sticky && 'ui-clear-of-header', theme.ui.header]"
+		>
+			<render snippet="snippets.header" />
+		</div>
+		<div
+			if:when="snippets.sidebar"
+			bind:class="body()"
+		>
+			<render snippet="snippets.sidebar" />
+			<div bind:class="main()">
+				<render snippet="snippets.default" />
+			</div>
+		</div>
+		<div
+			if:when="!snippets.sidebar"
+			bind:class="main()"
+		>
+			<render snippet="snippets.default" />
+		</div>
+		<div
+			if:when="snippets.footer"
+			bind:class="['ui-layout-default__footer', theme.ui.footer]"
+		>
+			<render snippet="snippets.footer" />
+		</div>
+	</div>
+</template>

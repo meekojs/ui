@@ -1,0 +1,68 @@
+<script lang="ts">
+	// <UIButton>: a route with <MeekoLink> when it gets `to`, an <a> with `href`, otherwise a
+	// <button>. The three share the same classes, so they look the same. The types
+	// (UIButtonProps) forbid the props of the other branches.
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIButtonProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { buttonClass, look } from '../../../utils/look'
+
+	const { to, params, search, resolve, href, target, rel, download, type = 'button', disabled = false, pressed, loading, iconOnly, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIButtonProps>()
+
+	const theme = uiTheme('button', () => ({ class: ownClass }))
+
+	const emit = defineEmits<{
+		/** En cada activación del botón o del enlace, con ratón o teclado, salvo con `loading`; lleva el `MouseEvent`. */
+		click: [event: MouseEvent]
+	}>()
+
+	const snippets = defineSnippets<{
+		/** El contenido del botón: su texto y, si quieres, un icono; con `iconOnly`, sólo el icono. */
+		default: []
+	}>()
+
+	// A disabled button drops the focus: while busy it stays focusable, and the click handler stops it.
+	const nativeDisabled = computed(() => (to === undefined && href === undefined ? disabled : undefined))
+	// `pressed` makes a toggle of a <button>; without it, the button is not one. Its look reads aria-pressed.
+	const ariaPressed = computed(() => (to === undefined && href === undefined && pressed !== undefined ? String(pressed) : undefined))
+	const classes = computed(() => [
+		buttonClass,
+		look({ variant, color, size, radius, elevation }, theme.defaults, { variant: 'solid', color: 'primary', size: 'md', radius: 'md', elevation: undefined }),
+		{ 'ui-button--icon': iconOnly, 'ui-button--width-full': width === 'full' },
+		theme.class,
+	])
+	const linkRel = computed(() => rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined))
+</script>
+
+<template>
+	<component
+		is="to !== undefined ? 'MeekoLink' : href !== undefined ? 'a' : 'button'"
+		bind:to="to"
+		bind:params="params"
+		bind:search="search"
+		bind:resolve="resolve"
+		bind:href="href"
+		bind:target="target"
+		bind:rel="linkRel.value"
+		bind:download="download"
+		bind:type="type"
+		bind:disabled="nativeDisabled.value"
+		bind:aria-pressed="ariaPressed.value"
+		bind:aria-busy="loading ? 'true' : undefined"
+		bind:aria-disabled="loading ? 'true' : undefined"
+		bind:aria-label="label ?? rest['aria-label']"
+		bind:class="classes.value"
+		bind="rest"
+		on:click="(event) => {
+			if (loading) {
+				event.preventDefault()
+				return
+			}
+			emit('click', event)
+		}"
+	>
+		<render snippet="snippets.default" />
+	</component>
+</template>

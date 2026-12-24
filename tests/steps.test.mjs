@@ -25,7 +25,7 @@ const statusOf = (chunk) => tagOf(chunk).attributes['data-status']
 /** How many spans of `chunk` are the part `name` of the list. */
 const count = (chunk, name) => [...chunk.matchAll(/<span\s[^>]*class="([^"]*)"/g)].filter(([, value]) => value.split(' ').includes(`ui-steps__${name}`)).length
 
-const sheet = await sheetRules('components/Steps/style.css')
+const sheet = await sheetRules('components/public/Steps/style.css')
 
 test('the messages of the status of a step are in Spanish and English', () => {
 	assert.deepEqual(resolveUIMessages('es').steps, { complete: 'Completado', current: 'Actual' })

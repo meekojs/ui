@@ -2,7 +2,7 @@ import type { ContextKey } from '@meekojs/meeko'
 
 import { createContext, inject } from '@meekojs/meeko'
 
-import type { SelectStatus } from '../components/Select/types'
+import type { SelectStatus } from '../components/public/Select/types'
 import type { UIMessageOverrides, UIMessages, UIMessagesConfig } from '../types/messages'
 
 /** The texts of a document, with the locale they were chosen for. */

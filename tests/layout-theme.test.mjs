@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { sheetRules, styleAt, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
-const [container, header, tree, tabs, navigationTabs, contents, code, diff, toggle, docs, dashboard, pageHeader] = await Promise.all(['Container', 'Header', 'NavigationTree', 'Tabs', 'NavigationTabs', 'TableOfContents', 'CodeBlock', 'Diff', 'ThemeToggle', 'Layout/Docs', 'Layout/Dashboard', 'PageHeader'].map((name) => sheetRules(`components/${name}/style.css`)))
+const [container, header, tree, tabs, navigationTabs, contents, code, diff, toggle, docs, dashboard, pageHeader] = await Promise.all(['Container', 'Header', 'NavigationTree', 'Tabs', 'NavigationTabs', 'TableOfContents', 'CodeBlock', 'Diff', 'ThemeToggle', 'Layout/Docs', 'Layout/Dashboard', 'PageHeader'].map((name) => sheetRules(`components/public/${name}/style.css`)))
 /** The background and the text of a rule; `hover` reads it in the devices whose pointer can hover. */
 const paint = ({ 'background-color': background, color }) => [background, color]
 const hover = (rules, selector) => paint(styleAt(rules, '(hover: hover)', selector))

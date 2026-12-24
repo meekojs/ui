@@ -67,7 +67,7 @@ test('UIAvatar without src paints the initials as an image named by name, with t
 	assert.equal(box.attributes['aria-label'], 'Ana Pérez')
 	assert.equal(box.attributes['aria-hidden'], undefined)
 	assert.deepEqual(box.classes, ['ui-component', 'ui-avatar', 'ui-variant-soft', 'ui-tone-primary', 'ui-radius-full', 'ui-avatar--size-md'], 'and no ui-interactive: it does not react to the pointer')
-	const rules = await sheetRules('components/Avatar/style.css')
+	const rules = await sheetRules('components/public/Avatar/style.css')
 	assert.ok(underApp(rules))
 	const size = styleOf(rules, '.ui-avatar--size-md')
 	assert.deepEqual([size.width, size.height, size['font-size']], ['var(--ui-avatar-size-md)', 'var(--ui-avatar-size-md)', 'var(--ui-avatar-font-size-md)'])

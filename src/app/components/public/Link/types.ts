@@ -1,0 +1,65 @@
+import type { UIActionAppearance, UIAnchorAttributes, UIForwardedAttributes, UILinkTargetProps, UIOptionalRouteTarget, UIRouteResolveProps, UIRouteTarget } from '../../../types/action'
+
+/** `<UILink to>`: navega a una ruta de la aplicación con `<MeekoLink>`. */
+export type UILinkRouteProps = UIRouteTarget &
+	UIRouteResolveProps & {
+		readonly href?: never
+	}
+
+/** `<UILink to>` con un destino que puede faltar: `to` está siempre, pero puede valer `undefined`, y entonces pinta un `<a>` sin `href`. */
+export type UILinkOptionalRouteProps = UIOptionalRouteTarget &
+	UIRouteResolveProps & {
+		readonly href?: never
+	}
+
+/** `<UILink href>`: un `<a>` a cualquier URL. */
+export interface UILinkAnchorProps {
+	/** La URL del enlace, interna o externa. */
+	readonly href: string
+	readonly to?: undefined
+	readonly params?: never
+	readonly search?: never
+	readonly resolve?: never
+}
+
+/**
+ * Enlace con el aspecto de un botón, para una llamada a la acción que navega. Para un enlace dentro de un texto,
+ * `UITextLink`; para una acción que no navega, `UIButton`.
+ *
+ * Recibe `href` (cualquier URL) o `to` (una ruta de la aplicación con `params` y `search` tipados, que navega con
+ * `<MeekoLink>`); los dos a la vez son un error de tipos. Usa los valores de `ui.defaults.link`. Además llegan al `<a>`
+ * `id`, `title`, `lang`, `aria-*`, `data-*` y sus atributos (`target`, `rel`, `download`, `hreflang`…). Con `to`, el
+ * `href` pasa por los resolvedores de enlaces de la aplicación: con `@meekojs/i18n` apunta al idioma del documento o al
+ * de `hreflang`.
+ *
+ * **Accesibilidad.** Es un `<a>` nativo; su nombre es el texto o `label`. Con `target="_blank"` y sin `label` ni
+ * `aria-label`, avisa a los lectores de pantalla de que abre otra pestaña.
+ *
+ * @since 1.8.0
+ * @example
+ * ```html
+ * <UILink to="/installation">Instalación</UILink>
+ * <UILink to="/installation" hreflang="en">Installation</UILink>
+ * <UILink href="https://github.com/meekojs/meeko" target="_blank" variant="outline" color="neutral">GitHub</UILink>
+ * ```
+ */
+export type UILinkProps = (UILinkAnchorProps | UILinkRouteProps | UILinkOptionalRouteProps) &
+	UILinkTargetProps &
+	UIAnchorAttributes &
+	UIActionAppearance &
+	UIForwardedAttributes & {
+		/**
+		 * Nombre accesible cuando el contenido visible no basta; equivale a `aria-label`.
+		 *
+		 * @since 2.0.0
+		 */
+		readonly label?: string
+		/**
+		 * Precarga los datos de la ruta al pasar el puntero por el enlace (`data-meeko-prefetch="data"`), para que el clic
+		 * los use sin esperar. Sólo con `to`, o con un `href` que sea una ruta de la aplicación; sin él, el enlace precarga
+		 * sólo el código de la ruta.
+		 *
+		 * @since 1.18.0
+		 */
+		readonly prefetch?: 'data'
+	}

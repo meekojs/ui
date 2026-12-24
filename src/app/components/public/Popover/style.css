@@ -1,0 +1,265 @@
+/*
+ * A content in the top layer, anchored to its trigger, and the trigger that <UIPopover> paints. The content is also the
+ * one of a tooltip, a hover card and a menu: they write it with `popoverClasses()` (utils/popover.ts). It slides out of
+ * its trigger from --popover-from, which the placement gives; --popover-offset comes from the script.
+ */
+@import '../../../styles/shared/custom-surface.css';
+
+@layer ui.components {
+	.ui-popover {
+		position-anchor: auto;
+		position-try-fallbacks: flip-block, flip-inline;
+		translate: var(--popover-from, 0 calc(var(--ui-space-1) * -1));
+		opacity: var(--ui-opacity-hidden);
+		box-sizing: border-box;
+		margin: 0;
+		inset: auto;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border);
+		background-color: var(--ui-surface);
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+
+		&:is([open], :popover-open, :open) {
+			translate: 0;
+			opacity: var(--ui-opacity-visible);
+		}
+	}
+
+	/*
+	 * The entrance is a transition with @starting-style, but WebKit replays it one frame after it ends in a content with
+	 * `position-try-fallbacks`, which all of them have. Where WebKit is (`-webkit-hyphenate-limit-before` is a property
+	 * that only it has) the entrance is the keyframes below and the transition is only for leaving.
+	 * Firefox freezes an animation on a content that has flipped, so it keeps the transition.
+	 */
+	@supports not (-webkit-hyphenate-limit-before: 2) {
+		.ui-popover {
+			transition-behavior: allow-discrete;
+			transition-duration: var(--ui-duration-base);
+			transition-property: opacity, translate, display, overlay;
+			transition-timing-function: var(--ui-ease-out);
+		}
+		@starting-style {
+			.ui-popover:is([open], :popover-open, :open) {
+				translate: var(--popover-from, 0 calc(var(--ui-space-1) * -1));
+				opacity: var(--ui-opacity-hidden);
+			}
+		}
+	}
+	@supports (-webkit-hyphenate-limit-before: 2) {
+		@media (prefers-reduced-motion: no-preference) {
+			.ui-popover:is([open], :popover-open, :open) {
+				animation: ui-popover-in var(--ui-duration-base) ease-out;
+			}
+			.ui-popover:not(:is([open], :popover-open, :open)) {
+				transition-behavior: allow-discrete;
+				transition-duration: var(--ui-duration-base);
+				transition-property: opacity, translate, display, overlay;
+				transition-timing-function: var(--ui-ease-out);
+			}
+		}
+	}
+
+	/* The roles: a list, a menu and a dialog are panels; a tooltip is smaller, and its text wraps instead of scrolling. */
+	.ui-popover--role-none,
+	.ui-popover--role-menu,
+	.ui-popover--role-dialog {
+		box-shadow: var(--ui-shadow-md);
+		border-radius: var(--ui-radius-lg);
+		padding: var(--ui-space-1);
+		max-height: var(--ui-popover-max-height);
+		overflow: auto;
+		font-size: var(--ui-font-size-md);
+	}
+	.ui-popover--role-menu {
+		min-width: var(--ui-menu-min-width, var(--ui-page-aside-width));
+	}
+	.ui-popover--role-dialog {
+		padding: var(--ui-space-4);
+		width: min(var(--ui-floating-panel-width), calc(100vw - var(--ui-space-8)));
+	}
+	.ui-popover--role-tooltip {
+		box-shadow: var(--ui-shadow-sm);
+		border-radius: var(--ui-radius-md);
+		padding: var(--ui-space-1) var(--ui-space-2);
+		max-width: var(--ui-tooltip-max-width);
+		max-height: var(--ui-popover-max-height);
+		overflow: visible;
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-snug);
+	}
+	/* At least as wide as its trigger; a menu keeps its own minimum. */
+	.ui-popover--match-width:not(.ui-popover--role-menu) {
+		min-width: anchor-size(width);
+	}
+
+	/*
+	 * The side gives the margin and where it slides from, the alignment its `position-area`. The left and the right are
+	 * those of the screen, also from right to left, so the margin goes on both.
+	 */
+	.ui-popover--placement-top,
+	.ui-popover--placement-top-start,
+	.ui-popover--placement-top-end {
+		--popover-from: 0 var(--ui-space-1);
+		margin-block-end: var(--popover-offset, 0);
+	}
+	.ui-popover--placement-bottom,
+	.ui-popover--placement-bottom-start,
+	.ui-popover--placement-bottom-end {
+		--popover-from: 0 calc(var(--ui-space-1) * -1);
+		margin-block-start: var(--popover-offset, 0);
+	}
+	.ui-popover--placement-left,
+	.ui-popover--placement-left-start,
+	.ui-popover--placement-left-end {
+		--popover-from: var(--ui-space-1) 0;
+		margin-inline: var(--popover-offset, 0);
+	}
+	.ui-popover--placement-right,
+	.ui-popover--placement-right-start,
+	.ui-popover--placement-right-end {
+		--popover-from: calc(var(--ui-space-1) * -1) 0;
+		margin-inline: var(--popover-offset, 0);
+	}
+	.ui-popover--placement-top {
+		position-area: top;
+	}
+	.ui-popover--placement-top-start {
+		position-area: top span-right;
+	}
+	.ui-popover--placement-top-end {
+		position-area: top span-left;
+	}
+	.ui-popover--placement-bottom {
+		position-area: bottom;
+	}
+	.ui-popover--placement-bottom-start {
+		position-area: bottom span-right;
+	}
+	.ui-popover--placement-bottom-end {
+		position-area: bottom span-left;
+	}
+	.ui-popover--placement-left {
+		position-area: left;
+	}
+	.ui-popover--placement-left-start {
+		position-area: left span-bottom;
+	}
+	.ui-popover--placement-left-end {
+		position-area: left span-top;
+	}
+	.ui-popover--placement-right {
+		position-area: right;
+	}
+	.ui-popover--placement-right-start {
+		position-area: right span-bottom;
+	}
+	.ui-popover--placement-right-end {
+		position-area: right span-top;
+	}
+
+	/* The button that <UIPopover> paints, with the look of a control. */
+	.ui-popover__trigger {
+		display: inline-flex;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border-strong);
+		border-radius: var(--ui-radius-md);
+		background-color: var(--ui-control);
+		padding: var(--ui-control-padding-md);
+		min-height: var(--ui-control-height-md);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		line-height: var(--ui-line-height-tight);
+		font-family: var(--ui-font-sans);
+		letter-spacing: var(--ui-tracking-snug);
+
+		&[aria-expanded='true'] {
+			background-color: var(--ui-control-hover);
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-popover__trigger:hover {
+			background-color: var(--ui-control-hover);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-popover {
+			translate: none;
+			transition: none;
+		}
+		.ui-popover__trigger {
+			transition: none;
+		}
+	}
+}
+
+/*
+ * What is of the app inside a popover or beside it, under the look of any component: the items of a menu, a native
+ * <button> or <a>, or a <UIButton variant="ghost">; and the trigger of a tooltip that the browser opens by itself.
+ */
+@layer ui.pieces {
+	[data-meeko-popover] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
+		display: flex;
+		justify-content: flex-start;
+		cursor: pointer;
+		border: 0;
+		border-radius: var(--ui-radius-sm);
+		background: transparent;
+		padding: var(--ui-space-1-5) var(--ui-space-2);
+		width: 100%;
+		min-height: 0;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		text-decoration: none;
+	}
+	[data-meeko-popover] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:hover, :focus) {
+		outline: none;
+		background: var(--ui-active);
+	}
+	[data-meeko-popover] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):focus-visible {
+		outline: var(--ui-focus-ring);
+		outline-offset: calc(var(--ui-focus-ring-width) * -1);
+		/* Inside the list, which clips: the halo goes inward, under the line. */
+		box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
+	}
+	@media (forced-colors: active) {
+		[data-meeko-popover] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:hover, :focus) {
+			outline: var(--ui-border-width) solid Highlight;
+		}
+	}
+
+	/*
+	 * The delays of a tooltip that the browser opens by itself, from `interestfor`: `delay` is for the pointer, and the
+	 * focus does not wait. utils/popover.ts marks the trigger and gives the delays.
+	 */
+	[data-meeko-popover-interest] {
+		interest-delay-start: var(--popover-delay);
+		interest-delay-end: var(--popover-close-delay);
+	}
+	[data-meeko-popover-interest]:focus-visible {
+		interest-delay-start: calc(var(--popover-delay) * 0);
+	}
+}
+
+/*
+ * The entrance of the content in WebKit: from where it slides in to its place. Elsewhere it is a transition with
+ * @starting-style, which WebKit repeats one frame after it ends in a content with `position-try-fallbacks`, and the fade
+ * is seen twice.
+ */
+@keyframes ui-popover-in {
+	from {
+		translate: var(--popover-from, 0 calc(var(--ui-space-1) * -1));
+		opacity: var(--ui-opacity-hidden);
+	}
+}

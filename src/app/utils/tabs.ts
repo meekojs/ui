@@ -2,7 +2,7 @@ import type { Signal } from '@meekojs/meeko'
 
 import { computed, effect, signal, untrack } from '@meekojs/meeko'
 
-import type { UITabsItem, UITabsProps } from '../components/Tabs/types'
+import type { UITabsItem, UITabsProps } from '../components/public/Tabs/types'
 
 import { revealInScroller } from './navigation'
 import { listKeyTarget } from './popover'

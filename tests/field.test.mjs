@@ -4,7 +4,7 @@ import test from 'node:test'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/Field/style.css')
+const sheet = await sheetRules('components/public/Field/style.css')
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]
 

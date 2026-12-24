@@ -59,7 +59,7 @@ test('UISettingsModal: ui and the defaults reach the slots of the dialog and its
 	])
 		assert.equal(tags(html, new RegExp(`^<${element}[^>]*\\b${name}\\b`)).length, 1, name)
 	assert.match(attribute(tag(html, /^<dialog/), 'class'), /(^| )ui-settings-modal( |$)/)
-	const sheet = await sheetRules('components/SettingsModal/style.css')
+	const sheet = await sheetRules('components/public/SettingsModal/style.css')
 	assert.match(styleOf(sheet, ".ui-modal.ui-settings-modal:not([data-ui-modal-content='loading'])").width, /--ui-settings-modal-width/)
 	assert.doesNotMatch(attribute(tag(html, /^<dialog/), 'class'), /--ui-modal-width/, 'its width replaces the one of the modal')
 })

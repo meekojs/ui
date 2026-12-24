@@ -1,0 +1,72 @@
+import type { ElementAttributes } from '@meekojs/meeko'
+
+import type { UIPartProps } from '../../../types/theme'
+
+/** Tratamiento visual de una burbuja: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`. */
+export type UIBubbleVariant = 'default' | 'primary' | 'soft' | 'outline' | 'ghost' | 'danger'
+
+/** Lado del autor de una burbuja: `start` (otra persona) o `end` (el propio mensaje). */
+export type UIBubbleAlign = 'start' | 'end'
+
+/**
+ * Snippets de `<UIBubble>`.
+ *
+ * @since 1.15.0
+ * @example
+ * ```html
+ * <UIBubble>
+ * 	Hola
+ * 	<snippet name="reactions"><UIBadge variant="outline">👍 2</UIBadge></snippet>
+ * </UIBubble>
+ * ```
+ */
+export interface BubbleSnippets {
+	/** El mensaje: texto o un `<UIProse>` con Markdown ya renderizado. */
+	default?: []
+	/** Chips pequeñas (un emoji con su contador) colocadas sobre el borde inferior, medio dentro y medio fuera. */
+	reactions?: []
+}
+
+/**
+ * La superficie visible de un mensaje: texto o un `<UIProse>`. El autor, la hora y el estado los pone `<UIMessage>`, y
+ * varias burbujas seguidas del mismo autor se juntan con `<UIBubbleGroup>`.
+ *
+ * `variant` la pinta: `default` es un panel con borde, `primary` un sólido del color principal para los mensajes
+ * propios, `soft` y `danger` rellenos suaves, `outline` sólo el borde y `ghost` nada. En una burbuja con color, el
+ * texto, los enlaces y el código conservan su contraste. `align` marca la esquina inferior del lado del autor.
+ *
+ * Con `collapsible`, un contenido más largo que `maxLines` líneas se pliega con un botón «Ver más». Sin JavaScript, o
+ * si cabe, se ve entero y sin botón.
+ *
+ * **Accesibilidad.** Es un `<div>` sin papel propio. El botón lleva `aria-expanded` y `aria-controls`. Los demás
+ * atributos, como `id` o `aria-label`, llegan a la raíz.
+ *
+ * El ancho máximo sale de `--ui-bubble-max-width`, y las líneas visibles, de `--ui-bubble-lines`.
+ *
+ * @since 1.15.0
+ * @example
+ * ```html
+ * <UIBubble variant="primary" align="end">¿Nos vemos a las cinco?</UIBubble>
+ * <UIBubble collapsible bind:maxLines="4"><UIProse bind:html="html" /></UIBubble>
+ * ```
+ */
+export type UIBubbleProps = Omit<ElementAttributes<'div'>, 'class'> &
+	UIPartProps<
+		'base' | 'content' | 'toggle' | 'reactions',
+		{
+			/** Tratamiento visual: `default`, `primary`, `soft`, `outline`, `ghost` o `danger`; `"default"` por defecto. */
+			readonly variant?: UIBubbleVariant
+			/** Lado del autor, cuya esquina inferior queda cuadrada: `start` o `end`; `"start"` por defecto. */
+			readonly align?: UIBubbleAlign
+			/** Pliega un contenido más largo que `maxLines` líneas, con un botón para desplegarlo. */
+			readonly collapsible?: boolean
+			/** Líneas visibles con `collapsible`; por defecto, las de `--ui-bubble-lines` (6). */
+			readonly maxLines?: number
+			/** Texto del botón que despliega; por defecto, `bubble.more`. */
+			readonly moreLabel?: string
+			/** Texto del botón que pliega; por defecto, `bubble.less`. */
+			readonly lessLabel?: string
+			/** Clases adicionales de la raíz; equivale a `ui.base`. */
+			readonly class?: string
+		}
+	>

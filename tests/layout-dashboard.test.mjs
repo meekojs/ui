@@ -31,7 +31,7 @@ test('UILayoutDashboard: the header snippet paints a sticky <header> and without
 	const html = await render(context, '', header)
 	const bar = tag(html, /^<header\b/)
 	assert.ok(classes(bar).includes('ui-layout-dashboard__header'))
-	const stuck = styleOf(await sheetRules('components/Layout/Dashboard/style.css'), '.ui-layout-dashboard__header')
+	const stuck = styleOf(await sheetRules('components/public/Layout/Dashboard/style.css'), '.ui-layout-dashboard__header')
 	assert.deepEqual([stuck.position, stuck['inset-block-start']], ['sticky', '0'])
 	assert.ok(!classes(bar).includes('ui-menu-only'), 'with content, the bar is also shown on a wide screen')
 	assert.match(html, /<header[^>]*>\s*<strong>Panel<\/strong>\s*<\/header>/)
@@ -64,7 +64,7 @@ test('UILayoutDashboard: the subheader snippet is a full-width row under the tit
 		`the menu button and the title come first: ${order}`,
 	)
 	assert.ok(classes(wrapperOf(bar, '<nav>Tabs</nav>')).includes('ui-layout-dashboard__subheader'))
-	const rules = await sheetRules('components/Layout/Dashboard/style.css')
+	const rules = await sheetRules('components/public/Layout/Dashboard/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-dashboard__header--stacked')['flex-wrap'], 'wrap')
 	assert.equal(styleOf(rules, '.ui-layout-dashboard__subheader')['flex-basis'], '100%', 'the row takes the whole width')
 	assert.ok(classes(tag(bar, /^<button\b/)).includes('ui-menu-only'), 'the menu button stays in the first row')
@@ -88,7 +88,7 @@ test('UILayoutDashboard: scroll chooses what scrolls', async (context) => {
 		assert.ok(root.includes(`ui-layout-dashboard--scroll-${scrolls ? 'main' : 'page'}`), attributes)
 		assert.equal(root.includes('ui-window-shell'), scrolls, attributes)
 	}
-	const rules = await sheetRules('components/Layout/Dashboard/style.css')
+	const rules = await sheetRules('components/public/Layout/Dashboard/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-dashboard--scroll-page')['min-height'], 'var(--ui-viewport-height)')
 	assert.equal(styleOf(rules, '.ui-layout-dashboard--scroll-main > .ui-layout-dashboard__column > .ui-layout-dashboard__main')['overflow-y'], 'auto')
 })
@@ -106,7 +106,7 @@ test('UILayoutDashboard: width, gutter and flush shape the content', async (cont
 		assert.ok(content.includes(`ui-container--gutter-${gutter}`), `${attributes}: gutter`)
 		assert.equal(classes(tag(html, /^<div\b/)).includes('ui-layout-dashboard--flush'), flush, attributes)
 	}
-	const rules = await sheetRules('components/Layout/Dashboard/style.css')
+	const rules = await sheetRules('components/public/Layout/Dashboard/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-dashboard__content')['padding-block'], 'var(--ui-space-8) var(--ui-space-12)')
 	const filled = styleOf(rules, '.ui-layout-dashboard--flush > .ui-layout-dashboard__column > .ui-layout-dashboard__main > .ui-layout-dashboard__content')
 	// A screen that fills the height does not grow over <main>.
@@ -125,7 +125,7 @@ test('UILayoutDashboard: the top bar takes the side margin of the content', asyn
 		const bar = classes(tag(await render(context, attributes, header), /^<header\b/))
 		assert.ok(bar.includes(`ui-container--gutter-${gutter}`), attributes)
 	}
-	assert.equal(styleOf(await sheetRules('components/Layout/Dashboard/style.css'), '.ui-layout-dashboard__header')['padding-inline'], 'var(--ui-container-padding)')
+	assert.equal(styleOf(await sheetRules('components/public/Layout/Dashboard/style.css'), '.ui-layout-dashboard__header')['padding-inline'], 'var(--ui-container-padding)')
 })
 
 test('UILayoutDashboard: class, ui and ui.defaults reach their slots, the instance last', async (context) => {
@@ -169,6 +169,6 @@ test('UILayoutDashboard: align="start" keeps a content with a width at the start
 		assert.equal(await starts(attributes, defaults), true, attributes)
 	assert.equal(await starts('width="lg" align="center"', { layoutDashboard: { align: 'start' } }), false, 'the instance wins')
 	// Without its automatic margins the container stays at the start, with its width.
-	assert.equal(styleOf(await sheetRules('components/Layout/Dashboard/style.css'), '.ui-layout-dashboard__content--align-start')['margin-inline'], '0')
+	assert.equal(styleOf(await sheetRules('components/public/Layout/Dashboard/style.css'), '.ui-layout-dashboard__content--align-start')['margin-inline'], '0')
 	assert.throws(() => validateDefaults({ layoutDashboard: { align: 'end' } }), /invalid defaults\.layoutDashboard\.align/)
 })

@@ -58,7 +58,7 @@ test('the palette closes with Esc or, with a coarse pointer or on a phone, a cro
 	const close = html.match(/<button[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>/g).find((button) => button.includes('Cerrar la búsqueda'))
 	assert.match(close, /<kbd[^>]*>Esc<\/kbd>[\s\S]*<svg/, 'both are in the markup, so nothing flickers on hydration: the style chooses')
 	assert.match(close, /class="ui-command-palette__close /)
-	const sheet = await sheetRules('components/CommandPalette/style.css')
+	const sheet = await sheetRules('components/public/CommandPalette/style.css')
 	for (const media of ['(pointer: coarse)', '(width < 40rem)']) {
 		const found = sheet.find((rule) => rule.media === media && rule.selector === '.ui-command-palette__close > kbd')
 		assert.equal(found?.declarations.display, 'none', media)

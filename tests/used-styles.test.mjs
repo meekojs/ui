@@ -70,8 +70,8 @@ test('the browser build keeps the selectors and the colors that the browser reso
 })
 
 test('the index of sheets keeps the line of each component in use, whose own @import brings what it needs', () => {
-	const index = "@import '../components/Badge/style.css';\n@import '../components/Button/style.css';\n@import '../components/Item/Group/style.css';\n"
-	assert.equal(usedSheets(index, new Set(['app/components/Button/Index', 'app/components/Item/Group/Index'])), "@import '../components/Button/style.css';\n@import '../components/Item/Group/style.css';\n")
+	const index = "@import '../components/public/Badge/style.css';\n@import '../components/public/Button/style.css';\n@import '../components/public/Item/Group/style.css';\n"
+	assert.equal(usedSheets(index, new Set(['app/components/public/Button/Index', 'app/components/public/Item/Group/Index'])), "@import '../components/public/Button/style.css';\n@import '../components/public/Item/Group/style.css';\n")
 	assert.equal(usedSheets(index, new Set()), '')
 })
 
@@ -97,20 +97,20 @@ test('the browser build styles only the components that the app reaches', async 
 // Rolldown answers `load` before it resolves the imports of a module, unless it is asked to wait: since 1.4 the
 // list arrives empty, and without this every component looked unused.
 for (const { title, resolves, kept } of [
-	{ title: 'waits for the imports of each module', resolves: true, kept: ['app/components/Skeleton/Index'] },
+	{ title: 'waits for the imports of each module', resolves: true, kept: ['app/components/public/Skeleton/Index'] },
 	{ title: 'keeps the whole sheet if the bundler does not tell what the registry imports', resolves: false, kept: undefined },
 ]) {
 	test(`the search of the components in use ${title}`, async (context) => {
 		const { root } = await createFixture(context, join(packageRoot, '.meeko', 'tests'), 'used-graph-', {
 			files: {
-				'.meeko/components.ts': '"UISkeleton": () => import("../ui/app/components/Skeleton/Index.meeko"),\n"UICarousel": () => import("../ui/app/components/Carousel/Index.meeko"),\n',
+				'.meeko/components.ts': '"UISkeleton": () => import("../ui/app/components/public/Skeleton/Index.meeko"),\n"UICarousel": () => import("../ui/app/components/public/Carousel/Index.meeko"),\n',
 				'entry.ts': 'UISkeleton',
-				'ui/app/components/Skeleton/Index.meeko': '',
-				'ui/app/components/Carousel/Index.meeko': '',
+				'ui/app/components/public/Skeleton/Index.meeko': '',
+				'ui/app/components/public/Carousel/Index.meeko': '',
 			},
 		})
 		const file = (name) => join(root, name).replaceAll('\\', '/')
-		const components = ['Skeleton', 'Carousel'].map((name) => file(`ui/app/components/${name}/Index.meeko`))
+		const components = ['Skeleton', 'Carousel'].map((name) => file(`ui/app/components/public/${name}/Index.meeko`))
 		const graph = {
 			load: async ({ id, resolveDependencies }) => ({ code: '', importedIds: [], dynamicallyImportedIds: resolves && resolveDependencies && id === file('.meeko/components.ts') ? components : [] }),
 		}

@@ -6,7 +6,7 @@ import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger', 'auto']
 
-const badge = await sheetRules('components/Badge/style.css')
+const badge = await sheetRules('components/public/Badge/style.css')
 const notice = await sheetRules('styles/shared/notice.css')
 
 /** The classes of the root of each component of the template, in order. */
@@ -50,7 +50,7 @@ test('UIAlert is soft by default, with the border of step 7, and neutral is the 
 })
 
 test('UISparkline paints step 11 of the tone of its color, the muted text when neutral, and the current color without one', async (context) => {
-	const line = await sheetRules('components/Sparkline/style.css')
+	const line = await sheetRules('components/public/Sparkline/style.css')
 	const rendered = await roots(
 		context,
 		'Sparkline',

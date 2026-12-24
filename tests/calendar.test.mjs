@@ -8,7 +8,7 @@ import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules } from './helpers/ui-sheets.mjs'
 
 test('the chosen days, those of a range and today stay marked with forced colors', async () => {
-	const forced = (await sheetRules('components/Calendar/style.css')).filter(({ media }) => media === '(forced-colors: active)')
+	const forced = (await sheetRules('components/public/Calendar/style.css')).filter(({ media }) => media === '(forced-colors: active)')
 	const chosen = forced.find(({ selector }) => selector.endsWith(':is([data-selected], [data-in-range])'))
 	assert.deepEqual([chosen?.declarations['background-color'], chosen?.declarations.color, chosen?.declarations['forced-color-adjust']], ['SelectedItem', 'SelectedItemText', 'none'])
 	assert.equal(forced.find(({ selector }) => selector === '.ui-calendar__day[data-today]')?.declarations['text-decoration-line'], 'underline')

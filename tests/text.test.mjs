@@ -43,7 +43,7 @@ test('UIText color, weight, font, align, wrap and truncate each add their class,
 	for (const name of ['ui-text--color-muted', 'ui-text--weight-semibold', 'ui-text--font-display', 'ui-text--align-center', 'ui-text--wrap-balance', 'ui-text--truncate', 'mine']) assert.ok(text.classes.includes(name), name)
 	const tone = element(await page(context, '<UIText color="danger">x</UIText>'), 'span')
 	for (const name of ['ui-tone-danger', 'ui-text--color-tone']) assert.ok(tone.classes.includes(name), name)
-	const rules = await sheetRules('components/Text/style.css')
+	const rules = await sheetRules('components/public/Text/style.css')
 	assert.ok(underApp(rules), 'a utility of the consumer replaces them')
 	assert.equal(styleOf(rules, '.ui-text--color-tone').color, 'var(--ui-tone-11)')
 	assert.equal(styleOf(rules, '.ui-text--font-display')['font-family'], 'var(--ui-font-display)')
@@ -51,7 +51,7 @@ test('UIText color, weight, font, align, wrap and truncate each add their class,
 
 test('every --ui-text-* and --ui-font-display token that the sheets read is declared in tokens.css', async () => {
 	const tokens = await readFile(new URL('../src/app/styles/tokens.css', import.meta.url), 'utf8')
-	const sheets = [...(await sheetRules('styles/shared/type.css')), ...(await sheetRules('components/Text/style.css'))]
+	const sheets = [...(await sheetRules('styles/shared/type.css')), ...(await sheetRules('components/public/Text/style.css'))]
 	const read = new Set(
 		sheets.flatMap(
 			({ declarations }) =>

@@ -21,7 +21,7 @@ test('UILayoutLanding: the content goes before the footer, without a width or a 
 	const root = tag(html, /^<div\b/)
 	assert.equal(attribute(root, 'data-shell'), 'site')
 	assert.ok(classes(root).includes('ui-layout-landing') && classes(root).includes('ui-page-shell'))
-	const rules = await sheetRules('components/Layout/Landing/style.css')
+	const rules = await sheetRules('components/public/Layout/Landing/style.css')
 	const column = styleOf(await sheetRules('styles/shared/page-shell.css'), '.ui-page-shell')
 	assert.deepEqual([column['min-height'], column['flex-direction'], column.position], ['var(--ui-viewport-height)', 'column', 'relative'])
 	assert.ok(!rules.some(({ selector }) => selector.includes('ui-layout-landing__main')), 'the zone only has the style of the shell')
@@ -46,7 +46,7 @@ test('UILayoutLanding: the action goes between the content and the footer, stuck
 	assert.ok(order[0] >= 0 && order[1] > order[0] && order[2] > order[1], `the zones keep their order: ${order}`)
 	const bar = classes(wrapperOf(html, '<a href="#buy">Buy</a>'))
 	assert.ok(bar.includes('ui-layout-landing__action'))
-	const stuck = styleOf(await sheetRules('components/Layout/Landing/style.css'), '.ui-layout-landing__action')
+	const stuck = styleOf(await sheetRules('components/public/Layout/Landing/style.css'), '.ui-layout-landing__action')
 	assert.deepEqual([stuck.position, stuck['inset-block-end']], ['sticky', '0'])
 })
 

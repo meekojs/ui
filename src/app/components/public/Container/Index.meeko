@@ -1,0 +1,26 @@
+<script lang="ts">
+	import type { UIContainerProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+
+	// The other attributes (`id` for an anchor, `aria-labelledby`, `data-*`…) go to the root.
+	const { as = 'div', width, gutter = 'md', center = 'margin', label, class: ownClass, ...rest } = defineProps<UIContainerProps>()
+
+	const theme = uiTheme('container', () => ({ class: ownClass }))
+
+	const snippets = defineSnippets<{
+		/** El contenido que se centra. */
+		default: []
+	}>()
+</script>
+
+<template>
+	<component
+		is="as"
+		bind:class="['ui-component ui-container', `ui-container--width-${width ?? 'xl'}`, `ui-container--gutter-${gutter}`, center === 'padding' && 'ui-container--center-padding', theme.ui.base, theme.class]"
+		bind:aria-label="label ?? rest['aria-label']"
+		bind="rest"
+	>
+		<render snippet="snippets.default" />
+	</component>
+</template>

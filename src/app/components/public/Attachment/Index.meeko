@@ -1,0 +1,233 @@
+<script lang="ts">
+	// <UIAttachment>: a file or an image that goes with a message. The medium is the thumbnail, the snippet or the icon of the
+	// kind of file; the name is cut in the middle with CSS (the beginning shrinks, the extension stays) and its
+	// text is read once, whole, from a hidden copy. With a destination (`to`, `href`) or `openable`, the name is a link or a
+	// button stretched over the whole box (the pattern of <UIItem>): the actions come after it and stay above, so nothing
+	// interactive is nested in another. The state tells what happens to the file: a native <progress> while it uploads, a
+	// <UISpinner> while it is processed, the message of a failure with a button to retry, and a hidden region `role="status"`
+	// that announces only how the upload ended, not each percentage. What it works out of the file is in ../../utils/attachment.ts.
+	import { computed } from '@meekojs/meeko'
+
+	import type { UILinkTarget } from '../../../types/navigation'
+	import type { AttachmentSnippets, UIAttachmentProps } from './types'
+
+	import { attachmentIcons, attachmentKind, attachmentProgress, attachmentRemoveIcon, attachmentTypeLabel, formatFileSize, formatProgress, splitFileName } from '../../../utils/attachment'
+	import { uiTheme } from '../../../utils/defaults'
+	import { icons } from '../../../utils/icons'
+	import { imageFailure } from '../../../utils/image-failure'
+	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import * as Icon from '../../shared/Icon.meeko'
+	import * as ItemLink from '../../shared/ItemLink.meeko'
+	import * as IconButton from '../IconButton/Index.meeko'
+	import * as Spinner from '../Spinner/Index.meeko'
+	import * as Thumbnail from './internal/Thumbnail.meeko'
+
+	const { name, type, bytes, src, alt, state, progress, error, orientation, size, as, openable, removable, retryable, downloadHref, removeLabel, retryLabel, downloadLabel, to, params, search, resolve, href, target, rel, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAttachmentProps>()
+
+	const theme = uiTheme('attachment', () => ({ class: ownClass, ui: ownUi }))
+
+	const emit = defineEmits<{
+		/** Al pulsar el nombre de un adjunto `openable` sin `href` ni `to`. */
+		open: []
+		/** Al pulsar el botón de quitar; quita el adjunto de tu lista. */
+		remove: []
+		/** Al pulsar el botón de reintentar, en `error`. */
+		retry: []
+	}>()
+
+	const snippets = defineSnippets<AttachmentSnippets>()
+
+	const messages = uiMessages()
+	const text = messages.attachment
+
+	// A thumbnail that fails to load (an expired URL) gives way to the icon of the kind of file.
+	const thumbnail = imageFailure(() => src)
+
+	const tag = computed(() => as ?? 'div')
+	const current = computed(() => state ?? 'idle')
+	const layout = computed(() => orientation ?? theme.defaults?.orientation ?? 'row')
+	const linked = computed(() => to !== undefined || href !== undefined)
+	const link = computed(() => ({ to, params, search, resolve, href, target, rel }) as UILinkTarget)
+	const interactive = computed(() => linked.value || openable === true)
+	/** The classes of a part that is handed to another component, which takes a string. */
+	const part = (name: string, own: string | undefined): string => (own ? `${name} ${own}` : name)
+
+	const icon = computed(() => attachmentIcons[attachmentKind(type, name)])
+	const parts = computed(() => splitFileName(name))
+	const kind = computed(() => attachmentTypeLabel(type, name))
+	const fraction = computed(() => attachmentProgress(progress))
+	const sizeText = computed(() => (bytes === undefined ? undefined : formatFileSize(bytes, messages.locale)))
+	const busy = computed(() => current.value === 'uploading' || current.value === 'processing')
+
+	const statusText = computed(() => {
+		if (current.value === 'uploading') return fraction.value === undefined ? text.uploading : fillMessage(text.uploadingProgress, { progress: formatProgress(fraction.value, messages.locale) })
+		if (current.value === 'processing') return text.processing
+		if (current.value === 'error') return error ?? text.failed
+		if (current.value === 'done') return text.done
+		return ''
+	})
+	// Only the end of the upload is announced: a region that changes with each percentage would talk over the reader.
+	// A failure is announced with its reason, which is what the reader needs to act on.
+	const announcement = computed(() => {
+		if (current.value === 'done') return fillMessage(text.doneAnnouncement, { name })
+		if (current.value === 'error') return error ? `${fillMessage(text.failedAnnouncement, { name })}. ${error}` : fillMessage(text.failedAnnouncement, { name })
+		return ''
+	})
+
+	const removeName = computed(() => removeLabel ?? fillMessage(text.remove, { name }))
+	const retryName = computed(() => retryLabel ?? fillMessage(text.retry, { name }))
+	const downloadName = computed(() => downloadLabel ?? fillMessage(text.download, { name }))
+	const buttonSize = computed(() => (size === 'sm' ? 'xs' : 'sm'))
+	const buttonVariant = computed(() => (layout.value === 'card' ? 'surface' : 'ghost'))
+</script>
+
+<template>
+	<component
+		is="tag.value"
+		bind:class="['ui-component ui-attachment', `ui-attachment--orientation-${layout.value}`, `ui-attachment--size-${size ?? theme.defaults?.size ?? 'md'}`, `ui-attachment--state-${current.value}`, theme.ui.base, theme.class]"
+		bind:aria-busy="busy.value ? 'true' : undefined"
+		bind:data-interactive="interactive.value ? '' : undefined"
+		bind="rest"
+	>
+		<div bind:class="['ui-attachment__media', theme.ui.media]">
+			<Thumbnail
+				if:when="thumbnail.shown.value"
+				bind:src="src"
+				bind:alt="alt"
+				on:fail="thumbnail.fail"
+			/>
+			<template if:when="!thumbnail.shown.value">
+				<render
+					if:when="snippets.media"
+					snippet="snippets.media"
+				/>
+				<Icon
+					if:when="!snippets.media"
+					bind:path="icon.value"
+					bind:class="part('ui-attachment__icon', theme.ui.icon)"
+				/>
+			</template>
+		</div>
+		<div bind:class="['ui-attachment__content', theme.ui.content]">
+			<p bind:class="['ui-attachment__name', theme.ui.name]">
+				<span
+					aria-hidden="true"
+					class="ui-attachment__name-text"
+					bind:title="name"
+				>
+					<span bind:class="['ui-attachment__name-start', theme.ui.nameStart]">{parts.value.head}</span>
+					<span
+						if:when="parts.value.tail"
+						bind:class="['ui-attachment__name-end', theme.ui.nameEnd]"
+						>{parts.value.tail}</span
+					>
+				</span>
+				<ItemLink
+					if:when="linked.value"
+					bind:link="link.value"
+					bind:class="part('ui-attachment__link ui-stretched-link', theme.ui.link)"
+				>
+					<span class="ui-sr-only">{name}</span>
+				</ItemLink>
+				<button
+					if:when="!linked.value && openable"
+					type="button"
+					bind:class="part('ui-attachment__link ui-stretched-link', theme.ui.link)"
+					on:click="() => emit('open')"
+				>
+					<span class="ui-sr-only">{name}</span>
+				</button>
+				<span
+					if:when="!interactive.value"
+					class="ui-sr-only"
+				>
+					{name}
+				</span>
+			</p>
+			<p
+				if:when="sizeText.value || kind.value"
+				bind:class="['ui-attachment__meta', theme.ui.meta]"
+			>
+				<span if:when="sizeText.value">{sizeText.value}</span>
+				<span
+					if:when="sizeText.value && kind.value"
+					aria-hidden="true"
+				>
+					·
+				</span>
+				<span if:when="kind.value">{kind.value}</span>
+			</p>
+			<progress
+				if:when="current.value === 'uploading'"
+				max="1"
+				bind:value="fraction.value"
+				bind:aria-label="fillMessage(text.uploadingName, { name })"
+				bind:class="['ui-attachment__progress', theme.ui.progress]"
+			/>
+			<p
+				if:when="current.value !== 'idle'"
+				bind:class="['ui-attachment__status', current.value === 'done' && 'ui-tone-success', current.value === 'error' && 'ui-tone-danger', theme.ui.status]"
+			>
+				<Spinner
+					if:when="current.value === 'processing'"
+					decorative
+					size="sm"
+				/>
+				<Icon
+					if:when="current.value === 'done'"
+					size="sm"
+					bind:path="icons.check"
+				/>
+				<Icon
+					if:when="current.value === 'error'"
+					size="sm"
+					bind:path="icons.info"
+				/>
+				<span>{statusText.value}</span>
+			</p>
+		</div>
+		<div
+			if:when="removable || downloadHref || snippets.actions || (current.value === 'error' && retryable !== false)"
+			bind:class="['ui-attachment__actions', theme.ui.actions]"
+		>
+			<render
+				if:when="snippets.actions"
+				snippet="snippets.actions"
+			/>
+			<IconButton
+				if:when="downloadHref && !busy.value"
+				bind:label="downloadName.value"
+				bind:icon="attachmentIcons.download"
+				bind:href="downloadHref"
+				bind:download="name"
+				bind:size="buttonSize.value"
+				bind:variant="buttonVariant.value"
+				bind:tooltip="false"
+			/>
+			<IconButton
+				if:when="current.value === 'error' && retryable !== false"
+				bind:label="retryName.value"
+				bind:icon="attachmentIcons.retry"
+				bind:size="buttonSize.value"
+				bind:variant="buttonVariant.value"
+				bind:tooltip="false"
+				on:click="() => emit('retry')"
+			/>
+			<IconButton
+				if:when="removable"
+				bind:label="removeName.value"
+				bind:icon="attachmentRemoveIcon"
+				bind:size="buttonSize.value"
+				bind:variant="buttonVariant.value"
+				bind:tooltip="false"
+				on:click="() => emit('remove')"
+			/>
+		</div>
+		<span
+			role="status"
+			bind:class="['ui-attachment__live ui-sr-only', theme.ui.live]"
+		>
+			{announcement.value}
+		</span>
+	</component>
+</template>

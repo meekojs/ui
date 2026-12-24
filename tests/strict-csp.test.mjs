@@ -26,9 +26,9 @@ test('no component writes a static style attribute', async () => {
 })
 
 test('the toast host of <UIApp> takes its reset from its sheet', async () => {
-	const source = await readFile(new URL('App/Index.meeko', components), 'utf8')
+	const source = await readFile(new URL('public/App/Index.meeko', components), 'utf8')
 	assert.match(source, /class="ui-app__toast-host /)
-	const host = styleOf(await sheetRules('components/App/style.css'), '.ui-app__toast-host')
+	const host = styleOf(await sheetRules('components/public/App/style.css'), '.ui-app__toast-host')
 	assert.deepEqual([host.margin, host.border, host['background-color']], ['0', '0', 'transparent'])
 	for (const side of ['padding-block', 'padding-inline']) assert.ok(host[side], `${side} falta en el host`)
 })

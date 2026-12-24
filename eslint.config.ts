@@ -71,6 +71,11 @@ export default defineEslint(
 							group: ['./*.js', './**/*.js', '../*.js', '../**/*.js'],
 							message: 'Use extensionless relative imports in TypeScript source; the build adds ESM extensions.',
 						},
+						{
+							// `./internal/` and `../internal/` (`Blog/Posts` with `Blog/internal`) are of the own family.
+							regex: '^\\.{1,2}/.*\\w/internal/',
+							message: 'What is in internal/ belongs to its component. If another one needs it, move it to components/shared/.',
+						},
 					],
 				},
 			],
@@ -85,7 +90,7 @@ export default defineEslint(
 		// One-line templates whose rendered markup, attribute order included, is a contract: the tests match their
 		// SSR output. Template comments cannot carry ESLint directives, so the exception lives here.
 		name: 'meeko-ui/markup-contract-templates',
-		files: ['src/app/components/{Popover,Select,ThemeToggle}/Index.meeko'],
+		files: ['src/app/components/public/{Popover,Select,ThemeToggle}/Index.meeko'],
 		rules: { 'meeko/attributes-order': 'off' },
 	},
 	{

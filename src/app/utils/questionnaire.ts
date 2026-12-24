@@ -1,6 +1,6 @@
 // The rules of <UIQuestionnaire>, apart from the DOM so that they can be tested: what an answer is, when a question is
 // answered, which one a submit stops at, and what the summary shows for each question.
-import type { UIQuestionnaireAnswers, UIQuestionnaireItem, UIQuestionnaireOption } from '../components/Questionnaire/types'
+import type { UIQuestionnaireAnswers, UIQuestionnaireItem, UIQuestionnaireOption } from '../components/public/Questionnaire/types'
 
 /** An option as the form draws it: always with a `label`. */
 export interface QuestionnaireChoice {

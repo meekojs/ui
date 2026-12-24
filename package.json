@@ -51,8 +51,7 @@
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist/",
-		"src/app/components/**/style.css",
-		"src/editor/components/**/style.css",
+		"src/app/components/**/*.css",
 		"src/app/styles/",
 		"api.json",
 		"since.json",

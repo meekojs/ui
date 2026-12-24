@@ -57,7 +57,7 @@ export default defineMeekoModule<UIOptions>({
 				}),
 			})
 		}
-		const componentsDir = new URL('components', app)
+		const componentsDir = new URL('components/public', app)
 		meeko.addComponentsDir(componentsDir, {
 			prefix: 'UI',
 			exclude: ['**/internal/**'],

@@ -1,0 +1,115 @@
+/*
+ * A modal <dialog> as large as the window and with no paint of its own, which holds the highlight and the panel. The
+ * highlight is an empty box over the target whose shadow darkens everything around it, so it is both the hole and the
+ * overlay. utils/tour.ts gives the place of both. They only travel from one step to the next (`data-moving`): the first
+ * place, a scroll and a resize are not animated.
+ */
+@import '../../../styles/shared/dialog.css';
+
+@layer ui.components {
+	.ui-tour {
+		position: fixed;
+		transition-duration: var(--ui-duration-slow);
+		transition-property: opacity;
+		transition-timing-function: var(--ui-ease-out);
+		margin: 0;
+		inset: 0;
+		border: 0;
+		background-color: transparent;
+		padding: 0;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		overflow: hidden;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+
+		&::backdrop {
+			background-color: transparent;
+		}
+	}
+	@starting-style {
+		.ui-tour[open] {
+			opacity: var(--ui-opacity-hidden);
+		}
+	}
+
+	/*
+	 * Twice the window of spread: the corners of a shadow are as round as its spread, and have to fall outside it. The
+	 * outline tells the hole from a dark page, where the shadow barely shows, and stays when `forced-colors` drops it.
+	 */
+	.ui-tour__highlight {
+		position: absolute;
+		outline: var(--ui-focus-ring-width) solid var(--ui-border-strong);
+		box-shadow: 0 0 0 200vmax var(--ui-color-overlay);
+		border-radius: var(--ui-radius-lg);
+		pointer-events: none;
+	}
+	.ui-tour__panel {
+		display: grid;
+		position: absolute;
+		gap: var(--ui-space-2);
+		box-sizing: border-box;
+		box-shadow: var(--ui-shadow-lg);
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border);
+		border-radius: var(--ui-radius-xl);
+		background-color: var(--ui-surface);
+		padding: var(--ui-space-4);
+		width: min(var(--ui-tour-width), calc(100vw - var(--ui-space-6)));
+		max-height: calc(100dvh - var(--ui-space-6));
+		overflow: auto;
+		overscroll-behavior: contain;
+		color: var(--ui-foreground);
+		font-size: var(--ui-font-size-md);
+	}
+	.ui-tour__highlight[data-moving],
+	.ui-tour__panel[data-moving] {
+		transition-duration: var(--ui-duration-slow);
+		transition-property: left, top, width, height;
+		transition-timing-function: var(--ui-ease-out);
+	}
+	/* It takes the focus when its step appears, so it needs no ring of its own. */
+	.ui-tour__title {
+		margin: 0;
+		outline-style: none;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-lg);
+		line-height: var(--ui-line-height-snug);
+	}
+	.ui-tour__description {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		line-height: var(--ui-line-height-normal);
+	}
+	.ui-tour__footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-3);
+		margin-block-start: var(--ui-space-2);
+	}
+	.ui-tour__progress {
+		margin: 0;
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-tour__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+		margin-inline-start: auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-tour,
+		.ui-tour__highlight[data-moving],
+		.ui-tour__panel[data-moving] {
+			transition: none;
+		}
+	}
+}

@@ -66,7 +66,7 @@ test('UILayoutDefault: sticky and overlay place the header zone', async (context
 		assert.equal(/<span[^>]*aria-hidden="true"/.test(html), tracks, attributes)
 		assert.equal(attribute(tag(html, /^<div\b/), 'data-scrolled'), undefined, 'the page starts at the top')
 	}
-	const rules = await sheetRules('components/Layout/Default/style.css')
+	const rules = await sheetRules('components/public/Layout/Default/style.css')
 	const zone = '> .ui-layout-default__header'
 	for (const [selector, position] of [
 		[`.ui-layout-default--sticky ${zone}`, 'sticky'],
@@ -85,6 +85,6 @@ test('UILayoutDefault: an overlay header gives its height to the zone of the pag
 		['overlay', '', false],
 	])
 		assert.equal(classes(wrapperOf(await render(context, attributes, zones), '<p>Body</p>')).includes('ui-layout-default__main--overlay'), expected, `${attributes} ${zones}`)
-	const rules = await sheetRules('components/Layout/Default/style.css')
+	const rules = await sheetRules('components/public/Layout/Default/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-default__main--overlay > :first-child:is(main, section)')['--ui-header-offset'], 'var(--ui-header-height)')
 })

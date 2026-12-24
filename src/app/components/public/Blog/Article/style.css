@@ -1,0 +1,70 @@
+@import '../../../../styles/shared/blog-meta.css';
+
+/* A whole entry of a blog: its heading, its cover, its text and its tags, in one column. */
+@layer ui.components {
+	.ui-blog-article {
+		display: grid;
+		gap: var(--ui-space-10);
+		width: 100%;
+		min-width: 0;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-blog-article__header {
+		display: grid;
+		gap: var(--ui-space-4);
+		min-width: 0;
+	}
+	.ui-blog-article__title {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-4xl);
+		line-height: var(--ui-line-height-tight);
+		letter-spacing: var(--ui-tracking-display);
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.ui-blog-article__description {
+		margin: 0;
+		max-width: var(--ui-prose-measure);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xl);
+		line-height: var(--ui-line-height-relaxed);
+		text-wrap: pretty;
+		overflow-wrap: anywhere;
+	}
+	.ui-blog-article__details {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-3) var(--ui-space-6);
+		margin-block-start: var(--ui-space-2);
+
+		&:empty {
+			display: none;
+		}
+	}
+	.ui-blog-article__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+	.ui-blog-article__image {
+		display: block;
+		border: var(--ui-border-width) solid var(--ui-border);
+		border-radius: var(--ui-radius-lg);
+		background-color: var(--ui-control);
+		width: 100%;
+		height: auto;
+	}
+	.ui-blog-article__body {
+		min-width: 0;
+	}
+	.ui-blog-article__footer {
+		display: grid;
+		gap: var(--ui-space-8);
+		min-width: 0;
+	}
+}

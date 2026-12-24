@@ -1,0 +1,83 @@
+<script lang="ts">
+	// <UILayoutBlog>: the shell of a reading page (an article, or the list of entries of a blog). It is a
+	// <UILayoutDefault>, which paints the header, the skip link and the footer; this component forwards its zones and
+	// fills the content with the reading column, where the <UIPage> goes, and, optionally, an aside. The look lives in
+	// ./style.css.
+	import type { UILayoutBlogProps } from './types'
+
+	import { uiTheme } from '../../../../utils/defaults'
+	import * as Disclosure from '../../Disclosure/Index.meeko'
+	import * as LayoutDefault from '../Default/Index.meeko'
+
+	const { sticky = true, width = 'md', gutter = 'md', asideSide = 'end', asideLabel, ui: ownUi, class: ownClass, ...rest } = defineProps<UILayoutBlogProps>()
+
+	const theme = uiTheme('layoutBlog', () => ({ class: ownClass, ui: ownUi }))
+
+	const snippets = defineSnippets<{
+		/** La cabecera del sitio, normalmente un `<UIHeader>`. */
+		header?: []
+		/** La `<UIPage>` de cada página: un `<UIBlogArticle>` o un `<UIBlogPosts>`. */
+		default: []
+		/** La columna lateral: un `<UITableOfContents>`, el autor, compartir. */
+		aside?: []
+		/** Tras el contenido: anterior y siguiente, entradas relacionadas, comentarios. */
+		after?: []
+		/** El pie del sitio, normalmente un `<UIFooter>`; queda abajo aunque la página sea corta. */
+		footer?: []
+	}>()
+
+	// The columns of the grid depend on the aside, which the snippets decide.
+	const body = () => ['ui-layout-blog__body', `ui-container--width-${width}`, `ui-container--gutter-${gutter}`, snippets.aside && `ui-layout-blog__body--aside-side-${asideSide}`, theme.ui.body]
+	// The slots that <UILayoutDefault> paints, with the classes of this component.
+	const shell = (): Record<string, string> => {
+		const { base, skip, header, main, footer } = theme.ui
+		return Object.fromEntries(Object.entries({ base, skip, header, main, footer }).filter((slot): slot is [string, string] => Boolean(slot[1])))
+	}
+</script>
+
+<template>
+	<LayoutDefault
+		bind:sticky="sticky"
+		bind:class="theme.class"
+		bind:ui="shell()"
+		bind="rest"
+	>
+		<snippet
+			if:when="snippets.header"
+			name="header"
+		>
+			<render snippet="snippets.header" />
+		</snippet>
+		<div bind:class="body()">
+			<div bind:class="['ui-layout-blog__content', theme.ui.content]">
+				<Disclosure
+					if:when="snippets.aside && asideLabel"
+					bind:summary="asideLabel ?? ''"
+					bind:class="['ui-layout-blog__collapsible', theme.ui.collapsible].filter(Boolean).join(' ')"
+				>
+					<render snippet="snippets.aside" />
+				</Disclosure>
+				<render snippet="snippets.default" />
+			</div>
+			<aside
+				if:when="snippets.aside"
+				data-pagefind-ignore
+				bind:class="['ui-layout-blog__aside ui-side-column', theme.ui.aside]"
+			>
+				<render snippet="snippets.aside" />
+			</aside>
+			<div
+				if:when="snippets.after"
+				bind:class="['ui-layout-blog__after', theme.ui.after]"
+			>
+				<render snippet="snippets.after" />
+			</div>
+		</div>
+		<snippet
+			if:when="snippets.footer"
+			name="footer"
+		>
+			<render snippet="snippets.footer" />
+		</snippet>
+	</LayoutDefault>
+</template>

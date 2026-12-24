@@ -20,7 +20,7 @@ const script = `
 	const folded = signal(true)
 `
 const desktop = (html) => html.split('<dialog')[0]
-const rules = await sheetRules('components/Sidebar/style.css')
+const rules = await sheetRules('components/public/Sidebar/style.css')
 /** The declarations of a selector below the `sidebar` breakpoint. */
 const narrow = (selector) => Object.assign({}, ...rules.filter((rule) => rule.media === '(width < 54rem)' && rule.selector.includes(selector)).map((rule) => rule.declarations))
 

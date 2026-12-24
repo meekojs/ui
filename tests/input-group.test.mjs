@@ -5,7 +5,7 @@ import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/InputGroup/style.css')
+const sheet = await sheetRules('components/public/InputGroup/style.css')
 
 test('UIInputGroup renders the complements around the control, in order, and only the ones that were given', async (context) => {
 	const html = await renderGroup(context, ['InputGroup'], '<UIInputGroup><snippet name="start"><span>https://</span></snippet><input name="site" /><snippet name="end"><span>.com</span></snippet></UIInputGroup>')

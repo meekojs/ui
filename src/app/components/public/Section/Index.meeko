@@ -1,0 +1,40 @@
+<script lang="ts">
+	// <UISection>: a band of a page, as wide as its parent. The root keeps its tag in SSR and hydration (`as`) and
+	// carries the background and the vertical space; its content sits in a <div> with the width and gutter of a
+	// <UIContainer> (`containerTheme`, not a nested component, so the band is one element and one box).
+	import { computed } from '@meekojs/meeko'
+
+	import type { UISectionProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+
+	// `width` and `gutter` have no default here: <UIContainer> gives them.
+	// The other attributes (`id`, `aria-*`, `data-theme`…) go to the root.
+	const { as, padding, width, gutter, variant, surface, divided, offsetHeader, headingId, 'aria-labelledby': labelledby, class: ownClass, ui: ownUi, ...rest } = defineProps<UISectionProps>({ as: 'section', padding: 'md', variant: 'plain', divided: false })
+
+	const theme = uiTheme('section', () => ({ class: ownClass, ui: ownUi }))
+
+	const snippets = defineSnippets<{
+		/** El contenido de la banda, dentro del contenedor centrado. */
+		default: []
+	}>()
+
+	const tag = computed(() => as)
+	/** What each variant adds, unless `surface` takes over: `muted` and `accent` are surfaces of the package, `inverse` one of the color of the text. */
+	const variants = { plain: '', muted: 'ui-surface-neutral', accent: 'ui-tone-primary ui-surface-solid', inverse: 'ui-surface ui-section--variant-inverse' } as const
+	const classes = computed(() => ['ui-component ui-section', `ui-section--padding-${padding}`, `ui-section--offset-header-${offsetHeader ?? 'auto'}`, divided && 'ui-section--divided', surface ? 'ui-surface' : variants[variant], theme.ui.base, theme.class])
+</script>
+
+<template>
+	<component
+		is="tag.value"
+		bind:class="classes.value"
+		bind:style="surface ? '--ui-surface-source: ' + surface : undefined"
+		bind:aria-labelledby="labelledby ?? headingId"
+		bind="rest"
+	>
+		<div bind:class="['ui-container', `ui-container--width-${width ?? 'xl'}`, `ui-container--gutter-${gutter ?? 'md'}`, 'ui-section__container', theme.ui.container]">
+			<render snippet="snippets.default" />
+		</div>
+	</component>
+</template>

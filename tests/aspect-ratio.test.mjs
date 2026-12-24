@@ -12,7 +12,7 @@ test('UIAspectRatio is a 16/9 box by default whose content fills it and covers',
 	const box = element(html, 'div')
 	assert.match(box.attributes.style, /--ui-aspect-ratio: 16 \/ 9/)
 	for (const name of ['ui-component', 'ui-aspect-ratio', 'ui-radius-none']) assert.ok(box.classes.includes(name), name)
-	const rules = await sheetRules('components/AspectRatio/style.css')
+	const rules = await sheetRules('components/public/AspectRatio/style.css')
 	assert.ok(underApp(rules))
 	const { 'aspect-ratio': ratio, width, overflow } = styleOf(rules, '.ui-aspect-ratio')
 	assert.deepEqual([ratio, width, overflow], ['var(--ui-aspect-ratio)', '100%', 'hidden'])

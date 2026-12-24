@@ -146,7 +146,7 @@ test('UIMenubar renders a menubar of menuitem triggers that each open their menu
 })
 
 test('the dot of a chosen radio of UIMenubar stays with forced colors', async () => {
-	const forced = (await sheetRules('components/Menubar/style.css')).find(({ selector, media }) => selector === '.ui-menubar__dot' && media === '(forced-colors: active)')
+	const forced = (await sheetRules('components/public/Menubar/style.css')).find(({ selector, media }) => selector === '.ui-menubar__dot' && media === '(forced-colors: active)')
 	assert.deepEqual(forced?.declarations, { 'forced-color-adjust': 'none', 'background-color': 'CanvasText' })
 })
 

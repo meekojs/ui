@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 import type { MeekoLinkProps, RouteId } from '@meekojs/meeko/framework'
 
-import type { UIButtonColor, UIButtonElevation, UIButtonRadius, UIButtonSize, UIButtonVariant, UIButtonWidth } from '../components/Button/types'
+import type { UIButtonColor, UIButtonElevation, UIButtonRadius, UIButtonSize, UIButtonVariant, UIButtonWidth } from '../components/public/Button/types'
 
 /** Los params de la ruta K: `{ id: string }` en `/users/[id]`, `{}` en una ruta estática. */
 type RouteParamsOf<K extends RouteId> = NonNullable<MeekoLinkProps<K>['params']>

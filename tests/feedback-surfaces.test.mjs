@@ -56,7 +56,7 @@ test('UIAlert layout="banner" is a strip with only its bottom border and a conta
 	const html = await render(context, '<UIAlert layout="banner" color="info" title="A" dismiss /><UIAlert title="B" />')
 	const [banner, box] = classesOf(html, 'section')
 	assert.ok(banner.includes('ui-alert--layout-banner') && !box.includes('ui-alert--layout-banner'))
-	const sheet = await sheetRules('components/Alert/style.css')
+	const sheet = await sheetRules('components/public/Alert/style.css')
 	const strip = styleOf(sheet, '.ui-alert--layout-banner')
 	assert.deepEqual([strip['border-width'], strip['border-radius'], strip.padding], ['0 0 var(--ui-border-width)', '0', '0'])
 	assert.equal(styleOf(sheet, '.ui-alert__container').display, 'contents', 'a box has no container')
@@ -73,14 +73,14 @@ test('UIEmpty is a neutral surface as a panel, paints nothing inline, and takes 
 	const html = await render(context, '<UIEmpty title="A" layout="panel" /><UIEmpty title="B" /><UIEmpty title="C" surface="oklch(70% 0.1 200)" />')
 	const [panel, inline, custom] = classesOf(html, 'div')
 	assert.ok(panel.includes('ui-surface-neutral') && panel.includes('ui-empty--layout-panel'))
-	assert.match(styleOf(await sheetRules('components/Empty/style.css'), '.ui-empty--layout-panel').border, /var\(--ui-border\)$/)
+	assert.match(styleOf(await sheetRules('components/public/Empty/style.css'), '.ui-empty--layout-panel').border, /var\(--ui-border\)$/)
 	assert.deepEqual(surfacesOf(inline), [], 'inline reads the context of its parent')
 	assert.ok(custom.includes('ui-surface') && custom.includes('ui-custom-surface') && !custom.includes('ui-surface-neutral'))
 	assert.match(html, /<div[^>]*style="--ui-surface-source: oklch\(70% 0\.1 200\)"/)
 })
 
 test('the content of a popover is a raised surface, and surface replaces it in UIPopover, UITooltip and UIMenu', async (context) => {
-	const panel = styleOf(await sheetRules('components/Popover/style.css'), '.ui-popover')
+	const panel = styleOf(await sheetRules('components/public/Popover/style.css'), '.ui-popover')
 	assert.deepEqual([panel['background-color'], panel.color, panel['border-color']], ['var(--ui-surface)', 'var(--ui-foreground)', 'var(--ui-border)'])
 	const html = await render(context, '<UIPopover><snippet name="trigger">A</snippet>x</UIPopover><UIPopover surface="#7c3aed"><snippet name="trigger">B</snippet>y</UIPopover><UITooltip text="t" surface="#7c3aed"><snippet name="trigger">C</snippet></UITooltip><UIMenu surface="#7c3aed" triggerLabel="M" bind:items="[{ label: \'a\' }, { label: \'b\', color: \'auto\' }]" />')
 	const contents = openings(html, 'span').filter((value) => /data-meeko-popover(?!-)/.test(value))
@@ -100,7 +100,7 @@ test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table
 	assert.equal(dialogs.length, 3)
 	for (const names of dialogs) assert.deepEqual(surfacesOf(names), ['ui-surface-raised'], names.join(' '))
 
-	const [dialog, drawer, palette, modal] = await Promise.all(['styles/shared/dialog.css', 'components/Drawer/style.css', 'components/CommandPalette/style.css', 'components/Modal/style.css'].map(sheetRules))
+	const [dialog, drawer, palette, modal] = await Promise.all(['styles/shared/dialog.css', 'components/public/Drawer/style.css', 'components/public/CommandPalette/style.css', 'components/public/Modal/style.css'].map(sheetRules))
 	for (const [name, rules, selector] of [
 		['modal and palette', dialog, '.ui-dialog'],
 		['drawer', drawer, '.ui-drawer'],
@@ -111,7 +111,7 @@ test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table
 
 	const table = await renderGroup(context, ['Table'], `<UITable caption="T" bind:columns="[{ key: 'a', label: 'A' }]" bind:rows="[{ a: '1' }]" rowKey="a" />`)
 	assert.deepEqual(surfacesOf(classesOf(table, 'table')[0]), ['ui-surface-neutral'])
-	assert.equal((await sheetRules('components/Table/style.css')).find(({ selector }) => selector === '.ui-table__body-row:hover').declarations['background-color'], 'var(--ui-hover)')
+	assert.equal((await sheetRules('components/public/Table/style.css')).find(({ selector }) => selector === '.ui-table__body-row:hover').declarations['background-color'], 'var(--ui-hover)')
 	// The close buttons and the rows read the context, and the options mark the active one with the ring of the context.
 	assert.equal(
 		styleOf(
@@ -129,6 +129,6 @@ test('a modal, a drawer, a palette and a suggestion are raised surfaces; a table
 	)
 	assert.equal(styleOf(palette, ".ui-command-palette__row[aria-selected='true']")['box-shadow'], 'var(--ui-option-active-ring)')
 	assert.equal(styleOf(palette, '.ui-command-palette mark')['background-color'], 'var(--ui-accent-3)')
-	assert.equal(styleOf(await sheetRules('components/LocaleSwitcher/style.css'), '.ui-locale-switcher__link[aria-current]')['background-color'], 'var(--ui-active)')
-	assert.equal(styleOf(await sheetRules('components/Hint/style.css'), '.ui-hint').color, 'var(--ui-foreground-muted)')
+	assert.equal(styleOf(await sheetRules('components/public/LocaleSwitcher/style.css'), '.ui-locale-switcher__link[aria-current]')['background-color'], 'var(--ui-active)')
+	assert.equal(styleOf(await sheetRules('components/public/Hint/style.css'), '.ui-hint').color, 'var(--ui-foreground-muted)')
 })

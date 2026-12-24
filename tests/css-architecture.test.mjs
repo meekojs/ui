@@ -19,7 +19,7 @@ const kebab = (name) =>
 		.toLowerCase()
 
 /** The sheet of each component, with the class of its root: `Item/Group/style.css` is `ui-item-group`. */
-const sheets = list('{app,editor}/components/**/style.css').map((path) => ({ path, name: `ui-${dirname(path).split('/').slice(2).map(kebab).join('-')}`, css: read(path), tree: parseCss(read(path)) }))
+const sheets = list('app/components/{public,optional}/**/style.css').map((path) => ({ path, name: `ui-${dirname(path).split('/').slice(3).map(kebab).join('-')}`, css: read(path), tree: parseCss(read(path)) }))
 const shared = list('app/styles/shared/*.css').map((path) => ({ path, css: read(path), tree: parseCss(read(path)) }))
 /** What writes the classes: the templates and the code beside them. */
 const templates = list('{app,editor}/{components,utils,plugins}/**/*.{meeko,ts}').map(read).join('\n')

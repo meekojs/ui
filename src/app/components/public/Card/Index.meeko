@@ -1,0 +1,96 @@
+<script lang="ts">
+	// <UICard>: a <section> with header, body and footer.
+	import type { UICardProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { look, surfaceClasses } from '../../../utils/look'
+
+	const { title, headingId, headingLevel, description, variant, color, surface, radius, elevation, density, padding, actionsWrap, ui: ownUi, class: ownClass, style, ...rest } = defineProps<UICardProps>()
+
+	const theme = uiTheme('card', () => ({ class: ownClass, ui: ownUi }))
+
+	const snippets = defineSnippets<{
+		/** Contenido propio de la cabecera, en lugar del título y la descripción de las props. */
+		header?: []
+		/** Junto al título, en la cabecera: los botones o enlaces de la card. */
+		actions?: []
+		/** El cuerpo de la card. */
+		default: []
+		/** El pie, debajo del cuerpo. */
+		footer?: []
+	}>()
+
+	const id = useId()
+	const titleId = headingId ?? id + '-title'
+	/** The tag of the title: an `h2`, or the heading of `headingLevel`. */
+	const heading = () => `h${headingLevel ?? 2}` as 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+
+	/** `density` gives the padding when `padding` does not: compact, normal and comfortable are sm, md and lg. */
+	const densityPadding = { compact: 'sm', normal: 'md', comfortable: 'lg' } as const
+	/** The props of the card win over `ui.defaults`, and `padding` over `density` at each level. */
+	const paddingOf = () => padding ?? (density ? densityPadding[density] : (theme.defaults?.padding ?? densityPadding[theme.defaults?.density ?? 'normal']))
+
+	/** A solid surface of any color: its source goes before the style of the instance, which can still override it. */
+	const surfaceStyle = () => (surface ? ['--ui-surface-source: ' + surface, style].filter(Boolean).join('; ') : style)
+
+	// With `surface`, a solid of that color whatever `variant` and `color` say.
+	const variantOf = () => (surface ? 'solid' : (variant ?? theme.defaults?.variant ?? 'surface'))
+	const colorOf = () => (surface ? 'custom' : (color ?? theme.defaults?.color ?? 'neutral'))
+	const paint = () => surfaceClasses(variantOf(), colorOf())
+</script>
+
+<template>
+	<section
+		bind:class="[
+			'ui-component ui-card ui-prose-block',
+			look({ variant: variantOf(), color: colorOf(), radius, elevation }, theme.defaults, { variant: 'surface', color: 'neutral', radius: 'lg', elevation: undefined }),
+			paint().root,
+			{ 'ui-custom-paint': surface },
+			`ui-card--padding-${paddingOf()}`,
+			snippets.actions && `ui-card--actions-${actionsWrap ?? theme.defaults?.actionsWrap ?? 'inline'}`,
+			theme.ui.base,
+			theme.class,
+		]"
+		bind:style="surfaceStyle()"
+		bind:aria-labelledby="title && !snippets.header ? titleId : rest['aria-labelledby']"
+		bind="rest"
+	>
+		<header
+			if:when="snippets.header || snippets.actions || title || description"
+			bind:class="['ui-card__header', paint().content, theme.ui.header]"
+		>
+			<render
+				if:when="snippets.header"
+				snippet="snippets.header"
+			/>
+			<component
+				if:when="!snippets.header && title"
+				is="heading()"
+				bind:id="titleId"
+				bind:tabindex="headingId ? -1 : undefined"
+				bind:class="['ui-card__title', theme.ui.title]"
+			>
+				{title}
+			</component>
+			<p
+				if:when="!snippets.header && description"
+				bind:class="['ui-card__description', theme.ui.description]"
+			>
+				{description}
+			</p>
+			<div
+				if:when="snippets.actions"
+				bind:class="['ui-card__actions', theme.ui.actions]"
+			>
+				<render snippet="snippets.actions" />
+			</div>
+		</header>
+		<div bind:class="['ui-card__body', paint().content, theme.ui.body]"><render snippet="snippets.default" /></div>
+		<footer
+			if:when="snippets.footer"
+			bind:class="['ui-card__footer', paint().content, theme.ui.footer]"
+		>
+			<render snippet="snippets.footer" />
+		</footer>
+	</section>
+</template>

@@ -20,8 +20,8 @@ async function publishedPackage(context) {
 test('meeko dev uses the compiled files of an installed package, whose src/ only has sheets', async (context) => {
 	const root = await publishedPackage(context)
 	for (const [entry, components] of [
-		['dist/index.js', 'dist/app/components'],
-		['dist/editor/module.js', 'dist/editor/components'],
+		['dist/index.js', 'dist/app/components/public'],
+		['dist/editor/module.js', 'dist/app/components/optional'],
 	]) {
 		const { default: module } = await import(pathToFileURL(join(root, entry)).href)
 		const directories = []

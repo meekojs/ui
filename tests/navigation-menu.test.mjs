@@ -70,7 +70,7 @@ test('UINavigationMenu is a nav with a list: links of the first level work as th
 	assert.equal(attribute(panel, 'popover'), 'auto')
 	assert.equal(attribute(panel, 'id'), attribute(trigger, 'popovertarget'))
 	assert.ok(classes(panel).includes('ui-navigation-menu__panel--columns-2'), 'the width of two columns')
-	const rules = await sheetRules('components/NavigationMenu/style.css')
+	const rules = await sheetRules('components/public/NavigationMenu/style.css')
 	assert.equal(styleOf(rules, '.ui-navigation-menu__panel--columns-2').width, 'min(calc(var(--ui-navigation-menu-column-width) * 2), calc(100vw - var(--ui-space-8)))')
 	const panelRule = rules.find(({ selector }) => selector === '.ui-navigation-menu__panel')
 	assert.deepEqual([panelRule.layer, panelRule.declarations.padding], ['ui.compose', 'var(--ui-space-2)'], 'the padding of the panel wins over the one of the popover')

@@ -2641,7 +2641,9 @@
 				{"name":"host","class":"ui-markdown-editor__host"},
 				{"name":"code","class":"ui-markdown-editor__code"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-markdown-editor-height","default":"calc(var(--ui-space-24) * 5)"}
+			]
 		},
 		"UIMarker": {
 			"group": "conversation",

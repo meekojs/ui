@@ -17,7 +17,7 @@ test('UICodeBlock wrap breaks the lines of its code without turning it into a lo
 	const html = await page(context, 'wrap')
 	const pre = element(html, 'pre')
 	assert.ok(element(html, 'figure').classes.includes('ui-code-block--wrap'))
-	const rules = await sheetRules('components/CodeBlock/style.css')
+	const rules = await sheetRules('components/public/CodeBlock/style.css')
 	assert.ok(underApp(rules))
 	const wrapped = styleOf(rules, '.ui-code-block--wrap .ui-code-block__code')
 	assert.deepEqual([wrapped['white-space'], wrapped['overflow-wrap']], ['pre-wrap', 'anywhere'])

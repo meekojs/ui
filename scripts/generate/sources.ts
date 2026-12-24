@@ -70,7 +70,7 @@ export interface SourceComponent extends ComponentStyles {
 }
 
 /** The folders of components of each entry of the package that registers them; the main one has no name. */
-const componentFolders: ReadonlyArray<{ readonly folder: string; readonly module?: string }> = [{ folder: 'src/app/components' }, { folder: 'src/editor/components', module: '@meekojs/ui/editor' }]
+const componentFolders: ReadonlyArray<{ readonly folder: string; readonly module?: string }> = [{ folder: 'src/app/components/public' }, { folder: 'src/app/components/optional', module: '@meekojs/ui/editor' }]
 
 interface ComponentFile {
 	readonly name: string

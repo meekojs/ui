@@ -4,8 +4,8 @@ import test from 'node:test'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleAt, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/Item/style.css')
-const groupSheet = await sheetRules('components/Item/Group/style.css')
+const sheet = await sheetRules('components/public/Item/style.css')
+const groupSheet = await sheetRules('components/public/Item/Group/style.css')
 const hover = (selector) => sheet.find((rule) => rule.selector === selector && rule.media === '(hover: hover)')?.declarations['background-color']
 
 const media = '<snippet name="media"><svg data-media="icon" aria-hidden="true" /></snippet>'

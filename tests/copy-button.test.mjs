@@ -27,7 +27,7 @@ test('UICopyButton waits hidden in SSR, as a neutral surface <button> with the U
 	assert.equal(button.attributes['data-copy-state'], 'idle')
 	// Without the script it cannot copy: hidden, keeping its place, so hydration moves nothing.
 	assert.ok(button.classes.includes('ui-copy-button--waiting'), button.tag)
-	const sheet = await sheetRules('components/CopyButton/style.css')
+	const sheet = await sheetRules('components/public/CopyButton/style.css')
 	assert.equal(styleOf(sheet, '.ui-copy-button--waiting').visibility, 'hidden')
 	// The look of a neutral surface UIButton, and the colors of the result where the text is not on a solid.
 	for (const name of ['ui-button', 'ui-copy-button', 'ui-variant-surface', 'ui-tone-neutral']) assert.ok(button.classes.includes(name), name)

@@ -25,7 +25,7 @@ test('headingLevel, size, align and as change the heading and the block', { time
 test('the title keeps a measure of its own, centered with align="center", and ui.title can lift it', { timeout: 30_000 }, async (context) => {
 	const start = await renderComponent(context, 'SectionHeader', '<Component title="Plans" />')
 	assert.match(start, /<h2[^>]*class="[^"]*\bui-section-header__title\b/)
-	const rules = await sheetRules('components/SectionHeader/style.css')
+	const rules = await sheetRules('components/public/SectionHeader/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-section-header__title')['max-width'], 'var(--ui-heading-measure)')
 	assert.equal(styleOf(rules, '.ui-section-header__title')['margin-inline'], undefined)
@@ -55,7 +55,7 @@ test('the snippets eyebrow, description and leading replace or precede the text,
 })
 
 test('only a stacked block is centered, and the rhythm and the type of the title follow the size', { timeout: 30_000 }, async (context) => {
-	const rules = await sheetRules('components/SectionHeader/style.css')
+	const rules = await sheetRules('components/public/SectionHeader/style.css')
 	for (const { selector, declarations } of rules) if (declarations['text-align'] === 'center') assert.match(selector, /--layout-stacked/)
 	assert.equal(styleOf(rules, '.ui-section-header--layout-split > * > .ui-section-header__description')['margin-block-start'], '0')
 	assert.equal(styleOf(rules, '.ui-section-header__title').color, 'var(--ui-foreground)')

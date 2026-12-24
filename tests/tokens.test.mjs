@@ -101,7 +101,7 @@ test('every form control draws its border from --ui-color-control-border, not fr
 	assert.match(block(await read('surfaces.css'), ':root'), /--ui-border-strong: var\(--ui-color-control-border\);/)
 	// A field, whatever its variant and color, and the trigger of <UISelect> and <UICombobox>, which is one. A neutral
 	// outline button, and through it <UIIconButton>. The box of a checkbox or a radio, and the track of a switch.
-	const controls = { 'components/Input': '.ui-input', 'components/Button': '.ui-button.ui-variant-outline.ui-tone-neutral', 'styles/shared/choice.css': '.ui-choice__input--box', 'components/Switch': '.ui-switch__input' }
+	const controls = { 'components/public/Input': '.ui-input', 'components/public/Button': '.ui-button.ui-variant-outline.ui-tone-neutral', 'styles/shared/choice.css': '.ui-choice__input--box', 'components/public/Switch': '.ui-switch__input' }
 	for (const [sheet, selector] of Object.entries(controls)) {
 		const { border = '', 'border-color': color = border.split(' solid ')[1] } = styleOf(await sheetRules(sheet.endsWith('.css') ? sheet : `${sheet}/style.css`), selector)
 		assert.equal(color, 'var(--ui-border-strong)', selector)
@@ -111,7 +111,7 @@ test('every form control draws its border from --ui-color-control-border, not fr
 	// A segmented group is the exception: its track is filled, not framed, and its border only keeps its size.
 	assert.match(JSON.stringify(styleOf(await sheetRules('styles/shared/segmented.css'), '.ui-segments')), /"border":"[^"]*transparent"|"border-color":"transparent"/)
 	// The track of a slider, in WebKit and Blink and in Firefox.
-	const slider = await sheetRules('components/Slider/style.css')
+	const slider = await sheetRules('components/public/Slider/style.css')
 	assert.match(styleOf(slider, '.ui-slider__input::-webkit-slider-runnable-track').background, /var\(--ui-border-strong\)/)
 	assert.equal(styleOf(slider, '.ui-slider__input::-moz-range-track')['background-color'], 'var(--ui-border-strong)')
 })
@@ -267,7 +267,7 @@ const strip = (css) =>
 async function componentSheets() {
 	// tones.css is a sheet of tokens too: the scales of the tones, and the one ui-tone-custom synthesises.
 	const names = (await readdir(styles, { recursive: true })).filter((name) => name.endsWith('.css') && !['hues.css', 'tailwind-hues.css', 'palette.css', 'tokens.css', 'tones.css', 'fonts.css'].includes(name))
-	const own = (await readdir(components, { recursive: true })).filter((name) => name.endsWith('style.css'))
+	const own = (await readdir(components, { recursive: true })).filter((name) => name.endsWith('.css'))
 	const sheets = [...names.map((name) => [name, new URL(name.replaceAll('\\', '/'), styles)]), ...own.map((name) => [name, new URL(name.replaceAll('\\', '/'), components)])]
 	return Promise.all(sheets.map(async ([name, url]) => [name.replaceAll('\\', '/'), strip(await readFile(url, 'utf8'))]))
 }
@@ -277,14 +277,14 @@ async function componentSheets() {
 const rawValues = {
 	'shared/visuals.css': ['border: 2px solid currentColor;', 'margin: -1px;', 'width: 1px;', 'height: 1px;'],
 	'shared/axes.css': ['text-underline-offset: 4px;'],
-	'Button/style.css': ['border: 2px solid currentColor;'],
+	'public/Button/style.css': ['border: 2px solid currentColor;'],
 	// The group titles of its navigation are only for screen readers on a phone.
-	'SettingsModal/style.css': ['margin: -1px;', 'width: 1px;', 'height: 1px;'],
-	'IconButton/style.css': ['box-shadow: 0 0 0 2px var(--ui-surface);'],
+	'public/SettingsModal/style.css': ['margin: -1px;', 'width: 1px;', 'height: 1px;'],
+	'public/IconButton/style.css': ['box-shadow: 0 0 0 2px var(--ui-surface);'],
 	'shared/fold.css': ['overflow 0s'],
-	'HoverCard/style.css': ['text-underline-offset: 4px;'],
-	'FormErrors/style.css': ['text-decoration-thickness: 2px;'],
-	'Pagination/style.css': ['border: 2px solid currentColor;'],
+	'public/HoverCard/style.css': ['text-underline-offset: 4px;'],
+	'public/FormErrors/style.css': ['text-decoration-thickness: 2px;'],
+	'public/Pagination/style.css': ['border: 2px solid currentColor;'],
 }
 /** A sheet without its accepted raw values, nor the empty shadow that stands for no shadow. */
 // The width of a media or container query is literal: it takes no variable.
@@ -295,9 +295,7 @@ test('component sheets and components have no colour, size, time or weight outsi
 	assert.ok(sheets.length >= 7)
 	const files = await readdir(components, { recursive: true })
 	const meeko = files.filter((name) => name.endsWith('.meeko'))
-	const editor = new URL('../src/editor/components/', import.meta.url)
-	const editorSheets = await Promise.all((await readdir(editor, { recursive: true })).filter((name) => name.endsWith('style.css')).map(async (name) => [`editor/${name}`, strip(await readFile(new URL(name.replaceAll('\\', '/'), editor), 'utf8'))]))
-	const sources = [...sheets, ...(await Promise.all(meeko.map(async (name) => [name, await readFile(new URL(name.replaceAll('\\', '/'), components), 'utf8')]))), ...editorSheets]
+	const sources = [...sheets, ...(await Promise.all(meeko.map(async (name) => [name, await readFile(new URL(name.replaceAll('\\', '/'), components), 'utf8')])))]
 	for (const [name, css] of sources) {
 		assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b(?![\w-])(?=[\s;,)])/, `${name}: a hex colour`)
 		// A relative color (`oklch(from var(--…) …)`) derives from a token: only a literal one is a colour of its own.
@@ -321,7 +319,7 @@ test('no state changes the weight of a text: a heavier label is wider, and the l
 })
 
 test('what must differ from a surface does not rest on --ui-color-control, which ui.tokens.surface also sets', async () => {
-	const [card, linkCard, table] = await Promise.all(['Card', 'LinkCard', 'Table'].map((name) => sheetRules(`components/${name}/style.css`)))
+	const [card, linkCard, table] = await Promise.all(['Card', 'LinkCard', 'Table'].map((name) => sheetRules(`components/public/${name}/style.css`)))
 	assert.equal(styleOf(card, '.ui-card.ui-tone-neutral.ui-variant-soft')['background-color'], 'var(--ui-control-hover)')
 	assert.equal(styleAt(linkCard, '(hover: hover)', '.ui-link-card.ui-tone-neutral.ui-variant-surface:hover')['background-color'], 'var(--ui-control-hover)')
 	assert.equal(styleAt(table, '(hover: hover)', '.ui-table__body-row:hover')['background-color'], 'var(--ui-hover)')
@@ -371,6 +369,8 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-modal-backdrop-from',
 		'--ui-modal-spinner-from',
 		'--ui-markdown-editor-height',
+		// The theme.css of UIMarkdownEditor gives it to the style.css beside it.
+		'--ui-editor-surface-height',
 		'--ui-toggle-group-gap',
 		'--ui-surface-source',
 		'--ui-swipe',
@@ -788,7 +788,7 @@ test('the panel is a token of the context that the keycaps, the quote and the ta
 	const prose = await read('prose.css')
 	assert.match(prose, /:scope blockquote \{[^}]*background: var\(--ui-panel\);/)
 	assert.match(prose, /:scope th \{[^}]*background: var\(--ui-panel\);/)
-	assert.equal(styleOf(await sheetRules('components/CommandPalette/style.css'), '.ui-command-palette__trigger kbd')['background-color'], 'var(--ui-panel)')
+	assert.equal(styleOf(await sheetRules('components/public/CommandPalette/style.css'), '.ui-command-palette__trigger kbd')['background-color'], 'var(--ui-panel)')
 })
 
 test('theme.css, where @meekojs/eslint-plugin looks for the color classes, declares them itself', async () => {

@@ -1,0 +1,96 @@
+@import '../../../styles/shared/mark-tooltip.css';
+
+/*
+ * A series as a line that stretches to its box. With `interactive` the box holds the <svg> and, over it, a dot and a
+ * tooltip of HTML placed in percent: a circle inside the <svg> would stretch too.
+ */
+@layer ui.components {
+	/* It uncovers itself once, from its start: a clip, because a dash of a stroke that does not scale is measured on the screen. */
+	.ui-sparkline {
+		display: block;
+		animation: ui-sparkline-draw var(--ui-sparkline-duration) var(--ui-ease-out) backwards;
+		width: 100%;
+		max-width: 100%;
+		height: var(--ui-sparkline-height);
+		overflow: visible;
+	}
+	.ui-sparkline--interactive {
+		position: relative;
+	}
+	/* The line is the step of text of its tone; `neutral` is the muted text of its context. */
+	.ui-sparkline--color-tone {
+		color: var(--ui-tone-11);
+	}
+	.ui-sparkline--color-neutral {
+		color: var(--ui-foreground-muted);
+	}
+
+	.ui-sparkline__frame {
+		display: block;
+		position: relative;
+		border-radius: var(--ui-radius-sm);
+		width: 100%;
+		height: 100%;
+		touch-action: pan-y;
+	}
+	.ui-sparkline__svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.ui-sparkline__area {
+		fill: currentColor;
+		fill-opacity: var(--ui-sparkline-area-opacity);
+		stroke: none;
+	}
+	.ui-sparkline__line {
+		vector-effect: non-scaling-stroke;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: var(--ui-sparkline-stroke-width);
+	}
+
+	.ui-sparkline__dot {
+		position: absolute;
+		translate: -50% -50%;
+		transition:
+			left var(--ui-duration-fast) var(--ui-ease-out),
+			top var(--ui-duration-fast) var(--ui-ease-out);
+		border: var(--ui-sparkline-dot-ring) solid var(--ui-surface);
+		border-radius: var(--ui-radius-full);
+		background-color: currentColor;
+		width: var(--ui-sparkline-dot-size);
+		height: var(--ui-sparkline-dot-size);
+		pointer-events: none;
+	}
+	/* `left` and `translate` take the same percent: flush left at the start, centered in the middle, always inside the box. */
+	.ui-sparkline__tooltip {
+		display: flex;
+		bottom: 100%;
+		align-items: baseline;
+		gap: var(--ui-space-2);
+		transition:
+			left var(--ui-duration-fast) var(--ui-ease-out),
+			translate var(--ui-duration-fast) var(--ui-ease-out);
+		margin-block-end: var(--ui-space-1-5);
+		padding-block: var(--ui-space-1);
+		white-space: nowrap;
+
+		> :last-child {
+			font-weight: var(--ui-font-weight-medium);
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-sparkline,
+		.ui-sparkline__dot,
+		.ui-sparkline__tooltip {
+			animation: none;
+			transition: none;
+		}
+	}
+}

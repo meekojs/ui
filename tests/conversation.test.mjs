@@ -7,7 +7,7 @@ import { element } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const bubbleSheet = () => sheetRules('components/Bubble/style.css')
+const bubbleSheet = () => sheetRules('components/public/Bubble/style.css')
 
 test('a bubble paints with its variant and squares the corner of the author', { timeout: 30_000 }, async (context) => {
 	const html = await renderComponent(context, 'Bubble', '<Component variant="primary" align="end" class="mine" id="b">Hola</Component>')
@@ -61,7 +61,7 @@ test('a group of bubbles is a role="group" that chains the corners of the author
 	const html = await renderComponent(context, 'BubbleGroup', '<Component align="end" aria-label="Luis"><Bubble align="end">Uno</Bubble><Bubble align="end">Dos</Bubble></Component>', { also: ['Bubble'] })
 	assert.match(html, /^<div(?=[^>]*\srole="group")(?=[^>]*\saria-label="Luis")[^>]*class="[^"]*\bui-bubble-group--align-end\b/)
 	assert.equal([...html.matchAll(/>(Uno|Dos)</g)].length, 2)
-	const rules = await sheetRules('components/Bubble/Group/style.css')
+	const rules = await sheetRules('components/public/Bubble/Group/style.css')
 	assert.equal(styleOf(rules, '.ui-bubble-group--align-start > :not(:last-child)')['border-end-start-radius'], 'var(--ui-radius-sm)')
 })
 
@@ -73,7 +73,7 @@ test('a message is an article named by its author, with a time element and its f
 	assert.match(html, /<time[^>]*\sdatetime="2026-12-04T14:03:00Z"[^>]*>14:03<\/time>/, 'the server writes the time in UTC')
 	assert.match(html, /<span[^>]*data-status="read"[^>]*>Leído<\/span>/)
 	assert.match(html, /<div[^>]*class="ui-message__actions"[^>]*>\s*<button type="button">Copiar<\/button>/)
-	const rules = await sheetRules('components/Message/style.css')
+	const rules = await sheetRules('components/public/Message/style.css')
 	assert.equal(styleOf(rules, '.ui-message--align-end')['flex-direction'], 'row-reverse')
 	assert.equal(styleOf(rules, '.ui-message__actions').opacity, 'var(--ui-opacity-hidden)', 'they wait out of sight, still reachable')
 	assert.equal(styleOf(rules, '.ui-message:focus-within > .ui-message__body > .ui-message__footer > .ui-message__actions').opacity, 'var(--ui-opacity-visible)')
@@ -89,7 +89,7 @@ test('a message without an author takes the label, and a continued one drops the
 	const continued = await renderComponent(context, 'Message', '<Component author="Ana" continued time="2026-12-04T14:03:00Z">Hola</Component>')
 	assert.match(continued, /<header[^>]*class="[^"]*\bui-sr-only\b/)
 	assert.doesNotMatch(continued, /<img\b|<svg\b/)
-	assert.equal(styleOf(await sheetRules('components/Message/style.css'), '.ui-message--align-end > .ui-message__body > .ui-message__footer')['justify-content'], 'flex-end')
+	assert.equal(styleOf(await sheetRules('components/public/Message/style.css'), '.ui-message--align-end > .ui-message__body > .ui-message__footer')['justify-content'], 'flex-end')
 })
 
 test('formatMessageTime writes the time with Intl for the locale and the zone', () => {
@@ -170,5 +170,5 @@ test('a marker is static text, a live status or a separator with a label, and it
 		['ui-separator', 'ui-separator--orientation-horizontal', 'ui-separator--labeled'].every((name) => separator.classes.includes(name)),
 		'it draws the lines of a separator with a label',
 	)
-	assert.equal(styleOf(await sheetRules('components/Marker/style.css'), '.ui-marker--variant-border').border, 'var(--ui-border-width) solid var(--ui-border)')
+	assert.equal(styleOf(await sheetRules('components/public/Marker/style.css'), '.ui-marker--variant-border').border, 'var(--ui-border-width) solid var(--ui-border)')
 })

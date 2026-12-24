@@ -15,7 +15,7 @@ const snippets = `
 	<snippet name="detailFooter"><form>Responder</form></snippet>
 	<snippet name="empty"><p>Elige una conversación</p></snippet>
 `
-const sheet = () => sheetRules('components/SplitView/style.css')
+const sheet = () => sheetRules('components/public/SplitView/style.css')
 /** What `selector` declares from `64rem`, where both panes are on screen. */
 const wide = (rules, selector) =>
 	Object.assign(

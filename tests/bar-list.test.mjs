@@ -7,7 +7,7 @@ import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['BarList'], template, options)
 
-const sheet = () => sheetRules('components/BarList/style.css')
+const sheet = () => sheetRules('components/public/BarList/style.css')
 
 const channels = "[{ key: 'direct', label: 'Direct', value: 40 }, { key: 'search', label: 'Search', value: 20 }, { key: 'mail', label: 'Mail', value: 10 }]"
 

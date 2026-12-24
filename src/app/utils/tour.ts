@@ -1,8 +1,8 @@
 // The rules of <UITour>: which steps can be shown, where the panel of a step goes and what the browser remembers. The
 // panel is placed by script and not with CSS anchor positioning: a target can be as large as the window, and then no
 // side has room and the panel has to go over it, inside the window, which `position-try-fallbacks` cannot express.
-import type { PopoverPlacement } from '../components/Popover/types'
-import type { UITourItem } from '../components/Tour/types'
+import type { PopoverPlacement } from '../components/public/Popover/types'
+import type { UITourItem } from '../components/public/Tour/types'
 
 /** A rectangle of the window, in CSS pixels. */
 export interface TourBox {

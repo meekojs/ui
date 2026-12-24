@@ -2,13 +2,13 @@ import type { Signal } from '@meekojs/meeko'
 
 import { effect } from '@meekojs/meeko'
 
-import type { ModalDismissReason } from '../components/Modal/types'
+import type { ModalDismissReason } from '../components/public/Modal/types'
 
 import { freezeDialog } from './frozen-dialog'
 import { animates, withViewTransition } from './view-transition'
 
 /**
- * The classes of the <dialog> of <UIModal> (components/Modal/style.css), which the loader of a modal shares; the size
+ * The classes of the <dialog> of <UIModal> (components/public/Modal/style.css), which the loader of a modal shares; the size
  * and the surface go apart.
  */
 export const modalClass = 'ui-component ui-modal ui-dialog ui-dialog-lock ui-dialog-page'

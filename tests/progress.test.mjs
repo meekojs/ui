@@ -24,7 +24,7 @@ test('UIProgress with a value is a determinate progressbar: its range, its value
 	assert.equal(bar.attributes.style, 'width: 42%')
 	assert.deepEqual(track.classes, ['ui-component', 'ui-progress', 'ui-tone-primary', 'ui-progress--size-md', 'ui-progress--variant-solid'])
 	assert.deepEqual(bar.classes, ['ui-progress__indicator'])
-	const rules = await sheetRules('components/Progress/style.css')
+	const rules = await sheetRules('components/public/Progress/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-progress')['background-color'], 'var(--ui-tone-4)')
 	assert.equal(styleOf(rules, '.ui-progress--size-md').height, 'var(--ui-progress-height)')
@@ -57,7 +57,7 @@ test('UIProgress without a value, or with one that is not a number, is indetermi
 })
 
 test('the indeterminate bar slides, and stands still and faded with reduced motion', async () => {
-	const rules = await sheetRules('components/Progress/style.css')
+	const rules = await sheetRules('components/public/Progress/style.css')
 	const selector = '.ui-progress[aria-busy] > .ui-progress__indicator'
 	const bar = styleOf(rules, selector)
 	assert.deepEqual([bar.width, bar.transition], ['var(--ui-progress-indeterminate-width)', 'none'])
@@ -69,7 +69,7 @@ test('the indeterminate bar slides, and stands still and faded with reduced moti
 test('UIProgress color, size and variant paint the track and the bar with the steps of the tone', async (context) => {
 	const soft = parts(await page(context, '<UIProgress aria-label="x" bind:value="10" color="success" size="lg" variant="soft" />'))
 	for (const name of ['ui-tone-success', 'ui-progress--variant-soft', 'ui-progress--size-lg']) assert.ok(soft.track.classes.includes(name), name)
-	const rules = await sheetRules('components/Progress/style.css')
+	const rules = await sheetRules('components/public/Progress/style.css')
 	assert.equal(styleOf(rules, '.ui-progress--variant-soft')['background-color'], 'var(--ui-tone-3)')
 	assert.equal(styleOf(rules, '.ui-progress--variant-soft > .ui-progress__indicator')['background-color'], 'var(--ui-tone-8)')
 	assert.equal(styleOf(rules, '.ui-progress--size-lg').height, 'calc(var(--ui-progress-height) * 1.5)')

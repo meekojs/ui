@@ -49,7 +49,7 @@ const linkLook = (axes) => [...look(axes).slice(0, 4), 'ui-link', ...look(axes).
 const treatments = ['solid', 'soft', 'surface', 'outline', 'subtle', 'ghost', 'link']
 const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger']
 
-const button = await sheetRules('components/Button/style.css')
+const button = await sheetRules('components/public/Button/style.css')
 const axes = await sheetRules('styles/shared/axes.css')
 /** The classes of the look of a UIButton with these axes, in the order it writes them. */
 const look = ({ variant = 'solid', color = 'primary', size = 'md', radius = 'md' } = {}) => [...buttonClass.split(' '), `ui-variant-${variant}`, `ui-tone-${color}`, `ui-size-${size}`, `ui-radius-${radius}`]

@@ -1,4 +1,4 @@
-import type { UIColorSwatch } from '../components/ColorInput/types'
+import type { UIColorSwatch } from '../components/public/ColorInput/types'
 
 /** A color written as `#rgb` or `#rrggbb`, with no alpha: what a swatch or the model of <UIColorInput> may say. */
 const hexColor = /^#(?:[\da-f]{3}|[\da-f]{6})$/i

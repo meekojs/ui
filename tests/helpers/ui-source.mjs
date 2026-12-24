@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -6,18 +6,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const source = resolve(root, 'src')
 const distribution = resolve(root, 'dist')
+const components = resolve(source, 'app/components')
 
 /**
- * The source file of a component by its name: `Button` is `components/Button/Index.meeko`, `LayoutDefault`
- * is `components/Layout/Default/Index.meeko`, `Icon` is the internal `components/internal/Icon.meeko` and
- * `ModalInstance` the one in `components/App/internal/`. `undefined` for a name that is no component.
+ * The source file of a component by its name: `Button` is `components/public/Button/Index.meeko`, `LayoutDefault` is
+ * `components/public/Layout/Default/Index.meeko`, `Icon` is `components/shared/Icon.meeko` and `ModalInstance` the one
+ * of `components/public/App/internal/`. `undefined` for a name that is no component.
  */
 export function componentFile(name) {
-	const components = resolve(source, 'app/components')
-	const candidates = [resolve(components, name, 'Index.meeko'), resolve(components, 'internal', `${name}.meeko`), resolve(components, 'App/internal', `${name}.meeko`), resolve(source, 'editor/components', name, 'Index.meeko')]
 	// A component in a subfolder takes its folder in the name: `LayoutDefault` is `Layout/Default`, `ItemGroup` is `Item/Group`.
-	candidates.push(resolve(components, name.replace(/([a-z])([A-Z])/, '$1/$2'), 'Index.meeko'))
-	return candidates.find((file) => existsSync(file))
+	const folders = [name, name.replace(/([a-z])([A-Z])/, '$1/$2')]
+	const [file] = globSync([...folders.map((folder) => `{public,optional}/${folder}/Index.meeko`), `shared/${name}.meeko`, `*/**/internal/${name}.meeko`], { cwd: components })
+	return file && resolve(components, file)
 }
 
 /** The sources that a test has read, by the name it gives their copy: the page of a test has none, even if a component is called alike. */
@@ -33,7 +33,7 @@ export async function readComponent(name) {
 
 /** The name that the copy of a component gets beside the page of a test: `Button/Index.meeko` is `Button.ts`. */
 function copyName(file) {
-	const parts = relative(resolve(source, 'app/components'), file)
+	const [, ...parts] = relative(components, file)
 		.replace(/\.meeko$/, '')
 		.split(/[\\/]/)
 	if (parts.at(-1) === 'Index') parts.pop()

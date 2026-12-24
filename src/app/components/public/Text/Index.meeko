@@ -1,0 +1,39 @@
+<script lang="ts">
+	// <UIText>: a text with the element its content needs (`as`) and the type scale of UI. A prop that is not given
+	// adds nothing, so the text takes the size, color and weight of the text around it. The other attributes reach the
+	// element. The content is written against the tags: the compiler keeps the text of the template, and a line break
+	// would be a space inside an inline text. Its look is style.css.
+	import { computed } from '@meekojs/meeko'
+
+	import type { TextSnippets, UITextProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+
+	const { as = 'span', size, color, weight, font, align, wrap, truncate, class: ownClass, ...rest } = defineProps<UITextProps>()
+
+	const theme = uiTheme('text', () => ({ class: ownClass }))
+
+	const snippets = defineSnippets<TextSnippets>()
+
+	const classes = computed(() => [
+		'ui-component ui-text',
+		size && `ui-type-${size}`,
+		color && (color === 'default' || color === 'muted' ? `ui-text--color-${color}` : `ui-tone-${color} ui-text--color-tone`),
+		weight && `ui-text--weight-${weight}`,
+		font && `ui-text--font-${font}`,
+		align && `ui-text--align-${align}`,
+		wrap && wrap !== 'normal' && `ui-text--wrap-${wrap}`,
+		truncate && 'ui-text--truncate',
+		theme.ui.base,
+		theme.class,
+	])
+</script>
+
+<template><component
+		is="as"
+		bind:class="classes.value"
+		bind="rest"
+		><render
+			if:when="snippets.default"
+			snippet="snippets.default"
+	/></component></template>

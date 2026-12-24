@@ -5,7 +5,7 @@ import { formatConversationTime } from '../dist/app/utils/message-time.js'
 import { attribute, classes, hydrateGroup, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = () => sheetRules('components/Conversations/style.css')
+const sheet = () => sheetRules('components/public/Conversations/style.css')
 
 const items = [
 	{ value: 'ana', label: 'Ana Pérez', preview: '¿Nos vemos a las cinco?', time: '2026-12-04T14:03:00Z', unread: 2 },

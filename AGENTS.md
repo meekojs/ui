@@ -4,13 +4,24 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 
 ## Estructura
 
-- `src/app/components/<Nombre>/`: cada componente en su carpeta, con su `.meeko`, `style.css` y `types.ts`.
+- `src/app/components/`: cada componente en su carpeta, con su `Index.meeko`, `style.css` y `types.ts`. La carpeta dice quién lo puede usar (ver [Dónde va un componente](#dónde-va-un-componente)).
 - `src/app/styles/`: tokens, capas y hojas comunes; `shared/` lleva lo que comparten varios componentes.
 - `src/app/composables/`, `plugins/`, `utils/`: lógica compartida. Busca ahí antes de escribir otra.
-- `src/editor/`: editor de Markdown, como módulo aparte.
+- `src/editor/`: el módulo aparte del editor de Markdown y lo que carga Crepe; su componente está en `components/optional/`.
 - `playground/`: app Meeko local para probar los componentes uno por uno; no se publica ni se despliega (ver [Playground](#playground)).
 - `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: pruebas `node:test`; auxiliares en `tests/helpers/` y contratos de tipos en `tests/types/`.
+
+### Dónde va un componente
+
+| Carpeta                  | Qué lleva                                                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public/`                | Los que registra el módulo principal: `public/Button` es `UIButton` y `public/Layout/Default`, `UILayoutDefault`.                                    |
+| `optional/`              | Los públicos que registra un módulo aparte, con su propia hoja: `UIMarkdownEditor`.                                                                  |
+| `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
+| `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
+
+Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. ESLint y `tests/component-folders.test.mjs` fallan si no se cumple.
 
 ## Comandos
 

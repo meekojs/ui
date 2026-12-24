@@ -18,7 +18,7 @@ for (const columns of ['bind:columns="2"', 'columns="2"'])
 	test(`UIDescriptionList with ${columns} lays its items out in two columns`, async (context) => {
 		const html = await render(context, ['DescriptionList'], `<UIDescriptionList ${columns} bind:items="[{ label: 'A', value: '1' }]" />`)
 		assert.match(/<dl[^>]*class="([^"]*)"/.exec(html)?.[1] ?? '', /(^| )ui-description-list--columns-2( |$)/)
-		const rules = await sheetRules('components/DescriptionList/style.css')
+		const rules = await sheetRules('components/public/DescriptionList/style.css')
 		const wide = rules.find(({ selector }) => selector === '.ui-description-list--columns-2')
 		assert.deepEqual([wide.media, wide.declarations['grid-template-columns']], ['(width >= 40rem)', 'repeat(2, minmax(0, 1fr))'], 'one column below a compact screen')
 	})

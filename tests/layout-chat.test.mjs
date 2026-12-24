@@ -36,7 +36,7 @@ test('UILayoutChat: embedded fills its parent with a labelled section, without s
 	assert.equal(attribute(section, 'aria-label'), 'Chat con Ana')
 	assert.ok(classes(tag(html, /^<div\b/)).includes('ui-layout-chat--embedded'))
 	assert.ok(!classes(tag(html, /^<div\b/)).includes('ui-window-shell'))
-	assert.equal(styleOf(await sheetRules('components/Layout/Chat/style.css'), '.ui-layout-chat--embedded').height, '100%')
+	assert.equal(styleOf(await sheetRules('components/public/Layout/Chat/style.css'), '.ui-layout-chat--embedded').height, '100%')
 	// Without a label the section has no name; mainId and skipLabel only count on the page.
 	assert.equal(attribute(tag(await render(context, 'embedded'), /^<section\b/), 'aria-label'), undefined)
 })
@@ -60,7 +60,7 @@ test('UILayoutChat: the composer zone exists only with its snippet, anchored bel
 	assert.ok(!(await render(context)).includes('ui-layout-chat__composer'))
 	const html = await render(context, '', composer)
 	assert.ok(classes(wrapperOf(html, '<form>Write</form>')).includes('ui-layout-chat__composer'))
-	const zone = styleOf(await sheetRules('components/Layout/Chat/style.css'), '.ui-layout-chat__composer')
+	const zone = styleOf(await sheetRules('components/public/Layout/Chat/style.css'), '.ui-layout-chat__composer')
 	assert.equal(zone['flex-shrink'], '0')
 	assert.equal(zone.padding, 'var(--ui-space-2) var(--ui-layout-chat-margin) max(var(--ui-space-4), env(safe-area-inset-bottom))')
 })
@@ -69,7 +69,7 @@ test('UILayoutChat: width and gutter set the side margin of the column and the m
 	const html = await render(context, '')
 	// The column computes the margin; the zone of the messages hands it to the list of <UIMessageScroller>.
 	assert.ok(classes(wrapperOf(html, '<p>Messages</p>')).includes('ui-layout-chat__main'))
-	const rules = await sheetRules('components/Layout/Chat/style.css')
+	const rules = await sheetRules('components/public/Layout/Chat/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-chat__column')['--ui-layout-chat-margin'], 'max(var(--ui-container-padding), calc((100% - var(--ui-container-size)) / 2))')
 	assert.equal(styleOf(rules, '.ui-layout-chat__main')['--ui-message-scroller-padding-inline'], 'var(--ui-layout-chat-margin)')
 	for (const [attributes, width, gutter] of [
@@ -132,7 +132,7 @@ for (const [name, attributes, hidden, shown] of [
 		assert.equal(attribute(back, 'aria-controls'), attribute(pane('list'), 'id'))
 		assert.equal(attribute(back, 'aria-label'), 'Volver')
 		assert.ok(classes(back).includes('ui-layout-chat__back-only'))
-		const rules = await sheetRules('components/Layout/Chat/style.css')
+		const rules = await sheetRules('components/public/Layout/Chat/style.css')
 		assert.equal(styleAt(rules, '(width < 64rem)', '.ui-layout-chat__other-pane').display, 'none')
 		assert.equal(styleAt(rules, '(width >= 64rem)', '.ui-layout-chat__back-only').display, 'none')
 	})

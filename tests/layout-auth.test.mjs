@@ -45,7 +45,7 @@ test('UILayoutAuth: the aside exists only in split with its snippet, on the side
 		assert.equal(body.includes('ui-layout-auth__body--layout-split'), present, `${attributes}: halves`)
 		if (present) assert.ok(body.includes(`ui-layout-auth__body--aside-side-${side}`), `${attributes}: side`)
 	}
-	const rules = await sheetRules('components/Layout/Auth/style.css')
+	const rules = await sheetRules('components/public/Layout/Auth/style.css')
 	const wide = '(width >= 75rem)'
 	assert.equal(styleAt(rules, wide, '.ui-layout-auth__body--layout-split')['grid-template-columns'], 'minmax(0, 1fr) minmax(0, 1fr)')
 	for (const [side, part, column] of [
@@ -68,7 +68,7 @@ test('UILayoutAuth: variant card puts the panel on the card, the page on the mut
 	assert.ok(classesOf(html, '^<div\\b').includes('ui-surface-neutral'))
 	const panel = classesOf(html, 'ui-surface-raised')
 	for (const name of ['ui-layout-auth__panel', 'ui-card', 'ui-card--padding-lg', 'ui-variant-surface', 'ui-tone-neutral']) assert.ok(panel.includes(name), name)
-	const rules = await sheetRules('components/Layout/Auth/style.css')
+	const rules = await sheetRules('components/public/Layout/Auth/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-auth__panel.ui-card').padding, 'var(--card-padding)')
 	// The brand, the heading and the form are inside the panel; the footer is not.
 	const start = html.indexOf('ui-surface-raised')
@@ -93,7 +93,7 @@ test('UILayoutAuth: width, gutter and align set the column, its margin and the a
 		assert.ok(classesOf(html, 'class="ui-layout-auth__column\\b').includes(`ui-container--gutter-${gutter}`), `${attributes}: gutter`)
 		for (const part of ['brand', 'heading', 'footer']) assert.ok(classesOf(html, `class="ui-layout-auth__${part}\\b`).includes(`ui-layout-auth__${part}--align-${align}`), `${attributes}: ${part} ${align}`)
 	}
-	const rules = await sheetRules('components/Layout/Auth/style.css')
+	const rules = await sheetRules('components/public/Layout/Auth/style.css')
 	assert.equal(styleOf(rules, '.ui-layout-auth__main')['max-width'], 'var(--ui-layout-auth-width)')
 	assert.equal(styleOf(rules, '.ui-layout-auth__main--sized')['max-width'], 'var(--ui-container-size)')
 	for (const align of ['start', 'center']) for (const part of ['brand', 'heading', 'footer']) assert.equal(styleOf(rules, `.ui-layout-auth__${part}--align-${align}`)['text-align'], align)

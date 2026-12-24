@@ -107,7 +107,7 @@ test('the viewport scrolls and snaps natively, so it needs no script, and it is 
 	const html = await render(context)
 	const viewport = tagsWith(html, 'div', 'data-carousel-viewport')[0]
 	assert.match(viewport, /class="ui-carousel__viewport ui-focus-ring"/)
-	const rules = await sheetRules('components/Carousel/style.css')
+	const rules = await sheetRules('components/public/Carousel/style.css')
 	const box = styleOf(rules, '.ui-carousel__viewport')
 	assert.deepEqual([box['scrollbar-width'], box['overscroll-behavior']], ['thin', 'contain'])
 	assert.equal(styleOf(rules, '.ui-carousel__viewport > *')['scroll-snap-align'], 'start')
@@ -148,7 +148,7 @@ test('the indicators are one button per slide, named, in a group, and invisible 
 })
 
 test('perView sets the share of a slide with the breakpoints, and vertical stacks them in a box with a height', async () => {
-	const rules = await sheetRules('components/Carousel/style.css')
+	const rules = await sheetRules('components/public/Carousel/style.css')
 	const share = (perView, media) => rules.find((rule) => rule.media === media && rule.selector.split(',').some((part) => part.trim() === `.ui-carousel--per-view-${perView} > .ui-carousel__viewport > *`))?.declarations['flex-basis']
 	assert.equal(styleOf(rules, '.ui-carousel__viewport > *')['flex-basis'], '100%')
 	assert.equal(share(3, '(width >= 40rem)'), 'calc((100% - var(--ui-carousel-gap)) / 2)')
@@ -220,7 +220,7 @@ test('perView takes a number or a string', { timeout: 30_000 }, async (context) 
 })
 
 test('forced colors keep the indicators on screen, and the one in view apart', async () => {
-	const rules = (await sheetRules('components/Carousel/style.css')).filter((rule) => rule.media === '(forced-colors: active)')
+	const rules = (await sheetRules('components/public/Carousel/style.css')).filter((rule) => rule.media === '(forced-colors: active)')
 	assert.equal(rules.find((rule) => rule.selector === '.ui-carousel__indicator:not(.ui-carousel__indicator--custom)')?.declarations['background-color'], 'ButtonText')
 	assert.equal(rules.find((rule) => rule.selector === ".ui-carousel__indicator:not(.ui-carousel__indicator--custom)[aria-current='true']")?.declarations['background-color'], 'Highlight')
 })
