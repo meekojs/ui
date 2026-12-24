@@ -25,6 +25,11 @@ declare module '@meekojs/meeko/framework' {
 /** Tailwind CSS and its editor extension, Tailwind CSS IntelliSense, which names the language of its stylesheets `tailwindcss`. */
 const tailwindClassProvider: ClassProvider = { name: 'Tailwind CSS', vscode: ['bradlc.vscode-tailwindcss'], languages: ['tailwindcss'] }
 
+/** `Features.DirSelector` of Lightning CSS, which minifies the sheets of `meeko build`: excluded, it leaves `:dir()` as it is. */
+const lightningCssDirSelector = 1 << 2
+/** What the module reads of the configuration of Vite to exclude it, besides what the app or Meeko already exclude. */
+type LightningCssConfig = { readonly css?: { readonly lightningcss?: { readonly exclude?: number } } }
+
 export default defineMeekoModule<UIOptions>({
 	meta: {
 		name: '@meekojs/ui',
@@ -71,6 +76,12 @@ export default defineMeekoModule<UIOptions>({
 		for (const { path, file } of fonts.files) meeko.addPublicFile(path, () => readFile(file), { headers: { 'Access-Control-Allow-Origin': '*' }, immutable: true })
 		const preloads = fonts.files.filter(({ preload }) => preload)
 		if (preloads.length) meeko.addHead({ link: preloads.map(({ path }) => ({ rel: 'preload', href: `/${path}`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' })) })
+		// The default targets of Vite turn `:dir(rtl)` into a list of languages (`:lang(ar, he, …)`), which neither follows the
+		// `dir` of the page nor that of an element: the build would lose what `meeko dev` shows.
+		meeko.addVitePlugin({
+			name: 'meeko-ui:dir-selector',
+			config: ({ css }: LightningCssConfig) => ({ css: { lightningcss: { exclude: (css?.lightningcss?.exclude ?? 0) | lightningCssDirSelector } } }),
+		})
 		const customTokens = fonts.css + tokenStyles(options.tokens)
 		// After the tokens of UI, and before the sheet of the app, whose rules win over both.
 		if (customTokens)

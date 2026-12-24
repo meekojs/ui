@@ -6,6 +6,11 @@
 @layer ui.components {
 	.ui-button {
 		display: inline-flex;
+		/*
+		 * One line, and a row does not shrink it; the text only breaks when it does not fit in the whole container. Not with a
+		 * `min-width`: it would win over the `max-width` of an app that cuts the text.
+		 */
+		flex-shrink: 0;
 		justify-content: center;
 		align-items: center;
 		gap: var(--ui-space-1-5);
@@ -18,8 +23,7 @@
 		border-width: var(--ui-border-width);
 		border-style: solid;
 		padding: var(--_size-padding);
-		/* One line, and a row does not shrink it; the text only breaks when it does not fit in the whole container. */
-		min-width: fit-content;
+		max-width: 100%;
 		min-height: var(--_size-height);
 		font-weight: var(--ui-control-font-weight);
 		font-size: var(--_size-font);
