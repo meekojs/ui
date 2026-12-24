@@ -169,6 +169,7 @@ test('the module options are validated and only installed when they are given', 
 			addVitePlugin() {},
 			addPublicFile() {},
 			addHead() {},
+			addClassProvider() {},
 		})
 		return plugins.filter((plugin) => /plugins\/messages\.js$/.test(String(plugin.src ?? plugin)))
 	}

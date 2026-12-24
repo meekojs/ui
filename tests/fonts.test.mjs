@@ -27,6 +27,7 @@ function install(options) {
 			publicFiles.set(path, { contents, options: fileOptions })
 		},
 		addHead: ({ link }) => preloads.push(...link),
+		addClassProvider() {},
 	})
 	const css = vite.find(({ name }) => name === 'meeko-ui:tokens')?.transform.handler('', uiSheet)?.code ?? ''
 	return { css, preloads, publicFiles }

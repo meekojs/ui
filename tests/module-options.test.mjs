@@ -89,7 +89,7 @@ test('only the validated plain values of ui.defaults reach the client', () => {
 	assert.equal(Object.getPrototypeOf(normalized.card), Object.prototype)
 	assert.equal(JSON.stringify(normalized), '{"card":{"class":"mine","ui":{"header":"h"}}}')
 	const plugins = []
-	ui.setup({ defaults: { stat: { class: undefined } } }, { rootDir: '/consumer', addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin: (plugin) => plugins.push(plugin), addVitePlugin() {}, addPublicFile() {}, addHead() {} })
+	ui.setup({ defaults: { stat: { class: undefined } } }, { rootDir: '/consumer', addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin: (plugin) => plugins.push(plugin), addVitePlugin() {}, addPublicFile() {}, addHead() {}, addClassProvider() {} })
 	assert.ok(!plugins.some((plugin) => /plugins\/config\.js$/.test(String(plugin.src))), 'defaults with nothing left install no plugin')
 })
 
@@ -107,6 +107,7 @@ test('the module registers its sheets in order, the base unless asked not to, an
 			addVitePlugin() {},
 			addPublicFile: (path, contents, options) => publicFiles.push({ path, contents, options }),
 			addHead: (head) => heads.push(head),
+			addClassProvider() {},
 		})
 		return { stylesheets, publicFiles, heads }
 	}
@@ -145,6 +146,7 @@ test('the module serves the real font files', async () => {
 			addVitePlugin() {},
 			addPublicFile: (_, value) => contents.push(value),
 			addHead() {},
+			addClassProvider() {},
 		},
 	)
 	for (const read of contents) assert.equal(Buffer.from((await read()).subarray(0, 4)).toString('latin1'), 'wOF2')
@@ -179,6 +181,7 @@ test('configured UI installs only a static defaults plugin and puts its tokens a
 			},
 			addPublicFile() {},
 			addHead() {},
+			addClassProvider() {},
 		},
 	)
 	assert.equal(plugins.length, 5)
@@ -224,7 +227,7 @@ test('UI registers @tailwindcss/vite once, lazily, and no precompiled sheet', as
 	const vite = [],
 		stylesheets = [],
 		warnings = []
-	const context = (dev, rootDir) => ({ rootDir, dev, addComponentsDir() {}, addStylesheet: (file) => stylesheets.push(String(file)), addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {}, warn: (message) => warnings.push(message) })
+	const context = (dev, rootDir) => ({ rootDir, dev, addComponentsDir() {}, addStylesheet: (file) => stylesheets.push(String(file)), addAutoImports() {}, addPlugin() {}, addVitePlugin: (plugin) => vite.push(plugin), addPublicFile() {}, addHead() {}, addClassProvider() {}, warn: (message) => warnings.push(message) })
 	await ui.setup({}, context(false, '/consumer'))
 	assert.ok(!stylesheets.some((file) => /main\.css$/.test(file)), 'the app compiles the entry of UI')
 	const pending = vite.filter((plugin) => typeof plugin.then === 'function')
@@ -239,13 +242,10 @@ test('UI registers @tailwindcss/vite once, lazily, and no precompiled sheet', as
 	assert.deepEqual(warnings, [])
 })
 
-test('UI declares Tailwind as the class provider of the editor, also on a Meeko without class providers', async () => {
+test('UI declares Tailwind as the class provider of the editor', async () => {
 	const providers = []
-	const context = { rootDir: '/consumer', addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {} }
-	await ui.setup({}, { ...context, addClassProvider: (provider) => providers.push(provider) })
+	await ui.setup({}, { rootDir: '/consumer', addComponentsDir() {}, addStylesheet() {}, addAutoImports() {}, addPlugin() {}, addVitePlugin() {}, addPublicFile() {}, addHead() {}, addClassProvider: (provider) => providers.push(provider) })
 	assert.deepEqual(providers, [{ name: 'Tailwind CSS', vscode: ['bradlc.vscode-tailwindcss'], languages: ['tailwindcss'] }])
-	// Meeko 1.8 to 1.11, which UI supports, has no addClassProvider.
-	await assert.doesNotReject(async () => ui.setup({}, context))
 })
 
 test('the plugins of Tailwind step aside when the configuration of Vite already has another instance', () => {

@@ -169,6 +169,7 @@
 			if:when="more.value && props.moreLink"
 			bind:class="moreClass()"
 			bind:link="props.moreLink!"
+			bind:aria-busy="props.busy ? 'true' : undefined"
 			bind:aria-disabled="props.busy ? 'true' : undefined"
 		>
 			{action.value}
@@ -177,6 +178,7 @@
 			if:when="more.value && !props.moreLink"
 			type="button"
 			bind:class="moreClass()"
+			bind:aria-busy="props.busy ? 'true' : undefined"
 			bind:aria-disabled="props.busy ? 'true' : undefined"
 			on:click="load"
 		>

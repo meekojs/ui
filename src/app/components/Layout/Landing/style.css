@@ -3,24 +3,9 @@
  * the bottom of the window. What the focus or an anchor reaches stays clear of it.
  */
 @import '../../../styles/shared/skip-link.css';
+@import '../../../styles/shared/page-shell.css';
 
 @layer ui.components {
-	.ui-layout-landing {
-		display: flex;
-		position: relative;
-		flex-direction: column;
-		width: 100%;
-		min-height: var(--ui-viewport-height);
-		color: var(--ui-foreground);
-		font-family: var(--ui-font-sans);
-	}
-	.ui-layout-landing__main {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		width: 100%;
-		min-width: 0;
-	}
 	.ui-layout-landing__action {
 		display: flex;
 		position: sticky;

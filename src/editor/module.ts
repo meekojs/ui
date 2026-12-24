@@ -48,7 +48,7 @@ export default defineMeekoModule({
 	meta: {
 		name: '@meekojs/ui/editor',
 		compatibility: {
-			meeko: '>=2 <3',
+			meeko: '>=2.1 <3',
 		},
 	},
 	setup(_options, meeko) {

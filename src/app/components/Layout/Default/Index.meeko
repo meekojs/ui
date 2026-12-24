@@ -29,7 +29,7 @@
 
 	const text = uiMessages().page
 	// The zone of the page makes room for a header that floats over it; without a header there is nothing to make room for.
-	const main = () => ['ui-layout-default__main', snippets.header && overlay ? 'ui-layout-default__main--overlay' : undefined, theme.ui.main]
+	const main = () => ['ui-layout-default__main ui-page-shell-body', snippets.header && overlay ? 'ui-layout-default__main--overlay' : undefined, theme.ui.main]
 	const body = () => ['ui-layout-default__body', theme.ui.body]
 
 	const sentinel = useElementRef('sentinel')
@@ -42,7 +42,7 @@
 
 <template>
 	<div
-		bind:class="['ui-component ui-layout-default', sticky && 'ui-layout-default--sticky', overlay && 'ui-layout-default--overlay', theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-layout-default ui-page-shell', sticky && 'ui-layout-default--sticky', overlay && 'ui-layout-default--overlay', theme.ui.base, theme.class]"
 		bind:data-scrolled="scrolled.value ? 'true' : undefined"
 		bind="rest"
 	>

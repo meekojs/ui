@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firefox, webkit } from 'playwright-core'
 
-import { contrast, toOklch } from '../dist/color/index.js'
 import { launchChromium } from './helpers/browser.mjs'
+import { contrast, toOklch } from './helpers/color.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'
 
 /*

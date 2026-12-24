@@ -1,6 +1,6 @@
 /*
  * The design tokens of Meeko. Raw values live here and in palette.css only; everything else reads
- * var(--ui-*). packages/ui/DESIGN.md says which one to use for what.
+ * var(--ui-*). DESIGN.md says which one to use for what.
  *
  * Steps follow the Radix convention: 1-2 backgrounds, 3-5 controls, 6-8 borders, 9-10 solids, 11-12 text.
  *

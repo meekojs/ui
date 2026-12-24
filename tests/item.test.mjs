@@ -27,16 +27,17 @@ test('an item without a destination is a div with its medium, title, description
 
 test('an item with href is a link stretched over the row, and its actions stay outside the link', { timeout: 30_000 }, async (context) => {
 	const html = await renderComponent(context, 'Item', `<Component href="/ana" title="Ana" description="Design" target="_blank">${actions}</Component>`)
-	assert.match(html, /<a(?=[^>]*\shref="\/ana")(?=[^>]*\starget="_blank")(?=[^>]*\srel="noopener noreferrer")(?=[^>]*class="ui-item__link")[^>]*>\s*Ana<span class="ui-sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span><\/a>/)
+	assert.match(html, /<a(?=[^>]*\shref="\/ana")(?=[^>]*\starget="_blank")(?=[^>]*\srel="noopener noreferrer")(?=[^>]*class="ui-item__link ui-stretched-link")[^>]*>\s*Ana<span class="ui-sr-only"[^>]*> \(se abre en una pestaña nueva\)<\/span><\/a>/)
 	assert.match(html, /^<div[^>]*class="[^"]*\bui-item--linked\b/)
 	assert.equal(hover('.ui-item--linked:not(.ui-item--selected):hover'), 'var(--ui-hover)')
-	assert.equal(styleOf(sheet, '.ui-item__link::after').position, 'absolute')
-	assert.equal(styleOf(sheet, '.ui-item__link::after').inset, '0')
+	const over = await sheetRules('styles/shared/stretched-link.css')
+	assert.equal(styleOf(over, '.ui-stretched-link::after').position, 'absolute')
+	assert.equal(styleOf(over, '.ui-stretched-link::after').inset, '0')
 	assert.equal([...html.matchAll(/<a\b/g)].length, 1)
 	// No interactive element inside the link: the button is after it.
 	assert.doesNotMatch(html, /<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<button/)
 	assert.match(html, /<\/a>[\s\S]*<button type="button">Invite<\/button>/)
-	assert.match(styleOf(sheet, '.ui-item__link:focus-visible::after').outline, /var\(--ui-focus\)$/, 'the ring is drawn on the row, not on the title')
+	assert.match(styleOf(over, '.ui-stretched-link:focus-visible::after').outline, /var\(--ui-focus\)$/, 'the ring is drawn on the row, not on the title')
 })
 
 test('variant and size choose the classes, and ui and class add to it', { timeout: 30_000 }, async (context) => {
@@ -84,7 +85,7 @@ test('a spaced group keeps the corners of its rows, a card is a box, and an item
 
 test('with type="button" the title is a button stretched over the row that answers the pointer, and the actions stay outside it', { timeout: 30_000 }, async (context) => {
 	const html = await renderComponent(context, 'Item', `<Component type="button" title="Ana" description="Design">${actions}</Component>`)
-	assert.match(html, /<button(?=[^>]*\stype="button")(?=[^>]*class="ui-item__link")[^>]*>\s*Ana\s*<\/button>/)
+	assert.match(html, /<button(?=[^>]*\stype="button")(?=[^>]*class="ui-item__link ui-stretched-link")[^>]*>\s*Ana\s*<\/button>/)
 	assert.doesNotMatch(html, /<a\b/)
 	assert.doesNotMatch(html, /aria-pressed/, 'an action button without selected is not a toggle')
 	assert.match(html, /^<div[^>]*class="[^"]*\bui-item--linked\b/)

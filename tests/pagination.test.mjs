@@ -70,3 +70,15 @@ test('a pagination or a breadcrumb with nothing to show renders no landmark, and
 	]
 	for (const [template, expected] of cases) assert.equal((await render(template)).includes('<nav'), expected, template)
 })
+
+test('while busy, the action that loads more is a busy button that keeps the focus, as a link and as a button', { timeout: 30_000 }, async (context) => {
+	for (const link of ['', `bind:moreLink="{ href: '/mas' }"`])
+		for (const busy of [false, true]) {
+			const html = await renderGroup(context, ['Pagination', 'ItemLink'], `<UIPagination bind:shown="2" bind:total="5" ${link} bind:busy="${busy}" />`)
+			const action = html.match(/<(?:a|button)[^>]*ui-pagination__action[^>]*>/)[0]
+			assert.match(action, /class="[^"]*\bui-button\b/)
+			assert.equal(/aria-busy="true"/.test(action), busy, 'the spinner of ui-button')
+			assert.equal(/aria-disabled="true"/.test(action), busy)
+			assert.doesNotMatch(action, /\sdisabled/)
+		}
+})

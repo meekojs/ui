@@ -48,20 +48,9 @@
 	.ui-pagination__action {
 		margin-inline-start: auto;
 	}
-	/* While the next page loads, everything stays focusable and says it is busy with `aria-disabled`. */
+	/* While the next page loads, everything stays focusable, with `aria-disabled`; the action also has `aria-busy`, the spinner of a button. */
 	:is(.ui-pagination__action, .ui-pagination__page, .ui-pagination__control)[aria-disabled='true'] {
 		cursor: progress;
-	}
-	.ui-pagination__action[aria-disabled='true']::before {
-		flex: none;
-		animation: ui-spin var(--ui-duration-spin) linear infinite;
-		box-sizing: border-box;
-		border: 2px solid currentColor;
-		border-radius: var(--ui-radius-full);
-		border-inline-end-color: transparent;
-		width: var(--ui-icon-size-sm);
-		height: var(--ui-icon-size-sm);
-		content: '';
 	}
 	/* A number is at least a square, and its figures keep their width from one page to the next. */
 	.ui-pagination__page {
@@ -71,18 +60,5 @@
 	/* The arrows point the way of the reading. */
 	.ui-pagination__icon:dir(rtl) {
 		scale: -1 1;
-	}
-
-	/* The gap of the ring: a transparent border gets a color here. */
-	@media (forced-colors: active) {
-		.ui-pagination__action[aria-disabled='true']::before {
-			border-inline-end-color: Canvas;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-pagination__action[aria-disabled='true']::before {
-			animation: none;
-		}
 	}
 }

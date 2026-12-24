@@ -1,7 +1,5 @@
-// The color library of @meekojs/ui, for Node: reading a CSS color, the contrast of WCAG 2 and OKLCH. `ui.tokens`
-// (src/options.ts) uses it to check a literal color when the config loads, and the tests to measure what the browser
-// paints; the scales themselves are computed in the browser (styles/palette.css). It has no imports, so that a script
-// of Node can load this file as it is (Node strips the types).
+// Reads a literal CSS color, for Node: `ui.tokens` (src/options.ts) checks it when the config loads. The scales are
+// computed in the browser (styles/palette.css), and what the tests measure is in tests/helpers/color.mjs.
 
 /** Un color sRGB con cada canal entre 0 y 1, sin gamma lineal (el de CSS). */
 export interface Rgb {
@@ -17,64 +15,8 @@ export interface Oklch {
 	readonly h: number
 }
 
-/** Los pasos de una escala: los doce de Radix y el texto sobre el 9 y sobre el 10. */
-export type ScaleStep = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | 'contrast' | 'contrast-hover'
-
 const clamp = (value: number, min = 0, max = 1): number => Math.min(max, Math.max(min, value))
-const toLinear = (value: number): number => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
 const toGamma = (value: number): number => (value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055)
-
-/** Un color sRGB en hex de seis dígitos, con cada canal redondeado a 8 bits. */
-export function toHex(color: Rgb): string {
-	return `#${[color.r, color.g, color.b]
-		.map((channel) =>
-			Math.round(clamp(channel) * 255)
-				.toString(16)
-				.padStart(2, '0'),
-		)
-		.join('')}`
-}
-
-const rgbOf = (color: string | Rgb): Rgb => (typeof color === 'string' ? parseColor(color) : color)
-
-/**
- * Luminancia relativa de WCAG 2: la media ponderada de los canales lineales de sRGB.
- *
- * @example
- * ```ts
- * luminance('#ffffff') // 1
- * ```
- */
-export function luminance(color: string | Rgb): number {
-	const { r, g, b } = rgbOf(color)
-	return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
-}
-
-/**
- * Relación de contraste de WCAG 2 entre dos colores opacos, de 1 a 21.
- *
- * @example
- * ```ts
- * contrast('#ffffff', '#000000') // 21
- * ```
- */
-export function contrast(first: string | Rgb, second: string | Rgb): number {
-	const [high, low] = [luminance(first), luminance(second)].sort((a, b) => b - a) as [number, number]
-	return (high + 0.05) / (low + 0.05)
-}
-
-/** Convierte un color sRGB a OKLCH. */
-export function toOklch(color: string | Rgb): Oklch {
-	const { r, g, b } = rgbOf(color)
-	const [red, green, blue] = [toLinear(r), toLinear(g), toLinear(b)]
-	const long = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue)
-	const medium = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue)
-	const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue)
-	const a = 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short
-	const bb = 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short
-	const chroma = Math.hypot(a, bb)
-	return { l: 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short, c: chroma, h: chroma < 1e-7 ? 0 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360 }
-}
 
 /** OKLCH to sRGB, unclamped: a channel out of 0…1 means a color outside the gamut of sRGB. */
 function unclamped({ l, c, h }: Oklch): Rgb {
@@ -203,12 +145,3 @@ export function parseColor(input: string): Rgb {
 	if (color.l < 0 || color.l > 1 || color.c < 0) throw new TypeError(`oklch() lightness goes from 0 to 1 and chroma is not negative: ${input}`)
 	return fromOklch(color)
 }
-
-/** Un color literal como hex de seis dígitos (`#2563EB` → `#2563eb`, `rgb(0 0 0)` → `#000000`). */
-export const normalizeColor = (input: string): string => toHex(parseColor(input))
-
-/** Los colores semánticos de la paleta, en el orden de `tones.css`. */
-export const semanticColors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger'] as const
-
-/** Un color semántico. */
-export type SemanticColor = (typeof semanticColors)[number]
