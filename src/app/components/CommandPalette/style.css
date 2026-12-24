@@ -50,7 +50,8 @@
 			flex: 1;
 			text-align: start;
 		}
-		> span:has(kbd) {
+		/* `:where`: on a phone, `> span` hides it. */
+		> span:where(:has(kbd)) {
 			display: inline-flex;
 			gap: var(--ui-space-0-5);
 		}

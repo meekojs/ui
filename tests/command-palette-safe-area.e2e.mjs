@@ -46,3 +46,26 @@ test('the command palette stays inside the safe area of the device', { timeout: 
 	assert.ok(safe.y >= insets.top && safe.y + safe.height <= viewport.height - insets.bottom, `the top and the bottom stay out of the status bar and the home indicator: ${JSON.stringify(safe)}`)
 	assert.deepEqual(errors, [])
 })
+
+/** The markup that an app gives to the trigger: an icon, a label and a shortcut. */
+const triggerPage = `<template>
+	<main>
+		<UICommandPalette label="Buscar" bind:results="[]">
+			<snippet name="trigger" params="key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /></svg><span>Buscar…</span><span><kbd>{key}</kbd><kbd>K</kbd></span></snippet>
+		</UICommandPalette>
+	</main>
+</template>
+`
+
+test('on a phone, the trigger of the command palette is only its icon', { timeout: 120_000 }, async (t) => {
+	const { origin } = await createNativeApp(t, { 'app/pages/trigger.meeko': triggerPage })
+	const browser = await launchBrowser()
+	t.after(() => browser.close())
+	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+	await page.goto(`${origin}/trigger`, { waitUntil: 'networkidle' })
+	const visible = () => page.locator('.ui-command-palette__trigger').evaluate((element) => [...element.children].filter((child) => child.checkVisibility()).map((child) => child.tagName))
+
+	assert.deepEqual(await visible(), ['svg', 'SPAN', 'SPAN'])
+	await page.setViewportSize({ width: 375, height: 800 })
+	assert.deepEqual(await visible(), ['svg'])
+})
