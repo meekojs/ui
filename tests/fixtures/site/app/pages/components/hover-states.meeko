@@ -1,0 +1,54 @@
+<script lang="ts">
+	// Controls that change under the pointer and have no other page here: tests/hover-states.e2e.mjs.
+	const conversation = signal('ana')
+	const accounts = [
+		{ value: 'acme', label: 'Acme' },
+		{ value: 'globex', label: 'Globex' },
+		{ value: 'initech', label: 'Initech', disabled: true },
+	]
+</script>
+
+<template>
+	<UIProse as="article">
+		<UIPageHeader
+			layout="docs"
+			title="Estados con el puntero"
+		/>
+
+		<Preview layout="stack">
+			<UISidebar
+				label="Panel"
+				bind:groups="[
+					{
+						items: [
+							{ label: 'Inicio', href: '#inicio', current: true },
+							{ label: 'Proyectos', href: '#proyectos' },
+						],
+					},
+				]"
+			/>
+			<UINavigationMenu
+				label="Secciones"
+				bind:items="[{ label: 'Estados', to: '/components/hover-states' }]"
+			/>
+			<UIConversations
+				label="Conversaciones"
+				model="conversation"
+				bind:items="[
+					{ value: 'ana', label: 'Ana Pérez' },
+					{ value: 'luis', label: 'Luis Gómez' },
+				]"
+			/>
+			<UIAccountSwitcher
+				bind:current="accounts[0]"
+				bind:items="accounts"
+			/>
+			<UIInput
+				type="password"
+				reveal
+				aria-label="Contraseña"
+			/>
+			<UIButton disabled>Sin permiso</UIButton>
+		</Preview>
+	</UIProse>
+</template>
