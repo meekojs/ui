@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **Limpieza interna, sin cambios de aspecto** ([#836](https://github.com/meekojs/meeko/issues/836)). Mientras `UIPagination` carga más, su botón lleva también `aria-busy`, como el de `UIButton`. Los dos módulos declaran la versión de Meeko que ya pedía el paquete, `>=2.1`.
+
 ## 3.0.0 — 2026-12-24
 
 **Cambios que rompen.** La guía para actualizar está en [Migrar a la 3.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
