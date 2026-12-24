@@ -206,7 +206,7 @@ test('ui.tokens reach ui.css when the bundler names it by another path of the sa
 	context.after(() => unlink(link))
 	const vite = []
 	const ignore = () => {}
-	ui.setup({ tokens: { primary: 'var(--pill)' } }, { rootDir: '/consumer', addComponentsDir: ignore, addStylesheet: ignore, addAutoImports: ignore, addPlugin: ignore, addPublicFile: ignore, addHead: ignore, addVitePlugin: (plugin) => vite.push(plugin) })
+	ui.setup({ tokens: { primary: 'var(--pill)' } }, { rootDir: '/consumer', addComponentsDir: ignore, addStylesheet: ignore, addAutoImports: ignore, addPlugin: ignore, addPublicFile: ignore, addHead: ignore, addClassProvider: ignore, addVitePlugin: (plugin) => vite.push(plugin) })
 	const tokens = vite.find(({ name }) => name === 'meeko-ui:tokens')
 	assert.match(tokens.transform.handler('', join(link, 'ui.css'))?.code ?? '', /--ui-color-primary: var\(--pill\);/)
 })
