@@ -3,15 +3,15 @@
 	// inputmode, maxlength, pattern and name) laid over the boxes, which are only paint (`aria-hidden`): pasting, the SMS
 	// autofill, the native submit of a form and the screen readers work as in any field. The input is transparent once
 	// the script runs; until then the boxes wait invisible and the input is a plain field as wide as they are. The box of
-	// the caret (or the ones that are selected) is read from the selection of the input. The logic is in ../../utils/input-otp.ts.
+	// the caret (or the ones that are selected) is read from the selection of the input. The logic is in ./logic.ts.
 	import { computed, onMounted, signal } from '@meekojs/meeko'
 
 	import type { UIInputOTPProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { otpAccepts, otpClean, otpClickSelection, otpGroups, otpInputMode, otpLength, otpNativePattern, otpPaste, otpSelection, otpSlotAt } from '../../../utils/input-otp'
-	import { look } from '../../../utils/look'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { otpAccepts, otpClean, otpClickSelection, otpGroups, otpInputMode, otpLength, otpNativePattern, otpPaste, otpSelection, otpSlotAt } from './logic'
 
 	const { length, groups, type, pattern, size, invalid, describedBy, field, ui: ownUi, class: ownClass, ...rest } = defineProps<UIInputOTPProps>()
 
@@ -25,7 +25,7 @@
 	const model = defineModel<string>('value', { default: '' })
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
 	const text = computed(() => control.value.value.value ?? '')
 

@@ -4,10 +4,13 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 
 ## Estructura
 
-- `src/app/components/`: cada componente en su carpeta, con su `Index.meeko`, `style.css` y `types.ts`. La carpeta dice quién lo puede usar (ver [Dónde va un componente](#dónde-va-un-componente)).
+- `src/app/components/`: cada componente en su carpeta, con su `Index.meeko`, `style.css`, `types.ts` y, si la necesita, `logic.ts`. La carpeta dice quién lo puede usar (ver [Dónde va un componente](#dónde-va-un-componente)).
 - `src/app/styles/`: tokens, capas y hojas comunes; `shared/` lleva lo que comparten varios componentes.
-- `src/app/composables/`, `plugins/`, `utils/`: lógica compartida. Busca ahí antes de escribir otra.
-- `src/editor/`: el módulo aparte del editor de Markdown y lo que carga Crepe; su componente está en `components/optional/`.
+- `src/app/lib/`: lógica que usan varios componentes, por tema (`theme`, `forms`, `overlay`, `navigation`, `dates`, `data`, `dom`), con sus composables. Busca ahí antes de escribir otra.
+- `src/app/messages/`: los textos, uno por idioma (`es.ts`, `en.ts`), y `resolve.ts`, que elige los del documento.
+- `src/app/plugins/` y `types/`: los plugins de la app y los tipos que comparten varios componentes.
+- `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: los dos módulos (`ui.ts` y `editor.ts`), sus opciones, las fuentes, Tailwind y el recorte de estilos. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
+- `src/index.ts`, `runtime.ts` y `editor.ts`: las entradas del paquete; sólo reexportan.
 - `playground/`: app Meeko local para probar los componentes uno por uno; no se publica ni se despliega (ver [Playground](#playground)).
 - `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: pruebas `node:test`; auxiliares en `tests/helpers/` y contratos de tipos en `tests/types/`.
@@ -21,7 +24,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 | `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
-Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. ESLint y `tests/component-folders.test.mjs` fallan si no se cumple.
+Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. La lógica sigue la misma regla: nace en el `logic.ts` de su componente y pasa a `lib/` cuando la necesita otro. ESLint y `tests/component-folders.test.mjs` fallan si no se cumple.
 
 ## Comandos
 

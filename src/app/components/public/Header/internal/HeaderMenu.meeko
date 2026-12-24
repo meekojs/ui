@@ -3,7 +3,7 @@
 	// places it can open in, the popover under the bar and the drawer, which is why it is a component of its own.
 	import type { UIHeaderItem } from '../types'
 
-	import { isCurrentLink, itemKey, linkTarget } from '../../../../utils/navigation'
+	import { isCurrentLink, itemKey, linkTarget } from '../../../../lib/navigation/navigation'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as ItemLink from '../../../shared/ItemLink.meeko'
 

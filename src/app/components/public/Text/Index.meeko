@@ -7,7 +7,7 @@
 
 	import type { TextSnippets, UITextProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const { as = 'span', size, color, weight, font, align, wrap, truncate, class: ownClass, ...rest } = defineProps<UITextProps>()
 

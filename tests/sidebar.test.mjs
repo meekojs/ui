@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { icons as builtinIcons } from '../dist/app/utils/icons.js'
-import { offcanvasSidebarHint } from '../dist/app/utils/navigation.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { offcanvasSidebarHint } from '../dist/app/lib/navigation/navigation.js'
+import { icons as builtinIcons } from '../dist/app/lib/theme/icons.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, tag, tags, wrapperOf } from './helpers/group-render.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'

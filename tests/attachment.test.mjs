@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { attachmentExtension, attachmentIcons, attachmentKind, attachmentProgress, attachmentTypeLabel, focusableFromEnd, formatFileSize, formatProgress, splitFileName } from '../dist/app/utils/attachment.js'
-import { resolveUIMessages } from '../dist/app/utils/messages.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { attachmentExtension, attachmentIcons, attachmentKind, attachmentProgress, attachmentTypeLabel, focusableFromEnd, formatFileSize, formatProgress, splitFileName } from '../dist/app/components/public/Attachment/logic.js'
+import { resolveUIMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

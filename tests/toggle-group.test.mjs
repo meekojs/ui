@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { nextToggleGroupModel, toggleGroupKeyTarget, toggleGroupStop, toggleGroupValues } from '../dist/app/utils/toggle-group.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { nextToggleGroupModel, toggleGroupKeyTarget, toggleGroupStop, toggleGroupValues } from '../dist/app/lib/forms/toggle-group.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

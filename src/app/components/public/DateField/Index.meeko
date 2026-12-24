@@ -2,16 +2,16 @@
 	// <UIDateField>: a date field of its own, the same in every browser. The day, the month and the year are segments
 	// (`role="spinbutton"`, editable once hydrated) in the order of the language of the document; a hidden input carries
 	// the value `YYYY-MM-DD` to the form and its validity (`required`, a half date, `min` and `max`), and a message says
-	// why it is invalid. The box is painted as <UIInput>. The behavior lives in ../../utils/date-field.ts.
+	// why it is invalid. The box is painted as <UIInput>. The behavior lives in ./logic.ts.
 	import { computed, onMounted, useId } from '@meekojs/meeko'
 
 	import type { DateFieldSnippets, UIDateFieldProps } from './types'
 
-	import { createDateField } from '../../../utils/date-field'
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
+	import { createDateField } from './logic'
 
 	const props = defineProps<UIDateFieldProps>()
 
@@ -40,7 +40,7 @@
 	const errorId = useId() + '-error'
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field: props.field, invalid: props.invalid, describedBy: props.describedBy }), props)
 
 	const date = createDateField(

@@ -1,19 +1,19 @@
 <script lang="ts">
 	// <UISparkline>: a series as a line in an <svg>, with an optional area under it. The paths are drawn on a box
-	// of 100 by 32 (sparklineBox in utils/sparkline, the viewBox below) that the <svg> stretches to the width of its container and the height of its
+	// of 100 by 32 (sparklineBox in ./logic.ts, the viewBox below) that the <svg> stretches to the width of its container and the height of its
 	// token, so its size comes from CSS and not from JavaScript. It is an image named by a summary of the series.
 	// With `interactive` the image is a frame of HTML that holds the <svg>, and after hydration it becomes a stop of Tab as
-	// in <UIChart>: the pointer and the arrows (utils/chart: indexAt, cursorKey) move a dot to a point, a tooltip says its value
+	// in <UIChart>: the pointer and the arrows (lib/data/chart.ts: indexAt, cursorKey) move a dot to a point, a tooltip says its value
 	// and a live region reads it for the keyboard. The dot is HTML, not a <circle>, because the <svg> stretches.
 	import { computed, onMounted, signal } from '@meekojs/meeko'
 
 	import type { UISparklineProps } from './types'
 
-	import { cursorKey, indexAt, pointerHold } from '../../../utils/chart'
-	import { uiTheme } from '../../../utils/defaults'
-	import { look } from '../../../utils/look'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { sparklinePoints, sparklineShape } from '../../../utils/sparkline'
+	import { cursorKey, indexAt, pointerHold } from '../../../lib/data/chart'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
+	import { sparklinePoints, sparklineShape } from './logic'
 
 	const props = defineProps<UISparklineProps>()
 

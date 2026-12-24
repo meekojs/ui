@@ -14,11 +14,11 @@
 
 	import type { NumberInputModel, UINumberInputModelAs, UINumberInputProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { numberAsText, useFormControl } from '../../../utils/form-control'
-	import { icons } from '../../../utils/icons'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { numberAsText, useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
 	const { variant, color, size, radius, buttons, invalid, describedBy, field, modelAs, min, max, step = 1, inputmode = 'decimal', decreaseLabel, increaseLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UINumberInputProps<As>>()
@@ -32,7 +32,7 @@
 	const text = uiMessages().numberInput
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
 
 	/** The value as a number or `null`, whatever the model holds: the signal of the field or of the model, converted when it holds text. */

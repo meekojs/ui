@@ -8,10 +8,10 @@
 
 	import type { ToggleGroupModel, ToggleGroupSnippets, UIToggleGroupItem, UIToggleGroupProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
-	import { nextToggleGroupModel, toggleGroupKeyTarget, toggleGroupStop, toggleGroupValues } from '../../../utils/toggle-group'
+	import { nextToggleGroupModel, toggleGroupKeyTarget, toggleGroupStop, toggleGroupValues } from '../../../lib/forms/toggle-group'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
 	import * as Icon from '../../shared/Icon.meeko'
 
 	const props = defineProps<UIToggleGroupProps<Value, Type>>()

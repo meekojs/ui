@@ -5,7 +5,7 @@
 	// ./style.css.
 	import type { UILayoutBlogProps } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
+	import { uiTheme } from '../../../../lib/theme/defaults'
 	import * as Disclosure from '../../Disclosure/Index.meeko'
 	import * as LayoutDefault from '../Default/Index.meeko'
 

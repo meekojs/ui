@@ -1,5 +1,5 @@
+import type { ChartOrientation, ChartType } from '../../../lib/data/chart'
 import type { UIPartProps } from '../../../types/theme'
-import type { ChartOrientation, ChartType } from '../../../utils/chart'
 
 export type { ChartOrientation, ChartType }
 

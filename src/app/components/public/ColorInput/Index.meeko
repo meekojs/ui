@@ -11,13 +11,13 @@
 
 	import type { UIColorInputProps } from './types'
 
-	import { colorSwatches, normalizeHex } from '../../../utils/color-input'
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { icons } from '../../../utils/icons'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
+	import { colorSwatches, normalizeHex } from './logic'
 
 	const { swatches, clearable, size, invalid, describedBy, field, name, swatchesLabel, clearLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UIColorInputProps>()
 
@@ -28,7 +28,7 @@
 	const text = uiMessages().colorInput
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
 
 	const group = useId() + '-swatches'

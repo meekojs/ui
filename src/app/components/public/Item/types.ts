@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIColor } from '../../../lib/theme/look'
 import type { UILinkTargetProps } from '../../../types/action'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 import type { UILinkAnchorProps, UILinkOptionalRouteProps, UILinkRouteProps } from '../Link/types'
 
 /**

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { colorSwatches, normalizeHex } from '../dist/app/utils/color-input.js'
-import { builtinMessages } from '../dist/app/utils/messages.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { colorSwatches, normalizeHex } from '../dist/app/components/public/ColorInput/logic.js'
+import { builtinMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

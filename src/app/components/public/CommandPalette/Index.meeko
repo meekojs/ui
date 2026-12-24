@@ -6,11 +6,11 @@
 
 	import type { CommandPaletteSnippets, UICommandPaletteProps } from './types'
 
-	import { createCommandPalette } from '../../../utils/command-palette'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { commandPaletteCountText, commandPaletteStatusText, uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { commandPaletteCountText, commandPaletteStatusText, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
+	import { createCommandPalette } from './logic'
 
 	const props = defineProps<UICommandPaletteProps<T>>()
 

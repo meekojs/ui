@@ -2,7 +2,7 @@ import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { numberAsText, useFormControl } from '../dist/app/utils/form-control.js'
+import { numberAsText, useFormControl } from '../dist/app/lib/forms/form-control.js'
 
 /** A `useForm` field, as much of it as a control reads. */
 const makeField = (overrides = {}) => ({ id: 'f-id', name: 'f-name', value: signal('from field'), error: signal(undefined), invalid: signal(false), describedBy: signal(undefined), ...overrides })

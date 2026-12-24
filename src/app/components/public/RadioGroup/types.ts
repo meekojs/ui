@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIRadius } from '../../../lib/theme/look'
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIRadius } from '../../../utils/look'
 
 /** Radio de la pista segmentada, de `none` a `full`. */
 export type UIRadioGroupRadius = UIRadius

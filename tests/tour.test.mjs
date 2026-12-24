@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { tourHighlight, tourPanel, tourPosition } from '../dist/app/utils/tour.js'
+import { tourHighlight, tourPanel, tourPosition } from '../dist/app/components/public/Tour/logic.js'
 import { attribute, renderGroup, tag } from './helpers/group-render.mjs'
 
 const view = { width: 1000, height: 800 }

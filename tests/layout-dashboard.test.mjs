@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { validateDefaults } from '../dist/defaults.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, renderGroup, tag, tags, wrapperOf } from './helpers/group-render.mjs'
 import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 

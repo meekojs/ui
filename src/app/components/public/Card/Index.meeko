@@ -2,8 +2,8 @@
 	// <UICard>: a <section> with header, body and footer.
 	import type { UICardProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { look, surfaceClasses } from '../../../utils/look'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look, surfaceClasses } from '../../../lib/theme/look'
 
 	const { title, headingId, headingLevel, description, variant, color, surface, radius, elevation, density, padding, actionsWrap, ui: ownUi, class: ownClass, style, ...rest } = defineProps<UICardProps>()
 

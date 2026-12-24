@@ -1,5 +1,5 @@
+import type { UIColor } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 
 /** Tamaño de un spinner: `sm`, `md` o `lg`. */
 export type UISpinnerSize = 'sm' | 'md' | 'lg'

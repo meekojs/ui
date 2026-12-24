@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { UIEmptyProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const props = defineProps<UIEmptyProps>()
 

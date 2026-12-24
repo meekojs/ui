@@ -4,7 +4,7 @@
 
 	import type { UIBlogArticleProps, UIBlogArticleSnippets } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
+	import { uiTheme } from '../../../../lib/theme/defaults'
 	import * as BlogMeta from '../../../shared/BlogMeta.meeko'
 	import * as BlogTags from '../internal/BlogTags.meeko'
 

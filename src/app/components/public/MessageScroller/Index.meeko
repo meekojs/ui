@@ -7,17 +7,17 @@
 	// counts what arrives meanwhile, shows the «go to the end» button, asks for older messages when the reader reaches the
 	// top (an `IntersectionObserver` on a sentinel), and, in the layouts where the browser does not anchor the scroll
 	// (`position="start"` at the very top, or an engine without scroll anchoring), puts the first message in view back
-	// where it was. The arithmetic is in ../../utils/message-scroller.ts.
+	// where it was. The arithmetic is in ./logic.ts.
 	import { computed, effect, onMounted, signal, untrack } from '@meekojs/meeko'
 
 	import type { MessageScrollerJumpOptions, MessageScrollerSnippets, UIMessageScrollerProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { messageScrollerArrived, messageScrollerAtEnd, messageScrollerDistance, messageScrollerEnd, messageScrollerFirstVisible, messageScrollerHighlightTime, messageScrollerRearm, messageScrollerShift, messageScrollerStart, messageScrollerTopMargin } from '../../../utils/message-scroller'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Badge from '../Badge/Index.meeko'
 	import * as IconButton from '../IconButton/Index.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
+	import { messageScrollerArrived, messageScrollerAtEnd, messageScrollerDistance, messageScrollerEnd, messageScrollerFirstVisible, messageScrollerHighlightTime, messageScrollerRearm, messageScrollerShift, messageScrollerStart, messageScrollerTopMargin } from './logic'
 
 	const { items, by, label, labelledBy, position, maxHeight, loading, busy, hasMore, counter = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UIMessageScrollerProps<Item>>()
 

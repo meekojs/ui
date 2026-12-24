@@ -2,7 +2,7 @@
 	// <UITrace>: the steps of a process as a timeline, an <ol> because the order matters. Each step has a marker (the spinner of
 	// a running step, the check or the cross of a finished one, a dot of a waiting one, or the icon of its own), a title, a
 	// description and a line that joins it to the next. The status is also text, hidden, after the title, and the running step has
-	// `aria-current="step"`; a hidden `role="status"` summarizes the process when it changes (../../utils/trace.ts), not each
+	// `aria-current="step"`; a hidden `role="status"` summarizes the process when it changes (./logic.ts), not each
 	// line. A step with `detail` folds: its title is the summary of a native <details>, which opens with the keyboard and without
 	// JavaScript. A step with a destination has a link in its title (a button of the icon beside the details, if it folds), and an
 	// `openable` one has a button that emits `open`.
@@ -11,14 +11,14 @@
 	import type { UILinkTarget } from '../../../types/navigation'
 	import type { TraceSnippets, UITraceItem, UITraceProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { traceIconPath, traceIcons, traceStatusText, traceSummary } from '../../../utils/trace'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
+	import { traceIconPath, traceIcons, traceStatusText, traceSummary } from './logic'
 
 	const { items, label, labelledBy, announce = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UITraceProps>()
 

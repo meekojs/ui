@@ -3,8 +3,8 @@
 	// lands; the width, the margins and the header of the page belong to what goes inside.
 	import type { UIPageProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { defaultMainId } from '../../../utils/skip-target'
+	import { defaultMainId } from '../../../lib/navigation/skip-target'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const { as = 'main', id = defaultMainId, fill = false, ui: ownUi, class: ownClass, ...rest } = defineProps<UIPageProps>()
 

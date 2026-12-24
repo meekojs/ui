@@ -1,6 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIColor, UIElevation, UIRadius, UISize } from '../../../utils/look'
+import type { UIColor, UIElevation, UIRadius, UISize } from '../../../lib/theme/look'
 
 /** Tratamiento visual de un conmutador: los de un botón. */
 export type UIToggleVariant = 'solid' | 'soft' | 'surface' | 'outline' | 'subtle' | 'ghost' | 'link'

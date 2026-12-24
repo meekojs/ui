@@ -8,7 +8,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { compile } from 'tailwindcss'
 
-import { fromOklch } from '../dist/color/index.js'
+import { fromOklch } from '../dist/module/color.js'
 import { contrast, toHex, toOklch } from './helpers/color.mjs'
 import { sheetRules, styleAt, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent } from './helpers/ui-source.mjs'
@@ -328,7 +328,7 @@ test('what must differ from a surface does not rest on --ui-color-control, which
 test('nothing mentions the removed --meeko-ui-* variables', async () => {
 	for (const [name, css] of await componentSheets()) assert.doesNotMatch(css, /--meeko-ui-/, name)
 	assert.doesNotMatch(paletteCss + tokensCss, /--meeko-ui-/)
-	const source = await readFile(new URL('../src/app/utils/modal-dialog.ts', import.meta.url), 'utf8')
+	const source = await readFile(new URL('../src/app/lib/overlay/modal-dialog.ts', import.meta.url), 'utf8')
 	assert.doesNotMatch(source, /--meeko-ui-/)
 })
 
@@ -598,7 +598,7 @@ test('the name of each font carries the hash of its content, which is what lets 
 			.update(await readFile(new URL(`fonts/${name}`, styles)))
 			.digest('hex')
 			.slice(0, 8)
-		assert.match(name, new RegExp(`-${hash}\\.woff2$`), 'rename the font with the new hash and update fonts.css and src/module.ts')
+		assert.match(name, new RegExp(`-${hash}\\.woff2$`), 'rename the font with the new hash and update fonts.css and src/module/ui.ts')
 	}
 })
 

@@ -1,7 +1,7 @@
 /*
  * A modal <dialog> as large as the window and with no paint of its own, which holds the highlight and the panel. The
  * highlight is an empty box over the target whose shadow darkens everything around it, so it is both the hole and the
- * overlay. utils/tour.ts gives the place of both. They only travel from one step to the next (`data-moving`): the first
+ * overlay. ./logic.ts gives the place of both. They only travel from one step to the next (`data-moving`): the first
  * place, a scroll and a resize are not animated.
  */
 @import '../../../styles/shared/dialog.css';

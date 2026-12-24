@@ -6,9 +6,9 @@
 	// form, on a card with `variant="card"`) and the footer below it; the aside comes after it in the document. The look lives in ./style.css.
 	import type { UILayoutAuthProps } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
-	import { uiMessages } from '../../../../utils/messages'
-	import { defaultMainId, warnMissingPage } from '../../../../utils/skip-target'
+	import { defaultMainId, warnMissingPage } from '../../../../lib/navigation/skip-target'
+	import { uiTheme } from '../../../../lib/theme/defaults'
+	import { uiMessages } from '../../../../messages/resolve'
 
 	const { layout = 'centered', asideSide = 'end', variant = 'plain', width, gutter = 'md', align = 'center', mainId = defaultMainId, skipLabel, ui: ownUi, class: ownClass, ...rest } = defineProps<UILayoutAuthProps>()
 

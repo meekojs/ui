@@ -6,8 +6,8 @@
 
 	import type { UIToggleProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { buttonClass, look } from '../../../utils/look'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { buttonClass, look } from '../../../lib/theme/look'
 
 	const { disabled = false, iconOnly, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIToggleProps>()
 

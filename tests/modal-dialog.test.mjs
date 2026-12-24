@@ -2,7 +2,7 @@ import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { mountModalDialog } from '../dist/app/utils/modal-dialog.js'
+import { mountModalDialog } from '../dist/app/lib/overlay/modal-dialog.js'
 
 /** The part of a `<dialog>` that `mountModalDialog` touches: events, attributes, `open` and the modal methods. */
 function fakeDialog() {

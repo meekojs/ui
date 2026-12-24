@@ -3,13 +3,13 @@
 
 	import type { UIAppProps } from './types'
 
-	import { useModalConfirms, useModalHost, useModalManager } from '../../../composables/useModal'
-	import { useToastHost } from '../../../composables/useToast'
-	import { mountToastHost } from '../../../utils/toast-host'
+	import { useModalConfirms, useModalHost, useModalManager } from '../../../lib/overlay/useModal'
+	import { useToastHost } from '../../../lib/overlay/useToast'
 	import * as Toast from '../Toast/Index.meeko'
 	import * as ConfirmInstance from './internal/ConfirmInstance.meeko'
 	import * as ModalInstance from './internal/ModalInstance.meeko'
 	import * as ModalLoader from './internal/ModalLoader.meeko'
+	import { mountToastHost } from './logic'
 
 	const props = defineProps<UIAppProps>()
 

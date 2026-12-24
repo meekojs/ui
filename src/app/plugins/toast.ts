@@ -1,5 +1,5 @@
 import { definePlugin } from '@meekojs/meeko/framework'
 
-import { installToastPlugin } from '../composables/useToast'
+import { installToastPlugin } from '../lib/overlay/useToast'
 
 export default definePlugin((app) => installToastPlugin(app))

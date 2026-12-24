@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { canSubmitComposer, composerFitHeight, composerKeyAction, composerRowLimits } from '../dist/app/utils/composer.js'
+import { canSubmitComposer, composerFitHeight, composerKeyAction, composerRowLimits } from '../dist/app/lib/forms/composer.js'
 
 const enter = { key: 'Enter' }
 

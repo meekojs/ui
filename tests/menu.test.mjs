@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { iconPath, icons } from '../dist/app/utils/icons.js'
+import { iconPath, icons } from '../dist/app/lib/theme/icons.js'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 

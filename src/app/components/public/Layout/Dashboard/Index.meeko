@@ -5,9 +5,9 @@
 	// and `data-meeko-scroll` tells the router so: it goes to the top on navigation and back to its position with the history. The look lives in ./style.css.
 	import type { UILayoutDashboardProps, UILayoutDashboardSnippets } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
-	import { uiMessages } from '../../../../utils/messages'
-	import { defaultMainId, warnMissingPage } from '../../../../utils/skip-target'
+	import { defaultMainId, warnMissingPage } from '../../../../lib/navigation/skip-target'
+	import { uiTheme } from '../../../../lib/theme/defaults'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as Sidebar from '../../Sidebar/Index.meeko'
 	import * as MenuButton from '../internal/MenuButton.meeko'
 

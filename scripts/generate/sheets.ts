@@ -4,7 +4,7 @@ import { root } from './sources.ts'
 
 /**
  * The index of the sheets of the components, `src/app/styles/component-sheets.css`: one `@import` for each
- * `style.css` of `public/`; the one of an optional component comes with its own module. `meeko build` takes out those of the components that the app does not reach (src/used-styles.ts), so
+ * `style.css` of `public/`; the one of an optional component comes with its own module. `meeko build` takes out those of the components that the app does not reach (src/module/used-styles.ts), so
  * each sheet imports the ones of other components that it uses.
  */
 export function componentSheets(): string {

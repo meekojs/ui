@@ -3,11 +3,11 @@
 
 	import type { UITextareaProps } from './types'
 
-	import { useAutoGrow } from '../../../composables/useAutoGrow'
-	import { composerRowLimits } from '../../../utils/composer'
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { look } from '../../../utils/look'
+	import { composerRowLimits } from '../../../lib/forms/composer'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { useAutoGrow } from '../../../lib/forms/useAutoGrow'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
 
 	const { variant, color, size, radius, autoGrow = false, maxRows, invalid, describedBy, field, spellcheck, class: ownClass, ...rest } = defineProps<UITextareaProps>()
 
@@ -16,7 +16,7 @@
 	const model = defineModel<string>({ default: '' })
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
 
 	const area = useElementRef('area')

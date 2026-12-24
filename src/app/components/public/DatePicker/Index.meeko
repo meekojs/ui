@@ -9,11 +9,11 @@
 	import type { PopoverToggleEvent } from '../Popover/types'
 	import type { UIDatePickerProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { icons } from '../../../utils/icons'
-	import { uiMessages } from '../../../utils/messages'
-	import { closePopoverIn } from '../../../utils/popover'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { closePopoverIn } from '../../../lib/overlay/popover'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Calendar from '../Calendar/Index.meeko'
 	import * as DateField from '../DateField/Index.meeko'
@@ -38,7 +38,7 @@
 	const text = uiMessages().datePicker
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
 
 	const box = useElementRef('box')

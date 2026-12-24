@@ -9,7 +9,7 @@
 
 @layer ui.components {
 	/*
-	 * Closed, the UA hides it. Dragging it toward its edge to dismiss it (utils/swipe.ts) writes `translate` and
+	 * Closed, the UA hides it. Dragging it toward its edge to dismiss it (lib/dom/swipe.ts) writes `translate` and
 	 * --ui-swipe, which the backdrop follows, and nothing else.
 	 */
 	.ui-drawer {

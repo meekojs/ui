@@ -1,12 +1,12 @@
 <script lang="ts">
-	// <UIPopover>: content in the top layer, anchored to its trigger. The behavior lives in ../utils/popover.ts and the look in ./style.css.
+	// <UIPopover>: content in the top layer, anchored to its trigger. The behavior lives in lib/overlay/popover.ts and the look in ./style.css.
 	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
 
 	import type { PopoverSnippets, PopoverToggleEvent, UIPopoverProps } from './types'
 
-	import { useOverlayContent } from '../../../composables/useOverlayContent'
-	import { uiTheme } from '../../../utils/defaults'
-	import { createPopover, popoverClasses, withHint } from '../../../utils/popover'
+	import { createPopover, popoverClasses, withHint } from '../../../lib/overlay/popover'
+	import { useOverlayContent } from '../../../lib/overlay/useOverlayContent'
+	import { uiTheme } from '../../../lib/theme/defaults'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
 
 	const props = defineProps<UIPopoverProps>()

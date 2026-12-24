@@ -1,5 +1,5 @@
 /*
- * The shared props of the components, one class for each value: `ui-<prop>-<value>`. `look()` (utils/look.ts) writes
+ * The shared props of the components, one class for each value: `ui-<prop>-<value>`. `look()` (lib/theme/look.ts) writes
  * them from the props. `color` is the only one that is elsewhere: its class declares a tone (../tones.css), and the
  * variant paints with it.
  *

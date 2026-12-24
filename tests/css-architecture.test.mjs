@@ -22,7 +22,7 @@ const kebab = (name) =>
 const sheets = list('app/components/{public,optional}/**/style.css').map((path) => ({ path, name: `ui-${dirname(path).split('/').slice(3).map(kebab).join('-')}`, css: read(path), tree: parseCss(read(path)) }))
 const shared = list('app/styles/shared/*.css').map((path) => ({ path, css: read(path), tree: parseCss(read(path)) }))
 /** What writes the classes: the templates and the code beside them. */
-const templates = list('{app,editor}/{components,utils,plugins}/**/*.{meeko,ts}').map(read).join('\n')
+const templates = list('app/{components,lib,plugins}/**/*.{meeko,ts}').map(read).join('\n')
 
 const atRules = /^@(?:keyframes|property|font-face|supports|media|container|starting-style|layer|scope)\b/
 const isRule = ({ prelude }) => !prelude.startsWith('@')

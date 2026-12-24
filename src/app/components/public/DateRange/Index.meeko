@@ -4,19 +4,19 @@
 	// writes; `change` only carries a complete and valid range. Each field says what is wrong with its own date (half
 	// written, before `min`, after `max`) and the group what is wrong with the range (the order, `maxDays`). While
 	// rendering it never reads the clock: without `today`, the shortcuts wait disabled until mounted, so the server and the
-	// hydration paint the same thing. The logic lives in ../../utils/date-range.ts.
+	// hydration paint the same thing. The logic lives in lib/dates/date-range.ts.
 	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
 
-	import type { DateRangePresetState } from '../../../utils/date-range'
+	import type { DateRangePresetState } from '../../../lib/dates/date-range'
 	import type { PopoverToggleEvent } from '../Popover/types'
 	import type { UIDateRangeProps, UIDateRangeValue } from './types'
 
-	import { createDateRange } from '../../../utils/date-range'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
-	import { closePopoverIn } from '../../../utils/popover'
+	import { createDateRange } from '../../../lib/dates/date-range'
+	import { closePopoverIn } from '../../../lib/overlay/popover'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Calendar from '../Calendar/Index.meeko'
 	import * as DateField from '../DateField/Index.meeko'

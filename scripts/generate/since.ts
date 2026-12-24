@@ -55,7 +55,7 @@ export function entryExports(source: string): string[] {
 	)
 }
 
-/** The named exports of the entries of the package: each `index.ts` and `runtime.ts` of its `exports`. */
+/** The named exports of the entries of the package: the files of its `exports` that are in `src/` itself. A module has only its default. */
 export function exportNames(exports: Readonly<Record<string, unknown>>): string[] {
 	const entries = Object.values(exports).flatMap((target) =>
 		target && typeof target === 'object' && 'types' in target
@@ -66,7 +66,7 @@ export function exportNames(exports: Readonly<Record<string, unknown>>): string[
 				]
 			: [],
 	)
-	return [...new Set(entries.filter((entry) => /(?:^|\/)(?:index|runtime)\.ts$/.test(entry)).flatMap((entry) => entryExports(readText(entry) ?? '')))]
+	return [...new Set(entries.filter((entry) => /^src\/\w+\.ts$/.test(entry)).flatMap((entry) => entryExports(readText(entry) ?? '')))]
 }
 
 const compareVersions = (left: string, right: string): number => {

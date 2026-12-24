@@ -4,7 +4,7 @@
 	// failed, `loading` or `error` takes its place. Without `lazy` and without anything that loads, it is a plain <div>.
 	import type { ElementAttributes, Snippet } from '@meekojs/meeko'
 
-	import { useContentBoundary } from '../../composables/useContentBoundary'
+	import { useContentBoundary } from '../../lib/overlay/useContentBoundary'
 	import * as ContentStatus from './ContentStatus.meeko'
 
 	const {

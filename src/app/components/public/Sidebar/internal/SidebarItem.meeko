@@ -9,9 +9,9 @@
 	import type { PopoverTrigger } from '../../Popover/types'
 	import type { UISidebarItem } from '../types'
 
-	import { iconPath } from '../../../../utils/icons'
-	import { uiMessages } from '../../../../utils/messages'
-	import { isCurrentLink, linkTarget } from '../../../../utils/navigation'
+	import { isCurrentLink, linkTarget } from '../../../../lib/navigation/navigation'
+	import { iconPath } from '../../../../lib/theme/icons'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 
 	const props = defineProps<{

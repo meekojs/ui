@@ -7,7 +7,7 @@
 
 	import type { FieldGroupSnippets, UIFieldGroupProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const { legend, description, hideLegend, columns, layout, gap, divided, disabled, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFieldGroupProps>()
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { themeToggleItems, themeToggleStatus } from '../dist/app/utils/theme-toggle.js'
+import { themeToggleItems, themeToggleStatus } from '../dist/app/components/public/ThemeToggle/logic.js'
 
 /** The state of the core's `useThemeToggle()` that the helpers read. */
 function toggleState(choice) {

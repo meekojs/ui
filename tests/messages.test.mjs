@@ -7,11 +7,11 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
+import { themeToggleGroupLabel, themeToggleItems, themeToggleStatus } from '../dist/app/components/public/ThemeToggle/logic.js'
+import { resolveUIMessages, uiMessages, uiMessagesKey } from '../dist/app/messages/resolve.js'
 import messagesPlugin from '../dist/app/plugins/messages.js'
-import { resolveUIMessages, uiMessages, uiMessagesKey } from '../dist/app/utils/messages.js'
-import { themeToggleGroupLabel, themeToggleItems, themeToggleStatus } from '../dist/app/utils/theme-toggle.js'
 import ui from '../dist/index.js'
-import { validateOptions } from '../dist/options.js'
+import { validateOptions } from '../dist/module/options.js'
 import { meekoCli, tsc, viteRoot } from '../scripts/meeko-package.mjs'
 
 const i18nKey = Symbol.for('meeko.i18n')

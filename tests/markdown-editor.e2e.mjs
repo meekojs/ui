@@ -1,4 +1,4 @@
-// Crepe in Chrome with the recipe of src/editor/crepe.ts: every Markdown fixture comes back byte by
+// Crepe in Chrome with the recipe of src/app/components/optional/MarkdownEditor/internal/crepe.ts: every Markdown fixture comes back byte by
 // byte without an edit, and a real key in the hard blocks (a table with `\|`, a code block with its
 // meta, a GitHub note) changes only that block. A production build of the chunk, with no framework
 // around it: the bytes of the documents are its whole subject. The component is in the dashboard's
@@ -23,7 +23,7 @@ const packageRoot = fileURLToPath(new URL('../', import.meta.url))
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
 
 const harness = `
-import { createMarkdownEditor } from ${JSON.stringify(pathToFileURL(join(packageRoot, 'dist/editor/crepe.js')).pathname.replace(/^\/(?=[A-Za-z]:)/, ''))}
+import { createMarkdownEditor } from ${JSON.stringify(pathToFileURL(join(packageRoot, 'dist/app/components/optional/MarkdownEditor/internal/crepe.js')).pathname.replace(/^\/(?=[A-Za-z]:)/, ''))}
 const texts = new Proxy({}, { get: (_, key) => String(key) })
 let current
 let changes = []
@@ -411,7 +411,7 @@ test('the component: SSR marker, one load, readonly, disabled, a text from outsi
 
 	// A chunk that does not arrive leaves the editor usable, in code mode, and says so.
 	const offline = await browser.newPage()
-	await offline.route(/editor\/crepe/, (route) => route.abort())
+	await offline.route(/MarkdownEditor\/internal\/crepe/, (route) => route.abort())
 	await offline.goto(origin)
 	await offline.getByRole('status').filter({ hasText: 'No se pudo cargar el editor visual' }).waitFor({ timeout: 60_000 })
 	assert.equal(await offline.locator('.ui-markdown-editor').getAttribute('data-mode'), 'code')

@@ -6,11 +6,11 @@
 	import { useId } from '@meekojs/meeko'
 	import { useRoute } from '@meekojs/meeko/framework'
 
-	import type { ActiveCheck } from '../../../../utils/navigation'
+	import type { ActiveCheck } from '../../../../lib/navigation/navigation'
 	import type { UISidebarGroup, UISidebarItem, UISidebarLeaf } from '../types'
 
-	import { iconPath, icons } from '../../../../utils/icons'
-	import { followsLink, isCurrentItem, itemKey } from '../../../../utils/navigation'
+	import { followsLink, isCurrentItem, itemKey } from '../../../../lib/navigation/navigation'
+	import { iconPath, icons } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Popover from '../../Popover/Index.meeko'
 	import * as Tooltip from '../../Tooltip/Index.meeko'

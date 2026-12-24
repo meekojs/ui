@@ -11,10 +11,10 @@ import remarkParse from 'remark-parse'
 import remarkStringify from 'remark-stringify'
 import { unified } from 'unified'
 
-import { resolveUIMessages } from '../dist/app/utils/messages.js'
-import { createMarkdownSplicer, splitMarkdownSource } from '../dist/editor/index.js'
-import editorModule from '../dist/editor/module.js'
+import { resolveUIMessages } from '../dist/app/messages/resolve.js'
+import { createMarkdownSplicer, splitMarkdownSource } from '../dist/editor.js'
 import ui from '../dist/index.js'
+import editorModule from '../dist/module/editor.js'
 import { importMeeko } from '../scripts/meeko-package.mjs'
 import { assertOneBlockChanged, documents, parse } from './helpers/markdown-docs.mjs'
 import { createUIApp } from './helpers/ui-app.mjs'
@@ -24,7 +24,7 @@ const { discoverComponents } = await importMeeko('autoimports/registry.js')
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 
-// The options of the recipe in src/editor/crepe.ts.
+// The options of the recipe in src/app/components/optional/MarkdownEditor/internal/crepe.ts.
 const serializer = unified().use(remarkParse).use(remarkGfm).use(remarkStringify, { bullet: '-', bulletOther: '*', emphasis: '_', strong: '*', fence: '`', fences: true, rule: '-', listItemIndent: 'one', incrementListMarker: true })
 const serialize = (markdown) => serializer.stringify(serializer.parse(markdown))
 
@@ -142,10 +142,10 @@ test('only the chunk of the editor imports Crepe, and only with import() from th
 	const files = (await readdir(dist, { recursive: true })).filter((file) => /\.(?:js|meeko)$/.test(file)).map((file) => file.replaceAll('\\', '/'))
 	const importers = []
 	for (const file of files) if (/from "@(?:milkdown|codemirror|lezer)\/|import "@milkdown\//.test(await readFile(join(dist, file), 'utf8'))) importers.push(file)
-	assert.deepEqual(importers, ['editor/crepe.js'])
-	assert.match(await readFile(join(dist, 'editor/load.js'), 'utf8'), /import\.meta\.env\.SSR \? null : \(\) => import\("\.\/crepe\.js"\)/)
+	assert.deepEqual(importers, ['app/components/optional/MarkdownEditor/internal/crepe.js'])
+	assert.match(await readFile(join(dist, 'app/components/optional/MarkdownEditor/internal/load.js'), 'utf8'), /import\.meta\.env\.SSR \? null : \(\) => import\("\.\/crepe\.js"\)/)
 	assert.doesNotMatch(await readFile(join(dist, 'app/components/optional/MarkdownEditor/Index.meeko'), 'utf8'), /^\s*import (?!type ).*crepe['"]|import\(['"][^'"]*crepe/m)
-	assert.doesNotMatch(await readFile(join(dist, 'editor/index.js'), 'utf8'), /crepe|milkdown/)
+	assert.doesNotMatch(await readFile(join(dist, 'editor.js'), 'utf8'), /crepe|milkdown/)
 })
 
 test('Crepe and what it needs are optional peers, so an app without the editor does not install them', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createToastTimer, toastDefaultDuration, toastDuration, toastLongDuration } from '../dist/app/utils/toast-timer.js'
+import { createToastTimer, toastDefaultDuration, toastDuration, toastLongDuration } from '../dist/app/lib/overlay/toast-timer.js'
 
 /** A page whose visibility the test changes, as the browser does with its tab. */
 function page() {

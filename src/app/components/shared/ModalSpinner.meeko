@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What a modal shows over its backdrop while its content loads. A fast load does not paint it: it comes in after a moment.
-	import { uiMessages } from '../../utils/messages'
+	import { uiMessages } from '../../messages/resolve'
 	import * as Spinner from '../public/Spinner/Index.meeko'
 
 	const props = defineProps<{ delay?: number }>()

@@ -6,7 +6,7 @@
 
 	import type { TooltipSnippets, UITooltipProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 	import * as Popover from '../Popover/Index.meeko'
 
 	const props = defineProps<UITooltipProps>()

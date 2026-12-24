@@ -7,8 +7,8 @@
 
 	import type { BubbleSnippets, UIBubbleProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const { variant, align, collapsible, maxLines, moreLabel, lessLabel, style, ui: ownUi, class: ownClass, ...rest } = defineProps<UIBubbleProps>()
 

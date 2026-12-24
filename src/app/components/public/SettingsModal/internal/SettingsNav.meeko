@@ -5,8 +5,8 @@
 
 	import type { UISettingsGroup, UISettingsSection } from '../types'
 
-	import { iconPath } from '../../../../utils/icons'
-	import { revealCurrentOnChange } from '../../../../utils/navigation'
+	import { revealCurrentOnChange } from '../../../../lib/navigation/navigation'
+	import { iconPath } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 
 	const props = defineProps<{

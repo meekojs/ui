@@ -2,8 +2,8 @@
 	import type { Snippet } from '@meekojs/meeko'
 	import type { TableCellValue, TableColumn, UITableProps } from '@meekojs/ui/runtime'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const props = defineProps<UITableProps<T>>({ layout: 'native', hideHeader: false })
 

@@ -1,6 +1,6 @@
 /*
  * A surface with header, body and footer. A colored one paints its root with its tone and its parts declare the
- * context for the content (utils/look.ts, `surfaceClasses`); `outline`, `glass` and `plain` keep the one around.
+ * context for the content (lib/theme/look.ts, `surfaceClasses`); `outline`, `glass` and `plain` keep the one around.
  * `--card-padding` is the space to the edge, also for a table of the body.
  */
 @import '../../../styles/shared/custom-surface.css';

@@ -4,9 +4,9 @@
 	import type { UILinkTarget } from '../../../types/navigation'
 	import type { UILocaleItem, UILocaleSwitcherProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
-	import { linkTarget } from '../../../utils/navigation'
+	import { linkTarget } from '../../../lib/navigation/navigation'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 
 	const props = defineProps<UILocaleSwitcherProps>()

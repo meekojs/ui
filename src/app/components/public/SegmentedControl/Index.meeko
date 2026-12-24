@@ -6,9 +6,9 @@
 
 	import type { UISegmentedControlProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { look } from '../../../utils/look'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
 
 	const { legend, hideLegend, label, options, name, required, invalid, describedBy, field, size, radius, class: ownClass, ui: ownUi, ...rest } = defineProps<UISegmentedControlProps>()
 

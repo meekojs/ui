@@ -3,11 +3,11 @@
 	// positioning; where that is missing, the link marks itself. A narrow screen scrolls the row sideways.
 	import type { UINavigationTabsItem, UINavigationTabsProps } from './types'
 
-	import { useCurrentPlace } from '../../../composables/useCurrentPlace'
-	import { uiTheme } from '../../../utils/defaults'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
-	import { isCurrentLink, itemKey, linkTarget, revealCurrentOnChange } from '../../../utils/navigation'
+	import { isCurrentLink, itemKey, linkTarget, revealCurrentOnChange } from '../../../lib/navigation/navigation'
+	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 	import * as Badge from '../Badge/Index.meeko'
 

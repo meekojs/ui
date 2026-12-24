@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buttonClass } from '../dist/app/utils/look.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { buttonClass } from '../dist/app/lib/theme/look.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 
 /** The classes of a toggle: those of a button with these axes, plus its own. */

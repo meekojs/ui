@@ -8,11 +8,11 @@
 
 	import type { AvatarSnippets, UIAvatarProps } from './types'
 
-	import { avatarInitials } from '../../../utils/avatar'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { imageFailure } from '../../../utils/image-failure'
-	import { look } from '../../../utils/look'
+	import { imageFailure } from '../../../lib/dom/image-failure'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { look } from '../../../lib/theme/look'
+	import { avatarInitials } from './logic'
 
 	const props = defineProps<UIAvatarProps>()
 

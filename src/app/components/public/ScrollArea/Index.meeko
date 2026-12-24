@@ -6,7 +6,7 @@
 
 	import type { UIScrollAreaProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const { label, orientation, maxHeight, class: ownClass, ...rest } = defineProps<UIScrollAreaProps>()
 

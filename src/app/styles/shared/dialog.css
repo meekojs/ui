@@ -1,12 +1,12 @@
 /*
  * What the modal <dialog>s share. `ui-dialog-lock` locks the page behind; `ui-dialog-page` gives the page the color of
  * what touches its edges; `ui-dialog` is the surface of <UIModal> and <UICommandPalette>, with its place in the stack,
- * its entrance, its backdrop and its exit; `ui-dialog-frozen` is the still copy of utils/frozen-dialog.
+ * its entrance, its backdrop and its exit; `ui-dialog-frozen` is the still copy of lib/overlay/frozen-dialog.ts.
  */
 @layer ui.pieces {
 	/*
 	 * While it is open the page does not scroll, until its exit ends: changing the overflow of the root inside a View
-	 * Transition crashes WebKit 27.2. With the width of the gutter of the scrollbar measured (utils/scrollbar-gutter),
+	 * Transition crashes WebKit 27.2. With the width of the gutter of the scrollbar measured (lib/overlay/scrollbar-gutter.ts),
 	 * the gutter goes back to the viewport and the root takes that width as padding on its side, so the page does not
 	 * move and the dialog and its ::backdrop reach the edge of the window. Without it, as before the hydration, the
 	 * gutter stays. A `:modal` dialog makes the rest of the page inert, but the wheel would still scroll it.

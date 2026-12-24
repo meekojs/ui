@@ -6,8 +6,8 @@
 	import type { UIMenuEntry } from '../../Menu/types'
 	import type { UISidebarAccount, UISidebarAccounts } from '../types'
 
-	import { uiMessages } from '../../../../utils/messages'
-	import { linkTarget } from '../../../../utils/navigation'
+	import { linkTarget } from '../../../../lib/navigation/navigation'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as SidebarIdentity from './SidebarIdentity.meeko'
 
 	const props = defineProps<{

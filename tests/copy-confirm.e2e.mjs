@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { icons } from '../dist/app/utils/icons.js'
+import { icons } from '../dist/app/lib/theme/icons.js'
 import { startDemo } from './helpers/demo.mjs'
 
 /** Collects the errors of a page, which must stay empty. */

@@ -80,7 +80,7 @@ interface ComponentFile {
 
 /**
  * The file of each public component, by name, as the module of UI names them: `Page/Index.meeko` is `UIPage` and
- * `Layout/Default/Index.meeko` is `UILayoutDefault` (see src/component-names.ts).
+ * `Layout/Default/Index.meeko` is `UILayoutDefault` (see src/module/paths.ts).
  */
 export function componentFiles(): ComponentFile[] {
 	return componentFolders

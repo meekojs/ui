@@ -1,6 +1,6 @@
 /*
  * A content in the top layer, anchored to its trigger, and the trigger that <UIPopover> paints. The content is also the
- * one of a tooltip, a hover card and a menu: they write it with `popoverClasses()` (utils/popover.ts). It slides out of
+ * one of a tooltip, a hover card and a menu: they write it with `popoverClasses()` (lib/overlay/popover.ts). It slides out of
  * its trigger from --popover-from, which the placement gives; --popover-offset comes from the script.
  */
 @import '../../../styles/shared/custom-surface.css';
@@ -241,7 +241,7 @@
 
 	/*
 	 * The delays of a tooltip that the browser opens by itself, from `interestfor`: `delay` is for the pointer, and the
-	 * focus does not wait. utils/popover.ts marks the trigger and gives the delays.
+	 * focus does not wait. lib/overlay/popover.ts marks the trigger and gives the delays.
 	 */
 	[data-meeko-popover-interest] {
 		interest-delay-start: var(--popover-delay);

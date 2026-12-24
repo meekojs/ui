@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { areaPath, barGeometry, chartBands, chartBars, chartFormat, chartPoints, chartScale, cursorKey, indexAt, labelHidden, linePath, markerPath, niceStep, pieSlices, scalePercent, sectorPath, sliceAt, stackSeries } from '../dist/app/utils/chart.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { areaPath, barGeometry, chartBands, chartBars, chartFormat, chartPoints, chartScale, cursorKey, indexAt, labelHidden, linePath, markerPath, niceStep, pieSlices, scalePercent, sectorPath, sliceAt, stackSeries } from '../dist/app/lib/data/chart.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

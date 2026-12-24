@@ -3,9 +3,9 @@
 
 	import type { UISliderProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFormControl } from '../../../utils/form-control'
-	import { look } from '../../../utils/look'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
 
 	const { label, showValue, size, invalid, describedBy, field, class: ownClass, style, ui: ownUi, ...rest } = defineProps<UISliderProps>()
 
@@ -27,7 +27,7 @@
 	}
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
 
 	// The filled part of the track, which WebKit and Blink cannot draw without the position.

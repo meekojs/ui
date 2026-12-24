@@ -2,7 +2,7 @@ import { effect } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 
-import { formatMessageTime, messageClock, messageTimeInterval, startMessageClock } from '../dist/app/utils/message-time.js'
+import { formatMessageTime, messageClock, messageTimeInterval, startMessageClock } from '../dist/app/lib/dates/message-time.js'
 import { element } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'

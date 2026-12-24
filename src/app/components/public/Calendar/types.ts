@@ -1,5 +1,5 @@
+import type { CalendarMode, CalendarModel, FirstWeekday } from '../../../lib/dates/calendar'
 import type { UIPartProps } from '../../../types/theme'
-import type { CalendarMode, CalendarModel, FirstWeekday } from '../../../utils/calendar'
 import type { UIDateRangeValue } from '../DateRange/types'
 
 export type { CalendarMode, CalendarModel, FirstWeekday, UIDateRangeValue }

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { hydrateGroup } from './helpers/group-render.mjs'
 
-const composable = JSON.stringify(new URL('../dist/app/composables/useScrolled.js', import.meta.url).href)
+const composable = JSON.stringify(new URL('../dist/app/lib/navigation/useScrolled.js', import.meta.url).href)
 
 /** Hydrates a page that shows `useScrolled(...)` as `data-scrolled` of its <p>, with a sentinel <span> when `target` is given. */
 function page(context, call, { sentinel = false } = {}) {

@@ -16,7 +16,7 @@
 	},
 	"license": "MIT",
 	"sideEffects": [
-		"./dist/editor/crepe.js",
+		"./dist/app/components/optional/MarkdownEditor/internal/crepe.js",
 		"**/*.css",
 		"**/*.meeko"
 	],
@@ -32,12 +32,12 @@
 			"default": "./dist/runtime.js"
 		},
 		"./editor": {
-			"types": "./dist/editor/index.d.ts",
-			"default": "./dist/editor/index.js"
+			"types": "./dist/editor.d.ts",
+			"default": "./dist/editor.js"
 		},
 		"./editor/module": {
-			"types": "./dist/editor/module.d.ts",
-			"default": "./dist/editor/module.js"
+			"types": "./dist/module/editor.d.ts",
+			"default": "./dist/module/editor.js"
 		},
 		"./hues": "./src/app/styles/hues.css",
 		"./tailwind.css": "./src/app/styles/tailwind.css",

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { builtinMessages } from '../dist/app/utils/messages.js'
-import { clampPage, paginationCount, paginationItems } from '../dist/app/utils/pagination.js'
-import { validateOptions } from '../dist/options.js'
+import { clampPage, paginationCount, paginationItems } from '../dist/app/lib/data/pagination.js'
+import { builtinMessages } from '../dist/app/messages/resolve.js'
+import { validateOptions } from '../dist/module/options.js'
 import { renderGroup } from './helpers/group-render.mjs'
 
 test('paginationItems shows every page while they fit, and keeps one length after that', () => {

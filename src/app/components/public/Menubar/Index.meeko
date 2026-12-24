@@ -1,19 +1,19 @@
 <script lang="ts">
 	// <UIMenubar>: the Menubar pattern of the APG. A `role="menubar"` of buttons, each one the `popovertarget` of its list, a
 	// native popover with the `menu` role: the lists open, close and light-dismiss with no script, and the script of
-	// ../../utils/menubar.ts adds the keyboard (a single stop of Tab, the side arrows between menus, the vertical ones inside
+	// ./logic.ts adds the keyboard (a single stop of Tab, the side arrows between menus, the vertical ones inside
 	// a list, typeahead, `Esc`) and the pointer that carries an open menu to its neighbor. The lists are painted by
 	// ./internal/MenubarList.meeko with the look of <UIMenu>; the bar is ./style.css.
 	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
 
-	import type { MenubarContext } from '../../../utils/menubar'
+	import type { MenubarContext } from './logic'
 	import type { MenubarChecked, MenubarRadio, UIMenubarLeaf, UIMenubarProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { menubarChecked, menubarStop, menubarView, mountMenubar, nextMenubarChecked, nextMenubarRadio } from '../../../utils/menubar'
-	import { uiMessages } from '../../../utils/messages'
-	import { popoverClasses } from '../../../utils/popover'
+	import { popoverClasses } from '../../../lib/overlay/popover'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as MenubarList from './internal/MenubarList.meeko'
+	import { menubarChecked, menubarStop, menubarView, mountMenubar, nextMenubarChecked, nextMenubarRadio } from './logic'
 
 	const props = defineProps<UIMenubarProps>()
 

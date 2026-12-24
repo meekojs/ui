@@ -9,8 +9,8 @@
 	import type { ModalDismissReason } from '../Modal/types'
 	import type { UISettingsModalProps, UISettingsModalSnippets, UISettingsSection } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Modal from '../Modal/Index.meeko'
 	import * as SettingsNav from './internal/SettingsNav.meeko'
 

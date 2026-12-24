@@ -2,8 +2,8 @@ import { createRoot } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createToastManager, installToastPlugin, resolveToastMax, toastMax, useToast, useToastHost } from '../dist/app/composables/useToast.js'
-import { resolveUIMessages } from '../dist/app/utils/messages.js'
+import { createToastManager, installToastPlugin, resolveToastMax, toastMax, useToast, useToastHost } from '../dist/app/lib/overlay/useToast.js'
+import { resolveUIMessages } from '../dist/app/messages/resolve.js'
 import { sheetRules } from './helpers/ui-sheets.mjs'
 
 function app(side = 'client') {

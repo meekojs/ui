@@ -1,5 +1,5 @@
+import type { UIColor, UIElevation, UIRadius, UISize, UIVariant } from '../../../lib/theme/look'
 import type { UIActionAppearance, UIAnchorAttributes, UIForwardedAttributes, UILinkTargetProps, UIOptionalRouteTarget, UIRouteResolveProps, UIRouteTarget } from '../../../types/action'
-import type { UIColor, UIElevation, UIRadius, UISize, UIVariant } from '../../../utils/look'
 
 /** Los atributos de {@link UIAnchorAttributes} prohibidos en un `<button>`. */
 type NoAnchorAttributes = { readonly [Name in keyof UIAnchorAttributes]?: never }

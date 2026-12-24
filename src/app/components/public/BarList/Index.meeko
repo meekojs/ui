@@ -8,9 +8,9 @@
 
 	import type { UIBarListProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const { items, label, format, max, color, size, variant, ui: ownUi, class: ownClass, ...rest } = defineProps<UIBarListProps>()
 

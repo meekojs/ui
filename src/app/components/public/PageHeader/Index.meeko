@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { UIPageHeaderProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	// The other attributes (`id`, `data-*`, `lang`…) go to the root.
 	const { title, headingId, description, layout = 'docs', class: ownClass, ui: ownUi, ...rest } = defineProps<UIPageHeaderProps>()

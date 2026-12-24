@@ -2,8 +2,8 @@ import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createPopover, cssTime } from '../dist/app/utils/popover.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { createPopover, cssTime } from '../dist/app/lib/overlay/popover.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

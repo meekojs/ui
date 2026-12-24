@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { acceptsFile, splitFiles } from '../dist/app/utils/file-input.js'
+import { acceptsFile, splitFiles } from '../dist/app/components/public/FileInput/logic.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]

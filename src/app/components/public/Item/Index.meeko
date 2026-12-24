@@ -8,7 +8,7 @@
 	import type { UILinkTarget } from '../../../types/navigation'
 	import type { ItemSnippets, UIItemProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 
 	const { to, params, search, resolve, href, target, rel, download, prefetch, type, title, description, variant, size, orientation, mediaVariant, selected, color, headingLevel, as, ui: ownUi, class: ownClass, ...rest } = defineProps<UIItemProps>()

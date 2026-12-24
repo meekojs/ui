@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { autoFieldControl } from '../dist/app/utils/form-control.js'
+import { autoFieldControl } from '../dist/app/lib/forms/form-control.js'
 import { attribute, renderGroup, tag, tags } from './helpers/group-render.mjs'
 
 test('autoFieldControl follows the type of the value: a number, a boolean, and text for the rest', () => {

@@ -2,9 +2,9 @@
 	// The author, the date and the reading time of an entry of a blog, the ones there are.
 	import type { UIBlogPost } from '../public/Blog/types'
 
-	import { blogDate } from '../../utils/blog'
-	import { fillMessage, uiMessages } from '../../utils/messages'
-	import { linkTarget } from '../../utils/navigation'
+	import { blogDate } from '../../lib/dates/blog'
+	import { linkTarget } from '../../lib/navigation/navigation'
+	import { fillMessage, uiMessages } from '../../messages/resolve'
 	import * as Avatar from '../public/Avatar/Index.meeko'
 	import * as ItemLink from './ItemLink.meeko'
 

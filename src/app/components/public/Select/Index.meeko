@@ -1,19 +1,19 @@
 <script lang="ts" generic="T, Multiple extends boolean = false">
 	// <UISelect>: a combobox that only selects (the pattern of the APG), a button and a list of its own on
 	// <UIPopover>, the same in every browser, with one value or, with `multiple`, several. For a search or an
-	// asynchronous filter, <UICombobox>, whose list, keyboard and look this one shares. The behavior lives in ../utils/select.ts and the look in ./style.css.
+	// asynchronous filter, <UICombobox>, whose list, keyboard and look this one shares. The behavior lives in ./logic.ts and the look in ./style.css.
 	import { computed, onMounted, useId } from '@meekojs/meeko'
 
 	import type { SelectModel, SelectSettings, SelectSnippets, UISelectProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFieldDescription } from '../../../utils/field-context'
-	import { icons } from '../../../utils/icons'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
-	import { createSelect } from '../../../utils/select'
+	import { useFieldDescription } from '../../../lib/forms/field-context'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
+	import { createSelect } from './logic'
 
 	const props = defineProps<UISelectProps<T, Multiple>>()
 

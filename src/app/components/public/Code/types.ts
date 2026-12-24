@@ -1,6 +1,6 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
-import type { UIColor } from '../../../utils/look'
+import type { UIColor } from '../../../lib/theme/look'
 
 /** Tratamiento del código en línea: `soft`, `outline` o `plain`. */
 export type UICodeVariant = 'soft' | 'outline' | 'plain'

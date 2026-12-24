@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIColor, UIRadius, UISize } from '../../../lib/theme/look'
 import type { UIFormField } from '../../../types/forms'
-import type { UIColor, UIRadius, UISize } from '../../../utils/look'
 
 /** Tratamiento visual de un campo: `outline`, `surface`, `soft` o `ghost`. */
 export type UIInputVariant = 'outline' | 'surface' | 'soft' | 'ghost'

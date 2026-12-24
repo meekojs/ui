@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIColor } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 import type { UIIconName } from '../IconButton/types'
 
 /** Presentación de la lista de pasos: `numbered`, `dots`, `timeline` o `list`. */

@@ -3,8 +3,8 @@
 	// reader toggling the <details> (or the browser closing it when another of its `name` opens) updates it.
 	import type { UIDisclosureProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
 	import * as ContentBody from '../../shared/ContentBody.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
 

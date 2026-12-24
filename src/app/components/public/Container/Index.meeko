@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { UIContainerProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	// The other attributes (`id` for an anchor, `aria-labelledby`, `data-*`…) go to the root.
 	const { as = 'div', width, gutter = 'md', center = 'margin', label, class: ownClass, ...rest } = defineProps<UIContainerProps>()

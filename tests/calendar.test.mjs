@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { addMonths, addMonthsToDate, calendarFormats, calendarKeyTarget, chooseDate, clampDate, endOfWeek, firstWeekdayOf, isDateDisabled, isMonth, modelDates, monthWeeks, startOfWeek, weekdayOf } from '../dist/app/utils/calendar.js'
-import { resolveUIMessages } from '../dist/app/utils/messages.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { addMonths, addMonthsToDate, calendarFormats, calendarKeyTarget, chooseDate, clampDate, endOfWeek, firstWeekdayOf, isDateDisabled, isMonth, modelDates, monthWeeks, startOfWeek, weekdayOf } from '../dist/app/lib/dates/calendar.js'
+import { resolveUIMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules } from './helpers/ui-sheets.mjs'
 

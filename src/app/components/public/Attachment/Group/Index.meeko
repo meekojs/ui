@@ -6,9 +6,9 @@
 
 	import type { UIAttachmentGroupProps } from './types'
 
-	import { createFocusKeeper } from '../../../../utils/attachment'
-	import { uiTheme } from '../../../../utils/defaults'
+	import { uiTheme } from '../../../../lib/theme/defaults'
 	import * as ScrollArea from '../../ScrollArea/Index.meeko'
+	import { createFocusKeeper } from '../logic'
 
 	const { layout, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAttachmentGroupProps>()
 

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { icons } from '../dist/app/utils/icons.js'
-import { sparklinePoints, sparklineShape } from '../dist/app/utils/sparkline.js'
-import { statChange, statTone } from '../dist/app/utils/stat.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { sparklinePoints, sparklineShape } from '../dist/app/components/public/Sparkline/logic.js'
+import { statChange, statTone } from '../dist/app/components/public/Stat/logic.js'
+import { icons } from '../dist/app/lib/theme/icons.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 

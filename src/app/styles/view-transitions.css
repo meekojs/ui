@@ -2,7 +2,7 @@
  * The View Transitions of UI: the pseudo-elements of the document (`::view-transition-*`), which no component
  * can reach from its own sheet, and their keyframes. Each component names its elements only during its own type
  * (`html:active-view-transition-type(<type>)`, in its style.css), so a rule here applies to its transition and to no
- * other. With `prefers-reduced-motion: reduce` there is no transition to style: utils/view-transition.ts, and the
+ * other. With `prefers-reduced-motion: reduce` there is no transition to style: lib/dom/view-transition.ts, and the
  * router for `meeko-route`, apply the change without one.
  */
 
@@ -75,7 +75,7 @@ html:active-view-transition-type(ui-theme)::view-transition-group(root) {
 	animation-timing-function: var(--ui-ease-out);
 }
 
-/* <UIToast>: its exit, toward the end of the line, by its button, its timer or a drag (utils/swipe.ts),
+/* <UIToast>: its exit, toward the end of the line, by its button, its timer or a drag (lib/dom/swipe.ts),
    from where the finger let go. Toast/style.css names it by the side it leaves through, only during this type. A toast
    closes by itself at any moment, so its exit must not cost the click that lands on the page. */
 html:active-view-transition-type(ui-toast-close)::view-transition {

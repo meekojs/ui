@@ -5,7 +5,7 @@
 
 	import type { KbdSnippets, UIKbdProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const props = defineProps<UIKbdProps>()
 
