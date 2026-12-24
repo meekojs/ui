@@ -1,0 +1,18 @@
+/*
+ * The title of a box and its description, components/shared/Heading.meeko. The owner sets the size of its title and the
+ * space around them. The headings of a page or of a section are <UIPageHeader> and <UISectionHeader>, with scales of their own.
+ */
+@layer ui.pieces {
+	.ui-heading__title {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-xl);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-heading__description {
+		margin: var(--ui-space-1-5) 0 0;
+		color: var(--ui-foreground-muted);
+		line-height: var(--ui-line-height-normal);
+	}
+}

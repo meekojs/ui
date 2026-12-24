@@ -11,6 +11,7 @@
 
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { uiMessages } from '../../../messages/resolve'
+	import * as Heading from '../../shared/Heading.meeko'
 	import * as Modal from '../Modal/Index.meeko'
 	import * as SettingsNav from './internal/SettingsNav.meeko'
 
@@ -128,17 +129,13 @@
 			bind:class="['ui-settings-modal__panel', theme.ui.panel]"
 		>
 			<div bind:class="['ui-settings-modal__panel-heading', theme.ui.panelHeading]">
-				<h3
+				<Heading
+					as="h3"
+					bind:title="item.label"
 					bind:id="titleId(item)"
-					bind:class="['ui-settings-modal__panel-title', theme.ui.panelTitle]"
-					>{item.label}</h3
-				>
-				<p
-					if="item.description"
-					bind:class="['ui-settings-modal__panel-description', theme.ui.panelDescription]"
-				>
-					{item.description}
-				</p>
+					bind:description="item.description"
+					bind:classes="{ title: ['ui-settings-modal__panel-title', theme.ui.panelTitle], description: ['ui-settings-modal__panel-description', theme.ui.panelDescription] }"
+				/>
 			</div>
 			<render
 				if="contents['section-' + item.value]"

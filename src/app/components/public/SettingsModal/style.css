@@ -2,6 +2,7 @@
  * A <UIModal> of a fixed size, so that it does not jump from one section to the next, with the navigation beside the
  * section. Its rows are those of <UISidebar>. On a phone the navigation is a row that scrolls sideways over the section.
  */
+@import '../../../styles/shared/heading.css';
 @import '../../../styles/shared/row.css';
 @import '../Modal/style.css';
 
@@ -73,15 +74,7 @@
 		margin-block-end: var(--ui-space-5);
 	}
 	.ui-settings-modal__panel-title {
-		margin: 0;
-		font-weight: var(--ui-font-weight-semibold);
 		font-size: var(--ui-font-size-lg);
-		line-height: var(--ui-line-height-snug);
-	}
-	.ui-settings-modal__panel-description {
-		margin: var(--ui-space-1) 0 0;
-		color: var(--ui-foreground-muted);
-		line-height: var(--ui-line-height-normal);
 	}
 
 	@media (width < 40rem) {

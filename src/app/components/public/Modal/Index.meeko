@@ -9,6 +9,7 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
+	import * as Heading from '../../shared/Heading.meeko'
 	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as ModalSpinner from '../../shared/ModalSpinner.meeko'
 	import { useModalVeil } from './logic'
@@ -147,18 +148,13 @@
 	>
 		<div bind:class="['ui-modal__heading', { 'ui-modal__heading--alone': !snippets.default, 'ui-modal__heading--closable': props.closeButton !== false }, theme.ui.heading]">
 			<div>
-				<h2
+				<Heading
+					bind:title="props.title"
 					bind:id="id + '-title'"
-					bind:class="['ui-modal__title', theme.ui.title]"
-					>{props.title}</h2
-				>
-				<p
-					if="props.description"
-					bind:class="['ui-modal__description', theme.ui.description]"
-					bind:id="id + '-description'"
-				>
-					{props.description}
-				</p>
+					bind:description="props.description"
+					bind:descriptionId="id + '-description'"
+					bind:classes="{ title: ['ui-modal__title', theme.ui.title], description: ['ui-modal__description', theme.ui.description] }"
+				/>
 			</div>
 		</div>
 		<div
