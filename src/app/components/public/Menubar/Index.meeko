@@ -113,7 +113,7 @@
 				bind:aria-controls="view.list.id"
 				bind:aria-expanded="opened.value.includes(view.list.id) ? 'true' : 'false'"
 				bind:tabindex="ready.value ? (view.index === stop.value ? '0' : '-1') : undefined"
-				bind:class="['ui-menubar__trigger ui-focus-ring', theme.ui.trigger]"
+				bind:class="['ui-menubar__trigger ui-trigger ui-focus-ring', theme.ui.trigger]"
 				>{view.menu.label}</button
 			><MenubarList
 				bind:list="view.list"
