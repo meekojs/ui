@@ -2726,7 +2726,8 @@
 			"variables": [
 				{"name":"--ui-menu-font-size","default":"inherit"},
 				{"name":"--ui-menu-gap","default":"var(--ui-space-2)"},
-				{"name":"--ui-menu-icon-color","default":"inherit"}
+				{"name":"--ui-menu-icon-color","default":"inherit"},
+				{"name":"--ui-menu-min-width","default":"var(--ui-page-aside-width)"}
 			]
 		},
 		"UIMenubar": {
@@ -2806,7 +2807,11 @@
 				{"name":"status","class":"ui-message__status"},
 				{"name":"actions","class":"ui-message__actions"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-message-scroller-gap","default":"var(--ui-space-4)"},
+				{"name":"--ui-message-scroller-padding","default":"var(--ui-space-4)"},
+				{"name":"--ui-message-scroller-padding-inline","default":"var(--ui-message-scroller-padding)"}
+			]
 		},
 		"UIMessageScroller": {
 			"group": "conversation",
@@ -4535,7 +4540,9 @@
 				{"name":"base","class":"ui-popover--role-tooltip"},
 				{"name":"trigger","class":"ui-tooltip__trigger"}
 			],
-			"variables": []
+			"variables": [
+				{"name":"--ui-tooltip-max-width","default":"18rem"}
+			]
 		},
 		"UITour": {
 			"group": "feedback",
