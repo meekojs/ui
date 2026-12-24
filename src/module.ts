@@ -10,6 +10,7 @@ import type { UIOptions } from './options'
 
 import { indexComponentNames } from './component-names'
 import { normalizeDefaults } from './defaults'
+import { resolveFonts } from './fonts'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
 import { hasSource, sourceDir } from './source'
 import { hasTailwind, importsTailwind, sheetPath, tailwindPlugins } from './styles'
@@ -23,28 +24,6 @@ declare module '@meekojs/meeko/framework' {
 
 /** Tailwind CSS and its editor extension, Tailwind CSS IntelliSense, which names the language of its stylesheets `tailwindcss`. */
 const tailwindClassProvider: ClassProvider = { name: 'Tailwind CSS', vscode: ['bradlc.vscode-tailwindcss'], languages: ['tailwindcss'] }
-
-/**
- * The fonts that `fonts.css` declares. The first 8 hex digits of the SHA-256 of each file are in its name, and
- * `fonts.css` names it too: a new font is a new URL. Only the Latin subset of the interface font is preloaded; the rest loads when a page uses it.
- */
-const fonts = [
-	{ file: 'geist-sans-variable-3626eba5.woff2', preload: false },
-	{ file: 'geist-sans-cyrillic-ext-wght-2317fa4b.woff2', preload: false },
-	{ file: 'geist-sans-cyrillic-wght-68944396.woff2', preload: false },
-	{ file: 'geist-sans-vietnamese-wght-8fa40e5d.woff2', preload: false },
-	{ file: 'geist-sans-latin-ext-wght-824f485b.woff2', preload: false },
-	{ file: 'geist-sans-latin-wght-19f9c925.woff2', preload: true },
-	{ file: 'geist-mono-variable-5d93ee62.woff2', preload: false },
-	{ file: 'geist-mono-cyrillic-ext-wght-cd880099.woff2', preload: false },
-	{ file: 'geist-mono-cyrillic-wght-4866787f.woff2', preload: false },
-	{ file: 'geist-mono-symbols2-wght-5bb66d83.woff2', preload: false },
-	{ file: 'geist-mono-vietnamese-wght-d39b6088.woff2', preload: false },
-	{ file: 'geist-mono-latin-ext-wght-1a189eb9.woff2', preload: false },
-	{ file: 'geist-mono-latin-wght-684ad5b5.woff2', preload: false },
-] as const
-/** A path of its own: a module's public file that collides with an app's `public/` breaks `meeko build`. */
-const fontPath = (file: string) => `_meeko-ui/fonts/${file}`
 
 export default defineMeekoModule<UIOptions>({
 	meta: {
@@ -87,10 +66,12 @@ export default defineMeekoModule<UIOptions>({
 		for (const name of stylesheets) meeko.addStylesheet(styles(name))
 		const isStylesheet = (file: string, name: string) => sheetPath(file) === sheetPath(fileURLToPath(styles(name)))
 		// With CORS: fonts always load with it, and a document with an opaque origin, such as a sandboxed preview, is another origin.
-		// Immutable: the hash in its name changes with its content, so the browser keeps it for a year. Meeko before 1.13 ignores the option.
-		for (const { file } of fonts) meeko.addPublicFile(fontPath(file), () => readFile(new URL(`../src/app/styles/fonts/${file}`, import.meta.url)), { headers: { 'Access-Control-Allow-Origin': '*' }, immutable: true })
-		meeko.addHead({ link: fonts.filter(({ preload }) => preload).map(({ file }) => ({ rel: 'preload', href: `/${fontPath(file)}`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' })) })
-		const customTokens = tokenStyles(options.tokens)
+		// Immutable: its path changes with its content, so the browser keeps it for a year. Meeko before 1.13 ignores the option.
+		const fonts = resolveFonts(options, meeko.rootDir)
+		for (const { path, file } of fonts.files) meeko.addPublicFile(path, () => readFile(file), { headers: { 'Access-Control-Allow-Origin': '*' }, immutable: true })
+		const preloads = fonts.files.filter(({ preload }) => preload)
+		if (preloads.length) meeko.addHead({ link: preloads.map(({ path }) => ({ rel: 'preload', href: `/${path}`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' })) })
+		const customTokens = fonts.css + tokenStyles(options.tokens)
 		// After the tokens of UI, and before the sheet of the app, whose rules win over both.
 		if (customTokens)
 			meeko.addVitePlugin({

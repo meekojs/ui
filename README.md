@@ -34,6 +34,14 @@ El aspecto se elige con `variant` y `color`, más `size` y `radius` donde aplica
 2. **Un componente:** su familia de variables (`--ui-card-title-size`).
 3. **Una parte:** su clase (`.ui-card__title`), o la prop `ui` en una instancia: `<UICard bind:ui="{ title: 'pricing-title' }">`. `class` llega a la raíz.
 
+**Otra fuente:** instala su paquete de [Fontsource](https://fontsource.org), que tiene las de Google Fonts, y nómbralo en `ui.fonts`:
+
+```ts
+ui: { fonts: { sans: '@fontsource-variable/open-sans', mono: '@fontsource-variable/jetbrains-mono' } }
+```
+
+El módulo la declara, la sirve desde tu web y precarga sólo el alfabeto principal de `sans`. `display` cambia la de los títulos de marca.
+
 Los estilos de UI van en capas CSS por debajo de los tuyos: cualquier regla de tu hoja gana, sin `!important`.
 
 ## Con Tailwind

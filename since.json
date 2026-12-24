@@ -12,7 +12,7 @@
 		"2.1.0": ["ModalParam","ModalParamOptions","UIErrorsForm","UIFieldGroupLayout","UIFormErrorsProps","UISettingsGroup","UISettingsModalProps","UISettingsModalSnippets","UISettingsSection","UITourCloseReason","UITourItem","UITourProps","UITourSnippets","useModalParam"],
 		"2.2.0": ["FileRejection","PopoverSlots","RadioGroupSnippets","RejectedFile","UIFieldWidth","UIFileInputProps"],
 		"2.4.0": ["UIBarListColor","UIBarListItem","UIBarListProps","UIBarListSize","UIBarListVariant","UIColorInputProps","UIColorSwatch"],
-		"unreleased": ["UIComponentDefaults","UIPartProps","UIParts"]
+		"unreleased": ["UIComponentDefaults","UIFonts","UIPartProps","UIParts"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
