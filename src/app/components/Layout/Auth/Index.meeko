@@ -42,7 +42,7 @@
 
 <template>
 	<div
-		bind:class="['ui-component ui-layout-auth', variant === 'card' && 'ui-surface-neutral', theme.ui.base, theme.class]"
+		bind:class="['ui-component ui-layout-auth ui-page-shell', variant === 'card' && 'ui-surface-neutral', theme.ui.base, theme.class]"
 		bind="rest"
 	>
 		<a
@@ -51,7 +51,7 @@
 		>
 			{skipLabel ?? text.skip}
 		</a>
-		<div bind:class="['ui-layout-auth__body', split() && `ui-layout-auth__body--layout-split ui-layout-auth__body--aside-side-${asideSide}`, theme.ui.body]">
+		<div bind:class="['ui-layout-auth__body ui-page-shell-body', split() && `ui-layout-auth__body--layout-split ui-layout-auth__body--aside-side-${asideSide}`, theme.ui.body]">
 			<div bind:class="['ui-layout-auth__column', `ui-container--gutter-${gutter}`, theme.ui.column]">
 				<div
 					if:when="snippets.header"

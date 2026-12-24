@@ -1,3 +1,5 @@
+@import '../../styles/shared/stretched-link.css';
+
 /*
  * A row of content. With a destination, the link (or the button) of the title stretches over the whole row, so the row
  * is one target; what comes after it in the document and is positioned stays clickable above it. A group takes its
@@ -105,7 +107,7 @@
 	.ui-item--size-lg > .ui-item__content > .ui-item__header > .ui-item__title {
 		font-weight: var(--ui-font-weight-semibold);
 	}
-	/* The link or the button of the title, without the look of one: it is the row, which its `::after` covers. */
+	/* The link or the button of the title, without the look of one: it is the row, which it covers (`ui-stretched-link`). */
 	.ui-item__link {
 		cursor: pointer;
 		margin: 0;
@@ -113,22 +115,6 @@
 		text-align: start;
 		text-decoration-line: none;
 		text-decoration-color: currentColor;
-
-		&::after {
-			position: absolute;
-			inset: 0;
-			border-radius: inherit;
-			content: '';
-		}
-		&:focus-visible {
-			outline-style: none;
-		}
-		/* The ring is drawn on the row and inside it, where a list clips it. */
-		&:focus-visible::after {
-			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
-			outline-offset: calc(var(--ui-focus-ring-width) * -1);
-			box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
-		}
 	}
 	/* Beside the title and under the stretched link: the row stays one target. */
 	.ui-item__meta {

@@ -1,0 +1,23 @@
+/*
+ * The link or the button that is its whole box: its `::after` covers the nearest positioned ancestor, whose corners it
+ * takes. What comes after it in the document and is positioned stays clickable above it. The ring of the focus is drawn
+ * on that box and inside it, where a list clips an outer one, as `ui-focus-ring--inset` does (focus-ring.css).
+ */
+@layer ui.pieces {
+	.ui-stretched-link {
+		&::after {
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			content: '';
+		}
+		&:focus-visible {
+			outline-style: none;
+		}
+		&:focus-visible::after {
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: calc(var(--ui-focus-ring-width) * -1);
+			box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
+		}
+	}
+}

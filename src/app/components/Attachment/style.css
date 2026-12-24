@@ -1,7 +1,9 @@
+@import '../../styles/shared/stretched-link.css';
+
 /*
  * A file or an image that goes with a message, as a row (a medium, the name with its metadata and the actions) or as a
  * card (the thumbnail above). With a destination or with `openable`, the name is a link or a button stretched over the
- * whole box (its `::after`), and the actions, which come after it, stay clickable above it. The state of the file paints
+ * whole box (`ui-stretched-link`), and the actions, which come after it, stay clickable above it. The state of the file paints
  * its status line and, in error, its border.
  */
 @layer ui.components {
@@ -86,22 +88,6 @@
 		color: inherit;
 		text-decoration-line: none;
 		text-decoration-color: currentColor;
-
-		&::after {
-			position: absolute;
-			inset: 0;
-			border-radius: inherit;
-			content: '';
-		}
-		&:focus-visible {
-			outline-style: none;
-		}
-		/* The ring is drawn on the box and inside it, where a list clips it. */
-		&:focus-visible::after {
-			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
-			outline-offset: calc(var(--ui-focus-ring-width) * -1);
-			box-shadow: inset 0 0 0 var(--ui-focus-halo-spread-inset) var(--ui-focus-halo-color);
-		}
 	}
 	.ui-attachment__meta {
 		display: flex;

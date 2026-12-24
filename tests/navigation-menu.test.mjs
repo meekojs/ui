@@ -79,8 +79,7 @@ test('UINavigationMenu is a nav with a list: links of the first level work as th
 test('the entries of a panel are rows of UIItem with a title that is a link, its description and its icon', { timeout: 30_000 }, async (context) => {
 	const html = await renderGroup(context, components, '<UINavigationMenu bind:items="items" />', { script })
 	const link = tag(html, /^<a href="\/components"/)
-	assert.ok(classes(link).includes('ui-item__link'), 'the link is stretched over the row')
-	assert.equal(styleOf(await sheetRules('components/Item/style.css'), '.ui-item__link::after').position, 'absolute')
+	assert.deepEqual(classes(link), ['ui-item__link', 'ui-stretched-link'], 'the link is stretched over the row')
 	assert.match(html, /<a href="\/components"[^>]*>Componentes<\/a><\/p><p[^>]*>Con teclado y sin JavaScript\.<\/p>/)
 	assert.match(html, /<svg[^>]*><path d="M2 2h4">/, 'the icon in the medium of the row')
 	const themes = tag(html, /^<a href="\/themes"/)
