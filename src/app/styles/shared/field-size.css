@@ -1,9 +1,21 @@
-/* The text and the padding of each size of a field and of the group that wraps one; a field adds its height from the size. */
+/*
+ * What a field and the group that wraps one share: the box, and the text and the padding of each size. Their colors are in
+ * their own sheets, over the ones of the variant.
+ */
 @layer ui.pieces {
 	:where(.ui-input, .ui-input-group) {
 		--_field-font: var(--ui-input-font-size);
 		--_field-inset: var(--ui-space-3);
 		--_field-pad: var(--ui-space-1-5);
+		transition: background-color var(--ui-duration-fast) ease;
+		box-sizing: border-box;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		width: 100%;
+		min-height: var(--_size-height);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--_field-font);
+		font-family: var(--ui-font-sans);
 
 		/* The two small ones take the text of a button and a thinner padding, to stay as tall as their token. */
 		&.ui-size-xs {
@@ -22,6 +34,12 @@
 		&.ui-size-xl {
 			--_field-font: var(--ui-control-font-size-xl);
 			--_field-inset: var(--ui-space-5);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:where(.ui-input, .ui-input-group) {
+			transition: none;
 		}
 	}
 }

@@ -1,9 +1,10 @@
 /*
  * A row that is pressed whole, with what it holds side by side: a link of a side navigation, an account, a conversation.
  * Its background marks the pointer, the panel it has open and that it is the current one. `ui-row--nav` is the one of a
- * list of links: muted until it is pointed at, and with the accent when it is the current page. On an element that does
- * nothing it only lays out. The owner says its size, and may set `--_row-color`, `--_row-current` (the background of the
- * current one) and `--_row-current-color`.
+ * list of links: muted until it is pointed at, and with the accent when it is the current page; `ui-row--bar`, the one of
+ * the bar of a site, as tall as a button. On an element that does nothing it only lays out. `ui-row-title` names a group
+ * of rows. The owner says its size, and may set `--_row-color`, `--_row-current` (the background of the current one) and
+ * `--_row-current-color`.
  */
 @layer ui.pieces {
 	.ui-row {
@@ -57,6 +58,29 @@
 		@media (pointer: coarse) {
 			min-height: var(--ui-control-height-lg);
 		}
+	}
+
+	.ui-row--bar {
+		--_row-color: var(--ui-foreground-muted);
+		--_row-current: var(--ui-selected);
+		padding: var(--ui-control-padding-md);
+		min-width: auto;
+		min-height: var(--ui-control-height-md);
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		white-space: nowrap;
+	}
+
+	.ui-row-title {
+		margin: 0;
+		padding: var(--ui-space-1) var(--ui-space-2);
+		overflow: hidden;
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+		line-height: var(--ui-line-height-normal);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

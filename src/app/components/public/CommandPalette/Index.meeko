@@ -97,7 +97,7 @@
 				bind:aria-activedescendant="palette.activeId.value"
 				bind:class="['ui-command-palette__input', theme.ui.input]" /><button
 				type="button"
-				bind:class="['ui-command-palette__close ui-focus-ring', theme.ui.close]"
+				bind:class="['ui-command-palette__close ui-icon-action ui-focus-ring', theme.ui.close]"
 				bind:aria-label="props.closeLabel ?? text.close"
 				on:click="palette.hide"
 				><kbd aria-hidden="true">Esc</kbd><Icon name="close" /></button></div

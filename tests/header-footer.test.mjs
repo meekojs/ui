@@ -31,7 +31,7 @@ test('UIFooter bounds the text of a column, keeps the icon of a link on its base
 
 test('the sheet of UIHeader leaves a gap for the icon of a link, under the utilities of the app', async () => {
 	const rules = await sheetRules('components/public/Header/style.css')
-	assert.equal(styleOf(rules, '.ui-header__link').gap, 'var(--ui-space-2)')
+	assert.equal(styleOf(await sheetRules('styles/shared/row.css'), '.ui-row').gap, 'var(--ui-space-2)')
 	assert.ok(underApp(rules))
 })
 

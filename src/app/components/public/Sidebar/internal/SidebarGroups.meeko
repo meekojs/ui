@@ -66,7 +66,7 @@
 		<p
 			if="group.title !== undefined"
 			bind:id="titleId(index)"
-			bind:class="['ui-sidebar__group-title', props.rail && 'ui-sr-only', props.ui?.groupTitle]"
+			bind:class="['ui-sidebar__group-title ui-row-title', props.rail && 'ui-sr-only', props.ui?.groupTitle]"
 		>
 			{group.title}
 		</p>
@@ -121,7 +121,7 @@
 					</snippet>
 					<p
 						aria-hidden="true"
-						bind:class="['ui-sidebar__flyout-title', props.ui?.flyoutTitle]"
+						bind:class="['ui-sidebar__flyout-title ui-row-title', props.ui?.flyoutTitle]"
 					>
 						{item.label}
 					</p>

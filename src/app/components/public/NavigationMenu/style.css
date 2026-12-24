@@ -29,14 +29,7 @@
 	/* A link or a button of the bar: the same box, so they sit side by side. */
 	.ui-navigation-menu__link,
 	.ui-navigation-menu__trigger {
-		--_row-color: var(--ui-foreground-muted);
-		--_row-current: var(--ui-selected);
 		gap: var(--ui-space-1);
-		padding: var(--ui-control-padding-md);
-		min-height: var(--ui-control-height-md);
-		font-weight: var(--ui-control-font-weight);
-		font-size: var(--ui-control-font-size);
-		white-space: nowrap;
 	}
 	/* It reads as current when its panel holds the current page. */
 	.ui-navigation-menu__item:has([aria-current]) > .ui-navigation-menu__trigger {

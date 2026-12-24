@@ -24,6 +24,8 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 | `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
+Un componente no vuelve a escribir lo que ya hace otro. Si existe, lo usa; si pesa demasiado, se separa su base. Si se repiten el HTML y el aspecto, la pieza es un componente de `shared/`; si sólo el aspecto, una clase de `styles/shared/`. Quien usa una pieza decide su sitio (posición, espacio, borde), no su aspecto. Un `<div>` que sólo coloca es de su componente. `tests/css-reuse.test.mjs` falla si dos hojas repiten un bloque.
+
 Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. La lógica sigue la misma regla: nace en el `logic.ts` de su componente y pasa a `lib/` cuando la necesita otro. Una pieza de CSS, igual: nace en el `style.css` de su componente y pasa a `styles/shared/`. `tests/component-folders.test.mjs` falla si no se cumple.
 
 ### Quién importa a quién
@@ -96,7 +98,7 @@ Un botón de sólo icono dentro de un componente es `shared/IconAction.meeko`: `
 
 Quién es una cuenta o una persona (imagen, nombre y segunda línea) es `shared/Identity.meeko`; el dueño pinta la fila y pasa las clases de sus partes en `classes`.
 
-Una fila que se pulsa entera (un enlace lateral, una cuenta, una conversación) lleva la clase `ui-row` (`styles/shared/row.css`), y además `ui-row--nav` si es de una lista de enlaces. Es sólo CSS porque puede ser un `<a>`, un `<button>`, un `<summary>` o un `<div>`.
+Una fila que se pulsa entera (un enlace lateral, una cuenta, una conversación) lleva la clase `ui-row` (`styles/shared/row.css`), y además `ui-row--nav` si es de una lista de enlaces o `ui-row--bar` si es de la barra de un sitio; el título de un grupo es `ui-row-title`, y la lista que se desplaza, `ui-scroll-list`. Es sólo CSS porque puede ser un `<a>`, un `<button>`, un `<summary>` o un `<div>`.
 
 El título de una caja y su descripción son `shared/Heading.meeko`: el dueño fija el tamaño del título y el espacio de alrededor.
 
@@ -111,7 +113,7 @@ Los componentes pintan sus iconos con `shared/Icon.meeko` y el nombre: `<Icon na
 ## Pruebas
 
 - Leen `dist/`: ejecuta antes `bun run build`. Después, `bun test tests/<archivo>.test.mjs --timeout 120000` (sin él, Bun corta cada prueba a los 5 s). Se escriben con `node:test` y también pasan con `node --test`, que es como las ejecuta `core-main.yml`. Ejecuta sólo las afectadas por el cambio.
-- Al tocar una hoja, incluye `tests/tokens.test.mjs`, `tests/css-architecture.test.mjs` y `tests/css-usage.test.mjs`: recorren todos los componentes. El último falla con lo que sobra: una hoja que nadie carga, una clase que nadie escribe, un valor que la prop no tiene, y un `@keyframes`, una variable o un `@import` sin uso. Una clase pensada para la app, que ningún componente escribe, va en su lista `ofTheApp`. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
+- Al tocar una hoja, incluye `tests/tokens.test.mjs`, `tests/css-architecture.test.mjs`, `tests/css-usage.test.mjs` y `tests/css-reuse.test.mjs`: recorren todos los componentes. `css-usage` falla con lo que sobra: una hoja que nadie carga, una clase que nadie escribe, un valor que la prop no tiene, y un `@keyframes`, una variable o un `@import` sin uso. Una clase pensada para la app, que ningún componente escribe, va en su lista `ofTheApp`. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
 - Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
 - Las que abren también Firefox y WebKit van juntas en un fragmento, el único que los instala en la CI; en local se omiten los que falten.

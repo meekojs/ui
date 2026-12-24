@@ -1,6 +1,7 @@
 @import '../../../styles/shared/brand.css';
 @import '../../../styles/shared/clear-of-header.css';
 @import '../../../styles/shared/icon-action.css';
+@import '../../../styles/shared/row.css';
 @import '../Container/style.css';
 
 /*
@@ -42,35 +43,6 @@
 		min-width: 0;
 		overflow-x: auto;
 		scrollbar-width: none;
-	}
-
-	/* A link of the bar and of its menu; the gap separates its icon from its text. */
-	.ui-header__link {
-		display: flex;
-		align-items: center;
-		gap: var(--ui-space-2);
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		border-radius: var(--ui-radius-md);
-		padding: var(--ui-control-padding-md);
-		min-height: var(--ui-control-height-md);
-		color: var(--ui-foreground-muted);
-		font-weight: var(--ui-control-font-weight);
-		font-size: var(--ui-control-font-size);
-		text-decoration: none currentcolor;
-		white-space: nowrap;
-
-		@media (hover: hover) {
-			&:hover {
-				background-color: var(--ui-hover);
-				color: var(--ui-foreground);
-			}
-		}
-		&[aria-current] {
-			background-color: var(--ui-selected);
-			color: var(--ui-foreground);
-		}
 	}
 
 	.ui-header__actions {
@@ -116,12 +88,6 @@
 		}
 		.ui-header__toggle {
 			display: inline-flex;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-header__link.ui-header__link {
-			transition: none;
 		}
 	}
 }

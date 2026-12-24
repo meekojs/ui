@@ -12,7 +12,7 @@
 	import type { TraceSnippets, UITraceItem, UITraceProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { buttonClass, look } from '../../../lib/theme/look'
+	import { quietIconButtonClass } from '../../../lib/theme/look'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
@@ -35,7 +35,7 @@
 	const text = uiMessages().trace
 
 	/** The button that opens the destination of a step that folds: the look of a small <UIIconButton>, without its tooltip. */
-	const opener = `${buttonClass} ui-button--icon ui-trace__opener ${look({}, undefined, { variant: 'ghost', color: 'neutral', size: 'xs', radius: 'md' })}`
+	const opener = `${quietIconButtonClass('xs')} ui-trace__opener`
 
 	/** The tone of the marker of each status; a pending step and one without status are neutral. */
 	const tones = { running: 'ui-tone-primary', done: 'ui-tone-success', error: 'ui-tone-danger' } as const

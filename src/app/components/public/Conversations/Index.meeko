@@ -100,7 +100,7 @@
 			if="shown.value.length > 0"
 			bind:aria-label="label ?? text.label"
 			bind:aria-busy="loading ? 'true' : undefined"
-			bind:class="['ui-conversations__list', theme.ui.list]"
+			bind:class="['ui-conversations__list ui-scroll-list', theme.ui.list]"
 			on:click="follow"
 		>
 			<li
@@ -152,7 +152,7 @@
 			else-if="loading"
 			role="status"
 			bind:aria-label="messages.feedback.loading"
-			bind:class="['ui-conversations__list', theme.ui.list]"
+			bind:class="['ui-conversations__list ui-scroll-list', theme.ui.list]"
 		>
 			<div
 				each:of="loadingRows"

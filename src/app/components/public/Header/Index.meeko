@@ -128,7 +128,7 @@
 					each:key="itemKey(item, itemIndex)"
 					bind:link="linkTarget(item)"
 					bind:current="isCurrentLink(item, current) ? 'page' : undefined"
-					bind:class="['ui-header__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
+					bind:class="['ui-header__link ui-row ui-row--bar ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					><render
 						if="snippets.icon && item.icon"
 						snippet="snippets.icon"

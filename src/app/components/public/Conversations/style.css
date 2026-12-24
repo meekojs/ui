@@ -1,4 +1,5 @@
 @import '../../../styles/shared/row.css';
+@import '../../../styles/shared/scroll-list.css';
 
 /*
  * A search field that stays and a list that scrolls, whose rows are as dense as a chat needs: two lines, the name with the
@@ -23,17 +24,8 @@
 		padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-1);
 	}
 	.ui-conversations__list {
-		display: flex;
 		flex: 1;
-		flex-direction: column;
-		gap: var(--ui-space-0-5);
-		margin: 0;
 		padding: var(--ui-space-2);
-		min-height: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		list-style: none;
 	}
 	/* A long list does not paint the rows out of sight; the size is the one of a row. */
 	.ui-conversations__item {

@@ -134,7 +134,7 @@ test('xs and sm read the text of a field from tokens that a coarse pointer raise
 })
 
 test('each size fits its line, padding and border in the height of its token, the one of a button of that size', () => {
-	const field = styleOf(input, '.ui-input')
+	const field = { ...styleOf(fieldSize, ':where(.ui-input, .ui-input-group)'), ...styleOf(input, '.ui-input') }
 	assert.deepEqual([field['min-height'], field.padding, field['font-size']], ['var(--_size-height)', 'var(--_field-pad) var(--_field-inset)', 'var(--_field-font)'])
 	const sizeOf = (size) => ({ ...styleOf(fieldSize, ':where(.ui-input, .ui-input-group)'), ...(size === 'md' ? {} : styleOf(fieldSize, `:where(.ui-input, .ui-input-group).ui-size-${size}`)) })
 	const pads = { xs: '0-5', sm: '0-5', md: '1-5', lg: '1-5', xl: '1-5' }
