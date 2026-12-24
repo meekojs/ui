@@ -10,7 +10,7 @@ import { validateOptions } from '../dist/module/options.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
 import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
-import { readComponent, relink } from './helpers/ui-source.mjs'
+import { relink, sourcesWithImports } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
 
@@ -28,8 +28,7 @@ async function render(context, template, { messages } = {}) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	await write('Icon', await readComponent('Icon'))
-	await write('Input', await readComponent('Input'))
+	for (const [name, source] of await sourcesWithImports(['Input'])) await write(name, source)
 	await write('Page', `<script lang="ts">import { signal } from "@meekojs/meeko"; import * as UIInput from "./Input.meeko"</script><template>${template}</template>`)
 	const page = await import(pathToFileURL(`${directory}/Page.ts`).href)
 	return createRoot(() => {
@@ -70,7 +69,7 @@ test('UIInput type="password" reveal adds a button that does not submit, named b
 	// The field leaves room at its end for the button, a square as tall as the field.
 	assert.equal(styleOf(sheet, '.ui-input__box > .ui-input')['padding-inline-end'], 'var(--_size-height)')
 	assert.equal(styleOf(sheet, '.ui-input__toggle').width, 'var(--_size-height)')
-	assert.equal(styleOf(sheet, '.ui-input__toggle[data-waiting]').visibility, 'hidden')
+	assert.equal(styleOf(await sheetRules('styles/shared/icon-action.css'), '.ui-icon-action[data-waiting]').visibility, 'hidden')
 	const button = element(html, 'button')
 	assert.equal(button.attributes.type, 'button')
 	// The label already says what it does («Mostrar» / «Ocultar»): `aria-pressed` on top would read «Ocultar contraseña, pulsado».

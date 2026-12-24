@@ -11,6 +11,7 @@
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Popover from '../Popover/Index.meeko'
 	import { createSelect } from './logic'
 
@@ -161,17 +162,14 @@
 					></template
 				></div
 			></Popover
-		><button
+		><IconAction
 			if="select.showClear.value"
-			type="button"
-			data-meeko-select-clear
-			bind:class="['ui-select__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
-			bind:aria-label="props.clearLabel ?? text.clear"
+			icon="close"
+			bind:label="props.clearLabel ?? text.clear"
+			bind:size="iconSize.value"
+			bind:class="['ui-select__clear ui-listbox__clear ui-focus-ring--inset', theme.ui.clear]"
 			on:click="select.clear"
-			><Icon
-				bind:size="iconSize.value"
-				name="close" /></button
-		><input
+		/><input
 			each:of="select.hiddenValues.value"
 			each:as="value"
 			type="hidden"

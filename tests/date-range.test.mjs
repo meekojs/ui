@@ -255,7 +255,7 @@ test('UIDateRange renders on the server without reading the clock: a named group
 	assert.equal(attribute(trigger, 'aria-label'), 'Elegir periodo')
 	assert.equal(attribute(trigger, 'aria-haspopup'), 'dialog')
 	assert.match(trigger, /\sdata-waiting/, 'it waits for the script')
-	assert.equal(styleOf(await sheetRules('components/public/Input/style.css'), '.ui-input__toggle[data-waiting]').visibility, 'hidden')
+	assert.equal(styleOf(await sheetRules('styles/shared/icon-action.css'), '.ui-icon-action[data-waiting]').visibility, 'hidden')
 	assert.equal(attribute(tags(html, /role="dialog"/)[0], 'aria-label'), 'Calendario del periodo')
 	assert.equal(tags(html, /role="grid"/).length, 2)
 	assert.equal(attribute(tags(html, /role="grid"/)[0], 'aria-multiselectable'), 'true')

@@ -2,7 +2,7 @@
 	import type { Snippet } from '@meekojs/meeko'
 
 	import { uiMessages } from '../../messages/resolve'
-	import * as Icon from './Icon.meeko'
+	import * as IconAction from './IconAction.meeko'
 
 	/** What goes inside the box of <UIAlert> and <UIToast>, which own the box itself: its place, its role and how it leaves. */
 	const props = defineProps<{
@@ -66,14 +66,12 @@
 			<render snippet="props.actions" />
 		</div>
 	</div>
-	<button
+	<IconAction
 		if="props.dismiss"
-		type="button"
+		icon="close"
 		data-ui-message-dismiss
-		bind:class="'ui-focus-ring ' + part('dismiss', 'ui-notice__dismiss', true)"
-		bind:aria-label="props.closeLabel ?? text.close"
+		bind:label="props.closeLabel ?? text.close"
+		bind:class="part('dismiss', 'ui-notice__dismiss', true)"
 		on:click="() => emit('dismiss')"
-	>
-		<Icon name="close" />
-	</button>
+	/>
 </template>

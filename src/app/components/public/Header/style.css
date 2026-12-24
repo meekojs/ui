@@ -1,5 +1,6 @@
 @import '../../../styles/shared/brand.css';
 @import '../../../styles/shared/clear-of-header.css';
+@import '../../../styles/shared/icon-action.css';
 @import '../Container/style.css';
 
 /*
@@ -81,22 +82,9 @@
 	}
 
 	.ui-header__toggle {
+		--_action-color: var(--ui-foreground);
 		display: none;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
 		border: var(--ui-border-width) solid var(--ui-border);
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		width: var(--ui-control-height-md);
-		height: var(--ui-control-height-md);
-		color: var(--ui-foreground);
-
-		@media (hover: hover) {
-			&:hover {
-				background-color: var(--ui-hover);
-			}
-		}
 	}
 
 	/* A popover as wide as the screen, under the bar, with a border only at its bottom. */

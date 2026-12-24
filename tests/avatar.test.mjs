@@ -11,7 +11,7 @@ import { validateDefaults } from '../dist/module/defaults.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
 import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
-import { readComponent, relink } from './helpers/ui-source.mjs'
+import { relink, sourcesWithImports } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
 
@@ -29,7 +29,7 @@ async function render(context, template, { defaults } = {}) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	for (const name of ['Avatar', 'Icon']) await write(name, await readComponent(name))
+	for (const [name, source] of await sourcesWithImports(['Avatar'])) await write(name, source)
 	await write('Page', `<script lang="ts">import * as UIAvatar from "./Avatar.meeko"</script><template>${template}</template>`)
 	const page = await import(pathToFileURL(`${directory}/Page.ts`).href)
 	return createRoot(() => {

@@ -139,7 +139,7 @@ test('SSR: class goes to the input and ui to the slots', async (context) => {
 
 test('each button is as tall as the control of its size minus a margin, and the icons of the two smallest are small', async (context) => {
 	assert.equal(styleOf(sheet, '.ui-number-input')['--_step'], 'calc(var(--_size-height) - var(--ui-space-2))')
-	assert.equal(styleOf(sheet, '.ui-number-input__button').height, 'var(--_step)')
+	assert.equal(styleOf(sheet, '.ui-number-input__button')['--_action-size'], 'var(--_step)')
 	for (const [size, small] of Object.entries({ xs: true, sm: true, md: false, lg: false, xl: false })) {
 		const html = await page(context, `<Component size="${size}" />`)
 		// The field and the box of the buttons carry the size, the one of <UIInput>.

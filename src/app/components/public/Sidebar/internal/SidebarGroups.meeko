@@ -12,6 +12,7 @@
 	import { followsLink, isCurrentItem, itemKey } from '../../../../lib/navigation/navigation'
 	import { itemIcon } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
+	import * as IconAction from '../../../shared/IconAction.meeko'
 	import * as Popover from '../../Popover/Index.meeko'
 	import * as Tooltip from '../../Tooltip/Index.meeko'
 	import * as SidebarItem from './SidebarItem.meeko'
@@ -161,18 +162,14 @@
 									/>
 								</snippet>
 							</SidebarItem>
-							<button
+							<IconAction
 								if="child.action"
-								type="button"
-								bind:aria-label="child.action!.label"
-								bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
+								size="sm"
+								bind:icon="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
+								bind:label="child.action!.label"
+								bind:class="['ui-sidebar__action', props.ui?.action]"
 								on:click="() => act(child)"
-							>
-								<Icon
-									size="sm"
-									bind:name="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
-								/>
-							</button>
+							/>
 						</li>
 					</ul>
 				</Popover>
@@ -249,18 +246,14 @@
 									/>
 								</snippet>
 							</SidebarItem>
-							<button
+							<IconAction
 								if="child.action"
-								type="button"
-								bind:aria-label="child.action!.label"
-								bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
+								size="sm"
+								bind:icon="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
+								bind:label="child.action!.label"
+								bind:class="['ui-sidebar__action', props.ui?.action]"
 								on:click="() => act(child)"
-							>
-								<Icon
-									size="sm"
-									bind:name="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
-								/>
-							</button>
+							/>
 						</li>
 					</ul>
 				</details>
@@ -331,18 +324,14 @@
 						/>
 					</snippet>
 				</SidebarItem>
-				<button
+				<IconAction
 					if="!item.children && item.action && !props.rail"
-					type="button"
-					bind:aria-label="item.action!.label"
-					bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
+					size="sm"
+					bind:icon="itemIcon(item.action!.icon, 'UISidebar') ?? ''"
+					bind:label="item.action!.label"
+					bind:class="['ui-sidebar__action', props.ui?.action]"
 					on:click="() => act(item)"
-				>
-					<Icon
-						size="sm"
-						bind:name="itemIcon(item.action!.icon, 'UISidebar') ?? ''"
-					/>
-				</button>
+				/>
 			</li>
 		</ul>
 	</div>

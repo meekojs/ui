@@ -48,7 +48,6 @@ test('header: the bar and its menu paint the surface of their context, and only 
 	assert.equal(styleOf(header, '.ui-header__bar').height, 'var(--ui-header-height)')
 	assert.equal(styleOf(header, '.ui-header').position, undefined)
 	assert.equal(styleOf(header, '.ui-header--sticky').position, 'sticky')
-	assert.equal(hover(header, '.ui-header__toggle:hover')[0], 'var(--ui-hover)')
 })
 
 test('a brand that yields drops its name on a phone', async () => {

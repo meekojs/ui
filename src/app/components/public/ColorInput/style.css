@@ -1,4 +1,6 @@
 /* A color: swatches to choose from, and the native picker with its value in a box like a field. */
+@import '../../../styles/shared/icon-action.css';
+
 @layer ui.components {
 	.ui-color-input {
 		display: flex;
@@ -151,30 +153,12 @@
 		}
 	}
 	.ui-color-input__clear {
-		display: inline-flex;
-		justify-content: center;
-		align-items: center;
+		--_action-hover: transparent;
 		align-self: stretch;
-		transition: color var(--ui-duration-fast) ease;
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: 0;
 		aspect-ratio: 1;
-		color: var(--ui-foreground-muted);
-
-		&:disabled {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
+		width: auto;
+		height: auto;
 	}
-	@media (hover: hover) {
-		.ui-color-input__clear:not(:disabled):hover {
-			color: var(--ui-foreground);
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.ui-color-input__swatch,
 		.ui-color-input__custom,

@@ -48,7 +48,7 @@ test('after hydration a field describes its control, the combobox arrow toggles 
 	assert.equal(await city.getAttribute('aria-expanded'), 'true')
 	await arrow.click()
 	assert.equal(await city.getAttribute('aria-expanded'), 'false')
-	const clear = tab.locator('[data-meeko-select-clear]')
+	const clear = tab.locator('.ui-listbox__clear')
 	const [clearBox, arrowBox] = await Promise.all([clear.boundingBox(), arrow.boundingBox()])
 	assert.ok(clearBox && arrowBox && clearBox.x + clearBox.width <= arrowBox.x + 1, 'the clear button sits before the arrow, not over it')
 	await city.focus()

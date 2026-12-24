@@ -13,7 +13,7 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
-	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 
 	const { variant, color, size, radius, invalid, describedBy, field, spellcheck, reveal, showLabel, hideLabel, class: ownClass, type = 'text', ...rest } = defineProps<UIInputProps>()
 
@@ -69,13 +69,12 @@
 			bind:aria-invalid="control.ariaInvalid.value"
 			bind:aria-describedby="control.describedBy.value"
 			bind:class="inputClass.value"
-			bind="rest" /><button
-			type="button"
-			class="ui-input__toggle ui-focus-ring ui-focus-ring--inset"
+			bind="rest" /><IconAction
+			class="ui-input__toggle ui-focus-ring--inset"
+			bind:icon="shown.value ? 'eyeOff' : 'eye'"
+			bind:label="toggleLabel.value"
 			bind:data-waiting="ready.value ? undefined : ''"
-			bind:aria-label="toggleLabel.value"
 			bind:aria-controls="control.id.value"
 			bind:disabled="rest.disabled"
 			on:click="toggle"
-			><Icon bind:name="shown.value ? 'eyeOff' : 'eye'" /></button
-	></span></template>
+	/></span></template>

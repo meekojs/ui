@@ -1,5 +1,6 @@
 /* A number field, a `ui-input`, with its two buttons laid over its end, or one at each side of the number. */
 @import '../Input/style.css';
+@import '../../../styles/shared/icon-action.css';
 
 @layer ui.components {
 	.ui-number-input {
@@ -27,37 +28,9 @@
 		inset-inline-end: var(--ui-space-1);
 	}
 	.ui-number-input__button {
-		display: inline-flex;
-		flex: none;
-		justify-content: center;
-		align-items: center;
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
-		border: 0;
+		--_action-size: var(--_step);
+		--_action-hover: var(--ui-control-active);
 		border-radius: var(--ui-radius-sm);
-		background-color: transparent;
-		padding: 0;
-		width: var(--_step);
-		height: var(--_step);
-		color: var(--ui-foreground-muted);
-
-		&:disabled {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-		/* Until hydration they could do nothing: they wait without moving anything. */
-		&[data-waiting] {
-			visibility: hidden;
-		}
-	}
-
-	@media (hover: hover) {
-		.ui-number-input__button:not(:disabled):hover {
-			background-color: var(--ui-control-active);
-			color: var(--ui-foreground);
-		}
 	}
 
 	/* The stepper spans the field and lets the pointer through, so that only the buttons catch it. */
@@ -73,12 +46,6 @@
 		}
 		.ui-number-input__button {
 			pointer-events: auto;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-number-input__button {
-			transition: none;
 		}
 	}
 }

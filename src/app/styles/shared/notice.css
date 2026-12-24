@@ -1,4 +1,6 @@
 /* The box of a message, <UIAlert> and <UIToast>: its icon, text, actions and close button. */
+@import './icon-action.css';
+
 @layer ui.pieces {
 	.ui-notice {
 		display: flex;
@@ -63,27 +65,11 @@
 
 	/* A square as tall as a control, centered on the first line: its margins take what it is taller than the line. */
 	.ui-notice__dismiss {
-		display: inline-flex;
-		flex: none;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
+		--_action-color: currentColor;
+		--_action-hover: var(--_dismiss-hover, var(--ui-hover));
+		--_action-hover-color: var(--_dismiss-hover-color, var(--ui-foreground));
 		margin-inline-start: auto;
 		margin-block: calc((var(--ui-font-size-md) * var(--ui-line-height-normal) - var(--ui-control-height-md)) / 2);
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		width: var(--ui-control-height-md);
-		height: var(--ui-control-height-md);
-		color: inherit;
-	}
-
-	@media (hover: hover) {
-		.ui-notice__dismiss:hover {
-			/* The context of the button: the fallbacks resolve here, not on the box. */
-			background-color: var(--_dismiss-hover, var(--ui-hover));
-			color: var(--_dismiss-hover-color, var(--ui-foreground));
-		}
 	}
 }
 

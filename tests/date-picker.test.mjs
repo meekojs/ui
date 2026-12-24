@@ -29,7 +29,7 @@ test('SSR: <UIDatePicker> is a date field of segments with a button that waits i
 	assert.equal(attribute(button, 'aria-haspopup'), 'dialog')
 	assert.equal(attribute(button, 'aria-expanded'), 'false')
 	assert.match(button, /\sdata-waiting/, 'it waits for the script')
-	assert.equal(styleOf(await sheetRules('components/public/Input/style.css'), '.ui-input__toggle[data-waiting]').visibility, 'hidden')
+	assert.equal(styleOf(await sheetRules('styles/shared/icon-action.css'), '.ui-icon-action[data-waiting]').visibility, 'hidden')
 	assert.doesNotMatch(attribute(button, 'class'), /pointer-coarse:hidden/, 'a phone has the button too')
 	assert.equal(attribute(button, 'popovertarget'), attribute(button, 'aria-controls'))
 
