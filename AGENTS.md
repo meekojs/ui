@@ -24,7 +24,11 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 | `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
-Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. La lógica sigue la misma regla: nace en el `logic.ts` de su componente y pasa a `lib/` cuando la necesita otro. ESLint y `tests/component-folders.test.mjs` fallan si no se cumple.
+Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. La lógica sigue la misma regla: nace en el `logic.ts` de su componente y pasa a `lib/` cuando la necesita otro. Una pieza de CSS, igual: nace en el `style.css` de su componente y pasa a `styles/shared/`. `tests/component-folders.test.mjs` falla si no se cumple.
+
+### Quién importa a quién
+
+Los componentes usan `lib/`, `messages/` y `types/`, y nunca al revés: de un componente, esas carpetas sólo toman tipos. `src/app` no importa Node, `src/module/` ni las entradas del paquete; `src/module/` sólo toma de la app mensajes y tipos; nadie importa `optional/`, salvo su entrada, ni un `info.ts`. Son reglas de `eslint.config.ts`, y `tests/import-rules.test.mjs` comprueba que cada una sigue fallando cuando debe.
 
 ### Añadir un componente
 
@@ -94,7 +98,7 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 ## Pruebas
 
 - Leen `dist/`: ejecuta antes `bun run build`. Después, `bun test tests/<archivo>.test.mjs --timeout 120000` (sin él, Bun corta cada prueba a los 5 s). Se escriben con `node:test` y también pasan con `node --test`, que es como las ejecuta `core-main.yml`. Ejecuta sólo las afectadas por el cambio.
-- Al tocar una hoja, incluye `tests/tokens.test.mjs` y `tests/css-architecture.test.mjs`: recorren todos los componentes. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
+- Al tocar una hoja, incluye `tests/tokens.test.mjs`, `tests/css-architecture.test.mjs` y `tests/css-usage.test.mjs`: recorren todos los componentes. El último falla con lo que sobra: una hoja que nadie carga, una clase que nadie escribe, un valor que la prop no tiene, y un `@keyframes`, una variable o un `@import` sin uso. Una clase pensada para la app, que ningún componente escribe, va en su lista `ofTheApp`. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
 - Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
 - Las que abren también Firefox y WebKit van juntas en un fragmento, el único que los instala en la CI; en local se omiten los que falten.

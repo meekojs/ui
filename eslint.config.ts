@@ -1,6 +1,53 @@
 import { defineEslint } from '@meekojs/eslint-plugin'
 import globals from 'globals'
 
+/** A pattern of `no-restricted-imports`: `allowTypeImports` lets the types through. */
+type ImportPattern = { message: string; allowTypeImports?: boolean } & ({ group: string[] } | { regex: string })
+
+/** What no source of the package can import, with what its folder adds: a rule of ESLint replaces the previous one for a file, it does not add to it. */
+const restrictedImports = (...patterns: ImportPattern[]): [severity: 'error', options: { patterns: ImportPattern[] }] => [
+	'error',
+	{
+		patterns: [
+			{
+				group: ['./*.js', './**/*.js', '../*.js', '../**/*.js'],
+				message: 'Use extensionless relative imports in TypeScript source; the build adds ESM extensions.',
+			},
+			{
+				group: ['@meekojs/ui', '@meekojs/ui/*'],
+				message: 'The package does not import itself: use the relative path.',
+			},
+			{
+				// `./internal/` and `../internal/` (`Blog/Posts` with `Blog/internal`) are of the own family.
+				regex: '^\\.{1,2}/.*\\w/internal/',
+				message: 'What is in internal/ belongs to its component. If another one needs it, move it to components/shared/.',
+			},
+			{
+				regex: '^\\.\\./.*\\w/logic$',
+				message: 'logic.ts belongs to its component. If another one needs it, move it to app/lib/.',
+			},
+			{
+				// `../../info`, the type of all of them, is the one that an info.ts imports.
+				regex: '^\\.{1,2}/(?:.*\\w/)?info$',
+				message: 'info.ts is only for `bun run generate`: it is not published.',
+			},
+			...patterns,
+		],
+	},
+]
+
+/** What runs in the browser and in SSR cannot import. */
+const appImports: ImportPattern[] = [
+	{
+		regex: '^node:|^(?:\\.\\./)+(?:module/|(?:index|runtime|editor)$)',
+		message: 'src/app runs in the browser: src/module is for Node, and the entries of the package only export.',
+	},
+	{
+		regex: '/optional/',
+		message: 'An optional component has its own module and its own dependencies: nothing else can import it.',
+	},
+]
+
 export default defineEslint(
 	{
 		unusedImports: true,
@@ -63,26 +110,34 @@ export default defineEslint(
 		files: ['src/**/*.{ts,meeko}'],
 		rules: {
 			'meeko/ui-color-tokens': 'error',
-			'no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						{
-							group: ['./*.js', './**/*.js', '../*.js', '../**/*.js'],
-							message: 'Use extensionless relative imports in TypeScript source; the build adds ESM extensions.',
-						},
-						{
-							// `./internal/` and `../internal/` (`Blog/Posts` with `Blog/internal`) are of the own family.
-							regex: '^\\.{1,2}/.*\\w/internal/',
-							message: 'What is in internal/ belongs to its component. If another one needs it, move it to components/shared/.',
-						},
-						{
-							regex: '^\\.\\./.*\\w/logic$',
-							message: 'logic.ts belongs to its component. If another one needs it, move it to app/lib/.',
-						},
-					],
-				},
-			],
+			'no-restricted-imports': restrictedImports(),
+		},
+	},
+	{
+		name: 'meeko-ui/app',
+		files: ['src/app/**/*.{ts,meeko}'],
+		rules: { 'no-restricted-imports': restrictedImports(...appImports) },
+	},
+	{
+		// The components use these folders, not the other way round.
+		name: 'meeko-ui/below-components',
+		files: ['src/app/{lib,messages,types}/**/*.ts'],
+		rules: {
+			'no-restricted-imports': restrictedImports(...appImports, {
+				regex: '/components/',
+				allowTypeImports: true,
+				message: 'The components use this folder, not the other way round: only their types can be imported here.',
+			}),
+		},
+	},
+	{
+		name: 'meeko-ui/module',
+		files: ['src/module/**/*.ts'],
+		rules: {
+			'no-restricted-imports': restrictedImports({
+				regex: '/app/(?!messages/|types/)',
+				message: 'The module runs in Node, when it reads meeko.config.ts: from the app it only takes messages and types.',
+			}),
 		},
 	},
 	{
