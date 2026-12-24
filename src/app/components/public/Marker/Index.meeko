@@ -31,33 +31,33 @@
 		bind="rest"
 	>
 		<span
-			if:when="snippets.icon"
+			if="snippets.icon"
 			aria-hidden="true"
 			bind:class="['ui-marker__icon', theme.ui.icon]"
 		>
 			<render snippet="snippets.icon" />
 		</span>
 		<span
-			if:when="!snippets.icon && path.value"
+			if="!snippets.icon && path.value"
 			aria-hidden="true"
 			bind:class="['ui-marker__icon', theme.ui.icon]"
 		>
 			<svg viewBox="0 0 16 16"><path bind:d="path.value" /></svg>
 		</span>
 		<span bind:class="['ui-marker__label', theme.ui.label]"
-			><template if:when="!snippets.default">{label}</template
+			><template if="!snippets.default">{label}</template
 			><render
-				if:when="snippets.default"
+				if="snippets.default"
 				snippet="snippets.default"
 		/></span>
 		<span
-			if:when="indicator === 'dots'"
+			if="indicator === 'dots'"
 			aria-hidden="true"
 			bind:class="['ui-marker__dots', theme.ui.dots]"
 			><span /><span /><span
 		/></span>
 		<Spinner
-			if:when="indicator === 'spinner'"
+			if="indicator === 'spinner'"
 			decorative
 			size="sm"
 		/>

@@ -63,7 +63,7 @@
 		bind:instance="entry"
 	/>
 	<ModalLoader
-		if:when="loader.value"
+		if="loader.value"
 		on:gone="() => (loader.value = false)"
 	/>
 	<div

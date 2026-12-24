@@ -27,11 +27,11 @@
 		bind:class="classes.value"
 	>
 		<span
-			if:when="labeled.value"
+			if="labeled.value"
 			bind:class="['ui-separator__label', theme.ui.label]"
-			><template if:when="!snippets.default">{props.label}</template
+			><template if="!snippets.default">{props.label}</template
 			><render
-				if:when="snippets.default"
+				if="snippets.default"
 				snippet="snippets.default"
 		/></span>
 	</div>

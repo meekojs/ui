@@ -25,7 +25,7 @@
 	<span bind:class="['ui-sidebar__identity-text', props.rail && 'ui-sr-only', props.ui?.identityText]">
 		<span bind:class="['ui-sidebar__identity-name', props.ui?.identityName]">{props.name}</span>
 		<span
-			if:when="props.description"
+			if="props.description"
 			bind:class="['ui-sidebar__identity-description', props.ui?.identityDescription]"
 			>{props.description}</span
 		>

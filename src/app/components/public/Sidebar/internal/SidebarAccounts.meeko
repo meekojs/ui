@@ -47,7 +47,7 @@
 
 <template>
 	<SidebarIdentity
-		if:when="current.value"
+		if="current.value"
 		square
 		bind:name="current.value?.label ?? ''"
 		bind:description="current.value?.description"

@@ -61,23 +61,23 @@
 		bind="rest"
 		on:click="(event) => emit('click', event)"
 		><span
-			if:when="snippets.start"
+			if="snippets.start"
 			bind:class="['ui-text-link__start', theme.ui.start]"
 			><render snippet="snippets.start" /></span
 		><render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 		/><span
-			if:when="snippets.end"
+			if="snippets.end"
 			bind:class="['ui-text-link__end', theme.ui.end]"
 			><render snippet="snippets.end" /></span
 		><Icon
-			if:when="isExternal.value"
+			if="isExternal.value"
 			size="text"
 			bind:path="icons.external"
 			bind:class="['ui-text-link__icon', theme.ui.icon].filter(Boolean).join(' ')"
 		/><span
-			if:when="isExternal.value"
+			if="isExternal.value"
 			class="ui-sr-only"
 			>{notice.value}</span
 		></component

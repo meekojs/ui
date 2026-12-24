@@ -118,7 +118,7 @@
 <template>
 	<div
 		ref:element
-		if:when="visible.value"
+		if="visible.value"
 		bind:class="['ui-component ui-toast ui-notice', hosted.value ? 'ui-toast--hosted' : 'ui-toast--alone', paint.value.root, theme.ui.base]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:popover="hosted.value ? undefined : 'manual'"

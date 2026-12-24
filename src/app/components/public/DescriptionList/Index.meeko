@@ -23,7 +23,7 @@
 				>{item.label}</dt
 			>
 			<dd
-				if:when="item.code"
+				if="item.code"
 				bind:class="['ui-description-list__value ui-data-value', theme.ui.value]"
 			>
 				<code
@@ -32,11 +32,11 @@
 					>{item.value}</code
 				>
 			</dd>
-			<template if:when="!item.code">
+			<template if="!item.code">
 				<dd bind:class="['ui-description-list__value ui-data-value', theme.ui.value]">{item.value}</dd>
 			</template>
 			<dd
-				if:when="item.detail"
+				if="item.detail"
 				bind:class="['ui-description-list__detail ui-data-value ui-data-term', theme.ui.detail]"
 			>
 				{item.detail}

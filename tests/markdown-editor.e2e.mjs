@@ -297,7 +297,7 @@ const page = `<script lang="ts">
 
 <template>
 	<UIMarkdownEditor
-		if:when="shown.value"
+		if="shown.value"
 		id="code"
 		label="Contenido"
 		model="text"

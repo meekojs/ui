@@ -51,7 +51,7 @@
 		bind="rest"
 	>
 		<div
-			if:when="snippets.media"
+			if="snippets.media"
 			bind:class="['ui-item__media', theme.ui.media]"
 		>
 			<render snippet="snippets.media" />
@@ -63,72 +63,72 @@
 					bind:class="['ui-item__title', theme.ui.title]"
 				>
 					<ItemLink
-						if:when="linked.value"
+						if="linked.value"
 						bind:link="link.value"
 						bind:current="selected ? 'true' : undefined"
 						bind:class="['ui-item__link ui-stretched-link', theme.ui.link].filter(Boolean).join(' ')"
 					>
 						<render
-							if:when="snippets.title"
+							if="snippets.title"
 							snippet="snippets.title"
 						/>
-						<template if:when="!snippets.title">{title}</template>
+						<template if="!snippets.title">{title}</template>
 					</ItemLink>
 					<button
-						if:when="pressable.value"
+						if="pressable.value"
 						type="button"
 						bind:aria-pressed="pressed.value"
 						bind:class="['ui-item__link ui-stretched-link', theme.ui.link]"
 						on:click="(event) => emit('click', event)"
 					>
 						<render
-							if:when="snippets.title"
+							if="snippets.title"
 							snippet="snippets.title"
 						/>
-						<template if:when="!snippets.title">{title}</template>
+						<template if="!snippets.title">{title}</template>
 					</button>
-					<template if:when="!linked.value && !pressable.value">
+					<template if="!linked.value && !pressable.value">
 						<render
-							if:when="snippets.title"
+							if="snippets.title"
 							snippet="snippets.title"
 						/>
-						<template if:when="!snippets.title">{title}</template>
+						<template if="!snippets.title">{title}</template>
 					</template>
 				</component>
 				<div
-					if:when="snippets.meta"
+					if="snippets.meta"
 					bind:class="['ui-item__meta', theme.ui.meta]"
 				>
 					<render snippet="snippets.meta" />
 				</div>
 			</div>
 			<div
-				if:when="snippets.description"
+				if="snippets.description"
 				bind:class="['ui-item__description', theme.ui.description]"
 			>
 				<render snippet="snippets.description" />
 			</div>
 			<p
-				if:when="description && !snippets.description"
+				if="description && !snippets.description"
 				bind:class="['ui-item__description', theme.ui.description]"
 			>
 				{description}
 			</p>
 			<div
-				if:when="snippets.default"
+				if="snippets.default"
 				bind:class="['ui-item__extra', theme.ui.extra]"
 			>
 				<render snippet="snippets.default" />
 			</div>
 			<div
-				if:when="snippets.footer"
+				if="snippets.footer"
 				bind:class="['ui-item__footer', theme.ui.footer]"
 			>
 				<render snippet="snippets.footer" />
 			</div>
 		</div>
 		<div
-			if:when="snippets.actions"
+			if="snippets.actions"
 			bind:class="['ui-item__actions', theme.ui.actions]"
 		>
 			<render snippet="snippets.actions" />

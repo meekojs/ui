@@ -80,29 +80,29 @@
 			bind:class="['ui-steps__item', theme.ui.item]"
 		>
 			<span
-				if:when="kind.value === 'list'"
+				if="kind.value === 'list'"
 				aria-hidden="true"
 				bind:class="['ui-steps__numeral', theme.ui.numeral]"
 			>
 				<Icon
-					if:when="row.status === 'complete'"
+					if="row.status === 'complete'"
 					bind:path="icons.check"
 					bind:class="['ui-steps__icon', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
 				<template else>{row.index + 1}</template>
 			</span>
 			<span
-				if:when="kind.value !== 'list' && row.connected"
+				if="kind.value !== 'list' && row.connected"
 				aria-hidden="true"
 				bind:class="['ui-steps__connector', theme.ui.connector]"
 			/>
 			<span
-				if:when="kind.value !== 'list'"
+				if="kind.value !== 'list'"
 				aria-hidden="true"
 				bind:class="['ui-steps__indicator', theme.ui.indicator]"
 			>
 				<Icon
-					if:when="row.glyph"
+					if="row.glyph"
 					bind:path="row.glyph ?? ''"
 					bind:class="['ui-steps__icon', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
@@ -114,7 +114,7 @@
 			</span>
 			<div bind:class="['ui-steps__content', theme.ui.content]">
 				<span
-					if:when="row.item.date"
+					if="row.item.date"
 					bind:class="['ui-steps__date', theme.ui.date]"
 				>
 					{row.item.date}
@@ -122,26 +122,26 @@
 				<span bind:class="['ui-steps__title', theme.ui.title]">
 					{row.item.title}
 					<span
-						if:when="row.spoken"
+						if="row.spoken"
 						class="ui-sr-only"
 					>
 						, {row.spoken}
 					</span>
 				</span>
 				<span
-					if:when="row.item.description"
+					if="row.item.description"
 					bind:class="['ui-steps__description', theme.ui.description]"
 				>
 					{row.item.description}
 				</span>
 				<render
-					if:when="snippets.content"
+					if="snippets.content"
 					snippet="snippets.content"
 					args="row.item, row.index"
 				/>
 			</div>
 			<div
-				if:when="snippets.aside"
+				if="snippets.aside"
 				bind:class="['ui-steps__aside', theme.ui.aside]"
 			>
 				<render

@@ -91,18 +91,18 @@
 	>
 		<div bind:class="['ui-attachment__media', theme.ui.media]">
 			<Thumbnail
-				if:when="thumbnail.shown.value"
+				if="thumbnail.shown.value"
 				bind:src="src"
 				bind:alt="alt"
 				on:fail="thumbnail.fail"
 			/>
-			<template if:when="!thumbnail.shown.value">
+			<template if="!thumbnail.shown.value">
 				<render
-					if:when="snippets.media"
+					if="snippets.media"
 					snippet="snippets.media"
 				/>
 				<Icon
-					if:when="!snippets.media"
+					if="!snippets.media"
 					bind:path="icon.value"
 					bind:class="part('ui-attachment__icon', theme.ui.icon)"
 				/>
@@ -117,20 +117,20 @@
 				>
 					<span bind:class="['ui-attachment__name-start', theme.ui.nameStart]">{parts.value.head}</span>
 					<span
-						if:when="parts.value.tail"
+						if="parts.value.tail"
 						bind:class="['ui-attachment__name-end', theme.ui.nameEnd]"
 						>{parts.value.tail}</span
 					>
 				</span>
 				<ItemLink
-					if:when="linked.value"
+					if="linked.value"
 					bind:link="link.value"
 					bind:class="part('ui-attachment__link ui-stretched-link', theme.ui.link)"
 				>
 					<span class="ui-sr-only">{name}</span>
 				</ItemLink>
 				<button
-					if:when="!linked.value && openable"
+					if="!linked.value && openable"
 					type="button"
 					bind:class="part('ui-attachment__link ui-stretched-link', theme.ui.link)"
 					on:click="() => emit('open')"
@@ -138,48 +138,48 @@
 					<span class="ui-sr-only">{name}</span>
 				</button>
 				<span
-					if:when="!interactive.value"
+					if="!interactive.value"
 					class="ui-sr-only"
 				>
 					{name}
 				</span>
 			</p>
 			<p
-				if:when="sizeText.value || kind.value"
+				if="sizeText.value || kind.value"
 				bind:class="['ui-attachment__meta', theme.ui.meta]"
 			>
-				<span if:when="sizeText.value">{sizeText.value}</span>
+				<span if="sizeText.value">{sizeText.value}</span>
 				<span
-					if:when="sizeText.value && kind.value"
+					if="sizeText.value && kind.value"
 					aria-hidden="true"
 				>
 					·
 				</span>
-				<span if:when="kind.value">{kind.value}</span>
+				<span if="kind.value">{kind.value}</span>
 			</p>
 			<progress
-				if:when="current.value === 'uploading'"
+				if="current.value === 'uploading'"
 				max="1"
 				bind:value="fraction.value"
 				bind:aria-label="fillMessage(text.uploadingName, { name })"
 				bind:class="['ui-attachment__progress', theme.ui.progress]"
 			/>
 			<p
-				if:when="current.value !== 'idle'"
+				if="current.value !== 'idle'"
 				bind:class="['ui-attachment__status', current.value === 'done' && 'ui-tone-success', current.value === 'error' && 'ui-tone-danger', theme.ui.status]"
 			>
 				<Spinner
-					if:when="current.value === 'processing'"
+					if="current.value === 'processing'"
 					decorative
 					size="sm"
 				/>
 				<Icon
-					if:when="current.value === 'done'"
+					if="current.value === 'done'"
 					size="sm"
 					bind:path="icons.check"
 				/>
 				<Icon
-					if:when="current.value === 'error'"
+					if="current.value === 'error'"
 					size="sm"
 					bind:path="icons.info"
 				/>
@@ -187,15 +187,15 @@
 			</p>
 		</div>
 		<div
-			if:when="removable || downloadHref || snippets.actions || (current.value === 'error' && retryable !== false)"
+			if="removable || downloadHref || snippets.actions || (current.value === 'error' && retryable !== false)"
 			bind:class="['ui-attachment__actions', theme.ui.actions]"
 		>
 			<render
-				if:when="snippets.actions"
+				if="snippets.actions"
 				snippet="snippets.actions"
 			/>
 			<IconButton
-				if:when="downloadHref && !busy.value"
+				if="downloadHref && !busy.value"
 				bind:label="downloadName.value"
 				bind:icon="attachmentIcons.download"
 				bind:href="downloadHref"
@@ -205,7 +205,7 @@
 				bind:tooltip="false"
 			/>
 			<IconButton
-				if:when="current.value === 'error' && retryable !== false"
+				if="current.value === 'error' && retryable !== false"
 				bind:label="retryName.value"
 				bind:icon="attachmentIcons.retry"
 				bind:size="buttonSize.value"
@@ -214,7 +214,7 @@
 				on:click="() => emit('retry')"
 			/>
 			<IconButton
-				if:when="removable"
+				if="removable"
 				bind:label="removeName.value"
 				bind:icon="attachmentRemoveIcon"
 				bind:size="buttonSize.value"

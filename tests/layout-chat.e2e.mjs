@@ -22,8 +22,8 @@ const page = `<script lang="ts">
 		<snippet name="list"><UIConversations filterable model="current" bind:items="conversations" on:select="() => (open.value = true)" /></snippet>
 		<snippet name="header"><strong id="who">{chosen.value?.label}</strong></snippet>
 		<UIPage fill>
-			<UIEmpty if:when="!chosen.value" title="Elige una conversación" />
-			<UIMessageScroller if:when="chosen.value" label="Mensajes" bind:items="messages">
+			<UIEmpty if="!chosen.value" title="Elige una conversación" />
+			<UIMessageScroller if="chosen.value" label="Mensajes" bind:items="messages">
 				<snippet name="item" params="message"><p>{message.text}</p></snippet>
 			</UIMessageScroller>
 		</UIPage>

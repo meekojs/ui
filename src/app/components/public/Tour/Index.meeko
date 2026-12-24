@@ -147,7 +147,7 @@
 		bind:class="['ui-component ui-tour ui-dialog-lock', theme.ui.base, theme.class]"
 	>
 		<div
-			if:when="item.value"
+			if="item.value"
 			aria-hidden="true"
 			bind:data-moving="moving.value ? '' : undefined"
 			bind:class="['ui-tour__highlight', theme.ui.highlight]"
@@ -155,7 +155,7 @@
 		/>
 		<div
 			ref:panel
-			if:when="item.value"
+			if="item.value"
 			bind:data-moving="moving.value ? '' : undefined"
 			bind:class="['ui-tour__panel ui-surface-raised', theme.ui.panel]"
 			bind:style="panelStyle.value"
@@ -169,20 +169,20 @@
 				>{item.value?.title}</h2
 			>
 			<div
-				if:when="snippets.step || item.value?.description"
+				if="snippets.step || item.value?.description"
 				bind:id="id + '-content'"
 				bind:class="['ui-tour__description', theme.ui.description]"
 			>
 				<render
-					if:when="snippets.step && item.value"
+					if="snippets.step && item.value"
 					snippet="snippets.step"
 					args="item.value, index.value"
 				/>
-				<template if:when="!snippets.step">{item.value?.description}</template>
+				<template if="!snippets.step">{item.value?.description}</template>
 			</div>
 			<div bind:class="['ui-tour__footer', theme.ui.footer]">
 				<p
-					if:when="steps.value.length > 1"
+					if="steps.value.length > 1"
 					bind:id="id + '-progress'"
 					bind:class="['ui-tour__progress', theme.ui.progress]"
 				>
@@ -190,7 +190,7 @@
 				</p>
 				<div bind:class="['ui-tour__actions', theme.ui.actions]">
 					<Button
-						if:when="!isLast.value"
+						if="!isLast.value"
 						variant="ghost"
 						color="neutral"
 						size="sm"
@@ -199,7 +199,7 @@
 						{text.skip}
 					</Button>
 					<Button
-						if:when="position.value > 0"
+						if="position.value > 0"
 						variant="outline"
 						color="neutral"
 						size="sm"

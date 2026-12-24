@@ -46,31 +46,31 @@
 	>
 		<div bind:class="['ui-container', `ui-container--width-${width ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-footer__inner', theme.ui.inner]">
 			<div
-				if:when="snippets.brand || brand || snippets.about || description || snippets.actions"
+				if="snippets.brand || brand || snippets.about || description || snippets.actions"
 				bind:class="['ui-footer__about', theme.ui.about]"
 			>
 				<render
-					if:when="snippets.brand"
+					if="snippets.brand"
 					snippet="snippets.brand"
 				/>
 				<Brand
-					if:when="!snippets.brand && brand"
+					if="!snippets.brand && brand"
 					bind:brand="brand!"
 				/>
 				<render
-					if:when="snippets.about"
+					if="snippets.about"
 					snippet="snippets.about"
 				/>
-				<p if:when="!snippets.about && description">{description}</p>
+				<p if="!snippets.about && description">{description}</p>
 				<div
-					if:when="snippets.actions"
+					if="snippets.actions"
 					bind:class="['ui-footer__actions', theme.ui.actions]"
 				>
 					<render snippet="snippets.actions" />
 				</div>
 			</div>
 			<nav
-				if:when="groups?.length"
+				if="groups?.length"
 				bind:aria-label="label ?? text.label"
 				bind:class="['ui-footer__groups', theme.ui.groups]"
 			>
@@ -81,7 +81,7 @@
 				>
 					<p bind:class="['ui-footer__title', theme.ui.title]">{group.title}</p>
 					<p
-						if:when="group.description"
+						if="group.description"
 						bind:class="['ui-footer__group-description', theme.ui.groupDescription]"
 					>
 						{group.description}
@@ -98,13 +98,13 @@
 								bind:class="linkClass(item)"
 								>{item.label
 								}<span
-									if:when="item.icon"
+									if="item.icon"
 									bind:class="['ui-footer__icon', theme.ui.icon]"
 									><render
-										if:when="snippets.icon"
+										if="snippets.icon"
 										snippet="snippets.icon"
 										args="item" /><Icon
-										if:when="!snippets.icon"
+										if="!snippets.icon"
 										size="text"
 										bind:path="item.icon!" /></span
 							></ItemLink>
@@ -113,17 +113,17 @@
 				</div>
 			</nav>
 			<div
-				if:when="snippets.legal || items?.length"
+				if="snippets.legal || items?.length"
 				bind:class="['ui-footer__legal', theme.ui.legal]"
 			>
 				<div
-					if:when="snippets.legal"
+					if="snippets.legal"
 					bind:class="['ui-footer__legal-text', theme.ui.legalText]"
 				>
 					<render snippet="snippets.legal" />
 				</div>
 				<nav
-					if:when="items?.length"
+					if="items?.length"
 					bind:aria-label="rowLabel()"
 					bind:class="['ui-footer__legal-nav', theme.ui.legalNav]"
 				>
@@ -136,13 +136,13 @@
 						bind:class="linkClass(item)"
 						>{item.label
 						}<span
-							if:when="item.icon"
+							if="item.icon"
 							bind:class="['ui-footer__icon', theme.ui.icon]"
 							><render
-								if:when="snippets.icon"
+								if="snippets.icon"
 								snippet="snippets.icon"
 								args="item" /><Icon
-								if:when="!snippets.icon"
+								if="!snippets.icon"
 								size="text"
 								bind:path="item.icon!" /></span
 					></ItemLink>

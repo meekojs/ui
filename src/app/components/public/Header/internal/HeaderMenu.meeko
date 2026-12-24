@@ -19,7 +19,7 @@
 
 <template>
 	<nav
-		if:when="props.items?.length"
+		if="props.items?.length"
 		bind:aria-label="props.label"
 		bind:class="['ui-header__menu-nav', props.ui?.menuNav]"
 	>
@@ -32,17 +32,17 @@
 			bind:current="isCurrentLink(item, props.current) ? 'page' : undefined"
 			bind:class="['ui-header__link ui-focus-ring', props.ui?.link].filter(Boolean).join(' ')"
 			><render
-				if:when="snippets.icon && item.icon"
+				if="snippets.icon && item.icon"
 				snippet="snippets.icon"
 				args="item, true"
 			/><Icon
-				if:when="!snippets.icon && item.icon"
+				if="!snippets.icon && item.icon"
 				bind:path="item.icon!"
 			/>{item.label}</ItemLink
 		>
 	</nav>
 	<render
-		if:when="snippets.menu"
+		if="snippets.menu"
 		snippet="snippets.menu"
 	/>
 </template>

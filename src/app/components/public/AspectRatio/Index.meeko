@@ -26,7 +26,7 @@
 		bind:class="['ui-component ui-aspect-ratio', look(props, theme.defaults, { radius: 'none' }), theme.ui.base, theme.class]"
 	>
 		<render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 		/>
 	</div>

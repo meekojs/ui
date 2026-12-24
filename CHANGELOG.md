@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Los componentes usan `if` en lugar de `if:when`,** el alias que Meeko elimina en la 3.0. El código compilado es el mismo ([#873](https://github.com/meekojs/meeko/issues/873)).
 - **`api.json` lista `--ui-markdown-editor-height`,** la variable pública con la altura de `UIMarkdownEditor` ([#838](https://github.com/meekojs/meeko/issues/838)).
 - **`@meekojs/ui/runtime` exporta también los tipos de `UIContainer`** (`UIContainerProps`, `UIContainerSize`…), como los de los demás componentes ([#849](https://github.com/meekojs/meeko/issues/849)). `@meekojs/ui` los sigue exportando.
 

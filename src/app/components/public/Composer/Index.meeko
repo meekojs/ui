@@ -126,7 +126,7 @@
 			bind:style="fieldStyle.value"
 		>
 			<div
-				if:when="snippets.attachments"
+				if="snippets.attachments"
 				bind:class="['ui-composer__attachments', theme.ui.attachments]"
 			>
 				<render snippet="snippets.attachments" />
@@ -151,7 +151,7 @@
 			/>
 			<div bind:class="['ui-composer__toolbar', theme.ui.toolbar]">
 				<div
-					if:when="snippets.actions"
+					if="snippets.actions"
 					bind:class="['ui-composer__actions', theme.ui.actions]"
 				>
 					<render snippet="snippets.actions" />
@@ -161,12 +161,12 @@
 					on:mousedown="keepFocus"
 				>
 					<render
-						if:when="snippets.submit"
+						if="snippets.submit"
 						snippet="snippets.submit"
 						args="state.value"
 					/>
 					<IconButton
-						if:when="!snippets.submit"
+						if="!snippets.submit"
 						variant="solid"
 						color="primary"
 						radius="full"
@@ -182,7 +182,7 @@
 			</div>
 		</div>
 		<div
-			if:when="snippets.footer"
+			if="snippets.footer"
 			bind:id="footerId"
 			bind:class="['ui-composer__footer', theme.ui.footer]"
 		>

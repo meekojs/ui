@@ -36,20 +36,20 @@
 		bind="rest"
 	>
 		<div
-			if:when="snippets.leading"
+			if="snippets.leading"
 			bind:class="['ui-section-header__leading', theme.ui.leading]"
 		>
 			<render snippet="snippets.leading" />
 		</div>
 		<div bind:class="['ui-section-header__text', theme.ui.text]">
 			<div
-				if:when="snippets.eyebrow"
+				if="snippets.eyebrow"
 				bind:class="['ui-section-header__eyebrow', theme.ui.eyebrow]"
 			>
 				<render snippet="snippets.eyebrow" />
 			</div>
 			<p
-				if:when="eyebrow && !snippets.eyebrow"
+				if="eyebrow && !snippets.eyebrow"
 				bind:class="['ui-section-header__eyebrow', theme.ui.eyebrow]"
 			>
 				{eyebrow}
@@ -60,26 +60,26 @@
 				bind:class="['ui-section-header__title', titleType.value, theme.ui.title]"
 			>
 				<render
-					if:when="snippets.title"
+					if="snippets.title"
 					snippet="snippets.title"
 				/>
-				<template if:when="!snippets.title">{title}</template>
+				<template if="!snippets.title">{title}</template>
 			</component>
-			<template if:when="!split.value">
+			<template if="!split.value">
 				<div
-					if:when="snippets.description"
+					if="snippets.description"
 					bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 				>
 					<render snippet="snippets.description" />
 				</div>
 				<p
-					if:when="description && !snippets.description"
+					if="description && !snippets.description"
 					bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 				>
 					{description}
 				</p>
 				<div
-					if:when="snippets.meta"
+					if="snippets.meta"
 					bind:class="['ui-section-header__meta', theme.ui.meta]"
 				>
 					<render snippet="snippets.meta" />
@@ -87,36 +87,36 @@
 			</template>
 		</div>
 		<div
-			if:when="hasAside.value"
+			if="hasAside.value"
 			bind:class="['ui-section-header__aside', theme.ui.aside]"
 		>
 			<div
-				if:when="snippets.description"
+				if="snippets.description"
 				bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 			>
 				<render snippet="snippets.description" />
 			</div>
 			<p
-				if:when="description && !snippets.description"
+				if="description && !snippets.description"
 				bind:class="['ui-section-header__description', descriptionType.value, theme.ui.description]"
 			>
 				{description}
 			</p>
 			<div
-				if:when="snippets.meta"
+				if="snippets.meta"
 				bind:class="['ui-section-header__meta', theme.ui.meta]"
 			>
 				<render snippet="snippets.meta" />
 			</div>
 			<div
-				if:when="snippets.actions"
+				if="snippets.actions"
 				bind:class="['ui-section-header__actions', theme.ui.actions]"
 			>
 				<render snippet="snippets.actions" />
 			</div>
 		</div>
 		<div
-			if:when="!split.value && snippets.actions"
+			if="!split.value && snippets.actions"
 			bind:class="['ui-section-header__actions', theme.ui.actions]"
 		>
 			<render snippet="snippets.actions" />

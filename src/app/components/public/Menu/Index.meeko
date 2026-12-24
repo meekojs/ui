@@ -113,11 +113,11 @@
 			params="trigger"
 		>
 			<render
-				if:when="snippets.anchor"
+				if="snippets.anchor"
 				snippet="snippets.anchor"
 				args="trigger"
 			/><button
-				if:when="!snippets.anchor"
+				if="!snippets.anchor"
 				type="button"
 				bind:id="trigger.id"
 				bind:class="triggerClass.value"
@@ -130,15 +130,15 @@
 				bind:aria-label="ariaLabel.value"
 				bind:disabled="props.disabled"
 				><render
-					if:when="snippets.trigger"
-					snippet="snippets.trigger" /><template if:when="!snippets.trigger && props.triggerLabel !== undefined"
+					if="snippets.trigger"
+					snippet="snippets.trigger" /><template if="!snippets.trigger && props.triggerLabel !== undefined"
 					>{props.triggerLabel
 					}<Icon
 						size="sm"
 						bind:path="icons.chevron"
 						bind:class="['ui-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></template
 				><Icon
-					if:when="iconOnly.value"
+					if="iconOnly.value"
 					bind:path="icons.dots"
 			/></button></snippet
 		><component
@@ -167,31 +167,31 @@
 			bind:class="row.separator ? ['ui-menu__separator', theme.ui.separator] : ['ui-menu__item', tinted(row.item.color), theme.ui.item]"
 			on:click="(event) => choose(row, event)"
 			><render
-				if:when="!row.separator && snippets.item"
+				if="!row.separator && snippets.item"
 				snippet="snippets.item"
-				args="row.item" /><template if:when="!row.separator && !snippets.item"
+				args="row.item" /><template if="!row.separator && !snippets.item"
 				><render
-					if:when="snippets.icon && row.item.icon"
+					if="snippets.icon && row.item.icon"
 					snippet="snippets.icon"
 					args="row.item" /><Icon
-					if:when="!snippets.icon && row.item.icon"
+					if="!snippets.icon && row.item.icon"
 					bind:path="iconPath(row.item.icon, 'UIMenu') ?? ''"
 					bind:class="['ui-menu__icon', theme.ui.icon].filter(Boolean).join(' ')" /><span bind:class="['ui-menu__label', theme.ui.label]"
 					>{row.item.label
 					}<span
-						if:when="row.item.description"
+						if="row.item.description"
 						bind:class="['ui-menu__description', theme.ui.description]"
 						>{row.item.description}</span
 					></span
 				><kbd
-					if:when="row.item.shortcut"
+					if="row.item.shortcut"
 					bind:class="['ui-menu__shortcut', theme.ui.shortcut]"
 					>{row.item.shortcut}</kbd
 				><Icon
-					if:when="row.item.checked !== undefined"
+					if="row.item.checked !== undefined"
 					bind:path="icons.check"
 					bind:class="['ui-menu__check', theme.ui.check].filter(Boolean).join(' ')" /></template></component
 		><render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 	/></Popover></template>

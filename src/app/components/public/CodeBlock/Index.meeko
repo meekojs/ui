@@ -62,12 +62,12 @@
 		bind:class="['ui-component ui-code-block ui-prose-block ui-surface-neutral', verdictTone.value, props.wrap && 'ui-code-block--wrap', theme.ui.base, theme.class]"
 	>
 		<figcaption
-			if:when="showsHead.value"
+			if="showsHead.value"
 			data-pagefind-ignore
 			bind:class="['ui-code-block__head', theme.ui.head]"
 		>
 			<span
-				if:when="props.verdict"
+				if="props.verdict"
 				bind:class="['ui-code-block__verdict', theme.ui.verdict]"
 			>
 				<Icon
@@ -76,18 +76,18 @@
 				/>{verdictText.value}</span
 			>
 			<span
-				if:when="props.label"
+				if="props.label"
 				bind:class="['ui-code-block__label', theme.ui.label]"
 				bind:lang="props.labelLang"
 				>{props.label}</span
 			>
 			<span
-				if:when="props.lang"
+				if="props.lang"
 				bind:class="['ui-code-block__lang', theme.ui.lang]"
 				>{props.lang}</span
 			>
 			<button
-				if:when="showsCopy.value"
+				if="showsCopy.value"
 				type="button"
 				bind:class="['ui-code-block__copy ui-focus-ring ui-focus-ring--inset', copyLook.value, !ready.value && 'ui-code-block__copy--waiting', theme.ui.copy]"
 				bind:lang="props.uiLang"
@@ -96,7 +96,7 @@
 				>{copyState.value}</button
 			>
 			<span
-				if:when="showsCopy.value"
+				if="showsCopy.value"
 				class="ui-sr-only"
 				role="status"
 				bind:lang="props.uiLang"
@@ -104,18 +104,18 @@
 			>
 		</figcaption>
 		<div
-			if:when="props.html"
+			if="props.html"
 			bind:class="['ui-code-block__content', theme.ui.content]"
 			html="props.html"
 		/>
 		<div
-			if:when="!props.html && snippets.default"
+			if="!props.html && snippets.default"
 			bind:class="['ui-code-block__content', theme.ui.content]"
 		>
 			<render snippet="snippets.default" />
 		</div>
 		<pre
-			if:when="!props.html && !snippets.default"
+			if="!props.html && !snippets.default"
 			tabindex="0"
 			bind:class="['ui-code-block__code ui-focus-ring ui-focus-ring--inset', props.mode === 'log' && 'ui-code-block__code--mode-log', theme.ui.code]"
 			bind:lang="props.textLang"

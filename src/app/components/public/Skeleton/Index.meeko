@@ -36,7 +36,7 @@
 		bind:aria-hidden="props.decorative ? 'true' : undefined"
 		bind:class="['ui-component ui-skeleton', rows.value && 'ui-skeleton--shape-line', theme.ui.base, theme.class]"
 	>
-		<template if:when="rows.value">
+		<template if="rows.value">
 			<span
 				each:of="lines.value"
 				each:as="line"
@@ -47,7 +47,7 @@
 				<span bind:class="bar(line)" />
 			</span>
 		</template>
-		<template if:when="!rows.value">
+		<template if="!rows.value">
 			<span
 				each:of="lines.value"
 				each:as="line"

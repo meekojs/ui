@@ -49,15 +49,15 @@
 		bind="rest"
 	>
 		<legend
-			if:when="hasLegend.value"
+			if="hasLegend.value"
 			bind:class="['ui-field-group__legend', hideLegend === true ? 'ui-sr-only' : undefined, theme.ui.legend]"
-			><template if:when="!snippets.legend">{legend}</template
+			><template if="!snippets.legend">{legend}</template
 			><render
-				if:when="snippets.legend"
+				if="snippets.legend"
 				snippet="snippets.legend"
 		/></legend>
 		<p
-			if:when="description"
+			if="description"
 			bind:id="descriptionId"
 			bind:class="['ui-field-group__description ui-field-help', theme.ui.description]"
 		>
@@ -67,7 +67,7 @@
 			<render snippet="snippets.default" />
 		</div>
 		<div
-			if:when="snippets.footer"
+			if="snippets.footer"
 			bind:class="['ui-field-group__footer', theme.ui.footer]"
 		>
 			<render snippet="snippets.footer" />

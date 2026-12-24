@@ -88,7 +88,7 @@
 			<render snippet="snippets.default" />
 		</div>
 		<button
-			if:when="collapsible && overflowing.value"
+			if="collapsible && overflowing.value"
 			type="button"
 			bind:aria-expanded="expanded.value ? 'true' : 'false'"
 			bind:aria-controls="contentId"
@@ -98,7 +98,7 @@
 			{expanded.value ? (lessLabel ?? text.less) : (moreLabel ?? text.more)}
 		</button>
 		<div
-			if:when="snippets.reactions"
+			if="snippets.reactions"
 			bind:class="['ui-bubble__reactions', theme.ui.reactions]"
 		>
 			<render snippet="snippets.reactions" />

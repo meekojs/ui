@@ -47,7 +47,7 @@
 		<span bind:class="['ui-slider__header', theme.ui.header]">
 			<span bind:class="['ui-slider__label', theme.ui.label]">{label}</span>
 			<span
-				if:when="showValue"
+				if="showValue"
 				aria-hidden="true"
 				bind:class="['ui-slider__value', theme.ui.value]"
 			>
@@ -67,7 +67,7 @@
 			bind="rest"
 		/>
 		<span
-			if:when="showValue"
+			if="showValue"
 			aria-hidden="true"
 			bind:data-value="shown.value"
 			bind:style="'--slider-ratio: ' + fill.value / 100"

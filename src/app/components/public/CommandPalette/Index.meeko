@@ -50,16 +50,16 @@
 </script>
 
 <template><button
-		if:when="props.trigger !== false"
+		if="props.trigger !== false"
 		type="button"
 		bind:class="['ui-command-palette__trigger ui-focus-ring', theme.ui.trigger]"
 		bind:aria-label="props.label ?? text.label"
 		on:click="palette.show"
 		><render
-			if:when="snippets.trigger"
+			if="snippets.trigger"
 			snippet="snippets.trigger"
 			args="palette.modifier.value"
-		/><template if:when="!snippets.trigger"
+		/><template if="!snippets.trigger"
 			><svg
 				viewBox="0 0 24 24"
 				aria-hidden="true"
@@ -114,10 +114,10 @@
 			role="status"
 			bind:class="['ui-command-palette__status', theme.ui.status]"
 			><render
-				if:when="snippets.status && palette.status.value !== 'ready'"
+				if="snippets.status && palette.status.value !== 'ready'"
 				snippet="snippets.status"
 				args="palette.status.value, query.value.trim()"
-			/><template if:when="!snippets.status && palette.status.value !== 'ready'">{commandPaletteStatusText(text, palette.status.value, query.value.trim())}</template></div
+			/><template if="!snippets.status && palette.status.value !== 'ready'">{commandPaletteStatusText(text, palette.status.value, query.value.trim())}</template></div
 		><div
 			role="status"
 			class="ui-sr-only"
@@ -145,10 +145,10 @@
 					bind:aria-selected="active.value === row.index ? 'true' : 'false'"
 					on:click="() => palette.pick(row)"
 					><render
-						if:when="snippets.item"
+						if="snippets.item"
 						snippet="snippets.item"
 						args="row.item, { active: active.value === row.index, depth: row.depth, index: row.index }"
-					/><template if:when="!snippets.item">{row.label}</template></component
+					/><template if="!snippets.item">{row.label}</template></component
 				></li
 			></ul
 		></dialog

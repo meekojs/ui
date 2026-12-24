@@ -53,7 +53,7 @@
 			bind:class="['ui-settings-modal__group', props.ui?.group]"
 		>
 			<p
-				if:when="group.title !== undefined"
+				if="group.title !== undefined"
 				bind:id="id + '-group-' + index"
 				bind:class="['ui-settings-modal__group-title', props.ui?.groupTitle]"
 			>
@@ -78,12 +78,12 @@
 						on:click="() => emit('choose', item.value)"
 					>
 						<render
-							if:when="snippets.icon && item.icon"
+							if="snippets.icon && item.icon"
 							snippet="snippets.icon"
 							args="item"
 						/>
 						<Icon
-							if:when="!snippets.icon && item.icon"
+							if="!snippets.icon && item.icon"
 							bind:path="iconPath(item.icon, 'UISettingsModal') ?? ''"
 							bind:class="'ui-settings-modal__icon ' + (props.ui?.icon ?? '')"
 						/>

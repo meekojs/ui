@@ -95,7 +95,7 @@
 				each:as="part"
 				each:key="part.key"
 				><span
-					if:when="part.type === 'segment'"
+					if="part.type === 'segment'"
 					role="spinbutton"
 					inputmode="numeric"
 					enterkeyhint="next"
@@ -119,14 +119,14 @@
 					bind:class="segmentClass.value"
 					>{part.text}</span
 				><span
-					if:when="part.type === 'literal'"
+					if="part.type === 'literal'"
 					aria-hidden="true"
 					data-literal
 					bind:class="literalClass.value"
 					>{part.text}</span
 				></template
 			><render
-				if:when="snippets.end"
+				if="snippets.end"
 				snippet="snippets.end" /></div
 		><input
 			ref:validity
@@ -142,7 +142,7 @@
 			bind:disabled="props.disabled"
 			on:invalid="date.reportInvalid"
 		/><p
-			if:when="date.showError.value"
+			if="date.showError.value"
 			role="alert"
 			bind:id="errorId"
 			bind:class="['ui-date-field__error ui-field-error ui-tone-danger', theme.ui.error]"

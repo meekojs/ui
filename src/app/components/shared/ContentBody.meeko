@@ -58,11 +58,11 @@
 		bind="rest"
 	>
 		<render
-			if:when="content.mounted.value"
+			if="content.mounted.value"
 			snippet="snippets.default"
 		/>
 		<ContentStatus
-			if:when="watch"
+			if="watch"
 			bind:content="content"
 			bind:loading="loading"
 			bind:error="error"

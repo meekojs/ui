@@ -110,18 +110,18 @@
 			bind:style="(props.surface ? '--ui-surface-source: ' + props.surface + '; ' : '') + '--table-columns: ' + (props.gridColumns ?? gridTemplate())"
 		>
 			<caption
-				if:when="props.caption || snippets.caption"
+				if="props.caption || snippets.caption"
 				bind:id="id + '-caption'"
 				bind:class="['ui-table__caption', { 'ui-sr-only': props.hideCaption }, theme.ui.caption]"
 			>
 				<render
-					if:when="snippets.caption"
+					if="snippets.caption"
 					snippet="snippets.caption"
 				/>
 				{snippets.caption ? '' : props.caption}
 			</caption>
 			<thead
-				if:when="!props.hideHeader"
+				if="!props.hideHeader"
 				role="rowgroup"
 				bind:class="['ui-table__section', theme.ui.section]"
 			>
@@ -130,7 +130,7 @@
 					bind:class="['ui-table__row', theme.ui.row]"
 				>
 					<th
-						if:when="snippets.headerStart"
+						if="snippets.headerStart"
 						role="columnheader"
 						scope="col"
 						bind:class="['ui-table__header-cell ui-table__header-cell--edge', theme.ui.headerCell]"
@@ -148,19 +148,19 @@
 						bind:class="['ui-table__header-cell', { 'ui-table__header-cell--numeric': column.numeric }, theme.ui.headerCell]"
 					>
 						<render
-							if:when="columnHeader(column)"
+							if="columnHeader(column)"
 							snippet="columnHeader(column)"
 							args="column"
 						/>
 						<render
-							if:when="!columnHeader(column) && snippets.header"
+							if="!columnHeader(column) && snippets.header"
 							snippet="snippets.header"
 							args="column"
 						/>
-						<span if:when="!columnHeader(column) && !snippets.header">{column.label}</span>
+						<span if="!columnHeader(column) && !snippets.header">{column.label}</span>
 					</th>
 					<th
-						if:when="snippets.headerEnd"
+						if="snippets.headerEnd"
 						role="columnheader"
 						scope="col"
 						bind:class="['ui-table__header-cell ui-table__header-cell--edge', theme.ui.headerCell]"
@@ -183,7 +183,7 @@
 					bind:class="['ui-table__body-row', { 'ui-table__body-row--clickable': pressable() }, theme.ui.bodyRow]"
 				>
 					<td
-						if:when="snippets.rowStart"
+						if="snippets.rowStart"
 						role="cell"
 						bind:class="['ui-table__cell ui-table__cell--edge', theme.ui.cell]"
 					>
@@ -206,18 +206,18 @@
 						]"
 					>
 						<render
-							if:when="columnCell(column)"
+							if="columnCell(column)"
 							snippet="columnCell(column)"
 							args="row, row[column.key]"
 						/>
 						<render
-							if:when="!columnCell(column) && snippets.cell"
+							if="!columnCell(column) && snippets.cell"
 							snippet="snippets.cell"
 							args="row, column, row[column.key], _index"
 						/>
-						<span if:when="!columnCell(column) && !snippets.cell">{cellText(row, column)}</span>
+						<span if="!columnCell(column) && !snippets.cell">{cellText(row, column)}</span>
 						<button
-							if:when="pressable() && column.key === hostKey()"
+							if="pressable() && column.key === hostKey()"
 							type="button"
 							data-row-button
 							bind:aria-label="rowName(row)"
@@ -226,7 +226,7 @@
 						/>
 					</component>
 					<td
-						if:when="snippets.rowEnd"
+						if="snippets.rowEnd"
 						role="cell"
 						bind:class="['ui-table__cell ui-table__cell--edge', theme.ui.cell]"
 					>
@@ -237,7 +237,7 @@
 					</td>
 				</tr>
 				<tr
-					if:when="props.rows.length === 0"
+					if="props.rows.length === 0"
 					role="row"
 					bind:class="['ui-table__body-row', theme.ui.bodyRow]"
 				>
@@ -247,15 +247,15 @@
 						bind:colspan="Math.max(1, props.columns.length) + edges()"
 					>
 						<render
-							if:when="snippets.empty"
+							if="snippets.empty"
 							snippet="snippets.empty"
 						/>
-						<span if:when="!snippets.empty">{props.emptyText ?? text.empty}</span>
+						<span if="!snippets.empty">{props.emptyText ?? text.empty}</span>
 					</td>
 				</tr>
 			</tbody>
 			<tfoot
-				if:when="snippets.footer || props.columns.some((column) => column.footer !== undefined)"
+				if="snippets.footer || props.columns.some((column) => column.footer !== undefined)"
 				role="rowgroup"
 				bind:class="['ui-table__section', theme.ui.section]"
 			>
@@ -264,7 +264,7 @@
 					bind:class="['ui-table__row', theme.ui.row]"
 				>
 					<td
-						if:when="edgeStart()"
+						if="edgeStart()"
 						role="cell"
 						bind:class="['ui-table__footer-cell ui-table__footer-cell--edge', theme.ui.footerCell]"
 					/>
@@ -280,14 +280,14 @@
 						]"
 					>
 						<render
-							if:when="snippets.footer"
+							if="snippets.footer"
 							snippet="snippets.footer"
 							args="column, props.rows"
 						/>
-						<span if:when="!snippets.footer">{footerText(column)}</span>
+						<span if="!snippets.footer">{footerText(column)}</span>
 					</td>
 					<td
-						if:when="edgeEnd()"
+						if="edgeEnd()"
 						role="cell"
 						bind:class="['ui-table__footer-cell ui-table__footer-cell--edge', theme.ui.footerCell]"
 					/>

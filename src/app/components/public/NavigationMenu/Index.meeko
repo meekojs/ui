@@ -65,13 +65,13 @@
 				data-navigation-item
 				bind:class="['ui-navigation-menu__item', theme.ui.item]"
 				><ItemLink
-					if:when="!view.panel"
+					if="!view.panel"
 					bind:link="linkTarget(view.item as UINavigationLink)"
 					bind:current="current(view.item as UINavigationLink)"
 					bind:class="['ui-navigation-menu__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					>{view.item.label}</ItemLink
 				><button
-					if:when="view.panel"
+					if="view.panel"
 					type="button"
 					data-navigation-trigger
 					bind:id="view.triggerId"
@@ -85,18 +85,18 @@
 						bind:path="icons.chevron"
 						bind:class="['ui-navigation-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><div
-					if:when="view.panel"
+					if="view.panel"
 					popover="auto"
 					data-meeko-popover
 					data-navigation-panel
 					bind:id="view.panelId"
 					bind:class="panelClass(view.columns)"
 					><render
-						if:when="snippets.panel && view.panel"
+						if="snippets.panel && view.panel"
 						snippet="snippets.panel"
 						args="view.panel!"
 					/><ul
-						if:when="!snippets.panel && view.panel"
+						if="!snippets.panel && view.panel"
 						bind:class="gridClass(view.columns)"
 						><li
 							each:of="view.panel?.items ?? []"
@@ -105,7 +105,7 @@
 							each:key="itemKey(entry, itemIndex)"
 							bind:class="['ui-component ui-item ui-item--size-sm ui-item--variant-default ui-item--linked ui-navigation-menu__entry', theme.ui.entry]"
 							><div
-								if:when="entry.icon"
+								if="entry.icon"
 								class="ui-item__media"
 								><Icon
 									bind:path="entry.icon ?? ''"
@@ -119,7 +119,7 @@
 										>{entry.label}</ItemLink
 									></p
 								><p
-									if:when="entry.description"
+									if="entry.description"
 									bind:class="['ui-item__description ui-navigation-menu__description', theme.ui.description]"
 									>{entry.description}</p
 								></div

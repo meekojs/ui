@@ -296,7 +296,7 @@
 					aria-hidden="true"
 					bind:class="['ui-message-scroller__sentinel', theme.ui.sentinel]"
 				/>
-				<template if:when="items !== undefined">
+				<template if="items !== undefined">
 					<div
 						each:of="entries.value"
 						each:as="entry"
@@ -304,26 +304,26 @@
 						bind:data-message-id="entry.key"
 					>
 						<render
-							if:when="snippets.item"
+							if="snippets.item"
 							snippet="snippets.item"
 							args="entry.item, entry.index"
 						/>
 					</div>
 				</template>
 				<render
-					if:when="items === undefined && snippets.default"
+					if="items === undefined && snippets.default"
 					snippet="snippets.default"
 				/>
 			</div>
 		</div>
 		<div
-			if:when="snippets.empty && items !== undefined && items.length === 0 && !loading"
+			if="snippets.empty && items !== undefined && items.length === 0 && !loading"
 			bind:class="['ui-message-scroller__empty', theme.ui.empty]"
 		>
 			<render snippet="snippets.empty" />
 		</div>
 		<div
-			if:when="ready.value && !atEnd.value"
+			if="ready.value && !atEnd.value"
 			bind:class="['ui-message-scroller__controls', theme.ui.controls]"
 		>
 			<span bind:class="['ui-message-scroller__button', theme.ui.button]">
@@ -340,7 +340,7 @@
 					on:click="goToEnd"
 				/>
 				<span
-					if:when="counter && unread.value > 0"
+					if="counter && unread.value > 0"
 					aria-hidden="true"
 					bind:class="['ui-message-scroller__count', theme.ui.count]"
 				>
@@ -354,7 +354,7 @@
 			</span>
 		</div>
 		<div
-			if:when="loading"
+			if="loading"
 			bind:class="['ui-message-scroller__loading', theme.ui.loading]"
 		>
 			<span bind:class="['ui-message-scroller__indicator', theme.ui.indicator]">

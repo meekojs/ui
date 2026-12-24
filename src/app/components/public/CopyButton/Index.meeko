@@ -61,7 +61,7 @@
 </script>
 
 <template><IconButton
-		if:when="iconOnly"
+		if="iconOnly"
 		bind:label="name.value"
 		bind:icon="icon.value"
 		bind:tooltip="tooltip"
@@ -76,7 +76,7 @@
 		bind="rest"
 		on:click="copy"
 	/><Button
-		if:when="!iconOnly"
+		if="!iconOnly"
 		bind:variant="choice.value.variant"
 		bind:color="resultColor.value ?? choice.value.color"
 		bind:size="choice.value.size"

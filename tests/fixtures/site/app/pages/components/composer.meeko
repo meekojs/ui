@@ -139,7 +139,7 @@
 			>
 				<snippet name="attachments">
 					<UIAttachmentGroup
-						if:when="files.value.length > 0"
+						if="files.value.length > 0"
 						layout="scroll"
 						aria-label="Archivos adjuntos"
 					>

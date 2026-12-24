@@ -51,7 +51,7 @@
 			{skipLabel ?? text.page.skip}
 		</a>
 		<render
-			if:when="snippets.sidebar"
+			if="snippets.sidebar"
 			snippet="snippets.sidebar"
 		/>
 		<Sidebar
@@ -62,7 +62,7 @@
 			bind="sidebar"
 		>
 			<snippet
-				if:when="snippets.icon"
+				if="snippets.icon"
 				name="icon"
 				params="item"
 			>
@@ -74,21 +74,21 @@
 		</Sidebar>
 		<div bind:class="['ui-layout-dashboard__column', theme.ui.column]">
 			<header
-				if:when="hasHeader()"
+				if="hasHeader()"
 				bind:class="header()"
 			>
 				<MenuButton
-					if:when="drawerId()"
+					if="drawerId()"
 					bind:sidebarId="drawerId() ?? ''"
 					bind:label="menuLabel"
 					bind:class="menu()"
 				/>
 				<render
-					if:when="snippets.header"
+					if="snippets.header"
 					snippet="snippets.header"
 				/>
 				<div
-					if:when="snippets.subheader"
+					if="snippets.subheader"
 					bind:class="['ui-layout-dashboard__subheader', theme.ui.subheader]"
 				>
 					<render snippet="snippets.subheader" />

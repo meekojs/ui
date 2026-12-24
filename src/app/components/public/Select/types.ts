@@ -23,7 +23,7 @@ export type SelectModel<T, Multiple extends boolean = false> = Multiple extends 
  * @since 1.8.0
  * @example
  * ```html
- * <snippet name="option" params="user, state">{user.name} <small if:when="state.disabled">No disponible</small></snippet>
+ * <snippet name="option" params="user, state">{user.name} <small if="state.disabled">No disponible</small></snippet>
  * ```
  */
 export interface SelectOptionState {

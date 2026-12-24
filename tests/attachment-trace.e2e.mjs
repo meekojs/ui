@@ -29,7 +29,7 @@ const page = `<script lang="ts">
 	<main style="padding: 16px;">
 		<UIAttachmentGroup id="files" layout="list" aria-label="Adjuntos">
 			<UIAttachment
-				if:when="present.value"
+				if="present.value"
 				as="li"
 				id="report"
 				name="informe-final-2026.pdf"

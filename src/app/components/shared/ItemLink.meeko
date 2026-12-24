@@ -55,7 +55,7 @@
 		bind="rest"
 	>
 		<render snippet="snippets.default" /><span
-			if:when="newTab.value"
+			if="newTab.value"
 			class="ui-sr-only"
 			>{notice}</span
 		>

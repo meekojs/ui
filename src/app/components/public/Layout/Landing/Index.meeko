@@ -34,13 +34,13 @@
 			<render snippet="snippets.default" />
 		</div>
 		<div
-			if:when="snippets.action"
+			if="snippets.action"
 			bind:class="['ui-layout-landing__action', theme.ui.action]"
 		>
 			<render snippet="snippets.action" />
 		</div>
 		<div
-			if:when="snippets.footer"
+			if="snippets.footer"
 			bind:class="['ui-layout-landing__footer', theme.ui.footer]"
 		>
 			<render snippet="snippets.footer" />

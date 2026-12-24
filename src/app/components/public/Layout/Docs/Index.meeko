@@ -45,17 +45,17 @@
 			{skipLabel ?? text.skip}
 		</a>
 		<render
-			if:when="snippets.header"
+			if="snippets.header"
 			snippet="snippets.header"
 		/>
 		<div
-			if:when="snippets.notices"
+			if="snippets.notices"
 			bind:class="['ui-layout-docs__notices', theme.ui.notices]"
 		>
 			<render snippet="snippets.notices" />
 		</div>
 		<div
-			if:when="snippets.bar"
+			if="snippets.bar"
 			data-pagefind-ignore
 			bind:class="['ui-layout-docs__bar', theme.ui.bar]"
 		>
@@ -63,7 +63,7 @@
 		</div>
 		<div bind:class="['ui-layout-docs__body', snippets.sidebar && 'ui-layout-docs__body--sidebar', snippets.aside && 'ui-layout-docs__body--aside', theme.ui.body]">
 			<div
-				if:when="snippets.sidebar"
+				if="snippets.sidebar"
 				data-pagefind-ignore
 				bind:class="['ui-layout-docs__sidebar ui-side-column ui-initial-scroll ui-initial-scroll-box', theme.ui.sidebar]"
 			>
@@ -73,7 +73,7 @@
 				<render snippet="snippets.default" />
 			</div>
 			<aside
-				if:when="snippets.aside"
+				if="snippets.aside"
 				data-pagefind-ignore
 				bind:class="['ui-layout-docs__aside ui-side-column', theme.ui.aside]"
 			>
@@ -81,7 +81,7 @@
 			</aside>
 		</div>
 		<render
-			if:when="snippets.footer"
+			if="snippets.footer"
 			snippet="snippets.footer"
 		/>
 	</div>

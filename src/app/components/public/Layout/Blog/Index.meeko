@@ -43,7 +43,7 @@
 		bind="rest"
 	>
 		<snippet
-			if:when="snippets.header"
+			if="snippets.header"
 			name="header"
 		>
 			<render snippet="snippets.header" />
@@ -51,7 +51,7 @@
 		<div bind:class="body()">
 			<div bind:class="['ui-layout-blog__content', theme.ui.content]">
 				<Disclosure
-					if:when="snippets.aside && asideLabel"
+					if="snippets.aside && asideLabel"
 					bind:summary="asideLabel ?? ''"
 					bind:class="['ui-layout-blog__collapsible', theme.ui.collapsible].filter(Boolean).join(' ')"
 				>
@@ -60,21 +60,21 @@
 				<render snippet="snippets.default" />
 			</div>
 			<aside
-				if:when="snippets.aside"
+				if="snippets.aside"
 				data-pagefind-ignore
 				bind:class="['ui-layout-blog__aside ui-side-column', theme.ui.aside]"
 			>
 				<render snippet="snippets.aside" />
 			</aside>
 			<div
-				if:when="snippets.after"
+				if="snippets.after"
 				bind:class="['ui-layout-blog__after', theme.ui.after]"
 			>
 				<render snippet="snippets.after" />
 			</div>
 		</div>
 		<snippet
-			if:when="snippets.footer"
+			if="snippets.footer"
 			name="footer"
 		>
 			<render snippet="snippets.footer" />

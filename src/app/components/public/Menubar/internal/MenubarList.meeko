@@ -30,7 +30,7 @@
 			bind:aria-labelledby="block.label !== undefined ? block.labelId : undefined"
 			bind:class="block.kind === 'separator' ? props.bar.separator() : block.label !== undefined ? props.bar.group() : undefined"
 			><span
-				if:when="block.label !== undefined"
+				if="block.label !== undefined"
 				role="presentation"
 				bind:id="block.labelId"
 				bind:class="props.bar.groupLabel()"
@@ -66,29 +66,29 @@
 				bind:class="props.bar.item(row)"
 				on:click="(event) => props.bar.choose(row, event)"
 				><span
-					if:when="props.list.indicator"
+					if="props.list.indicator"
 					bind:class="props.bar.indicator()"
 					><Icon
-						if:when="props.bar.checked(row) === 'true' && row.kind === 'checkbox'"
+						if="props.bar.checked(row) === 'true' && row.kind === 'checkbox'"
 						size="sm"
 						bind:path="icons.check" /><span
-						if:when="props.bar.checked(row) === 'true' && row.kind === 'radio'"
+						if="props.bar.checked(row) === 'true' && row.kind === 'radio'"
 						bind:class="props.bar.dot()" /></span
 				><Icon
-					if:when="row.item.icon"
+					if="row.item.icon"
 					bind:path="row.item.icon ?? ''"
 					bind:class="props.bar.icon()" /><span
 					data-menubar-label
 					bind:class="props.bar.label()"
 					>{row.item.label}</span
 				><span
-					if:when="row.keys.length"
+					if="row.keys.length"
 					bind:class="props.bar.shortcut()"
 					><Kbd
 						size="sm"
 						bind:keys="row.keys" /></span
 				><Icon
-					if:when="row.submenu"
+					if="row.submenu"
 					size="sm"
 					bind:path="icons.chevronEnd"
 					bind:class="props.bar.chevron()" /></component></div

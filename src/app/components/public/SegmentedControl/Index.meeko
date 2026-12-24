@@ -35,7 +35,7 @@
 		bind="rest"
 	>
 		<legend
-			if:when="legend !== undefined"
+			if="legend !== undefined"
 			bind:class="['ui-segmented-control__legend ui-choice-group__legend', hideLegend ? 'ui-sr-only' : undefined, theme.ui.legend]"
 			>{legend}</legend
 		>

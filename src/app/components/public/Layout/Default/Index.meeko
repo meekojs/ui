@@ -48,7 +48,7 @@
 	>
 		<span
 			ref:sentinel
-			if:when="tracksScroll()"
+			if="tracksScroll()"
 			aria-hidden="true"
 			class="ui-layout-default__sentinel"
 		/>
@@ -59,13 +59,13 @@
 			{skipLabel ?? text.skip}
 		</a>
 		<div
-			if:when="snippets.header"
+			if="snippets.header"
 			bind:class="['ui-layout-default__header', sticky && 'ui-clear-of-header', theme.ui.header]"
 		>
 			<render snippet="snippets.header" />
 		</div>
 		<div
-			if:when="snippets.sidebar"
+			if="snippets.sidebar"
 			bind:class="body()"
 		>
 			<render snippet="snippets.sidebar" />
@@ -74,13 +74,13 @@
 			</div>
 		</div>
 		<div
-			if:when="!snippets.sidebar"
+			if="!snippets.sidebar"
 			bind:class="main()"
 		>
 			<render snippet="snippets.default" />
 		</div>
 		<div
-			if:when="snippets.footer"
+			if="snippets.footer"
 			bind:class="['ui-layout-default__footer', theme.ui.footer]"
 		>
 			<render snippet="snippets.footer" />

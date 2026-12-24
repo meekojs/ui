@@ -343,7 +343,7 @@ test('a toast alone, outside of the host, is in the same corner and enters from 
 
 <template>
 	<button id="show" type="button" on:click="() => (shown.value = true)">Mostrar</button>
-	<UIToast if:when="shown.value" text="Suelto" bind:duration="0" />
+	<UIToast if="shown.value" text="Suelto" bind:duration="0" />
 </template>
 `
 	const tab = await visit(context, { width: 1280, height: 800 }, { 'app/pages/toasts.meeko': alone })

@@ -42,11 +42,11 @@
 			params="trigger"
 		>
 			<render
-				if:when="snippets.anchor"
+				if="snippets.anchor"
 				snippet="snippets.anchor"
 				args="trigger"
 			/><button
-				if:when="!snippets.anchor"
+				if="!snippets.anchor"
 				type="button"
 				bind:id="trigger.id"
 				bind:aria-describedby="trigger['aria-describedby']"
@@ -54,8 +54,8 @@
 				bind:class="triggerClass.value"
 				><render snippet="snippets.trigger"
 			/></button></snippet
-		><template if:when="props.text !== undefined">{props.text}</template
+		><template if="props.text !== undefined">{props.text}</template
 		><render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 	/></Popover></template>

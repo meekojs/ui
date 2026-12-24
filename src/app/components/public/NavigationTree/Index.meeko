@@ -71,24 +71,24 @@
 			bind:open="folds(group) ? startsOpen(group) : undefined"
 		>
 			<component
-				if:when="group.title !== undefined"
+				if="group.title !== undefined"
 				is="folds(group) ? 'summary' : 'p'"
 				bind:class="['ui-navigation-tree__title', folds(group) && 'ui-focus-ring ui-focus-ring--inset', theme.ui.title]"
 			>
 				<span bind:class="['ui-navigation-tree__title-text', theme.ui.titleText]">
 					<render
-						if:when="snippets.icon && group.icon"
+						if="snippets.icon && group.icon"
 						snippet="snippets.icon"
 						args="group"
 					/>
 					<Icon
-						if:when="!snippets.icon && group.icon"
+						if="!snippets.icon && group.icon"
 						bind:path="group.icon!"
 					/>
 					{group.title}
 				</span>
 				<Icon
-					if:when="folds(group)"
+					if="folds(group)"
 					bind:class="['ui-chevron ui-navigation-tree__chevron', theme.ui.chevron].filter(Boolean).join(' ')"
 					bind:path="icons.chevron"
 				/>
@@ -106,27 +106,27 @@
 						bind:current="isCurrent(item) ? 'page' : undefined"
 					>
 						<render
-							if:when="snippets.item"
+							if="snippets.item"
 							snippet="snippets.item"
 							args="item, isCurrent(item)"
 						/>
 						<render
-							if:when="!snippets.item && snippets.icon && item.icon"
+							if="!snippets.item && snippets.icon && item.icon"
 							snippet="snippets.icon"
 							args="item"
 						/>
 						<Icon
-							if:when="!snippets.item && !snippets.icon && item.icon"
+							if="!snippets.item && !snippets.icon && item.icon"
 							bind:path="item.icon!"
 						/>
 						<span
-							if:when="!snippets.item"
+							if="!snippets.item"
 							bind:class="['ui-navigation-tree__label', item.code && 'ui-navigation-tree__label--code', theme.ui.label]"
 						>
 							{item.label}
 						</span>
 						<span
-							if:when="!snippets.item && item.featured"
+							if="!snippets.item && item.featured"
 							class="ui-component ui-badge ui-variant-soft ui-tone-primary ui-radius-full ui-navigation-tree__badge"
 						>
 							{props.featuredLabel ?? text.featured}
@@ -136,15 +136,15 @@
 			</ul>
 		</component>
 		<div
-			if:when="props.groups.length === 0"
+			if="props.groups.length === 0"
 			role="status"
 			bind:class="['ui-navigation-tree__empty', theme.ui.empty]"
 		>
 			<render
-				if:when="snippets.empty"
+				if="snippets.empty"
 				snippet="snippets.empty"
 			/>
-			<span if:when="!snippets.empty">{props.emptyText ?? text.empty}</span>
+			<span if="!snippets.empty">{props.emptyText ?? text.empty}</span>
 		</div>
 	</nav>
 </template>

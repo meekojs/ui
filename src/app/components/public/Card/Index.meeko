@@ -56,15 +56,15 @@
 		bind="rest"
 	>
 		<header
-			if:when="snippets.header || snippets.actions || title || description"
+			if="snippets.header || snippets.actions || title || description"
 			bind:class="['ui-card__header', paint().content, theme.ui.header]"
 		>
 			<render
-				if:when="snippets.header"
+				if="snippets.header"
 				snippet="snippets.header"
 			/>
 			<component
-				if:when="!snippets.header && title"
+				if="!snippets.header && title"
 				is="heading()"
 				bind:id="titleId"
 				bind:tabindex="headingId ? -1 : undefined"
@@ -73,13 +73,13 @@
 				{title}
 			</component>
 			<p
-				if:when="!snippets.header && description"
+				if="!snippets.header && description"
 				bind:class="['ui-card__description', theme.ui.description]"
 			>
 				{description}
 			</p>
 			<div
-				if:when="snippets.actions"
+				if="snippets.actions"
 				bind:class="['ui-card__actions', theme.ui.actions]"
 			>
 				<render snippet="snippets.actions" />
@@ -87,7 +87,7 @@
 		</header>
 		<div bind:class="['ui-card__body', paint().content, theme.ui.body]"><render snippet="snippets.default" /></div>
 		<footer
-			if:when="snippets.footer"
+			if="snippets.footer"
 			bind:class="['ui-card__footer', paint().content, theme.ui.footer]"
 		>
 			<render snippet="snippets.footer" />

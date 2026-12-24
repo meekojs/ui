@@ -28,7 +28,7 @@
 
 <template>
 	<ScrollArea
-		if:when="mode.value === 'scroll'"
+		if="mode.value === 'scroll'"
 		orientation="horizontal"
 		bind:class="theme.ui.scroller ? `ui-attachment-group__scroller ${theme.ui.scroller}` : 'ui-attachment-group__scroller'"
 	>
@@ -43,7 +43,7 @@
 		</ul>
 	</ScrollArea>
 	<ul
-		if:when="mode.value !== 'scroll'"
+		if="mode.value !== 'scroll'"
 		role="list"
 		bind:class="['ui-component ui-attachment-group', `ui-attachment-group--layout-${mode.value}`, theme.ui.base, theme.class]"
 		bind="rest"

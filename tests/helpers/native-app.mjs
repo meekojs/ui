@@ -145,7 +145,7 @@ const showcase = `<script lang="ts">
 			<button id="none" type="button" on:click="() => (late.value = ['Personal'])">Quitar la elegida</button>
 			<label for="rich">Persona</label>
 			<UISelect id="rich" by="id" labelBy="name" groupBy="team" placement="top-start" bind:offset="10" model="person" bind:options="rich">
-				<snippet name="option" params="option, state"><span class="dot" bind:data-color="option.color" /><span>{option.name}</span><em if:when="state.selected"> (elegida)</em></snippet>
+				<snippet name="option" params="option, state"><span class="dot" bind:data-color="option.color" /><span>{option.name}</span><em if="state.selected"> (elegida)</em></snippet>
 				<snippet name="value" params="option"><strong bind:data-color="option.color">{option.name}</strong></snippet>
 				<snippet name="group" params="name"><b>Equipo de {name}</b></snippet>
 			</UISelect>

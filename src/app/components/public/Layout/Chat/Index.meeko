@@ -65,14 +65,14 @@
 		bind="rest"
 	>
 		<a
-			if:when="!embedded"
+			if="!embedded"
 			bind:class="['ui-skip-link ui-focus-ring', conversationPane(), theme.ui.skip]"
 			bind:href="'#' + mainId"
 		>
 			{skipLabel ?? text.page.skip}
 		</a>
 		<render
-			if:when="snippets.sidebar"
+			if="snippets.sidebar"
 			snippet="snippets.sidebar"
 		/>
 		<Sidebar
@@ -83,7 +83,7 @@
 			bind="sidebar"
 		>
 			<snippet
-				if:when="snippets.icon"
+				if="snippets.icon"
 				name="icon"
 				params="item"
 			>
@@ -94,24 +94,24 @@
 			</snippet>
 		</Sidebar>
 		<section
-			if:when="snippets.list"
+			if="snippets.list"
 			tabindex="-1"
 			bind:id="listId"
 			bind:aria-label="listLabel ?? text.conversations.label"
 			bind:class="['ui-layout-chat__list', listPane(), theme.ui.list]"
 		>
 			<header
-				if:when="snippets.listHeader || drawerId()"
+				if="snippets.listHeader || drawerId()"
 				bind:class="listHeader()"
 			>
 				<MenuButton
-					if:when="drawerId()"
+					if="drawerId()"
 					bind:sidebarId="drawerId() ?? ''"
 					bind:label="menuLabel"
 					bind:class="menu()"
 				/>
 				<render
-					if:when="snippets.listHeader"
+					if="snippets.listHeader"
 					snippet="snippets.listHeader"
 				/>
 			</header>
@@ -123,11 +123,11 @@
 			bind:class="['ui-layout-chat__column', `ui-container--width-${width}`, `ui-container--gutter-${gutter}`, conversationPane(), theme.ui.column]"
 		>
 			<header
-				if:when="hasHeader()"
+				if="hasHeader()"
 				bind:class="header()"
 			>
 				<button
-					if:when="snippets.list"
+					if="snippets.list"
 					type="button"
 					bind:aria-controls="listId"
 					bind:aria-label="backLabel ?? text.splitView.back"
@@ -143,7 +143,7 @@
 					bind:class="menu()"
 				/>
 				<render
-					if:when="headed() && snippets.header"
+					if="headed() && snippets.header"
 					snippet="snippets.header"
 				/>
 			</header>
@@ -156,11 +156,11 @@
 				<render snippet="snippets.default" />
 			</component>
 			<div
-				if:when="snippets.composer && selected"
+				if="snippets.composer && selected"
 				bind:class="['ui-layout-chat__composer', theme.ui.composer]"
 			>
 				<render
-					if:when="snippets.composer"
+					if="snippets.composer"
 					snippet="snippets.composer"
 				/>
 			</div>

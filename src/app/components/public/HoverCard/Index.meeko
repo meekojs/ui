@@ -77,13 +77,13 @@
 </script>
 
 <template><button
-		if:when="!snippets.anchor && snippets.trigger"
+		if="!snippets.anchor && snippets.trigger"
 		type="button"
 		bind:id="popover.trigger.value.id"
 		bind:class="triggerClass.value"
 		><render snippet="snippets.trigger" /></button
 	><render
-		if:when="snippets.anchor"
+		if="snippets.anchor"
 		snippet="snippets.anchor"
 		args="popover.trigger.value"
 	/><span
@@ -97,9 +97,9 @@
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"
 		bind:aria-busy="boundary.pending.value ? 'true' : undefined"
 		><render
-			if:when="overlay.mounted.value"
+			if="overlay.mounted.value"
 			snippet="snippets.default" /><ContentStatus
-			if:when="waits"
+			if="waits"
 			bind:content="overlay"
 			bind:loading="snippets.loading"
 			bind:error="snippets.error"

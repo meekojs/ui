@@ -148,25 +148,25 @@
 
 <template>
 	<nav
-		if:when="visible.value"
+		if="visible.value"
 		bind:class="['ui-component ui-pagination', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 		bind:aria-busy="props.busy ? 'true' : undefined"
 		on:click="holdLink"
 	>
 		<p
-			if:when="!numbered.value || count.value"
+			if="!numbered.value || count.value"
 			role="status"
 			bind:class="['ui-pagination__count', theme.ui.count]"
 		>
 			{count.value}
 		</p>
 		<render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 		/>
 		<ItemLink
-			if:when="more.value && props.moreLink"
+			if="more.value && props.moreLink"
 			bind:class="moreClass()"
 			bind:link="props.moreLink!"
 			bind:aria-busy="props.busy ? 'true' : undefined"
@@ -175,7 +175,7 @@
 			{action.value}
 		</ItemLink>
 		<button
-			if:when="more.value && !props.moreLink"
+			if="more.value && !props.moreLink"
 			type="button"
 			bind:class="moreClass()"
 			bind:aria-busy="props.busy ? 'true' : undefined"
@@ -185,7 +185,7 @@
 			{action.value}
 		</button>
 		<ul
-			if:when="listed.value"
+			if="listed.value"
 			bind:class="['ui-pagination__list', theme.ui.list]"
 		>
 			<li
@@ -195,28 +195,28 @@
 				bind:class="['ui-pagination__item', theme.ui.item]"
 			>
 				<span
-					if:when="entry.page === null"
+					if="entry.page === null"
 					aria-hidden="true"
 					bind:class="['ui-pagination__ellipsis', theme.ui.ellipsis]"
 				>
 					{entry.text}
 				</span>
 				<ItemLink
-					if:when="entry.page !== null && entry.link"
+					if="entry.page !== null && entry.link"
 					bind:class="entryClass(entry)"
 					bind:link="entry.link!"
 					bind:aria-label="entry.label"
 					bind:aria-disabled="props.busy ? 'true' : undefined"
 				>
 					<Icon
-						if:when="entry.icon"
+						if="entry.icon"
 						bind:class="['ui-pagination__icon', theme.ui.icon].filter(Boolean).join(' ')"
 						bind:path="entry.icon!"
 					/>
 					{entry.text}
 				</ItemLink>
 				<button
-					if:when="entry.page !== null && !entry.link"
+					if="entry.page !== null && !entry.link"
 					type="button"
 					bind:class="entryClass(entry)"
 					bind:disabled="entry.disabled"
@@ -226,7 +226,7 @@
 					on:click="(event) => choose(entry, event)"
 				>
 					<Icon
-						if:when="entry.icon"
+						if="entry.icon"
 						bind:class="['ui-pagination__icon', theme.ui.icon].filter(Boolean).join(' ')"
 						bind:path="entry.icon!"
 					/>

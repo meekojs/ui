@@ -71,9 +71,9 @@
 				bind:disabled="item.disabled"
 				on:click="() => tabs.choose(item)"
 				><render
-					if:when="snippets.tab"
+					if="snippets.tab"
 					snippet="snippets.tab"
-					args="item" /><template if:when="!snippets.tab">{item.label}</template
+					args="item" /><template if="!snippets.tab">{item.label}</template
 				><span bind:class="['ui-tabs__indicator', theme.ui.indicator]" /></button></div
 		><ContentBody
 			each:of="props.items"
@@ -91,9 +91,9 @@
 			bind:loading="snippets.loading"
 			bind:error="snippets.error"
 			><render
-				if:when="panels['panel-' + item.value]"
+				if="panels['panel-' + item.value]"
 				snippet="panels['panel-' + item.value]" /><render
-				if:when="!panels['panel-' + item.value] && snippets.panel"
+				if="!panels['panel-' + item.value] && snippets.panel"
 				snippet="snippets.panel"
 				args="item" /></ContentBody
 	></div></template>

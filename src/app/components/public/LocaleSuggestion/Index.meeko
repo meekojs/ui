@@ -41,7 +41,7 @@
 
 <template>
 	<aside
-		if:when="offered.value"
+		if="offered.value"
 		data-pagefind-ignore
 		bind:class="['ui-component ui-locale-suggestion ui-elevation-lg', props.surface ? 'ui-surface ui-custom-surface' : 'ui-surface-raised', theme.ui.base, theme.class]"
 		bind:style="props.surface ? '--ui-surface-source: ' + props.surface : undefined"

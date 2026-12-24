@@ -18,7 +18,7 @@ export type ComboboxModel<T, Multiple extends boolean = false> = Multiple extend
  * @since 1.8.0
  * @example
  * ```html
- * <snippet name="option" params="user, state">{user.name} <span if:when="state.selected">✓</span></snippet>
+ * <snippet name="option" params="user, state">{user.name} <span if="state.selected">✓</span></snippet>
  * ```
  */
 export interface ComboboxOptionState {

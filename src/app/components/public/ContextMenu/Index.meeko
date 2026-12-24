@@ -317,16 +317,16 @@
 			params="item"
 		>
 			<render
-				if:when="snippets.item"
+				if="snippets.item"
 				snippet="snippets.item"
 				args="item"
-			/><template if:when="!snippets.item"
+			/><template if="!snippets.item"
 				><Icon
-					if:when="item.icon"
+					if="item.icon"
 					class="ui-menu__icon"
 					bind:path="item.icon ?? ''" /><span class="ui-menu__label">{item.label}</span
 				><Kbd
-					if:when="item.shortcut"
+					if="item.shortcut"
 					size="sm"
 					bind:keys="keysOf(item.shortcut ?? '')"
 			/></template>

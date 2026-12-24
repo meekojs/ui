@@ -74,23 +74,23 @@
 			bind="rest"
 		/>
 		<span bind:class="['ui-checkbox__content ui-choice__text', bareLabel.value ? 'ui-choice__text--bare' : undefined, theme.ui.content]">
-			<span if:when="!hideLabel"
+			<span if="!hideLabel"
 				><span bind:id="id + '-label'">{label}</span
 				><span
-					if:when="rest.required"
+					if="rest.required"
 					aria-hidden="true"
 				>
 					&nbsp;*</span></span
 			>
 			<span
-				if:when="description"
+				if="description"
 				bind:id="id + '-description'"
 				bind:class="['ui-checkbox__description ui-choice__description', theme.ui.description]"
 			>
 				{description}
 			</span>
 			<span
-				if:when="control.message.value"
+				if="control.message.value"
 				role="alert"
 				bind:id="control.messageId.value"
 				bind:class="['ui-checkbox__error ui-choice__error ui-field-error ui-tone-danger', theme.ui.error]"

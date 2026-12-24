@@ -31,7 +31,7 @@
 
 <template>
 	<Menu
-		if:when="props.items?.length"
+		if="props.items?.length"
 		bind:label="props.label"
 		bind:items="props.items"
 		bind:placement="props.placement"
@@ -58,7 +58,7 @@
 					bind:ui="props.ui"
 				/>
 				<Spinner
-					if:when="props.busy"
+					if="props.busy"
 					size="sm"
 					decorative
 					bind:class="iconClass()"
