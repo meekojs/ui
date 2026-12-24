@@ -9,7 +9,6 @@
 	import { isCurrentItem, itemKey, linkTarget, revealCurrentOnChange } from '../../../lib/navigation/navigation'
 	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
@@ -83,14 +82,14 @@
 					/>
 					<Icon
 						if="!snippets.icon && group.icon"
-						bind:path="group.icon!"
+						bind:name="group.icon!"
 					/>
 					{group.title}
 				</span>
 				<Icon
 					if="folds(group)"
+					name="chevron"
 					bind:class="['ui-chevron ui-navigation-tree__chevron', theme.ui.chevron].filter(Boolean).join(' ')"
-					bind:path="icons.chevron"
 				/>
 			</component>
 			<ul bind:class="['ui-navigation-tree__list', theme.ui.list]">
@@ -117,7 +116,7 @@
 						/>
 						<Icon
 							if="!snippets.item && !snippets.icon && item.icon"
-							bind:path="item.icon!"
+							bind:name="item.icon!"
 						/>
 						<span
 							if="!snippets.item"

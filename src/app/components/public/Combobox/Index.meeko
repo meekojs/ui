@@ -8,7 +8,6 @@
 	import { createCombobox } from '../../../lib/forms/combobox'
 	import { useFieldDescription } from '../../../lib/forms/field-context'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { fillMessage, selectStatusText, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -107,8 +106,8 @@
 						bind:class="['ui-combobox__placeholder ui-listbox__placeholder', theme.ui.placeholder]"
 						>{props.placeholder ?? ''}</span
 					><Icon
+						name="chevronDown"
 						bind:size="iconSize.value"
-						bind:path="icons.chevronDown"
 						bind:class="['ui-combobox__chevron ui-listbox__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><span
 					if="props.searchable && combobox.multiple.value && combobox.selected.value.length"
@@ -150,8 +149,8 @@
 						bind:aria-label="props.clearLabel ?? text.clear"
 						on:click="combobox.clear"
 						><Icon
-							bind:size="iconSize.value"
-							bind:path="icons.close" /></button
+							name="close"
+							bind:size="iconSize.value" /></button
 					><span
 						aria-hidden="true"
 						data-meeko-select-arrow
@@ -159,8 +158,8 @@
 						on:mousedown="combobox.keepFocus"
 						on:click="combobox.arrowClick"
 						><Icon
+							name="chevronDown"
 							bind:size="iconSize.value"
-							bind:path="icons.chevronDown"
 							bind:class="['ui-combobox__arrow-icon', theme.ui.arrowIcon].filter(Boolean).join(' ')" /></span
 				></span></snippet
 			><div
@@ -209,7 +208,7 @@
 							><Icon
 								if="combobox.isSelected(entry)"
 								size="sm"
-								bind:path="icons.check"
+								name="check"
 								bind:class="['ui-combobox__indicator ui-listbox__indicator', theme.ui.indicator].filter(Boolean).join(' ')" /></div></div
 					><div
 						if="combobox.loading.value"
@@ -243,8 +242,8 @@
 			bind:aria-label="props.clearLabel ?? text.clear"
 			on:click="combobox.clear"
 			><Icon
-				bind:size="iconSize.value"
-				bind:path="icons.close" /></button
+				name="close"
+				bind:size="iconSize.value" /></button
 		><input
 			each:of="combobox.hiddenValues.value"
 			each:as="value"

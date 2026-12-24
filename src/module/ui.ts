@@ -81,6 +81,9 @@ export default defineMeekoModule<UIOptions>({
 			name: 'meeko-ui:dir-selector',
 			config: ({ css }: LightningCssConfig) => ({ css: { lightningcss: { exclude: (css?.lightningcss?.exclude ?? 0) | lightningCssDirSelector } } }),
 		})
+		// `@meekojs/ui` is served from its source, so Vite would find this one only as the first page hydrates, and would
+		// reload it: what the visitor had already written would be lost.
+		if (meeko.dev) meeko.addVitePlugin({ name: 'meeko-ui:dependencies', config: () => ({ optimizeDeps: { include: ['@meekojs/ui > @meekojs/icon'] } }) })
 		const customTokens = fonts.css + tokenStyles(options.tokens)
 		// After the tokens of UI, and before the sheet of the app, whose rules win over both.
 		if (customTokens)

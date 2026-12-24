@@ -10,7 +10,6 @@
 
 	import { closePopoverIn, normalizeText } from '../../../lib/overlay/popover'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Avatar from '../Avatar/Index.meeko'
@@ -141,7 +140,7 @@
 						>
 					</span>
 					<Icon
-						bind:path="icons.sortBoth"
+						name="sortBoth"
 						bind:class="['ui-account-switcher__icon', theme.ui.icon].filter(Boolean).join(' ')"
 					/>
 				</button>
@@ -203,7 +202,7 @@
 							</span>
 							<Icon
 								if="isCurrent(account)"
-								bind:path="icons.check"
+								name="check"
 								bind:class="['ui-account-switcher__check', theme.ui.check].filter(Boolean).join(' ')"
 							/>
 							<span
@@ -251,7 +250,7 @@
 					bind:class="['ui-account-switcher__action ui-focus-ring', theme.ui.action]"
 					on:click="create"
 				>
-					<Icon bind:path="icons.plus" />
+					<Icon name="plus" />
 					{createLabel}
 				</button>
 			</div>

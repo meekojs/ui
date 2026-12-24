@@ -7,7 +7,6 @@
 
 	import { useCopyFeedback } from '../../../lib/dom/useCopyFeedback'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
@@ -72,7 +71,7 @@
 			>
 				<Icon
 					size="sm"
-					bind:path="props.verdict === 'good' ? icons.check : icons.close"
+					bind:name="props.verdict === 'good' ? 'check' : 'close'"
 				/>{verdictText.value}</span
 			>
 			<span

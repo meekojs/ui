@@ -9,7 +9,6 @@
 	import type { StepsSnippets, UIStepsItem, UIStepsProps, UIStepsStatus } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -46,9 +45,6 @@
 		return index === current ? 'current' : 'upcoming'
 	}
 
-	// The stroke of the icon of a step: the name of one of the package or the `d` of a path on the grid of 16 by 16.
-	const pathOf = (icon: string): string => (Object.hasOwn(icons, icon) ? icons[icon as keyof typeof icons] : icon)
-
 	/** What the template needs of each step: its status, as text and as colors, and the icon of its indicator. */
 	const rows = computed(() =>
 		items.map((item, index) => {
@@ -59,7 +55,7 @@
 				status,
 				spoken: status === 'upcoming' ? undefined : text[status],
 				// A completed step always shows the check; the icon of its own, in the variants with a number.
-				glyph: status === 'complete' ? icons.check : kind.value === 'dots' || item.icon === undefined ? undefined : pathOf(item.icon),
+				glyph: status === 'complete' ? 'check' : kind.value === 'dots' || item.icon === undefined ? undefined : item.icon,
 				connected: index < items.length - 1,
 			}
 		}),
@@ -86,7 +82,7 @@
 			>
 				<Icon
 					if="row.status === 'complete'"
-					bind:path="icons.check"
+					name="check"
 					bind:class="['ui-steps__icon', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
 				<template else>{row.index + 1}</template>
@@ -103,7 +99,7 @@
 			>
 				<Icon
 					if="row.glyph"
-					bind:path="row.glyph ?? ''"
+					bind:name="row.glyph ?? ''"
 					bind:class="['ui-steps__icon', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
 				<template else-if="kind.value === 'numbered'">{row.index + 1}</template>

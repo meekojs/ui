@@ -12,13 +12,12 @@
 	import type { TraceSnippets, UITraceItem, UITraceProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
-	import { traceIconPath, traceIcons, traceStatusText, traceSummary } from './logic'
+	import { traceIcons, traceStatusText, traceSummary } from './logic'
 
 	const { items, label, labelledBy, announce = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UITraceProps>()
 
@@ -45,7 +44,7 @@
 	const rows = computed(() =>
 		items.map((item) => {
 			const status = item.status
-			const own = item.icon === undefined ? undefined : traceIconPath(item.icon)
+			const own = item.icon
 			return {
 				item,
 				status,
@@ -104,7 +103,7 @@
 						<Icon
 							if="!row.spinner"
 							size="sm"
-							bind:path="row.glyph"
+							bind:name="row.glyph"
 						/>
 					</span>
 					<span
@@ -141,8 +140,8 @@
 									</span>
 								</span>
 								<Icon
+									name="chevron"
 									bind:class="['ui-chevron ui-trace__chevron', theme.ui.chevron].filter(Boolean).join(' ')"
-									bind:path="icons.chevron"
 								/>
 							</summary>
 							<div bind:class="['ui-trace__detail', theme.ui.detail]">
@@ -164,7 +163,7 @@
 								bind:aria-label="row.openLabel"
 								bind:class="opener"
 							>
-								<Icon bind:path="icons.arrowEnd" />
+								<Icon name="arrowEnd" />
 							</ItemLink>
 							<button
 								if="!row.linked"
@@ -173,7 +172,7 @@
 								bind:class="opener"
 								on:click="() => emit('open', row.item)"
 							>
-								<Icon bind:path="icons.arrowEnd" />
+								<Icon name="arrowEnd" />
 							</button>
 						</div>
 					</div>

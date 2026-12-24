@@ -13,14 +13,14 @@
 
 	import { imageFailure } from '../../../lib/dom/image-failure'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
+	import { fileIcons } from '../../../lib/theme/icons'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 	import * as IconButton from '../IconButton/Index.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
 	import * as Thumbnail from './internal/Thumbnail.meeko'
-	import { attachmentIcons, attachmentKind, attachmentProgress, attachmentRemoveIcon, attachmentTypeLabel, formatFileSize, formatProgress, splitFileName } from './logic'
+	import { attachmentKind, attachmentProgress, attachmentTypeLabel, formatFileSize, formatProgress, splitFileName } from './logic'
 
 	const { name, type, bytes, src, alt, state, progress, error, orientation, size, as, openable, removable, retryable, downloadHref, removeLabel, retryLabel, downloadLabel, to, params, search, resolve, href, target, rel, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAttachmentProps>()
 
@@ -52,7 +52,7 @@
 	/** The classes of a part that is handed to another component, which takes a string. */
 	const part = (name: string, own: string | undefined): string => (own ? `${name} ${own}` : name)
 
-	const icon = computed(() => attachmentIcons[attachmentKind(type, name)])
+	const icon = computed(() => attachmentKind(type, name))
 	const parts = computed(() => splitFileName(name))
 	const kind = computed(() => attachmentTypeLabel(type, name))
 	const fraction = computed(() => attachmentProgress(progress))
@@ -103,7 +103,8 @@
 				/>
 				<Icon
 					if="!snippets.media"
-					bind:path="icon.value"
+					bind:name="icon.value"
+					bind:resolved="fileIcons"
 					bind:class="part('ui-attachment__icon', theme.ui.icon)"
 				/>
 			</template>
@@ -176,12 +177,12 @@
 				<Icon
 					if="current.value === 'done'"
 					size="sm"
-					bind:path="icons.check"
+					name="check"
 				/>
 				<Icon
 					if="current.value === 'error'"
 					size="sm"
-					bind:path="icons.info"
+					name="info"
 				/>
 				<span>{statusText.value}</span>
 			</p>
@@ -197,26 +198,34 @@
 			<IconButton
 				if="downloadHref && !busy.value"
 				bind:label="downloadName.value"
-				bind:icon="attachmentIcons.download"
 				bind:href="downloadHref"
 				bind:download="name"
 				bind:size="buttonSize.value"
 				bind:variant="buttonVariant.value"
 				bind:tooltip="false"
-			/>
+			>
+				<Icon
+					name="download"
+					bind:resolved="fileIcons"
+				/>
+			</IconButton>
 			<IconButton
 				if="current.value === 'error' && retryable !== false"
 				bind:label="retryName.value"
-				bind:icon="attachmentIcons.retry"
 				bind:size="buttonSize.value"
 				bind:variant="buttonVariant.value"
 				bind:tooltip="false"
 				on:click="() => emit('retry')"
-			/>
+			>
+				<Icon
+					name="retry"
+					bind:resolved="fileIcons"
+				/>
+			</IconButton>
 			<IconButton
 				if="removable"
+				icon="close"
 				bind:label="removeName.value"
-				bind:icon="attachmentRemoveIcon"
 				bind:size="buttonSize.value"
 				bind:variant="buttonVariant.value"
 				bind:tooltip="false"

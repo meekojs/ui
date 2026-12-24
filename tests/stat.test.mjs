@@ -3,9 +3,9 @@ import test from 'node:test'
 
 import { sparklinePoints, sparklineShape } from '../dist/app/components/public/Sparkline/logic.js'
 import { statChange, statTone } from '../dist/app/components/public/Stat/logic.js'
-import { icons } from '../dist/app/lib/theme/icons.js'
 import { validateDefaults } from '../dist/module/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
+import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'Hint', 'Sparkline', 'Stat']
@@ -57,7 +57,7 @@ test('UIStat with a change formats it in the locale, with its arrow, its tone an
 	assert.match(change.content, /<span class="ui-stat__delta ui-tone-success">/, 'up is good by default: step 11 of its tone, adapted on a colored surface')
 	assert.equal(styleOf(rules, '.ui-stat__delta:is(.ui-tone-success, .ui-tone-danger)').color, 'var(--ui-tone-11)')
 	assert.doesNotMatch(change.content, /--ui-status-text/, 'no token of its own: the tone is adapted to the surface')
-	assert.match(change.content, new RegExp(`<path d="${icons.arrowUp}"`))
+	assert.match(change.content, new RegExp(drawing('arrowUp')))
 	assert.match(change.content, /<span aria-hidden="true">\+12,5\u00a0%<\/span>/)
 	assert.match(change.content, /<span class="ui-sr-only">Sube 12,5\u00a0%<\/span>/)
 	assert.match(change.content, /<span class="ui-stat__period">frente a los 30 días anteriores<\/span>/, 'the period, as its own part')
@@ -65,7 +65,7 @@ test('UIStat with a change formats it in the locale, with its arrow, its tone an
 	// Down is bad, unless down is good; zero is neutral, with the arrow to the end of the line.
 	const down = await render(context, '<UIStat label="Conversión" value="3 %" bind:change="-3" />')
 	assert.match(down, /ui-stat__delta ui-tone-danger/)
-	assert.match(down, new RegExp(`<path d="${icons.arrowDown}"`))
+	assert.match(down, new RegExp(drawing('arrowDown')))
 	assert.match(down, /<span aria-hidden="true">-3\u00a0%<\/span><span class="ui-sr-only">Baja 3\u00a0%<\/span>/)
 	const faster = await render(context, '<UIStat label="Tiempo de respuesta" value="180 ms" bind:change="-12" good="down" changeFormat="number" />')
 	assert.match(faster, /ui-stat__delta ui-tone-success/)
@@ -73,7 +73,7 @@ test('UIStat with a change formats it in the locale, with its arrow, its tone an
 	const flat = await render(context, '<UIStat label="Errores" value="0" bind:change="0" />')
 	assert.match(flat, /<span class="ui-stat__delta">/, 'the neutral one is the text')
 	assert.equal(styleOf(rules, '.ui-stat__delta').color, 'var(--ui-foreground)')
-	assert.match(flat, new RegExp(`<svg[^>]*class="[^"]*ui-stat__icon--flat[^"]*"[^>]*><path d="${icons.arrowEnd}"`))
+	assert.match(flat, new RegExp(`<svg[^>]*class="[^"]*ui-stat__icon--flat[^"]*"[^>]*>${drawing('arrowEnd')}`))
 	assert.equal(styleOf(rules, '.ui-stat__icon--flat:dir(rtl)').scale, '-1 1')
 	assert.match(flat, /<span aria-hidden="true">0\u00a0%<\/span><span class="ui-sr-only">Sin cambios<\/span>/)
 

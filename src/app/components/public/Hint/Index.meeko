@@ -8,7 +8,6 @@
 	import type { HintSnippets, UIHintProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Tooltip from '../Tooltip/Index.meeko'
@@ -46,7 +45,7 @@
 				on:click="() => (open.value = true)"
 				><Icon
 					size="text"
-					bind:path="icons.info"
+					name="info"
 					bind:class="theme.ui.icon"
 			/></button></snippet
 		><render

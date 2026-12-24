@@ -8,6 +8,7 @@ import { builtinMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
 import { importMeeko } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const { checkSource } = await importMeeko('check.js')
@@ -87,7 +88,7 @@ test('UIMenu without a text or a trigger is an icon button named by the messages
 	const [plain, named, custom] = tags(html, /aria-haspopup=/)
 	assert.equal(attribute(plain, 'aria-label'), builtinMessages.es.menu.trigger)
 	assert.ok(classes(plain).includes('ui-button--icon') && classes(plain).includes('ui-variant-ghost'), 'a square ghost button')
-	assert.match(html, /aria-label="Más acciones"[^>]*>\s*<svg[^>]*>\s*<path d="M2\.75 8a/, 'the three dots')
+	assert.match(html, new RegExp(`aria-label="Más acciones"[^>]*>\\s*<svg[^>]*>\\s*${drawing('dots')}`), 'the three dots')
 	assert.equal(attribute(named, 'aria-label'), 'Acciones de la fila')
 	assert.ok(classes(named).includes('ui-size-sm'))
 	assert.ok(classes(named).includes('ui-variant-outline'), 'the variant of the trigger')

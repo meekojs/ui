@@ -7,9 +7,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { avatarInitials } from '../dist/app/components/public/Avatar/logic.js'
 import { uiDefaultsKey } from '../dist/app/lib/theme/defaults.js'
-import { icons } from '../dist/app/lib/theme/icons.js'
 import { validateDefaults } from '../dist/module/defaults.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
+import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
@@ -29,7 +29,7 @@ async function render(context, template, { defaults } = {}) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	await write('Avatar', await readComponent('Avatar'))
+	for (const name of ['Avatar', 'Icon']) await write(name, await readComponent(name))
 	await write('Page', `<script lang="ts">import * as UIAvatar from "./Avatar.meeko"</script><template>${template}</template>`)
 	const page = await import(pathToFileURL(`${directory}/Page.ts`).href)
 	return createRoot(() => {
@@ -93,7 +93,7 @@ test('UIAvatar without name paints the person glyph, hidden, or the fallback sni
 	const svg = element(glyph, 'svg')
 	assert.equal(svg.attributes['aria-hidden'], 'true')
 	assert.ok(svg.classes.includes('ui-avatar__glyph'))
-	assert.match(glyph, new RegExp(`<path d="${icons.person}"`))
+	assert.match(glyph, new RegExp(drawing('person')))
 	const fallback = await render(context, '<UIAvatar label="Invitado"><snippet name="fallback"><b>?</b></snippet></UIAvatar>')
 	assert.equal(element(fallback, 'span').attributes['aria-label'], 'Invitado')
 	assert.match(fallback, /<b>\?<\/b>/)

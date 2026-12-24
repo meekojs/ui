@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { builtinMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
+import { drawing } from './helpers/icons.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -55,8 +56,8 @@ test('SSR: the buttons are out of the tab order, named, waiting invisible, and p
 	}
 	assert.equal(attribute(decrease, 'aria-label'), 'Disminuir')
 	assert.equal(attribute(increase, 'aria-label'), 'Aumentar')
-	assert.match(html, /<path d="M3\.5 8h9"/)
-	assert.match(html, /<path d="M8 3\.5v9M3\.5 8h9"/)
+	assert.match(html, new RegExp(drawing('minus')))
+	assert.match(html, new RegExp(drawing('plus')))
 	const custom = await page(context, '<Component model="quantity" decreaseLabel="Menos" increaseLabel="Más" />')
 	assert.deepEqual(
 		tags(custom, /<button/).map((button) => attribute(button, 'aria-label')),

@@ -10,7 +10,6 @@
 	import { closeWhenWide, followsLink, isCurrentLink, itemKey, linkTarget, revealCurrentOnChange } from '../../../lib/navigation/navigation'
 	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Brand from '../../shared/Brand.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -136,7 +135,7 @@
 						args="item, false"
 					/><Icon
 						if="!snippets.icon && item.icon"
-						bind:path="item.icon!"
+						bind:name="item.icon!"
 					/>{item.label}</ItemLink
 				>
 			</nav>
@@ -160,7 +159,7 @@
 					bind:class="['ui-header__toggle ui-focus-ring', theme.ui.toggle]"
 					on:click="openDrawer"
 				>
-					<Icon bind:path="icons.menu" />
+					<Icon name="menu" />
 				</button>
 			</div>
 		</div>

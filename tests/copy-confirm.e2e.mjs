@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { icons } from '../dist/app/lib/theme/icons.js'
 import { startDemo } from './helpers/demo.mjs'
+import { strokeOf } from './helpers/icons.mjs'
 
 /** Collects the errors of a page, which must stay empty. */
 function watch(page) {
@@ -65,11 +65,11 @@ test('UICopyButton waits hidden without JavaScript, copies, announces the result
 	// Icon only: the name stays, the icon turns into the check mark and the region says the result.
 	const icon = page.locator('#copy-button-icon')
 	assert.equal(await icon.getAttribute('aria-label'), 'Copiar el token')
-	assert.equal(await icon.locator('path').getAttribute('d'), icons.copy)
+	assert.equal(await icon.locator('path').getAttribute('d'), strokeOf('copy'))
 	await icon.click()
 	await page.waitForFunction(() => globalThis.document.getElementById('copy-button-icon').dataset.copyState === 'copied')
 	assert.equal(await icon.getAttribute('aria-label'), 'Copiar el token')
-	assert.equal(await icon.locator('path').getAttribute('d'), icons.check)
+	assert.equal(await icon.locator('path').getAttribute('d'), strokeOf('check'))
 	assert.equal(await page.evaluate(() => globalThis.navigator.clipboard.readText()), 'sk_test_4f8a')
 	assert.match(await page.locator('#copy-button-status').textContent(), /Copias en este ejemplo: 2/)
 

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Los iconos de los componentes son de [Lucide](https://lucide.dev) y se pintan con `@meekojs/icon`,** la nueva dependencia del paquete ([#892](https://github.com/meekojs/meeko/issues/892)). Cambia un poco su dibujo; sus nombres (`close`, `check`…), su tamaño y su grosor son los mismos. Van dentro del paquete: la app no instala ninguna colección ni registra el módulo de iconos. Un trazo propio en la prop `icon` se sigue escribiendo en una rejilla de 16 por 16.
 - **Los componentes usan `if` en lugar de `if:when`,** el alias que Meeko elimina en la 3.0. El código compilado es el mismo ([#873](https://github.com/meekojs/meeko/issues/873)).
 - **`api.json` lista `--ui-markdown-editor-height`,** la variable pública con la altura de `UIMarkdownEditor` ([#838](https://github.com/meekojs/meeko/issues/838)).
 - **`@meekojs/ui/runtime` exporta también los tipos de `UIContainer`** (`UIContainerProps`, `UIContainerSize`…), como los de los demás componentes ([#849](https://github.com/meekojs/meeko/issues/849)). `@meekojs/ui` los sigue exportando.

@@ -1,5 +1,5 @@
 // Writes what is generated from the sources, all of it committed: the hues of the styles, the index of the sheets, the
-// types of the components and of `ui.defaults`, since.json, catalog.json and api.json. It needs neither the network nor the history of Git.
+// types of the components and of `ui.defaults`, the drawings of the icons, since.json, catalog.json and api.json. It needs neither the network nor the history of Git.
 //
 //   bun run generate         writes the files that are out of date
 //   bun run generate:check   fails and names them, without writing
@@ -15,6 +15,7 @@ import { catalogText, packageCatalog } from './catalog.ts'
 import { defaultProps, defaultsProblems, defaultsTypes } from './defaults.ts'
 import { componentTypes } from './exports.ts'
 import { readJson, readText } from './files.ts'
+import { iconDrawings } from './icons.ts'
 import { readInfos } from './info.ts'
 import { metadataProblems, modules, publicEntries } from './metadata.ts'
 import { componentSheets } from './sheets.ts'
@@ -42,6 +43,7 @@ if (problems.length) {
 }
 
 const sources: Readonly<Record<string, string>> = {
+	'src/app/lib/theme/icons.generated.ts': iconDrawings(),
 	'src/app/types/components.generated.ts': componentTypes(),
 	'src/app/types/defaults.generated.ts': defaultsTypes(infos, components),
 	'src/module/default-props.generated.ts': defaultProps(infos),

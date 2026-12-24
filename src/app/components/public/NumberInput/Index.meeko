@@ -16,7 +16,6 @@
 
 	import { numberAsText, useFormControl } from '../../../lib/forms/form-control'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -143,7 +142,7 @@
 				on:click="() => stepBy(-1)"
 			>
 				<Icon
-					bind:path="icons.minus"
+					name="minus"
 					bind:size="iconSize.value"
 				/>
 			</button>
@@ -158,7 +157,7 @@
 				on:click="() => stepBy(1)"
 			>
 				<Icon
-					bind:path="icons.plus"
+					name="plus"
 					bind:size="iconSize.value"
 				/>
 			</button>

@@ -13,7 +13,6 @@
 	import { isCurrentLink, itemKey, linkTarget } from '../../../lib/navigation/navigation'
 	import { popoverClasses } from '../../../lib/overlay/popover'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
@@ -82,7 +81,7 @@
 					>{view.item.label
 					}<Icon
 						size="sm"
-						bind:path="icons.chevron"
+						name="chevron"
 						bind:class="['ui-navigation-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><div
 					if="view.panel"
@@ -108,7 +107,7 @@
 								if="entry.icon"
 								class="ui-item__media"
 								><Icon
-									bind:path="entry.icon ?? ''"
+									bind:name="entry.icon ?? ''"
 									bind:class="['ui-navigation-menu__icon', theme.ui.icon].filter(Boolean).join(' ')" /></div
 							><div class="ui-item__content"
 								><p bind:class="['ui-item__title ui-navigation-menu__title', theme.ui.title]"

@@ -5,10 +5,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { icons } from '../dist/app/lib/theme/icons.js'
 import { builtinMessages, resolveUIMessages, uiMessagesKey } from '../dist/app/messages/resolve.js'
 import { validateOptions } from '../dist/module/options.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
+import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'
 
@@ -79,7 +79,7 @@ test('UIInput type="password" reveal adds a button that does not submit, named b
 	assert.equal(button.attributes['aria-controls'], 'secret')
 	assert.ok(button.classes.includes('ui-input__toggle'), button.tag)
 	assert.equal(button.attributes['data-waiting'], '', button.tag)
-	assert.match(html, new RegExp(`<path d="${icons.eye}"`))
+	assert.match(html, new RegExp(drawing('eye')))
 	assert.doesNotMatch(html, /undefined/)
 })
 

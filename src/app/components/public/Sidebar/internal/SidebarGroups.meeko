@@ -10,7 +10,7 @@
 	import type { UISidebarGroup, UISidebarItem, UISidebarLeaf } from '../types'
 
 	import { followsLink, isCurrentItem, itemKey } from '../../../../lib/navigation/navigation'
-	import { iconPath, icons } from '../../../../lib/theme/icons'
+	import { itemIcon } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Popover from '../../Popover/Index.meeko'
 	import * as Tooltip from '../../Tooltip/Index.meeko'
@@ -106,7 +106,7 @@
 							/>
 							<Icon
 								if="!snippets.icon && item.icon"
-								bind:path="iconPath(item.icon, 'UISidebar') ?? ''"
+								bind:name="itemIcon(item.icon, 'UISidebar') ?? ''"
 								bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 							/>
 							<span
@@ -170,7 +170,7 @@
 							>
 								<Icon
 									size="sm"
-									bind:path="iconPath(child.action!.icon, 'UISidebar') ?? ''"
+									bind:name="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
 								/>
 							</button>
 						</li>
@@ -197,7 +197,7 @@
 						/>
 						<Icon
 							if="!snippets.item && !snippets.icon && item.icon"
-							bind:path="iconPath(item.icon, 'UISidebar') ?? ''"
+							bind:name="itemIcon(item.icon, 'UISidebar') ?? ''"
 							bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 						/>
 						<span
@@ -211,7 +211,7 @@
 							>{item.badge}</span
 						>
 						<Icon
-							bind:path="icons.chevron"
+							name="chevron"
 							bind:class="['ui-chevron ui-sidebar__chevron', props.ui?.chevron].filter(Boolean).join(' ')"
 						/>
 					</summary>
@@ -258,7 +258,7 @@
 							>
 								<Icon
 									size="sm"
-									bind:path="iconPath(child.action!.icon, 'UISidebar') ?? ''"
+									bind:name="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
 								/>
 							</button>
 						</li>
@@ -340,7 +340,7 @@
 				>
 					<Icon
 						size="sm"
-						bind:path="iconPath(item.action!.icon, 'UISidebar') ?? ''"
+						bind:name="itemIcon(item.action!.icon, 'UISidebar') ?? ''"
 					/>
 				</button>
 			</li>

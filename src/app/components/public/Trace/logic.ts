@@ -1,22 +1,16 @@
 import type { UIMessages } from '../../../types/messages'
-// What <UITrace> works out from its steps: the stroke of an icon, the text that says the status of a step to a screen reader
+// What <UITrace> works out from its steps: the icons of the markers, the text that says the status of a step to a screen reader
 // and the summary of the process, which a hidden region announces.
 import type { UITraceStatus } from './types'
 
-import { icons } from '../../../lib/theme/icons'
 import { fillMessage } from '../../../messages/resolve'
 
-/** The strokes of the markers, on a grid of 16 by 16: a dot for a step that waits and the marks of a finished one. */
+/** The icons of the markers: a dot for a step that waits and the marks of a finished one. */
 export const traceIcons = {
 	dot: 'M8 6.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z',
-	done: icons.check,
-	error: icons.close,
+	done: 'check',
+	error: 'close',
 } as const
-
-/** The stroke of the icon of a step: the name of an icon of the package or the `d` of a path on the grid of 16 by 16. */
-export function traceIconPath(icon: string): string {
-	return Object.hasOwn(icons, icon) ? icons[icon as keyof typeof icons] : icon
-}
 
 /** The text that says the status of a step to a screen reader; none for a step without status. */
 export function traceStatusText(status: UITraceStatus | undefined, text: UIMessages['trace']): string | undefined {
