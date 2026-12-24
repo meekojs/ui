@@ -94,6 +94,8 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 
 Un botón de sólo icono dentro de un componente es `shared/IconAction.meeko`: `<IconAction icon="close" bind:label="text.close" class="ui-modal__close" />`. El dueño sólo decide su sitio y, si hace falta, `--_action-size` o `--_action-hover`; si necesita una referencia al elemento, como `UIHeader`, escribe el `<button>` con la clase `ui-icon-action`. `UIIconButton` es el de la app: lleva las variantes y el tooltip de un botón.
 
+Quién es una cuenta o una persona (imagen, nombre y segunda línea) es `shared/Identity.meeko`; el dueño pinta la fila y pasa las clases de sus partes en `classes`.
+
 Los componentes pintan sus iconos con `shared/Icon.meeko` y el nombre: `<Icon name="close" />`; ninguno escribe su `<svg>` ni su trazo. Para añadir uno, apúntalo con su nombre en Lucide en `scripts/generate/icons.ts` y ejecuta `bun run generate`: los de `icons` son públicos (`UIIconName`), y los de un solo componente van en su propia lista. `<UIIcon>` de `@meekojs/icon` no sirve aquí: resuelve los nombres con el módulo y las colecciones de la app.
 
 ## Playground

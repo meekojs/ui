@@ -12,7 +12,7 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
-	import * as Avatar from '../Avatar/Index.meeko'
+	import * as Identity from '../../shared/Identity.meeko'
 	import * as Button from '../Button/Index.meeko'
 	import * as Input from '../Input/Index.meeko'
 	import * as Popover from '../Popover/Index.meeko'
@@ -53,6 +53,12 @@
 	/** What the list says when it has no rows: it fails, loads, or has nothing to show. */
 	const status = computed(() => (error ? 'error' : loading && items.length === 0 ? 'loading' : shown.value.length === 0 ? 'empty' : 'none'))
 	const errorText = computed(() => (typeof error === 'string' ? error : text.error))
+
+	const identityClasses = computed(() => ({
+		text: ['ui-account-switcher__text', theme.ui.text],
+		name: ['ui-account-switcher__name', theme.ui.name],
+		description: ['ui-account-switcher__description', theme.ui.description],
+	}))
 
 	const isCurrent = (account: UIAccount): boolean => current !== undefined && account.value === current.value
 
@@ -121,24 +127,15 @@
 					bind:disabled="disabled"
 					bind:class="['ui-account-switcher__trigger ui-focus-ring ui-focus-ring--inset', theme.ui.trigger]"
 				>
-					<Avatar
-						if="current"
-						size="sm"
+					<Identity
+						square
 						variant="surface"
-						color="neutral"
-						radius="md"
-						decorative
-						bind:name="current?.label"
-						bind:src="current?.image"
+						bind:name="current?.label ?? placeholder ?? text.placeholder"
+						bind:description="current?.description"
+						bind:image="current?.image"
+						bind:picture="current !== undefined"
+						bind:classes="identityClasses.value"
 					/>
-					<span bind:class="['ui-account-switcher__text', theme.ui.text]">
-						<span bind:class="['ui-account-switcher__name', theme.ui.name]">{current?.label ?? placeholder ?? text.placeholder}</span>
-						<span
-							if="current?.description"
-							bind:class="['ui-account-switcher__description', theme.ui.description]"
-							>{current?.description}</span
-						>
-					</span>
 					<Icon
 						name="sortBoth"
 						bind:class="['ui-account-switcher__icon', theme.ui.icon].filter(Boolean).join(' ')"
@@ -183,23 +180,14 @@
 							bind:class="['ui-account-switcher__option ui-focus-ring ui-focus-ring--inset', theme.ui.option]"
 							on:click="() => choose(account)"
 						>
-							<Avatar
-								size="sm"
+							<Identity
+								square
 								variant="surface"
-								color="neutral"
-								radius="md"
-								decorative
 								bind:name="account.label"
-								bind:src="account.image"
+								bind:description="account.description"
+								bind:image="account.image"
+								bind:classes="identityClasses.value"
 							/>
-							<span bind:class="['ui-account-switcher__text', theme.ui.text]">
-								<span bind:class="['ui-account-switcher__name', theme.ui.name]">{account.label}</span>
-								<span
-									if="account.description"
-									bind:class="['ui-account-switcher__description', theme.ui.description]"
-									>{account.description}</span
-								>
-							</span>
 							<Icon
 								if="isCurrent(account)"
 								name="check"
