@@ -1,0 +1,86 @@
+@import '../../../styles/shared/data-list.css';
+
+/*
+ * Rows with a label, a written value, an optional note and a bar as long as its value is next to the largest. The bar
+ * is decorative: the value of the row is its text.
+ */
+@layer ui.components {
+	.ui-bar-list {
+		gap: var(--ui-space-4);
+		padding: 0;
+		list-style: none;
+	}
+	/* The label and the value on a line, the note under them and the bar last. */
+	.ui-bar-list__item {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: var(--ui-space-1) var(--ui-space-3);
+		min-width: 0;
+	}
+	.ui-bar-list__label {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.ui-bar-list__value {
+		font-weight: var(--ui-font-weight-medium);
+	}
+	.ui-bar-list__note {
+		grid-column: 1 / -1;
+	}
+	.ui-bar-list__bar {
+		display: block;
+		position: relative;
+		grid-column: 1 / -1;
+		border-radius: var(--ui-radius-full);
+		width: 100%;
+		height: var(--ui-progress-height);
+		overflow: hidden;
+	}
+	.ui-bar-list--size-sm > .ui-bar-list__item > .ui-bar-list__bar {
+		height: calc(var(--ui-progress-height) / 2);
+	}
+	.ui-bar-list--size-lg > .ui-bar-list__item > .ui-bar-list__bar {
+		height: calc(var(--ui-progress-height) * 1.5);
+	}
+	.ui-bar-list__indicator {
+		transition: width var(--ui-duration-base) var(--ui-ease-out);
+		border-radius: var(--ui-radius-full);
+		height: 100%;
+
+		/* A small value is never shorter than the bar is tall, so that it does not look like zero. */
+		&[data-filled] {
+			min-width: var(--ui-progress-height);
+		}
+	}
+	.ui-bar-list--variant-solid > .ui-bar-list__item > .ui-bar-list__bar {
+		background-color: var(--ui-tone-4);
+
+		> .ui-bar-list__indicator {
+			background-color: var(--ui-tone-9);
+		}
+	}
+	.ui-bar-list--variant-soft > .ui-bar-list__item > .ui-bar-list__bar {
+		background-color: var(--ui-tone-3);
+
+		> .ui-bar-list__indicator {
+			background-color: var(--ui-tone-8);
+		}
+	}
+
+	@media (forced-colors: active) {
+		.ui-bar-list__bar {
+			outline: var(--ui-border-width) solid;
+			outline-offset: calc(var(--ui-border-width) * -1);
+		}
+		.ui-bar-list__item > .ui-bar-list__bar > .ui-bar-list__indicator.ui-bar-list__indicator {
+			background-color: Highlight;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-bar-list__indicator {
+			transition: none;
+		}
+	}
+}

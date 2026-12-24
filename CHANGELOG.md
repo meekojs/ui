@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **Limpieza interna, sin cambios de aspecto** ([#836](https://github.com/meekojs/meeko/issues/836)). Mientras `UIPagination` carga más, su botón lleva también `aria-busy`, como el de `UIButton`. Los dos módulos declaran la versión de Meeko que ya pedía el paquete, `>=2.1`.
+- **`api.json` lista `--ui-markdown-editor-height`,** la variable pública con la altura de `UIMarkdownEditor` ([#838](https://github.com/meekojs/meeko/issues/838)).
 
 ## 3.0.0 — 2026-12-24
 

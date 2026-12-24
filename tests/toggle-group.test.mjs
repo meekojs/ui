@@ -6,7 +6,7 @@ import { validateDefaults } from '../dist/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/ToggleGroup/style.css')
+const sheet = await sheetRules('components/public/ToggleGroup/style.css')
 const joined = await sheetRules('styles/shared/joined.css')
 
 const items = [

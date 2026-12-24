@@ -1,0 +1,133 @@
+/*
+ * A field with complements. The group is the field: it paints the border, the background and the focus ring, and the
+ * control inside it gives up its own. It goes with `ui-component ui-input-group ui-focus-ring` and `look()`.
+ */
+@import '../../../styles/shared/field-size.css';
+
+@layer ui.components {
+	.ui-input-group {
+		/* A button inside does not shrink when pressed: it would show the edge of the field. */
+		--ui-press-scale: 1;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		transition: background-color var(--ui-duration-fast) ease;
+		box-sizing: border-box;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border-strong);
+		background-color: var(--ui-field);
+		width: 100%;
+		min-height: var(--_size-height);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-regular);
+		font-size: var(--_field-font);
+		line-height: var(--ui-line-height-snug);
+		font-family: var(--ui-font-sans);
+
+		&:has(:is(input, textarea, select, [role='combobox']):disabled) {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		&:has(:is(input, textarea, select, [role='combobox'])[aria-invalid='true']) {
+			border-color: var(--ui-invalid);
+		}
+		/* The focus of the control that writes, or whose list is open; a button of a complement has its own ring. */
+		&:has(:is(input, textarea, select, [role='combobox']):focus-visible, [role='combobox'][aria-expanded='true']) {
+			--_halo: 0 0 0 var(--ui-focus-halo-spread) var(--ui-focus-halo-color);
+			outline: var(--ui-focus-ring-width) solid var(--ui-focus);
+			outline-offset: var(--ui-focus-ring-offset);
+
+			&:not(:has(:is(input, textarea, select, [role='combobox'])[aria-invalid='true'])) {
+				border-color: var(--ui-focus);
+			}
+			&:has(:is(input, textarea, select, [role='combobox'])[aria-invalid='true']) {
+				--ui-focus: var(--ui-invalid);
+			}
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-input-group:not(:has(:is(input, textarea, select, [role='combobox']):disabled)):hover {
+			background-color: var(--ui-field-hover);
+		}
+	}
+
+	/* After the hover: the tint of the autofill stays under the pointer. */
+	.ui-input-group:has(:autofill) {
+		background-color: var(--ui-autofill);
+	}
+
+	.ui-input-group__top,
+	.ui-input-group__start,
+	.ui-input-group__end,
+	.ui-input-group__bottom {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-1-5);
+		color: var(--ui-foreground-muted);
+	}
+	.ui-input-group__top,
+	.ui-input-group__bottom {
+		grid-column: 1 / -1;
+		padding-inline: var(--_field-inset);
+	}
+	.ui-input-group__top {
+		padding-block-start: var(--ui-space-2);
+	}
+	.ui-input-group__bottom {
+		padding-block-end: var(--ui-space-2);
+	}
+	.ui-input-group__start,
+	.ui-input-group__end {
+		align-self: stretch;
+		white-space: nowrap;
+
+		> svg {
+			flex: none;
+			width: var(--ui-icon-size);
+			height: var(--ui-icon-size);
+		}
+	}
+	.ui-input-group__start {
+		grid-column: 1;
+		padding-inline-start: var(--_field-inset);
+	}
+	.ui-input-group__end {
+		grid-column: 3;
+		padding-inline-end: var(--_field-inset);
+	}
+	.ui-input-group__control {
+		display: flex;
+		grid-column: 2;
+		align-self: stretch;
+		min-width: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-input-group {
+			transition: none;
+		}
+	}
+}
+
+@layer ui.compose {
+	.ui-input-group__control :is(input, textarea, select, [role='combobox']) {
+		/* The border of the group is inside its height: the control overlaps it and the group is as tall as a lone field. */
+		margin-block: calc(var(--ui-border-width) * -1);
+		border-width: 0;
+		background-color: transparent;
+
+		&:focus-visible,
+		&[role='combobox'][aria-expanded='true'] {
+			--_halo: 0 0 #0000;
+			outline: none;
+		}
+		&:disabled {
+			opacity: initial;
+		}
+	}
+	/* After a complement the control keeps a small space at its start instead of its own padding. */
+	.ui-input-group__start ~ .ui-input-group__control :is(input, textarea, select, [role='combobox']) {
+		padding-inline-start: var(--ui-space-1-5);
+	}
+}

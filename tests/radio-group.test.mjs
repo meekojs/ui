@@ -5,7 +5,7 @@ import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/RadioGroup/style.css')
+const sheet = await sheetRules('components/public/RadioGroup/style.css')
 
 const script = `const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
 const field = { id: 'f', name: 'f', value: signal(''), invalid: signal(true), describedBy: signal(undefined), error: signal('Elige uno') }`

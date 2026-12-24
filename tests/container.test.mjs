@@ -17,7 +17,7 @@ test('UIContainer centers with a margin by default and with a side padding with 
 })
 
 test('the sheet of UIContainer: a column of the width of the preset or of the application, centered by margin or padding', async () => {
-	const rules = await sheetRules('components/Container/style.css')
+	const rules = await sheetRules('components/public/Container/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-container')['margin-inline'], 'auto')
 	assert.equal(styleOf(rules, '.ui-container')['max-width'], 'var(--ui-container-size)')

@@ -1,0 +1,80 @@
+/* A switch with its text: the piece `ui-choice`, whose input is a track with a thumb that slides. */
+@import '../../../styles/shared/choice.css';
+@import '../../../styles/shared/field-text.css';
+
+@layer ui.components {
+	.ui-switch__input {
+		border: var(--ui-border-width) solid var(--ui-border-strong);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-control);
+		width: var(--ui-switch-width);
+		height: var(--ui-switch-height);
+
+		&::before {
+			display: block;
+			transition: translate var(--ui-duration-fast) var(--ui-ease-out);
+			margin: var(--ui-space-0-5);
+			border-radius: var(--ui-radius-full);
+			background-color: var(--ui-foreground-muted);
+			width: var(--ui-switch-thumb);
+			height: var(--ui-switch-thumb);
+			content: '';
+		}
+		&:checked {
+			border-color: var(--ui-accent-9);
+			background-color: var(--ui-accent-9);
+		}
+		&:checked::before {
+			translate: var(--ui-switch-travel);
+			background-color: var(--ui-accent-contrast);
+		}
+		&:dir(rtl):checked::before {
+			translate: calc(var(--ui-switch-travel) * -1);
+		}
+		&[aria-invalid='true'] {
+			border-color: var(--ui-invalid);
+		}
+	}
+	@media (hover: hover) {
+		.ui-switch:hover > .ui-switch__input:not(:disabled, :checked) {
+			background-color: var(--ui-control-hover);
+		}
+	}
+
+	.ui-switch.ui-size-xs > .ui-switch__input {
+		--ui-switch-width: calc(var(--ui-space-1) * 7);
+		--ui-switch-height: var(--ui-space-4);
+		--ui-switch-thumb: calc(var(--ui-space-1) * 2.5);
+		--ui-switch-travel: var(--ui-space-3);
+	}
+	.ui-switch.ui-size-sm > .ui-switch__input {
+		--ui-switch-width: var(--ui-space-8);
+		--ui-switch-height: calc(var(--ui-space-1) * 4.5);
+		--ui-switch-thumb: var(--ui-space-3);
+		--ui-switch-travel: calc(var(--ui-space-1) * 3.5);
+	}
+	.ui-switch.ui-size-lg > .ui-switch__input {
+		--ui-switch-width: calc(var(--ui-space-1) * 11);
+		--ui-switch-height: var(--ui-space-6);
+		--ui-switch-thumb: calc(var(--ui-space-1) * 4.5);
+		--ui-switch-travel: var(--ui-space-5);
+	}
+	.ui-switch.ui-size-xl > .ui-switch__input {
+		--ui-switch-width: calc(var(--ui-space-1) * 13);
+		--ui-switch-height: calc(var(--ui-space-1) * 7);
+		--ui-switch-thumb: calc(var(--ui-space-1) * 5.5);
+		--ui-switch-travel: var(--ui-space-6);
+	}
+
+	@media (forced-colors: active) {
+		.ui-switch__input::before {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-switch__input::before {
+			transition: none;
+		}
+	}
+}

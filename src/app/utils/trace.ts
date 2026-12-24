@@ -1,6 +1,6 @@
 // What <UITrace> works out from its steps: the stroke of an icon, the text that says the status of a step to a screen reader
 // and the summary of the process, which a hidden region announces.
-import type { UITraceStatus } from '../components/Trace/types'
+import type { UITraceStatus } from '../components/public/Trace/types'
 import type { UIMessages } from '../types/messages'
 
 import { icons } from './icons'

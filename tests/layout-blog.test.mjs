@@ -47,7 +47,7 @@ test('UILayoutBlog: the columns follow the aside and its side; below desktop the
 		)
 		if (side) assert.ok(classesOf(await render(context, attributes, zones), '^<aside\\b').includes('ui-side-column'))
 	}
-	const rules = await sheetRules('components/Layout/Blog/style.css')
+	const rules = await sheetRules('components/public/Layout/Blog/style.css')
 	const reading = 'minmax(0, var(--ui-container-size))'
 	const wide = '(width >= 75rem)'
 	assert.equal(styleOf(rules, '.ui-layout-blog__body')['grid-template-columns'], reading)
@@ -107,7 +107,7 @@ test('UILayoutBlog: asideLabel folds the aside above the content, only where the
 	const folded = await render(context, 'asideLabel="En esta página"', aside)
 	const details = tag(folded, /^<details\b/)
 	assert.ok(classesOf(folded, '^<details\\b').includes('ui-layout-blog__collapsible'), details)
-	assert.equal(styleAt(await sheetRules('components/Layout/Blog/style.css'), '(width >= 75rem)', '.ui-layout-blog__collapsible').display, 'none')
+	assert.equal(styleAt(await sheetRules('components/public/Layout/Blog/style.css'), '(width >= 75rem)', '.ui-layout-blog__collapsible').display, 'none')
 	assert.match(folded, /<summary[^>]*>[^<]*En esta página/)
 	assert.equal((folded.match(/<nav>Index<\/nav>/g) ?? []).length, 2, 'the column and the fold')
 	assert.ok(folded.indexOf('<details') < folded.indexOf('<p>Body</p>'), 'the fold comes before the content')

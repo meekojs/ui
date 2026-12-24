@@ -1,0 +1,112 @@
+@import '../Badge/style.css';
+@import '../../../styles/shared/fold.css';
+
+/* The navigation of a side column: groups that fold with a native <details>, and their links. */
+@layer ui.components {
+	.ui-navigation-tree {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ui-space-5);
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-md);
+		font-family: var(--ui-font-sans);
+	}
+
+	/* A <summary> when the group folds, a <p> otherwise. */
+	.ui-navigation-tree__title {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+		margin: 0;
+		border-radius: var(--ui-radius-sm);
+		padding: var(--ui-space-1) var(--ui-space-2);
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-md);
+
+		&:is(summary) {
+			cursor: pointer;
+			list-style: none;
+		}
+		&::-webkit-details-marker {
+			display: none;
+		}
+		@media (hover: hover) {
+			&:is(summary):hover {
+				background-color: var(--ui-hover);
+			}
+		}
+	}
+
+	.ui-navigation-tree__title-text {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		min-width: 0;
+	}
+
+	.ui-navigation-tree__list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ui-space-0-5);
+		margin: var(--ui-space-1) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ui-navigation-tree__link {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		border-radius: var(--ui-radius-sm);
+		padding: var(--ui-space-1) var(--ui-space-2);
+		color: inherit;
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+		text-decoration: none currentcolor;
+
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--ui-hover);
+				color: var(--ui-foreground);
+			}
+		}
+		&[aria-current] {
+			background-color: var(--ui-accent-3);
+			color: var(--ui-accent-11);
+		}
+	}
+
+	.ui-navigation-tree__label {
+		min-width: 0;
+	}
+	/* A label that is code: one line of monospace. */
+	.ui-navigation-tree__label--code {
+		overflow: hidden;
+		font-size: var(--ui-font-size-md);
+		font-family: var(--ui-font-mono);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* The badge of a featured item goes to the end of its link. */
+	.ui-navigation-tree__badge {
+		flex: none;
+		margin-inline-start: auto;
+	}
+
+	.ui-navigation-tree__empty {
+		padding: var(--ui-space-1) var(--ui-space-2);
+		font-size: var(--ui-font-size-md);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-navigation-tree .ui-navigation-tree__link {
+			transition: none;
+		}
+	}
+}

@@ -6,7 +6,7 @@ import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => render(context, ['Separator'], template, options)
-const sheet = () => sheetRules('components/Separator/style.css')
+const sheet = () => sheetRules('components/public/Separator/style.css')
 
 test('UISeparator is a decorative horizontal line by default: role none, no aria and a 1px line of the border', async (context) => {
 	const html = await page(context, '<UISeparator />')

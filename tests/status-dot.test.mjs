@@ -12,7 +12,7 @@ test('UIStatusDot is a decorative success dot by default: aria-hidden, round, st
 	const dot = element(html, 'span')
 	assert.equal(dot.attributes['aria-hidden'], 'true')
 	assert.deepEqual(dot.classes, ['ui-component', 'ui-status-dot', 'ui-tone-success', 'ui-status-dot--size-md'])
-	const rules = await sheetRules('components/StatusDot/style.css')
+	const rules = await sheetRules('components/public/StatusDot/style.css')
 	assert.ok(underApp(rules.filter(({ selector }) => selector.startsWith('.'))), 'the keyframes have no layer')
 	const look = styleOf(rules, '.ui-status-dot')
 	assert.deepEqual([look['border-radius'], look['background-color'], look['box-shadow']], ['var(--ui-radius-full)', 'var(--ui-tone-9)', undefined])
@@ -41,7 +41,7 @@ test('UIStatusDot glow adds a halo of step 8 and pulse a ring that only moves wi
 	const ring = element(html.slice(html.indexOf('>') + 1), 'span')
 	assert.equal(ring.attributes['aria-hidden'], 'true')
 	assert.deepEqual(ring.classes, ['ui-status-dot__ping', 'my-ping'])
-	const rules = await sheetRules('components/StatusDot/style.css')
+	const rules = await sheetRules('components/public/StatusDot/style.css')
 	assert.equal(styleOf(rules, '.ui-status-dot--glow')['box-shadow'], '0 0 var(--ui-space-3) var(--ui-tone-8)')
 	assert.match(styleOf(rules, '.ui-status-dot__ping').animation, /^ui-ping /)
 	assert.ok(rules.some(({ selector, media, declarations }) => selector === '.ui-status-dot__ping' && media === '(prefers-reduced-motion: reduce)' && declarations.animation === 'none'))
@@ -55,7 +55,7 @@ test('UIStatusDot sends the other attributes to the dot and merges class and ui.
 })
 
 test('UIStatusDot has no pointer state', async () => {
-	const rules = await sheetRules('components/StatusDot/style.css')
+	const rules = await sheetRules('components/public/StatusDot/style.css')
 	for (const { selector } of rules) assert.doesNotMatch(selector, /:hover|:active/)
 })
 

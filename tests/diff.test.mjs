@@ -51,7 +51,7 @@ for (const [attributes, wraps] of [
 		const line = /<span class="([^"]*)" data-kind="remove"/.exec(html)[1].split(' ')
 		assert.equal(pre.classes.includes('ui-diff--wrap'), wraps)
 		assert.ok(line.includes('ui-diff__line--kind-remove') && line.includes('ui-tone-danger'))
-		const rules = await sheetRules('components/Diff/style.css')
+		const rules = await sheetRules('components/public/Diff/style.css')
 		assert.ok(underApp(rules))
 		assert.equal(styleOf(rules, '.ui-diff')['white-space'], 'pre')
 		const wrapped = styleOf(rules, '.ui-diff--wrap')

@@ -2,7 +2,7 @@ import type { PluginApp } from '@meekojs/meeko/framework'
 
 import { createContext, inject, onCleanup, signal } from '@meekojs/meeko'
 
-import type { UIToastContext, UIToastEntry, UIToastProps } from '../components/Toast/types'
+import type { UIToastContext, UIToastEntry, UIToastProps } from '../components/public/Toast/types'
 
 import { createToastStack, toastDuration } from '../utils/toast-timer'
 

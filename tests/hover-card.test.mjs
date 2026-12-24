@@ -17,7 +17,7 @@ test('UIHoverCard renders a button trigger and a content in the top layer that d
 	assert.ok(trigger.attributes.id)
 	for (const name of ['aria-describedby', 'aria-expanded', 'aria-haspopup', 'aria-controls', 'popovertarget', 'interestfor']) assert.equal(trigger.attributes[name], undefined, name)
 	for (const name of ['ui-hover-card__trigger', 'ui-focus-ring', 'own-trigger']) assert.ok(trigger.classes.includes(name), name)
-	const sheet = await sheetRules('components/HoverCard/style.css')
+	const sheet = await sheetRules('components/public/HoverCard/style.css')
 	const link = styleOf(sheet, '.ui-hover-card__trigger')
 	assert.deepEqual([link['text-decoration-line'], link.cursor], ['underline', 'pointer'], 'it looks like a link')
 	const content = element(html, 'span')

@@ -1,0 +1,62 @@
+<script lang="ts">
+	import type { UIPageHeaderProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+
+	// The other attributes (`id`, `data-*`, `lang`…) go to the root.
+	const { title, headingId, description, layout = 'docs', class: ownClass, ui: ownUi, ...rest } = defineProps<UIPageHeaderProps>()
+
+	const theme = uiTheme('pageHeader', () => ({ class: ownClass, ui: ownUi }))
+
+	const snippets = defineSnippets<{
+		/** Contenido libre al final del encabezado, bajo la descripción y las acciones. */
+		default?: []
+		/** Dentro del `<h1>`, en lugar de `title`: un título con marcado. */
+		title?: []
+		/** Encima del título: la ruta de migas, normalmente `<UIBreadcrumb>`. */
+		breadcrumb?: []
+		/** Junto al título y la descripción: los botones de la página. */
+		actions?: []
+	}>()
+</script>
+
+<template>
+	<header
+		bind:class="['ui-component ui-page-header', `ui-page-header--layout-${layout}`, theme.ui.base, theme.class]"
+		bind="rest"
+	>
+		<render
+			if:when="snippets.breadcrumb"
+			snippet="snippets.breadcrumb"
+		/>
+		<div bind:class="['ui-page-header__row', theme.ui.row]">
+			<div bind:class="['ui-page-header__text', theme.ui.text]">
+				<h1
+					bind:id="headingId"
+					bind:class="['ui-page-header__title', theme.ui.title]"
+				>
+					<render
+						if:when="snippets.title"
+						snippet="snippets.title"
+					/>
+					<span if:when="!snippets.title">{title}</span>
+				</h1>
+				<p
+					if:when="description"
+					bind:class="['ui-page-header__description', theme.ui.description]"
+					>{description}</p
+				>
+			</div>
+			<div
+				if:when="snippets.actions"
+				bind:class="['ui-page-header__actions', theme.ui.actions]"
+			>
+				<render snippet="snippets.actions" />
+			</div>
+		</div>
+		<render
+			if:when="snippets.default"
+			snippet="snippets.default"
+		/>
+	</header>
+</template>

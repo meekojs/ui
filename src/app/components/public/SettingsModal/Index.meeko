@@ -1,0 +1,154 @@
+<script lang="ts" generic="Value extends string">
+	// <UISettingsModal>: the settings of an application in a <UIModal>, with the navigation of the sections beside the chosen
+	// one. The sections are buttons of a <nav>, not tabs: they go in named groups, which a `tablist` cannot hold. The dialog,
+	// its stack, its dismissal and the instance of `useModal()` are those of <UIModal>.
+	import type { Snippet } from '@meekojs/meeko'
+
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { ModalDismissReason } from '../Modal/types'
+	import type { UISettingsModalProps, UISettingsModalSnippets, UISettingsSection } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { uiMessages } from '../../../utils/messages'
+	import * as Modal from '../Modal/Index.meeko'
+	import * as SettingsNav from './internal/SettingsNav.meeko'
+
+	const props = defineProps<UISettingsModalProps<Value>>()
+
+	const theme = uiTheme('settingsModal', () => props)
+
+	const emit = defineEmits<{
+		/**
+		 * Cuando la persona descarta el modal o lo cierra algo nativo, con el motivo: `escape`, `backdrop`, `button` o
+		 * `native`. No se emite al poner `model` en `false`.
+		 */
+		close: [reason: ModalDismissReason]
+	}>()
+
+	const open = defineModel<boolean>({ default: false })
+
+	const section = defineModel<Value | undefined>('section', { default: undefined })
+
+	const snippets = defineSnippets<UISettingsModalSnippets<Value>>()
+
+	// The template reads the sections by name, a string that their template-literal key cannot index.
+	const contents = snippets as unknown as Readonly<Record<string, Snippet | undefined>>
+
+	const id = useId()
+	const text = uiMessages().settingsModal
+
+	const sections = computed(() => props.groups.flatMap((group) => group.sections))
+	/** The section on screen: the one of the model, or the first one when the model names none of them. */
+	const active = computed(() => sections.value.find((item) => item.value === section.value) ?? sections.value[0])
+
+	let opened = false
+	const visited = new Set<Value>()
+	/**
+	 * The sections to mount: none until the dialog opens for the first time, and then the active one, with `keepMounted`
+	 * beside those already visited. Derived, not written by an effect: the content is there before the dialog takes the
+	 * focus. A keyed list, so that each section mounts its own panel, at its top.
+	 */
+	const mounted = computed(() => {
+		opened ||= open.value
+		if (!opened || !active.value) return []
+		if (!props.keepMounted) return [active.value]
+		visited.add(active.value.value)
+		return sections.value.filter((item) => visited.has(item.value))
+	})
+	/** The title of a panel: by its place, because a `value` may not be a valid `id`. */
+	const titleId = (item: UISettingsSection<Value>): string => `${id}-section-${sections.value.indexOf(item)}`
+
+	let asking = false
+	/** The section that the user chose: `beforeSectionChange` is asked first, and a choice made while it answers is ignored. */
+	async function choose(next: Value): Promise<void> {
+		const current = active.value?.value
+		if (asking || next === current) return
+		if (props.beforeSectionChange && current !== undefined) {
+			asking = true
+			try {
+				// The modal may have been dismissed while the answer was awaited.
+				if ((await props.beforeSectionChange(next, current)) === false || !open.value) return
+			} finally {
+				asking = false
+			}
+		}
+		section.value = next
+	}
+
+	/** The parts of the dialog are those of <UIModal>, with the classes of this one on those that change. */
+	const withClass = (part: string, own: string | undefined) => (own ? `${part} ${own}` : part)
+	const modalUi = computed(() => ({
+		base: [withClass('ui-settings-modal', theme.ui.base), theme.class].filter(Boolean).join(' '),
+		heading: withClass('ui-settings-modal__heading', theme.ui.heading),
+		title: theme.ui.title ?? '',
+		description: theme.ui.description ?? '',
+		close: theme.ui.close ?? '',
+		body: withClass('ui-settings-modal__body', theme.ui.body),
+	}))
+</script>
+
+<template>
+	<Modal
+		model="open"
+		bind:title="props.title"
+		bind:description="props.description"
+		bind:closeOnEscape="props.closeOnEscape"
+		bind:closeOnBackdrop="props.closeOnBackdrop"
+		bind:beforeDismiss="props.beforeDismiss"
+		bind:closeLabel="props.closeLabel"
+		bind:ui="modalUi.value"
+		on:close="(reason) => emit('close', reason)"
+	>
+		<SettingsNav
+			bind:groups="props.groups"
+			bind:current="active.value?.value"
+			bind:label="props.navLabel ?? text.sections"
+			bind:open="open.value"
+			bind:ui="theme.ui"
+			on:choose="choose"
+		>
+			<snippet
+				if:when="snippets.icon"
+				name="icon"
+				params="item"
+			>
+				<render
+					snippet="snippets.icon"
+					args="item"
+				/>
+			</snippet>
+		</SettingsNav>
+		<section
+			each:of="mounted.value"
+			each:as="item"
+			each:key="item.value"
+			bind:hidden="item.value !== active.value?.value"
+			bind:aria-labelledby="titleId(item)"
+			bind:class="['ui-settings-modal__panel', theme.ui.panel]"
+		>
+			<div bind:class="['ui-settings-modal__panel-heading', theme.ui.panelHeading]">
+				<h3
+					bind:id="titleId(item)"
+					bind:class="['ui-settings-modal__panel-title', theme.ui.panelTitle]"
+					>{item.label}</h3
+				>
+				<p
+					if:when="item.description"
+					bind:class="['ui-settings-modal__panel-description', theme.ui.panelDescription]"
+				>
+					{item.description}
+				</p>
+			</div>
+			<render
+				if:when="contents['section-' + item.value]"
+				snippet="contents['section-' + item.value]"
+			/>
+			<render
+				if:when="!contents['section-' + item.value] && snippets.section"
+				snippet="snippets.section"
+				args="item"
+			/>
+		</section>
+	</Modal>
+</template>

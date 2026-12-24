@@ -1,6 +1,6 @@
 import type { UITextareaProps } from '@meekojs/ui/runtime'
 
-import type { ComponentProps } from '../../dist/app/components/Textarea/Index.d.meeko.ts'
+import type { ComponentProps } from '../../dist/app/components/public/Textarea/Index.d.meeko.ts'
 
 // The public type and the props of the compiled component accept the same thing.
 const textarea = (props: ComponentProps & UITextareaProps): void => void props

@@ -1,6 +1,6 @@
 // The reading of a unified diff for <UIDiff>, apart from the component so that it can be tested without rendering.
 
-import type { UIDiffLineKind } from '../components/Diff/types'
+import type { UIDiffLineKind } from '../components/public/Diff/types'
 
 /** The header of a hunk, with the lines it announces of each side: `@@ -1,2 +1,3 @@`; a count left out is 1. */
 const hunkHeader = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/

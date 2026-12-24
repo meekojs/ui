@@ -48,7 +48,7 @@ test('SSR: UISlider showValue holds a hidden bubble with the formatted value aft
 	assert.equal(attribute(bubble, 'data-value'), '50 %', 'drawn by CSS: the text of the page holds the value once')
 	assert.match(bubble, /><\/span>$/)
 	assert.ok(html.indexOf(bubble) > html.indexOf('<input'), 'after the range, which is what `~` needs')
-	const sheet = await sheetRules('components/Slider/style.css')
+	const sheet = await sheetRules('components/public/Slider/style.css')
 	assert.equal(styleOf(sheet, '.ui-slider__bubble').opacity, 'var(--ui-opacity-hidden)')
 	assert.equal(styleOf(sheet, '.ui-slider__input:active ~ .ui-slider__bubble').opacity, 'initial', 'shown while the thumb is dragged')
 	assert.doesNotMatch(await renderComponent(context, 'Slider', '<Component label="Opacidad" />'), /slider-ratio/)

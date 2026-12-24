@@ -2,7 +2,7 @@
 // pattern of the APG, the selection of each mode and the texts of the locale. It builds on ./date-range.ts, whose
 // dates are day numbers counted in UTC, so neither the time zone of the server nor that of the browser moves a day.
 // Nothing here reads the clock: the component gives it "today".
-import type { UIDateRangeValue } from '../components/DateRange/types'
+import type { UIDateRangeValue } from '../components/public/DateRange/types'
 import type { DateRangeLimits } from './date-range'
 
 import { addDays, dayNumber, endOfMonth, isDate, validateDateRange } from './date-range'

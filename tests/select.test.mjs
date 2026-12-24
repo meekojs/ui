@@ -52,7 +52,7 @@ test('SSR: the trigger is a button with the combobox pattern, and a closed list 
 	assert.equal(attribute(popover, 'popover'), 'auto')
 	assert.equal(attribute(trigger, 'popovertarget'), attribute(popover, 'id'), 'the declarative popover')
 	for (const name of ['ui-popover', 'ui-popover--match-width', 'ui-popover--placement-bottom-start']) assert.ok(classes(popover).includes(name), name)
-	const sheet = await sheetRules('components/Popover/style.css')
+	const sheet = await sheetRules('components/public/Popover/style.css')
 	assert.equal(styleOf(sheet, '.ui-popover--match-width:not(.ui-popover--role-menu)')['min-width'], 'anchor-size(width)', 'at least as wide as its trigger')
 	assert.equal(styleOf(sheet, '.ui-popover--placement-bottom-start')['position-area'], 'bottom span-right', 'bottom-start by default')
 	assert.ok(
@@ -181,11 +181,11 @@ test('the trigger is a field, and class, ui and ui.defaults reach every part', a
 	// The parts that `ui` and `ui.defaults` accept.
 	assert.throws(() => validateDefaults({ select: { ui: { arrow: 'x' } } }), /unknown slot arrow in defaults\.select\.ui; its slots are base, trigger, value, valueItem, placeholder, chevron, list, group, groupLabel, option, indicator, empty, clear, error/)
 	// An option of both lists: the row of <UICombobox>, with the mark of the chosen one at its end.
-	for (const name of ['Select', 'Combobox']) assert.match(await readFile(new URL(`../src/app/components/${name}/Index.meeko`, import.meta.url), 'utf8'), /ui-listbox__option'/, name)
+	for (const name of ['Select', 'Combobox']) assert.match(await readFile(new URL(`../src/app/components/public/${name}/Index.meeko`, import.meta.url), 'utf8'), /ui-listbox__option'/, name)
 	assert.equal(styleOf(shared, '.ui-listbox__indicator')['margin-inline-start'], 'auto')
 	assert.equal(styleOf(shared, '.ui-listbox[data-disabled]').opacity, 'var(--ui-opacity-disabled)')
 	// Nothing left of the native select.
-	assert.doesNotMatch(await readFile(new URL('../src/app/components/Select/style.css', import.meta.url), 'utf8'), /base-select/)
+	assert.doesNotMatch(await readFile(new URL('../src/app/components/public/Select/style.css', import.meta.url), 'utf8'), /base-select/)
 })
 
 /** A keydown as the trigger hears it. */

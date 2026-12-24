@@ -15,7 +15,7 @@ const steps = `[
 	{ id: 'read', title: 'Leer', status: 'pending' },
 	{ id: 'source', title: 'Documentación' }
 ]`
-const sheet = () => sheetRules('components/Trace/style.css')
+const sheet = () => sheetRules('components/public/Trace/style.css')
 const render = async (context, attributes = '', body = '', items = steps) => unescape(await renderComponent(context, 'Trace', `<Component bind:items="${items}" ${attributes}>${body}</Component>`))
 /** The opening tags of `name`, reading the quoted attributes whole: a class can hold a `>`. */
 const tagsOf = (html, name) => [...html.matchAll(new RegExp(`<${name}(?:"[^"]*"|[^">])*>`, 'g'))].map((match) => match[0])

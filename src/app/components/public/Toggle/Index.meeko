@@ -1,0 +1,59 @@
+<script lang="ts">
+	// <UIToggle>: a button of two states. A <button type="button"> with `aria-pressed` that the model `pressed` flips on
+	// every click, painted with the look of <UIButton>, whose pressed state it reads from `aria-pressed`.
+	// Without the script it is still a button with the right `aria-pressed`, which cannot change.
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIToggleProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { buttonClass, look } from '../../../utils/look'
+
+	const { disabled = false, iconOnly, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIToggleProps>()
+
+	const theme = uiTheme('toggle', () => ({ class: ownClass }))
+
+	const emit = defineEmits<{
+		/**
+		 * Cuando una pulsación invierte el estado; lleva el valor nuevo. No se emite si el modelo cambia desde código.
+		 */
+		change: [pressed: boolean]
+		/** En cada pulsación, después de `change`; lleva el `MouseEvent`. */
+		click: [event: MouseEvent]
+	}>()
+
+	const pressed = defineModel<boolean>('pressed', { default: false })
+
+	const snippets = defineSnippets<{
+		/** El contenido del botón: su texto o su icono. */
+		default: []
+	}>()
+
+	const classes = computed(() => [
+		buttonClass,
+		'ui-toggle',
+		look({ variant, color, size, radius, elevation }, theme.defaults, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md', elevation: undefined }),
+		{ 'ui-button--icon': iconOnly, 'ui-button--width-full': width === 'full' },
+		theme.class,
+	])
+
+	function toggle(event: MouseEvent): void {
+		pressed.value = !pressed.value
+		emit('change', pressed.value)
+		emit('click', event)
+	}
+</script>
+
+<template>
+	<button
+		type="button"
+		bind:disabled="disabled"
+		bind:aria-pressed="pressed.value ? 'true' : 'false'"
+		bind:aria-label="label ?? rest['aria-label']"
+		bind:class="classes.value"
+		bind="rest"
+		on:click="toggle"
+	>
+		<render snippet="snippets.default" />
+	</button>
+</template>

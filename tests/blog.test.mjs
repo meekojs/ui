@@ -4,7 +4,7 @@ import test from 'node:test'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/Blog/Posts/style.css')
+const sheet = await sheetRules('components/public/Blog/Posts/style.css')
 
 const post = { href: '/blog/one', title: 'One', description: 'First.', date: '2026-12-12', readingMinutes: 4, author: { name: 'Ana', href: '/about' }, tags: [{ label: 'AI', href: '/blog?tag=ai' }, { label: 'Web' }], image: { src: '/one.webp', width: 1280, height: 800 } }
 const bare = { href: '/blog/two', title: 'Two' }

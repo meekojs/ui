@@ -1,0 +1,96 @@
+<script lang="ts">
+	// What is inside a row of <UIConversations>: the picture, the name with the time and the last message with its marks. It
+	// is a component of its own because the list paints it inside a link or inside a button. Its text is the name of the
+	// control, so it starts with who it is, and a mark that is only an icon, a dot or a number also says what it is.
+	import type { UIConversation } from '../types'
+
+	import { icons } from '../../../../utils/icons'
+	import { messageDateTime } from '../../../../utils/message-time'
+	import { fillMessage, uiMessages } from '../../../../utils/messages'
+	import * as Icon from '../../../shared/Icon.meeko'
+	import * as Avatar from '../../Avatar/Index.meeko'
+	import * as Badge from '../../Badge/Index.meeko'
+	import * as StatusDot from '../../StatusDot/Index.meeko'
+
+	/** Past this many, the count says only that there are more. */
+	const maxShownUnread = 99
+
+	const props = defineProps<{ item: UIConversation; time: string; picture?: boolean; ui?: Readonly<Record<string, string | undefined>> }>()
+
+	const text = uiMessages().conversations
+
+	const unread = (): number => props.item.unread ?? 0
+	const shownUnread = (): string => (unread() > maxShownUnread ? `${maxShownUnread}+` : String(unread()))
+	const unreadLabel = (): string => (unread() === 1 ? text.unreadOne : fillMessage(text.unreadOther, { count: String(unread()) }))
+	/** A muted conversation does not call for attention. */
+	const waiting = (): boolean => unread() > 0 && !props.item.muted
+	/** The classes of a part for a component that takes a string. */
+	const part = (name: string, own: string | undefined): string => (own ? `${name} ${own}` : name)
+</script>
+
+<template>
+	<span
+		if:when="props.picture !== false"
+		bind:class="['ui-conversations__picture', props.ui?.picture]"
+	>
+		<Avatar
+			decorative
+			bind:name="props.item.label"
+			bind:src="props.item.image"
+		/>
+		<StatusDot
+			if:when="props.item.online"
+			size="lg"
+			bind:class="part('ui-conversations__online', props.ui?.online)"
+		/>
+	</span>
+	<span bind:class="['ui-conversations__text', props.ui?.text]">
+		<span bind:class="['ui-conversations__line', props.ui?.line]">
+			<span bind:class="['ui-conversations__name', props.ui?.name]">{props.item.label}</span>
+			<span
+				if:when="props.item.online"
+				class="ui-sr-only"
+				>{text.online}</span
+			>
+			<time
+				if:when="props.item.time !== undefined"
+				bind:datetime="messageDateTime(props.item.time ?? '')"
+				bind:class="['ui-conversations__time', waiting() && 'ui-conversations__time--unread', props.ui?.time]"
+				>{props.time}</time
+			>
+		</span>
+		<span bind:class="['ui-conversations__line', props.ui?.line]">
+			<span bind:class="['ui-conversations__preview', props.item.typing ? 'ui-conversations__preview--typing' : waiting() && 'ui-conversations__preview--unread', props.ui?.preview]">{props.item.typing ? text.typing : (props.item.preview ?? '')}</span>
+			<span
+				if:when="props.item.muted || props.item.pinned || unread() > 0"
+				bind:class="['ui-conversations__marks', props.ui?.marks]"
+			>
+				<template if:when="props.item.muted">
+					<Icon
+						bind:path="icons.muted"
+						bind:class="part('ui-conversations__mark', props.ui?.mark)"
+					/>
+					<span class="ui-sr-only">{text.muted}</span>
+				</template>
+				<template if:when="props.item.pinned">
+					<Icon
+						bind:path="icons.pin"
+						bind:class="part('ui-conversations__mark', props.ui?.mark)"
+					/>
+					<span class="ui-sr-only">{text.pinned}</span>
+				</template>
+				<template if:when="unread() > 0">
+					<span aria-hidden="true">
+						<Badge
+							variant="solid"
+							bind:color="props.item.muted ? 'neutral' : 'primary'"
+						>
+							{shownUnread()}
+						</Badge>
+					</span>
+					<span class="ui-sr-only">{unreadLabel()}</span>
+				</template>
+			</span>
+		</span>
+	</span>
+</template>

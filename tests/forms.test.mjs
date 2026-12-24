@@ -97,11 +97,11 @@ test('the class of the consumer goes after those of the component, whose sheet i
 	assert.deepEqual(field.slice(-4), ['bg-amber-500', 'text-blue-600', 'rounded-none', 'my-field'])
 	const themed = classesOf(await render(context, 'Input', `<Component name="q" variant="soft" color="danger" class="border-amber-500 bg-amber-100 px-6" />`), 'input')
 	for (const name of ['ui-input', 'ui-variant-soft', 'ui-tone-danger', 'border-amber-500', 'bg-amber-100', 'px-6']) assert.ok(themed.includes(name), `${name} in ${themed.join(' ')}`)
-	assert.ok(underApp(await sheetRules('components/Input/style.css')), 'a utility of the consumer wins over the sheet')
+	assert.ok(underApp(await sheetRules('components/public/Input/style.css')), 'a utility of the consumer wins over the sheet')
 	const badgeHtml = await render(context, 'Badge', `<Component color="warning" bind:dot="true" class="bg-amber-500 text-sm" bind:ui="{ dot: 'bg-red-500' }">Pending</Component>`)
 	const badge = classesOf(badgeHtml, 'span')
 	for (const name of ['ui-badge', 'ui-variant-soft', 'ui-tone-warning', 'ui-radius-full', 'bg-amber-500', 'text-sm']) assert.ok(badge.includes(name), `${name} in ${badge.join(' ')}`)
-	assert.ok(underApp(await sheetRules('components/Badge/style.css')), 'a utility of the consumer wins over the sheet')
+	assert.ok(underApp(await sheetRules('components/public/Badge/style.css')), 'a utility of the consumer wins over the sheet')
 	const dot = badgeHtml.match(/<span[^>]*aria-hidden="true"[^>]*class="([^"]*)"|<span[^>]*class="([^"]*)"[^>]*aria-hidden="true"/)
 	const dotClasses = (dot[1] ?? dot[2]).split(' ')
 	assert.deepEqual(dotClasses, ['ui-badge__dot', 'bg-red-500'])
@@ -112,18 +112,16 @@ test('the class of the consumer goes after those of the component, whose sheet i
 
 test('no native control links its value by hand: model is what takes what was edited before hydration', async () => {
 	const handmade = []
-	for (const folder of ['../src/app/components/', '../src/editor/components/']) {
-		const directory = new URL(folder, import.meta.url)
-		for (const file of await readdir(directory, { recursive: true })) {
-			if (!file.endsWith('.meeko')) continue
-			const source = await readFile(new URL(file, directory), 'utf8')
-			for (const [tag] of source.matchAll(/<(?:input|textarea|select)\b(?:[^"'>]|"[^"]*"|'[^']*')*>/g)) {
-				if (/\sbind:(?:value|checked)=/.test(tag) && /\son:(?:input|change)=/.test(tag)) handmade.push(file.replaceAll('\\', '/'))
-			}
+	const directory = new URL('../src/app/components/', import.meta.url)
+	for (const file of await readdir(directory, { recursive: true })) {
+		if (!file.endsWith('.meeko')) continue
+		const source = await readFile(new URL(file, directory), 'utf8')
+		for (const [tag] of source.matchAll(/<(?:input|textarea|select)\b(?:[^"'>]|"[^"]*"|'[^']*')*>/g)) {
+			if (/\sbind:(?:value|checked)=/.test(tag) && /\son:(?:input|change)=/.test(tag)) handmade.push(file.replaceAll('\\', '/'))
 		}
 	}
 	// The search of UICombobox is no model: its text is a query, and its mount adopts what was typed early. UIInputOTP
 	// cleans each key before the model takes it, and its mount adopts what was typed early too. UINumberInput holds a
 	// number or `null`, not the text of its field, and its mount adopts the number that was typed early.
-	assert.deepEqual(handmade.sort(), ['Combobox/Index.meeko', 'InputOTP/Index.meeko', 'NumberInput/Index.meeko'])
+	assert.deepEqual(handmade.sort(), ['public/Combobox/Index.meeko', 'public/InputOTP/Index.meeko', 'public/NumberInput/Index.meeko'])
 })

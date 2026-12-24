@@ -144,7 +144,7 @@ test('add keeps title, description and the text shortcut in the entry as they ca
 })
 
 test('a toast bolds its title only when a description follows it', async () => {
-	const rules = await sheetRules('components/Toast/style.css')
+	const rules = await sheetRules('components/public/Toast/style.css')
 	const bold = rules.filter(({ declarations }) => declarations['font-weight'])
 	assert.deepEqual(
 		bold.map(({ selector }) => selector),

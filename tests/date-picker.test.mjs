@@ -14,7 +14,7 @@ test('SSR: <UIDatePicker> is a date field of segments with a button that waits i
 	// The field is painted as <UIInput>, with room at the end for the button, with every pointer.
 	assert.match(attribute(group, 'class'), /\bui-input\b.*\bui-radius-md\b/)
 	assert.match(attribute(group, 'class'), /\bui-date-picker__input\b/)
-	const sheet = await sheetRules('components/DatePicker/style.css')
+	const sheet = await sheetRules('components/public/DatePicker/style.css')
 	assert.equal(styleOf(sheet, '.ui-input.ui-date-picker__input')['padding-inline-end'], 'var(--_size-height)')
 	assert.deepEqual(
 		tags(html, /role="spinbutton"/).map((segment) => attribute(segment, 'aria-valuenow')),
@@ -29,7 +29,7 @@ test('SSR: <UIDatePicker> is a date field of segments with a button that waits i
 	assert.equal(attribute(button, 'aria-haspopup'), 'dialog')
 	assert.equal(attribute(button, 'aria-expanded'), 'false')
 	assert.match(button, /\sdata-waiting/, 'it waits for the script')
-	assert.equal(styleOf(await sheetRules('components/Input/style.css'), '.ui-input__toggle[data-waiting]').visibility, 'hidden')
+	assert.equal(styleOf(await sheetRules('components/public/Input/style.css'), '.ui-input__toggle[data-waiting]').visibility, 'hidden')
 	assert.doesNotMatch(attribute(button, 'class'), /pointer-coarse:hidden/, 'a phone has the button too')
 	assert.equal(attribute(button, 'popovertarget'), attribute(button, 'aria-controls'))
 

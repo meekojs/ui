@@ -48,7 +48,7 @@ function* projectFiles(directory: string): Generator<string> {
 	}
 }
 
-/** Los archivos de UI que se usan: su ruta sin extensión dentro del paquete (`app/components/Button/Index`). */
+/** Los archivos de UI que se usan: su ruta sin extensión dentro del paquete (`app/components/public/Button/Index`). */
 export type UsedFiles = ReadonlySet<string>
 
 /** Lo que {@link usedFiles} necesita saber de la aplicación. */
@@ -78,7 +78,7 @@ export interface UsedStylesOptions {
  */
 export async function usedFiles(graph: ModuleGraph, { root, entries, registry, packageFolders, warn }: UsedStylesOptions): Promise<UsedFiles | undefined> {
 	const folders = packageFolders.map(slashes)
-	/** La ruta de un archivo de UI dentro de su carpeta (`app/components/Button/Index.meeko`). */
+	/** La ruta de un archivo de UI dentro de su carpeta (`app/components/public/Button/Index.meeko`). */
 	const packagePath = (file: string): string | undefined => {
 		const folder = folders.find((candidate) => file.startsWith(candidate))
 		return folder && file.slice(folder.length)
@@ -131,7 +131,7 @@ export async function usedFiles(graph: ModuleGraph, { root, entries, registry, p
 	return used
 }
 
-/** Un `@import` del índice de hojas de los componentes, `@import '../components/Button/style.css';`: el grupo es su carpeta. */
+/** Un `@import` del índice de hojas de los componentes, `@import '../components/public/Button/style.css';`: el grupo es su carpeta. */
 const sheetImport = /^@import '\.\.\/(components\/[^']+)\/style\.css';\n/gm
 
 /**

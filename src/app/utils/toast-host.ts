@@ -1,6 +1,6 @@
 import { modalTopAttribute } from './modal-dialog'
 
-/** Set on the toasts in view when their host moves: shown again, they do not enter again (components/Toast/style.css). */
+/** Set on the toasts in view when their host moves: shown again, they do not enter again (components/public/Toast/style.css). */
 const toastSettled = 'data-ui-toast-settled'
 
 /** The topmost modal dialog that is open: the one that <UIModal>, <UIDrawer> and <UICommandPalette> mark, else the last one of the document. */

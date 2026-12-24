@@ -1,4 +1,4 @@
-import type { UIToggleGroupItem } from '../components/ToggleGroup/types'
+import type { UIToggleGroupItem } from '../components/public/ToggleGroup/types'
 
 import { listKeyTarget } from './popover'
 

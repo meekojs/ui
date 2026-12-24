@@ -79,7 +79,7 @@ test('headingLevel changes the headings, and the sheet has the frame', { timeout
 	const html = await render(context, 'bind:headingLevel="2"')
 	assert.equal(tags(html, 'h2').length, 4)
 	assert.equal(tags(html, 'h3').length, 0)
-	const rules = await sheetRules('components/Questionnaire/style.css')
+	const rules = await sheetRules('components/public/Questionnaire/style.css')
 	assert.equal(styleOf(rules, '.ui-questionnaire').gap, 'var(--ui-questionnaire-gap)')
 	assert.equal(styleOf(rules, '.ui-questionnaire__title')['font-size'], 'var(--ui-font-size-lg)')
 	assert.equal(styleOf(rules, '.ui-questionnaire__error').color, 'var(--ui-tone-11)')

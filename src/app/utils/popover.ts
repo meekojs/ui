@@ -12,7 +12,7 @@ import type { ReadonlySignal, Signal } from '@meekojs/meeko'
  */
 import { batch, computed, effect, untrack } from '@meekojs/meeko'
 
-import type { PopoverMode, PopoverPlacement, PopoverRole, PopoverTrigger, UIPopoverProps } from '../components/Popover/types'
+import type { PopoverMode, PopoverPlacement, PopoverRole, PopoverTrigger, UIPopoverProps } from '../components/public/Popover/types'
 
 /** The placements that `Popover/style.css` knows. */
 const placements: readonly PopoverPlacement[] = ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end']
@@ -23,7 +23,7 @@ export function popoverPlacement(value: unknown): PopoverPlacement {
 }
 
 /**
- * The classes of a content in the top layer, anchored to its trigger (components/Popover/style.css): the one of
+ * The classes of a content in the top layer, anchored to its trigger (components/public/Popover/style.css): the one of
  * `<UIPopover>`, and of what is one without being it. `surface`, a CSS color in --ui-surface-source, replaces the
  * raised surface with one of that color.
  *

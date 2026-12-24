@@ -4,7 +4,7 @@ import type { PluginApp } from '@meekojs/meeko/framework'
 import { createContext, inject, onCleanup, onMounted, provide, signal, untrack } from '@meekojs/meeko'
 import { navigate, useRoute } from '@meekojs/meeko/framework'
 
-import type { ModalArgs, ModalConfirmInstance, ModalContext, ModalInstance, ModalInstanceContext, ModalName, ModalResolver, UIConfirmOptions } from '../components/Modal/types'
+import type { ModalArgs, ModalConfirmInstance, ModalContext, ModalInstance, ModalInstanceContext, ModalName, ModalResolver, UIConfirmOptions } from '../components/public/Modal/types'
 
 import { isDialogEntry, pushDialogEntry } from '../utils/dialog-entry'
 

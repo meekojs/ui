@@ -5,7 +5,7 @@ import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const page = (context, template) => render(context, ['Skeleton'], template)
-const sheet = () => sheetRules('components/Skeleton/style.css')
+const sheet = () => sheetRules('components/public/Skeleton/style.css')
 
 /** The opening tags of the bars inside a skeleton. */
 const bars = (html) => [...html.matchAll(/<span[^>]*>/g)].map(([tag]) => tag)

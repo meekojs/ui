@@ -13,7 +13,7 @@ test('an unknown placement falls back to bottom-start, and the sheet of the popo
 	assert.equal(popoverPlacement('top-end'), 'top-end')
 	assert.equal(popoverPlacement('sideways'), 'bottom-start')
 	assert.equal(popoverPlacement(undefined), 'bottom-start')
-	const rules = await sheetRules('components/Popover/style.css')
+	const rules = await sheetRules('components/public/Popover/style.css')
 	for (const [placement, area] of Object.entries({ top: 'top', 'top-start': 'top span-right', 'top-end': 'top span-left', bottom: 'bottom', 'bottom-start': 'bottom span-right', 'bottom-end': 'bottom span-left', left: 'left', 'left-start': 'left span-bottom', 'left-end': 'left span-top', right: 'right', 'right-start': 'right span-bottom', 'right-end': 'right span-top' })) {
 		assert.equal(styleOf(rules, `.ui-popover--placement-${placement}`)['position-area'], area, placement)
 	}

@@ -7,7 +7,7 @@ import { validateDefaults } from '../dist/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
-const sheet = () => sheetRules('components/MessageScroller/style.css')
+const sheet = () => sheetRules('components/public/MessageScroller/style.css')
 
 const script = `const messages = [{ id: 'm1', text: 'Hola' }, { id: 'm2', text: 'Qué tal' }, { id: 'm3', text: 'Bien' }]`
 const item = `<snippet name="item" params="message, index"><p bind:data-index="index">{message.text}</p></snippet>`

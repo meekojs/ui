@@ -6,7 +6,7 @@ import type { Signal } from '@meekojs/meeko'
 
 import { computed, signal, untrack } from '@meekojs/meeko'
 
-import type { UIDateRangeIssue, UIDateRangePreset, UIDateRangeProps, UIDateRangeValue } from '../components/DateRange/types'
+import type { UIDateRangeIssue, UIDateRangePreset, UIDateRangeProps, UIDateRangeValue } from '../components/public/DateRange/types'
 import type { LocalizedUIMessages } from './messages'
 
 import { fillMessage } from './messages'

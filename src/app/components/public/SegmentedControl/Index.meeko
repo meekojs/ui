@@ -1,0 +1,64 @@
+<script lang="ts">
+	// <UISegmentedControl>: the native radios of <UIRadioGroup layout="segmented">, with a name that can be
+	// hidden, a size and a track that scrolls instead of wrapping. The browser does everything else: the
+	// arrows, the form and `required`. Its look is in ./style.css.
+	import { useId } from '@meekojs/meeko'
+
+	import type { UISegmentedControlProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { useFormControl } from '../../../utils/form-control'
+	import { look } from '../../../utils/look'
+
+	const { legend, hideLegend, label, options, name, required, invalid, describedBy, field, size, radius, class: ownClass, ui: ownUi, ...rest } = defineProps<UISegmentedControlProps>()
+
+	const theme = uiTheme('segmentedControl', () => ({ class: ownClass, ui: ownUi }))
+
+	const model = defineModel<string>({ default: '' })
+
+	// With `field` (useForm's form.field('x')), its signal replaces the model, its name is the radios' unless `name`
+	// is given, and its invalid and describedBy go to the radios and the <fieldset>; `invalid` and `describedBy` say the
+	// same without a field. The `id` of the control is the <fieldset>'s: it comes through `rest`, not from the field.
+	const control = useFormControl(model, () => ({ field, invalid, describedBy }), rest)
+
+	const id = useId()
+
+	const sizeClass = look({ size }, theme.defaults, { size: 'md' })
+	const radiusClass = look({ radius }, theme.defaults, { radius: 'lg' })
+</script>
+
+<template>
+	<fieldset
+		bind:class="['ui-component ui-segmented-control ui-choice-group', sizeClass, theme.ui.base, theme.class]"
+		bind:aria-label="legend === undefined ? label : undefined"
+		bind:aria-describedby="control.describedBy.value"
+		bind="rest"
+	>
+		<legend
+			if:when="legend !== undefined"
+			bind:class="['ui-segmented-control__legend ui-choice-group__legend', hideLegend ? 'ui-sr-only' : undefined, theme.ui.legend]"
+			>{legend}</legend
+		>
+		<div bind:class="['ui-segmented-control__options ui-segments', radiusClass, theme.ui.options]">
+			<label
+				each:of="options"
+				each:as="option"
+				each:key="option.value"
+				bind:class="['ui-segmented-control__option ui-segment', theme.ui.option]"
+			>
+				<input
+					type="radio"
+					model="control.value.value"
+					bind:name="name ?? control.name.value ?? id"
+					bind:aria-invalid="control.ariaInvalid.value"
+					bind:form="rest.form"
+					bind:value="option.value"
+					bind:disabled="option.disabled"
+					bind:required="required"
+					bind:class="['ui-segmented-control__input ui-choice__input ui-segment__input', theme.ui.input]"
+				/>
+				<span>{option.label}</span>
+			</label>
+		</div>
+	</fieldset>
+</template>

@@ -5,7 +5,7 @@ import { validateDefaults } from '../dist/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/FieldGroup/style.css')
+const sheet = await sheetRules('components/public/FieldGroup/style.css')
 
 const page = (context, template, options) => render(context, ['FieldGroup'], template, options)
 const attribute = (markup, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(markup)?.[1]

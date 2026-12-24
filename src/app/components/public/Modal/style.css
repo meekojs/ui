@@ -1,0 +1,183 @@
+/*
+ * A modal <dialog> in the middle of the screen. Its surface is the shared one (../../styles/shared/dialog.css).
+ * While its content loads (`data-ui-modal-content`, of composables/useModalVeil) only the backdrop and the
+ * spinner are in sight.
+ */
+@import '../../../styles/shared/custom-surface.css';
+@import '../../../styles/shared/dialog.css';
+
+@layer ui.components {
+	.ui-modal {
+		margin: auto;
+		max-height: calc(100dvh - var(--ui-space-8) - 2 * var(--modal-inset-y));
+
+		/* What takes the focus on a touch screen when the content starts with a field (utils/modal-dialog): a container, with no ring. */
+		&:focus-visible {
+			outline-style: none;
+		}
+	}
+	.ui-modal--size-sm {
+		width: min(var(--ui-modal-width-sm), calc(100vw - var(--ui-space-8) - 2 * var(--modal-inset-x)));
+	}
+	.ui-modal--size-md {
+		width: min(var(--ui-modal-width-md), calc(100vw - var(--ui-space-8) - 2 * var(--modal-inset-x)));
+	}
+	.ui-modal--size-lg {
+		width: min(var(--ui-modal-width-lg), calc(100vw - var(--ui-space-8) - 2 * var(--modal-inset-x)));
+	}
+
+	/*
+	 * The dialog shrinks to the spinner, so that a click anywhere else is on the backdrop. The toasts, a popover in the
+	 * top modal, stay. Then the modal comes in with the same movement as an entrance of its own.
+	 */
+	.ui-modal[data-ui-modal-content='loading'] {
+		box-shadow: none;
+		border-color: transparent;
+		background-color: transparent;
+		width: fit-content;
+		overflow: visible;
+
+		> :not([data-ui-modal-spinner], [popover]) {
+			display: none;
+		}
+	}
+	.ui-modal[data-ui-modal-content='revealed'] {
+		animation: ui-modal-in var(--ui-duration-slow) var(--ui-ease-out);
+	}
+
+	.ui-modal__heading {
+		display: flex;
+		flex: none;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--ui-space-4);
+		padding: var(--ui-space-5) var(--ui-space-5) 0;
+	}
+	.ui-modal__title {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-xl);
+		line-height: var(--ui-line-height-snug);
+		letter-spacing: var(--ui-tracking-tight);
+	}
+	.ui-modal__description {
+		margin: var(--ui-space-1-5) 0 0;
+		color: var(--ui-foreground-muted);
+		line-height: var(--ui-line-height-normal);
+	}
+	/* Last in the DOM, so that the native focus starts on the content, and put at the corner of the heading. */
+	.ui-modal__close {
+		display: inline-flex;
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		cursor: pointer;
+		inset-block-start: var(--ui-space-3);
+		inset-inline-end: var(--ui-space-3);
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: 0;
+		width: var(--ui-control-height-md);
+		height: var(--ui-control-height-md);
+		color: var(--ui-foreground-muted);
+	}
+	.ui-modal__body {
+		position: relative;
+		padding: var(--ui-space-5);
+		min-height: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	.ui-modal__footer {
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: var(--ui-space-2);
+		border-block-start-width: var(--ui-border-width);
+		border-block-start-style: solid;
+		border-block-start-color: var(--ui-border);
+		padding: var(--ui-space-3) var(--ui-space-5);
+	}
+
+	/* With a close button, which sits over the corner of the heading: the title does not run under it. */
+	.ui-modal__heading--closable {
+		padding-inline-end: calc(var(--ui-space-1) * 14);
+	}
+	/* Without a body (a confirmation: a title, its description and the actions), the heading keeps the space the body gave. */
+	.ui-modal__heading--alone {
+		padding-block-end: var(--ui-space-5);
+	}
+
+	/* The spinner over the backdrop: on a surface of its own, because the page behind may have any color. It waits before it comes in. */
+	.ui-modal__spinner {
+		display: flex;
+		transition-delay: var(--ui-duration-slow);
+		transition-duration: var(--ui-duration-base);
+		transition-property: opacity;
+		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+		box-shadow: var(--ui-shadow-lg);
+		border-radius: var(--ui-radius-full);
+		background-color: var(--ui-surface);
+		padding: var(--ui-space-3);
+		color: var(--ui-foreground);
+	}
+	@starting-style {
+		.ui-modal__spinner {
+			opacity: var(--ui-modal-spinner-from, var(--ui-opacity-hidden));
+		}
+	}
+
+	@media (hover: hover) {
+		.ui-modal__close:hover {
+			background-color: var(--ui-active);
+			color: var(--ui-foreground);
+		}
+	}
+
+	@media (width < 30rem) {
+		.ui-modal__heading {
+			padding-inline: var(--ui-space-4);
+			padding-block-start: var(--ui-space-4);
+		}
+		.ui-modal__close {
+			inset-block-start: var(--ui-space-2);
+			inset-inline-end: var(--ui-space-2);
+		}
+		.ui-modal__body {
+			padding: var(--ui-space-4);
+		}
+		.ui-modal__footer {
+			padding: var(--ui-space-4);
+		}
+		.ui-modal__heading--closable {
+			padding-inline-end: calc(var(--ui-space-1) * 13);
+		}
+		.ui-modal__heading--alone {
+			padding-block-end: var(--ui-space-4);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-modal[data-ui-modal-content='revealed'] {
+			animation: none;
+		}
+	}
+}
+
+/* A dialog of its own color is transparent too while only the spinner is in sight. */
+@layer ui.compose {
+	.ui-modal.ui-custom-surface[data-ui-modal-content='loading'] {
+		background-color: transparent;
+	}
+}
+
+/* Its entrance once its content has loaded behind the backdrop, the same as the one of a modal that opens. */
+@keyframes ui-modal-in {
+	from {
+		translate: 0 var(--ui-space-4);
+		scale: calc(1 - var(--ui-modal-stack-scale));
+		opacity: var(--ui-opacity-hidden);
+	}
+}

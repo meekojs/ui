@@ -120,10 +120,5 @@ export async function copyComponents(root, folders, cli) {
 }
 
 if (import.meta.main) {
-	// `editor` is the components folder of `@meekojs/ui/editor`, a module of its own.
-	const folders = [
-		['app', 'components'],
-		['editor', 'components'],
-	]
-	await copyComponents(fileURLToPath(new URL('../', import.meta.url)), folders, meekoCli)
+	await copyComponents(fileURLToPath(new URL('../', import.meta.url)), [['app', 'components']], meekoCli)
 }

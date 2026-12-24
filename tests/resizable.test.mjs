@@ -208,7 +208,7 @@ test('the model sets the sizes the server renders, a collapsed panel is inert, a
 })
 
 test('it is a grid with the line of the border, a grab area wider than the line, and the accent for the focus and the drag', async () => {
-	const rules = await sheetRules('components/Resizable/style.css')
+	const rules = await sheetRules('components/public/Resizable/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-resizable--orientation-horizontal')['grid-template-columns'], 'var(--ui-resizable-template)')
 	assert.equal(styleOf(rules, '.ui-resizable--orientation-vertical')['grid-template-rows'], 'var(--ui-resizable-template)')

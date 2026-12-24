@@ -1,0 +1,40 @@
+<script lang="ts">
+	// <UIScrollArea>: a box that scrolls with the thin native scrollbar of the theme, `scrollbar-width` and
+	// `scrollbar-color`, and `overscroll-behavior: contain`. With `label` (or `aria-labelledby`) it is a named region that
+	// the keyboard reaches with `tabindex="0"`, which a box without anything focusable inside needs to be scrolled.
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIScrollAreaProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+
+	const { label, orientation, maxHeight, class: ownClass, ...rest } = defineProps<UIScrollAreaProps>()
+
+	const theme = uiTheme('scrollArea', () => ({ class: ownClass }))
+
+	const snippets = defineSnippets<{
+		/** El contenido que se desplaza. */
+		default: []
+	}>()
+
+	/** A region that the keyboard reaches: a name, its own or from another element, makes it one. */
+	const region = computed(() => label !== undefined || rest['aria-labelledby'] !== undefined)
+
+	const classes = computed(() => {
+		const axis = orientation ?? theme.defaults?.orientation ?? 'vertical'
+		const height = maxHeight ?? theme.defaults?.maxHeight ?? 'none'
+		return ['ui-component ui-scroll-area ui-focus-ring', `ui-scroll-area--orientation-${axis}`, height !== 'none' && `ui-scroll-area--max-height-${height}`, theme.class]
+	})
+</script>
+
+<template>
+	<div
+		bind:role="region.value ? 'region' : undefined"
+		bind:aria-label="label"
+		bind:tabindex="region.value ? 0 : undefined"
+		bind:class="classes.value"
+		bind="rest"
+	>
+		<render snippet="snippets.default" />
+	</div>
+</template>

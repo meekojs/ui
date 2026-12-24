@@ -39,7 +39,7 @@ test('UIIconButton is a <button> named by its label, with its icon and a tooltip
 	assert.match(html, new RegExp(`<svg[^>]*aria-hidden="true"[^>]*>\\s*<path d="${icons.close}"`))
 	// Neutral ghost by default, square, of the size md: a button with only an icon.
 	for (const name of ['ui-icon-button', 'ui-button', 'ui-button--icon', 'ui-focus-ring', 'ui-interactive', 'ui-variant-ghost', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(button.classes.includes(name), name)
-	const sheet = await sheetRules('components/Button/style.css')
+	const sheet = await sheetRules('components/public/Button/style.css')
 	const square = styleOf(sheet, '.ui-button--icon')
 	assert.deepEqual([square.padding, square['min-width']], ['0', 'var(--_size-height)'], 'no padding of a button with text, and as wide as tall')
 	assert.doesNotMatch(html, /undefined/)
@@ -63,7 +63,7 @@ test('UIButton pressed is aria-pressed of a toggle with text, with the pressed l
 	// The pressed look is read from aria-pressed, on the tone of the button. Its layer wins over the hover of the variant.
 	for (const name of ['ui-button', 'ui-variant-outline', 'ui-tone-primary']) assert.match(on, new RegExp(`class="[^"]*\\b${name}\\b`), name)
 	assert.match(plain, /class="[^"]*\bui-variant-solid\b/)
-	const sheet = await sheetRules('components/Button/style.css')
+	const sheet = await sheetRules('components/public/Button/style.css')
 	const soft = styleOf(sheet, ".ui-button[aria-pressed='true']")
 	assert.deepEqual([soft['background-color'], soft['border-color']], ['var(--ui-tone-3)', 'var(--ui-tone-7)'])
 	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].ui-variant-solid")['background-color'], 'var(--ui-tone-10)', 'a solid toggle takes a deeper solid')
@@ -92,7 +92,7 @@ test('UIIconButton pressed keeps the accent border under the pointer, also in ou
 	assert.ok(outline.includes('ui-variant-outline') && outline.includes('ui-tone-neutral'), outline.join(' '))
 	assert.ok(surface.includes('ui-variant-surface') && surface.includes('ui-tone-danger'), surface.join(' '))
 	// The pressed hover is more specific than the hover of the variant, so the border stays.
-	const sheet = await sheetRules('components/Button/style.css')
+	const sheet = await sheetRules('components/public/Button/style.css')
 	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true'].ui-tone-neutral")['border-color'], 'var(--ui-accent-7)')
 	assert.equal(styleOf(sheet, ".ui-button[aria-pressed='true']")['border-color'], 'var(--ui-tone-7)')
 })
@@ -102,7 +102,7 @@ test('UIIconButton takes a font size of the instance over the one of its size', 
 	const [[, value]] = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)]
 	// A utility of the app is over the whole layer of the sheet: it wins whatever the sheet says.
 	assert.ok(value.split(' ').includes('text-sm') && value.split(' ').includes('ui-size-md'), value)
-	assert.ok(underApp(await sheetRules('components/Button/style.css')))
+	assert.ok(underApp(await sheetRules('components/public/Button/style.css')))
 })
 
 test('UIIconButton loading and disabled: busy keeps the focus, disabled is the native state', async (context) => {
@@ -163,7 +163,7 @@ test('UIHint is a button named by the UI texts and described by its help, of the
 	assert.match(html, /role="tooltip"[^>]*>Sin impuestos ni devoluciones\.<\/span>/)
 	assert.match(html, new RegExp(`<svg[^>]*class="[^"]*ui-icon--text[^"]*"[^>]*>\\s*<path d="${icons.info.replace(/\./g, '\\.')}"`))
 	for (const name of ['ui-hint', 'ui-focus-ring']) assert.ok(button.classes.includes(name), name)
-	const sheet = await sheetRules('components/Hint/style.css')
+	const sheet = await sheetRules('components/public/Hint/style.css')
 	const hint = styleOf(sheet, '.ui-hint')
 	assert.deepEqual([hint['vertical-align'], hint.cursor, hint.color], ['var(--ui-icon-text-align)', 'help', 'var(--ui-foreground-muted)'])
 	assert.equal(styleOf(sheet, '.ui-hint::before').inset, 'calc(var(--ui-hint-hit-area) * -1)', 'a hit area beyond the icon')
@@ -207,7 +207,7 @@ for (const [badge, text, name] of [
 		const button = element(html, 'button')
 		assert.equal(button.attributes['aria-label'], name)
 		assert.ok(button.classes.includes('ui-icon-button'), 'the badge anchors to the button')
-		assert.equal(styleOf(await sheetRules('components/IconButton/style.css'), '.ui-icon-button').position, 'relative')
+		assert.equal(styleOf(await sheetRules('components/public/IconButton/style.css'), '.ui-icon-button').position, 'relative')
 		const box = badgeBox(html)
 		assert.ok(box, html)
 		assert.equal(box.text, text)

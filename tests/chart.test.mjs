@@ -7,7 +7,7 @@ import { attribute, classes, renderGroup, tag, tags } from './helpers/group-rend
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const page = (context, template, options) => renderGroup(context, ['Chart', 'Disclosure', 'Table'], template, options)
-const sheet = () => sheetRules('components/Chart/style.css')
+const sheet = () => sheetRules('components/public/Chart/style.css')
 
 const sales = "[{ m: 'Ene', a: 10, b: 4 }, { m: 'Feb', a: 30, b: 12 }, { m: 'Mar', a: 20, b: 8 }]"
 const two = "[{ key: 'a', label: 'Ventas' }, { key: 'b', label: 'Gastos', color: 'success' }]"

@@ -1,0 +1,109 @@
+/*
+ * The shell of a conversation screen, as tall as the window (or as its parent, `embedded`): an optional sidebar, the list
+ * of conversations and the column with the top bar, the messages and the composer. Nothing in the shell scrolls. With a
+ * list, below 64rem only one of the two panes is shown (`__other-pane`).
+ *
+ * The reading width is not a wrapper (the scroll bar of the messages stays at the edge of the column) but a side margin,
+ * `--ui-layout-chat-margin`: the gutter, or half of what the column has beyond the reading width if that is more. The
+ * width and the gutter are those of <UIContainer> (`ui-container--width-*` and `--gutter-*`).
+ */
+/* The button of the top bar that opens the sidebar (../internal/MenuButton) and the one that goes back are buttons. */
+@import '../../Button/style.css';
+@import '../../Container/style.css';
+@import '../../../../styles/shared/skip-link.css';
+@import '../../../../styles/shared/shell-bar.css';
+@import '../../../../styles/shared/window-shell.css';
+
+@layer ui.components {
+	.ui-layout-chat {
+		display: flex;
+		width: 100%;
+		color: var(--ui-foreground);
+		font-family: var(--ui-font-sans);
+	}
+	.ui-layout-chat--embedded {
+		position: relative;
+		height: 100%;
+		min-height: 0;
+	}
+	@media (width < 54rem) {
+		.ui-layout-chat {
+			flex-direction: column;
+		}
+	}
+	.ui-layout-chat__list {
+		display: flex;
+		flex-direction: column;
+		background-color: var(--ui-surface);
+		min-width: 0;
+		min-height: 0;
+
+		&:focus {
+			outline-style: none;
+		}
+	}
+	@media (width < 64rem) {
+		.ui-layout-chat__list {
+			flex: 1;
+		}
+	}
+	@media (width >= 64rem) {
+		.ui-layout-chat__list {
+			flex: none;
+			border-inline-end: var(--ui-border-width) solid var(--ui-border);
+			width: var(--ui-layout-chat-list-width);
+		}
+	}
+	/* Its title starts where the pictures of <UIConversations> do. */
+	.ui-layout-chat__list-header {
+		padding-inline: var(--ui-space-4);
+	}
+	.ui-layout-chat__column {
+		--ui-layout-chat-margin: max(var(--ui-container-padding), calc((100% - var(--ui-container-size)) / 2));
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+
+		&:focus {
+			outline-style: none;
+		}
+	}
+	/* The scroll box inside takes the height that is left, and its list the margin of the column. */
+	.ui-layout-chat__main {
+		--ui-message-scroller-padding-inline: var(--ui-layout-chat-margin);
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+	}
+	/* Anchored at the bottom, with room for the home indicator of a phone. */
+	.ui-layout-chat__composer {
+		flex-shrink: 0;
+		padding: var(--ui-space-2) var(--ui-layout-chat-margin) max(var(--ui-space-4), env(safe-area-inset-bottom));
+	}
+}
+
+@layer ui.compose {
+	/*
+	 * The pane that is not shown below 64rem. The skip link takes it too while the list is what is shown: it leads to the
+	 * conversation, which is not there.
+	 */
+	@media (width < 64rem) {
+		.ui-layout-chat__other-pane {
+			display: none;
+		}
+	}
+	/* The button that goes back, and a bar with only that button, exist only where one pane is shown. */
+	@media (width >= 64rem) {
+		.ui-layout-chat__back-only {
+			display: none;
+		}
+	}
+	/* Its arrow points to the start in both directions of the text. */
+	.ui-layout-chat__back:dir(rtl) > svg {
+		scale: -1 1;
+	}
+}

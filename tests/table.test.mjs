@@ -21,7 +21,7 @@ test('table infers rows in templates and checks props and snippet parameters', a
 	const directory = await mkdtemp(parent + 'table-types-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
 	const filename = directory + '/Consumer.meeko'
-	const table = relative(dirname(filename), fileURLToPath(new URL('../dist/app/components/Table/Index.meeko', import.meta.url))).replaceAll('\\', '/')
+	const table = relative(dirname(filename), fileURLToPath(new URL('../dist/app/components/public/Table/Index.meeko', import.meta.url))).replaceAll('\\', '/')
 	const source = `<script lang="ts">
 import * as UITable from '${table}';
 const rows = [{ id: 1, name: 'Ana', age: 20 }];
@@ -120,7 +120,7 @@ const columns = [
 	const total = footer.match(/<td[^>]*class="([^"]*)"[^>]*>\s*(?:<span>)?Bs 89\.000/)?.[1] ?? ''
 	assert.match(total, /\bui-table__footer-cell--numeric\b/, 'the total of a numeric column ends at the end edge, like its cells')
 	assert.match(total, /\bui-table__footer-cell--nowrap\b/, 'and does not break')
-	const sheet = await sheetRules('components/Table/style.css')
+	const sheet = await sheetRules('components/public/Table/style.css')
 	assert.equal(styleOf(sheet, '.ui-table__footer-cell--numeric')['text-align'], 'end')
 	assert.equal(styleOf(sheet, '.ui-table__cell--nowrap')['white-space'], 'nowrap')
 	assert.match(html, /<th[^>]*style="min-inline-size: 20rem"[^>]*>(?:(?!<\/th>)[\s\S])*Notes/, 'minWidth sizes the header of its column')
@@ -147,7 +147,7 @@ const columns = [{ key: "name" as const, label: "Name" }];
 })
 
 test('the scroll container takes no minimum width from the table, so a grid track does not grow to it', async () => {
-	const sheet = await sheetRules('components/Table/style.css')
+	const sheet = await sheetRules('components/public/Table/style.css')
 	assert.ok(underApp(sheet))
 	assert.equal(styleOf(sheet, '.ui-table')['min-width'], '0')
 	assert.equal(styleOf(sheet, '.ui-table')['overflow-x'], 'auto')
@@ -173,7 +173,7 @@ const columns = [{ key: "age" as const, label: "Age" }, { key: "name" as const, 
 		assert.match(cell, new RegExp(`<button[^>]*type="button"[^>]*aria-label="${['Ana', 'Beto'][index]}"`), 'the button is in the cell of the row header, named by its text')
 		assert.match(cell, /class="ui-table__row-button ui-focus-ring ui-focus-ring--inset"/)
 	}
-	const sheet = await sheetRules('components/Table/style.css')
+	const sheet = await sheetRules('components/public/Table/style.css')
 	assert.equal(styleOf(sheet, '.ui-table__body-row--clickable').position, 'relative')
 	assert.equal(styleOf(sheet, '.ui-table__row-button').position, 'absolute')
 	assert.equal(styleOf(sheet, '.ui-table__row-button').inset, '0')

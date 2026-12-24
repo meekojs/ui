@@ -23,7 +23,7 @@ test('SSR: <UIComposer> is a form with a named textarea of one row and the text 
 	assert.match(html, /<textarea[^>]*>Hola<\/textarea>/)
 	// The box grows with its text, from the rows to the maximum, and the area does not resize by hand.
 	assert.ok(classes(area).includes('ui-composer__input'))
-	const rules = await sheetRules('components/Composer/style.css')
+	const rules = await sheetRules('components/public/Composer/style.css')
 	const sized = styleOf(rules, '.ui-composer__field > .ui-composer__input')
 	assert.deepEqual([sized['field-sizing'], sized.resize], ['content', 'none'])
 	assert.equal(sized['min-height'], 'calc(var(--ui-composer-rows, 1) * 1lh + var(--ui-composer-pad-y) * 2)')
@@ -132,7 +132,7 @@ test('SSR: class and ui go to the root and the slots, and size and radius change
 	assert.ok(classes(box).includes('ui-radius-full') && classes(box).includes('ui-size-lg'))
 	assert.ok(classes(tags(html, /^<form/)[0]).includes('ui-composer--size-lg'))
 	assert.ok(classes(tags(await render(context, ''), /^<div/)[0]).includes('ui-radius-lg'), 'the radius is large by default')
-	const rules = await sheetRules('components/Composer/style.css')
+	const rules = await sheetRules('components/public/Composer/style.css')
 	for (const size of ['sm', 'md', 'lg']) assert.ok(styleOf(rules, `.ui-composer--size-${size}`)['--ui-composer-pad-y'], size)
 })
 

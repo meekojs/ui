@@ -1,0 +1,50 @@
+/* Toggle buttons as one piece. The items are buttons; the `underline` look is tabs without panels: only a line under the chosen one. */
+@import '../Button/style.css';
+@import '../../../styles/shared/joined.css';
+
+@layer ui.components {
+	.ui-toggle-group--variant-underline {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-toggle-group-gap, var(--ui-space-1));
+		isolation: isolate;
+		width: fit-content;
+		max-width: 100%;
+		--ui-press-scale: 1;
+
+		&.ui-toggle-group--orientation-vertical {
+			flex-direction: column;
+		}
+	}
+
+	/* The count of an item: dimmed with the opacity of the text, so it reads on every pressed look; figures of one width. */
+	.ui-toggle-group__count {
+		opacity: var(--ui-opacity-subtle);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+/* The items of the `underline` look keep the `ghost` button and lose every state that paints a background. */
+@layer ui.compose {
+	.ui-toggle-group--variant-underline > .ui-toggle-group__item {
+		border-width: 0 0 var(--ui-tabs-indicator-height);
+		border-color: transparent;
+		border-radius: 0;
+		background-color: transparent;
+
+		&:not([aria-pressed='true']) {
+			color: var(--ui-foreground-muted);
+		}
+		/* The hover only darkens the text of an item that is not chosen: the chosen one keeps its accent. */
+		&:hover:not(:disabled, [aria-pressed='true']) {
+			color: var(--ui-foreground);
+		}
+		&[aria-pressed='true'] {
+			border-block-end-color: var(--ui-tone-9);
+		}
+		/* A neutral one takes the accent of its surface. */
+		&[aria-pressed='true'].ui-tone-neutral {
+			border-block-end-color: var(--ui-accent-9);
+		}
+	}
+}

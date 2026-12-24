@@ -22,7 +22,7 @@ const groups = [
 const render = (context, template, defaults) => renderGroup(context, components, template, { script, defaults })
 
 test('UIFooter bounds the text of a column, keeps the icon of a link on its baseline and makes a strong link heavier', async () => {
-	const rules = await sheetRules('components/Footer/style.css')
+	const rules = await sheetRules('components/public/Footer/style.css')
 	assert.equal(styleOf(rules, '.ui-footer__link--strong')['font-weight'], 'var(--ui-font-weight-medium)')
 	assert.equal(styleOf(rules, '.ui-footer__group-description')['max-width'], 'var(--ui-prose-measure)')
 	assert.equal(styleOf(rules, '.ui-footer__icon')['vertical-align'], 'var(--ui-icon-text-align)')
@@ -30,7 +30,7 @@ test('UIFooter bounds the text of a column, keeps the icon of a link on its base
 })
 
 test('the sheet of UIHeader leaves a gap for the icon of a link, under the utilities of the app', async () => {
-	const rules = await sheetRules('components/Header/style.css')
+	const rules = await sheetRules('components/public/Header/style.css')
 	assert.equal(styleOf(rules, '.ui-header__link').gap, 'var(--ui-space-2)')
 	assert.ok(underApp(rules))
 })
@@ -54,7 +54,7 @@ test('UIHeader takes the gutter of a container: md by default, none to leave it 
 	assert.ok(none.includes('ui-container--width-full'), 'width full')
 	const own = classes(bar(await render(context, '<UIHeader gutter="none" bind:ui="{ bar: \'px-4\' }" bind:items="items" />')))
 	// A utility of the app is above the whole `ui` layer: it wins over the gutter without removing its class.
-	assert.ok(own.includes('px-4') && underApp(await sheetRules('components/Container/style.css')), 'ui.bar wins over the gutter')
+	assert.ok(own.includes('px-4') && underApp(await sheetRules('components/public/Container/style.css')), 'ui.bar wins over the gutter')
 })
 
 test('UIHeader draws the icon of a link before its text, in the bar and in the menu, and the icon snippet replaces it', { timeout: 30_000 }, async (context) => {

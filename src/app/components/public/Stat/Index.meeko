@@ -1,0 +1,144 @@
+<script lang="ts">
+	// <UIStat>: a value with its label and context in a <dl>. With a change, a period, a trend or a link it is a
+	// key figure: the change, with its arrow, its tone and a sentence for screen readers, the period, a
+	// <UISparkline> and a link of its own to the detail, each in a <dd> of the same term. The link is not the
+	// whole stat: its name would be all of its content, and the snippets could not hold links of their own.
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIStatProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { icons } from '../../../utils/icons'
+	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import { statChange, statTone } from '../../../utils/stat'
+	import * as Icon from '../../shared/Icon.meeko'
+	import * as Hint from '../Hint/Index.meeko'
+	import * as Sparkline from '../Sparkline/Index.meeko'
+
+	const props = defineProps<UIStatProps>()
+
+	const theme = uiTheme('stat', () => props)
+
+	const snippets = defineSnippets<{
+		/**
+		 * El nombre del dato en pantalla, en lugar del texto de `label`, por ejemplo con un icono; `label` sigue
+		 * nombrando el enlace.
+		 */
+		label?: []
+		/** El valor con marcado propio, en lugar de la prop `value`. */
+		value?: []
+		/** El contexto con marcado propio, como un enlace, en lugar de la prop `detail`. */
+		detail?: []
+	}>()
+
+	const messages = uiMessages()
+	const text = messages.stat
+
+	const arrows = { up: icons.arrowUp, down: icons.arrowDown, flat: icons.arrowEnd }
+
+	// `null` is a change without a base to compare with: a dash, with no arrow or tone.
+	const unknown = computed(() => props.change === null)
+	const change = computed(() => (props.change === undefined || props.change === null || props.change === '' ? undefined : statChange(props.change, { locale: messages.locale, format: props.changeFormat, direction: props.changeDirection })))
+	const direction = computed(() => change.value?.direction ?? 'flat')
+	const tone = computed(() => (change.value ? statTone(change.value.direction, props.good) : 'neutral'))
+	const spoken = computed(() => (change.value ? fillMessage(text[change.value.direction], { change: change.value.magnitude }) : ''))
+	const linked = computed(() => props.href !== undefined || props.to !== undefined)
+	const kpi = computed(() => change.value !== undefined || unknown.value || Boolean(props.period) || props.trend !== undefined || linked.value)
+	const linkText = computed(() => props.linkLabel ?? text.link)
+	// The default text says nothing alone: its name adds the label, as the list of links of a screen reader shows it.
+	const linkName = computed(() => (props.linkLabel ? undefined : fillMessage(text.linkName, { link: text.link, label: props.label })))
+	const linkRel = computed(() => props.rel ?? (props.target === '_blank' ? 'noopener noreferrer' : undefined))
+</script>
+
+<template>
+	<dl bind:class="['ui-component ui-stat ui-data-list', { 'ui-stat--kpi': kpi.value, 'ui-stat--trend': props.trend !== undefined }, theme.ui.base, theme.class]">
+		<dt bind:class="['ui-stat__label ui-data-term', theme.ui.label]"
+			><render
+				if:when="snippets.label"
+				snippet="snippets.label" /><template if:when="!snippets.label">{props.label}</template
+			><Hint
+				if:when="props.hint"
+				bind:text="props.hint"
+				bind:class="['ui-stat__hint', theme.ui.hint].filter(Boolean).join(' ')"
+		/></dt>
+		<dd
+			if:when="snippets.value"
+			bind:class="['ui-stat__value ui-data-value', theme.ui.value]"
+		>
+			<render snippet="snippets.value" />
+		</dd>
+		<template if:when="!snippets.value">
+			<dd bind:class="['ui-stat__value ui-data-value', theme.ui.value]">{props.value}</dd>
+		</template>
+		<dd
+			if:when="change.value || unknown.value || props.period"
+			bind:class="['ui-stat__change', theme.ui.change]"
+		>
+			<span
+				if:when="change.value"
+				bind:class="['ui-stat__delta', tone.value !== 'neutral' && `ui-tone-${tone.value}`, theme.ui.delta]"
+			>
+				<Icon
+					size="sm"
+					bind:path="arrows[direction.value]"
+					bind:class="['ui-stat__icon', direction.value === 'flat' && 'ui-stat__icon--flat', theme.ui.icon].filter(Boolean).join(' ')"
+				/>
+				<span aria-hidden="true">{change.value?.shown}</span>
+				<span class="ui-sr-only">{spoken.value}</span>
+			</span>
+			<span
+				if:when="unknown.value"
+				bind:class="['ui-stat__delta', theme.ui.delta]"
+			>
+				<span aria-hidden="true">{props.noChangeLabel ?? text.noChange}</span>
+				<span class="ui-sr-only">{text.noBase}</span>
+			</span>
+			<span
+				if:when="props.period"
+				bind:class="['ui-stat__period', theme.ui.period]"
+				>{props.period}</span
+			>
+		</dd>
+		<dd
+			if:when="snippets.detail"
+			bind:class="['ui-stat__detail ui-data-value ui-data-term', theme.ui.detail]"
+		>
+			<render snippet="snippets.detail" />
+		</dd>
+		<dd
+			if:when="!snippets.detail && props.detail"
+			bind:class="['ui-stat__detail ui-data-value ui-data-term', theme.ui.detail]"
+		>
+			{props.detail}
+		</dd>
+		<dd
+			if:when="props.trend"
+			bind:class="['ui-stat__trend', theme.ui.trend]"
+		>
+			<Sparkline
+				area
+				bind:values="props.trend ?? []"
+				bind:color="change.value ? tone.value : unknown.value ? 'neutral' : 'primary'"
+				bind:label="props.trendLabel"
+			/>
+		</dd>
+		<dd
+			if:when="linked.value"
+			bind:class="['ui-stat__action', theme.ui.action]"
+		>
+			<component
+				is="props.to !== undefined ? 'MeekoLink' : 'a'"
+				bind:to="props.to"
+				bind:params="props.params"
+				bind:search="props.search"
+				bind:resolve="props.resolve"
+				bind:href="props.href"
+				bind:target="props.target"
+				bind:rel="linkRel.value"
+				bind:aria-label="linkName.value"
+				bind:class="['ui-stat__link ui-data-link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
+				>{linkText.value}</component
+			>
+		</dd>
+	</dl>
+</template>

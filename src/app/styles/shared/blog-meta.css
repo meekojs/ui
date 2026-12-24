@@ -1,6 +1,6 @@
 /*
- * What the entries of a blog share: the line with the author, the date and the reading time (internal/BlogMeta), the
- * tags (internal/BlogTags) and the links inside an entry.
+ * What the entries of a blog share: the line with the author, the date and the reading time (components/shared/BlogMeta), the
+ * tags (components/public/Blog/internal/BlogTags) and the links inside an entry.
  */
 @layer ui.pieces {
 	.ui-blog-meta {

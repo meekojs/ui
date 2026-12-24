@@ -1,0 +1,11 @@
+@import '../../../styles/shared/fold.css';
+
+@layer ui.components {
+	.ui-disclosure__summary {
+		display: inline-flex;
+	}
+
+	.ui-disclosure__body {
+		padding-top: var(--ui-space-3);
+	}
+}

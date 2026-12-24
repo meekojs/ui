@@ -7,7 +7,7 @@ import { element, render } from './helpers/render-basic.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/InputOTP/style.css')
+const sheet = await sheetRules('components/public/InputOTP/style.css')
 const page = (context, template, options) => render(context, ['InputOTP'], template, options)
 const count = (html, pattern) => [...html.matchAll(pattern)].length
 

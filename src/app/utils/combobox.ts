@@ -8,8 +8,8 @@ import type { Signal } from '@meekojs/meeko'
  */
 import { computed, effect, onCleanup, signal, untrack } from '@meekojs/meeko'
 
-import type { ComboboxOptionState, ComboboxSettings } from '../components/Combobox/types'
-import type { SelectEntry, SelectGroup, SelectStatus } from '../components/Select/types'
+import type { ComboboxOptionState, ComboboxSettings } from '../components/public/Combobox/types'
+import type { SelectEntry, SelectGroup, SelectStatus } from '../components/public/Select/types'
 import type { FieldDescription } from './field-context'
 
 import { centerInScroller, scrollingAncestor } from './navigation'

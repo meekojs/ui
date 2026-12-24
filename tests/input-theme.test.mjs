@@ -42,8 +42,8 @@ async function render(context, template, defaults) {
 /** The classes of each element `tag` of the HTML, in order. */
 const classesOf = (html, tag) => [...html.matchAll(new RegExp(`<${tag}\\b[^>]*?class="([^"]*)"`, 'g'))].map(([, value]) => value.replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(' '))
 
-const input = await sheetRules('components/Input/style.css')
-const textarea = await sheetRules('components/Textarea/style.css')
+const input = await sheetRules('components/public/Input/style.css')
+const textarea = await sheetRules('components/public/Textarea/style.css')
 const fieldSize = await sheetRules('styles/shared/field-size.css')
 
 /** The classes of a text field with these axes, in the order it writes them. */
@@ -174,7 +174,7 @@ test('the removed appearance prop neither changes the look nor reaches the eleme
 })
 
 test('a checked control, a thumb and a filled track read the accent of the context: inverted on a solid colored surface', async () => {
-	const [choice, track, slider, stat] = await Promise.all(['styles/shared/choice.css', 'components/Switch/style.css', 'components/Slider/style.css', 'components/Stat/style.css'].map(sheetRules))
+	const [choice, track, slider, stat] = await Promise.all(['styles/shared/choice.css', 'components/public/Switch/style.css', 'components/public/Slider/style.css', 'components/public/Stat/style.css'].map(sheetRules))
 	const paint = (rules, selector) => styleOf(rules, selector)['background-color']
 	assert.equal(paint(choice, '.ui-choice__input--box:checked'), 'var(--ui-accent-9)')
 	assert.equal(paint(choice, '.ui-choice__input--box:checked::before'), 'var(--ui-accent-contrast)')

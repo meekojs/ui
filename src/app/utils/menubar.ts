@@ -1,11 +1,11 @@
 /**
- * `<UIMenubar>`: what `Menubar/Index.meeko` and `internal/MenubarList.meeko` need besides their templates. `menubarView`
+ * `<UIMenubar>`: what `Menubar/Index.meeko` and `Menubar/internal/MenubarList.meeko` need besides their templates. `menubarView`
  * turns the data into what the template paints (the same on the server and in the browser, from the ids of `useId`), and
  * `mountMenubar` gives the browser the keyboard of the Menubar pattern of the APG on top of the native popovers that the
  * template already writes: the lists open, close and light-dismiss with the `popover` attribute, so the script only moves
  * the focus and the open list from one menu to its neighbor.
  */
-import type { MenubarChecked, MenubarRadio, UIMenubarGroup, UIMenubarLeaf, UIMenubarLink, UIMenubarMenu, UIMenubarSeparator, UIMenubarSubmenu } from '../components/Menubar/types'
+import type { MenubarChecked, MenubarRadio, UIMenubarGroup, UIMenubarLeaf, UIMenubarLink, UIMenubarMenu, UIMenubarSeparator, UIMenubarSubmenu } from '../components/public/Menubar/types'
 
 import { createTypeahead, listKeyTarget, menuItems, popoverOpen, typeaheadIndex, typeaheadKey } from './popover'
 import { toggleGroupKeyTarget } from './toggle-group'
@@ -163,7 +163,7 @@ export function menubarStop(disabled: readonly boolean[], focused: number | unde
 	return disabled.findIndex((entry) => !entry)
 }
 
-/** What `internal/MenubarList.meeko` needs of the bar that holds it: the classes of each part and what the reader does to an item. */
+/** What `Menubar/internal/MenubarList.meeko` needs of the bar that holds it: the classes of each part and what the reader does to an item. */
 export interface MenubarContext {
 	/** The classes of the list: a menu of the bar or a submenu. */
 	popover(sub: boolean): string

@@ -33,7 +33,7 @@ for (const [name, components] of Object.entries(layouts)) {
 		const own = { Dashboard: 'ui-layout-dashboard--scroll-page', Docs: 'ui-layout-docs' }[name]
 		const shell = own ?? 'ui-page-shell'
 		assert.ok(root.includes(shell))
-		assert.equal(styleOf(await sheetRules(own ? `components/Layout/${name}/style.css` : 'styles/shared/page-shell.css'), `.${shell}`)['min-height'], 'var(--ui-viewport-height)')
+		assert.equal(styleOf(await sheetRules(own ? `components/public/Layout/${name}/style.css` : 'styles/shared/page-shell.css'), `.${shell}`)['min-height'], 'var(--ui-viewport-height)')
 	})
 
 	test(`UILayout${name}: mainId and skipLabel change the skip link`, async (context) => {
@@ -59,7 +59,7 @@ test('UIPage: sets no width or padding, and fill takes the height that the layou
 	assert.deepEqual(plain, ['ui-component', 'ui-page'])
 	const filled = classes(tag(await renderPage(context, 'fill'), /^<main\b/))
 	assert.ok(filled.includes('ui-page--fill'))
-	const rules = await sheetRules('components/Page/style.css')
+	const rules = await sheetRules('components/public/Page/style.css')
 	assert.ok(underApp(rules))
 	assert.deepEqual(
 		Object.keys(styleOf(rules, '.ui-page')).filter((property) => /^(max-width|padding)/.test(property)),

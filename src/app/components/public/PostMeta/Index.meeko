@@ -1,0 +1,22 @@
+<script lang="ts">
+	// <UIPostMeta>: the author, the date and the reading time of an entry of a blog, the ones there are, on the line that
+	// <UIBlogArticle> and <UIBlogPosts> paint. The line itself is ../../shared/BlogMeta.meeko.
+	import type { UIPostMetaProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import * as BlogMeta from '../../shared/BlogMeta.meeko'
+
+	const { date, dateLabel, author, readingMinutes, class: ownClass, ui: ownUi } = defineProps<UIPostMetaProps>()
+
+	const theme = uiTheme('postMeta', () => ({ class: ownClass, ui: ownUi }))
+
+	const post = () => ({ ...(date === undefined ? {} : { date }), ...(dateLabel === undefined ? {} : { dateLabel }), ...(author === undefined ? {} : { author }), ...(readingMinutes === undefined ? {} : { readingMinutes }) })
+</script>
+
+<template>
+	<BlogMeta
+		bind:post="post()"
+		bind:meta="['ui-component ui-post-meta', theme.ui.base, theme.class].filter(Boolean).join(' ')"
+		bind:author="['ui-post-meta__author', theme.ui.author].filter(Boolean).join(' ')"
+	/>
+</template>

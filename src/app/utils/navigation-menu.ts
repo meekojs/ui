@@ -6,7 +6,7 @@
  * `aria-expanded`, opens a panel on hover with a delay, closes the panel when the focus leaves its entry or a link is
  * chosen, and gives the focus back to the button on `Esc`.
  */
-import type { UINavigationMenuItem, UINavigationMenuPanel } from '../components/NavigationMenu/types'
+import type { UINavigationMenuItem, UINavigationMenuPanel } from '../components/public/NavigationMenu/types'
 
 import { followsLink } from './navigation'
 import { popoverOpen } from './popover'

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 import { root } from './sources.ts'
 
@@ -33,29 +33,28 @@ const kebab = (name: string): string =>
 		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
 		.toLowerCase()
 
-/** The text without its comments, in the folder of a component and those inside it. */
-function readFolder(folder: string, extension: string): string {
+const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '')
+
+/** The sheets of a component without their comments: those of its folder and those inside it. */
+function readSheets(folder: string): string {
 	return (readdirSync(folder, { recursive: true }) as string[])
-		.filter((file) => file.endsWith(extension))
-		.map((file) => readFileSync(`${folder}/${file}`, 'utf8'))
+		.filter((file) => file.endsWith('.css'))
+		.map((file) => withoutComments(readFileSync(`${folder}/${file}`, 'utf8')))
 		.join('\n')
-		.replace(/\/\*[\s\S]*?\*\//g, '')
 }
 
-/** The templates of a component: those of its folder and the internal ones that they import, also through another. */
+/** The templates of a component: those of its folder and the shared and internal ones that they import, also through another. */
 function readTemplates(folder: string): string {
-	const texts = [readFolder(folder, '.meeko')]
-	const shared = new Set<string>()
-	// The list grows while it is walked: an internal component imports its neighbours with `./`.
-	for (const [index, text] of texts.entries()) {
-		for (const [, name] of text.matchAll(index ? /from '\.\/(\w+)\.meeko'/g : /from '(?:\.\.\/)+internal\/(\w+)\.meeko'/g)) {
-			const path = `${root}/src/app/components/internal/${name}.meeko`
-			if (shared.has(path) || !existsSync(path)) continue
-			shared.add(path)
-			texts.push(readFileSync(path, 'utf8'))
-		}
+	const files = (readdirSync(folder, { recursive: true }) as string[]).filter((file) => file.endsWith('.meeko')).map((file) => resolve(folder, file))
+	const templates = new Map<string, string>()
+	// The list grows while it is walked: a shared component imports others.
+	for (const path of files) {
+		if (templates.has(path)) continue
+		const text = withoutComments(readFileSync(path, 'utf8'))
+		templates.set(path, text)
+		for (const [, specifier] of text.matchAll(/from '(\.[^']+\.meeko)'/g)) if (!specifier!.endsWith('/Index.meeko')) files.push(resolve(dirname(path), specifier!))
 	}
-	return texts.join('\n')
+	return [...templates.values()].join('\n')
 }
 
 /** The list that a position is in, from its bracket: `['ui-card__title', `. */
@@ -131,11 +130,11 @@ export function componentStyles(name: string, path: string, slots: readonly stri
 	const folder = dirname(path)
 	const word = kebab(name)
 	const source = readTemplates(folder)
-	const sheet = existsSync(`${folder}/style.css`) ? readFolder(folder, '.css') : ''
+	const sheet = existsSync(`${folder}/style.css`) ? readSheets(folder) : ''
 	tokens ??= readTokens()
 	// A component also reads its variables in the sheet of one it renders: the panel of `UIMenu` is a `UIPopover`.
-	const rendered = [...new Set([...source.matchAll(/<UI([A-Z]\w*)/g)].map(([, other]) => `${root}/src/app/components/${other}`))].filter((other) => other !== folder && existsSync(`${other}/style.css`))
-	const sheets = [sheet, ...rendered.map((other) => readFolder(other, '.css'))].join('\n')
+	const rendered = [...new Set([...source.matchAll(/<UI([A-Z]\w*)/g)].map(([, other]) => `${root}/src/app/components/public/${other}`))].filter((other) => other !== folder && existsSync(`${other}/style.css`))
+	const sheets = [sheet, ...rendered.map((other) => readSheets(other))].join('\n')
 	const fallbacks = new Map<string, Set<string>>()
 	for (const match of sheets.matchAll(new RegExp(`var\\((--ui-${word}-[\\w-]+)`, 'g'))) {
 		const values = fallbacks.get(match[1]!) ?? new Set()

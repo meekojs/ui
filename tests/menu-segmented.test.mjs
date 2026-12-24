@@ -20,7 +20,7 @@ const script = `const days = [{ value: '7', label: '7 días' }, { value: '30', l
 const render = (context, template, defaults) => renderGroup(context, components, template, { defaults, script })
 
 /** The opening tags of the elements whose attributes match. */
-const sheet = await sheetRules('components/SegmentedControl/style.css')
+const sheet = await sheetRules('components/public/SegmentedControl/style.css')
 const tags = (html, pattern) => [...html.matchAll(/<[a-z][^>]*>/g)].map(([value]) => value).filter((value) => pattern.test(value))
 const tag = (html, pattern) => {
 	const found = tags(html, pattern)[0]
@@ -166,7 +166,7 @@ test('a segmented UIRadioGroup and UISegmentedControl share the track, its segme
 		assert.match(html, /<label[^>]*class="[^"]*\bui-segment\b/)
 		assert.match(html, /<input[^>]*class="[^"]*\bui-segment__input\b/)
 	}
-	const wraps = styleOf(await sheetRules('components/RadioGroup/style.css'), '.ui-radio-group__options')
+	const wraps = styleOf(await sheetRules('components/public/RadioGroup/style.css'), '.ui-radio-group__options')
 	assert.equal(wraps['flex-wrap'], 'wrap', 'a radio group still wraps')
 })
 
@@ -181,7 +181,7 @@ test('UIMenu and UISegmentedControl type their props, items, events and snippets
 	const directory = await mkdtemp(parent + 'menu-types-')
 	context.after(() => rm(directory, { recursive: true, force: true }))
 	const filename = directory + '/Consumer.meeko'
-	const component = (name) => relative(dirname(filename), fileURLToPath(new URL(`../dist/app/components/${name}/Index.meeko`, import.meta.url))).replaceAll('\\', '/')
+	const component = (name) => relative(dirname(filename), fileURLToPath(new URL(`../dist/app/components/public/${name}/Index.meeko`, import.meta.url))).replaceAll('\\', '/')
 	const source = `<script lang="ts">
 import { signal } from '@meekojs/meeko';
 import * as UIMenu from '${component('Menu')}';

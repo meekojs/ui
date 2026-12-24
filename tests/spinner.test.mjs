@@ -14,7 +14,7 @@ test('UISpinner is a status named by the loading message, with the ring of a bus
 	assert.equal(ring.attributes['aria-label'], 'Cargando')
 	assert.equal(ring.attributes['aria-hidden'], undefined)
 	assert.deepEqual(ring.classes, ['ui-component', 'ui-spinner', 'ui-spinner-ring', 'ui-spinner--size-md'], 'no tone: it inherits currentColor')
-	const rules = await sheetRules('components/Spinner/style.css')
+	const rules = await sheetRules('components/public/Spinner/style.css')
 	assert.ok(underApp(rules))
 	assert.equal(styleOf(rules, '.ui-spinner--size-md').width, 'var(--ui-spinner-size-md)')
 	const shared = await sheetRules('styles/shared/visuals.css')
@@ -46,7 +46,7 @@ test('ui.defaults.spinner gives size, color, class and ui, the instance wins, an
 
 test('the busy button paints the same ring as UISpinner, which stands still with reduced motion', async () => {
 	const ring = await sheetRules('styles/shared/visuals.css')
-	const button = await sheetRules('components/Button/style.css')
+	const button = await sheetRules('components/public/Button/style.css')
 	const busy = ".ui-button[aria-busy='true']::before"
 	const { width, height, content, ...painted } = styleOf(button, busy)
 	assert.deepEqual(painted, styleOf(ring, '.ui-spinner-ring'))

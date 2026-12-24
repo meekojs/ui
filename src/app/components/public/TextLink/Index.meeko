@@ -1,0 +1,84 @@
+<script lang="ts">
+	// <UITextLink>: a link of text, an <a> with `href` or a route with <MeekoLink> with `to`. An absolute `href` opens
+	// in a new tab, with an icon and a hidden notice, unless `external` is false. The content is written against the
+	// tags: the link is inline, the compiler keeps the text of the template, and a line break would be a space inside
+	// the link or before the punctuation after it. Its look is style.css.
+	import { computed } from '@meekojs/meeko'
+
+	import type { TextLinkSnippets, UITextLinkProps } from './types'
+
+	import { uiTheme } from '../../../utils/defaults'
+	import { icons } from '../../../utils/icons'
+	import { uiMessages } from '../../../utils/messages'
+	import * as Icon from '../../shared/Icon.meeko'
+
+	const { to, params, search, resolve, match, href, external, target, rel, download, color, underline, size, weight, externalLabel, class: ownClass, ui, ...rest } = defineProps<UITextLinkProps>()
+
+	const theme = uiTheme('textLink', () => ({ class: ownClass, ui }))
+
+	const emit = defineEmits<{
+		/** Al pulsar el enlace; lleva el `MouseEvent`, con el que se puede cancelar la navegación. */
+		click: [event: MouseEvent]
+	}>()
+
+	const snippets = defineSnippets<TextLinkSnippets>()
+
+	const text = uiMessages().textLink
+
+	const isExternal = computed(() => to === undefined && (external ?? (href !== undefined && /^https?:\/\//i.test(href))))
+	const linkTarget = computed(() => (isExternal.value ? '_blank' : target))
+	const linkRel = computed(() => rel ?? (linkTarget.value === '_blank' ? 'noopener noreferrer' : undefined))
+	// The space separates the notice from the text in the accessible name.
+	const notice = computed(() => ` ${externalLabel ?? text.external}`)
+	const classes = computed(() => {
+		const tone = color ?? theme.defaults?.color ?? 'auto'
+		return [
+			'ui-component ui-text-link ui-focus-ring',
+			tone === 'default' || tone === 'muted' || tone === 'inherit' ? `ui-text-link--color-${tone}` : `ui-tone-${tone} ui-text-link--color-tone`,
+			`ui-text-link--underline-${underline ?? theme.defaults?.underline ?? 'always'}`,
+			size && size !== 'inherit' && `ui-type-${size}`,
+			weight && weight !== 'inherit' && `ui-text-link--weight-${weight}`,
+			theme.ui.base,
+			theme.class,
+		]
+			.filter(Boolean)
+			.join(' ')
+	})
+</script>
+
+<template><component
+		is="to !== undefined ? 'MeekoLink' : 'a'"
+		bind:to="to"
+		bind:params="params"
+		bind:search="search"
+		bind:resolve="resolve"
+		bind:match="match"
+		bind:href="href"
+		bind:target="linkTarget.value"
+		bind:rel="linkRel.value"
+		bind:download="download"
+		bind:class="classes.value"
+		bind="rest"
+		on:click="(event) => emit('click', event)"
+		><span
+			if:when="snippets.start"
+			bind:class="['ui-text-link__start', theme.ui.start]"
+			><render snippet="snippets.start" /></span
+		><render
+			if:when="snippets.default"
+			snippet="snippets.default"
+		/><span
+			if:when="snippets.end"
+			bind:class="['ui-text-link__end', theme.ui.end]"
+			><render snippet="snippets.end" /></span
+		><Icon
+			if:when="isExternal.value"
+			size="text"
+			bind:path="icons.external"
+			bind:class="['ui-text-link__icon', theme.ui.icon].filter(Boolean).join(' ')"
+		/><span
+			if:when="isExternal.value"
+			class="ui-sr-only"
+			>{notice.value}</span
+		></component
+	></template>

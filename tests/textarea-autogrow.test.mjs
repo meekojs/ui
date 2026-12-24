@@ -7,7 +7,7 @@ import { tsc } from '../scripts/meeko-package.mjs'
 import { classes, hydrateGroup, renderGroup, tag } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
-const sheet = await sheetRules('components/Textarea/style.css')
+const sheet = await sheetRules('components/public/Textarea/style.css')
 
 test('UITextarea autoGrow sizes the area to its text and stops it from being resized by hand; without it, nothing changes', async (context) => {
 	const grows = classes(tag(await renderGroup(context, ['Textarea'], '<UITextarea autoGrow />'), /^<textarea\b/))

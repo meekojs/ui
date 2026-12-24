@@ -1,8 +1,0 @@
-/* What joins the children is the shared piece. */
-@import '../../styles/shared/joined.css';
-
-@layer ui.components {
-	.ui-button-group {
-		align-items: stretch;
-	}
-}

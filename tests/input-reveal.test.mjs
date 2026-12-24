@@ -66,7 +66,7 @@ test('UIInput type="password" reveal adds a button that does not submit, named b
 	assert.equal(input.attributes.name, 'secret')
 	assert.equal(input.attributes.autocomplete, 'current-password')
 	assert.equal(input.attributes.value, 'abc')
-	const sheet = await sheetRules('components/Input/style.css')
+	const sheet = await sheetRules('components/public/Input/style.css')
 	// The field leaves room at its end for the button, a square as tall as the field.
 	assert.equal(styleOf(sheet, '.ui-input__box > .ui-input')['padding-inline-end'], 'var(--_size-height)')
 	assert.equal(styleOf(sheet, '.ui-input__toggle').width, 'var(--_size-height)')

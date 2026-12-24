@@ -99,7 +99,7 @@ test('actionsWrap places the actions of a card beside, below or by the width of 
 	// The order of the DOM does not change: the title, the description and then the actions.
 	for (const match of html.matchAll(/<header[\s\S]*?<\/header>/g)) if (match[0].includes('Export')) assert.match(match[0], /<h2[\s\S]*Orders[\s\S]*<p[\s\S]*Today[\s\S]*Export/)
 	assert.doesNotMatch(html, /undefined/)
-	const sheet = await sheetRules('components/Card/style.css')
+	const sheet = await sheetRules('components/public/Card/style.css')
 	const header = (mode) => styleOf(sheet, `.ui-card--actions-${mode} > .ui-card__header`)
 	const actions = (mode) => styleOf(sheet, `.ui-card--actions-${mode} > .ui-card__header > .ui-card__actions`)
 	assert.equal(header('inline')['grid-template-columns'], 'minmax(0, 1fr) auto')

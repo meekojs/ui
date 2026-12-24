@@ -254,7 +254,7 @@ test('UIDataTable: ui.defaults and its parts', async (context) => {
 	assert.doesNotThrow(() => validateDefaults({ dataTable: { class: 'x' } }))
 	const html = await renderComponent(context, 'DataTable', '<Component rowKey="id" filterable bind:rows="rows" bind:columns="columns" />', { script })
 	assert.ok(classes(tag(html, /^<div class="ui-component ui-data-table/)).includes('ui-data-table'))
-	const rules = await sheetRules('components/DataTable/style.css')
+	const rules = await sheetRules('components/public/DataTable/style.css')
 	assert.equal(styleOf(rules, '.ui-data-table').gap, 'var(--ui-space-3)')
 	assert.equal(styleOf(rules, '.ui-data-table__toolbar')['flex-wrap'], 'wrap')
 	assert.match(html, /class="ui-data-table__toolbar"/)

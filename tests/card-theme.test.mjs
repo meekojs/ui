@@ -56,8 +56,8 @@ const treatments = ['surface', 'outline', 'soft', 'subtle', 'solid', 'glass', 'p
 const colors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger']
 const card = (props = '') => `<UICard title="T" description="D"${props}>Body</UICard>`
 
-const card_ = await sheetRules('components/Card/style.css')
-const linkCard = await sheetRules('components/LinkCard/style.css')
+const card_ = await sheetRules('components/public/Card/style.css')
+const linkCard = await sheetRules('components/public/LinkCard/style.css')
 const custom = await sheetRules('styles/shared/custom-surface.css')
 
 /** The selector of a neutral card or link card that reads the colors of its context. */

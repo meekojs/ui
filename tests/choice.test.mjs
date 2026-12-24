@@ -6,9 +6,9 @@ import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 const piece = await sheetRules('styles/shared/choice.css')
-const checkbox = await sheetRules('components/Checkbox/style.css')
-const toggle = await sheetRules('components/Switch/style.css')
-const slider = await sheetRules('components/Slider/style.css')
+const checkbox = await sheetRules('components/public/Checkbox/style.css')
+const toggle = await sheetRules('components/public/Switch/style.css')
+const slider = await sheetRules('components/public/Slider/style.css')
 
 const input = (html) => /<input[^>]*>/.exec(html)[0]
 /** The classes of the wrapper of the text: the first `<span>` after the input. */
@@ -99,7 +99,7 @@ test('a row is as tall as a control of its size, and the box of a checkbox, the 
 })
 
 test('the legend and the labels of a UIDateRange scale with its size', async () => {
-	const sheet = await sheetRules('components/DateRange/style.css')
+	const sheet = await sheetRules('components/public/DateRange/style.css')
 	const text = (sizes, part) => styleOf(sheet, `.ui-date-range:is(${sizes}) .ui-date-range__${part}`)['font-size']
 	assert.equal(text('.ui-size-xs, .ui-size-sm', 'field-label'), 'var(--ui-font-size-xs)')
 	assert.equal(text('.ui-size-lg, .ui-size-xl', 'legend'), 'var(--ui-font-size-md)')
