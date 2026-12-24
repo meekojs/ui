@@ -3,7 +3,7 @@ import type { ClassProvider } from '@meekojs/meeko/framework'
 import { defineMeekoModule } from '@meekojs/meeko/framework'
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import type { UIOptions } from './options'
@@ -12,8 +12,9 @@ import { indexComponentNames } from './component-names'
 import { normalizeDefaults } from './defaults'
 import { resolveFonts } from './fonts'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
+import { realFile } from './paths'
 import { hasSource, sourceDir } from './source'
-import { hasTailwind, importsTailwind, sheetPath, tailwindPlugins } from './styles'
+import { hasTailwind, importsTailwind, tailwindPlugins } from './styles'
 import { type ModuleGraph, type UsedFiles, usedFiles, usedSheets } from './used-styles'
 
 declare module '@meekojs/meeko/framework' {
@@ -69,7 +70,7 @@ export default defineMeekoModule<UIOptions>({
 		const styles = (name: string) => new URL(`../src/app/styles/${name}`, import.meta.url)
 		const stylesheets = ['reset.css', ...(options.base === false ? [] : ['base.css']), 'ui.css', 'component-sheets.css']
 		for (const name of stylesheets) meeko.addStylesheet(styles(name))
-		const isStylesheet = (file: string, name: string) => sheetPath(file) === sheetPath(fileURLToPath(styles(name)))
+		const isStylesheet = (file: string, name: string) => basename(file) === name && realFile(file) === realFile(fileURLToPath(styles(name)))
 		// With CORS: fonts always load with it, and a document with an opaque origin, such as a sandboxed preview, is another origin.
 		// Immutable: its path changes with its content, so the browser keeps it for a year.
 		const fonts = resolveFonts(options, meeko.rootDir)
