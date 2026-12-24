@@ -22,12 +22,12 @@
 		bind="rest"
 	>
 		<span
-			if:when="pulse"
+			if="pulse"
 			aria-hidden="true"
 			bind:class="['ui-status-dot__ping', theme.ui.ping]"
 		/>
 		<span
-			if:when="label"
+			if="label"
 			class="ui-sr-only"
 		>
 			{label}

@@ -190,7 +190,7 @@ test('a panel of the app with useScrollLock reaches the edge of the window, and 
 	<main>
 		<button id="sheet-toggle" type="button" on:click="() => (open.value = !open.value)">Hoja</button>
 		<div style="block-size: 300vh"></div>
-		<aside id="sheet" if:when="open.value" style="position: fixed; inset-block: 0; inset-inline-end: 0; inline-size: 20rem; background: rgb(200 30 30)"></aside>
+		<aside id="sheet" if="open.value" style="position: fixed; inset-block: 0; inset-inline-end: 0; inline-size: 20rem; background: rgb(200 30 30)"></aside>
 	</main>
 </template>
 `

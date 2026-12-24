@@ -152,7 +152,7 @@
 					>{props.title}</h2
 				>
 				<p
-					if:when="props.description"
+					if="props.description"
 					bind:class="['ui-modal__description', theme.ui.description]"
 					bind:id="id + '-description'"
 				>
@@ -162,12 +162,12 @@
 		</div>
 		<div
 			ref:body
-			if:when="snippets.default"
+			if="snippets.default"
 			bind:aria-busy="boundary.pending.value ? 'true' : undefined"
 			bind:class="['ui-modal__body', { 'ui-pending': boundary.covered.value }, theme.ui.body]"
 		>
 			<render
-				if:when="content.mounted.value"
+				if="content.mounted.value"
 				snippet="snippets.default"
 				args="boundary.ready.value"
 			/>
@@ -178,7 +178,7 @@
 			/>
 		</div>
 		<footer
-			if:when="snippets.footer"
+			if="snippets.footer"
 			bind:class="['ui-modal__footer', theme.ui.footer]"
 		>
 			<render
@@ -187,7 +187,7 @@
 			/>
 		</footer>
 		<button
-			if:when="props.closeButton !== false"
+			if="props.closeButton !== false"
 			type="button"
 			bind:class="['ui-modal__close ui-focus-ring', theme.ui.close]"
 			bind:aria-label="props.closeLabel ?? text.close"
@@ -206,7 +206,7 @@
 			</svg>
 		</button>
 		<ModalSpinner
-			if:when="veil.waiting.value"
+			if="veil.waiting.value"
 			bind:delay="props.loadingDelay"
 		/>
 	</dialog>

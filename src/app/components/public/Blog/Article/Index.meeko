@@ -27,7 +27,7 @@
 	>
 		<header bind:class="['ui-blog-article__header', theme.ui.header]">
 			<render
-				if:when="snippets.breadcrumb"
+				if="snippets.breadcrumb"
 				snippet="snippets.breadcrumb"
 			/>
 			<component
@@ -37,7 +37,7 @@
 				>{title}</component
 			>
 			<p
-				if:when="description"
+				if="description"
 				bind:class="['ui-blog-article__description', theme.ui.description]"
 				>{description}</p
 			>
@@ -48,7 +48,7 @@
 					bind:author="['ui-blog-article__author', theme.ui.author].filter(Boolean).join(' ')"
 				/>
 				<div
-					if:when="snippets.actions"
+					if="snippets.actions"
 					bind:class="['ui-blog-article__actions', theme.ui.actions]"
 				>
 					<render snippet="snippets.actions" />
@@ -56,7 +56,7 @@
 			</div>
 		</header>
 		<img
-			if:when="image"
+			if="image"
 			fetchpriority="high"
 			bind:alt="image?.alt ?? ''"
 			bind:src="image?.src"
@@ -68,7 +68,7 @@
 			<render snippet="snippets.default" />
 		</div>
 		<footer
-			if:when="tags?.length || snippets.footer"
+			if="tags?.length || snippets.footer"
 			bind:class="['ui-blog-article__footer', theme.ui.footer]"
 		>
 			<BlogTags
@@ -76,7 +76,7 @@
 				bind:class="['ui-blog-article__tags', theme.ui.tags].filter(Boolean).join(' ')"
 			/>
 			<render
-				if:when="snippets.footer"
+				if="snippets.footer"
 				snippet="snippets.footer"
 			/>
 		</footer>

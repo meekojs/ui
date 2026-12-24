@@ -97,12 +97,12 @@
 				<div bind:class="['ui-trace__rail', theme.ui.rail]">
 					<span bind:class="['ui-trace__marker', row.tone, row.pulse && 'ui-trace__marker--pulse', theme.ui.marker]">
 						<Spinner
-							if:when="row.spinner"
+							if="row.spinner"
 							decorative
 							size="sm"
 						/>
 						<Icon
-							if:when="!row.spinner"
+							if="!row.spinner"
 							size="sm"
 							bind:path="row.glyph"
 						/>
@@ -114,7 +114,7 @@
 				</div>
 				<div bind:class="['ui-trace__body', theme.ui.body]">
 					<div
-						if:when="row.foldable"
+						if="row.foldable"
 						bind:class="['ui-trace__row', theme.ui.row]"
 					>
 						<details
@@ -127,14 +127,14 @@
 									<span bind:class="['ui-trace__title', row.status === 'error' && 'ui-tone-danger', theme.ui.title]">
 										{row.item.title}
 										<span
-											if:when="row.spoken"
+											if="row.spoken"
 											class="ui-sr-only"
 										>
 											, {row.spoken}
 										</span>
 									</span>
 									<span
-										if:when="row.item.description"
+										if="row.item.description"
 										bind:class="['ui-trace__description', theme.ui.description]"
 									>
 										{row.item.description}
@@ -147,19 +147,19 @@
 							</summary>
 							<div bind:class="['ui-trace__detail', theme.ui.detail]">
 								<render
-									if:when="row.item.detail === true && snippets.detail"
+									if="row.item.detail === true && snippets.detail"
 									snippet="snippets.detail"
 									args="row.item"
 								/>
-								<template if:when="row.item.detail !== true">{row.item.detail}</template>
+								<template if="row.item.detail !== true">{row.item.detail}</template>
 							</div>
 						</details>
 						<div
-							if:when="row.linked || row.item.openable"
+							if="row.linked || row.item.openable"
 							bind:class="['ui-trace__action', theme.ui.action]"
 						>
 							<ItemLink
-								if:when="row.linked"
+								if="row.linked"
 								bind:link="row.link"
 								bind:aria-label="row.openLabel"
 								bind:class="opener"
@@ -167,7 +167,7 @@
 								<Icon bind:path="icons.arrowEnd" />
 							</ItemLink>
 							<button
-								if:when="!row.linked"
+								if="!row.linked"
 								type="button"
 								bind:aria-label="row.openLabel"
 								bind:class="opener"
@@ -177,33 +177,33 @@
 							</button>
 						</div>
 					</div>
-					<template if:when="!row.foldable">
+					<template if="!row.foldable">
 						<p bind:class="['ui-trace__title', row.status === 'error' && 'ui-tone-danger', theme.ui.title]">
 							<ItemLink
-								if:when="row.linked"
+								if="row.linked"
 								bind:link="row.link"
 								bind:class="['ui-trace__link', theme.ui.link].filter(Boolean).join(' ')"
 							>
 								{row.item.title}
 							</ItemLink>
 							<button
-								if:when="!row.linked && row.item.openable"
+								if="!row.linked && row.item.openable"
 								type="button"
 								bind:class="['ui-trace__link', theme.ui.link].filter(Boolean).join(' ')"
 								on:click="() => emit('open', row.item)"
 							>
 								{row.item.title}
 							</button>
-							<template if:when="!row.linked && !row.item.openable">{row.item.title}</template>
+							<template if="!row.linked && !row.item.openable">{row.item.title}</template>
 							<span
-								if:when="row.spoken"
+								if="row.spoken"
 								class="ui-sr-only"
 							>
 								, {row.spoken}
 							</span>
 						</p>
 						<p
-							if:when="row.item.description"
+							if="row.item.description"
 							bind:class="['ui-trace__description', theme.ui.description]"
 						>
 							{row.item.description}
@@ -213,7 +213,7 @@
 			</li>
 		</ol>
 		<p
-			if:when="announce"
+			if="announce"
 			role="status"
 			bind:class="['ui-trace__live ui-sr-only', theme.ui.live]"
 		>

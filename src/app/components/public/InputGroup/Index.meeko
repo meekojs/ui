@@ -24,13 +24,13 @@
 		bind="rest"
 	>
 		<div
-			if:when="snippets.top"
+			if="snippets.top"
 			bind:class="['ui-input-group__top', theme.ui.top]"
 		>
 			<render snippet="snippets.top" />
 		</div>
 		<div
-			if:when="snippets.start"
+			if="snippets.start"
 			bind:class="['ui-input-group__start', theme.ui.start]"
 		>
 			<render snippet="snippets.start" />
@@ -39,13 +39,13 @@
 			<render snippet="snippets.default" />
 		</div>
 		<div
-			if:when="snippets.end"
+			if="snippets.end"
 			bind:class="['ui-input-group__end', theme.ui.end]"
 		>
 			<render snippet="snippets.end" />
 		</div>
 		<div
-			if:when="snippets.bottom"
+			if="snippets.bottom"
 			bind:class="['ui-input-group__bottom', theme.ui.bottom]"
 		>
 			<render snippet="snippets.bottom" />

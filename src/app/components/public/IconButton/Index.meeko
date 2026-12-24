@@ -73,7 +73,7 @@
 </script>
 
 <template><Tooltip
-		if:when="tooltip"
+		if="tooltip"
 		bind:text="label"
 		bind:placement="placement"
 		bind:triggerId="typeof rest.id === 'string' ? rest.id : undefined"
@@ -105,28 +105,28 @@
 				bind="rest"
 				on:click="activate"
 				><Icon
-					if:when="path.value"
+					if="path.value"
 					bind:path="path.value"
 					bind:class="theme.ui.icon" /><render
-					if:when="!path.value && snippets.default"
+					if="!path.value && snippets.default"
 					snippet="snippets.default" /><span
-					if:when="hasBadge.value"
+					if="hasBadge.value"
 					aria-hidden="true"
 					bind:class="['ui-icon-button__badge', theme.ui.badge]"
 					><Badge
-						if:when="countText.value"
+						if="countText.value"
 						variant="solid"
 						bind:color="badgeColor"
 						bind:class="withClass('ui-icon-button__badge-count', theme.ui.badgeCount)"
 						>{countText.value}</Badge
 					><StatusDot
-						if:when="!countText.value"
+						if="!countText.value"
 						bind:color="badgeColor"
 						bind:class="withClass('ui-icon-button__badge-dot', theme.ui.badgeDot)" /></span
 			></component>
 		</snippet></Tooltip
 	><component
-		if:when="!tooltip"
+		if="!tooltip"
 		is="to !== undefined ? 'MeekoLink' : href !== undefined ? 'a' : 'button'"
 		bind:to="to"
 		bind:params="params"
@@ -146,22 +146,22 @@
 		bind="rest"
 		on:click="activate"
 		><Icon
-			if:when="path.value"
+			if="path.value"
 			bind:path="path.value"
 			bind:class="theme.ui.icon" /><render
-			if:when="!path.value && snippets.default"
+			if="!path.value && snippets.default"
 			snippet="snippets.default" /><span
-			if:when="hasBadge.value"
+			if="hasBadge.value"
 			aria-hidden="true"
 			bind:class="['ui-icon-button__badge', theme.ui.badge]"
 			><Badge
-				if:when="countText.value"
+				if="countText.value"
 				variant="solid"
 				bind:color="badgeColor"
 				bind:class="withClass('ui-icon-button__badge-count', theme.ui.badgeCount)"
 				>{countText.value}</Badge
 			><StatusDot
-				if:when="!countText.value"
+				if="!countText.value"
 				bind:color="badgeColor"
 				bind:class="withClass('ui-icon-button__badge-dot', theme.ui.badgeDot)" /></span
 	></component></template>

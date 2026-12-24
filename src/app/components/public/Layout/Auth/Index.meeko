@@ -54,7 +54,7 @@
 		<div bind:class="['ui-layout-auth__body ui-page-shell-body', split() && `ui-layout-auth__body--layout-split ui-layout-auth__body--aside-side-${asideSide}`, theme.ui.body]">
 			<div bind:class="['ui-layout-auth__column', `ui-container--gutter-${gutter}`, theme.ui.column]">
 				<div
-					if:when="snippets.header"
+					if="snippets.header"
 					bind:class="['ui-layout-auth__header', theme.ui.header]"
 				>
 					<render snippet="snippets.header" />
@@ -62,13 +62,13 @@
 				<div bind:class="['ui-layout-auth__main', width && `ui-layout-auth__main--sized ui-container--width-${width}`, theme.ui.main]">
 					<div bind:class="['ui-layout-auth__panel', variant === 'card' && 'ui-card ui-card--padding-lg ui-prose-block ui-variant-surface ui-tone-neutral ui-radius-lg ui-surface-raised', theme.ui.panel]">
 						<div
-							if:when="snippets.brand"
+							if="snippets.brand"
 							bind:class="['ui-layout-auth__brand', `ui-layout-auth__brand--align-${align}`, theme.ui.brand]"
 						>
 							<render snippet="snippets.brand" />
 						</div>
 						<div
-							if:when="snippets.heading"
+							if="snippets.heading"
 							bind:class="['ui-layout-auth__heading', `ui-layout-auth__heading--align-${align}`, theme.ui.heading]"
 						>
 							<render snippet="snippets.heading" />
@@ -78,7 +78,7 @@
 						</div>
 					</div>
 					<div
-						if:when="snippets.footer"
+						if="snippets.footer"
 						bind:class="['ui-layout-auth__footer', `ui-layout-auth__footer--align-${align}`, theme.ui.footer]"
 					>
 						<render snippet="snippets.footer" />
@@ -86,7 +86,7 @@
 				</div>
 			</div>
 			<aside
-				if:when="split()"
+				if="split()"
 				data-pagefind-ignore
 				bind:class="['ui-layout-auth__aside', theme.ui.aside]"
 			>

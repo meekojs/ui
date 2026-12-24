@@ -124,7 +124,7 @@ const showcase = `<script lang="ts">
 			<UIPageNavigation bind:previous="{ label: 'Inicio', to: '/' }" bind:next="{ label: 'Acerca de', to: '/about' }" />
 			<button type="button" id="suggest" on:click="() => (showSuggestion.value = true)">Sugerir</button>
 			<output id="stays">{stays.value}</output>
-			<UILocaleSuggestion if:when="showSuggestion.value" bind:items="locales" on:stay="() => { stays.value++; showSuggestion.value = false }" />
+			<UILocaleSuggestion if="showSuggestion.value" bind:items="locales" on:stay="() => { stays.value++; showSuggestion.value = false }" />
 		</UIPage>
 		<snippet name="footer">
 			<UIFooter bind:brand="brand" description="Componentes tipados para Meeko." bind:groups="footerGroups" bind:items="[{ label: 'Licencia', href: '/license' }]">
@@ -265,7 +265,7 @@ export async function createNavigationApp(context) {
 <template>
 	<UILayoutDocs>
 		<snippet
-			if:when="shown.value"
+			if="shown.value"
 			name="aside"
 		>
 			<p id="aside-content">Índice</p>

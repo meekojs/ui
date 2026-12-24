@@ -8,7 +8,7 @@ const composable = JSON.stringify(new URL('../dist/app/lib/navigation/useScrolle
 
 /** Hydrates a page that shows `useScrolled(...)` as `data-scrolled` of its <p>, with a sentinel <span> when `target` is given. */
 function page(context, call, { sentinel = false } = {}) {
-	return hydrateGroup(context, [], `<p bind:data-scrolled="String(scrolled.value)"></p>${sentinel ? '<span ref:top if:when="true"></span>' : ''}`, {
+	return hydrateGroup(context, [], `<p bind:data-scrolled="String(scrolled.value)"></p>${sentinel ? '<span ref:top if="true"></span>' : ''}`, {
 		script: `import { useScrolled } from ${composable}; ${sentinel ? 'const top = useElementRef("top");' : ''} const scrolled = ${call}`,
 	})
 }

@@ -54,15 +54,15 @@
 		bind="rest"
 	>
 		<div
-			if:when="hasAvatar.value"
+			if="hasAvatar.value"
 			bind:class="['ui-message__avatar', theme.ui.avatar]"
 		>
 			<render
-				if:when="!following.value && snippets.avatar"
+				if="!following.value && snippets.avatar"
 				snippet="snippets.avatar"
 			/>
 			<Avatar
-				if:when="!following.value && !snippets.avatar"
+				if="!following.value && !snippets.avatar"
 				bind:name="author"
 				bind:src="avatar"
 				bind:decorative="Boolean(author)"
@@ -70,23 +70,23 @@
 		</div>
 		<div bind:class="['ui-message__body', theme.ui.body]">
 			<header
-				if:when="author || time !== undefined || snippets.header"
+				if="author || time !== undefined || snippets.header"
 				bind:class="['ui-message__header', following.value && 'ui-sr-only', theme.ui.header]"
 			>
 				<span
-					if:when="author"
+					if="author"
 					bind:id="authorId"
 					bind:class="['ui-message__author', theme.ui.author]"
 					>{author}</span
 				>
 				<time
-					if:when="time !== undefined"
+					if="time !== undefined"
 					bind:datetime="dateTime.value"
 					bind:class="['ui-message__time', theme.ui.time]"
 					>{shownTime.value}</time
 				>
 				<render
-					if:when="snippets.header"
+					if="snippets.header"
 					snippet="snippets.header"
 				/>
 			</header>
@@ -94,21 +94,21 @@
 				<render snippet="snippets.default" />
 			</div>
 			<footer
-				if:when="hasFooter.value"
+				if="hasFooter.value"
 				bind:class="['ui-message__footer', theme.ui.footer]"
 			>
 				<span
-					if:when="status"
+					if="status"
 					bind:data-status="status"
 					bind:class="['ui-message__status', status === 'failed' && 'ui-tone-danger', theme.ui.status]"
 					>{text[status ?? 'sent']}</span
 				>
 				<render
-					if:when="snippets.footer"
+					if="snippets.footer"
 					snippet="snippets.footer"
 				/>
 				<div
-					if:when="snippets.actions"
+					if="snippets.actions"
 					bind:class="['ui-message__actions', theme.ui.actions]"
 				>
 					<render snippet="snippets.actions" />

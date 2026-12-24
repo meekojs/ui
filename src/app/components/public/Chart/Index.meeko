@@ -312,7 +312,7 @@
 			on:blur="blur"
 		>
 			<div
-				if:when="!pie.value"
+				if="!pie.value"
 				aria-hidden="true"
 				bind:class="['ui-chart__y-axis', theme.ui.yAxis]"
 			>
@@ -334,12 +334,12 @@
 				on:pointercancel="cancel"
 			>
 				<svg
-					if:when="!pie.value && !blank.value"
+					if="!pie.value && !blank.value"
 					aria-hidden="true"
 					focusable="false"
 					bind:class="['ui-chart__svg', theme.ui.svg]"
 				>
-					<g if:when="props.grid !== false">
+					<g if="props.grid !== false">
 						<line
 							each:of="ticks.value"
 							each:as="tick"
@@ -352,7 +352,7 @@
 						/>
 					</g>
 					<rect
-						if:when="band.value"
+						if="band.value"
 						bind:x="band.value.x"
 						bind:y="band.value.y"
 						bind:width="band.value.width"
@@ -372,7 +372,7 @@
 						bind:class="['ui-chart__bar', theme.ui.bar]"
 					/>
 					<svg
-						if:when="lines.value.length"
+						if="lines.value.length"
 						width="100%"
 						height="100%"
 						viewBox="0 0 100 100"
@@ -380,7 +380,7 @@
 						class="ui-chart__lines"
 					>
 						<path
-							if:when="cursor.value"
+							if="cursor.value"
 							bind:d="cursor.value"
 							bind:class="['ui-chart__cursor', theme.ui.cursor]"
 						/>
@@ -392,22 +392,22 @@
 							bind:data-dimmed="dim(line.index)"
 						>
 							<path
-								if:when="line.area"
+								if="line.area"
 								bind:d="line.area"
 								bind:class="['ui-chart__area', theme.ui.area]"
 							/>
 							<path
-								if:when="line.line"
+								if="line.line"
 								bind:d="line.line"
 								bind:class="['ui-chart__line', line.dash && `ui-chart__line--dash-${line.dash + 1}`, theme.ui.line]"
 							/>
 							<path
-								if:when="line.markers"
+								if="line.markers"
 								bind:d="line.markers"
 								bind:class="['ui-chart__marker ui-chart__marker--ring', line.cap && 'ui-chart__marker--square', theme.ui.marker]"
 							/>
 							<path
-								if:when="line.markers"
+								if="line.markers"
 								bind:d="line.markers"
 								bind:class="['ui-chart__marker ui-chart__marker--dot', line.cap && 'ui-chart__marker--square', theme.ui.marker]"
 							/>
@@ -422,7 +422,7 @@
 						</g>
 					</svg>
 					<line
-						if:when="zero.value !== undefined && type.value !== 'line'"
+						if="zero.value !== undefined && type.value !== 'line'"
 						bind:x1="horizontal.value ? zero.value + '%' : '0%'"
 						bind:x2="horizontal.value ? zero.value + '%' : '100%'"
 						bind:y1="horizontal.value ? '0%' : flip(zero.value) + '%'"
@@ -431,7 +431,7 @@
 					/>
 				</svg>
 				<svg
-					if:when="pie.value && !blank.value"
+					if="pie.value && !blank.value"
 					aria-hidden="true"
 					focusable="false"
 					viewBox="0 0 100 100"
@@ -449,26 +449,26 @@
 					/>
 				</svg>
 				<div
-					if:when="isLoading.value"
+					if="isLoading.value"
 					aria-hidden="true"
 					bind:class="['ui-chart__loading', theme.ui.loading]"
 				/>
 				<div
-					if:when="isEmpty.value"
+					if="isEmpty.value"
 					bind:class="['ui-chart__empty', theme.ui.empty]"
 				>
 					<render
-						if:when="snippets.empty"
+						if="snippets.empty"
 						snippet="snippets.empty"
 					/>
 					<p
-						if:when="!snippets.empty"
+						if="!snippets.empty"
 						class="ui-chart__empty-text"
 						>{props.emptyText ?? text.noData}</p
 					>
 				</div>
 				<div
-					if:when="tooltip.value"
+					if="tooltip.value"
 					bind:style="tooltip.value.style"
 					bind:class="['ui-mark-tooltip ui-surface-raised ui-chart__tooltip', theme.ui.tooltip]"
 				>
@@ -490,7 +490,7 @@
 				</div>
 			</div>
 			<div
-				if:when="!pie.value"
+				if="!pie.value"
 				aria-hidden="true"
 				bind:class="['ui-chart__x-axis', theme.ui.xAxis]"
 			>
@@ -512,7 +512,7 @@
 			>{announcement.value}</p
 		>
 		<ul
-			if:when="legend.value.length"
+			if="legend.value.length"
 			bind:class="['ui-chart__legend', theme.ui.legend]"
 		>
 			<li
@@ -526,7 +526,7 @@
 				on:pointerleave="() => (highlight.value = undefined)"
 			>
 				<svg
-					if:when="type.value === 'line'"
+					if="type.value === 'line'"
 					aria-hidden="true"
 					focusable="false"
 					viewBox="0 0 16 8"
@@ -537,18 +537,18 @@
 						bind:class="['ui-chart__line', item.index % lineDashes && `ui-chart__line--dash-${(item.index % lineDashes) + 1}`, theme.ui.line]"
 					/>
 					<path
-						if:when="markers.value"
+						if="markers.value"
 						d="M8,4h0"
 						bind:class="['ui-chart__marker ui-chart__marker--ring', item.index % markerCaps && 'ui-chart__marker--square', theme.ui.marker]"
 					/>
 					<path
-						if:when="markers.value"
+						if="markers.value"
 						d="M8,4h0"
 						bind:class="['ui-chart__marker ui-chart__marker--dot', item.index % markerCaps && 'ui-chart__marker--square', theme.ui.marker]"
 					/>
 				</svg>
 				<span
-					if:when="type.value !== 'line'"
+					if="type.value !== 'line'"
 					aria-hidden="true"
 					bind:class="['ui-chart__swatch', theme.ui.swatch]"
 				/>
@@ -556,7 +556,7 @@
 			</li>
 		</ul>
 		<Disclosure
-			if:when="props.table !== false && count.value && !blank.value"
+			if="props.table !== false && count.value && !blank.value"
 			bind:summary="text.data"
 			bind:class="['ui-chart__table', theme.ui.table].filter(Boolean).join(' ')"
 		>

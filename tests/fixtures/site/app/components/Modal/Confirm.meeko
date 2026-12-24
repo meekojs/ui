@@ -19,9 +19,9 @@
 	>
 		<p>{`Modal ${props.size.toUpperCase()} · Nivel ${props.level + 1}`}</p>
 		<p>El resultado vuelve al código que abrió este modal.</p>
-		<p if:when="props.level === 0">Al abrir el siguiente, este diálogo conserva su contenido y queda detrás, reducido y bloqueado. Al volver, recupera su tamaño y el foco.</p>
+		<p if="props.level === 0">Al abrir el siguiente, este diálogo conserva su contenido y queda detrás, reducido y bloqueado. Al volver, recupera su tamaño y el foco.</p>
 		<UIButton
-			if:when="props.level < 2"
+			if="props.level < 2"
 			variant="surface"
 			color="neutral"
 			on:click="openNested"

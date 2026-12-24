@@ -42,7 +42,7 @@
 		<legend bind:class="['ui-radio-group__legend ui-choice-group__legend', theme.ui.legend]"
 			>{legend
 			}<span
-				if:when="required"
+				if="required"
 				aria-hidden="true">&nbsp;*</span></legend
 		>
 		<div bind:class="['ui-radio-group__options', trackClass.value, theme.ui.options]">
@@ -66,14 +66,14 @@
 					bind:class="['ui-radio-group__input', inputClass.value, theme.ui.input]"
 				/>
 				<span bind:class="['ui-radio-group__content ui-choice__text', theme.ui.content]">
-					<template if:when="!snippets.option">{option.label}</template>
+					<template if="!snippets.option">{option.label}</template>
 					<render
-						if:when="snippets.option"
+						if="snippets.option"
 						snippet="snippets.option"
 						args="option"
 					/>
 					<span
-						if:when="describes(option)"
+						if="describes(option)"
 						bind:id="optionDescriptionId(index)"
 						bind:class="['ui-radio-group__option-description ui-choice__description', theme.ui.optionDescription]"
 					>
@@ -83,14 +83,14 @@
 			</label>
 		</div>
 		<p
-			if:when="description"
+			if="description"
 			bind:id="id + '-description'"
 			bind:class="['ui-radio-group__description ui-field-help', theme.ui.description]"
 		>
 			{description}
 		</p>
 		<p
-			if:when="control.message.value"
+			if="control.message.value"
 			role="alert"
 			bind:id="control.messageId.value"
 			bind:class="['ui-radio-group__error ui-field-error ui-tone-danger', theme.ui.error]"

@@ -54,28 +54,28 @@
 	<dl bind:class="['ui-component ui-stat ui-data-list', { 'ui-stat--kpi': kpi.value, 'ui-stat--trend': props.trend !== undefined }, theme.ui.base, theme.class]">
 		<dt bind:class="['ui-stat__label ui-data-term', theme.ui.label]"
 			><render
-				if:when="snippets.label"
-				snippet="snippets.label" /><template if:when="!snippets.label">{props.label}</template
+				if="snippets.label"
+				snippet="snippets.label" /><template if="!snippets.label">{props.label}</template
 			><Hint
-				if:when="props.hint"
+				if="props.hint"
 				bind:text="props.hint"
 				bind:class="['ui-stat__hint', theme.ui.hint].filter(Boolean).join(' ')"
 		/></dt>
 		<dd
-			if:when="snippets.value"
+			if="snippets.value"
 			bind:class="['ui-stat__value ui-data-value', theme.ui.value]"
 		>
 			<render snippet="snippets.value" />
 		</dd>
-		<template if:when="!snippets.value">
+		<template if="!snippets.value">
 			<dd bind:class="['ui-stat__value ui-data-value', theme.ui.value]">{props.value}</dd>
 		</template>
 		<dd
-			if:when="change.value || unknown.value || props.period"
+			if="change.value || unknown.value || props.period"
 			bind:class="['ui-stat__change', theme.ui.change]"
 		>
 			<span
-				if:when="change.value"
+				if="change.value"
 				bind:class="['ui-stat__delta', tone.value !== 'neutral' && `ui-tone-${tone.value}`, theme.ui.delta]"
 			>
 				<Icon
@@ -87,32 +87,32 @@
 				<span class="ui-sr-only">{spoken.value}</span>
 			</span>
 			<span
-				if:when="unknown.value"
+				if="unknown.value"
 				bind:class="['ui-stat__delta', theme.ui.delta]"
 			>
 				<span aria-hidden="true">{props.noChangeLabel ?? text.noChange}</span>
 				<span class="ui-sr-only">{text.noBase}</span>
 			</span>
 			<span
-				if:when="props.period"
+				if="props.period"
 				bind:class="['ui-stat__period', theme.ui.period]"
 				>{props.period}</span
 			>
 		</dd>
 		<dd
-			if:when="snippets.detail"
+			if="snippets.detail"
 			bind:class="['ui-stat__detail ui-data-value ui-data-term', theme.ui.detail]"
 		>
 			<render snippet="snippets.detail" />
 		</dd>
 		<dd
-			if:when="!snippets.detail && props.detail"
+			if="!snippets.detail && props.detail"
 			bind:class="['ui-stat__detail ui-data-value ui-data-term', theme.ui.detail]"
 		>
 			{props.detail}
 		</dd>
 		<dd
-			if:when="props.trend"
+			if="props.trend"
 			bind:class="['ui-stat__trend', theme.ui.trend]"
 		>
 			<Sparkline
@@ -123,7 +123,7 @@
 			/>
 		</dd>
 		<dd
-			if:when="linked.value"
+			if="linked.value"
 			bind:class="['ui-stat__action', theme.ui.action]"
 		>
 			<component

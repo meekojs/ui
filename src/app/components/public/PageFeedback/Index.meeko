@@ -65,7 +65,7 @@
 				{props.title ?? text.title}
 			</h2>
 			<div
-				if:when="status.value !== 'sent'"
+				if="status.value !== 'sent'"
 				role="group"
 				bind:aria-labelledby="titleId"
 				bind:class="['ui-page-feedback__answers', theme.ui.answers]"
@@ -85,7 +85,7 @@
 			</div>
 		</div>
 		<Disclosure
-			if:when="props.comment !== false && status.value !== 'sent'"
+			if="props.comment !== false && status.value !== 'sent'"
 			bind:summary="text.comment"
 		>
 			<Field
@@ -111,13 +111,13 @@
 		<!-- Always there, so a screen reader announces what appears in it. -->
 		<div role="status">
 			<Alert
-				if:when="status.value === 'sent'"
+				if="status.value === 'sent'"
 				color="success"
 				role="none"
 				bind:description="text.thanks"
 			/>
 			<Alert
-				if:when="status.value === 'failed'"
+				if="status.value === 'failed'"
 				color="danger"
 				role="none"
 				bind:description="text.failed"

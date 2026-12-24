@@ -30,7 +30,7 @@
 
 <template>
 	<Alert
-		if:when="entries.value.length > 0 || form.error.value"
+		if="entries.value.length > 0 || form.error.value"
 		color="danger"
 		aria-atomic="false"
 		bind:title="entries.value.length > 0 ? (title ?? text.title) : undefined"
@@ -39,7 +39,7 @@
 		bind="rest"
 	>
 		<ul
-			if:when="entries.value.length > 0"
+			if="entries.value.length > 0"
 			bind:class="['ui-form-errors__list', theme.ui.list]"
 		>
 			<li

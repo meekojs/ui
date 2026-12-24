@@ -53,8 +53,8 @@ const page = `<script lang="ts">
 		<UITooltip text="Svg" class="tip-svg" bind:openDelay="${openDelay}"><snippet name="anchor" params="trigger"><svg width="60" height="24"><a href="#svg" bind="trigger"><text x="0" y="16">Vector</text></a></svg></snippet></UITooltip>
 		<UITooltip text="Cero" class="tip-zero" bind:openDelay="0" bind:closeDelay="0"><snippet name="trigger">Cero</snippet></UITooltip>
 		<button id="unmount-trigger" type="button">Se desmonta</button>
-		<UIPopover if:when="mounted.value" mode="hint" triggerId="unmount-trigger" class="tip-unmount" bind:openDelay="${openDelay}">Desmontado</UIPopover>
-		<UITooltip text="Se desmonta entero" class="tip-whole" if:when="mounted.value" bind:openDelay="${openDelay}"><snippet name="trigger">Entero</snippet></UITooltip>
+		<UIPopover if="mounted.value" mode="hint" triggerId="unmount-trigger" class="tip-unmount" bind:openDelay="${openDelay}">Desmontado</UIPopover>
+		<UITooltip text="Se desmonta entero" class="tip-whole" if="mounted.value" bind:openDelay="${openDelay}"><snippet name="trigger">Entero</snippet></UITooltip>
 		<UIPopover mode="auto" placement="bottom-start">
 			<snippet name="trigger">Menú</snippet>
 			<UITooltip text="Dentro" class="tip-nested" bind:openDelay="${openDelay}"><snippet name="trigger">Interior</snippet></UITooltip>
@@ -67,8 +67,8 @@ const page = `<script lang="ts">
 		<div id="holder-b"><div id="inner-b"><button id="deep-b" type="button">Profundo B</button></div></div>
 		<div id="holder-c"></div>
 		<UIPopover mode="hint" triggerId="deep-b" class="tip-deep-b" bind:openDelay="${openDelay}">Profundo B</UIPopover>
-		<UITooltip text="Se va" class="tip-gone" bind:openDelay="${openDelay}"><snippet name="anchor" params="trigger"><button if:when="shown.value" type="button" bind="trigger">Se va</button></snippet></UITooltip>
-		<UITooltip text="Cambia" class="tip-swap" bind:openDelay="${openDelay}" bind:closeDelay="${closeDelay}"><snippet name="anchor" params="trigger"><button if:when="firstTrigger.value" type="button" bind="trigger">Uno</button><button if:when="!firstTrigger.value" type="button" bind="trigger">Dos</button></snippet></UITooltip>
+		<UITooltip text="Se va" class="tip-gone" bind:openDelay="${openDelay}"><snippet name="anchor" params="trigger"><button if="shown.value" type="button" bind="trigger">Se va</button></snippet></UITooltip>
+		<UITooltip text="Cambia" class="tip-swap" bind:openDelay="${openDelay}" bind:closeDelay="${closeDelay}"><snippet name="anchor" params="trigger"><button if="firstTrigger.value" type="button" bind="trigger">Uno</button><button if="!firstTrigger.value" type="button" bind="trigger">Dos</button></snippet></UITooltip>
 		<button id="swap" type="button" on:click="() => (firstTrigger.value = !firstTrigger.value)">Sustituir</button>
 		<p id="state">{String(open.value)}|{toggles.value.join()}</p>
 		<button id="write-open" type="button" on:click="() => (open.value = true)">Abrir</button>

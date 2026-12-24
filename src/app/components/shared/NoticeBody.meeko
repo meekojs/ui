@@ -31,7 +31,7 @@
 
 <template>
 	<span
-		if:when="props.icon"
+		if="props.icon"
 		aria-hidden="true"
 		bind:class="part('icon', 'ui-notice__icon', true)"
 	>
@@ -39,36 +39,36 @@
 	</span>
 	<div bind:class="part('content', 'ui-notice__content', true)">
 		<div
-			if:when="props.title || props.description"
+			if="props.title || props.description"
 			bind:class="part('message', 'ui-notice__message')"
 			bind:role="props.textRole"
 		>
 			<p
-				if:when="props.title"
+				if="props.title"
 				bind:class="part('title', 'ui-notice__title')"
 			>
 				{props.title}
 			</p>
 			<p
-				if:when="props.description"
+				if="props.description"
 				bind:class="part('description', 'ui-notice__description')"
 			>
 				{props.description}
 			</p>
 		</div>
 		<render
-			if:when="props.body"
+			if="props.body"
 			snippet="props.body"
 		/>
 		<div
-			if:when="props.actions"
+			if="props.actions"
 			bind:class="part('actions', 'ui-notice__actions')"
 		>
 			<render snippet="props.actions" />
 		</div>
 	</div>
 	<button
-		if:when="props.dismiss"
+		if="props.dismiss"
 		type="button"
 		data-ui-message-dismiss
 		bind:class="'ui-focus-ring ' + part('dismiss', 'ui-notice__dismiss', true)"

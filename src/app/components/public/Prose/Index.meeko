@@ -24,7 +24,7 @@
 
 <template>
 	<component
-		if:when="html"
+		if="html"
 		is="as"
 		bind:class="classes.value"
 		bind="rest"
@@ -32,14 +32,14 @@
 		html="html"
 	/>
 	<component
-		if:when="!html"
+		if="!html"
 		is="as"
 		bind:class="classes.value"
 		bind="rest"
 		on:click="(event) => copyFromMarkup(event, text)"
 	>
 		<render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 		/>
 	</component>

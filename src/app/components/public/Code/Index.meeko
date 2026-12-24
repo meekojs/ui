@@ -31,6 +31,6 @@
 		bind:class="classes.value"
 		bind="rest"
 		><render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 	/></code></template>

@@ -30,7 +30,7 @@
 
 <template>
 	<span
-		if:when="props.picture !== false"
+		if="props.picture !== false"
 		bind:class="['ui-conversations__picture', props.ui?.picture]"
 	>
 		<Avatar
@@ -39,7 +39,7 @@
 			bind:src="props.item.image"
 		/>
 		<StatusDot
-			if:when="props.item.online"
+			if="props.item.online"
 			size="lg"
 			bind:class="part('ui-conversations__online', props.ui?.online)"
 		/>
@@ -48,12 +48,12 @@
 		<span bind:class="['ui-conversations__line', props.ui?.line]">
 			<span bind:class="['ui-conversations__name', props.ui?.name]">{props.item.label}</span>
 			<span
-				if:when="props.item.online"
+				if="props.item.online"
 				class="ui-sr-only"
 				>{text.online}</span
 			>
 			<time
-				if:when="props.item.time !== undefined"
+				if="props.item.time !== undefined"
 				bind:datetime="messageDateTime(props.item.time ?? '')"
 				bind:class="['ui-conversations__time', waiting() && 'ui-conversations__time--unread', props.ui?.time]"
 				>{props.time}</time
@@ -62,24 +62,24 @@
 		<span bind:class="['ui-conversations__line', props.ui?.line]">
 			<span bind:class="['ui-conversations__preview', props.item.typing ? 'ui-conversations__preview--typing' : waiting() && 'ui-conversations__preview--unread', props.ui?.preview]">{props.item.typing ? text.typing : (props.item.preview ?? '')}</span>
 			<span
-				if:when="props.item.muted || props.item.pinned || unread() > 0"
+				if="props.item.muted || props.item.pinned || unread() > 0"
 				bind:class="['ui-conversations__marks', props.ui?.marks]"
 			>
-				<template if:when="props.item.muted">
+				<template if="props.item.muted">
 					<Icon
 						bind:path="icons.muted"
 						bind:class="part('ui-conversations__mark', props.ui?.mark)"
 					/>
 					<span class="ui-sr-only">{text.muted}</span>
 				</template>
-				<template if:when="props.item.pinned">
+				<template if="props.item.pinned">
 					<Icon
 						bind:path="icons.pin"
 						bind:class="part('ui-conversations__mark', props.ui?.mark)"
 					/>
 					<span class="ui-sr-only">{text.pinned}</span>
 				</template>
-				<template if:when="unread() > 0">
+				<template if="unread() > 0">
 					<span aria-hidden="true">
 						<Badge
 							variant="solid"

@@ -50,6 +50,6 @@
 					bind:class="theme.ui.icon"
 			/></button></snippet
 		><render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 	/></Tooltip></template>

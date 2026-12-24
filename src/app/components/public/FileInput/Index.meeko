@@ -127,23 +127,23 @@
 				on:drop="drop"
 			/>
 			<Spinner
-				if:when="loading"
+				if="loading"
 				decorative
 			/>
 			<Icon
-				if:when="!loading"
+				if="!loading"
 				bind:path="icons.upload"
 				bind:class="['ui-file-input__icon', theme.ui.icon].filter(Boolean).join(' ')"
 			/>
 			<span bind:class="['ui-file-input__label', hidden(), theme.ui.label]">{zoneText.value}</span>
 			<span
-				if:when="description && !compact"
+				if="description && !compact"
 				bind:class="['ui-file-input__description ui-field-help', theme.ui.description]"
 				>{description}</span
 			>
 		</label>
 		<p
-			if:when="control.message.value"
+			if="control.message.value"
 			role="alert"
 			bind:id="control.messageId.value"
 			bind:class="['ui-file-input__error ui-field-error ui-tone-danger', theme.ui.error]"

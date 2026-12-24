@@ -30,13 +30,13 @@
 
 <template>
 	<p
-		if:when="!props.diff"
+		if="!props.diff"
 		bind:class="['ui-component ui-diff__empty', theme.ui.base, theme.ui.empty, theme.class]"
 	>
 		{props.emptyText ?? text.empty}
 	</p>
 	<pre
-		if:when="props.diff"
+		if="props.diff"
 		tabindex="0"
 		bind:class="['ui-component ui-diff ui-prose-block ui-surface-neutral ui-focus-ring', props.wrap && 'ui-diff--wrap', theme.ui.base, theme.class]"
 		bind:aria-label="props.label"

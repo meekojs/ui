@@ -26,7 +26,7 @@
 		bind="rest"
 	>
 		<render
-			if:when="snippets.breadcrumb"
+			if="snippets.breadcrumb"
 			snippet="snippets.breadcrumb"
 		/>
 		<div bind:class="['ui-page-header__row', theme.ui.row]">
@@ -36,26 +36,26 @@
 					bind:class="['ui-page-header__title', theme.ui.title]"
 				>
 					<render
-						if:when="snippets.title"
+						if="snippets.title"
 						snippet="snippets.title"
 					/>
-					<span if:when="!snippets.title">{title}</span>
+					<span if="!snippets.title">{title}</span>
 				</h1>
 				<p
-					if:when="description"
+					if="description"
 					bind:class="['ui-page-header__description', theme.ui.description]"
 					>{description}</p
 				>
 			</div>
 			<div
-				if:when="snippets.actions"
+				if="snippets.actions"
 				bind:class="['ui-page-header__actions', theme.ui.actions]"
 			>
 				<render snippet="snippets.actions" />
 			</div>
 		</div>
 		<render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 		/>
 	</header>

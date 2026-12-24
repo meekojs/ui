@@ -115,7 +115,7 @@
 
 <template>
 	<svg
-		if:when="!props.interactive"
+		if="!props.interactive"
 		role="img"
 		viewBox="0 0 100 32"
 		preserveAspectRatio="none"
@@ -123,12 +123,12 @@
 		bind:class="classes.value"
 	>
 		<path
-			if:when="props.area && shape.value.area"
+			if="props.area && shape.value.area"
 			bind:d="shape.value.area"
 			bind:class="['ui-sparkline__area', theme.ui.area]"
 		/>
 		<path
-			if:when="shape.value.line"
+			if="shape.value.line"
 			bind:d="shape.value.line"
 			bind:class="['ui-sparkline__line', theme.ui.line]"
 		/>
@@ -159,29 +159,29 @@
 				bind:class="['ui-sparkline__svg', theme.ui.svg]"
 			>
 				<path
-					if:when="props.area && shape.value.area"
+					if="props.area && shape.value.area"
 					bind:d="shape.value.area"
 					bind:class="['ui-sparkline__area', theme.ui.area]"
 				/>
 				<path
-					if:when="shape.value.line"
+					if="shape.value.line"
 					bind:d="shape.value.line"
 					bind:class="['ui-sparkline__line', theme.ui.line]"
 				/>
 			</svg>
 			<span
-				if:when="marked.value"
+				if="marked.value"
 				aria-hidden="true"
 				bind:style="'left: ' + marked.value.point.x + '%; top: ' + marked.value.point.y + '%'"
 				bind:class="['ui-sparkline__dot', theme.ui.dot]"
 			/>
 			<span
-				if:when="marked.value"
+				if="marked.value"
 				aria-hidden="true"
 				bind:style="'left: ' + marked.value.point.x + '%; translate: -' + marked.value.point.x + '% 0'"
 				bind:class="['ui-mark-tooltip ui-surface-raised ui-sparkline__tooltip', theme.ui.tooltip]"
 			>
-				<span if:when="marked.value.name">{marked.value.name}</span>
+				<span if="marked.value.name">{marked.value.name}</span>
 				<span>{marked.value.value}</span>
 			</span>
 		</span>

@@ -38,7 +38,7 @@ const files = {
 		</section>
 		<section data-case="accordion">
 			<UIAccordion lazy bind:items="[{ value: 'one', title: 'Abrir acordeón' }, { value: 'two', title: 'Otra sección' }]">
-				<snippet name="item" params="item"><NoteForm if:when="item.value === 'one'" /><p if:when="item.value !== 'one'">Plano</p></snippet>
+				<snippet name="item" params="item"><NoteForm if="item.value === 'one'" /><p if="item.value !== 'one'">Plano</p></snippet>
 			</UIAccordion>
 		</section>
 		<section data-case="custom">

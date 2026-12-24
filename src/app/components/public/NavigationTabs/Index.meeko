@@ -67,7 +67,7 @@
 		>
 			{item.label}
 			<Badge
-				if:when="item.badge !== undefined"
+				if="item.badge !== undefined"
 				bind:color="item.badgeColor"
 				bind:dot="item.badgeDot"
 			>
@@ -75,7 +75,7 @@
 			</Badge>
 		</ItemLink>
 		<span
-			if:when="!segmented()"
+			if="!segmented()"
 			aria-hidden="true"
 			bind:class="['ui-navigation-tabs__indicator', theme.ui.indicator]"
 		/>

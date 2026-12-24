@@ -18,7 +18,7 @@
 		bind:aria-label="props.brand.ariaLabel"
 	>
 		<img
-			if:when="props.brand.image"
+			if="props.brand.image"
 			alt=""
 			class="ui-brand__image"
 			bind:src="props.brand.image?.src"
@@ -26,7 +26,7 @@
 			bind:height="props.brand.image?.height"
 		/>
 		<span
-			if:when="props.logo"
+			if="props.logo"
 			class="ui-sr-only"
 			>{props.brand.name}</span
 		>
@@ -36,7 +36,7 @@
 			>{props.brand.name}</span
 		>
 		<strong
-			if:when="props.brand.product && !props.logo"
+			if="props.brand.product && !props.logo"
 			class="ui-brand__product"
 		>
 			{props.brand.product}

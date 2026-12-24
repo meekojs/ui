@@ -256,7 +256,7 @@
 			>
 				<div bind:class="['ui-calendar__header', theme.ui.header]">
 					<IconButton
-						if:when="item.first"
+						if="item.first"
 						icon="chevronStart"
 						size="sm"
 						bind:label="text.previousMonth"
@@ -267,7 +267,7 @@
 						on:click="() => shift(-1)"
 					/>
 					<span
-						if:when="!item.first"
+						if="!item.first"
 						aria-hidden="true"
 						bind:class="['ui-calendar__nav-spacer', theme.ui.navSpacer]"
 					/>
@@ -278,7 +278,7 @@
 						>{item.title}</div
 					>
 					<IconButton
-						if:when="item.last"
+						if="item.last"
 						icon="chevronEnd"
 						size="sm"
 						bind:label="text.nextMonth"
@@ -289,7 +289,7 @@
 						on:click="() => shift(1)"
 					/>
 					<span
-						if:when="!item.last"
+						if="!item.last"
 						aria-hidden="true"
 						bind:class="['ui-calendar__nav-spacer', theme.ui.navSpacer]"
 					/>
@@ -334,7 +334,7 @@
 								bind:class="cellClass.value"
 							>
 								<button
-									if:when="!day.blank"
+									if="!day.blank"
 									type="button"
 									bind:data-date="day.date"
 									bind:data-outside="day.outside ? 'true' : undefined"
@@ -355,7 +355,7 @@
 									>{day.text}</button
 								>
 								<span
-									if:when="day.blank"
+									if="day.blank"
 									aria-hidden="true"
 									bind:class="emptyClass.value"
 								/>

@@ -169,18 +169,18 @@
 				bind:class="['ui-resizable__panel', theme.ui.panel]"
 			>
 				<render
-					if:when="panelSnippets['panel-' + entry.panel.id]"
+					if="panelSnippets['panel-' + entry.panel.id]"
 					snippet="panelSnippets['panel-' + entry.panel.id]"
 					args="entry.panel, sizeOf(entry.index)"
 				/>
 				<render
-					if:when="!panelSnippets['panel-' + entry.panel.id] && snippets.panel"
+					if="!panelSnippets['panel-' + entry.panel.id] && snippets.panel"
 					snippet="snippets.panel"
 					args="entry.panel, sizeOf(entry.index)"
 				/>
 			</div>
 			<div
-				if:when="!entry.last"
+				if="!entry.last"
 				role="separator"
 				bind:aria-orientation="layout.value === 'horizontal' ? 'vertical' : 'horizontal'"
 				bind:aria-label="fillMessage(text.resize, { panel: entry.panel.label ?? entry.panel.id })"
@@ -200,7 +200,7 @@
 				on:lostpointercapture="released"
 			>
 				<span
-					if:when="grip"
+					if="grip"
 					aria-hidden="true"
 					bind:class="['ui-resizable__grip', theme.ui.grip]"
 				/>

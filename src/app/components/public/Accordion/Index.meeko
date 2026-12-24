@@ -68,11 +68,11 @@
 					bind:class="['ui-accordion__title', theme.ui.title].filter(Boolean).join(' ')"
 				>
 					<render
-						if:when="snippets.title"
+						if="snippets.title"
 						snippet="snippets.title"
 						args="item"
 					/>
-					<template if:when="!snippets.title">{item.title}</template>
+					<template if="!snippets.title">{item.title}</template>
 				</component>
 				<Icon
 					bind:class="['ui-chevron ui-accordion__icon', theme.ui.icon].filter(Boolean).join(' ')"

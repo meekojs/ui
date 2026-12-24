@@ -49,7 +49,7 @@ const files = {
 		<button id="open-custom" type="button" on:click="() => (custom.value = true)">Carga propia</button>
 		<button id="open-late" type="button" on:click="openLate">Con useModal</button>
 		<UIModal title="Nuevo" model="form" on:close="closeForm">
-			<form if:when="form.value" id="draft-form">
+			<form if="form.value" id="draft-form">
 				<input id="draft" aria-label="Borrador" model="draft" />
 				<select id="kind" aria-label="Tipo"><option>Uno</option><option>Dos</option></select>
 				<p id="echo">{draft.value || 'Vacío'}</p>

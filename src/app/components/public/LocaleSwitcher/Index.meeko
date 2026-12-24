@@ -20,7 +20,7 @@
 
 <template>
 	<nav
-		if:when="props.items.length > 1"
+		if="props.items.length > 1"
 		bind:class="['ui-component ui-locale-switcher', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>

@@ -116,19 +116,19 @@
 			on:focus="() => (focused.value = props.items.indexOf(item))"
 		>
 			<render
-				if:when="snippets.item"
+				if="snippets.item"
 				snippet="snippets.item"
 				args="item, pressed(item)"
 			/>
-			<template if:when="!snippets.item">
+			<template if="!snippets.item">
 				<Icon
-					if:when="path(item) !== undefined"
+					if="path(item) !== undefined"
 					bind:path="path(item) ?? ''"
 					bind:class="['ui-toggle-group__icon', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
-				<span if:when="!iconOnly(item)">{item.label}</span>
+				<span if="!iconOnly(item)">{item.label}</span>
 				<span
-					if:when="item.count !== undefined"
+					if="item.count !== undefined"
 					bind:class="['ui-toggle-group__count', theme.ui.count]"
 					>{item.count}</span
 				>

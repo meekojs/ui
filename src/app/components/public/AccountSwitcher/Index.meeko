@@ -123,7 +123,7 @@
 					bind:class="['ui-account-switcher__trigger ui-focus-ring ui-focus-ring--inset', theme.ui.trigger]"
 				>
 					<Avatar
-						if:when="current"
+						if="current"
 						size="sm"
 						variant="surface"
 						color="neutral"
@@ -135,7 +135,7 @@
 					<span bind:class="['ui-account-switcher__text', theme.ui.text]">
 						<span bind:class="['ui-account-switcher__name', theme.ui.name]">{current?.label ?? placeholder ?? text.placeholder}</span>
 						<span
-							if:when="current?.description"
+							if="current?.description"
 							bind:class="['ui-account-switcher__description', theme.ui.description]"
 							>{current?.description}</span
 						>
@@ -151,7 +151,7 @@
 				on:keydown="navigate"
 			>
 				<div
-					if:when="searchable.value"
+					if="searchable.value"
 					bind:class="['ui-account-switcher__search', theme.ui.search]"
 				>
 					<Input
@@ -165,7 +165,7 @@
 					/>
 				</div>
 				<ul
-					if:when="shown.value.length > 0"
+					if="shown.value.length > 0"
 					bind:aria-label="name.value"
 					bind:aria-busy="loading ? 'true' : undefined"
 					bind:class="['ui-account-switcher__list', theme.ui.list]"
@@ -196,18 +196,18 @@
 							<span bind:class="['ui-account-switcher__text', theme.ui.text]">
 								<span bind:class="['ui-account-switcher__name', theme.ui.name]">{account.label}</span>
 								<span
-									if:when="account.description"
+									if="account.description"
 									bind:class="['ui-account-switcher__description', theme.ui.description]"
 									>{account.description}</span
 								>
 							</span>
 							<Icon
-								if:when="isCurrent(account)"
+								if="isCurrent(account)"
 								bind:path="icons.check"
 								bind:class="['ui-account-switcher__check', theme.ui.check].filter(Boolean).join(' ')"
 							/>
 							<span
-								if:when="isCurrent(account)"
+								if="isCurrent(account)"
 								class="ui-sr-only"
 								>{text.current}</span
 							>
@@ -215,7 +215,7 @@
 					</li>
 				</ul>
 				<div
-					if:when="status.value === 'error'"
+					if="status.value === 'error'"
 					role="alert"
 					bind:class="['ui-account-switcher__status', theme.ui.status]"
 				>
@@ -229,7 +229,7 @@
 					>
 				</div>
 				<p
-					if:when="status.value === 'loading'"
+					if="status.value === 'loading'"
 					role="status"
 					bind:class="['ui-account-switcher__status', theme.ui.status]"
 				>
@@ -240,13 +240,13 @@
 					{messages.feedback.loading}
 				</p>
 				<p
-					if:when="status.value === 'empty'"
+					if="status.value === 'empty'"
 					role="status"
 					bind:class="['ui-account-switcher__status', theme.ui.status]"
 					>{emptyText ?? (query.value === '' ? text.empty : text.noResults)}</p
 				>
 				<button
-					if:when="createLabel"
+					if="createLabel"
 					type="button"
 					bind:class="['ui-account-switcher__action ui-focus-ring', theme.ui.action]"
 					on:click="create"

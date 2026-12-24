@@ -120,7 +120,7 @@
 
 <template>
 	<nav
-		if:when="props.layout === 'aside' && props.entries.length"
+		if="props.layout === 'aside' && props.entries.length"
 		data-pagefind-ignore
 		bind:class="navClass()"
 		bind:aria-label="props.label ?? text.label"
@@ -144,7 +144,7 @@
 	</nav>
 	<details
 		ref:panel
-		if:when="props.layout === 'collapsible' && props.entries.length"
+		if="props.layout === 'collapsible' && props.entries.length"
 		data-pagefind-ignore
 		bind:class="['ui-component ui-table-of-contents__collapsible', theme.ui.collapsible, theme.class]"
 	>

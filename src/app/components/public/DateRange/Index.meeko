@@ -141,7 +141,7 @@
 		on:focusin="focused"
 	>
 		<legend
-			if:when="props.label !== undefined"
+			if="props.label !== undefined"
 			bind:class="['ui-date-range__legend', theme.ui.legend]"
 			>{props.label}</legend
 		>
@@ -222,7 +222,7 @@
 								bind:class="['ui-date-range__panel', theme.ui.panel]"
 							>
 								<div
-									if:when="range.presets.value.length"
+									if="range.presets.value.length"
 									role="group"
 									bind:aria-label="text.presets"
 									bind:class="['ui-date-range__presets', theme.ui.presets]"
@@ -259,7 +259,7 @@
 			</div>
 		</div>
 		<p
-			if:when="rangeProblem.value"
+			if="rangeProblem.value"
 			role="alert"
 			bind:id="errorId"
 			bind:class="['ui-date-range__error ui-field-error ui-tone-danger', theme.ui.error]"

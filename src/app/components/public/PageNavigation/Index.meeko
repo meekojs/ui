@@ -20,13 +20,13 @@
 
 <template>
 	<nav
-		if:when="props.previous || props.next"
+		if="props.previous || props.next"
 		data-pagefind-ignore
 		bind:class="['ui-component ui-page-navigation', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>
 		<ItemLink
-			if:when="props.previous"
+			if="props.previous"
 			bind:class="['ui-page-navigation__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 			bind:link="withRel(props.previous!, 'prev')"
 		>
@@ -40,7 +40,7 @@
 			<span bind:class="['ui-page-navigation__label', theme.ui.label]">{props.previous?.label}</span>
 		</ItemLink>
 		<ItemLink
-			if:when="props.next"
+			if="props.next"
 			bind:class="['ui-page-navigation__link ui-page-navigation__link--next ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 			bind:link="withRel(props.next!, 'next')"
 		>

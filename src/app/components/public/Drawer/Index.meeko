@@ -170,12 +170,12 @@
 
 <template>
 	<render
-		if:when="snippets.trigger"
+		if="snippets.trigger"
 		snippet="snippets.trigger"
 		args="dialogId()"
 	/>
 	<button
-		if:when="!snippets.trigger && props.triggerLabel"
+		if="!snippets.trigger && props.triggerLabel"
 		type="button"
 		command="show-modal"
 		aria-haspopup="dialog"
@@ -210,7 +210,7 @@
 				bind:class="['ui-drawer__body', { 'ui-pending': boundary.covered.value }, theme.ui.body]"
 			>
 				<render
-					if:when="content.mounted.value"
+					if="content.mounted.value"
 					snippet="snippets.default"
 					args="boundary.ready.value"
 				/>
@@ -221,7 +221,7 @@
 				/>
 			</div>
 			<footer
-				if:when="snippets.footer"
+				if="snippets.footer"
 				bind:class="['ui-drawer__footer', theme.ui.footer]"
 			>
 				<render

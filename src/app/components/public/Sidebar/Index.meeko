@@ -199,7 +199,7 @@
 		>
 			<div bind:class="['ui-sidebar__header', rail.value && 'ui-sidebar__header--rail', theme.ui.header]">
 				<div
-					if:when="snippets.header"
+					if="snippets.header"
 					bind:class="['ui-sidebar__heading', rail.value && 'ui-sidebar__heading--rail', theme.ui.heading]"
 				>
 					<render
@@ -208,22 +208,22 @@
 					/>
 				</div>
 				<div
-					if:when="!snippets.header && !folded.value && (props.brand || props.accounts)"
+					if="!snippets.header && !folded.value && (props.brand || props.accounts)"
 					bind:class="['ui-sidebar__brand', theme.ui.brand]"
 				>
 					<Brand
-						if:when="props.brand && (!props.accounts || props.brand.image)"
+						if="props.brand && (!props.accounts || props.brand.image)"
 						bind:brand="props.brand"
 						bind:logo="Boolean(props.accounts)"
 					/>
 					<SidebarAccounts
-						if:when="props.accounts"
+						if="props.accounts"
 						bind:accounts="props.accounts"
 						bind:ui="theme.ui"
 					/>
 				</div>
 				<button
-					if:when="props.collapsible !== 'none'"
+					if="props.collapsible !== 'none'"
 					type="button"
 					bind:class="['ui-sidebar__toggle ui-focus-ring', rail.value && 'ui-sidebar__toggle--rail', theme.ui.toggle]"
 					bind:aria-label="toggleLabel.value"
@@ -236,7 +236,7 @@
 				</button>
 			</div>
 			<div
-				if:when="!snippets.header && rail.value && props.accounts"
+				if="!snippets.header && rail.value && props.accounts"
 				bind:class="['ui-sidebar__accounts', theme.ui.accounts]"
 			>
 				<SidebarAccounts
@@ -260,7 +260,7 @@
 						bind:ui="theme.ui"
 					>
 						<snippet
-							if:when="snippets.item"
+							if="snippets.item"
 							name="item"
 							params="item, current"
 						>
@@ -270,7 +270,7 @@
 							/>
 						</snippet>
 						<snippet
-							if:when="snippets.icon"
+							if="snippets.icon"
 							name="icon"
 							params="item"
 						>
@@ -282,22 +282,22 @@
 					</SidebarGroups>
 				</nav>
 				<render
-					if:when="snippets.default"
+					if="snippets.default"
 					snippet="snippets.default"
 					args="folded.value"
 				/>
 			</div>
 			<div
-				if:when="snippets.footer || props.user"
+				if="snippets.footer || props.user"
 				bind:class="['ui-sidebar__footer', rail.value && 'ui-sidebar__footer--rail', theme.ui.footer]"
 			>
 				<render
-					if:when="snippets.footer"
+					if="snippets.footer"
 					snippet="snippets.footer"
 					args="folded.value"
 				/>
 				<SidebarIdentity
-					if:when="props.user"
+					if="props.user"
 					bind:name="props.user.name"
 					bind:description="props.user.description"
 					bind:image="props.user.image"
@@ -323,12 +323,12 @@
 					params="id"
 				>
 					<render
-						if:when="snippets.trigger && props.bar !== false"
+						if="snippets.trigger && props.bar !== false"
 						snippet="snippets.trigger"
 						args="id"
 					/>
 					<button
-						if:when="!snippets.trigger && props.bar !== false"
+						if="!snippets.trigger && props.bar !== false"
 						type="button"
 						command="show-modal"
 						aria-haspopup="dialog"
@@ -341,16 +341,16 @@
 					</button>
 				</snippet>
 				<snippet
-					if:when="snippets.footer || props.user"
+					if="snippets.footer || props.user"
 					name="footer"
 				>
 					<render
-						if:when="snippets.footer"
+						if="snippets.footer"
 						snippet="snippets.footer"
 						args="false"
 					/>
 					<SidebarIdentity
-						if:when="props.user"
+						if="props.user"
 						placement="top-start"
 						bind:name="props.user.name"
 						bind:description="props.user.description"
@@ -361,21 +361,21 @@
 					/>
 				</snippet>
 				<render
-					if:when="snippets.header"
+					if="snippets.header"
 					snippet="snippets.header"
 					args="false"
 				/>
 				<div
-					if:when="!snippets.header && (props.brand || props.accounts)"
+					if="!snippets.header && (props.brand || props.accounts)"
 					bind:class="['ui-sidebar__brand ui-sidebar__brand--drawer', theme.ui.brand]"
 				>
 					<Brand
-						if:when="props.brand && (!props.accounts || props.brand.image)"
+						if="props.brand && (!props.accounts || props.brand.image)"
 						bind:brand="props.brand"
 						bind:logo="Boolean(props.accounts)"
 					/>
 					<SidebarAccounts
-						if:when="props.accounts"
+						if="props.accounts"
 						bind:accounts="props.accounts"
 						bind:ui="theme.ui"
 					/>
@@ -392,7 +392,7 @@
 						bind:ui="theme.ui"
 					>
 						<snippet
-							if:when="snippets.item"
+							if="snippets.item"
 							name="item"
 							params="item, current"
 						>
@@ -402,7 +402,7 @@
 							/>
 						</snippet>
 						<snippet
-							if:when="snippets.icon"
+							if="snippets.icon"
 							name="icon"
 							params="item"
 						>
@@ -414,7 +414,7 @@
 					</SidebarGroups>
 				</nav>
 				<render
-					if:when="snippets.default"
+					if="snippets.default"
 					snippet="snippets.default"
 					args="false"
 				/>

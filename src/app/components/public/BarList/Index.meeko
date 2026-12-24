@@ -48,7 +48,7 @@
 
 <template>
 	<ul
-		if:when="rows.value.length > 0"
+		if="rows.value.length > 0"
 		bind:aria-label="label"
 		bind:class="['ui-component ui-bar-list ui-data-list', `ui-bar-list--size-${size ?? theme.defaults?.size ?? 'md'}`, `ui-bar-list--variant-${variant ?? theme.defaults?.variant ?? 'solid'}`, theme.ui.base, theme.class]"
 		bind="rest"
@@ -61,18 +61,18 @@
 		>
 			<span bind:class="['ui-bar-list__label', theme.ui.label]"
 				><component
-					if:when="row.to !== undefined || row.href !== undefined"
+					if="row.to !== undefined || row.href !== undefined"
 					is="row.to !== undefined ? 'MeekoLink' : 'a'"
 					bind:to="row.to"
 					bind:href="row.href"
 					bind:class="['ui-bar-list__link ui-data-link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					>{row.label}</component
-				><template if:when="row.to === undefined && row.href === undefined">{row.label}</template
+				><template if="row.to === undefined && row.href === undefined">{row.label}</template
 				><span class="ui-sr-only">: </span></span
 			>
 			<span bind:class="['ui-bar-list__value ui-data-value', theme.ui.value]">{row.text}</span>
 			<span
-				if:when="row.note"
+				if="row.note"
 				bind:class="['ui-bar-list__note ui-data-value ui-data-term', theme.ui.note]"
 				>{row.note}</span
 			>

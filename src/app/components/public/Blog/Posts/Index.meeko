@@ -32,7 +32,7 @@
 <template>
 	<div bind:class="['ui-component ui-blog-posts', `ui-blog-posts--layout-${layout()}`, theme.ui.base, theme.class]">
 		<ul
-			if:when="props.posts.length"
+			if="props.posts.length"
 			bind:aria-label="props.label"
 			bind:class="['ui-blog-posts__list', theme.ui.list]"
 		>
@@ -44,7 +44,7 @@
 			>
 				<article bind:class="['ui-blog-posts__item', { 'ui-blog-posts__item--featured': isFeatured(index) }, theme.ui.item]">
 					<img
-						if:when="post.image"
+						if="post.image"
 						decoding="async"
 						bind:alt="post.image?.alt ?? ''"
 						bind:src="post.image?.src"
@@ -70,7 +70,7 @@
 							></component
 						>
 						<p
-							if:when="post.description"
+							if="post.description"
 							bind:class="['ui-blog-posts__description', theme.ui.description]"
 							>{post.description}</p
 						>
@@ -83,14 +83,14 @@
 			</li>
 		</ul>
 		<div
-			if:when="!props.posts.length"
+			if="!props.posts.length"
 			bind:class="['ui-blog-posts__empty', theme.ui.empty]"
 		>
 			<render
-				if:when="snippets.empty"
+				if="snippets.empty"
 				snippet="snippets.empty"
 			/>
-			<template if:when="!snippets.empty">{props.emptyText ?? text.empty}</template>
+			<template if="!snippets.empty">{props.emptyText ?? text.empty}</template>
 		</div>
 	</div>
 </template>

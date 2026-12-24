@@ -126,7 +126,7 @@
 				bind:class="['ui-input-otp__group', theme.ui.group]"
 			>
 				<span
-					if:when="group.start > 0"
+					if="group.start > 0"
 					bind:class="['ui-input-otp__separator', theme.ui.separator]"
 				/>
 				<span
@@ -140,7 +140,7 @@
 				>
 					{text.value[slot] ?? ''}
 					<span
-						if:when="selection.value.active === slot && slot >= text.value.length"
+						if="selection.value.active === slot && slot >= text.value.length"
 						bind:class="['ui-input-otp__caret', theme.ui.caret]"
 					/>
 				</span>

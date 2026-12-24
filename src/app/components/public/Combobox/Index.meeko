@@ -77,7 +77,7 @@
 			bind:surface="props.surface"
 			><snippet name="anchor">
 				<button
-					if:when="!props.searchable"
+					if="!props.searchable"
 					type="button"
 					role="combobox"
 					data-meeko-select-trigger
@@ -88,10 +88,10 @@
 					on:keydown="combobox.keydown"
 					on:keyup="combobox.keyup"
 					><span
-						if:when="combobox.selected.value.length"
+						if="combobox.selected.value.length"
 						data-meeko-select-value
 						bind:class="['ui-combobox__value ui-listbox__value', theme.ui.value, snippets.value ? theme.ui.values : undefined]"
-						><template if:when="snippets.value"
+						><template if="snippets.value"
 							><span
 								each:of="combobox.selectedEntries.value"
 								each:as="entry"
@@ -100,9 +100,9 @@
 								><render
 									snippet="snippets.value"
 									args="entry.option" /></span></template
-						><template if:when="!snippets.value">{combobox.valueText.value}</template></span
+						><template if="!snippets.value">{combobox.valueText.value}</template></span
 					><span
-						if:when="!combobox.selected.value.length"
+						if="!combobox.selected.value.length"
 						data-meeko-select-placeholder
 						bind:class="['ui-combobox__placeholder ui-listbox__placeholder', theme.ui.placeholder]"
 						>{props.placeholder ?? ''}</span
@@ -111,7 +111,7 @@
 						bind:path="icons.chevronDown"
 						bind:class="['ui-combobox__chevron ui-listbox__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><span
-					if:when="props.searchable && combobox.multiple.value && combobox.selected.value.length"
+					if="props.searchable && combobox.multiple.value && combobox.selected.value.length"
 					data-meeko-select-values
 					bind:class="['ui-combobox__chips', theme.ui.chips]"
 					><span
@@ -121,13 +121,13 @@
 						data-meeko-select-value
 						bind:class="['ui-combobox__chip', theme.ui.chip]"
 						><render
-							if:when="snippets.value"
+							if="snippets.value"
 							snippet="snippets.value"
 							args="entry.option"
-						/><template if:when="!snippets.value">{entry.label}</template></span
+						/><template if="!snippets.value">{entry.label}</template></span
 					></span
 				><span
-					if:when="props.searchable"
+					if="props.searchable"
 					bind:class="['ui-combobox__field', theme.ui.field]"
 					><input
 						type="text"
@@ -143,7 +143,7 @@
 						on:input="combobox.input"
 						on:click="combobox.inputClick"
 						on:keydown="combobox.keydown" /><button
-						if:when="combobox.showClear.value"
+						if="combobox.showClear.value"
 						type="button"
 						data-meeko-select-clear
 						bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
@@ -175,7 +175,7 @@
 				on:mousedown="combobox.keepFocus"
 				on:click="combobox.optionClick"
 				on:pointermove="combobox.optionHover"
-				><template if:when="combobox.rendered.value"
+				><template if="combobox.rendered.value"
 					><div
 						each:of="combobox.groups.value"
 						each:as="group"
@@ -185,16 +185,16 @@
 						bind:role="group.name === undefined ? 'presentation' : 'group'"
 						bind:aria-labelledby="group.id"
 						><div
-							if:when="group.name !== undefined"
+							if="group.name !== undefined"
 							role="presentation"
 							data-meeko-select-group-label
 							bind:class="['ui-combobox__group-label ui-listbox__group-label', theme.ui.groupLabel]"
 							bind:id="group.id"
 							><render
-								if:when="snippets.group"
+								if="snippets.group"
 								snippet="snippets.group"
 								args="group.name ?? ''"
-							/><template if:when="!snippets.group">{group.name}</template></div
+							/><template if="!snippets.group">{group.name}</template></div
 						><div
 							each:of="group.entries"
 							each:as="entry"
@@ -203,29 +203,29 @@
 							bind:class="['ui-combobox__option ui-listbox__option', theme.ui.option]"
 							bind="combobox.listOption(entry)"
 							><render
-								if:when="snippets.option && !entry.create"
+								if="snippets.option && !entry.create"
 								snippet="snippets.option"
-								args="entry.option, combobox.stateOf(entry)" /><template if:when="!snippets.option || entry.create">{entry.label}</template
+								args="entry.option, combobox.stateOf(entry)" /><template if="!snippets.option || entry.create">{entry.label}</template
 							><Icon
-								if:when="combobox.isSelected(entry)"
+								if="combobox.isSelected(entry)"
 								size="sm"
 								bind:path="icons.check"
 								bind:class="['ui-combobox__indicator ui-listbox__indicator', theme.ui.indicator].filter(Boolean).join(' ')" /></div></div
 					><div
-						if:when="combobox.loading.value"
+						if="combobox.loading.value"
 						role="presentation"
 						data-meeko-select-loading
 						bind:class="['ui-combobox__loading ui-listbox__note', theme.ui.loading]"
 						><render snippet="snippets.loading" /></div
 					><div
-						if:when="!combobox.loading.value && !combobox.entries.value.length"
+						if="!combobox.loading.value && !combobox.entries.value.length"
 						role="presentation"
 						data-meeko-select-empty
 						bind:class="['ui-combobox__empty ui-listbox__note', theme.ui.empty]"
 						><render
-							if:when="snippets.empty"
+							if="snippets.empty"
 							snippet="snippets.empty"
-						/><template if:when="!snippets.empty">{text.empty}</template></div
+						/><template if="!snippets.empty">{text.empty}</template></div
 					></template
 				></div
 			></Popover
@@ -236,7 +236,7 @@
 			class="ui-sr-only"
 			>{selectStatusText(text, combobox.status.value)}</div
 		><button
-			if:when="combobox.showClear.value && !props.searchable"
+			if="combobox.showClear.value && !props.searchable"
 			type="button"
 			data-meeko-select-clear
 			bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
@@ -253,7 +253,7 @@
 			bind:value="value"
 			bind:disabled="props.disabled"
 		/><input
-			if:when="props.required"
+			if="props.required"
 			type="text"
 			hidden
 			required
@@ -264,7 +264,7 @@
 			bind:disabled="props.disabled"
 			on:invalid="combobox.reportInvalid"
 		/><p
-			if:when="combobox.requiredError.value"
+			if="combobox.requiredError.value"
 			role="alert"
 			data-meeko-select-error
 			bind:id="combobox.requiredId"

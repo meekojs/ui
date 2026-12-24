@@ -60,14 +60,14 @@
 			bind:class="['ui-split-view__list', theme.ui.list]"
 		>
 			<div
-				if:when="snippets.listHeader"
+				if="snippets.listHeader"
 				bind:class="['ui-split-view__list-header', theme.ui.listHeader]"
 			>
 				<render snippet="snippets.listHeader" />
 			</div>
 			<div bind:class="['ui-split-view__list-body', theme.ui.listBody]">
 				<render
-					if:when="snippets.list"
+					if="snippets.list"
 					snippet="snippets.list"
 				/>
 			</div>
@@ -89,48 +89,48 @@
 					on:click="back"
 				>
 					<Icon bind:path="icons.arrowStart" />
-					<span if:when="!props.backIconOnly">{backText.value}</span>
+					<span if="!props.backIconOnly">{backText.value}</span>
 				</button>
 				<render
-					if:when="headed.value && snippets.detailHeader"
+					if="headed.value && snippets.detailHeader"
 					snippet="snippets.detailHeader"
 				/>
 			</div>
 			<div
-				if:when="props.loading"
+				if="props.loading"
 				bind:class="['ui-split-view__detail-body', theme.ui.detailBody]"
 			>
 				<render
-					if:when="snippets.loading"
+					if="snippets.loading"
 					snippet="snippets.loading"
 				/>
 				<Skeleton
-					if:when="!snippets.loading"
+					if="!snippets.loading"
 					class="ui-split-view__skeleton"
 					bind:lines="3"
 					bind:widths="['short', 'full', 'full']"
 				/>
 			</div>
-			<template if:when="!props.loading && props.selected !== false">
+			<template if="!props.loading && props.selected !== false">
 				<div bind:class="['ui-split-view__detail-body', theme.ui.detailBody]">
 					<render
-						if:when="snippets.detail"
+						if="snippets.detail"
 						snippet="snippets.detail"
 					/>
 				</div>
 				<div
-					if:when="snippets.detailFooter"
+					if="snippets.detailFooter"
 					bind:class="['ui-split-view__detail-footer', theme.ui.detailFooter]"
 				>
 					<render snippet="snippets.detailFooter" />
 				</div>
 			</template>
 			<div
-				if:when="!props.loading && props.selected === false"
+				if="!props.loading && props.selected === false"
 				bind:class="['ui-split-view__empty', theme.ui.empty]"
 			>
 				<render
-					if:when="snippets.empty"
+					if="snippets.empty"
 					snippet="snippets.empty"
 				/>
 			</div>

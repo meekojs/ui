@@ -24,7 +24,7 @@
 	</UIButton>
 	<p class="m-0 text-sm text-ui-muted">Púlsalo varias veces para verlos apilados.</p>
 	<UIToast
-		if:when="!stacked.value"
+		if="!stacked.value"
 		bind="props.values"
 		on:dismiss="() => demo.log('dismiss')"
 	/>

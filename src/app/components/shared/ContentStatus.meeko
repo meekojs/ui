@@ -19,27 +19,27 @@
 <!-- `data-ui-content-status` is what the body keeps in sight while it hides its content (styles/shared/covered.css). -->
 <template>
 	<div
-		if:when="boundary.loading.value"
+		if="boundary.loading.value"
 		data-ui-content-status
 		bind:role="props.loading ? 'status' : undefined"
 	>
 		<render
-			if:when="props.loading"
+			if="props.loading"
 			snippet="props.loading"
 		/>
-		<Skeleton if:when="!props.loading" />
+		<Skeleton if="!props.loading" />
 	</div>
 	<div
-		if:when="boundary.error.value"
+		if="boundary.error.value"
 		data-ui-content-status
 	>
 		<render
-			if:when="props.error"
+			if="props.error"
 			snippet="props.error"
 			args="boundary.error.value!, props.content.retry"
 		/>
 		<Alert
-			if:when="!props.error"
+			if="!props.error"
 			color="danger"
 			bind:title="text.failed"
 		>

@@ -56,7 +56,7 @@
 		bind:data-empty="current.value === undefined ? '' : undefined"
 	>
 		<div
-			if:when="options.value.length > 0"
+			if="options.value.length > 0"
 			role="radiogroup"
 			bind:aria-label="swatchesLabel ?? text.swatches"
 			bind:class="['ui-color-input__swatches', theme.ui.swatches]"
@@ -92,7 +92,7 @@
 				<span bind:class="['ui-color-input__value', theme.ui.value]">{shown.value}</span>
 			</label>
 			<button
-				if:when="clearable && current.value !== undefined"
+				if="clearable && current.value !== undefined"
 				type="button"
 				bind:aria-label="clearLabel ?? text.clear"
 				bind:aria-controls="control.id.value"
@@ -104,7 +104,7 @@
 			</button>
 		</div>
 		<input
-			if:when="submitName.value"
+			if="submitName.value"
 			type="hidden"
 			bind:name="submitName.value"
 			bind:value="current.value ?? ''"

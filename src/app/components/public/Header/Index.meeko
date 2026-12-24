@@ -105,20 +105,20 @@
 	>
 		<div bind:class="['ui-container', `ui-container--width-${width ?? '2xl'}`, `ui-container--gutter-${gutter}`, 'ui-header__bar', theme.ui.bar]">
 			<render
-				if:when="snippets.brand"
+				if="snippets.brand"
 				snippet="snippets.brand"
 			/>
 			<Brand
-				if:when="!snippets.brand && brand"
+				if="!snippets.brand && brand"
 				bind:brand="brand!"
 			/>
 			<render
-				if:when="snippets.nav"
+				if="snippets.nav"
 				snippet="snippets.nav"
 			/>
 			<nav
 				ref:nav
-				if:when="!snippets.nav && items?.length"
+				if="!snippets.nav && items?.length"
 				bind:aria-label="label ?? text.label"
 				bind:class="['ui-header__nav ui-scroll-fade-x', theme.ui.nav]"
 			>
@@ -131,26 +131,26 @@
 					bind:current="isCurrentLink(item, current) ? 'page' : undefined"
 					bind:class="['ui-header__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					><render
-						if:when="snippets.icon && item.icon"
+						if="snippets.icon && item.icon"
 						snippet="snippets.icon"
 						args="item, false"
 					/><Icon
-						if:when="!snippets.icon && item.icon"
+						if="!snippets.icon && item.icon"
 						bind:path="item.icon!"
 					/>{item.label}</ItemLink
 				>
 			</nav>
 			<div
-				if:when="snippets.actions || items?.length || snippets.menu"
+				if="snippets.actions || items?.length || snippets.menu"
 				bind:class="['ui-header__actions', theme.ui.actions]"
 			>
 				<render
-					if:when="snippets.actions"
+					if="snippets.actions"
 					snippet="snippets.actions"
 				/>
 				<button
 					ref:toggle
-					if:when="items?.length || snippets.menu"
+					if="items?.length || snippets.menu"
 					type="button"
 					bind:popovertarget="drawer() ? undefined : id + '-menu'"
 					bind:command="drawer() ? 'show-modal' : undefined"
@@ -166,7 +166,7 @@
 		</div>
 		<div
 			ref:panel
-			if:when="!drawer() && (items?.length || snippets.menu)"
+			if="!drawer() && (items?.length || snippets.menu)"
 			popover="auto"
 			bind:id="id + '-menu'"
 			bind:class="['ui-header__menu', custom() ?? 'ui-surface-raised', theme.ui.menu]"
@@ -179,13 +179,13 @@
 				bind:ui="theme.ui"
 			>
 				<snippet
-					if:when="snippets.menu"
+					if="snippets.menu"
 					name="menu"
 				>
 					<render snippet="snippets.menu" />
 				</snippet>
 				<snippet
-					if:when="snippets.icon"
+					if="snippets.icon"
 					name="icon"
 					params="item, menu"
 				>
@@ -197,7 +197,7 @@
 			</HeaderMenu>
 		</div>
 		<Drawer
-			if:when="drawer() && (items?.length || snippets.menu)"
+			if="drawer() && (items?.length || snippets.menu)"
 			model="open"
 			bind:side="menuSide"
 			bind:id="id + '-menu'"
@@ -214,13 +214,13 @@
 				bind:ui="theme.ui"
 			>
 				<snippet
-					if:when="snippets.menu"
+					if="snippets.menu"
 					name="menu"
 				>
 					<render snippet="snippets.menu" />
 				</snippet>
 				<snippet
-					if:when="snippets.icon"
+					if="snippets.icon"
 					name="icon"
 					params="item, menu"
 				>

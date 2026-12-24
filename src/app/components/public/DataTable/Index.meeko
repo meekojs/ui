@@ -289,11 +289,11 @@
 		bind:data-loading="props.loading ? '' : undefined"
 	>
 		<div
-			if:when="hasToolbar.value"
+			if="hasToolbar.value"
 			bind:class="['ui-data-table__toolbar', theme.ui.toolbar]"
 		>
 			<Input
-				if:when="props.filterable"
+				if="props.filterable"
 				type="search"
 				autocomplete="off"
 				model="draft"
@@ -302,15 +302,15 @@
 				bind:placeholder="props.filterPlaceholder ?? text.filterPlaceholder"
 			/>
 			<div
-				if:when="snippets.toolbar || hideableColumns.value.length > 0"
+				if="snippets.toolbar || hideableColumns.value.length > 0"
 				bind:class="['ui-data-table__tools', theme.ui.tools]"
 			>
 				<render
-					if:when="snippets.toolbar"
+					if="snippets.toolbar"
 					snippet="snippets.toolbar"
 				/>
 				<Popover
-					if:when="hideableColumns.value.length > 0"
+					if="hideableColumns.value.length > 0"
 					role="dialog"
 					placement="bottom-end"
 					bind:offset="4"
@@ -378,18 +378,18 @@
 					on:click="() => cycleSort(column)"
 				>
 					<render
-						if:when="columnHeader(column)"
+						if="columnHeader(column)"
 						snippet="columnHeader(column)"
 						args="userColumn(column)"
 					/>
 					<render
-						if:when="!columnHeader(column) && snippets.header"
+						if="!columnHeader(column) && snippets.header"
 						snippet="snippets.header"
 						args="userColumn(column)"
 					/>
-					<template if:when="!columnHeader(column) && !snippets.header">{column.label}</template>
+					<template if="!columnHeader(column) && !snippets.header">{column.label}</template>
 					<Icon
-						if:when="sortable(column)"
+						if="sortable(column)"
 						bind:path="sortIcon(column)"
 						bind:class="part('ui-data-table__sort-icon', theme.ui.sortIcon)"
 					/>
@@ -400,19 +400,19 @@
 				params="row, column, _value, index"
 			>
 				<render
-					if:when="columnCell(column)"
+					if="columnCell(column)"
 					snippet="columnCell(column)"
 					args="typed(row), cellValue(row, column)"
 				/>
 				<render
-					if:when="!columnCell(column) && snippets.cell"
+					if="!columnCell(column) && snippets.cell"
 					snippet="snippets.cell"
 					args="typed(row), userColumn(column), cellValue(row, column), index"
 				/>
-				<span if:when="!columnCell(column) && !snippets.cell">{dataTableText(row, original(column))}</span>
+				<span if="!columnCell(column) && !snippets.cell">{dataTableText(row, original(column))}</span>
 			</snippet>
 			<snippet
-				if:when="props.selectable"
+				if="props.selectable"
 				name="headerStart"
 			>
 				<Checkbox
@@ -428,7 +428,7 @@
 				/>
 			</snippet>
 			<snippet
-				if:when="props.selectable"
+				if="props.selectable"
 				name="rowStart"
 				params="row"
 			>
@@ -442,13 +442,13 @@
 				/>
 			</snippet>
 			<snippet
-				if:when="snippets.actions"
+				if="snippets.actions"
 				name="headerEnd"
 			>
 				<span class="ui-sr-only">{props.actionsLabel ?? text.actions}</span>
 			</snippet>
 			<snippet
-				if:when="snippets.actions"
+				if="snippets.actions"
 				name="rowEnd"
 				params="row, index"
 			>
@@ -459,47 +459,47 @@
 			</snippet>
 			<snippet name="empty">
 				<div
-					if:when="waiting.value"
+					if="waiting.value"
 					role="status"
 				>
 					<span class="ui-sr-only">{loadingText}</span>
 					<render
-						if:when="snippets.loading"
+						if="snippets.loading"
 						snippet="snippets.loading"
 					/>
 					<div
-						if:when="!snippets.loading"
+						if="!snippets.loading"
 						aria-hidden="true"
 					>
 						<Skeleton bind:lines="SKELETON_ROWS" />
 					</div>
 				</div>
 				<render
-					if:when="!waiting.value && snippets.empty"
+					if="!waiting.value && snippets.empty"
 					snippet="snippets.empty"
 				/>
-				<span if:when="!waiting.value && !snippets.empty">{emptyText.value ?? messages.table.empty}</span>
+				<span if="!waiting.value && !snippets.empty">{emptyText.value ?? messages.table.empty}</span>
 			</snippet>
 			<snippet
-				if:when="snippets.caption"
+				if="snippets.caption"
 				name="caption"
 			>
 				<render snippet="snippets.caption" />
 			</snippet>
 		</Table>
 		<div
-			if:when="props.paginate !== false || (props.selectable && selected.value.length > 0)"
+			if="props.paginate !== false || (props.selectable && selected.value.length > 0)"
 			bind:class="['ui-data-table__footer', theme.ui.footer]"
 		>
 			<p
-				if:when="props.selectable"
+				if="props.selectable"
 				role="status"
 				bind:class="['ui-data-table__selection', theme.ui.selection]"
 			>
 				{selection.value}
 			</p>
 			<Pagination
-				if:when="props.paginate !== false"
+				if="props.paginate !== false"
 				model:page="page"
 				bind:total="total.value"
 				bind:pageSize="size.value"

@@ -191,7 +191,7 @@
 		on:submit="submit"
 	>
 		<div
-			if:when="showProgress.value"
+			if="showProgress.value"
 			bind:class="['ui-questionnaire__progress', theme.ui.progress]"
 		>
 			<p
@@ -225,21 +225,21 @@
 			>
 				{entry.item.title}
 				<span
-					if:when="!entry.item.required"
+					if="!entry.item.required"
 					bind:class="['ui-questionnaire__optional', theme.ui.optional]"
 				>
 					({text.optional})
 				</span>
 			</component>
 			<p
-				if:when="entry.item.description"
+				if="entry.item.description"
 				bind:id="entry.base + '-description'"
 				bind:class="['ui-questionnaire__description', theme.ui.description]"
 			>
 				{entry.item.description}
 			</p>
 			<RadioGroup
-				if:when="entry.item.type === 'single'"
+				if="entry.item.type === 'single'"
 				bind:legend="entry.item.title"
 				bind:options="entry.choices"
 				bind:name="entry.item.name"
@@ -251,7 +251,7 @@
 				on:update:modelValue="(value) => setAnswer(entry.item.name, value)"
 			/>
 			<fieldset
-				if:when="entry.item.type === 'multiple'"
+				if="entry.item.type === 'multiple'"
 				bind:aria-describedby="describedBy(entry.base, entry.item)"
 				bind:class="['ui-questionnaire__options', theme.ui.options]"
 			>
@@ -271,7 +271,7 @@
 				/>
 			</fieldset>
 			<Field
-				if:when="entry.item.type === 'text'"
+				if="entry.item.type === 'text'"
 				bind:id="entry.base + '-field'"
 				bind:label="entry.item.title"
 				bind:required="entry.item.required"
@@ -283,7 +283,7 @@
 					params="controlId, controlDescribedBy"
 				>
 					<Textarea
-						if:when="entry.item.multiline"
+						if="entry.item.multiline"
 						bind:id="controlId"
 						bind:name="entry.item.name"
 						bind:required="entry.item.required"
@@ -295,7 +295,7 @@
 						on:update:modelValue="(value) => setAnswer(entry.item.name, value)"
 					/>
 					<Input
-						if:when="!entry.item.multiline"
+						if="!entry.item.multiline"
 						bind:id="controlId"
 						bind:type="entry.item.inputType ?? 'text'"
 						bind:name="entry.item.name"
@@ -310,7 +310,7 @@
 				</snippet>
 			</Field>
 			<p
-				if:when="entry.item.type !== 'text' && errors.value[entry.item.name]"
+				if="entry.item.type !== 'text' && errors.value[entry.item.name]"
 				role="alert"
 				bind:id="entry.base + '-error'"
 				bind:class="['ui-questionnaire__error', theme.ui.error]"
@@ -319,7 +319,7 @@
 			</p>
 		</section>
 		<section
-			if:when="ready.value && summary && inSummary.value"
+			if="ready.value && summary && inSummary.value"
 			data-questionnaire-summary
 			bind:class="['ui-questionnaire__summary', theme.ui.summary]"
 		>
@@ -357,7 +357,7 @@
 		</section>
 		<div bind:class="['ui-questionnaire__actions', theme.ui.actions]">
 			<Button
-				if:when="ready.value && at.value > 0"
+				if="ready.value && at.value > 0"
 				variant="outline"
 				color="neutral"
 				on:click="previous"
@@ -366,7 +366,7 @@
 			</Button>
 			<div bind:class="['ui-questionnaire__end', theme.ui.end]">
 				<Button
-					if:when="canSkip.value"
+					if="canSkip.value"
 					variant="ghost"
 					color="neutral"
 					on:click="skip"

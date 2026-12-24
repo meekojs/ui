@@ -44,7 +44,7 @@
 		>
 			{props.label}
 			<span
-				if:when="props.required"
+				if="props.required"
 				aria-hidden="true"
 			>
 				*
@@ -56,14 +56,14 @@
 				args="id.value, describedBy.value, Boolean(error.value)"
 			/>
 			<p
-				if:when="props.description && !error.value"
+				if="props.description && !error.value"
 				bind:id="id.value + '-description'"
 				bind:class="['ui-field__description ui-field-help', theme.ui.description]"
 			>
 				{props.description}
 			</p>
 			<p
-				if:when="error.value"
+				if="error.value"
 				role="alert"
 				bind:id="id.value + '-error'"
 				bind:class="['ui-field__error ui-field-error ui-tone-danger', theme.ui.error]"
@@ -71,19 +71,19 @@
 				{error.value}
 			</p>
 			<div
-				if:when="props.hint || props.counter !== undefined"
+				if="props.hint || props.counter !== undefined"
 				data-meeko-field-meta
 				bind:class="['ui-field__meta', theme.ui.meta]"
 			>
 				<p
-					if:when="props.hint"
+					if="props.hint"
 					bind:id="id.value + '-hint'"
 					bind:class="['ui-field__hint ui-field-help', theme.ui.hint]"
 				>
 					{props.hint}
 				</p>
 				<p
-					if:when="props.counter !== undefined"
+					if="props.counter !== undefined"
 					bind:id="id.value + '-counter'"
 					bind:class="['ui-field__counter ui-field-help', theme.ui.counter]"
 				>

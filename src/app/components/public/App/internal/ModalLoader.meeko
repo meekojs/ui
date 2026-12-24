@@ -72,6 +72,6 @@
 		bind:aria-label="text.loading"
 		bind:class="modalClass + ' ui-modal--size-md ui-surface-raised'"
 	>
-		<ModalSpinner if:when="open.value" />
+		<ModalSpinner if="open.value" />
 	</dialog>
 </template>

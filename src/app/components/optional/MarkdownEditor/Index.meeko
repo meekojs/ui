@@ -126,7 +126,7 @@
 				>{props.label}</span
 			>
 			<div
-				if:when="snippets.tools"
+				if="snippets.tools"
 				bind:class="['ui-markdown-editor__tools', theme.ui.tools]"
 			>
 				<render snippet="snippets.tools" />
@@ -153,14 +153,14 @@
 			</div>
 		</div>
 		<p
-			if:when="state.value === 'unsafe' || state.value === 'failed'"
+			if="state.value === 'unsafe' || state.value === 'failed'"
 			role="status"
 			bind:class="['ui-markdown-editor__notice ui-tone-warning', theme.ui.notice]"
 			>{state.value === 'unsafe' ? messages.unsafe : messages.failed}</p
 		>
 		<div bind:class="['ui-markdown-editor__surface', theme.ui.surface]">
 			<div
-				if:when="mode.value === 'visual' && state.value === 'loading'"
+				if="mode.value === 'visual' && state.value === 'loading'"
 				role="status"
 				bind:class="['ui-markdown-editor__marker', theme.ui.marker]"
 			>
@@ -180,7 +180,7 @@
 				on:focusout="flush"
 			/>
 			<textarea
-				if:when="mode.value === 'code'"
+				if="mode.value === 'code'"
 				spellcheck="false"
 				autocapitalize="off"
 				model="value"

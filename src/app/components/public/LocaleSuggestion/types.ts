@@ -14,7 +14,7 @@ import type { UILocaleItem } from '../LocaleSwitcher/types'
  * @since 1.8.0
  * @example
  * ```html
- * <UILocaleSuggestion if:when="suggestion.value" bind:items="items" bind:suggested="suggestion.value" on:stay="stay" />
+ * <UILocaleSuggestion if="suggestion.value" bind:items="items" bind:suggested="suggestion.value" on:stay="stay" />
  * ```
  */
 export type UILocaleSuggestionProps = UIPartProps<

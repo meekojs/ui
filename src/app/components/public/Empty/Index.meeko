@@ -33,23 +33,23 @@
 	>
 		<p bind:class="['ui-empty__title', theme.ui.title]">
 			<render
-				if:when="snippets.title"
+				if="snippets.title"
 				snippet="snippets.title"
 			/>
-			<template if:when="!snippets.title">{props.title ?? text.empty}</template>
+			<template if="!snippets.title">{props.title ?? text.empty}</template>
 		</p>
 		<p
-			if:when="props.description"
+			if="props.description"
 			bind:class="['ui-empty__description', theme.ui.description]"
 		>
 			{props.description}
 		</p>
 		<render
-			if:when="snippets.default"
+			if="snippets.default"
 			snippet="snippets.default"
 		/>
 		<div
-			if:when="snippets.actions"
+			if="snippets.actions"
 			bind:class="['ui-empty__actions', theme.ui.actions]"
 		>
 			<render snippet="snippets.actions" />

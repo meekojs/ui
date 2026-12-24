@@ -96,7 +96,7 @@
 </script>
 
 <template><form
-		if:when="mode.value === 'cycle'"
+		if="mode.value === 'cycle'"
 		method="post"
 		action="/_meeko/theme"
 		data-meeko-theme-toggle="cycle"
@@ -123,16 +123,16 @@
 				bind:data-meeko-theme-icon="item.icon"
 				bind:class="classes.value.icon"
 				><render
-					if:when="named[item.name]"
+					if="named[item.name]"
 					snippet="named[item.name]"
 				/><Icon
-					if:when="iconOf(item.name)"
+					if="iconOf(item.name)"
 					bind:path="iconOf(item.name) ?? ''"
-				/><template if:when="!named[item.name] && !iconOf(item.name)">{item.label}</template></span
+				/><template if="!named[item.name] && !iconOf(item.name)">{item.label}</template></span
 			></button
 		></form
 	><form
-		if:when="mode.value === 'select'"
+		if="mode.value === 'select'"
 		method="post"
 		action="/_meeko/theme"
 		data-meeko-theme-toggle="select"
@@ -162,12 +162,12 @@
 				bind:data-meeko-theme-option="item.name"
 				bind:class="classes.value.button"
 				><render
-					if:when="named[item.name]"
+					if="named[item.name]"
 					snippet="named[item.name]"
 				/><Icon
-					if:when="iconOf(item.name)"
+					if="iconOf(item.name)"
 					bind:path="iconOf(item.name) ?? ''"
-				/><template if:when="!named[item.name] && !iconOf(item.name)">{item.label}</template></button
+				/><template if="!named[item.name] && !iconOf(item.name)">{item.label}</template></button
 			></div
 		></form
 	></template>

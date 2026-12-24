@@ -19,7 +19,7 @@
 
 <template>
 	<nav
-		if:when="props.items.length"
+		if="props.items.length"
 		bind:class="['ui-component ui-breadcrumb', theme.ui.base, theme.class]"
 		bind:aria-label="props.label ?? text.label"
 	>
@@ -32,14 +32,14 @@
 				bind:class="['ui-breadcrumb__item', theme.ui.item]"
 			>
 				<ItemLink
-					if:when="hasTarget(item) && !isCurrent(item, index)"
+					if="hasTarget(item) && !isCurrent(item, index)"
 					bind:class="['ui-breadcrumb__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					bind:link="linkTarget(item as UINavigationLink)"
 				>
 					{item.label}
 				</ItemLink>
 				<span
-					if:when="!hasTarget(item) || isCurrent(item, index)"
+					if="!hasTarget(item) || isCurrent(item, index)"
 					bind:aria-current="isCurrent(item, index) ? 'page' : undefined"
 					bind:class="['ui-breadcrumb__current', theme.ui.current]"
 				>

@@ -632,7 +632,7 @@ export function createPopover(props: UIPopoverProps, open: Signal<boolean>, id: 
 					() => delays(false),
 				)
 				// The browser takes the delay of the trigger before `pointerover` is dispatched: a trigger replaced
-				// under the same `id` (an `if:when` in the anchor snippet) needs its delays before the pointer comes,
+				// under the same `id` (an `if` in the anchor snippet) needs its delays before the pointer comes,
 				// not when it is reached. Its siblings change together, so watching the parent is enough.
 				const parent = target.parentNode
 				if (parent && typeof MutationObserver !== 'undefined') {
@@ -690,7 +690,7 @@ export function createPopover(props: UIPopoverProps, open: Signal<boolean>, id: 
 			})
 		}
 		triggerElement()
-		// A trigger replaced under the same `id` (an `if:when` in the anchor snippet) is found when it is reached.
+		// A trigger replaced under the same `id` (an `if` in the anchor snippet) is found when it is reached.
 		const reached = (): void => {
 			if (!anchor?.isConnected) triggerElement()
 		}

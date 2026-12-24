@@ -23,11 +23,11 @@
 
 <template>
 	<div
-		if:when="props.post.author || date() || props.post.readingMinutes"
+		if="props.post.author || date() || props.post.readingMinutes"
 		bind:class="['ui-blog-meta', props.meta]"
 	>
 		<span
-			if:when="props.post.author"
+			if="props.post.author"
 			bind:class="['ui-blog-meta__author', props.author]"
 		>
 			<Avatar
@@ -38,18 +38,18 @@
 				bind:src="props.post.author?.image"
 			/>
 			<ItemLink
-				if:when="linked()"
+				if="linked()"
 				class="ui-blog-link ui-focus-ring"
 				bind:link="linkTarget(props.post.author as Parameters<typeof linkTarget>[0])"
 				>{props.post.author?.name}</ItemLink
 			>
-			<template if:when="!linked()">{props.post.author?.name}</template>
+			<template if="!linked()">{props.post.author?.name}</template>
 		</span>
 		<time
-			if:when="date()"
+			if="date()"
 			bind:datetime="props.post.date"
 			>{date()}</time
 		>
-		<span if:when="props.post.readingMinutes">{fillMessage(text.blog.readingTime, { minutes: String(props.post.readingMinutes) })}</span>
+		<span if="props.post.readingMinutes">{fillMessage(text.blog.readingTime, { minutes: String(props.post.readingMinutes) })}</span>
 	</div>
 </template>

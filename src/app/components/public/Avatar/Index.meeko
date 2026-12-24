@@ -48,15 +48,15 @@
 		bind:aria-hidden="props.decorative ? 'true' : undefined"
 		><img
 			ref:image
-			if:when="showImage.value"
+			if="showImage.value"
 			bind:src="props.src"
 			bind:alt="props.decorative ? '' : (accessibleName.value ?? '')"
 			bind:class="['ui-avatar__image', theme.ui.image]"
-			on:error="fail" /><template if:when="!showImage.value && initials.value">{initials.value}</template
+			on:error="fail" /><template if="!showImage.value && initials.value">{initials.value}</template
 		><render
-			if:when="showFallback.value"
+			if="showFallback.value"
 			snippet="snippets.fallback" /><svg
-			if:when="showGlyph.value"
+			if="showGlyph.value"
 			viewBox="0 0 16 16"
 			aria-hidden="true"
 			bind:class="['ui-icon ui-avatar__glyph', theme.ui.glyph]"

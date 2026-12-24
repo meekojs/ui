@@ -17,7 +17,7 @@
 
 <template>
 	<ul
-		if:when="props.tags?.length"
+		if="props.tags?.length"
 		bind:aria-label="text.tags"
 		bind:class="['ui-blog-tags', props.class]"
 	>
@@ -27,13 +27,13 @@
 			each:key="tag.label"
 		>
 			<ItemLink
-				if:when="linked(tag)"
+				if="linked(tag)"
 				class="ui-blog-link ui-focus-ring"
 				bind:link="linkTarget(tag as UILinkTarget)"
 			>
 				<Badge>{tag.label}</Badge>
 			</ItemLink>
-			<Badge if:when="!linked(tag)">{tag.label}</Badge>
+			<Badge if="!linked(tag)">{tag.label}</Badge>
 		</li>
 	</ul>
 </template>

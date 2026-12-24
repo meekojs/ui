@@ -109,7 +109,7 @@
 			on:choose="choose"
 		>
 			<snippet
-				if:when="snippets.icon"
+				if="snippets.icon"
 				name="icon"
 				params="item"
 			>
@@ -134,18 +134,18 @@
 					>{item.label}</h3
 				>
 				<p
-					if:when="item.description"
+					if="item.description"
 					bind:class="['ui-settings-modal__panel-description', theme.ui.panelDescription]"
 				>
 					{item.description}
 				</p>
 			</div>
 			<render
-				if:when="contents['section-' + item.value]"
+				if="contents['section-' + item.value]"
 				snippet="contents['section-' + item.value]"
 			/>
 			<render
-				if:when="!contents['section-' + item.value] && snippets.section"
+				if="!contents['section-' + item.value] && snippets.section"
 				snippet="snippets.section"
 				args="item"
 			/>

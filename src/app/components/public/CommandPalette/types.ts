@@ -16,7 +16,7 @@ export type CommandPaletteStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'una
  * @since 1.8.0
  * @example
  * ```html
- * <snippet name="item" params="item, state"><strong if:when="state.depth === 0">{item.title}</strong></snippet>
+ * <snippet name="item" params="item, state"><strong if="state.depth === 0">{item.title}</strong></snippet>
  * ```
  */
 export interface CommandPaletteItemState {

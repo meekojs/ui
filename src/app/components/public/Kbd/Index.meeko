@@ -19,19 +19,19 @@
 </script>
 
 <template><kbd bind:class="['ui-component ui-kbd', `ui-kbd--size-${props.size ?? theme.defaults?.size ?? 'md'}`, combo.value && 'ui-kbd--combo', theme.ui.base, theme.class]"
-		><template if:when="combo.value"
+		><template if="combo.value"
 			><template
 				each:of="keys.value"
 				each:as="entry"
 				each:key="entry.index"
 				><span
-					if:when="entry.index > 0"
+					if="entry.index > 0"
 					aria-hidden="true"
 					bind:class="['ui-kbd__separator', theme.ui.separator]"
 					>{props.separator ?? '+'}</span
 				><kbd bind:class="['ui-kbd__key', theme.ui.key]">{entry.key}</kbd></template
 			></template
 		><render
-			if:when="!combo.value && snippets.default"
+			if="!combo.value && snippets.default"
 			snippet="snippets.default"
 	/></kbd></template>

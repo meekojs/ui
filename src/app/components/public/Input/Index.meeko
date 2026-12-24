@@ -48,7 +48,7 @@
 </script>
 
 <template><input
-		if:when="!revealable.value"
+		if="!revealable.value"
 		model="control.value.value"
 		bind:spellcheck="spellcheck === undefined ? undefined : String(spellcheck)"
 		bind:type="type"
@@ -59,7 +59,7 @@
 		bind:class="inputClass.value"
 		bind="rest"
 	/><span
-		if:when="revealable.value"
+		if="revealable.value"
 		bind:class="boxClass.value"
 		><input
 			model="control.value.value"

@@ -83,10 +83,10 @@
 					on:keydown="select.keydown"
 					on:keyup="select.keyup"
 					><span
-						if:when="select.chosen.value"
+						if="select.chosen.value"
 						data-meeko-select-value
 						bind:class="['ui-select__value ui-listbox__value', theme.ui.value]"
-						><template if:when="snippets.value"
+						><template if="snippets.value"
 							><span
 								each:of="select.selectedEntries.value"
 								each:as="entry"
@@ -95,9 +95,9 @@
 								><render
 									snippet="snippets.value"
 									args="entry.option" /></span></template
-						><template if:when="!snippets.value">{select.label.value}</template></span
+						><template if="!snippets.value">{select.label.value}</template></span
 					><span
-						if:when="!select.chosen.value"
+						if="!select.chosen.value"
 						data-meeko-select-placeholder
 						bind:class="['ui-select__placeholder ui-listbox__placeholder', theme.ui.placeholder]"
 						>{props.placeholder ?? ''}</span
@@ -117,7 +117,7 @@
 				on:mousedown="select.keepFocus"
 				on:click="select.optionClick"
 				on:pointermove="select.optionHover"
-				><template if:when="select.rendered.value"
+				><template if="select.rendered.value"
 					><div
 						each:of="select.groups.value"
 						each:as="group"
@@ -127,16 +127,16 @@
 						bind:role="group.name === undefined ? 'presentation' : 'group'"
 						bind:aria-labelledby="group.id"
 						><div
-							if:when="group.name !== undefined"
+							if="group.name !== undefined"
 							role="presentation"
 							data-meeko-select-group-label
 							bind:class="['ui-select__group-label ui-listbox__group-label', theme.ui.groupLabel]"
 							bind:id="group.id"
 							><render
-								if:when="snippets.group"
+								if="snippets.group"
 								snippet="snippets.group"
 								args="group.name ?? ''"
-							/><template if:when="!snippets.group">{group.name}</template></div
+							/><template if="!snippets.group">{group.name}</template></div
 						><div
 							each:of="group.entries"
 							each:as="entry"
@@ -145,16 +145,16 @@
 							bind:class="['ui-select__option ui-listbox__option', theme.ui.option]"
 							bind="select.listOption(entry)"
 							><render
-								if:when="snippets.option"
+								if="snippets.option"
 								snippet="snippets.option"
-								args="entry.option, select.stateOf(entry)" /><template if:when="!snippets.option">{entry.label}</template
+								args="entry.option, select.stateOf(entry)" /><template if="!snippets.option">{entry.label}</template
 							><Icon
-								if:when="select.isSelected(entry)"
+								if="select.isSelected(entry)"
 								size="sm"
 								bind:path="icons.check"
 								bind:class="['ui-select__indicator ui-listbox__indicator', theme.ui.indicator].filter(Boolean).join(' ')" /></div></div
 					><div
-						if:when="!select.entries.value.length"
+						if="!select.entries.value.length"
 						role="presentation"
 						data-meeko-select-empty
 						bind:class="['ui-select__empty ui-listbox__note', theme.ui.empty]"
@@ -163,7 +163,7 @@
 				></div
 			></Popover
 		><button
-			if:when="select.showClear.value"
+			if="select.showClear.value"
 			type="button"
 			data-meeko-select-clear
 			bind:class="['ui-select__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
@@ -180,7 +180,7 @@
 			bind:value="value"
 			bind:disabled="props.disabled"
 		/><input
-			if:when="props.required"
+			if="props.required"
 			type="text"
 			hidden
 			required
@@ -191,7 +191,7 @@
 			bind:disabled="props.disabled"
 			on:invalid="select.reportInvalid"
 		/><p
-			if:when="select.requiredError.value"
+			if="select.requiredError.value"
 			role="alert"
 			data-meeko-select-error
 			bind:id="select.requiredId"

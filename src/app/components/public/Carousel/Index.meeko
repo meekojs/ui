@@ -218,7 +218,7 @@
 			bind:class="['ui-carousel__viewport ui-focus-ring', theme.ui.viewport]"
 			on:keydown="keydown"
 		>
-			<template if:when="items !== undefined">
+			<template if="items !== undefined">
 				<div
 					each:of="entries.value"
 					each:as="entry"
@@ -229,23 +229,23 @@
 					bind:class="['ui-carousel__slide', theme.ui.slide]"
 				>
 					<render
-						if:when="snippets.item"
+						if="snippets.item"
 						snippet="snippets.item"
 						args="entry.item, entry.index"
 					/>
 				</div>
 			</template>
 			<render
-				if:when="items === undefined && snippets.default"
+				if="items === undefined && snippets.default"
 				snippet="snippets.default"
 			/>
 		</div>
 		<div
-			if:when="(buttons || indicators) && navigable.value"
+			if="(buttons || indicators) && navigable.value"
 			bind:class="['ui-carousel__controls', theme.ui.controls]"
 		>
 			<IconButton
-				if:when="buttons"
+				if="buttons"
 				data-carousel-button="previous"
 				variant="outline"
 				size="sm"
@@ -258,7 +258,7 @@
 				on:click="() => move(-1)"
 			/>
 			<div
-				if:when="indicators"
+				if="indicators"
 				role="group"
 				bind:aria-label="text.indicators"
 				bind:class="['ui-carousel__indicators', !ready.value && 'ui-carousel__indicators--waiting', theme.ui.indicators]"
@@ -274,14 +274,14 @@
 					on:click="() => goTo(slide)"
 				>
 					<render
-						if:when="snippets.indicator"
+						if="snippets.indicator"
 						snippet="snippets.indicator"
 						args="itemAt(slide), slide, state.value.current === slide"
 					/>
 				</button>
 			</div>
 			<IconButton
-				if:when="buttons"
+				if="buttons"
 				data-carousel-button="next"
 				variant="outline"
 				size="sm"

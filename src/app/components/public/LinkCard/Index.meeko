@@ -57,18 +57,18 @@
 	>
 		<strong bind:class="['ui-link-card__title', paint().content, theme.ui.title]">{title}</strong>
 		<span
-			if:when="newTab.value"
+			if="newTab.value"
 			class="ui-sr-only"
 			>{notice}</span
 		>
 		<span
-			if:when="description"
+			if="description"
 			bind:class="['ui-link-card__description', paint().content, theme.ui.description]"
 		>
 			{description}
 		</span>
 		<div
-			if:when="snippets.default"
+			if="snippets.default"
 			bind:class="['ui-link-card__content', paint().content, theme.ui.content]"
 		>
 			<render snippet="snippets.default" />

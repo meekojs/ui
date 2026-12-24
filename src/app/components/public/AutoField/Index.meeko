@@ -47,7 +47,7 @@
 			params="_id, describedBy"
 		>
 			<Input
-				if:when="chosen.value === 'input'"
+				if="chosen.value === 'input'"
 				bind:autocomplete="autocomplete"
 				bind:field="text()"
 				bind:type="type"
@@ -57,7 +57,7 @@
 				bind:required="required"
 			/>
 			<Textarea
-				if:when="chosen.value === 'textarea'"
+				if="chosen.value === 'textarea'"
 				bind:autocomplete="autocomplete"
 				bind:field="text()"
 				bind:placeholder="placeholder"
@@ -66,7 +66,7 @@
 				bind:required="required"
 			/>
 			<NumberInput
-				if:when="chosen.value === 'number'"
+				if="chosen.value === 'number'"
 				bind:autocomplete="autocomplete"
 				bind:field="count()"
 				bind:placeholder="placeholder"
@@ -75,7 +75,7 @@
 				bind:required="required"
 			/>
 			<Checkbox
-				if:when="chosen.value === 'checkbox'"
+				if="chosen.value === 'checkbox'"
 				hideLabel
 				bind:field="flag()"
 				bind:label="label"
@@ -84,7 +84,7 @@
 				bind:required="required"
 			/>
 			<Switch
-				if:when="chosen.value === 'switch'"
+				if="chosen.value === 'switch'"
 				hideLabel
 				bind:field="flag()"
 				bind:label="label"
@@ -93,7 +93,7 @@
 				bind:required="required"
 			/>
 			<Select
-				if:when="chosen.value === 'select'"
+				if="chosen.value === 'select'"
 				bind:field="field"
 				bind:options="options ?? []"
 				bind:placeholder="placeholder"
@@ -102,7 +102,7 @@
 				bind:required="required"
 			/>
 			<DatePicker
-				if:when="chosen.value === 'date'"
+				if="chosen.value === 'date'"
 				bind:field="text()"
 				bind:disabled="disabled"
 				bind:describedBy="describedBy"
