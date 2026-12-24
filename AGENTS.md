@@ -118,6 +118,7 @@ Los componentes pintan sus iconos con `shared/Icon.meeko` y el nombre: `<Icon na
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
 - Las que abren también Firefox y WebKit se reparten como las demás, y cada fragmento de la CI los instala sólo si le toca alguna; en local se omiten los que falten.
 - Las que recorren páginas de ejemplo usan `tests/fixtures/site/`, una web propia con una página por componente. `startDemo` (`tests/helpers/demo.mjs`) arranca una copia por prueba. Añade ahí sólo lo que la prueba necesite; sus textos van en español y sólo pasan por `app/locales/` si la prueba compara idiomas.
+- Lo que un control cambia bajo el puntero lo comprueba la tabla de `tests/hover-states.e2e.mjs`, contra su token: un control o una pieza compartida con estado nuevo lleva ahí su caso.
 - Las capturas de `color-visual.e2e.mjs` sólo se comparan en el Linux de la CI (`tests/helpers/visual-environment.mjs`). Si un cambio de aspecto es intencionado, descarga el artefacto `color-visual-*` de la ejecución fallida, revisa cada diferencia y sustituye la referencia por su `.actual.png`.
 
 ## Probar un cambio en la documentación antes de publicar
