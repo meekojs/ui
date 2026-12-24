@@ -1,0 +1,47 @@
+/*
+ * A button that opens something of its component: a popover, a menu of a bar, the command palette. It looks like a neutral
+ * control, without the classes of UIButton: what is inside it is of the app, and the rules of a button or of its group do
+ * not reach it. The owner says its padding and, if it needs to, sets `--_trigger-background`, `--_trigger-color`,
+ * `--_trigger-hover` (its background under the pointer) and `--_trigger-open`.
+ */
+@layer ui.pieces {
+	.ui-trigger {
+		display: inline-flex;
+		align-items: center;
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color;
+		transition-timing-function: ease;
+		cursor: pointer;
+		box-sizing: border-box;
+		border-width: var(--ui-border-width);
+		border-style: solid;
+		border-color: var(--ui-border-strong);
+		border-radius: var(--ui-radius-md);
+		background-color: var(--_trigger-background, var(--ui-control));
+		min-height: var(--ui-control-height-md);
+		color: var(--_trigger-color, var(--ui-foreground));
+		font-weight: var(--ui-control-font-weight);
+		font-size: var(--ui-control-font-size);
+		line-height: var(--ui-line-height-tight);
+		font-family: var(--ui-font-sans);
+		letter-spacing: var(--ui-tracking-snug);
+	}
+
+	@media (hover: hover) {
+		.ui-trigger:hover {
+			background-color: var(--_trigger-hover, var(--ui-control-hover));
+			color: var(--ui-foreground);
+		}
+	}
+
+	/* After the hover: an open one under the pointer keeps the background of open. */
+	.ui-trigger[aria-expanded='true'] {
+		background-color: var(--_trigger-open, var(--ui-control-hover));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-trigger {
+			transition: none;
+		}
+	}
+}

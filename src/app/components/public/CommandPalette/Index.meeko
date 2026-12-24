@@ -52,7 +52,7 @@
 <template><button
 		if="props.trigger !== false"
 		type="button"
-		bind:class="['ui-command-palette__trigger ui-focus-ring', theme.ui.trigger]"
+		bind:class="['ui-command-palette__trigger ui-trigger ui-focus-ring', theme.ui.trigger]"
 		bind:aria-label="props.label ?? text.label"
 		on:click="palette.show"
 		><render

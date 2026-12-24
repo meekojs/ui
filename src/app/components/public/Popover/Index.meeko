@@ -64,7 +64,7 @@
 	const hintClass = computed(() => popoverClasses('tooltip', hint.placement.value))
 
 	const contentClass = computed(() => [popoverClasses(popover.role.value, popover.placement.value, props.surface), { 'ui-popover--match-width': props.matchWidth === true, 'ui-pending': boundary.covered.value }, theme.ui.base, theme.class])
-	const triggerClass = computed(() => ['ui-popover__trigger ui-focus-ring', theme.ui.trigger])
+	const triggerClass = computed(() => ['ui-popover__trigger ui-trigger ui-focus-ring', theme.ui.trigger])
 	defineExpose({ show: popover.show, hide: popover.hide, toggle: popover.toggle })
 </script>
 
