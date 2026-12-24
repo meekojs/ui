@@ -56,6 +56,13 @@ for (const { title, template, expected } of [
 	})
 }
 
+test('the browser build keeps the selectors and the colors that the browser resolves, instead of guessing them by language or by the theme of the system', async (context) => {
+	const css = await builtCss(context, { 'meeko.config.mjs': "export default { modules: ['@meekojs/ui'], theme: true }", 'app/styles/main.css': '.own { color: light-dark(#111, #eee); }', 'app/pages/index.meeko': '<template><UIPagination bind:total="50" /></template>' })
+	assert.match(css, /\.ui-pagination__icon:dir\(rtl\)/)
+	assert.doesNotMatch(css, /:lang\(/)
+	assert.match(css, /light-dark\(/, 'what Meeko already excludes stays excluded')
+})
+
 test('the index of sheets keeps the line of each component in use, whose own @import brings what it needs', () => {
 	const index = "@import '../components/Badge/style.css';\n@import '../components/Button/style.css';\n@import '../components/Item/Group/style.css';\n"
 	assert.equal(usedSheets(index, new Set(['app/components/Button/Index', 'app/components/Item/Group/Index'])), "@import '../components/Button/style.css';\n@import '../components/Item/Group/style.css';\n")

@@ -210,3 +210,32 @@ test('a pressed button shrinks without losing a click on its edge, and not insid
 	assert.equal(await width('#grouped'), grouped.width, 'a button of a group keeps its width')
 	await page.mouse.up()
 })
+
+/** A command to copy whose text the app cuts, and a sentence that does not fit in one line of a phone. */
+const narrowPage = `<template>
+	<main style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px;">
+		<UIButton id="cut"><code style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">npm exec --yes --package=@example/tool@1.0.0 -- tool init my-app</code></UIButton>
+		<UIButton id="long">Continuar con la configuración avanzada ahora mismo</UIButton>
+		<div style="display: flex; width: 100%;"><p style="margin: 0;">Un párrafo que ocupa el resto de la fila</p><UIButton id="row">Guardar los cambios</UIButton></div>
+	</main>
+</template>
+`
+
+test('on a phone, a button fits in its container: the app can cut its text, a long one breaks and a row does not shrink it', { timeout: 120_000 }, async (context) => {
+	const { origin } = await createNativeApp(context, { 'app/pages/narrow.meeko': narrowPage, 'app/pages/narrow.route.ts': "import { definePage } from '@meekojs/meeko/framework'\nexport const route = definePage({ render: 'prerender' })\n" })
+	const browser = await launchBrowser()
+	context.after(() => browser.close())
+	const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+	await page.goto(`${origin}/narrow`, { waitUntil: 'networkidle' })
+	const lines = (selector) =>
+		page.locator(selector).evaluate((element) => {
+			const range = globalThis.document.createRange()
+			range.selectNodeContents(element)
+			return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+		})
+
+	assert.ok(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.document.documentElement.clientWidth), 'the page does not scroll sideways')
+	assert.ok(await page.locator('#cut code').evaluate((element) => element.scrollWidth > element.clientWidth), 'the command is cut')
+	assert.equal(await lines('#long'), 2, 'the long text breaks')
+	assert.equal(await lines('#row'), 1, 'the text beside the paragraph stays in one line')
+})
