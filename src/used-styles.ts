@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
+import { realFile } from './paths'
+
 /** Lo que este módulo lee de un módulo del grafo de Rolldown. */
 interface ModuleInfo {
 	readonly code: string | null
@@ -28,7 +30,7 @@ const nameable = /\.(?:meeko|[cm]?[jt]sx?|json|md)$/
 
 const slashes = (path: string): string => path.replaceAll('\\', '/')
 
-const filePath = (id: string): string => slashes(id.replace(/[?#].*$/, ''))
+const filePath = (id: string): string => realFile(id.replace(/[?#].*$/, ''))
 
 function readText(file: string): string | undefined {
 	try {
@@ -77,19 +79,19 @@ export interface UsedStylesOptions {
  * @returns `undefined` si el grafo no dice qué importa el registro: entonces la hoja se deja entera.
  */
 export async function usedFiles(graph: ModuleGraph, { root, entries, registry, packageFolders, warn }: UsedStylesOptions): Promise<UsedFiles | undefined> {
-	const folders = packageFolders.map(slashes)
+	const folders = packageFolders.map((folder) => `${realFile(folder).replace(/\/$/, '')}/`)
 	/** La ruta de un archivo de UI dentro de su carpeta (`app/components/public/Button/Index.meeko`). */
 	const packagePath = (file: string): string | undefined => {
 		const folder = folders.find((candidate) => file.startsWith(candidate))
 		return folder && file.slice(folder.length)
 	}
-	const registryFile = slashes(registry)
-	const registryIds = new Map((await graph.load({ id: registryFile, resolveDependencies: true }))?.dynamicallyImportedIds.map((id) => [filePath(id), id]))
+	const registryFile = realFile(registry)
+	const registryIds = new Map((await graph.load({ id: slashes(registry), resolveDependencies: true }))?.dynamicallyImportedIds.map((id) => [filePath(id), id]))
 	// The registry always imports every component: without them the graph is not to be trusted, and the sheet stays whole.
 	if (!registryIds.size) return undefined
 	const registered = new Map<string, string>()
 	for (const [, name, specifier] of (readText(registry) ?? '').matchAll(registryEntry)) {
-		const id = registryIds.get(slashes(resolve(dirname(registry), specifier)))
+		const id = registryIds.get(realFile(resolve(dirname(registry), specifier)))
 		if (id !== undefined) registered.set(name, id)
 	}
 	const named = new Set(registered.values())

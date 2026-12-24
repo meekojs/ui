@@ -2,8 +2,12 @@
 
 ## Sin publicar
 
-- **Limpieza interna, sin cambios de aspecto** ([#836](https://github.com/meekojs/meeko/issues/836)). Mientras `UIPagination` carga más, su botón lleva también `aria-busy`, como el de `UIButton`. Los dos módulos declaran la versión de Meeko que ya pedía el paquete, `>=2.1`.
 - **`api.json` lista `--ui-markdown-editor-height`,** la variable pública con la altura de `UIMarkdownEditor` ([#838](https://github.com/meekojs/meeko/issues/838)).
+
+## 3.0.1 — 2026-12-24
+
+- **`ui.tokens` y el recorte de estilos funcionan con cualquier ruta del proyecto.** Abierto por un nombre corto de Windows (`C:\Users\RUNNER~1`), `ui.tokens` no se aplicaba; así, o por un enlace, `meeko build` conservaba además las hojas de todos los componentes ([#811](https://github.com/meekojs/meeko/issues/811)).
+- **Limpieza interna, sin cambios de aspecto** ([#836](https://github.com/meekojs/meeko/issues/836)). Mientras `UIPagination` carga más, su botón lleva también `aria-busy`, como el de `UIButton`. Los dos módulos declaran la versión de Meeko que ya pedía el paquete, `>=2.1`.
 
 ## 3.0.0 — 2026-12-24
 
