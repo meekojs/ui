@@ -1,3 +1,4 @@
+@import '../../../styles/shared/identity.css';
 @import '../Avatar/style.css';
 @import '../Button/style.css';
 @import '../Input/style.css';
@@ -61,26 +62,6 @@
 		}
 	}
 
-	.ui-account-switcher__text {
-		display: grid;
-		flex: 1;
-		min-width: 0;
-	}
-	.ui-account-switcher__name,
-	.ui-account-switcher__description {
-		overflow: hidden;
-		line-height: var(--ui-line-height-snug);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.ui-account-switcher__name {
-		font-weight: var(--ui-font-weight-medium);
-		font-size: var(--ui-font-size-sm);
-	}
-	.ui-account-switcher__description {
-		color: var(--ui-foreground-muted);
-		font-size: var(--ui-font-size-xs);
-	}
 	.ui-account-switcher__icon {
 		flex: none;
 		color: var(--ui-foreground-muted);

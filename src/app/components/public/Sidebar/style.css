@@ -3,6 +3,7 @@
 @import '../../../styles/shared/initial-scroll.css';
 @import '../../../styles/shared/icon-action.css';
 @import '../Button/style.css';
+@import '../../../styles/shared/identity.css';
 @import '../Avatar/style.css';
 @import '../Spinner/style.css';
 
@@ -147,26 +148,6 @@
 		padding: 0;
 		width: var(--ui-control-height-lg);
 		height: var(--ui-control-height-lg);
-	}
-	.ui-sidebar__identity-text {
-		display: grid;
-		flex: 1;
-		min-width: 0;
-	}
-	.ui-sidebar__identity-name,
-	.ui-sidebar__identity-description {
-		overflow: hidden;
-		line-height: var(--ui-line-height-snug);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.ui-sidebar__identity-name {
-		font-weight: var(--ui-font-weight-medium);
-		font-size: var(--ui-font-size-sm);
-	}
-	.ui-sidebar__identity-description {
-		color: var(--ui-foreground-muted);
-		font-size: var(--ui-font-size-xs);
 	}
 	.ui-sidebar__identity-icon {
 		flex: none;

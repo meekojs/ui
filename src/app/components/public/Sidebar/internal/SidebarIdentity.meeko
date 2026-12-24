@@ -5,9 +5,9 @@
 	import type { PopoverPlacement } from '../../Popover/types'
 
 	import * as Icon from '../../../shared/Icon.meeko'
+	import * as Identity from '../../../shared/Identity.meeko'
 	import * as Menu from '../../Menu/Index.meeko'
 	import * as Spinner from '../../Spinner/Index.meeko'
-	import * as IdentityContent from './IdentityContent.meeko'
 
 	const props = defineProps<{
 		name: string
@@ -24,6 +24,12 @@
 		ui?: Readonly<Record<string, string | undefined>>
 	}>()
 
+	/** The classes of the text; a function because it is painted in two places. */
+	const classes = () => ({
+		text: ['ui-sidebar__identity-text', props.ui?.identityText],
+		name: ['ui-sidebar__identity-name', props.ui?.identityName],
+		description: ['ui-sidebar__identity-description', props.ui?.identityDescription],
+	})
 	const row = (): string => ['ui-sidebar__identity ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__identity--rail', props.ui?.identity].filter(Boolean).join(' ')
 	const iconClass = (): string => ['ui-sidebar__identity-icon', props.rail && 'ui-sidebar__identity-icon--rail', props.ui?.identityIcon].filter(Boolean).join(' ')
 </script>
@@ -48,13 +54,13 @@
 				bind:title="props.rail ? props.name : undefined"
 				bind="trigger"
 			>
-				<IdentityContent
+				<Identity
 					bind:name="props.name"
 					bind:description="props.description"
 					bind:image="props.image"
 					bind:square="props.square"
-					bind:rail="props.rail"
-					bind:ui="props.ui"
+					bind:pictureOnly="props.rail"
+					bind:classes="classes()"
 				/>
 				<Spinner
 					if="props.busy"
@@ -74,13 +80,13 @@
 		else
 		bind:class="row()"
 	>
-		<IdentityContent
+		<Identity
 			bind:name="props.name"
 			bind:description="props.description"
 			bind:image="props.image"
 			bind:square="props.square"
-			bind:rail="props.rail"
-			bind:ui="props.ui"
+			bind:pictureOnly="props.rail"
+			bind:classes="classes()"
 		/>
 	</div>
 </template>
