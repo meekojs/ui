@@ -3,7 +3,7 @@
 	// <UIBlogArticle> and <UIBlogPosts> paint. The line itself is ../../shared/BlogMeta.meeko.
 	import type { UIPostMetaProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 	import * as BlogMeta from '../../shared/BlogMeta.meeko'
 
 	const { date, dateLabel, author, readingMinutes, class: ownClass, ui: ownUi } = defineProps<UIPostMetaProps>()

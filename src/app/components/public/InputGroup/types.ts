@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIRadius, UISize } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIRadius, UISize } from '../../../utils/look'
 
 /** Tamaño de los complementos de un grupo de campo, de `xs` a `xl`: el del control que contiene. */
 export type UIInputGroupSize = UISize

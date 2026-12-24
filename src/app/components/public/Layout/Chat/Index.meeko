@@ -6,12 +6,12 @@
 	// <UIMessageScroller> takes its side padding from the margin of the column. The look lives in ./style.css.
 	import type { UILayoutChatProps, UILayoutChatSnippets } from './types'
 
-	import { usePaneFocus } from '../../../../composables/usePaneFocus'
-	import { uiTheme } from '../../../../utils/defaults'
-	import { icons } from '../../../../utils/icons'
-	import { buttonClass, look } from '../../../../utils/look'
-	import { uiMessages } from '../../../../utils/messages'
-	import { defaultMainId, warnMissingPage } from '../../../../utils/skip-target'
+	import { defaultMainId, warnMissingPage } from '../../../../lib/navigation/skip-target'
+	import { usePaneFocus } from '../../../../lib/navigation/usePaneFocus'
+	import { uiTheme } from '../../../../lib/theme/defaults'
+	import { icons } from '../../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../../lib/theme/look'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Sidebar from '../../Sidebar/Index.meeko'
 	import * as MenuButton from '../internal/MenuButton.meeko'

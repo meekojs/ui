@@ -1,5 +1,5 @@
 // What the tests measure of a color: the contrast of WCAG 2 and OKLCH. The package only reads colors (src/color).
-import { parseColor } from '../../dist/color/index.js'
+import { parseColor } from '../../dist/module/color.js'
 
 const toLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
 const rgbOf = (color) => (typeof color === 'string' ? parseColor(color) : color)

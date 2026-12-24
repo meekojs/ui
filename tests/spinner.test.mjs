@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { validateDefaults } from '../dist/defaults.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleAt, styleOf, underApp } from './helpers/ui-sheets.mjs'
 

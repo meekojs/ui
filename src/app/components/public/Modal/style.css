@@ -1,6 +1,6 @@
 /*
  * A modal <dialog> in the middle of the screen. Its surface is the shared one (../../styles/shared/dialog.css).
- * While its content loads (`data-ui-modal-content`, of composables/useModalVeil) only the backdrop and the
+ * While its content loads (`data-ui-modal-content`, of ./logic.ts) only the backdrop and the
  * spinner are in sight.
  */
 @import '../../../styles/shared/custom-surface.css';
@@ -11,7 +11,7 @@
 		margin: auto;
 		max-height: calc(100dvh - var(--ui-space-8) - 2 * var(--modal-inset-y));
 
-		/* What takes the focus on a touch screen when the content starts with a field (utils/modal-dialog): a container, with no ring. */
+		/* What takes the focus on a touch screen when the content starts with a field (lib/overlay/modal-dialog.ts): a container, with no ring. */
 		&:focus-visible {
 			outline-style: none;
 		}

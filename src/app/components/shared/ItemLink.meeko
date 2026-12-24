@@ -7,7 +7,7 @@
 	import type { UIForwardedAttributes } from '../../types/action'
 	import type { UILinkTarget } from '../../types/navigation'
 
-	import { uiMessages } from '../../utils/messages'
+	import { uiMessages } from '../../messages/resolve'
 
 	type Props = UIForwardedAttributes & {
 		link: UILinkTarget & { readonly current?: boolean | undefined }

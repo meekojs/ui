@@ -3,7 +3,7 @@
  * it, and at the end fills the track and fades. It is always there, invisible, so that the fade has a start;
  * `--ui-navigation-progress-height: 0` turns it off.
  *
- * With the module, utils/navigation-progress.ts moves its scale and says with `data-ui-navigation-progress`
+ * With the module, lib/navigation/navigation-progress.ts moves its scale and says with `data-ui-navigation-progress`
  * when it shows and whether something failed. Without it (the sheet alone, or a browser that cannot animate
  * the bar), <html> has `data-navigating` while the router navigates, and the bar crawls towards the end for
  * `--ui-navigation-progress-duration`.

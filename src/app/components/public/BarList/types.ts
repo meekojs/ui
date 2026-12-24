@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 import type { RouteId } from '@meekojs/meeko/framework'
 
+import type { UIColor } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 
 /** Color de las barras de una lista: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
 export type UIBarListColor = UIColor

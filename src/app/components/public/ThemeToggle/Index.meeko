@@ -7,16 +7,16 @@
 	import { computed } from '@meekojs/meeko'
 	import { useRoute, useThemeToggle } from '@meekojs/meeko/framework'
 
-	import type { ThemeToggleItem } from '../../../utils/theme-toggle'
+	import type { ThemeToggleItem } from './logic'
 	import type { UIThemeToggleProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
-	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from '../../../utils/theme-toggle'
-	import { withViewTransition } from '../../../utils/view-transition'
+	import { withViewTransition } from '../../../lib/dom/view-transition'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
+	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from './logic'
 
 	const props = defineProps<UIThemeToggleProps>()
 

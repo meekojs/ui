@@ -4,7 +4,7 @@
 	// content of the dynamic root of <UIAttachment>.
 	import { onMounted } from '@meekojs/meeko'
 
-	import { imageBroken } from '../../../../utils/image-failure'
+	import { imageBroken } from '../../../../lib/dom/image-failure'
 
 	const props = defineProps<{ src?: string; alt?: string }>()
 

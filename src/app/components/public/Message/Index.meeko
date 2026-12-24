@@ -7,9 +7,9 @@
 
 	import type { MessageSnippets, UIMessageProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { formatMessageTime, messageClock, messageDateTime, startMessageClock } from '../../../utils/message-time'
-	import { uiMessages } from '../../../utils/messages'
+	import { formatMessageTime, messageClock, messageDateTime, startMessageClock } from '../../../lib/dates/message-time'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Avatar from '../Avatar/Index.meeko'
 
 	const { align, author, avatar, time, timeFormat = 'time', timeZone, status, label, continued, ui: ownUi, class: ownClass, ...rest } = defineProps<UIMessageProps>()

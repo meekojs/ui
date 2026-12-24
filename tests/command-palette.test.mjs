@@ -2,7 +2,7 @@ import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createCommandPalette } from '../dist/app/utils/command-palette.js'
+import { createCommandPalette } from '../dist/app/components/public/CommandPalette/logic.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules } from './helpers/ui-sheets.mjs'
 

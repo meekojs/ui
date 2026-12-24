@@ -275,7 +275,7 @@ Los estilos de los elementos nativos van en la base, con `:where()`: especificid
 | Resultado que aparece    | `--ui-pop-scale`, sólo en el cambio y no en la primera pintura                                                                                                       | `UICheckbox`, `UICopyButton` y `UICodeBlock`.                                                   |
 | Valor junto a lo marcado | Burbuja con `:active` y el tooltip `ui-mark-tooltip` (`shared/mark-tooltip.css`)                                                                                     | `UISlider showValue`, `UIChart` y `UISparkline interactive`.                                    |
 
-**Los gestos** siguen al dedo con JavaScript, y eso no es animar: `trackSwipe` (`utils/swipe.ts`) escribe `translate` y `--ui-swipe` (de 0 a 1), y el regreso y la salida los anima la hoja del componente. `UIToast` se descarta hacia el final de la línea y `UIDrawer` hacia su borde, al pasar el 40 % del ancho o con un lanzamiento rápido. Reglas:
+**Los gestos** siguen al dedo con JavaScript, y eso no es animar: `trackSwipe` (`lib/dom/swipe.ts`) escribe `translate` y `--ui-swipe` (de 0 a 1), y el regreso y la salida los anima la hoja del componente. `UIToast` se descarta hacia el final de la línea y `UIDrawer` hacia su borde, al pasar el 40 % del ancho o con un lanzamiento rápido. Reglas:
 
 1. Un gesto es un añadido: el botón, Escape y el fondo hacen lo mismo, por el mismo camino (`beforeDismiss` incluido).
 2. Sólo con el dedo o el lápiz, porque arrastrar con el ratón selecciona texto.
@@ -309,16 +309,16 @@ Cada componente se pinta con su `style.css`: CSS puro, sin Tailwind ni un paso d
 
 ### Nombres
 
-| Clase                                                        | Qué es                                                                                                                                                                                    |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-card`                                                    | La raíz de `UICard`, siempre con `ui-component`. `Item/Group` es `ui-item-group`.                                                                                                         |
-| `ui-card__header`                                            | Una parte, con el nombre que tiene en la prop `ui`.                                                                                                                                       |
-| `ui-card--padding-sm`                                        | Una opción propia: `--<prop>-<valor>`, o sólo `--<prop>` si es booleana (`ui-diff--wrap`).                                                                                                |
-| `ui-variant-*`, `ui-size-*`, `ui-radius-*`, `ui-elevation-*` | Los ejes: las props que comparten los componentes (`shared/axes.css`). La plantilla los escribe con `look()` (`utils/look.ts`), que elige entre la prop, `ui.defaults` y el valor propio. |
-| `ui-tone-*`                                                  | El color: declara la escala con la que pinta su variante (`tones.css`).                                                                                                                   |
-| `ui-focus-ring`, `ui-fold`, `ui-icon`…                       | Una pieza de varios componentes (`shared/`).                                                                                                                                              |
-| `--ui-card-*`, `--_cell-x`                                   | Una variable pública y una privada de la hoja.                                                                                                                                            |
-| `data-ui-*`                                                  | Un estado que escribe el script (`data-ui-modal-state="closing"`).                                                                                                                        |
+| Clase                                                        | Qué es                                                                                                                                                                                        |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-card`                                                    | La raíz de `UICard`, siempre con `ui-component`. `Item/Group` es `ui-item-group`.                                                                                                             |
+| `ui-card__header`                                            | Una parte, con el nombre que tiene en la prop `ui`.                                                                                                                                           |
+| `ui-card--padding-sm`                                        | Una opción propia: `--<prop>-<valor>`, o sólo `--<prop>` si es booleana (`ui-diff--wrap`).                                                                                                    |
+| `ui-variant-*`, `ui-size-*`, `ui-radius-*`, `ui-elevation-*` | Los ejes: las props que comparten los componentes (`shared/axes.css`). La plantilla los escribe con `look()` (`lib/theme/look.ts`), que elige entre la prop, `ui.defaults` y el valor propio. |
+| `ui-tone-*`                                                  | El color: declara la escala con la que pinta su variante (`tones.css`).                                                                                                                       |
+| `ui-focus-ring`, `ui-fold`, `ui-icon`…                       | Una pieza de varios componentes (`shared/`).                                                                                                                                                  |
+| `--ui-card-*`, `--_cell-x`                                   | Una variable pública y una privada de la hoja.                                                                                                                                                |
+| `data-ui-*`                                                  | Un estado que escribe el script (`data-ui-modal-state="closing"`).                                                                                                                            |
 
 Un estado no tiene clase: se lee de `[aria-current]`, `:disabled`, `[open]` o el atributo que ya exista. Las clases de la raíz y de las partes son públicas y salen en `api.json`; las de opciones y las variables privadas pueden cambiar en cualquier versión.
 
@@ -357,9 +357,9 @@ La app sólo escribe `modules: ['@meekojs/ui']`. El módulo registra, antes que 
 
 - **`reset.css` y `base.css`:** el reset de los componentes, `body`, `color-scheme`, los elementos nativos, la selección de texto (el de una acción no se selecciona; el contenido, sí) y las barras de desplazamiento. `ui: { base: false }` quita la base.
 - **`ui.css`:** tokens, paleta, fuentes, tonos, superficies, ejes y piezas. `ui.fonts` y `ui.tokens` van al final de esta hoja.
-- **`component-sheets.css`:** la hoja de cada componente. `meeko build` deja sólo las de los que la app alcanza (`src/used-styles.ts`); `meeko dev` las sirve todas.
+- **`component-sheets.css`:** la hoja de cada componente. `meeko build` deja sólo las de los que la app alcanza (`src/module/used-styles.ts`); `meeko dev` las sirve todas.
 - **La fuente:** Geist se sirve en `/_meeko-ui/fonts/`, con el subconjunto latino en `preload`, que se omite si `ui.tokens.font` nombra otra. La app no copia archivos ni escribe `@font-face`. La CSP sólo necesita `font-src 'self'`, y se sirve con CORS, así que también la carga un `<iframe sandbox srcdoc>` que lea `@meekojs/ui/styles/fonts.css`.
-- **Otra fuente:** `ui.fonts` recibe un paquete de Fontsource instalado en la app para `sans`, `mono` o `display`, y lo sirve igual que Geist (`src/fonts.ts`). No pasa por Vite, que incrusta los archivos pequeños como `data:`, bloqueados por esa CSP, y no da una URL que precargar.
+- **Otra fuente:** `ui.fonts` recibe un paquete de Fontsource instalado en la app para `sans`, `mono` o `display`, y lo sirve igual que Geist (`src/module/fonts.ts`). No pasa por Vite, que incrusta los archivos pequeños como `data:`, bloqueados por esa CSP, y no da una URL que precargar.
 
 Una app no debe escribir su propio `body`: borra el suyo al migrar. El contenido que escribe (párrafos, listas, enlaces) conserva el aspecto del navegador, con el color y el foco de la base.
 

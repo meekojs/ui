@@ -2,7 +2,7 @@ import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { FileRejection, RejectedFile } from '../../../utils/file-input'
+import type { FileRejection, RejectedFile } from './logic'
 
 export type { FileRejection, RejectedFile }
 

@@ -7,12 +7,12 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { uiDefaults } from '../dist/app/lib/theme/defaults.js'
 import configPlugin from '../dist/app/plugins/config.js'
-import { uiDefaults } from '../dist/app/utils/defaults.js'
-import { normalizeDefaults } from '../dist/defaults.js'
 import ui from '../dist/index.js'
-import { tokenStyles, validateOptions } from '../dist/options.js'
-import { guardTailwind, importsTailwind, tailwindPlugins } from '../dist/styles.js'
+import { normalizeDefaults } from '../dist/module/defaults.js'
+import { tokenStyles, validateOptions } from '../dist/module/options.js'
+import { guardTailwind, importsTailwind, tailwindPlugins } from '../dist/module/tailwind.js'
 import { tsc } from '../scripts/meeko-package.mjs'
 
 test('UI validates finite token and default options and keeps CSS values within declarations', () => {

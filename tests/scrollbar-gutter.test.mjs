@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { measureScrollbarGutter, trackScrollbarGutter } from '../dist/app/utils/scrollbar-gutter.js'
+import { measureScrollbarGutter, trackScrollbarGutter } from '../dist/app/lib/overlay/scrollbar-gutter.js'
 import { withDocument } from './helpers/document.mjs'
 
 const gutter = '--ui-scrollbar-gutter'

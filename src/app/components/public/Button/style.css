@@ -1,7 +1,7 @@
 /*
  * The look of a button, also of what is one without being a `UIButton`: an item of a menu, a page of the pagination.
  * It goes with `ui-component ui-interactive ui-focus-ring` and the classes of its axes (`buttonClass` and `look()`,
- * utils/look.ts). The colors are of its variant; here, what a button needs whatever its color.
+ * lib/theme/look.ts). The colors are of its variant; here, what a button needs whatever its color.
  */
 @layer ui.components {
 	.ui-button {

@@ -7,8 +7,8 @@
 
 	import type { UIPageFeedbackProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Alert from '../Alert/Index.meeko'
 	import * as Button from '../Button/Index.meeko'
 	import * as Disclosure from '../Disclosure/Index.meeko'

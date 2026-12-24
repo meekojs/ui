@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { carouselControls, carouselKeyAction, carouselPosition, carouselState, carouselTarget } from '../dist/app/utils/carousel.js'
-import { resolveUIMessages } from '../dist/app/utils/messages.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { carouselControls, carouselKeyAction, carouselPosition, carouselState, carouselTarget } from '../dist/app/components/public/Carousel/logic.js'
+import { resolveUIMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

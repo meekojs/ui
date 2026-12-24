@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { canCopy, copyFeedbackTime } from '../dist/app/utils/clipboard.js'
-import { icons } from '../dist/app/utils/icons.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { canCopy, copyFeedbackTime } from '../dist/app/lib/dom/clipboard.js'
+import { icons } from '../dist/app/lib/theme/icons.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

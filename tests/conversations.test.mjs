@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { formatConversationTime } from '../dist/app/utils/message-time.js'
+import { formatConversationTime } from '../dist/app/lib/dates/message-time.js'
 import { attribute, classes, hydrateGroup, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

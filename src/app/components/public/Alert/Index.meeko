@@ -3,9 +3,9 @@
 
 	import type { UIAlertProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { nextTabbable, releaseFocus } from '../../../utils/dismiss-focus'
-	import { look, surfaceClasses } from '../../../utils/look'
+	import { nextTabbable, releaseFocus } from '../../../lib/dom/dismiss-focus'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look, surfaceClasses } from '../../../lib/theme/look'
 	import * as NoticeBody from '../../shared/NoticeBody.meeko'
 
 	const { variant, color, layout = 'box', surface, title, description, icon, dismiss, closeLabel, role, class: ownClass, ui: ownUi, style, ...rest } = defineProps<UIAlertProps>()

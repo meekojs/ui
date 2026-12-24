@@ -2,7 +2,7 @@ import { createRoot, provide } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { uiDefaultsKey, uiTheme } from '../dist/app/utils/defaults.js'
+import { uiDefaultsKey, uiTheme } from '../dist/app/lib/theme/defaults.js'
 import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

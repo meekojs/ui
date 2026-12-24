@@ -5,10 +5,10 @@
 
 	import type { UIFormErrorsProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { focusField } from '../../../utils/focus-field'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Alert from '../Alert/Index.meeko'
+	import { focusField } from './logic'
 
 	const { form, title, labels, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFormErrorsProps>()
 

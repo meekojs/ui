@@ -2,9 +2,9 @@
 	// The list of a menu of <UIMenubar>, and again each of its submenus: a native popover with the `menu` role, its items in
 	// runs (a labelled group, or what lies between two separators) and, after them, the lists of the items that open one. It
 	// only paints what `menubarView` worked out; the classes and what the reader does come from the bar, through `bar`.
-	import type { MenubarContext, MenubarListView } from '../../../../utils/menubar'
+	import type { MenubarContext, MenubarListView } from '../logic'
 
-	import { icons } from '../../../../utils/icons'
+	import { icons } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Kbd from '../../Kbd/Index.meeko'
 	import * as MenubarList from './MenubarList.meeko'

@@ -1,6 +1,6 @@
 <script lang="ts" generic="T extends object">
 	// <UIChart>: bars, lines, areas or a pie in an <svg> that the server draws whole, so the chart is there without
-	// JavaScript. The geometry is pure (utils/chart) and in percentages of the plot: the bars are <rect> in an <svg>
+	// JavaScript. The geometry is pure (lib/data/chart.ts) and in percentages of the plot: the bars are <rect> in an <svg>
 	// without a viewBox and the lines and areas are paths on an inner box of 100 by 100 that stretches to the plot, with
 	// strokes that do not scale. The labels of the axes are HTML, so the text never stretches. The frame is an image
 	// named by a summary, and a <UIDisclosure> holds the table of the data. After hydration the frame becomes a stop of
@@ -15,9 +15,9 @@
 	import type { TableColumn } from '../Table/types'
 	import type { UIChartColor, UIChartProps, UIChartSeries } from './types'
 
-	import { areaPath, barGeometry, chartBands, chartBars, chartFormat, chartPaletteSize, chartPoints, chartScale, chartValue, cursorKey, indexAt, labelHidden, linePath, markerPath, pieBox, pieSlices, pointerHold, scalePercent, sliceAt, stackSeries } from '../../../utils/chart'
-	import { uiTheme } from '../../../utils/defaults'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import { areaPath, barGeometry, chartBands, chartBars, chartFormat, chartPaletteSize, chartPoints, chartScale, chartValue, cursorKey, indexAt, labelHidden, linePath, markerPath, pieBox, pieSlices, pointerHold, scalePercent, sliceAt, stackSeries } from '../../../lib/data/chart'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Disclosure from '../Disclosure/Index.meeko'
 	import * as Table from '../Table/Index.meeko'
 

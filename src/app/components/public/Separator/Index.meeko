@@ -6,7 +6,7 @@
 
 	import type { SeparatorSnippets, UISeparatorProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const props = defineProps<UISeparatorProps>()
 

@@ -4,9 +4,9 @@
 	// control, so it starts with who it is, and a mark that is only an icon, a dot or a number also says what it is.
 	import type { UIConversation } from '../types'
 
-	import { icons } from '../../../../utils/icons'
-	import { messageDateTime } from '../../../../utils/message-time'
-	import { fillMessage, uiMessages } from '../../../../utils/messages'
+	import { messageDateTime } from '../../../../lib/dates/message-time'
+	import { icons } from '../../../../lib/theme/icons'
+	import { fillMessage, uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Avatar from '../../Avatar/Index.meeko'
 	import * as Badge from '../../Badge/Index.meeko'

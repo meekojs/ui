@@ -1,7 +1,7 @@
 <script lang="ts" generic="T extends object">
 	// <UIDataTable>: a <UITable> with what a table of data needs. In the browser the models (`sort`, `filter`, `page`,
 	// `selected`, `hidden`) are the whole state, and the rows of the page are derived from them: filter, then sort, then
-	// cut the page (../../utils/data-table.ts). With `manual` nothing is derived: the rows are the ones the server sent,
+	// cut the page (./logic.ts). With `manual` nothing is derived: the rows are the ones the server sent,
 	// and the models say what to ask it. Without JavaScript the table is the first page, ordered by the initial `sort`.
 	//
 	// Inside, the rows are `Row`, a record of unknowns: TypeScript cannot resolve the snippets of a generic <UITable> that
@@ -14,13 +14,12 @@
 	import type { TableColumn, TableRowKey } from '../Table/types'
 	import type { DataTableColumn, DataTableRowId, DataTableSort, UIDataTableProps } from './types'
 
-	import { animatesSort, ariaSortOf, dataTableText, filterRows, nextSort, pageRows, sortRows, toggleKeys } from '../../../utils/data-table'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { clampPage, paginationCount } from '../../../utils/pagination'
-	import { withViewTransition } from '../../../utils/view-transition'
+	import { clampPage, paginationCount } from '../../../lib/data/pagination'
+	import { withViewTransition } from '../../../lib/dom/view-transition'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Checkbox from '../Checkbox/Index.meeko'
 	import * as Input from '../Input/Index.meeko'
@@ -28,6 +27,7 @@
 	import * as Popover from '../Popover/Index.meeko'
 	import * as Skeleton from '../Skeleton/Index.meeko'
 	import * as Table from '../Table/Index.meeko'
+	import { animatesSort, ariaSortOf, dataTableText, filterRows, nextSort, pageRows, sortRows, toggleKeys } from './logic'
 
 	/** The skeleton rows that stand for the data while there is none yet and it is loading. */
 	const SKELETON_ROWS = 5

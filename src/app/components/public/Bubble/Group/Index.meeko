@@ -3,7 +3,7 @@
 	// (style.css). It does not own the semantics of the messages: each one is a <UIMessage>.
 	import type { UIBubbleGroupProps } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
+	import { uiTheme } from '../../../../lib/theme/defaults'
 
 	const { align, class: ownClass, ...rest } = defineProps<UIBubbleGroupProps>()
 

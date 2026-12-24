@@ -6,7 +6,7 @@ import { catalogText, packageCatalog } from '../scripts/generate/catalog.ts'
 import { metadataProblems } from '../scripts/generate/metadata.ts'
 import { componentSymbols, entryExports, sinceIndex, sinceText } from '../scripts/generate/since.ts'
 import { describedDefault, readComponents } from '../scripts/generate/sources.ts'
-import { colors } from '../src/app/utils/look.ts'
+import { colors } from '../src/app/lib/theme/look.ts'
 
 const components = readComponents()
 const prop = (component, name) => components[component].props.find((entry) => entry.name === name)

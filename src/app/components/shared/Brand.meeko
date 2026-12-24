@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { UIBrand } from '../../types/navigation'
 
-	import { linkTarget } from '../../utils/navigation'
+	import { linkTarget } from '../../lib/navigation/navigation'
 	import * as ItemLink from './ItemLink.meeko'
 
 	const props = defineProps<{

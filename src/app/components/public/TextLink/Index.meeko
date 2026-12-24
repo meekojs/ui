@@ -7,9 +7,9 @@
 
 	import type { TextLinkSnippets, UITextLinkProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
 	const { to, params, search, resolve, match, href, external, target, rel, download, color, underline, size, weight, externalLabel, class: ownClass, ui, ...rest } = defineProps<UITextLinkProps>()

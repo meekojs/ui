@@ -4,9 +4,9 @@
 	import type { UIBlogPost } from '../types'
 	import type { UIBlogPostsProps, UIBlogPostsSnippets } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
-	import { uiMessages } from '../../../../utils/messages'
-	import { itemKey, linkTarget } from '../../../../utils/navigation'
+	import { itemKey, linkTarget } from '../../../../lib/navigation/navigation'
+	import { uiTheme } from '../../../../lib/theme/defaults'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as BlogMeta from '../../../shared/BlogMeta.meeko'
 	import * as ItemLink from '../../../shared/ItemLink.meeko'
 	import * as BlogTags from '../internal/BlogTags.meeko'

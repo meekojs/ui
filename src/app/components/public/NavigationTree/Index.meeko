@@ -3,14 +3,14 @@
 	// current link is brought into the view of its panel, without moving the document.
 	import { useRoute } from '@meekojs/meeko/framework'
 
-	import type { ActiveCheck } from '../../../utils/navigation'
+	import type { ActiveCheck } from '../../../lib/navigation/navigation'
 	import type { UINavigationTreeGroup, UINavigationTreeItem, UINavigationTreeProps } from './types'
 
-	import { useCurrentPlace } from '../../../composables/useCurrentPlace'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { uiMessages } from '../../../utils/messages'
-	import { isCurrentItem, itemKey, linkTarget, revealCurrentOnChange } from '../../../utils/navigation'
+	import { isCurrentItem, itemKey, linkTarget, revealCurrentOnChange } from '../../../lib/navigation/navigation'
+	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 

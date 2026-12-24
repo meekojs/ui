@@ -1,5 +1,5 @@
+import type { UIRadius } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIRadius } from '../../../utils/look'
 
 /** Radio de la caja de un `UIAspectRatio`, de `none` a `full`. */
 export type UIAspectRatioRadius = UIRadius

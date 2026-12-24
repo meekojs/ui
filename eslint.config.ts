@@ -76,6 +76,10 @@ export default defineEslint(
 							regex: '^\\.{1,2}/.*\\w/internal/',
 							message: 'What is in internal/ belongs to its component. If another one needs it, move it to components/shared/.',
 						},
+						{
+							regex: '^\\.\\./.*\\w/logic$',
+							message: 'logic.ts belongs to its component. If another one needs it, move it to app/lib/.',
+						},
 					],
 				},
 			],
@@ -96,7 +100,7 @@ export default defineEslint(
 	{
 		// The implementation that sets the context of a modal. This exception is not part of the preset consumers get.
 		name: 'meeko-ui/internal-composable-context',
-		files: ['src/app/composables/useModal.ts'],
+		files: ['src/app/lib/overlay/useModal.ts'],
 		rules: { 'meeko/rules-of-composables': 'off' },
 	},
 	{

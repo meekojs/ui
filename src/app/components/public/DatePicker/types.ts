@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { FirstWeekday } from '../../../lib/dates/calendar'
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { FirstWeekday } from '../../../utils/calendar'
 import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
 import type { PopoverPlacement } from '../Popover/types'
 

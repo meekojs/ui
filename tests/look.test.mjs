@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { colors, elevations, look, radii, sizes, surfaceClasses, variants } from '../dist/app/utils/look.js'
+import { colors, elevations, look, radii, sizes, surfaceClasses, variants } from '../dist/app/lib/theme/look.js'
 import { hueNames } from '../scripts/build-hues.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

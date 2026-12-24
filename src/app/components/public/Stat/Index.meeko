@@ -7,13 +7,13 @@
 
 	import type { UIStatProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { statChange, statTone } from '../../../utils/stat'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Hint from '../Hint/Index.meeko'
 	import * as Sparkline from '../Sparkline/Index.meeko'
+	import { statChange, statTone } from './logic'
 
 	const props = defineProps<UIStatProps>()
 

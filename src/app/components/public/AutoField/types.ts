@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { AutoFieldControl } from '../../../lib/forms/form-control'
 import type { UIFormField } from '../../../types/forms'
-import type { AutoFieldControl } from '../../../utils/form-control'
 import type { UIFieldProps } from '../Field/types'
 
 export type { AutoFieldControl as UIAutoFieldControl }

@@ -1,9 +1,9 @@
 <script lang="ts">
 	// The button of the top bar of a shell that opens the drawer of its <UISidebar id="…" bind:bar="false">: the same
 	// ghost icon button that <UISidebar> paints for its own drawer. The shell hides it where the sidebar is in the row.
-	import { icons } from '../../../../utils/icons'
-	import { buttonClass, look } from '../../../../utils/look'
-	import { uiMessages } from '../../../../utils/messages'
+	import { icons } from '../../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../../lib/theme/look'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 
 	const { sidebarId, label, class: className } = defineProps<{ sidebarId: string; label?: string | undefined; class?: string | undefined }>()

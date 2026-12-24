@@ -3,17 +3,17 @@
 	// <UIInputGroup>, see ./style.css) that holds the attachments, a native <textarea> and a toolbar with the actions and
 	// the button to send, which becomes the one to stop while a reply comes. Platform first: without JavaScript it is a form
 	// that is sent with its button; the script adds what it cannot do: send with the keyboard (the decisions are in
-	// ../../utils/composer.ts), empty the box after sending, disable the button when there is nothing to send, and, where the
+	// lib/forms/composer.ts), empty the box after sending, disable the button when there is nothing to send, and, where the
 	// browser does not know `field-sizing: content`, make the text area as tall as its text.
 	import { computed, onMounted, signal } from '@meekojs/meeko'
 
 	import type { ComposerSnippets, UIComposerProps } from './types'
 
-	import { useAutoGrow } from '../../../composables/useAutoGrow'
-	import { canSubmitComposer, composerKeyAction, composerRowLimits } from '../../../utils/composer'
-	import { uiTheme } from '../../../utils/defaults'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { canSubmitComposer, composerKeyAction, composerRowLimits } from '../../../lib/forms/composer'
+	import { useAutoGrow } from '../../../lib/forms/useAutoGrow'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as IconButton from '../IconButton/Index.meeko'
 
 	const { size, radius, rows, maxRows, submitOn = 'enter', allowEmpty = false, clearOnSubmit = true, loading = false, disabled = false, placeholder, name, maxlength, minlength, required, readonly, spellcheck, autofocus, label, sendLabel, stopLabel, class: ownClass, ui: ownUi, ...rest } = defineProps<UIComposerProps>()

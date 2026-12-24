@@ -11,9 +11,9 @@
 
 	import type { UIIconButtonProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Badge from '../Badge/Index.meeko'
 	import * as StatusDot from '../StatusDot/Index.meeko'

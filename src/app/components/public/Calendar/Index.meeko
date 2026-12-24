@@ -4,15 +4,15 @@
 	// Shift, by years), Home and End to move the focus. The model `value` is a date (`single`), a { from, to } (`range`) or a
 	// list (`multiple`); `month` is the visible month. While rendering it never reads the clock: without `today`, a month
 	// and a chosen date it paints an empty grid, and the local date arrives when it is mounted, so the server and the
-	// hydration paint the same thing. The logic lives in ../../utils/calendar.ts, and the look in ./style.css.
+	// hydration paint the same thing. The logic lives in lib/dates/calendar.ts, and the look in ./style.css.
 	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
 
 	import type { CalendarMode, CalendarModel, UICalendarProps } from './types'
 
-	import { addMonths, calendarFormats, calendarKeyTarget, chooseDate, clampDate, firstWeekdayOf, isDateDisabled, isMonth, modelDates, modelRange, monthOf, monthWeeks } from '../../../utils/calendar'
-	import { isDate, localToday } from '../../../utils/date-range'
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { addMonths, calendarFormats, calendarKeyTarget, chooseDate, clampDate, firstWeekdayOf, isDateDisabled, isMonth, modelDates, modelRange, monthOf, monthWeeks } from '../../../lib/dates/calendar'
+	import { isDate, localToday } from '../../../lib/dates/date-range'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as IconButton from '../IconButton/Index.meeko'
 
 	/** A day as the template paints it. */

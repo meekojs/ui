@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { swipeAxis, swipeDismisses, swipeOffset, swipeSign, swipeSpeed } from '../dist/app/utils/swipe.js'
+import { swipeAxis, swipeDismisses, swipeOffset, swipeSign, swipeSpeed } from '../dist/app/lib/dom/swipe.js'
 
 test('the edge an element leaves through is a side of the screen that depends on the direction of the text', () => {
 	for (const [edge, rtl, sign] of [

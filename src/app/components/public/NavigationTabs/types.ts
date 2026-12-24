@@ -1,6 +1,6 @@
+import type { UIRadius } from '../../../lib/theme/look'
 import type { UINavigationLink } from '../../../types/navigation'
 import type { UIParts } from '../../../types/theme'
-import type { UIRadius } from '../../../utils/look'
 import type { UIBadgeColor } from '../Badge/types'
 
 /**

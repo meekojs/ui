@@ -3,7 +3,7 @@
 	// styles/shared/joined.css reach the children, which do not know they are in a group.
 	import type { UIButtonGroupProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const { label, labelledBy, orientation, divided, class: ownClass, ...rest } = defineProps<UIButtonGroupProps>()
 

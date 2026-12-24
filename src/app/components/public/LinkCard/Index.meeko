@@ -4,9 +4,9 @@
 
 	import type { UILinkCardProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { look, surfaceClasses } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look, surfaceClasses } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const { to, params, search, resolve, href, target, rel, title, description, variant, color, surface, radius, elevation, ui: ownUi, class: ownClass, style, ...rest } = defineProps<UILinkCardProps>()
 

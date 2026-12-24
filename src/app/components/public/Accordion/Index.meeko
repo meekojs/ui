@@ -6,11 +6,11 @@
 
 	import type { AccordionModel, AccordionSnippets, UIAccordionItem, UIAccordionProps } from './types'
 
-	import { accordionOpen, accordionToggle } from '../../../utils/accordion'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
 	import * as ContentBody from '../../shared/ContentBody.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
+	import { accordionOpen, accordionToggle } from './logic'
 
 	const { items, multiple, layout, headingLevel, lazy, loadingDelay, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAccordionProps<Multiple>>()
 

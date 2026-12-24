@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { icons } from '../dist/app/utils/icons.js'
+import { icons } from '../dist/app/lib/theme/icons.js'
 import { attribute, tag, tags } from './helpers/group-render.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 

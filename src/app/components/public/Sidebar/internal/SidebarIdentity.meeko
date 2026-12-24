@@ -4,7 +4,7 @@
 	import type { UIMenuEntry } from '../../Menu/types'
 	import type { PopoverPlacement } from '../../Popover/types'
 
-	import { icons } from '../../../../utils/icons'
+	import { icons } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Menu from '../../Menu/Index.meeko'
 	import * as Spinner from '../../Spinner/Index.meeko'

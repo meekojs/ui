@@ -6,7 +6,7 @@
 
 	import type { ModalInstance } from '../../Modal/types'
 
-	import { provideModalInstance, useModalManager } from '../../../../composables/useModal'
+	import { provideModalInstance, useModalManager } from '../../../../lib/overlay/useModal'
 
 	const props = defineProps<{ instance: ModalInstance }>()
 

@@ -6,20 +6,20 @@
 	// submitted natively is the same), the progress and the buttons appear, a question that is required and unanswered does not
 	// let the reader move on (the error is the one of <UIField> or a `role="alert"` joined to the group), and the focus
 	// goes to the heading of the question that appears. The primary button is always a submit button, so that Enter in a
-	// field means the same as pressing it. The rules are in ../../utils/questionnaire.ts.
+	// field means the same as pressing it. The rules are in ./logic.ts.
 	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
 
 	import type { UIQuestionnaireAnswers, UIQuestionnaireItem, UIQuestionnaireProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from '../../../utils/questionnaire'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Button from '../Button/Index.meeko'
 	import * as Checkbox from '../Checkbox/Index.meeko'
 	import * as Field from '../Field/Index.meeko'
 	import * as Input from '../Input/Index.meeko'
 	import * as RadioGroup from '../RadioGroup/Index.meeko'
 	import * as Textarea from '../Textarea/Index.meeko'
+	import { questionnaireAnswered, questionnaireClean, questionnaireError, questionnaireOptions, questionnaireSummary, questionnaireText, questionnaireToggle } from './logic'
 
 	const { items, label, summary, headingLevel = 3, ui: ownUi, class: ownClass, ...rest } = defineProps<UIQuestionnaireProps>()
 

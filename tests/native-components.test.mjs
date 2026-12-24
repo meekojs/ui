@@ -5,10 +5,10 @@ import { dirname, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { commandKeyTarget, commandRows, commandShortcut } from '../dist/app/utils/command-palette.js'
-import { builtinMessages, commandPaletteCountText, commandPaletteStatusText } from '../dist/app/utils/messages.js'
-import { createTabs, selectedTab, tabsKeyTarget } from '../dist/app/utils/tabs.js'
-import { withViewTransition } from '../dist/app/utils/view-transition.js'
+import { commandKeyTarget, commandRows, commandShortcut } from '../dist/app/components/public/CommandPalette/logic.js'
+import { createTabs, selectedTab, tabsKeyTarget } from '../dist/app/components/public/Tabs/logic.js'
+import { withViewTransition } from '../dist/app/lib/dom/view-transition.js'
+import { builtinMessages, commandPaletteCountText, commandPaletteStatusText } from '../dist/app/messages/resolve.js'
 import { importMeeko } from '../scripts/meeko-package.mjs'
 
 const { checkSource } = await importMeeko('check.js')

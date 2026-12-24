@@ -1,7 +1,7 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIColor } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 
 /** Color de un punto de estado: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
 export type UIStatusDotColor = UIColor

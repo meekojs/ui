@@ -1,5 +1,5 @@
+import type { UIColor, UIRadius } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor, UIRadius } from '../../../utils/look'
 
 /** Tratamiento visual de un badge. */
 export type UIBadgeVariant = 'soft' | 'solid' | 'surface' | 'outline'

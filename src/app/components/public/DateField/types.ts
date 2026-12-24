@@ -1,7 +1,7 @@
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { DateFieldIssue, DateSegmentKind } from '../../../utils/date-field'
 import type { UIInputColor, UIInputRadius, UIInputSize, UIInputVariant } from '../Input/types'
+import type { DateFieldIssue, DateSegmentKind } from './logic'
 
 export type { DateFieldIssue, DateSegmentKind }
 

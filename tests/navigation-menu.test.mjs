@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { builtinMessages } from '../dist/app/utils/messages.js'
-import { navigationMenuColumns, navigationMenuView, navigationMenuWait } from '../dist/app/utils/navigation-menu.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { navigationMenuColumns, navigationMenuView, navigationMenuWait } from '../dist/app/components/public/NavigationMenu/logic.js'
+import { builtinMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 

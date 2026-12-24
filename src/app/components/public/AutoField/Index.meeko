@@ -7,7 +7,7 @@
 	import type { UIFormField } from '../../../types/forms'
 	import type { UIAutoFieldProps } from './types'
 
-	import { autoFieldControl } from '../../../utils/form-control'
+	import { autoFieldControl } from '../../../lib/forms/form-control'
 	import * as Checkbox from '../Checkbox/Index.meeko'
 	import * as DatePicker from '../DatePicker/Index.meeko'
 	import * as Field from '../Field/Index.meeko'

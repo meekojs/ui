@@ -3,7 +3,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import ui from '../dist/index.js'
-import { validateOptions } from '../dist/options.js'
+import { validateOptions } from '../dist/module/options.js'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 const uiSheet = fileURLToPath(new URL('../src/app/styles/ui.css', import.meta.url))

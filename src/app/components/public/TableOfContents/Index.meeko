@@ -5,10 +5,10 @@
 
 	import type { UITableOfContentsProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { uiMessages } from '../../../utils/messages'
-	import { followsLink } from '../../../utils/navigation'
+	import { followsLink } from '../../../lib/navigation/navigation'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
 	/** How long the window height must stay put before the band of the headings follows it. */

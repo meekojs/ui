@@ -5,22 +5,22 @@
 	// button stretched over the whole box (the pattern of <UIItem>): the actions come after it and stay above, so nothing
 	// interactive is nested in another. The state tells what happens to the file: a native <progress> while it uploads, a
 	// <UISpinner> while it is processed, the message of a failure with a button to retry, and a hidden region `role="status"`
-	// that announces only how the upload ended, not each percentage. What it works out of the file is in ../../utils/attachment.ts.
+	// that announces only how the upload ended, not each percentage. What it works out of the file is in ./logic.ts.
 	import { computed } from '@meekojs/meeko'
 
 	import type { UILinkTarget } from '../../../types/navigation'
 	import type { AttachmentSnippets, UIAttachmentProps } from './types'
 
-	import { attachmentIcons, attachmentKind, attachmentProgress, attachmentRemoveIcon, attachmentTypeLabel, formatFileSize, formatProgress, splitFileName } from '../../../utils/attachment'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { imageFailure } from '../../../utils/image-failure'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import { imageFailure } from '../../../lib/dom/image-failure'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 	import * as IconButton from '../IconButton/Index.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
 	import * as Thumbnail from './internal/Thumbnail.meeko'
+	import { attachmentIcons, attachmentKind, attachmentProgress, attachmentRemoveIcon, attachmentTypeLabel, formatFileSize, formatProgress, splitFileName } from './logic'
 
 	const { name, type, bytes, src, alt, state, progress, error, orientation, size, as, openable, removable, retryable, downloadHref, removeLabel, retryLabel, downloadLabel, to, params, search, resolve, href, target, rel, ui: ownUi, class: ownClass, ...rest } = defineProps<UIAttachmentProps>()
 

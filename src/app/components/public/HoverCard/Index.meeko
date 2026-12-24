@@ -1,5 +1,5 @@
 <script lang="ts">
-	// <UIHoverCard>: a hint of <UIPopover> (../../utils/popover.ts, with its `card` option) that holds rich content.
+	// <UIHoverCard>: a hint of <UIPopover> (lib/overlay/popover.ts, with its `card` option) that holds rich content.
 	// The script opens and closes it, never the Interest Invokers of the browser (see `PopoverOptions`). What makes it a
 	// card: it is supplementary, so the trigger keeps being a link or a button (no `aria-describedby`) and the content
 	// has no role; a touch does not open it; the focus can move into it; and it stays while the pointer or the focus
@@ -9,9 +9,9 @@
 	import type { PopoverToggleEvent, UIPopoverProps } from '../Popover/types'
 	import type { HoverCardSnippets, UIHoverCardProps } from './types'
 
-	import { useOverlayContent } from '../../../composables/useOverlayContent'
-	import { uiTheme } from '../../../utils/defaults'
-	import { createPopover, popoverClasses } from '../../../utils/popover'
+	import { createPopover, popoverClasses } from '../../../lib/overlay/popover'
+	import { useOverlayContent } from '../../../lib/overlay/useOverlayContent'
+	import { uiTheme } from '../../../lib/theme/defaults'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
 
 	const props = defineProps<UIHoverCardProps>()

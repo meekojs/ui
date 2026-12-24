@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UISize } from '../../../lib/theme/look'
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { UISize } from '../../../utils/look'
 
 /** Tamaño de una casilla, un interruptor o un rango, de `xs` a `xl`. */
 export type UIChoiceSize = UISize

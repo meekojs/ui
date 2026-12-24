@@ -4,9 +4,9 @@
 
 	import type { UILinkProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { buttonClass, look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { buttonClass, look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const { to, params, search, resolve, href, target, rel, prefetch, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UILinkProps>()
 

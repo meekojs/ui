@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buttonClass, look } from '../dist/app/utils/look.js'
+import { buttonClass, look } from '../dist/app/lib/theme/look.js'
 import { launchBrowser } from './helpers/browser.mjs'
 import { startDemo } from './helpers/demo.mjs'
 import { createNativeApp } from './helpers/native-app.mjs'

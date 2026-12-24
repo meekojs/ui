@@ -1,6 +1,6 @@
 import { definePlugin } from '@meekojs/meeko/framework'
 import { resolveComponent } from 'virtual:meeko-ui-components'
 
-import { installModalPlugin } from '../composables/useModal'
+import { installModalPlugin } from '../lib/overlay/useModal'
 
 export default definePlugin((app) => installModalPlugin(app, resolveComponent))

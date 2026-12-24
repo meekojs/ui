@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { createDateField, dateFieldIssue, dateFieldLayout, dateFieldMessage, dateOfSegments, eraseDigit, parseDateText, segmentOrder, segmentRange, segmentsOf, stepSegment, typeDigit } from '../dist/app/utils/date-field.js'
-import { builtinMessages, resolveUIMessages } from '../dist/app/utils/messages.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { createDateField, dateFieldIssue, dateFieldLayout, dateFieldMessage, dateOfSegments, eraseDigit, parseDateText, segmentOrder, segmentRange, segmentsOf, stepSegment, typeDigit } from '../dist/app/components/public/DateField/logic.js'
+import { builtinMessages, resolveUIMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { tsc } from '../scripts/meeko-package.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 

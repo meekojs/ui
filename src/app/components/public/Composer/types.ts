@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { ComposerSubmitOn } from '../../../lib/forms/composer'
+import type { UIRadius } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { ComposerSubmitOn } from '../../../utils/composer'
-import type { UIRadius } from '../../../utils/look'
 
 export type { ComposerSubmitOn }
 

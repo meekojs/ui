@@ -5,15 +5,15 @@
 	// slides change), and the indicators. The WAI-ARIA carousel pattern: a `region` with `aria-roledescription` and slides
 	// that are `group`s named «3 de 8». The slides are `items` with the `item` snippet or, without `items`, the children of
 	// the viewport, which get their role and name when the script mounts. There is no autoplay. The arithmetic is in
-	// ../../utils/carousel.ts.
+	// ./logic.ts.
 	import { computed, effect, onMounted, signal, untrack } from '@meekojs/meeko'
 
 	import type { CarouselSnippets, UICarouselProps } from './types'
 
-	import { carouselControls, carouselKeyAction, carouselPosition, carouselState, carouselTarget, carouselTolerance } from '../../../utils/carousel'
-	import { uiTheme } from '../../../utils/defaults'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as IconButton from '../IconButton/Index.meeko'
+	import { carouselControls, carouselKeyAction, carouselPosition, carouselState, carouselTarget, carouselTolerance } from './logic'
 
 	const { items, by, label, labelledBy, orientation, perView, loop, indicators, buttons = true, ui: ownUi, class: ownClass, ...rest } = defineProps<UICarouselProps<Item>>()
 

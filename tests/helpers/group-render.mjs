@@ -4,8 +4,8 @@ import { Window } from 'happy-dom'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { uiDefaultsKey } from '../../dist/app/utils/defaults.js'
-import { uiMessagesKey } from '../../dist/app/utils/messages.js'
+import { uiDefaultsKey } from '../../dist/app/lib/theme/defaults.js'
+import { uiMessagesKey } from '../../dist/app/messages/resolve.js'
 import { importMeeko, meekoUrl } from '../../scripts/meeko-package.mjs'
 import { importedCopies, readComponent, relink } from './ui-source.mjs'
 

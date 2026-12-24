@@ -7,9 +7,9 @@
 
 	import type { TabsSnippets, UITabsProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { createTabs } from '../../../utils/tabs'
+	import { uiTheme } from '../../../lib/theme/defaults'
 	import * as ContentBody from '../../shared/ContentBody.meeko'
+	import { createTabs } from './logic'
 
 	const props = defineProps<UITabsProps<Value>>()
 

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { access, readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import * as library from '../dist/color/index.js'
-import { fromOklch, isColorLiteral, parseColor } from '../dist/color/index.js'
-import { tokenStyles, validateOptions } from '../dist/options.js'
+import * as library from '../dist/module/color.js'
+import { fromOklch, isColorLiteral, parseColor } from '../dist/module/color.js'
+import { tokenStyles, validateOptions } from '../dist/module/options.js'
 import { contrast, luminance, normalizeColor, toHex, toOklch } from './helpers/color.mjs'
 
 const close = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual - expected) <= tolerance, `${message ?? ''} ${actual} is not ${expected} ± ${tolerance}`)

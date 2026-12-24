@@ -5,10 +5,10 @@
 
 	import type { UICodeBlockProps } from './types'
 
-	import { useCopyFeedback } from '../../../composables/useCopyFeedback'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { uiMessages } from '../../../utils/messages'
+	import { useCopyFeedback } from '../../../lib/dom/useCopyFeedback'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
 	const props = defineProps<UICodeBlockProps>({ mode: 'code' })

@@ -5,8 +5,8 @@
 
 	import type { CodeSnippets, UICodeProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { look } from '../../../utils/look'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
 
 	const { variant, color, size, class: ownClass, ...rest } = defineProps<UICodeProps>()
 

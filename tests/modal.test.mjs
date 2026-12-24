@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { createModalManager, installModalPlugin, modalExitRegistration, provideModal, useModalConfirms, useModalHost } from '../dist/app/composables/useModal.js'
+import { createModalManager, installModalPlugin, modalExitRegistration, provideModal, useModalConfirms, useModalHost } from '../dist/app/lib/overlay/useModal.js'
 import { useModal, useModalInstance } from '../dist/runtime.js'
 import { tsc } from '../scripts/meeko-package.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
@@ -513,7 +513,7 @@ test('confirm requires the browser and a host, and an HMR host release keeps it 
 })
 
 test('a declarative UIModal inside a modal opened with useModal keeps its own state and does not inherit the instance', async (context) => {
-	const composables = JSON.stringify(new URL('../dist/app/composables/useModal.js', import.meta.url).href)
+	const composables = JSON.stringify(new URL('../dist/app/lib/overlay/useModal.js', import.meta.url).href)
 	// The page plays the host content: it holds the instance that UIApp gives to the component opened by `useModal().open()`.
 	const html = await renderComponent(context, 'Modal', '<Component title="Outer" model="outer"><Component title="Inner" model="inner"><p>Nested</p></Component></Component><output>outer={outer.value} inner={inner.value}</output>', {
 		script: `

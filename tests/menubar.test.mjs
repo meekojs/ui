@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { menubarChecked, menubarKeys, menubarStop, menubarView, nextMenubarChecked, nextMenubarRadio } from '../dist/app/utils/menubar.js'
-import { builtinMessages } from '../dist/app/utils/messages.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { menubarChecked, menubarKeys, menubarStop, menubarView, nextMenubarChecked, nextMenubarRadio } from '../dist/app/components/public/Menubar/logic.js'
+import { builtinMessages } from '../dist/app/messages/resolve.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, renderGroup, tag, tags } from './helpers/group-render.mjs'
 import { sheetRules } from './helpers/ui-sheets.mjs'
 

@@ -2,7 +2,7 @@ import type { ElementAttributes } from '@meekojs/meeko'
 
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { InputOTPType } from '../../../utils/input-otp'
+import type { InputOTPType } from './logic'
 
 export type { InputOTPType }
 

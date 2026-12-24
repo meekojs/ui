@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { accordionOpen, accordionToggle } from '../dist/app/utils/accordion.js'
+import { accordionOpen, accordionToggle } from '../dist/app/components/public/Accordion/logic.js'
 import { renderComponent } from './helpers/render-ssr.mjs'
 
 const items = `[{ value: 'shipping', title: 'Shipping' }, { value: 'returns', title: 'Returns' }, { value: 'gifts', title: 'Gifts', disabled: true }]`

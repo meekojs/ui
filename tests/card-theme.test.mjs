@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { uiDefaultsKey } from '../dist/app/utils/defaults.js'
+import { uiDefaultsKey } from '../dist/app/lib/theme/defaults.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 import { readComponent, relink } from './helpers/ui-source.mjs'

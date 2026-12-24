@@ -3,9 +3,9 @@
 
 	import type { UICheckboxProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { choiceNames, useFormControl } from '../../../utils/form-control'
-	import { look } from '../../../utils/look'
+	import { choiceNames, useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
 
 	const { label, description, hideLabel, indeterminate, size, invalid, error, describedBy, field, class: ownClass, ui: ownUi, ...rest } = defineProps<UICheckboxProps>()
 
@@ -16,7 +16,7 @@
 	const id = useId()
 
 	// With `field` (useForm's form.field('x')), its signal replaces the model, and its id, name, aria-invalid and
-	// aria-describedby fill in whatever the props do not give (utils/form-control.ts).
+	// aria-describedby fill in whatever the props do not give (lib/forms/form-control.ts).
 	const control = useFormControl(model, () => ({ field, invalid, error, describedBy, messageId: id + '-error', messageOutside: hideLabel, alsoDescribedBy: description ? id + '-description' : undefined }), rest)
 
 	// The message goes inside the <label>, next to the text: while there is one, the name of the control is only its label.

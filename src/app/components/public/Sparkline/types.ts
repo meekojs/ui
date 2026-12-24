@@ -1,5 +1,5 @@
+import type { UIColor } from '../../../lib/theme/look'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 
 /** Color de un sparkline: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`, el acento de la superficie en la que está. */
 export type UISparklineColor = UIColor

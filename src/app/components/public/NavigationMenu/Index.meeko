@@ -3,21 +3,21 @@
 	// <UINavigationMenu>: the disclosure navigation of the APG, not a `role="menu"`: a <nav> with a list whose entries are a
 	// link or a <button aria-expanded aria-controls> that shows a panel of links. The panel is a native popover anchored to its
 	// button, so it opens with a click and closes with `Esc` and the click outside without a script; the script of
-	// ../../utils/navigation-menu.ts keeps `aria-expanded`, opens on hover if asked to, and closes the panel when the focus
+	// ./logic.ts keeps `aria-expanded`, opens on hover if asked to, and closes the panel when the focus
 	// leaves its entry or a link is chosen. The rows of a panel have the look of <UIItem>; the bar is ./style.css.
 	import { useRoute } from '@meekojs/meeko/framework'
 
 	import type { UINavigationLink } from '../../../types/navigation'
 	import type { NavigationMenuSnippets, UINavigationMenuProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { uiMessages } from '../../../utils/messages'
-	import { isCurrentLink, itemKey, linkTarget } from '../../../utils/navigation'
-	import { mountNavigationMenu, navigationMenuView } from '../../../utils/navigation-menu'
-	import { popoverClasses } from '../../../utils/popover'
+	import { isCurrentLink, itemKey, linkTarget } from '../../../lib/navigation/navigation'
+	import { popoverClasses } from '../../../lib/overlay/popover'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
+	import { mountNavigationMenu, navigationMenuView } from './logic'
 
 	const props = defineProps<UINavigationMenuProps>()
 

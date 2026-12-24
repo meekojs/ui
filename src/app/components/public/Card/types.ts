@@ -1,9 +1,9 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIColor, UIElevation, UIRadius } from '../../../lib/theme/look'
 import type { UICardActionsWrap } from '../../../types/config'
 import type { UIDensity } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIColor, UIElevation, UIRadius } from '../../../utils/look'
 
 /** Tratamiento visual de una card. */
 export type UICardVariant = 'surface' | 'outline' | 'soft' | 'subtle' | 'solid' | 'glass' | 'plain'

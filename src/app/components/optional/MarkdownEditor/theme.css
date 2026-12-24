@@ -44,7 +44,7 @@
  * What floats over the text, and the block of code, are neutral raised panels, as the popovers of the components:
  * they paint with the semantic colors of the page (the surface-raised one, a step above it in the dark theme) and
  * not with those of the colored surface the editor may be on, so their text keeps its contrast there. The code of
- * a block has its own tokens too (editor/crepe.ts).
+ * a block has its own tokens too (./internal/crepe.ts).
  */
 .ui-markdown-editor .milkdown :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-link-preview > .link-preview, .milkdown-link-edit > .link-edit, .language-picker > .list-wrapper, .milkdown-code-block) {
 	--crepe-color-background: var(--ui-color-bg);

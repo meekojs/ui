@@ -1,16 +1,16 @@
 <script lang="ts">
 	// <UITour>: a tour that highlights elements of the page, one after another. The dialog, its stack and its exit are those
-	// of utils/modal-dialog; the steps that can be shown and the place of the panel are in utils/tour.ts.
+	// of lib/overlay/modal-dialog.ts; the steps that can be shown and the place of the panel are in ./logic.ts.
 	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
 
-	import type { TourBox } from '../../../utils/tour'
+	import type { TourBox } from './logic'
 	import type { UITourCloseReason, UITourProps, UITourSnippets } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { mountModalDialog } from '../../../utils/modal-dialog'
-	import { rememberTour, tourHighlight, tourPanel, tourPosition, tourSeen, tourSteps, tourTarget } from '../../../utils/tour'
+	import { mountModalDialog } from '../../../lib/overlay/modal-dialog'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Button from '../Button/Index.meeko'
+	import { rememberTour, tourHighlight, tourPanel, tourPosition, tourSeen, tourSteps, tourTarget } from './logic'
 
 	const props = defineProps<UITourProps>()
 

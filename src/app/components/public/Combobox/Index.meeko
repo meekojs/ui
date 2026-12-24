@@ -1,16 +1,16 @@
 <script lang="ts" generic="T, Multiple extends boolean = false">
 	// <UICombobox>: what <UISelect> leaves out, a search, an asynchronous filter and several values, with the same list on
-	// <UIPopover>. The behavior lives in ../utils/combobox.ts and the look in ./style.css.
+	// <UIPopover>. The behavior lives in lib/forms/combobox.ts and the look in ./style.css.
 	import { computed, onMounted, useId } from '@meekojs/meeko'
 
 	import type { ComboboxModel, ComboboxSettings, ComboboxSnippets, UIComboboxProps } from './types'
 
-	import { createCombobox } from '../../../utils/combobox'
-	import { uiTheme } from '../../../utils/defaults'
-	import { useFieldDescription } from '../../../utils/field-context'
-	import { icons } from '../../../utils/icons'
-	import { look } from '../../../utils/look'
-	import { fillMessage, selectStatusText, uiMessages } from '../../../utils/messages'
+	import { createCombobox } from '../../../lib/forms/combobox'
+	import { useFieldDescription } from '../../../lib/forms/field-context'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { look } from '../../../lib/theme/look'
+	import { fillMessage, selectStatusText, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Popover from '../Popover/Index.meeko'
 

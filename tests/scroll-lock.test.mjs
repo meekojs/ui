@@ -2,7 +2,7 @@ import { createRoot, signal } from '@meekojs/meeko'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { useScrollLock } from '../dist/app/composables/useScrollLock.js'
+import { useScrollLock } from '../dist/app/lib/overlay/useScrollLock.js'
 import { withDocument } from './helpers/document.mjs'
 
 const empty = { overflow: '', paddingLeft: '', paddingRight: '', scrollbarGutter: '' }

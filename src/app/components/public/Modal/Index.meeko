@@ -3,14 +3,14 @@
 
 	import type { ModalDismissReason, UIModalProps } from './types'
 
-	import { claimModalInstance, modalExitRegistration, optionalModalInstance } from '../../../composables/useModal'
-	import { useModalVeil } from '../../../composables/useModalVeil'
-	import { useOverlayContent } from '../../../composables/useOverlayContent'
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
-	import { modalClass, mountModalDialog } from '../../../utils/modal-dialog'
+	import { modalClass, mountModalDialog } from '../../../lib/overlay/modal-dialog'
+	import { claimModalInstance, modalExitRegistration, optionalModalInstance } from '../../../lib/overlay/useModal'
+	import { useOverlayContent } from '../../../lib/overlay/useOverlayContent'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
 	import * as ModalSpinner from '../../shared/ModalSpinner.meeko'
+	import { useModalVeil } from './logic'
 
 	const props = defineProps<UIModalProps>()
 

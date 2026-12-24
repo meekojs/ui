@@ -1,5 +1,5 @@
 <script lang="ts">
-	// <UICopyButton>: copies `value` with utils/clipboard, like the button of <UICodeBlock>. It paints a <UIButton>,
+	// <UICopyButton>: copies `value` with lib/dom/clipboard.ts, like the button of <UICodeBlock>. It paints a <UIButton>,
 	// or a <UIIconButton> with `iconOnly`, so it has their looks; this component adds the result of the last copy
 	// (`data-copy-state`, its text or its icon, and its tone) and a status region that
 	// announces it. Without the script it cannot copy: it waits hidden, keeping its place, until it mounts in a
@@ -8,10 +8,10 @@
 
 	import type { UICopyButtonProps } from './types'
 
-	import { useCopyFeedback } from '../../../composables/useCopyFeedback'
-	import { canCopy } from '../../../utils/clipboard'
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { canCopy } from '../../../lib/dom/clipboard'
+	import { useCopyFeedback } from '../../../lib/dom/useCopyFeedback'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Button from '../Button/Index.meeko'
 	import * as IconButton from '../IconButton/Index.meeko'
 

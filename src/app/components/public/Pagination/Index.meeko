@@ -8,11 +8,11 @@
 	import type { UILinkTarget } from '../../../types/navigation'
 	import type { UIPaginationProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { clampPage, paginationCount, paginationItems } from '../../../utils/pagination'
+	import { clampPage, paginationCount, paginationItems } from '../../../lib/data/pagination'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
 

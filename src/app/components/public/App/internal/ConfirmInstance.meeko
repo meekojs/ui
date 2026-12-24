@@ -5,8 +5,8 @@
 	// native <dialog> moves the focus to the `autofocus` button when it opens: Cancel for a destructive action.
 	import type { ModalConfirmInstance } from '../../Modal/types'
 
-	import { provideModalInstance } from '../../../../composables/useModal'
-	import { uiMessages } from '../../../../utils/messages'
+	import { provideModalInstance } from '../../../../lib/overlay/useModal'
+	import { uiMessages } from '../../../../messages/resolve'
 	import * as Button from '../../Button/Index.meeko'
 	import * as Modal from '../../Modal/Index.meeko'
 

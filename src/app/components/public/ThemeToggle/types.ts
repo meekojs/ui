@@ -1,7 +1,7 @@
 import type { ThemeChoice, ThemeToggleMessages } from '@meekojs/meeko/framework'
 
+import type { UIColor, UIRadius, UISize } from '../../../lib/theme/look'
 import type { UIParts } from '../../../types/theme'
-import type { UIColor, UIRadius, UISize } from '../../../utils/look'
 
 /**
  * El selector de tema claro u oscuro: un botón que pasa al tema siguiente (`mode="cycle"`) o un grupo de radios con

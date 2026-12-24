@@ -1,5 +1,5 @@
+import type { ToggleGroupModel, ToggleGroupType } from '../../../lib/forms/toggle-group'
 import type { UIPartProps } from '../../../types/theme'
-import type { ToggleGroupModel, ToggleGroupType } from '../../../utils/toggle-group'
 import type { UIIconName } from '../IconButton/types'
 import type { UIToggleColor, UIToggleRadius, UIToggleSize, UIToggleVariant } from '../Toggle/types'
 

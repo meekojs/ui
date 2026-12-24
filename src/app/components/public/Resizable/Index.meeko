@@ -4,16 +4,16 @@
 	// focusable `role="separator"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-controls`, moved with
 	// the arrows, `Home`, `End` and `Enter` (fold or unfold a collapsible panel), and dragged with Pointer Events and
 	// `setPointerCapture`. Without JavaScript the panels keep the sizes they were rendered with. The arithmetic is in
-	// ../../utils/resizable.ts. A handle moves only the pair of panels it touches.
+	// ./logic.ts. A handle moves only the pair of panels it touches.
 	import type { Snippet } from '@meekojs/meeko'
 
 	import { computed, onMounted, signal, untrack, useId } from '@meekojs/meeko'
 
 	import type { ResizableSnippets, UIResizablePanel, UIResizableProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
-	import { resizableAct, resizableCollapsed, resizableKeyAction, resizableNormalize, resizablePair, resizableParse, resizableRemember, resizableStep, resizableTemplate, resizableValues } from '../../../utils/resizable'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
+	import { resizableAct, resizableCollapsed, resizableKeyAction, resizableNormalize, resizablePair, resizableParse, resizableRemember, resizableStep, resizableTemplate, resizableValues } from './logic'
 
 	const { panels, orientation, step, storageKey, grip, disabled, style, ui: ownUi, class: ownClass, ...rest } = defineProps<UIResizableProps>()
 

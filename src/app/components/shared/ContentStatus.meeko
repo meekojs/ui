@@ -3,9 +3,9 @@
 	// <UIAccordion> or a <UITabs> while it loads or when it failed.
 	import type { Snippet } from '@meekojs/meeko'
 
-	import type { ContentBoundary } from '../../composables/useContentBoundary'
+	import type { ContentBoundary } from '../../lib/overlay/useContentBoundary'
 
-	import { uiMessages } from '../../utils/messages'
+	import { uiMessages } from '../../messages/resolve'
 	import * as Alert from '../public/Alert/Index.meeko'
 	import * as Button from '../public/Button/Index.meeko'
 	import * as Skeleton from '../public/Skeleton/Index.meeko'

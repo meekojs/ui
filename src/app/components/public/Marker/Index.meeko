@@ -6,8 +6,8 @@
 
 	import type { MarkerSnippets, UIMarkerProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
 	import * as Spinner from '../Spinner/Index.meeko'
 
 	const { variant, label, icon, status, indicator, ui: ownUi, class: ownClass, ...rest } = defineProps<UIMarkerProps>()

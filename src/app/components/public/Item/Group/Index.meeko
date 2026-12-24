@@ -6,7 +6,7 @@
 
 	import type { UIItemGroupProps } from './types'
 
-	import { uiTheme } from '../../../../utils/defaults'
+	import { uiTheme } from '../../../../lib/theme/defaults'
 
 	const { layout, columns, bordered, flush, as, label, class: ownClass, ...rest } = defineProps<UIItemGroupProps>()
 

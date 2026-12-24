@@ -7,7 +7,7 @@
 
 	import type { SectionHeaderSnippets, UISectionHeaderProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
+	import { uiTheme } from '../../../lib/theme/defaults'
 
 	const { title, eyebrow, description, headingId, headingLevel, size, layout, align, as, ui: ownUi, class: ownClass, ...rest } = defineProps<UISectionHeaderProps>()
 

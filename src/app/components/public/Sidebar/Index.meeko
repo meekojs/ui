@@ -8,12 +8,12 @@
 
 	import type { UISidebarProps, UISidebarSnippets } from './types'
 
-	import { useCurrentPlace } from '../../../composables/useCurrentPlace'
-	import { uiTheme } from '../../../utils/defaults'
-	import { icons } from '../../../utils/icons'
-	import { buttonClass, look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
-	import { closeWhenWide, offcanvasSidebarWarning, revealCurrentLink, revealCurrentOnChange } from '../../../utils/navigation'
+	import { closeWhenWide, offcanvasSidebarWarning, revealCurrentLink, revealCurrentOnChange } from '../../../lib/navigation/navigation'
+	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { buttonClass, look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 	import * as Brand from '../../shared/Brand.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Drawer from '../Drawer/Index.meeko'

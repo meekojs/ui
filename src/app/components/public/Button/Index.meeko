@@ -6,8 +6,8 @@
 
 	import type { UIButtonProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { buttonClass, look } from '../../../utils/look'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { buttonClass, look } from '../../../lib/theme/look'
 
 	const { to, params, search, resolve, href, target, rel, download, type = 'button', disabled = false, pressed, loading, iconOnly, label, variant, color, size, radius, width, elevation, class: ownClass, ...rest } = defineProps<UIButtonProps>()
 

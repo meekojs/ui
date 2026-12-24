@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { animatesSort, ariaSortOf, compareValues, dataTableText, filterRows, nextSort, normalizeText, pageRows, sortRows, toggleKeys } from '../dist/app/utils/data-table.js'
-import { validateDefaults } from '../dist/defaults.js'
+import { animatesSort, ariaSortOf, compareValues, dataTableText, filterRows, nextSort, normalizeText, pageRows, sortRows, toggleKeys } from '../dist/app/components/public/DataTable/logic.js'
+import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, tag, tags } from './helpers/group-render.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'

@@ -10,7 +10,7 @@
  * ss01-ss11, case, dlig, sups/subs). Where a subset covers a character it wins, as the later rule. UI itself only uses
  * tnum (font-variant-numeric) and liga off, both kept by the Latin subset.
  *
- * src/module.ts serves them with the hash of their content in the name, at a path of its own, because a module's public
+ * src/module/fonts.ts serves them with the hash of their content in the name, at a path of its own, because a module's public
  * file that collides with an app's public/ breaks `meeko build`. Only the Latin subset of Geist is preloaded: the
  * browser fetches the rest when a page first shows its characters.
  */

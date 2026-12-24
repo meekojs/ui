@@ -1,8 +1,8 @@
 import type { ElementAttributes } from '@meekojs/meeko'
 
+import type { UIRadius } from '../../../lib/theme/look'
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIRadius } from '../../../utils/look'
 import type { UIRadioOption } from '../RadioGroup/types'
 
 /** Radio de la pista, de `none` a `full`. */

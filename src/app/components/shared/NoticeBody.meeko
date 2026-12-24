@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from '@meekojs/meeko'
 
-	import { icons } from '../../utils/icons'
-	import { uiMessages } from '../../utils/messages'
+	import { icons } from '../../lib/theme/icons'
+	import { uiMessages } from '../../messages/resolve'
 	import * as Icon from './Icon.meeko'
 
 	/** What goes inside the box of <UIAlert> and <UIToast>, which own the box itself: its place, its role and how it leaves. */

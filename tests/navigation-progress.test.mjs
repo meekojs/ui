@@ -2,8 +2,8 @@ import { ClientError } from '@meekojs/meeko/framework'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createLoadHistory } from '../dist/app/utils/load-history.js'
-import { createNavigationProgress } from '../dist/app/utils/navigation-progress.js'
+import { createLoadHistory } from '../dist/app/lib/navigation/load-history.js'
+import { createNavigationProgress } from '../dist/app/lib/navigation/navigation-progress.js'
 
 const FRAME_MS = 16
 const DELAY_MS = 120

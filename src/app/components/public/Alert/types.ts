@@ -1,7 +1,7 @@
 import type { ElementAttributes, Snippet } from '@meekojs/meeko'
 
+import type { UIColor } from '../../../lib/theme/look'
 import type { UIParts } from '../../../types/theme'
-import type { UIColor } from '../../../utils/look'
 
 /** Tratamiento visual de un aviso o una notificación: `soft`, `surface`, `outline` o `solid`. */
 export type UIMessageVariant = 'soft' | 'surface' | 'outline' | 'solid'

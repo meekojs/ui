@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { MarkdownEditorHandle } from '../../../../editor/crepe'
+	import type { MarkdownEditorHandle } from './internal/crepe'
 	import type { UIMarkdownEditorMode, UIMarkdownEditorProps } from './types'
 
-	import { loadMarkdownEditor } from '../../../../editor/load'
-	import { uiTheme } from '../../../utils/defaults'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { uiMessages } from '../../../messages/resolve'
+	import { loadMarkdownEditor } from './internal/load'
 
 	const props = defineProps<UIMarkdownEditorProps>()
 

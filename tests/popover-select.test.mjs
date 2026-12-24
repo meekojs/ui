@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { createCombobox, defaultComboboxFilter, toggleSelection } from '../dist/app/utils/combobox.js'
-import { createPopover, interestDelay, interestSource, listKeyTarget, normalizeText, popoverPlacement, typeaheadIndex, watchTriggerId } from '../dist/app/utils/popover.js'
-import { groupOptions, sameOption, selectDisabled, selectLabel, selectValue } from '../dist/app/utils/select-options.js'
-import { themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from '../dist/app/utils/theme-toggle.js'
+import { themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from '../dist/app/components/public/ThemeToggle/logic.js'
+import { createCombobox, defaultComboboxFilter, toggleSelection } from '../dist/app/lib/forms/combobox.js'
+import { groupOptions, sameOption, selectDisabled, selectLabel, selectValue } from '../dist/app/lib/forms/select-options.js'
+import { createPopover, interestDelay, interestSource, listKeyTarget, normalizeText, popoverPlacement, typeaheadIndex, watchTriggerId } from '../dist/app/lib/overlay/popover.js'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
 test('an unknown placement falls back to bottom-start, and the sheet of the popover places each one', async () => {
@@ -111,7 +111,7 @@ test('the shared listener finds a trigger by the id of the target or of an ances
 })
 
 test('importing the behavior of a popover touches no document, so the server can', async () => {
-	const source = await readFile(new URL('../dist/app/utils/popover.js', import.meta.url), 'utf8')
+	const source = await readFile(new URL('../dist/app/lib/overlay/popover.js', import.meta.url), 'utf8')
 	assert.equal(typeof globalThis.document, 'undefined', 'this test runs without a DOM')
 	assert.equal(typeof watchTriggerId, 'function', 'and the module has loaded')
 	assert.doesNotMatch(source, /globalThis\.document/)

@@ -7,9 +7,9 @@
 
 	import type { UIProgressColor, UIProgressProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { look } from '../../../utils/look'
-	import { uiMessages } from '../../../utils/messages'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { look } from '../../../lib/theme/look'
+	import { uiMessages } from '../../../messages/resolve'
 
 	const { value, label, 'aria-label': ariaLabel, max, color, thresholds, size, variant, ui: ownUi, class: ownClass, ...rest } = defineProps<UIProgressProps>()
 

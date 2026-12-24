@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { usedFiles, usedSheets } from '../dist/used-styles.js'
+import { usedFiles, usedSheets } from '../dist/module/used-styles.js'
 import { meekoRoot } from '../scripts/meeko-package.mjs'
 import { createFixture } from '../scripts/test-support/fixture.ts'
 
@@ -72,6 +72,7 @@ test('the browser build keeps the selectors and the colors that the browser reso
 test('the index of sheets keeps the line of each component in use, whose own @import brings what it needs', () => {
 	const index = "@import '../components/public/Badge/style.css';\n@import '../components/public/Button/style.css';\n@import '../components/public/Item/Group/style.css';\n"
 	assert.equal(usedSheets(index, new Set(['app/components/public/Button/Index', 'app/components/public/Item/Group/Index'])), "@import '../components/public/Button/style.css';\n@import '../components/public/Item/Group/style.css';\n")
+	assert.equal(usedSheets(index, new Set(['app/components/public/Badge/logic'])), '', 'another file of its folder does not bring the sheet')
 	assert.equal(usedSheets(index, new Set()), '')
 })
 

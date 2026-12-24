@@ -4,18 +4,18 @@
 	// A drop is read by the control itself, not left to the input, so that it goes through the same filter as a choice:
 	// the browser does not apply `accept` to a dropped file, nor to one picked with «All files». What is left out
 	// (`accept`, `max`) goes to `reject` and is announced; what stays goes to `select`. Nothing is uploaded here: that is the
-	// application's, which says it with `loading` and `error`. The file logic is in ../../utils/file-input.ts.
+	// application's, which says it with `loading` and `error`. The file logic is in ./logic.ts.
 	import { computed, signal, useId } from '@meekojs/meeko'
 
 	import type { RejectedFile, UIFileInputProps } from './types'
 
-	import { uiTheme } from '../../../utils/defaults'
-	import { splitFiles } from '../../../utils/file-input'
-	import { useFormControl } from '../../../utils/form-control'
-	import { icons } from '../../../utils/icons'
-	import { fillMessage, uiMessages } from '../../../utils/messages'
+	import { useFormControl } from '../../../lib/forms/form-control'
+	import { uiTheme } from '../../../lib/theme/defaults'
+	import { icons } from '../../../lib/theme/icons'
+	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
+	import { splitFiles } from './logic'
 
 	const { accept, multiple, max, label, description, loading, error, invalid, describedBy, field, compact, disabled, class: ownClass, ui: ownUi, ...rest } = defineProps<UIFileInputProps>()
 
