@@ -6,6 +6,7 @@
 @import '../Button/style.css';
 @import '../../../styles/shared/custom-surface.css';
 @import '../../../styles/shared/dialog.css';
+@import '../../../styles/shared/heading.css';
 @import '../../../styles/shared/icon-action.css';
 
 @layer ui.components {
@@ -146,11 +147,7 @@
 		padding-block: var(--ui-space-3);
 	}
 	.ui-drawer__title {
-		margin: 0;
-		font-weight: var(--ui-font-weight-semibold);
 		font-size: var(--ui-font-size-lg);
-		line-height: var(--ui-line-height-snug);
-		letter-spacing: var(--ui-tracking-tight);
 	}
 	.ui-drawer__close {
 		grid-row-start: 1;

@@ -4,6 +4,7 @@
 
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { look, surfaceClasses } from '../../../lib/theme/look'
+	import * as Heading from '../../shared/Heading.meeko'
 
 	const { title, headingId, headingLevel, description, variant, color, surface, radius, elevation, density, padding, actionsWrap, ui: ownUi, class: ownClass, style, ...rest } = defineProps<UICardProps>()
 
@@ -63,21 +64,15 @@
 				if="snippets.header"
 				snippet="snippets.header"
 			/>
-			<component
-				if="!snippets.header && title"
-				is="heading()"
+			<Heading
+				if="!snippets.header"
+				bind:as="heading()"
+				bind:title="title"
 				bind:id="titleId"
 				bind:tabindex="headingId ? -1 : undefined"
-				bind:class="['ui-card__title', theme.ui.title]"
-			>
-				{title}
-			</component>
-			<p
-				if="!snippets.header && description"
-				bind:class="['ui-card__description', theme.ui.description]"
-			>
-				{description}
-			</p>
+				bind:description="description"
+				bind:classes="{ title: ['ui-card__title', theme.ui.title], description: ['ui-card__description', theme.ui.description] }"
+			/>
 			<div
 				if="snippets.actions"
 				bind:class="['ui-card__actions', theme.ui.actions]"

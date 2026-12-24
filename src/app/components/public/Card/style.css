@@ -4,6 +4,7 @@
  * `--card-padding` is the space to the edge, also for a table of the body.
  */
 @import '../../../styles/shared/custom-surface.css';
+@import '../../../styles/shared/heading.css';
 
 @layer ui.components {
 	.ui-card {
@@ -64,7 +65,7 @@
 		padding: var(--card-padding) var(--card-padding) 0;
 		overflow-wrap: anywhere;
 	}
-	/* The title, or the headings of the `header` snippet. Without specificity, so a class of their own wins. */
+	/* The headings of the `header` snippet, as the title. Without specificity, so a class of their own wins. */
 	:where(.ui-card__header) :where(h1, h2, h3, h4, h5, h6) {
 		margin: 0;
 		color: inherit;
@@ -73,8 +74,10 @@
 		line-height: var(--ui-line-height-snug);
 		letter-spacing: var(--ui-tracking-tight);
 	}
+	/* A colored card has a single color of text; a neutral one mutes it, above. */
 	.ui-card__description {
 		margin: 0;
+		color: inherit;
 		font-size: var(--ui-card-description-size, var(--ui-font-size-md));
 	}
 	.ui-card__actions {

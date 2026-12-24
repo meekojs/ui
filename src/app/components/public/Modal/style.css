@@ -5,6 +5,7 @@
  */
 @import '../../../styles/shared/custom-surface.css';
 @import '../../../styles/shared/dialog.css';
+@import '../../../styles/shared/heading.css';
 @import '../../../styles/shared/icon-action.css';
 
 @layer ui.components {
@@ -53,18 +54,6 @@
 		align-items: flex-start;
 		gap: var(--ui-space-4);
 		padding: var(--ui-space-5) var(--ui-space-5) 0;
-	}
-	.ui-modal__title {
-		margin: 0;
-		font-weight: var(--ui-font-weight-semibold);
-		font-size: var(--ui-font-size-xl);
-		line-height: var(--ui-line-height-snug);
-		letter-spacing: var(--ui-tracking-tight);
-	}
-	.ui-modal__description {
-		margin: var(--ui-space-1-5) 0 0;
-		color: var(--ui-foreground-muted);
-		line-height: var(--ui-line-height-normal);
 	}
 	/* Last in the DOM, so that the native focus starts on the content, and put at the corner of the heading. */
 	.ui-modal__close {

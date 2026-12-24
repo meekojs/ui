@@ -15,6 +15,7 @@
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
+	import * as Heading from '../../shared/Heading.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as IconAction from '../../shared/IconAction.meeko'
 
@@ -198,11 +199,11 @@
 	>
 		<div bind:class="['ui-drawer__panel', theme.ui.panel]">
 			<div bind:class="['ui-drawer__heading', theme.ui.heading]">
-				<h2
+				<Heading
+					bind:title="props.title"
 					bind:id="dialogId() + '-title'"
-					bind:class="['ui-drawer__title', theme.ui.title]"
-					>{props.title}</h2
-				>
+					bind:classes="{ title: ['ui-drawer__title', theme.ui.title] }"
+				/>
 			</div>
 			<div
 				ref:body
