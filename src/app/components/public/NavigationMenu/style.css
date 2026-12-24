@@ -2,6 +2,7 @@
  * The list of the main links of a site, whose entries are a link or a button that opens a panel. A panel is a native
  * popover anchored to its button, and its entries are rows of UIItem.
  */
+@import '../../../styles/shared/row.css';
 @import '../Popover/style.css';
 @import '../Item/style.css';
 
@@ -28,40 +29,14 @@
 	/* A link or a button of the bar: the same box, so they sit side by side. */
 	.ui-navigation-menu__link,
 	.ui-navigation-menu__trigger {
-		display: flex;
-		align-items: center;
+		--_row-color: var(--ui-foreground-muted);
+		--_row-current: var(--ui-selected);
 		gap: var(--ui-space-1);
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
 		padding: var(--ui-control-padding-md);
 		min-height: var(--ui-control-height-md);
-		color: var(--ui-foreground-muted);
 		font-weight: var(--ui-control-font-weight);
 		font-size: var(--ui-control-font-size);
-		text-decoration-line: none;
-		text-decoration-color: currentColor;
 		white-space: nowrap;
-	}
-	@media (hover: hover) {
-		.ui-navigation-menu__link:hover,
-		.ui-navigation-menu__trigger:hover {
-			background-color: var(--ui-hover);
-			color: var(--ui-foreground);
-		}
-	}
-	/* The current page keeps the selected background. */
-	.ui-navigation-menu__link[aria-current] {
-		background-color: var(--ui-selected);
-		color: var(--ui-foreground);
-	}
-	.ui-navigation-menu__trigger[aria-expanded='true'] {
-		background-color: var(--ui-hover);
-		color: var(--ui-foreground);
 	}
 	/* It reads as current when its panel holds the current page. */
 	.ui-navigation-menu__item:has([aria-current]) > .ui-navigation-menu__trigger {
@@ -100,8 +75,6 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ui-navigation-menu__link,
-		.ui-navigation-menu__trigger,
 		.ui-navigation-menu__chevron {
 			transition: none;
 		}

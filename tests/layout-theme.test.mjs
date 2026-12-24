@@ -4,7 +4,8 @@ import test from 'node:test'
 
 import { sheetRules, styleAt, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
-const [container, header, tree, tabs, navigationTabs, contents, code, diff, toggle, docs, dashboard, pageHeader] = await Promise.all(['Container', 'Header', 'NavigationTree', 'Tabs', 'NavigationTabs', 'TableOfContents', 'CodeBlock', 'Diff', 'ThemeToggle', 'Layout/Docs', 'Layout/Dashboard', 'PageHeader'].map((name) => sheetRules(`components/public/${name}/style.css`)))
+const [container, header, tabs, navigationTabs, contents, code, diff, toggle, docs, dashboard, pageHeader] = await Promise.all(['Container', 'Header', 'Tabs', 'NavigationTabs', 'TableOfContents', 'CodeBlock', 'Diff', 'ThemeToggle', 'Layout/Docs', 'Layout/Dashboard', 'PageHeader'].map((name) => sheetRules(`components/public/${name}/style.css`)))
+const row = await sheetRules('styles/shared/row.css')
 /** The background and the text of a rule; `hover` reads it in the devices whose pointer can hover. */
 const paint = ({ 'background-color': background, color }) => [background, color]
 const hover = (rules, selector) => paint(styleAt(rules, '(hover: hover)', selector))
@@ -29,8 +30,9 @@ test('every container size is a token, a class and a name of Tailwind', async ()
 })
 
 test('navigation links read the context: hover and selected from it, the accent for the current one', () => {
-	assert.deepEqual(hover(tree, '.ui-navigation-tree__link:hover'), ['var(--ui-hover)', 'var(--ui-foreground)'])
-	assert.deepEqual(paint(styleOf(tree, '.ui-navigation-tree__link[aria-current]')), ['var(--ui-accent-3)', 'var(--ui-accent-11)'])
+	assert.deepEqual(hover(row, '.ui-row:where(a, button, summary):where(:not(:disabled)):hover'), ['var(--ui-hover)', 'var(--ui-foreground)'])
+	assert.deepEqual(paint(styleOf(row, '.ui-row[aria-current]')), ['var(--_row-current, var(--ui-accent-3))', 'var(--_row-current-color, var(--ui-foreground))'])
+	assert.equal(styleOf(row, '.ui-row--nav')['--_row-current-color'], 'var(--ui-accent-11)')
 	assert.deepEqual(hover(header, '.ui-header__link:hover'), ['var(--ui-hover)', 'var(--ui-foreground)'])
 	assert.equal(styleOf(header, '.ui-header__link[aria-current]')['background-color'], 'var(--ui-selected)')
 	const segmented = '.ui-navigation-tabs--layout-segmented .ui-navigation-tabs__link'

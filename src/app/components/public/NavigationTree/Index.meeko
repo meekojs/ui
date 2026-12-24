@@ -72,7 +72,7 @@
 			<component
 				if="group.title !== undefined"
 				is="folds(group) ? 'summary' : 'p'"
-				bind:class="['ui-navigation-tree__title', folds(group) && 'ui-focus-ring ui-focus-ring--inset', theme.ui.title]"
+				bind:class="['ui-navigation-tree__title ui-row', folds(group) && 'ui-focus-ring ui-focus-ring--inset', theme.ui.title]"
 			>
 				<span bind:class="['ui-navigation-tree__title-text', theme.ui.titleText]">
 					<render
@@ -100,7 +100,7 @@
 					each:key="itemKey(item, itemIndex)"
 				>
 					<ItemLink
-						bind:class="['ui-navigation-tree__link ui-focus-ring ui-focus-ring--inset', theme.ui.link].filter(Boolean).join(' ')"
+						bind:class="['ui-navigation-tree__link ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', theme.ui.link].filter(Boolean).join(' ')"
 						bind:link="linkTarget(item)"
 						bind:current="isCurrent(item) ? 'page' : undefined"
 					>

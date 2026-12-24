@@ -98,7 +98,7 @@
 							bind:aria-controls="trigger['aria-controls']"
 							bind:aria-expanded="trigger['aria-expanded']"
 							bind:data-current="holdsCurrent(item) ? '' : undefined"
-							bind:class="['ui-sidebar__link ui-sidebar__summary ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
+							bind:class="['ui-sidebar__link ui-sidebar__summary ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
 						>
 							<render
 								if="snippets.icon && item.icon"
@@ -180,7 +180,7 @@
 				>
 					<summary
 						bind:data-current="holdsCurrent(item) ? '' : undefined"
-						bind:class="['ui-sidebar__link ui-sidebar__summary ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
+						bind:class="['ui-sidebar__link ui-sidebar__summary ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
 					>
 						<render
 							if="snippets.item"

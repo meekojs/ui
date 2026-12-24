@@ -2,6 +2,7 @@
 @import '../../../styles/shared/fold.css';
 @import '../../../styles/shared/initial-scroll.css';
 @import '../../../styles/shared/icon-action.css';
+@import '../../../styles/shared/row.css';
 @import '../Button/style.css';
 @import '../../../styles/shared/identity.css';
 @import '../Avatar/style.css';
@@ -113,34 +114,8 @@
 
 	/* An account or the person who uses the app: the whole row is the trigger of its menu, when it has one. */
 	.ui-sidebar__identity {
-		display: flex;
-		align-items: center;
-		gap: var(--ui-space-2);
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color;
-		transition-timing-function: ease;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: var(--ui-space-1) var(--ui-space-2);
 		width: 100%;
-		min-width: 0;
 		min-height: var(--ui-control-height-lg);
-		color: var(--ui-foreground);
-		font-family: inherit;
-		text-align: start;
-
-		&:is(button) {
-			cursor: pointer;
-		}
-		@media (hover: hover) {
-			&:is(button):hover {
-				background-color: var(--ui-hover);
-			}
-		}
-		&[aria-expanded='true'] {
-			background-color: var(--ui-hover);
-		}
 	}
 	.ui-sidebar__identity--rail {
 		flex: none;
@@ -248,40 +223,7 @@
 	}
 
 	.ui-sidebar__link {
-		display: flex;
 		flex: 1;
-		align-items: center;
-		gap: var(--ui-space-2);
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: var(--ui-space-1) var(--ui-space-2);
-		min-width: 0;
-		min-height: var(--ui-control-height-md);
-		color: var(--ui-foreground-muted);
-		font-size: var(--ui-font-size-md);
-		line-height: var(--ui-line-height-normal);
-		font-family: inherit;
-		text-align: start;
-		text-decoration: none currentcolor;
-
-		@media (pointer: coarse) {
-			min-height: var(--ui-control-height-lg);
-		}
-		@media (hover: hover) {
-			&:hover {
-				background-color: var(--ui-hover);
-				color: var(--ui-foreground);
-			}
-		}
-		&[aria-current] {
-			background-color: var(--ui-accent-3);
-			color: var(--ui-accent-11);
-		}
 	}
 	/* Room for the second action of the row, which sits over its end. */
 	.ui-sidebar__link--action {
@@ -394,10 +336,6 @@
 		&[data-current] {
 			color: var(--ui-foreground);
 		}
-		&[aria-expanded='true'] {
-			background-color: var(--ui-hover);
-			color: var(--ui-foreground);
-		}
 	}
 	.ui-sidebar__chevron {
 		flex: none;
@@ -450,9 +388,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ui-sidebar.ui-sidebar,
-		.ui-sidebar__identity.ui-sidebar__identity,
-		.ui-sidebar__link.ui-sidebar__link {
+		.ui-sidebar.ui-sidebar {
 			transition: none;
 		}
 	}

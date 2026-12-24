@@ -74,7 +74,7 @@
 						bind:aria-current="props.current === item.value ? 'page' : undefined"
 						bind:data-current="props.current === item.value ? '' : undefined"
 						bind:autofocus="props.current === item.value"
-						bind:class="['ui-settings-modal__link ui-focus-ring ui-focus-ring--inset', props.ui?.link]"
+						bind:class="['ui-settings-modal__link ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.ui?.link]"
 						on:click="() => emit('choose', item.value)"
 					>
 						<render

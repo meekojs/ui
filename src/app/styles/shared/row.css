@@ -1,0 +1,67 @@
+/*
+ * A row that is pressed whole, with what it holds side by side: a link of a side navigation, an account, a conversation.
+ * Its background marks the pointer, the panel it has open and that it is the current one. `ui-row--nav` is the one of a
+ * list of links: muted until it is pointed at, and with the accent when it is the current page. On an element that does
+ * nothing it only lays out. The owner says its size, and may set `--_row-color`, `--_row-current` (the background of the
+ * current one) and `--_row-current-color`.
+ */
+@layer ui.pieces {
+	.ui-row {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-2);
+		transition-duration: var(--ui-duration-fast);
+		transition-property: background-color, color;
+		transition-timing-function: ease;
+		border: 0;
+		border-radius: var(--ui-radius-md);
+		background-color: transparent;
+		padding: var(--ui-space-1) var(--ui-space-2);
+		min-width: 0;
+		color: var(--_row-color, var(--ui-foreground));
+		font-family: inherit;
+		text-align: start;
+		text-decoration: none currentcolor;
+
+		&:where(a, button, summary) {
+			cursor: pointer;
+		}
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+		@media (hover: hover) {
+			&:where(a, button, summary):where(:not(:disabled)):hover {
+				background-color: var(--ui-hover);
+				color: var(--ui-foreground);
+			}
+		}
+		&[aria-expanded='true'] {
+			background-color: var(--ui-hover);
+			color: var(--ui-foreground);
+		}
+		/* After the hover: the current one keeps its color under the pointer. */
+		&[aria-current] {
+			background-color: var(--_row-current, var(--ui-accent-3));
+			color: var(--_row-current-color, var(--ui-foreground));
+		}
+	}
+
+	.ui-row--nav {
+		--_row-color: var(--ui-foreground-muted);
+		--_row-current-color: var(--ui-accent-11);
+		min-height: var(--ui-control-height-md);
+		font-size: var(--ui-font-size-md);
+		line-height: var(--ui-line-height-normal);
+
+		@media (pointer: coarse) {
+			min-height: var(--ui-control-height-lg);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-row {
+			transition: none;
+		}
+	}
+}

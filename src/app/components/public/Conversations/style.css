@@ -1,3 +1,5 @@
+@import '../../../styles/shared/row.css';
+
 /*
  * A search field that stays and a list that scrolls, whose rows are as dense as a chat needs: two lines, the name with the
  * time and the last message with its marks.
@@ -44,35 +46,18 @@
 		align-items: center;
 	}
 	.ui-conversations__row {
-		display: flex;
 		flex: 1;
-		align-items: center;
 		gap: var(--ui-space-3);
-		transition: background-color var(--ui-duration-fast) ease;
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: calc(var(--ui-space-1) * 2.5) var(--ui-space-2);
-		min-width: 0;
-		color: var(--ui-foreground);
-		font-family: inherit;
-		text-align: start;
-		text-decoration-line: none;
-		text-decoration-color: currentColor;
+		padding-block: calc(var(--ui-space-1) * 2.5);
 	}
 	.ui-conversations__row--loading {
 		pointer-events: none;
 	}
 	@media (hover: hover) {
-		.ui-conversations__row:hover,
-		.ui-conversations__item--actions:hover > .ui-conversations__row {
+		/* Over its actions, the pointer is also in the row. */
+		.ui-conversations__item--actions:hover > .ui-conversations__row:not([aria-current]) {
 			background-color: var(--ui-hover);
 		}
-	}
-	/* After the hover: the chosen one keeps its tint under the pointer. */
-	.ui-conversations__item > .ui-conversations__row[aria-current] {
-		background-color: var(--ui-accent-3);
 	}
 	/* The buttons of the snippet `actions`: invisible until the pointer or the focus is in the row, visible on touch. */
 	.ui-conversations__actions {
@@ -175,7 +160,6 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ui-conversations__row,
 		.ui-conversations__actions {
 			transition: none;
 		}
