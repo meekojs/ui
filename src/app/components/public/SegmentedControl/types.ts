@@ -5,7 +5,11 @@ import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
 import type { UIRadioOption } from '../RadioGroup/types'
 
-/** Radio de la pista, de `none` a `full`. */
+/**
+ * Radio de la pista, de `none` a `full`.
+ *
+ * @internal
+ */
 export type UISegmentedControlRadius = UIRadius
 
 /** Lo que nombra a un `<UISegmentedControl>`: una leyenda, visible u oculta, o un nombre (`label`). */

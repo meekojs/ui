@@ -4,7 +4,11 @@ import type { UIRadius } from '../../../lib/theme/look'
 import type { UIFormField } from '../../../types/forms'
 import type { UIPartProps } from '../../../types/theme'
 
-/** Radio de la pista segmentada, de `none` a `full`. */
+/**
+ * Radio de la pista segmentada, de `none` a `full`.
+ *
+ * @internal
+ */
 export type UIRadioGroupRadius = UIRadius
 
 /** Opción de un grupo de radios. @example const option: UIRadioOption = { value: 'week', label: 'Semana' } */

@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
@@ -83,10 +83,10 @@ export async function copyComponents(root, folders, cli) {
 		try {
 			await mkdir(dirname(target), { recursive: true })
 			// The sheets are read from `src/`, like the shared ones (styles/component-sheets.css).
-			// A `.ts` of a component's folder, such as its theme or its types, that the package built into `dist` stays that build.
+			// A `.ts` of a component's folder, such as its theme or its types, that the package built into `dist` stays that build; its `info.ts` is not published.
 			const source = join(root, 'src', ...folder)
 			const isBuilt = (file) => /(?<!\.d)\.ts$/.test(file) && existsSync(join(target, relative(source, file).replace(/\.ts$/, '.js')))
-			await cp(source, building, { recursive: true, filter: (file) => !file.endsWith('.d.meeko.ts') && !file.endsWith('.css') && !isBuilt(file) })
+			await cp(source, building, { recursive: true, filter: (file) => !file.endsWith('.d.meeko.ts') && !file.endsWith('.css') && basename(file) !== 'info.ts' && !isBuilt(file) })
 			// What the package built beside the components stays, and the components import it: a declaration is generated against it.
 			for (const file of await filesIn(target)) {
 				const name = relative(target, file)

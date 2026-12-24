@@ -1,6 +1,6 @@
 import type { SourceComponent, SourceMember } from './sources.ts'
 
-import { newSince, readText, releasedSince, unreleased } from './files.ts'
+import { newSince, releasedSince, unreleased } from './files.ts'
 
 /*
  * since.json: the version that added each component, prop, event, model, snippet, field of a prop and named export.
@@ -40,9 +40,9 @@ export function componentSymbols({ props, models, events, snippets, fields }: So
 	}
 }
 
-/** The names that the `export { … } from` of an entry publishes. */
-export function entryExports(source: string): string[] {
-	return [...source.matchAll(/^export (?:type )?\{([^}]*)\}/gm)].flatMap((match) =>
+/** The names that the `export { … } from` of an entry publishes, and those of the files of its `export type * from`, which `read` gives. */
+export function entryExports(source: string, read: (path: string) => string = () => ''): string[] {
+	const names = [...source.matchAll(/^export (?:type )?\{([^}]*)\}/gm)].flatMap((match) =>
 		match[1]!
 			.split(',')
 			.map((name) =>
@@ -53,10 +53,11 @@ export function entryExports(source: string): string[] {
 			)
 			.filter((name) => name && name !== 'default'),
 	)
+	return [...names, ...[...source.matchAll(/^export type \* from '\.\/(.*)'/gm)].flatMap(([, path]) => entryExports(read(`src/${path}.ts`)))]
 }
 
-/** The named exports of the entries of the package: the files of its `exports` that are in `src/` itself. A module has only its default. */
-export function exportNames(exports: Readonly<Record<string, unknown>>): string[] {
+/** The named exports of the entries of the package, whose text gives `read`: the files of its `exports` that are in `src/` itself. A module has only its default. */
+export function exportNames(exports: Readonly<Record<string, unknown>>, read: (path: string) => string): string[] {
 	const entries = Object.values(exports).flatMap((target) =>
 		target && typeof target === 'object' && 'types' in target
 			? [
@@ -66,7 +67,7 @@ export function exportNames(exports: Readonly<Record<string, unknown>>): string[
 				]
 			: [],
 	)
-	return [...new Set(entries.filter((entry) => /^src\/\w+\.ts$/.test(entry)).flatMap((entry) => entryExports(readText(entry) ?? '')))]
+	return [...new Set(entries.filter((entry) => /^src\/\w+\.ts$/.test(entry)).flatMap((entry) => entryExports(read(entry), read)))]
 }
 
 const compareVersions = (left: string, right: string): number => {

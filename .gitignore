@@ -4,6 +4,8 @@
 .serena/
 *.d.meeko.ts
 *.generated.ts
+# The ones that `bun run generate` writes are committed.
+!/src/**/*.generated.ts
 *.tsbuildinfo
 dist/
 node_modules/

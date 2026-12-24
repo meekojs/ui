@@ -1,8 +1,7 @@
 import type { CalendarMode, CalendarModel, FirstWeekday } from '../../../lib/dates/calendar'
 import type { UIPartProps } from '../../../types/theme'
-import type { UIDateRangeValue } from '../DateRange/types'
 
-export type { CalendarMode, CalendarModel, FirstWeekday, UIDateRangeValue }
+export type { CalendarMode, CalendarModel, FirstWeekday }
 
 /**
  * `<UICalendar>` es un calendario mensual siempre a la vista, para elegir una fecha, un rango o varias (`mode`). En un
