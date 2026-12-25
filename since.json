@@ -13,7 +13,7 @@
 		"2.2.0": ["FileRejection","PopoverSlots","RadioGroupSnippets","RejectedFile","UIFieldWidth","UIFileInputProps"],
 		"2.4.0": ["UIBarListColor","UIBarListItem","UIBarListProps","UIBarListSize","UIBarListVariant","UIColorInputProps","UIColorSwatch"],
 		"3.0.0": ["UIComponentDefaults","UIFonts","UIPartProps","UIParts"],
-		"unreleased": ["UIToastAction"]
+		"unreleased": ["UIThemeToggleMessages","UIToastAction"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -732,6 +732,8 @@
 			"1.8.0": ["icons","id","labels","messages","mode","themes"],
 			"1.15.0": ["shows"],
 			"2.1.0": ["color","radius","size","variant"]
+		}, "members": {
+			"unreleased": ["messages.pinned"]
 		} },
 		"UIToast": { "since": "1.8.0", "props": {
 			"1.8.0": ["actions","closeLabel","duration","text"],

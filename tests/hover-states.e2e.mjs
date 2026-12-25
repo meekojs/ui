@@ -10,6 +10,9 @@ import { startDemo } from './helpers/demo.mjs'
  * - `becomes`: each property changes to its token.
  * - `keeps`: each property stays as it was, and is its token when there is one.
  */
+/** A neutral surface button inside a neutral surface, where the panel and the control are the same step. */
+const surfaceButton = { name: 'a surface button on a neutral surface changes its background', point: (page) => page.getByRole('button', { name: 'Exportar' }), becomes: { backgroundColor: '--ui-control-hover' } }
+
 const groups = [
 	{
 		path: '/components/hover-states',
@@ -21,7 +24,13 @@ const groups = [
 			{ name: 'the chosen conversation keeps its color', point: (page) => page.getByRole('button', { name: 'Ana Pérez' }).and(page.locator('[aria-current]')), keeps: { backgroundColor: '--ui-accent-3', color: '--ui-foreground' } },
 			{ name: 'the button that shows a password darkens its icon', point: (page) => page.locator('input[type="password"] + button'), becomes: { color: '--ui-foreground' } },
 			{ name: 'a disabled button does not react', point: (page) => page.getByRole('button', { name: 'Sin permiso' }), keeps: { backgroundColor: null, borderTopColor: null, color: null } },
+			surfaceButton,
 		],
+	},
+	{
+		path: '/components/hover-states',
+		open: (page) => page.evaluate(() => (globalThis.document.documentElement.dataset.theme = 'light')),
+		cases: [{ ...surfaceButton, name: `${surfaceButton.name} in the light theme` }],
 	},
 	{
 		path: '/components/hover-states',

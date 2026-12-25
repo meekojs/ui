@@ -66,6 +66,10 @@
 				border-color: var(--ui-tone-7);
 				background-color: var(--ui-tone-3);
 			}
+			/* The neutral fill is the panel, which on a neutral surface is already the step of a control (../surfaces.css). */
+			&.ui-variant-surface.ui-tone-neutral {
+				background-color: var(--ui-panel-hover);
+			}
 			&.ui-variant-outline {
 				border-color: var(--ui-tone-8);
 				background-color: var(--ui-tone-2);
@@ -98,6 +102,9 @@
 		&.ui-variant-subtle,
 		&.ui-variant-ghost {
 			background-color: var(--ui-tone-4);
+		}
+		&.ui-variant-surface.ui-tone-neutral {
+			background-color: var(--ui-panel-active);
 		}
 	}
 

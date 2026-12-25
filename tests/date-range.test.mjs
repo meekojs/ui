@@ -110,20 +110,20 @@ test('the default shortcuts with a fixed today: today, 7 days, this month and th
 		['Hoy', { from: '2026-11-24', to: '2026-11-24' }],
 		['7 días', { from: '2026-11-18', to: '2026-11-24' }],
 		['Este mes', { from: '2026-11-01', to: '2026-11-24' }],
-		['Mes anterior', { from: '2026-10-01', to: '2026-10-31' }],
+		['Mes pasado', { from: '2026-10-01', to: '2026-10-31' }],
 	])
 	// January: the previous month is December of the year before, and 7 days cross the year.
 	assert.deepEqual(apply('2026-01-03'), [
 		['Hoy', { from: '2026-01-03', to: '2026-01-03' }],
 		['7 días', { from: '2025-12-28', to: '2026-01-03' }],
 		['Este mes', { from: '2026-01-01', to: '2026-01-03' }],
-		['Mes anterior', { from: '2025-12-01', to: '2025-12-31' }],
+		['Mes pasado', { from: '2025-12-01', to: '2025-12-31' }],
 	])
 	// March of a leap year: February has 29 days, and 7 days go through the 29th.
 	assert.deepEqual(apply('2024-03-02').slice(1), [
 		['7 días', { from: '2024-02-25', to: '2024-03-02' }],
 		['Este mes', { from: '2024-03-01', to: '2024-03-02' }],
-		['Mes anterior', { from: '2024-02-01', to: '2024-02-29' }],
+		['Mes pasado', { from: '2024-02-01', to: '2024-02-29' }],
 	])
 	assert.deepEqual(apply('2026-03-31')[3][1], { from: '2026-02-01', to: '2026-02-28' })
 	// The last day of a 31-day month after a 30-day one.
@@ -132,6 +132,13 @@ test('the default shortcuts with a fixed today: today, 7 days, this month and th
 		defaultDateRangePresets(builtinMessages.en.dateRange).map(({ label }) => label),
 		['Today', '7 days', 'This month', 'Last month'],
 	)
+})
+
+test('every button of the popover has its own name, in each language of the package', () => {
+	for (const [locale, messages] of Object.entries(builtinMessages)) {
+		const names = [...defaultDateRangePresets(messages.dateRange).map(({ label }) => label), messages.calendar.previousMonth, messages.calendar.nextMonth]
+		assert.equal(new Set(names).size, names.length, `${locale}: ${names.join(', ')}`)
+	}
 })
 
 test('the validation: order, maxDays counting both ends, min and max on each date, and incomplete ranges', () => {
@@ -264,7 +271,7 @@ test('UIDateRange renders on the server without reading the clock: a named group
 		{ label: 'Hoy', pressed: 'false', disabled: true },
 		{ label: '7 días', pressed: 'false', disabled: true },
 		{ label: 'Este mes', pressed: 'false', disabled: true },
-		{ label: 'Mes anterior', pressed: 'false', disabled: true },
+		{ label: 'Mes pasado', pressed: 'false', disabled: true },
 	])
 	assert.ok(
 		tags(html, /<button/).every((button) => attribute(button, 'type') === 'button'),
@@ -280,7 +287,7 @@ test('with today the shortcuts render enabled and the one of the range pressed, 
 		{ label: 'Hoy', pressed: 'false', disabled: false },
 		{ label: '7 días', pressed: 'false', disabled: false },
 		{ label: 'Este mes', pressed: 'true', disabled: false },
-		{ label: 'Mes anterior', pressed: 'false', disabled: false },
+		{ label: 'Mes pasado', pressed: 'false', disabled: false },
 	])
 	assert.equal(await renderWithoutClock(context, template), html, 'deterministic: the hydration finds the same markup')
 	// Own shortcuts replace the default ones, and [] removes them.

@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **`UIThemeToggle` sale desactivado en una página que fija su tema** con `definePage({ theme })`, también en SSR, y su nombre accesible lo dice; el texto es `themeToggle.pinned` en `ui.messages` o `messages.pinned` ([#934](https://github.com/meekojs/meeko/issues/934)). Necesita `@meekojs/meeko` 2.11; con uno anterior no cambia nada.
+- **En español, el atajo «Mes anterior» de `UIDateRange` pasa a llamarse «Mes pasado»** (`dateRange.previousMonth`): la flecha del calendario ya se llamaba igual ([#800](https://github.com/meekojs/meeko/issues/800)).
+- **Un control neutro `surface` cambia de fondo con el puntero y al pulsarlo dentro de una superficie neutra** ([#901](https://github.com/meekojs/meeko/issues/901)). El contexto de color declara para ello `--ui-panel-hover` y `--ui-panel-active`.
 - **Un aviso de `useToast().add()` puede llevar un botón con datos, `action: { label, onClick }`** ([#773](https://github.com/meekojs/meeko/issues/773)), como «Deshacer». Al pulsarlo llama a `onClick` y el aviso se cierra como con su botón de cerrar. Dura 10 segundos, como con `actions`, que ganan si llegan las dos. El tipo es `UIToastAction`.
 - **Los botones que abren `UIPopover`, los menús de `UIMenubar` y `UICommandPalette` comparten una pieza** ([#897](https://github.com/meekojs/meeko/issues/897)), sin cambios de aspecto. Sus clases y sus partes de `ui` son las de antes. Un `UIMenubar` puesto dentro de un popover ya no toma el aspecto de sus elementos de menú.
 - **Los iconos de los componentes son de [Lucide](https://lucide.dev) y se pintan con `@meekojs/icon`,** la nueva dependencia del paquete ([#892](https://github.com/meekojs/meeko/issues/892)). Cambia un poco su dibujo; sus nombres (`close`, `check`…), su tamaño y su grosor son los mismos. Van dentro del paquete: la app no instala ninguna colección ni registra el módulo de iconos. Un trazo propio en la prop `icon` se sigue escribiendo en una rejilla de 16 por 16.
