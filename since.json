@@ -12,7 +12,8 @@
 		"2.1.0": ["ModalParam","ModalParamOptions","UIErrorsForm","UIFieldGroupLayout","UIFormErrorsProps","UISettingsGroup","UISettingsModalProps","UISettingsModalSnippets","UISettingsSection","UITourCloseReason","UITourItem","UITourProps","UITourSnippets","useModalParam"],
 		"2.2.0": ["FileRejection","PopoverSlots","RadioGroupSnippets","RejectedFile","UIFieldWidth","UIFileInputProps"],
 		"2.4.0": ["UIBarListColor","UIBarListItem","UIBarListProps","UIBarListSize","UIBarListVariant","UIColorInputProps","UIColorSwatch"],
-		"3.0.0": ["UIComponentDefaults","UIFonts","UIPartProps","UIParts"]
+		"3.0.0": ["UIComponentDefaults","UIFonts","UIPartProps","UIParts"],
+		"unreleased": ["UIToastAction"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -735,9 +736,11 @@
 		"UIToast": { "since": "1.8.0", "props": {
 			"1.8.0": ["actions","closeLabel","duration","text"],
 			"1.12.0": ["color","surface","variant"],
-			"2.4.0": ["description","title"]
+			"2.4.0": ["description","title"],
+			"unreleased": ["action"]
 		}, "members": {
-			"1.8.0": ["on:dismiss","snippet:actions"]
+			"1.8.0": ["on:dismiss","snippet:actions"],
+			"unreleased": ["action.label","action.onClick"]
 		} },
 		"UIToggle": { "since": "1.15.0", "props": {
 			"1.15.0": ["color","disabled","elevation","iconOnly","label","radius","size","variant","width"]
