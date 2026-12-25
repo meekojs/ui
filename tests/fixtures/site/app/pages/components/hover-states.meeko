@@ -15,6 +15,14 @@
 			title="Estados con el puntero"
 		/>
 
+		<Preview>
+			<UICard>
+				<UIButton
+					variant="surface"
+					color="neutral">Exportar</UIButton>
+			</UICard>
+		</Preview>
+
 		<Preview layout="stack">
 			<UISidebar
 				label="Panel"

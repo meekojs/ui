@@ -1,6 +1,7 @@
-import type { ThemeToggleMessages, ThemeToggleState } from '@meekojs/meeko/framework'
+import type { ThemeToggleState } from '@meekojs/meeko/framework'
 
 import type { UIMessages } from '../../../types/messages'
+import type { UIThemeToggleMessages } from './types'
 
 import { builtinMessages, canonicalLocale, themeCycleLabel } from '../../../messages/resolve'
 
@@ -16,7 +17,7 @@ export interface ThemeToggleOptions {
 	readonly shows?: 'current' | 'next' | undefined
 	readonly themes?: readonly string[] | undefined
 	readonly labels?: Readonly<Record<string, string | undefined>> | undefined
-	readonly messages?: ThemeToggleMessages | undefined
+	readonly messages?: UIThemeToggleMessages | undefined
 	/** The texts of the document's locale, below `labels` and `messages`; Spanish without them. */
 	readonly text?: UIMessages['themeToggle'] | undefined
 	/** The locale of `text`: it lowers the labels of the `cycle` text. */
@@ -47,6 +48,9 @@ export interface ThemeToggleStatus {
 	/** The radio with `tabindex="0"`, once the browser handles the arrow keys; `undefined` before. */
 	readonly focused: string | undefined
 }
+
+/** The state of `useThemeToggle()`; `pinned` comes with the core 2.11, and an older one leaves it out. */
+type ThemeToggleCore = Pick<ThemeToggleState<string, string>, 'theme' | 'known' | 'interactive'> & { readonly pinned?: { readonly value: string | undefined } }
 
 const textOf = (options: ThemeToggleOptions): UIMessages['themeToggle'] => options.text ?? builtinMessages.es!.themeToggle
 
@@ -88,8 +92,13 @@ function themeToggleList(toggle: Pick<ThemeToggleState<string, string>, 'choices
 	return list.map((name, index): ThemeToggleItem => ({ name, label: labelOf(options, name), icon: shown(index) }))
 }
 
+/** Whether the page fixes its theme: a choice would not be seen, so the toggle does not take one. */
+export function themeTogglePinned(toggle: ThemeToggleCore): boolean {
+	return toggle.pinned?.value !== undefined
+}
+
 /** What `<UIThemeToggle>` says about the current theme; see {@link ThemeToggleStatus}. */
-export function themeToggleStatus(toggle: Pick<ThemeToggleState<string, string>, 'theme' | 'known' | 'interactive'>, items: readonly ThemeToggleItem[], options: ThemeToggleOptions): ThemeToggleStatus {
+export function themeToggleStatus(toggle: ThemeToggleCore, items: readonly ThemeToggleItem[], options: ThemeToggleOptions): ThemeToggleStatus {
 	const list = items.map((item) => item.name)
 	const choice = toggle.theme.theme.value
 	const known = toggle.known.value
@@ -101,14 +110,16 @@ export function themeToggleStatus(toggle: Pick<ThemeToggleState<string, string>,
 	const text = textOf(options)
 	// `toLocaleLowerCase` throws on an invalid tag: a language never takes the toggle down.
 	const lower = (label: string): string => label.toLocaleLowerCase(canonicalLocale(options.locale) ?? 'es')
-	const label = !known ? (messages?.unknown ?? text.unknown) : messages?.cycle ? messages.cycle(labelOf(options, choice), labelOf(options, next)) : themeCycleLabel(text.cycle, lower(labelOf(options, choice)), lower(labelOf(options, next)))
+	const cycle = (): string => (messages?.cycle ? messages.cycle(labelOf(options, choice), labelOf(options, next)) : themeCycleLabel(text.cycle, lower(labelOf(options, choice)), lower(labelOf(options, next))))
+	const label = themeTogglePinned(toggle) ? themeToggleGroupLabel(messages, text, true) : !known ? (messages?.unknown ?? text.unknown) : cycle()
 	const checked = known && list.includes(choice) ? choice : undefined
 	return { next, label, checked, focused: toggle.interactive.value ? (checked ?? list[0]) : undefined }
 }
 
-/** `aria-label` of the radio group of `<UIThemeToggle>`. */
-export function themeToggleGroupLabel(messages: ThemeToggleMessages | undefined, text?: UIMessages['themeToggle']): string {
-	return messages?.group ?? (text ?? builtinMessages.es!.themeToggle).group
+/** `aria-label` of the radio group of `<UIThemeToggle>`; disabled by the page, the cycle button takes it too. */
+export function themeToggleGroupLabel(messages: UIThemeToggleMessages | undefined, text: UIMessages['themeToggle'] = builtinMessages.es!.themeToggle, disabled = false): string {
+	const key = disabled ? 'pinned' : 'group'
+	return messages?.[key] ?? text[key]
 }
 
 /**

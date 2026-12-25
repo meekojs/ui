@@ -53,7 +53,7 @@ function withAutoImports(source) {
  * page. `components` are the names of the components the page uses, `Icon` and the rest of what they import
  * included: `Toggle` is `UIToggle` on the page.
  */
-async function compileGroup(context, components, template, script) {
+async function compileGroup(context, components, template, script, stubs = {}) {
 	await checkAutoImports()
 	const parent = fileURLToPath(new URL('../../.meeko/', import.meta.url))
 	await mkdir(parent, { recursive: true })
@@ -63,11 +63,12 @@ async function compileGroup(context, components, template, script) {
 	const write = async (file, source) => {
 		const code = compile(source, `${directory}/${file}.meeko`)
 			.code.replaceAll('from "@meekojs/meeko/internal"', `from ${runtime('internal.js')}`)
-			.replaceAll('from "@meekojs/meeko/framework"', `from ${runtime('framework.js')}`)
+			.replace(/from ["']@meekojs\/meeko\/framework["']/g, stubs.framework ? `from ${JSON.stringify(pathToFileURL(`${directory}/framework.ts`).href)}` : `from ${runtime('framework.js')}`)
 			.replaceAll('from "@meekojs/meeko"', `from ${runtime('index.js')}`)
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
+	if (stubs.framework) await writeFile(`${directory}/framework.ts`, stubs.framework)
 	// The components that a component imports are compiled beside it.
 	const names = new Set(['Icon', ...components])
 	for (const name of names) {
@@ -81,9 +82,9 @@ async function compileGroup(context, components, template, script) {
 	return import(pathToFileURL(`${directory}/TestPage.ts`).href)
 }
 
-/** Renders in SSR the page of {@link compileGroup}, with the `defaults` of `ui.defaults`, the `locale` of the document and the `messages` of the UI if given. */
-export async function renderGroup(context, components, template, { defaults, locale, messages, script = '' } = {}) {
-	const page = await compileGroup(context, components, template, script)
+/** Renders in SSR the page of {@link compileGroup}, with the `defaults` of `ui.defaults`, the `locale` of the document and the `messages` of the UI if given. `stubs.framework` is the source of a module that replaces `@meekojs/meeko/framework`. */
+export async function renderGroup(context, components, template, { defaults, locale, messages, script = '', stubs } = {}) {
+	const page = await compileGroup(context, components, template, script, stubs)
 	return createRoot(() => {
 		provide(routeKey, {})
 		if (defaults) provide(uiDefaultsKey, defaults)
@@ -101,8 +102,8 @@ export async function renderGroup(context, components, template, { defaults, loc
  * reads its props from a reactive view, as the router keeps them: `update` gives it new props in place, as a refresh
  * of its data does. `release` releases the page. With `attach`, the root is in the body of the document before it hydrates.
  */
-export async function hydrateGroup(context, components, template, { props = {}, script = '', attach = false } = {}) {
-	const page = await compileGroup(context, components, template, script)
+export async function hydrateGroup(context, components, template, { props = {}, script = '', attach = false, stubs } = {}) {
+	const page = await compileGroup(context, components, template, script, stubs)
 	const window = new Window()
 	context.after(() => window.happyDOM.abort())
 	const root = window.document.createElement('div')

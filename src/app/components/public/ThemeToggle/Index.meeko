@@ -15,7 +15,7 @@
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
-	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from './logic'
+	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeTogglePinned, themeToggleStatus } from './logic'
 
 	const props = defineProps<UIThemeToggleProps>()
 
@@ -44,7 +44,8 @@
 	const label = computed(() => status.value.label)
 	const checked = computed(() => status.value.checked)
 	const focused = computed(() => status.value.focused)
-	const group = computed(() => themeToggleGroupLabel(props.messages, text))
+	const disabled = computed(() => themeTogglePinned(toggle))
+	const group = computed(() => themeToggleGroupLabel(props.messages, text, disabled.value))
 	/** Every choice paints its own icon: the buttons are squares. A snippet or a name keeps the padding. */
 	const iconOnly = computed(() => items.value.every((item) => iconOf(item.name) !== undefined))
 	/** The track of `select` goes around its radios: it takes the next radius. */
@@ -82,6 +83,8 @@
 
 	/** The arrow keys, `Home` and `End` move the focus and the choice, as in a native radio group. */
 	const keydown = (event: KeyboardEvent): void => {
+		// A radio that had the focus when a navigation disabled the group still receives keys.
+		if (disabled.value) return
 		const group = event.currentTarget as HTMLElement
 		const radios = [...group.querySelectorAll<HTMLButtonElement>('[role=radio]')]
 		const current = radios.indexOf(event.target as HTMLButtonElement)
@@ -112,6 +115,7 @@
 			bind:value="route.url.value"
 		/><button
 			type="submit"
+			bind:disabled="disabled.value"
 			bind:aria-label="label.value"
 			bind:class="classes.value.button"
 			><span
@@ -154,6 +158,7 @@
 				type="submit"
 				name="theme"
 				role="radio"
+				bind:disabled="disabled.value"
 				bind:value="item.name"
 				bind:aria-checked="checked.value === undefined ? undefined : String(checked.value === item.name)"
 				bind:tabindex="focused.value === undefined ? undefined : focused.value === item.name ? '0' : '-1'"

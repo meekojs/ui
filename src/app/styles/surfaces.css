@@ -13,6 +13,7 @@
  *   --ui-field, -hover                 the background of fields, checkboxes and radios
  *   --ui-control, -hover, -active      the background of neutral controls
  *   --ui-panel                         a quiet fill inside the surface: a quote, a table header, a keycap
+ *   --ui-panel-hover, -active          a control painted with that fill (the neutral `surface` variant) under the pointer and pressed
  *   --ui-hover, --ui-active, --ui-selected   the background of rows, options and neutral items
  *   --ui-focus                         the focus ring (3:1 on the surface)
  *   --ui-accent-1…12, -contrast(-hover)    the scale of the accent: what `color="auto"` paints with
@@ -58,6 +59,8 @@
 	--ui-control-hover: var(--ui-color-control-hover);
 	--ui-control-active: var(--ui-color-control-active);
 	--ui-panel: var(--ui-color-bg-subtle);
+	--ui-panel-hover: var(--ui-control);
+	--ui-panel-active: var(--ui-control-hover);
 	--ui-hover: var(--ui-color-control-hover);
 	--ui-active: var(--ui-color-control-active);
 	--ui-selected: var(--ui-color-control-active);
@@ -91,10 +94,12 @@
 	--ui-solid-9: initial;
 }
 
-/* The neutral surface is already step 2: its panel is the next one, the step of a control. */
+/* The neutral surface is already step 2: its panel is the next one, the step of a control, and so its states go one further. */
 .ui-surface-neutral {
 	--ui-surface: var(--ui-color-surface);
 	--ui-panel: var(--ui-color-control);
+	--ui-panel-hover: var(--ui-control-hover);
+	--ui-panel-active: var(--ui-control-active);
 }
 
 /*
@@ -271,6 +276,8 @@
 .ui-context-solid,
 .ui-context-soft,
 .ui-context-subtle {
+	--ui-panel-hover: var(--ui-control);
+	--ui-panel-active: var(--ui-control-hover);
 	--ui-tone-on-1: var(--ui-surface);
 	--ui-tone-on-2: var(--ui-panel);
 	--ui-tone-on-3: var(--ui-control);
