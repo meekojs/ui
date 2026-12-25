@@ -113,7 +113,7 @@ export type { TextSnippets, UITextAlign, UITextColor, UITextFont, UITextProps, U
 export type { TextLinkSnippets, UITextLinkAnchorProps, UITextLinkColor, UITextLinkProps, UITextLinkRouteProps, UITextLinkSize, UITextLinkUnderline, UITextLinkWeight } from '../components/public/TextLink/types'
 export type { UITextareaProps } from '../components/public/Textarea/types'
 export type { UIThemeToggleProps } from '../components/public/ThemeToggle/types'
-export type { UIToastContext, UIToastEntry, UIToastProps } from '../components/public/Toast/types'
+export type { UIToastAction, UIToastContext, UIToastEntry, UIToastProps } from '../components/public/Toast/types'
 export type { UIToggleColor, UIToggleElevation, UIToggleProps, UIToggleRadius, UIToggleSize, UIToggleVariant, UIToggleWidth } from '../components/public/Toggle/types'
 export type { ToggleGroupModel, ToggleGroupSnippets, ToggleGroupType, UIToggleGroupItem, UIToggleGroupProps } from '../components/public/ToggleGroup/types'
 export type { TooltipSnippets, UITooltipProps } from '../components/public/Tooltip/types'

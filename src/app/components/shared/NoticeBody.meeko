@@ -23,6 +23,11 @@
 
 	const emit = defineEmits<{ dismiss: [] }>()
 
+	const snippets = defineSnippets<{
+		/** The button that the owner builds from data, in the place of the actions: `actions` wins over it. */
+		action?: []
+	}>()
+
 	const text = uiMessages().feedback
 
 	const part = (name: keyof typeof props.ui, own: string, painted?: boolean): string => [own, painted && props.context, props.ui[name]].filter(Boolean).join(' ')
@@ -60,10 +65,17 @@
 			snippet="props.body"
 		/>
 		<div
-			if="props.actions"
+			if="props.actions || snippets.action"
 			bind:class="part('actions', 'ui-notice__actions')"
 		>
-			<render snippet="props.actions" />
+			<render
+				if="props.actions"
+				snippet="props.actions"
+			/>
+			<render
+				else
+				snippet="snippets.action"
+			/>
 		</div>
 	</div>
 	<IconAction
