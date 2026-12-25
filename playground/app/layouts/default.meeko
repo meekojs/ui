@@ -44,7 +44,7 @@
 				bind:groups="groups.value"
 			>
 				<snippet name="header">
-					<div class="flex w-full min-w-0 flex-col gap-2 py-2">
+					<div class="flex w-full min-w-0 flex-col gap-4 py-2">
 						<UITextLink
 							to="/"
 							color="default"
