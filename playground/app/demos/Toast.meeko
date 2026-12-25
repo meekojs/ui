@@ -12,6 +12,12 @@
 		stacked.value = true
 		toast.add(props.values)
 	}
+
+	/** An `action` is data: what a page can pass, with no snippet. */
+	function showWithAction(): void {
+		stacked.value = true
+		toast.add({ text: 'Archivo borrado', action: { label: 'Deshacer', onClick: () => demo.log('action') } })
+	}
 </script>
 
 <template>
@@ -21,6 +27,14 @@
 		on:click="show"
 	>
 		Mostrar aviso
+	</UIButton>
+	<UIButton
+		class="self-start"
+		variant="outline"
+		color="neutral"
+		on:click="showWithAction"
+	>
+		Mostrar con acción
 	</UIButton>
 	<p class="m-0 text-sm text-ui-muted">Púlsalo varias veces para verlos apilados.</p>
 	<UIToast
