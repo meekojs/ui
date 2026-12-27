@@ -67,7 +67,6 @@ export const defaultProps: Readonly<Record<string, readonly string[]>> = {
 	linkCard: ['variant', 'color', 'radius', 'elevation'],
 	localeSuggestion: [],
 	localeSwitcher: [],
-	markdownEditor: [],
 	marker: ['variant'],
 	menu: [],
 	menubar: [],

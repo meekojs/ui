@@ -55,8 +55,6 @@ export interface SourceMember {
 }
 
 export interface SourceComponent extends ComponentStyles {
-	/** The entry that registers it, when it is not the main one. */
-	readonly module?: string
 	/** How it is used, the JSDoc of the type of its props, in Spanish and Markdown: a paragraph per blank line. */
 	readonly notes?: string
 	readonly props: readonly SourceProp[]
@@ -69,13 +67,11 @@ export interface SourceComponent extends ComponentStyles {
 	readonly fields: readonly string[]
 }
 
-/** The folders of components of each entry of the package that registers them; the main one has no name. */
-const componentFolders: ReadonlyArray<{ readonly folder: string; readonly module?: string }> = [{ folder: 'src/app/components/public' }, { folder: 'src/app/components/optional', module: '@meekojs/ui/editor' }]
+const componentsFolder = `${root}/src/app/components/public`
 
 interface ComponentFile {
 	readonly name: string
 	readonly path: string
-	readonly module?: string
 }
 
 /**
@@ -83,13 +79,10 @@ interface ComponentFile {
  * `Layout/Default/Index.meeko` is `UILayoutDefault` (see src/module/paths.ts).
  */
 export function componentFiles(): ComponentFile[] {
-	return componentFolders
-		.flatMap(({ folder, module }) =>
-			(readdirSync(`${root}/${folder}`, { recursive: true }) as string[])
-				.map((entry) => entry.replaceAll('\\', '/').split('/'))
-				.filter((parts) => parts.at(-1) === 'Index.meeko' && parts.length > 1 && !parts.includes('internal'))
-				.map((parts) => ({ name: `UI${parts.slice(0, -1).join('')}`, path: `${root}/${folder}/${parts.join('/')}`, ...(module ? { module } : {}) })),
-		)
+	return (readdirSync(componentsFolder, { recursive: true }) as string[])
+		.map((entry) => entry.replaceAll('\\', '/').split('/'))
+		.filter((parts) => parts.at(-1) === 'Index.meeko' && parts.length > 1 && !parts.includes('internal'))
+		.map((parts) => ({ name: `UI${parts.slice(0, -1).join('')}`, path: `${componentsFolder}/${parts.join('/')}` }))
 		.sort((left, right) => (left.name < right.name ? -1 : 1))
 }
 
@@ -444,7 +437,7 @@ export function readComponents(): Record<string, SourceComponent> {
 		return new Map(module ? checker.getExportsOfModule(module).map((symbol) => [symbol.name, symbol]) : [])
 	}
 	const runtime = exportsOf(`${root}/src/runtime.ts`)
-	const components = files.map(({ name, path, module }) => {
+	const components = files.map(({ name, path }) => {
 		const beside = (file: string): Map<string, ts.Symbol> => exportsOf(path.replace(/Index\.meeko$/, file))
 		// The props type lives in the types.ts beside the component, even if the runtime entry does not export it, or comes from that entry.
 		const symbol = beside('types.ts').get(`${name}Props`) ?? runtime.get(`${name}Props`)
@@ -494,7 +487,6 @@ export function readComponents(): Record<string, SourceComponent> {
 		}
 		const notes = paragraphs(withoutLinks(ts.displayPartsToString(declared.getDocumentationComment(checker))))
 		const component = {
-			...(module ? { module } : {}),
 			...(notes ? { notes } : {}),
 			props,
 			...componentStyles(name, path, inPartOrder(checker, slots, declared)),

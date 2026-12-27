@@ -18,7 +18,7 @@ const components = new URL('../src/app/components/', import.meta.url)
 const read = (name) => readFile(new URL(name, styles), 'utf8')
 
 // The colors with a source (step 9) per theme, and the ones that have a whole scale. Cyan and orange are for the code
-// and the editor: only the steps they read are derived.
+// and `@meekojs/editor`: only the steps they read are derived.
 const semantic = ['primary', 'secondary', 'info', 'success', 'warning', 'danger']
 const sourceColors = [...semantic, 'cyan', 'orange']
 const steps = Array.from({ length: 12 }, (_, index) => index + 1)
@@ -172,7 +172,7 @@ test('every other step is derived in CSS from the sources, once for every theme'
 		expected[`--ui-color-${color}-contrast`] = `contrast-color(${source})`
 		expected[`--ui-color-${color}-contrast-hover`] = `var(--ui-color-${color}-contrast)`
 	}
-	// Cyan and orange only have the steps that the code and the editor read.
+	// Cyan and orange only have the steps that the code and `@meekojs/editor` read.
 	for (const [color, list] of [
 		['cyan', [2, 3, 6, 11, 12]],
 		['orange', [11]],
@@ -368,9 +368,6 @@ test('every --ui-* variable a component sheet reads is declared', async () => {
 		'--ui-modal-depth',
 		'--ui-modal-backdrop-from',
 		'--ui-modal-spinner-from',
-		'--ui-markdown-editor-height',
-		// The theme.css of UIMarkdownEditor gives it to the style.css beside it.
-		'--ui-editor-surface-height',
 		'--ui-toggle-group-gap',
 		'--ui-surface-source',
 		'--ui-swipe',

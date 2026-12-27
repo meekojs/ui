@@ -48,7 +48,7 @@ test('the code that the playground copies passes meeko check, for every componen
 		files: {
 			...(await copiedComponents()),
 			'package.json': JSON.stringify({ name: 'ui-playground-code', private: true, type: 'module' }),
-			'meeko.config.mjs': "export default { modules: ['@meekojs/ui', '@meekojs/ui/editor'], theme: true }\n",
+			'meeko.config.mjs': "export default { modules: ['@meekojs/ui'], theme: true }\n",
 			'app/pages/index.meeko': '<template><main /></template>\n',
 		},
 		links: { '@meekojs/meeko': meekoRoot, '@meekojs/ui': packageRoot, vite: viteRoot },

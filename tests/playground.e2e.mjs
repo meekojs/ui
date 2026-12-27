@@ -56,12 +56,10 @@ before(
 		}
 		browser = await launchBrowser()
 		// With an empty cache, Vite optimizes dependencies as it finds them and reloads the page: the first load is
-		// slow, and the heaviest demo is asked for before the walk so that no reload happens during it.
+		// slow, and it is done before the walk so that no reload happens during it.
 		const page = await browser.newPage()
-		for (const slug of ['button', 'markdown-editor']) {
-			await page.goto(`${origin}/${slug}`, { waitUntil: 'networkidle', timeout: 120_000 })
-			await page.frameLocator('[data-stage-frame]').locator('[data-stage][data-ready]').waitFor({ timeout: 60_000 })
-		}
+		await page.goto(`${origin}/button`, { waitUntil: 'networkidle', timeout: 120_000 })
+		await page.frameLocator('[data-stage-frame]').locator('[data-stage][data-ready]').waitFor({ timeout: 60_000 })
 		await page.close()
 	},
 	{ timeout: 300_000 },

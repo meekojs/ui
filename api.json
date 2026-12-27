@@ -2602,49 +2602,6 @@
 			],
 			"variables": []
 		},
-		"UIMarkdownEditor": {
-			"group": "forms",
-			"summary": "Deprecated here: use `UIMarkdownEditor` from `@meekojs/editor`",
-			"since": "1.8.0",
-			"module": "@meekojs/ui/editor",
-			"notes": "Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.\n\nObsoleto en este paquete: está en `@meekojs/editor`, y `@meekojs/ui/editor` se retira en la 4.0. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.\n\nEl modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se insertan.\n\n**Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El modo se elige con dos botones con `aria-pressed`.",
-			"attributes": false,
-			"props": [
-				{"name":"label","type":"string","description":"Nombre accesible y etiqueta visible del editor.","required":true,"control":"text"},
-				{"name":"id","type":"string","description":"`id` del área de texto del modo código.","control":"text"},
-				{"name":"readonly","type":"boolean","description":"Se puede leer y seleccionar, pero no cambiar.","control":"boolean"},
-				{"name":"disabled","type":"boolean","description":"Como `readonly`, y además se ve deshabilitado.","control":"boolean"},
-				{"name":"describedBy","type":"string","description":"`id` del texto que describe el editor, como el de `<UIField>`.","control":"text"},
-				{"name":"placeholder","type":"string","description":"Texto del documento vacío, si no se quiere el de `ui.messages`.","control":"text"},
-				{"name":"class","type":"string","description":"Clases adicionales del elemento raíz; equivale a `ui.base`.","control":"text"}
-			],
-			"models": [
-				{"name":"model","type":"string","default":"","control":"text"},
-				{"name":"model:mode","type":"UIMarkdownEditorMode","default":"visual","control":"select","options":["code","visual"]}
-			],
-			"snippets": [
-				{"name":"tools","description":"Controles propios en la barra del editor, entre la etiqueta y los botones de modo.","params":[]}
-			],
-			"events": [],
-			"parts": [
-				{"name":"base","class":"ui-markdown-editor"},
-				{"name":"bar","class":"ui-markdown-editor__bar"},
-				{"name":"label","class":"ui-markdown-editor__label"},
-				{"name":"tools","class":"ui-markdown-editor__tools"},
-				{"name":"modes","class":"ui-markdown-editor__modes"},
-				{"name":"mode","class":"ui-markdown-editor__mode"},
-				{"name":"notice","class":"ui-markdown-editor__notice"},
-				{"name":"surface","class":"ui-markdown-editor__surface"},
-				{"name":"marker","class":"ui-markdown-editor__marker"},
-				{"name":"markerText","class":"ui-markdown-editor__marker-text"},
-				{"name":"markerLine","class":"ui-markdown-editor__marker-line"},
-				{"name":"host","class":"ui-markdown-editor__host"},
-				{"name":"code","class":"ui-markdown-editor__code"}
-			],
-			"variables": [
-				{"name":"--ui-markdown-editor-height","default":"calc(var(--ui-space-24) * 5)"}
-			]
-		},
 		"UIMarker": {
 			"group": "conversation",
 			"summary": "System note or live status line",

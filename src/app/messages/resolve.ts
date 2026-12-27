@@ -77,7 +77,6 @@ function merge(messages: UIMessages, layer: UIMessageOverrides | undefined): UIM
 		language: { ...messages.language, ...layer.language },
 		code: { ...messages.code, ...layer.code },
 		diff: { ...messages.diff, ...layer.diff },
-		markdownEditor: { ...messages.markdownEditor, ...layer.markdownEditor },
 		commandPalette: { ...messages.commandPalette, ...layer.commandPalette },
 		hint: { ...messages.hint, ...layer.hint },
 		menu: { ...messages.menu, ...layer.menu },

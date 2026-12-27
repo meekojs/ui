@@ -1,5 +1,4 @@
 import type { UIDefaults, UIOptions } from '@meekojs/ui'
-import type { UIMarkdownEditorProps } from '@meekojs/ui/editor'
 import type {
 	UIAccountSwitcherProps,
 	UIAlertProps,
@@ -210,7 +209,6 @@ type SameSlots = [
 	Equal<Slots<'linkCard'>, UILinkCardProps['ui']>,
 	Equal<Slots<'localeSuggestion'>, UILocaleSuggestionProps['ui']>,
 	Equal<Slots<'localeSwitcher'>, UILocaleSwitcherProps['ui']>,
-	Equal<Slots<'markdownEditor'>, UIMarkdownEditorProps['ui']>,
 	Equal<Slots<'menu'>, UIMenuProps['ui']>,
 	Equal<Slots<'modal'>, UIModalProps['ui']>,
 	Equal<Slots<'navigationTabs'>, UINavigationTabsProps['ui']>,

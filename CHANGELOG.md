@@ -1,5 +1,11 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+**Cambios que rompen.** La guía para actualizar está en [Migrar a la 4.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
+
+- **`UIMarkdownEditor` ya no está en el paquete: vive en [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1046](https://github.com/meekojs/meeko/issues/1046)). Se retiran `@meekojs/ui/editor` y `@meekojs/ui/editor/module`, `ui.messages.<idioma>.markdownEditor`, `ui.defaults.markdownEditor` y las 9 dependencias opcionales de Crepe y CodeMirror. Una app sin el editor no cambia nada.
+
 ## 3.2.1 — 2026-12-27
 
 - **`meeko build` termina en Windows si la aplicación usa `resolveComponent` con `@meekojs/meeko` 2.12.1** ([#1051](https://github.com/meekojs/meeko/issues/1051)). El módulo daba al registro de componentes otra ruta que los imports del proyecto, y el build se quedaba esperando sin decir nada. Pasaba también en los demás sistemas con un proyecto abierto por un enlace.
