@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Un paquete con componentes propios sobre UI puede seguir su idioma y sus capas** ([#1000](https://github.com/meekojs/meeko/issues/1000)). `useUILocales()`, de `@meekojs/ui/runtime`, da los idiomas en los que UI busca sus textos, del que más manda al de reserva. `@meekojs/ui/styles/layers.css` fija el orden de las capas aunque ese paquete se registre antes que UI.
 - **`UIThemeToggle` sale desactivado en una página que fija su tema** con `definePage({ theme })`, también en SSR, y su nombre accesible lo dice; el texto es `themeToggle.pinned` en `ui.messages` o `messages.pinned` ([#934](https://github.com/meekojs/meeko/issues/934)). Necesita `@meekojs/meeko` 2.11; con uno anterior no cambia nada.
 - **En español, el atajo «Mes anterior» de `UIDateRange` pasa a llamarse «Mes pasado»** (`dateRange.previousMonth`): la flecha del calendario ya se llamaba igual ([#800](https://github.com/meekojs/meeko/issues/800)).
 - **Un control neutro `surface` cambia de fondo con el puntero y al pulsarlo dentro de una superficie neutra** ([#901](https://github.com/meekojs/meeko/issues/901)). El contexto de color declara para ello `--ui-panel-hover` y `--ui-panel-active`.

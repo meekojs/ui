@@ -37,10 +37,20 @@ export function canonicalLocale(locale: string | undefined): string | undefined 
 	}
 }
 
-/** A locale and its base language, the most general first: `['pt', 'pt-BR']`. */
+/** The language of last resort, the one whose texts are complete. */
+const lastLocale = 'es'
+
+/** A locale and its base language: `['pt-BR', 'pt']`. */
 function localeChain(locale: string): readonly string[] {
 	const base = locale.split('-')[0]!
-	return base === locale ? [locale] : [base, locale]
+	return base === locale ? [locale] : [locale, base]
+}
+
+/** The locales whose texts apply to a document, the strongest first: its own and `ui.locale`, each with its base language. */
+function localesOf(locale: string | undefined, config?: UIMessagesConfig): readonly string[] {
+	const fallback = canonicalLocale(config?.locale) ?? lastLocale
+	const active = canonicalLocale(locale) ?? fallback
+	return [...new Set([...localeChain(active), ...localeChain(fallback)])]
 }
 
 function merge(messages: UIMessages, layer: UIMessageOverrides | undefined): UIMessages {
@@ -114,11 +124,10 @@ function merge(messages: UIMessages, layer: UIMessageOverrides | undefined): UIM
  * counts as absent: a document never fails over its language.
  */
 export function resolveUIMessages(locale: string | undefined, config?: UIMessagesConfig): LocalizedUIMessages {
-	const fallback = canonicalLocale(config?.locale) ?? 'es'
-	const active = canonicalLocale(locale) ?? fallback
+	const locales = localesOf(locale, config)
 	let messages = spanish
-	for (const tag of [...localeChain(fallback), ...localeChain(active)]) messages = merge(merge(messages, own(builtinMessages, tag)), own(config?.messages, tag))
-	return { ...messages, locale: active }
+	for (const tag of locales.toReversed()) messages = merge(merge(messages, own(builtinMessages, tag)), own(config?.messages, tag))
+	return { ...messages, locale: locales[0]! }
 }
 
 function optional<T>(key: ContextKey<T>): T | undefined {
@@ -136,6 +145,26 @@ function optional<T>(key: ContextKey<T>): T | undefined {
  */
 export function uiMessages(): LocalizedUIMessages {
 	return resolveUIMessages(optional(i18nKey)?.locale, optional(uiMessagesKey))
+}
+
+/**
+ * Los idiomas en los que UI busca los textos del documento, del que más manda al de reserva: el de `@meekojs/i18n`, el
+ * de `ui.locale` y `es`, cada uno con su idioma base y sin repetir. Es para un paquete con componentes propios sobre UI,
+ * que así elige sus textos con el mismo criterio. Llámalo durante el setup: el idioma no cambia sin otro documento, así
+ * que el servidor y el navegador ven la misma lista.
+ *
+ * @returns Las etiquetas en su forma canónica; la primera es el idioma del documento y siempre hay una.
+ * @example
+ * ```ts
+ * import { useUILocales } from '@meekojs/ui/runtime'
+ *
+ * const texts: Readonly<Record<string, string>> = { es: 'Guardar', en: 'Save' }
+ * // Un documento en `pt-BR` con `ui.locale: 'en'`: ['pt-BR', 'pt', 'en', 'es'].
+ * const locale = useUILocales().find((tag) => Object.hasOwn(texts, tag))
+ * ```
+ */
+export function useUILocales(): readonly string[] {
+	return [...new Set([...localesOf(optional(i18nKey)?.locale, optional(uiMessagesKey)), lastLocale])]
 }
 
 /**

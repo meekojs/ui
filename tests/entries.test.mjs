@@ -32,3 +32,11 @@ test(`${manifest.name}/package.json is exported, and its style condition names t
 	assert.ok(sheet.endsWith('.css') && existsSync(sheet), sheet)
 	assert.match(await readFile(sheet, 'utf8'), /@import '\.\/theme\.css'/)
 })
+
+// A package with components on top of UI may be registered before it, and a layer takes the position of its first
+// mention: with this sheet first in its own, the order is the one of UI in any order of `modules`.
+test(`${manifest.name}/styles/layers.css is the sheet that orders the layers of UI`, async () => {
+	const sheet = createRequire(import.meta.url).resolve(`${manifest.name}/styles/layers.css`)
+	const published = new URL('../src/app/styles/layers.css', import.meta.url)
+	assert.equal(await readFile(sheet, 'utf8'), await readFile(published, 'utf8'))
+})
