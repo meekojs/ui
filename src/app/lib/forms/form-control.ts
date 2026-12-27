@@ -134,6 +134,7 @@ export function choiceNames(rest: FormControlAttributes, derived: { readonly lab
  * ```
  */
 export function numberAsText(source: () => Signal<null | number> | Signal<string>, asText: () => boolean): Signal<null | number> {
+	// eslint-disable-next-line meeko/no-signal-literal -- <UINumberInput> only reads and writes its `value`: it never reaches a binding
 	return {
 		get value() {
 			const signal = source()
