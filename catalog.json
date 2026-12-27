@@ -1,5 +1,5 @@
 {
-	"version": "3.0.1",
+	"version": "3.1.0",
 	"pieces": [
 		{ "id": "@meekojs/ui", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.", "guide": "tooling#@meekojs/ui" },
 		{ "id": "@meekojs/ui/runtime", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `useUILocales`, `copyText` and `withViewTransition`." },
@@ -10,7 +10,7 @@
 		{ "id": "@meekojs/ui/tailwind-hues.css", "kind": "module", "audience": "app", "since": "3.0.0", "summary": "The raw Radix hues as Tailwind utilities, such as `bg-crimson-3`; it needs `@meekojs/ui/hues`." },
 		{ "id": "@meekojs/ui/styles/code.css", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The code blocks of rendered Markdown, with the look of `UICodeBlock`." },
 		{ "id": "@meekojs/ui/styles/fonts.css", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Geist and Geist Mono variable fonts, self-hosted." },
-		{ "id": "@meekojs/ui/styles/layers.css", "kind": "module", "audience": "app", "since": "unreleased", "summary": "The order of the CSS layers of UI, for the sheet of a package whose components go on top of it." },
+		{ "id": "@meekojs/ui/styles/layers.css", "kind": "module", "audience": "app", "since": "3.1.0", "summary": "The order of the CSS layers of UI, for the sheet of a package whose components go on top of it." },
 		{ "id": "@meekojs/ui/styles/prose.css", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The `ui-prose` class: long-form text rendered from Markdown, with a reading measure." },
 		{ "id": "UIAccordion", "kind": "component", "audience": "app", "since": "1.15.0", "summary": "`<details>` sections", "guide": "ui-components#UIAccordion" },
 		{ "id": "UIAccountSwitcher", "kind": "component", "audience": "app", "since": "2.0.0", "summary": "Account or workspace picker: the one in use, a panel with search, loading and a create action", "guide": "ui-components#UIAccountSwitcher" },

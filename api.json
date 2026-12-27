@@ -1,5 +1,5 @@
 {
-	"version": "3.0.1",
+	"version": "3.1.0",
 	"components": {
 		"UIAccordion": {
 			"group": "data",
@@ -4412,7 +4412,7 @@
 				{"name":"text","type":"string","description":"Mensaje de la notificación: atajo de `title`. Si llegan `text` y `title`, gana `title` y `text` se ignora. Hace falta `text` o `title`.","control":"text"},
 				{"name":"title","type":"string","description":"Título de la notificación, en negrita cuando lleva `description`. Se anuncia junto a la descripción, en un mismo mensaje.","since":"2.4.0","control":"text"},
 				{"name":"description","type":"string","description":"Texto secundario bajo el título. Se anuncia con él, en un mismo mensaje.","since":"2.4.0","control":"text"},
-				{"name":"action","type":"UIToastAction","description":"Un botón bajo el texto, como `Deshacer`: al pulsarlo llama a `onClick` y cierra el aviso, como su botón de cerrar. Si además hay `actions` (la prop o el snippet), ganan ellas y `action` no se pinta.","since":"unreleased","control":"none"},
+				{"name":"action","type":"UIToastAction","description":"Un botón bajo el texto, como `Deshacer`: al pulsarlo llama a `onClick` y cierra el aviso, como su botón de cerrar. Si además hay `actions` (la prop o el snippet), ganan ellas y `action` no se pinta.","since":"3.1.0","control":"none"},
 				{"name":"actions","type":"Snippet<[]>","description":"Las acciones del aviso como snippet, para `useToast().add()`; en `<UIToast>` basta el snippet `actions`, que gana a la prop.","control":"none"},
 				{"name":"variant","type":"soft | surface | outline | solid","description":"Tratamiento visual: `soft`, `surface`, `outline` o `solid`; `\"soft\"` por defecto.","default":"soft","since":"1.12.0","control":"select","options":["soft","surface","outline","solid"]},
 				{"name":"color","type":"primary | secondary | neutral | success | info | warning | danger | auto","description":"Color: `primary`, `secondary`, `neutral`, `success`, `info`, `warning`, `danger` o `auto`; `\"neutral\"` por defecto. `danger` se anuncia con `role=\"alert\"`. El host de `UIApp` pinta la notificación, así que `auto` es el acento del contexto de la app, no el de donde se llamó a `useToast().add()`.","default":"neutral","since":"1.12.0","control":"select","options":["primary","secondary","neutral","success","info","warning","danger","auto"]},
