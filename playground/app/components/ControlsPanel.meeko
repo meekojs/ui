@@ -132,7 +132,7 @@
 					each:key="member.name"
 				>
 					<dt class="font-mono text-xs font-semibold">{member.name}{member.required ? ' *' : ''}</dt>
-					<dd class="m-0 text-xs text-ui-muted break-words">{member.shape ?? member.type ?? ''} · {hint(member.description ?? '')}</dd>
+					<dd class="m-0 text-xs text-ui-muted wrap-break-word">{member.shape ?? member.type ?? ''} · {hint(member.description ?? '')}</dd>
 				</div>
 			</dl>
 		</UIDisclosure>
@@ -140,7 +140,7 @@
 			if="props.entry.snippets.length > 0"
 			bind:summary="`Snippets (${props.entry.snippets.length})`"
 		>
-			<p class="m-0 font-mono text-xs break-words">{props.entry.snippets.map((snippet) => (snippet.params?.length ? `${snippet.name}(${snippet.params.join(', ')})` : snippet.name)).join(' · ')}</p>
+			<p class="m-0 font-mono text-xs wrap-break-word">{props.entry.snippets.map((snippet) => (snippet.params?.length ? `${snippet.name}(${snippet.params.join(', ')})` : snippet.name)).join(' · ')}</p>
 		</UIDisclosure>
 	</UICard>
 </template>
