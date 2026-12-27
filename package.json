@@ -1,6 +1,6 @@
 {
 	"name": "@meekojs/ui",
-	"version": "3.1.0",
+	"version": "3.2.0",
 	"description": "Typed UI components and themes for Meeko.",
 	"keywords": [
 		"meeko",

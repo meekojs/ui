@@ -1,6 +1,6 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 3.2.0 — 2026-12-27
 
 - **`@meekojs/ui/editor` está obsoleto: `UIMarkdownEditor` tiene paquete propio, [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1028](https://github.com/meekojs/meeko/issues/1028)). Sigue funcionando igual en toda la 3.x, con un aviso al registrar el módulo, y se retira en la 4.0. Los arreglos van ya sólo al paquete nuevo. [Cómo cambiar](https://github.com/meekojs/editor#desde-meekojsuieditor).
 
