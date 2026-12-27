@@ -13,6 +13,7 @@ export interface MarkdownBlockNode {
  * posiciones en el texto. Es la forma que devuelve `remark.parse`.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import type { MarkdownBlockParser } from '@meekojs/ui/editor'
@@ -28,6 +29,7 @@ export type MarkdownBlockParser = (markdown: string) => { readonly children: rea
  * Un archivo Markdown separado en su frontmatter y su cuerpo, con los saltos de línea ya en LF.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import type { MarkdownSource } from '@meekojs/ui/editor'
@@ -49,6 +51,7 @@ const frontmatter = /^---\n[\s\S]*?\n---\n\s*/
  * saltos de línea a LF, igual que el hash de las revisiones.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import { splitMarkdownSource } from '@meekojs/ui/editor'
@@ -122,6 +125,7 @@ function alignBlocks(baseline: readonly Block[], edited: readonly Block[]): (rea
  * analiza el texto editado en cada llamada.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import type { MarkdownSplicer } from '@meekojs/ui/editor'
@@ -142,6 +146,7 @@ export interface MarkdownSplicer {
  * sólo los cambiados salen del editor.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import { createMarkdownSplicer } from '@meekojs/ui/editor'

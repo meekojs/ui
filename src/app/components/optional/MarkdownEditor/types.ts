@@ -4,6 +4,7 @@ import type { UIPartProps } from '../../../types/theme'
  * Cómo se edita el Markdown en `<UIMarkdownEditor>`: `visual` es Crepe y `code`, el texto tal cual.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import type { UIMarkdownEditorMode } from '@meekojs/ui/editor'
@@ -17,8 +18,7 @@ export type UIMarkdownEditorMode = 'code' | 'visual'
  * Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para
  * mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.
  *
- * No está en el módulo principal: registra `@meekojs/ui/editor/module` e instala sus dependencias opcionales, como
- * `@milkdown/crepe`. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.
+ * Obsoleto en este paquete: está en `@meekojs/editor`, y `@meekojs/ui/editor` se retira en la 4.0. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.
  *
  * El modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has
  * tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se
@@ -28,6 +28,7 @@ export type UIMarkdownEditorMode = 'code' | 'visual'
  * modo se elige con dos botones con `aria-pressed`.
  *
  * @since 1.8.0
+ * @deprecated Impórtalo de `@meekojs/editor`: `@meekojs/ui/editor` se retira en la 4.0.
  * @example
  * ```ts
  * import type { UIMarkdownEditorProps } from '@meekojs/ui/editor'

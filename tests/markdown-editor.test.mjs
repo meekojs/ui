@@ -112,6 +112,7 @@ test('UIMarkdownEditor belongs to its own module: the main one does not register
 	const directories = []
 	const stylesheets = []
 	const plugins = []
+	const warnings = []
 	const setup = (dev) =>
 		editorModule.setup(
 			{},
@@ -120,6 +121,7 @@ test('UIMarkdownEditor belongs to its own module: the main one does not register
 				addComponentsDir: (directory, options) => directories.push([fileURLToPath(directory).replaceAll('\\', '/'), options]),
 				addStylesheet: (file) => stylesheets.push(fileURLToPath(file).replaceAll('\\', '/')),
 				addVitePlugin: (plugin) => plugins.push(plugin),
+				warn: (message) => warnings.push(message),
 			},
 		)
 	// A build registers the compiled components; `meeko dev` with the package linked, the sources, with their declarations.
@@ -136,6 +138,8 @@ test('UIMarkdownEditor belongs to its own module: the main one does not register
 	assert.equal(define.__VUE_OPTIONS_API__, 'false')
 	assert.ok(optimizeDeps.include.every((name) => name.startsWith('@meekojs/ui > ')))
 	assert.equal(typeof ui.setup, 'function')
+	assert.equal(warnings.length, 2, 'one for each start')
+	assert.match(warnings[0], /@meekojs\/ui\/editor está obsoleto.*@meekojs\/editor/)
 })
 
 test('only the chunk of the editor imports Crepe, and only with import() from the browser', async () => {

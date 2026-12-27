@@ -2604,10 +2604,10 @@
 		},
 		"UIMarkdownEditor": {
 			"group": "forms",
-			"summary": "Markdown editor, module `@meekojs/ui/editor`",
+			"summary": "Deprecated here: use `UIMarkdownEditor` from `@meekojs/editor`",
 			"since": "1.8.0",
 			"module": "@meekojs/ui/editor",
-			"notes": "Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.\n\nNo está en el módulo principal: registra `@meekojs/ui/editor/module` e instala sus dependencias opcionales, como `@milkdown/crepe`. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.\n\nEl modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se insertan.\n\n**Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El modo se elige con dos botones con `aria-pressed`.",
+			"notes": "Un editor de Markdown con dos modos: visual, para escribir viendo el formato, y código, el texto tal cual. Para mostrar Markdown ya escrito, `<UIProse>`; para texto sin formato, `<UITextarea>`.\n\nObsoleto en este paquete: está en `@meekojs/editor`, y `@meekojs/ui/editor` se retira en la 4.0. El texto va en `model` y el modo en `model:mode`, que empieza en `visual`.\n\nEl modo visual necesita JavaScript: el servidor pinta su hueco de carga. Guarda sin reescribir los bloques que no has tocado; si un texto no se puede editar así, o el editor no carga, pasa a código y lo dice. Las imágenes pegadas no se insertan.\n\n**Accesibilidad.** `label` es la etiqueta visible y nombra el área de edición, y `describedBy`, su descripción. El modo se elige con dos botones con `aria-pressed`.",
 			"attributes": false,
 			"props": [
 				{"name":"label","type":"string","description":"Nombre accesible y etiqueta visible del editor.","required":true,"control":"text"},
