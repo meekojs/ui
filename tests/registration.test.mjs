@@ -94,7 +94,8 @@ test('UI registers a static app plugin and only aliases the consumer component r
 	assert.match(fileURLToPath(plugins[3]).replaceAll('\\', '/'), /\/dist\/app\/plugins\/navigation-progress\.js$/)
 	await access(plugins[3])
 	const components = vitePlugins.find((plugin) => plugin.name === 'meeko-ui:components')
-	assert.equal(components.resolveId('virtual:meeko-ui-components'), join(root, '.meeko', 'generated', 'components.ts'))
+	// With `/`, as Vite names the same file: with two ids the build would have two registries.
+	assert.equal(components.resolveId('virtual:meeko-ui-components'), join(root, '.meeko', 'generated', 'components.ts').replaceAll('\\', '/'))
 	assert.equal(components.resolveId('unrelated-module'), undefined)
 	await assert.rejects(access(join(root, '.meeko')), { code: 'ENOENT' })
 	// Node.js says that the path is not exported; Bun, that the module is not found.
