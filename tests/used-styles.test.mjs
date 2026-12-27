@@ -18,10 +18,10 @@ const sheetClass = { Carousel: '.ui-carousel__track', Badge: '.ui-badge__dot', B
 const declaration = "import type { ComponentModule } from '@meekojs/meeko'\ndeclare const component: ComponentModule<{}>\nexport = component\n"
 
 /**
- * The CSS of the browser build of an app with these files. It stays on the drive of the packages, because Meeko imports
+ * What the browser build of an app with these files writes: the text of its sheets and of its scripts. It stays on the drive of the packages, because Meeko imports
  * their components by relative path. With `linked`, the project opens through a link, as a short Windows name does.
  */
-async function builtCss(context, files, { linked = false } = {}) {
+async function builtAssets(context, files, { linked = false } = {}) {
 	const { root } = await createFixture(context, join(packageRoot, '.meeko', 'tests'), 'used-styles-', {
 		files: {
 			'package.json': '{ "private": true, "type": "module" }',
@@ -44,9 +44,9 @@ export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meek
 	}
 	await buildProject(linked ? link : root)
 	const assets = join(root, '.meeko', 'output', 'client', 'assets')
-	const sheets = (await readdir(assets)).filter((name) => name.endsWith('.css'))
-	const css = (await Promise.all(sheets.map((name) => readFile(join(assets, name), 'utf8')))).join('\n').replaceAll('\\', '')
-	return css
+	const names = await readdir(assets)
+	const read = async (extension) => (await Promise.all(names.filter((name) => name.endsWith(extension)).map((name) => readFile(join(assets, name), 'utf8')))).join('\n')
+	return { css: (await read('.css')).replaceAll('\\', ''), code: await read('.js') }
 }
 
 const sheetsIn = (css) => Object.keys(sheetClass).filter((name) => new RegExp(`\\${sheetClass[name]}(?![\\w-])`).test(css))
@@ -54,16 +54,18 @@ const sheetsIn = (css) => Object.keys(sheetClass).filter((name) => new RegExp(`\
 for (const { title, template, expected, linked } of [
 	{ title: 'leaves out the sheet of a component that nothing uses', template: '<UIButton>Ok</UIButton>', expected: ['Button'] },
 	{ title: 'leaves it out too if the project opens through a link', template: '<UIButton>Ok</UIButton>', expected: ['Button'], linked: true },
+	// The page and the plugin of the modals import the registry by two paths of the same file, as in Windows with `\\` and `/`.
+	{ title: 'ends if the page of a project opened through a link also loads a component by name', template: '<UIButton on:click="() => resolveComponent(\'UISkeleton\')">Ok</UIButton>', expected: ['Button', 'Skeleton'], linked: true },
 	{ title: 'keeps the sheet of a component that only another one imports', template: "<UINavigationTabs label=\"Secciones\" bind:items=\"[{ label: 'A', href: '#a', badge: '1' }]\" />", expected: ['Badge'] },
 ]) {
 	test(`the browser build ${title}`, async (context) => {
-		const css = await builtCss(context, { 'app/pages/index.meeko': `<template>${template}</template>` }, { linked })
+		const { css } = await builtAssets(context, { 'app/pages/index.meeko': `<template>${template}</template>` }, { linked })
 		assert.deepEqual(sheetsIn(css), expected)
 	})
 }
 
 test('the browser build keeps the selectors and the colors that the browser resolves, instead of guessing them by language or by the theme of the system', async (context) => {
-	const css = await builtCss(context, { 'meeko.config.mjs': "export default { modules: ['@meekojs/ui'], theme: true }", 'app/styles/main.css': '.own { color: light-dark(#111, #eee); }', 'app/pages/index.meeko': '<template><UIPagination bind:total="50" /></template>' })
+	const { css } = await builtAssets(context, { 'meeko.config.mjs': "export default { modules: ['@meekojs/ui'], theme: true }", 'app/styles/main.css': '.own { color: light-dark(#111, #eee); }', 'app/pages/index.meeko': '<template><UIPagination bind:total="50" /></template>' })
 	assert.match(css, /\.ui-pagination__icon:dir\(rtl\)/)
 	assert.doesNotMatch(css, /:lang\(/)
 	assert.match(css, /light-dark\(/, 'what Meeko already excludes stays excluded')
@@ -87,12 +89,33 @@ test('the browser build styles only the components that the app reaches', async 
 <template>
 	<UISkeleton />
 	<UIDatePicker label="Fecha" />
-	<button type="button" @click="load">Abrir</button>
-	<button type="button" @click="() => loadSized('able')">Ajustar</button>
+	<button type="button" on:click="load">Abrir</button>
+	<button type="button" on:click="() => loadSized('able')">Ajustar</button>
 </template>`
 	// Calendar comes with UIDatePicker, which imports it. Nothing names KitIdle, which uses UICarousel.
-	const css = await builtCss(context, { 'app/pages/index.meeko': page })
+	const { css } = await builtAssets(context, { 'app/pages/index.meeko': page })
 	assert.deepEqual(sheetsIn(css), ['Badge', 'Button', 'Calendar', 'InputOTP', 'Progress', 'Skeleton', 'Resizable'], 'a sheet follows its component: from another package and by name too')
+})
+
+test('the browser build keeps the modals of a package, with their styles: `useModal().open()` may take their names from the data', async (context) => {
+	const { css, code } = await builtAssets(context, {
+		'node_modules/kit/index.js': `import { defineMeekoModule } from '@meekojs/meeko/framework'
+export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meeko) => meeko.addComponentsDir(new URL('components', import.meta.url)) })`,
+		'node_modules/kit/components/ModalPromo.d.meeko.ts': declaration,
+		'node_modules/kit/components/ModalPromo.meeko': '<template><UIModal title="Oferta" class="kit-promo"><UISkeleton /></UIModal></template>',
+		'node_modules/kit/components/Idle.meeko': '<template><UICarousel label="Fotos" class="kit-idle" /></template>',
+		'app/pages/index.meeko': `<script lang="ts">
+	const modal = useModal()
+	const open = async () => modal.open(...(await (await fetch('/modal.json')).json()))
+</script>
+<template><button type="button" on:click="open">Abrir</button></template>`,
+	})
+	assert.match(code, /kit-promo/)
+	assert.doesNotMatch(code, /kit-idle/, 'a component that is not a modal still needs its name in the code')
+	assert.deepEqual(
+		sheetsIn(css).filter((name) => ['Skeleton', 'Carousel'].includes(name)),
+		['Skeleton'],
+	)
 })
 
 // Rolldown answers `load` before it resolves the imports of a module, unless it is asked to wait: since 1.4 the

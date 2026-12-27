@@ -6,6 +6,11 @@
 
 - **`UIMarkdownEditor` ya no está en el paquete: vive en [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1046](https://github.com/meekojs/meeko/issues/1046)). Se retiran `@meekojs/ui/editor` y `@meekojs/ui/editor/module`, `ui.messages.<idioma>.markdownEditor`, `ui.defaults.markdownEditor` y las 9 dependencias opcionales de Crepe y CodeMirror. Una app sin el editor no cambia nada.
 
+## 3.2.1 — 2026-12-27
+
+- **`meeko build` termina en Windows si la aplicación usa `resolveComponent` con `@meekojs/meeko` 2.12.1** ([#1051](https://github.com/meekojs/meeko/issues/1051)). El módulo daba al registro de componentes otra ruta que los imports del proyecto, y el build se quedaba esperando sin decir nada. Pasaba también en los demás sistemas con un proyecto abierto por un enlace.
+- **`useModal().open()` abre también en el build un modal de un paquete cuyo nombre sólo está en los datos** ([#1042](https://github.com/meekojs/meeko/issues/1042)). Con `@meekojs/meeko` 2.12.1 fallaba con `Componente de Meeko no registrado`, y con uno anterior se abría sin los estilos de los componentes que sólo usa él. Los componentes de paquetes que empiezan por `Modal` van ahora siempre en el build, cada uno en su chunk.
+
 ## 3.2.0 — 2026-12-27
 
 - **`@meekojs/ui/editor` está obsoleto: `UIMarkdownEditor` tiene paquete propio, [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1028](https://github.com/meekojs/meeko/issues/1028)). Sigue funcionando igual en toda la 3.x, con un aviso al registrar el módulo, y se retira en la 4.0. Los arreglos van ya sólo al paquete nuevo. [Cómo cambiar](https://github.com/meekojs/editor#desde-meekojsuieditor).
