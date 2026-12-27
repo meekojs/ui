@@ -82,7 +82,6 @@ export const presets: Readonly<Record<string, Preset>> = {
 	LocaleSuggestion: { ...wide, values: { message: 'This page is also in English.', goLabel: 'Read in English', stayLabel: 'Seguir en español', suggested: 'en' } },
 	LocaleSwitcher: { values: { label: 'Idioma' } },
 	NumberInput: { wired: ['describedBy'] },
-	MarkdownEditor: { ...wide, grid: false, values: { label: 'Contenido' } },
 	Marker: { ...wide, values: { icon: 'info', label: 'Luis Gómez se unió a la conversación' } },
 	Menu: { ...overlay, values: { triggerLabel: 'Acciones del proyecto' } },
 	Menubar: { ...wide, values: { label: 'Menú del editor' } },

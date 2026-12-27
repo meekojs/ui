@@ -9,8 +9,8 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 - `src/app/lib/`: lógica que usan varios componentes, por tema (`theme`, `forms`, `overlay`, `navigation`, `dates`, `data`, `dom`), con sus composables. Busca ahí antes de escribir otra.
 - `src/app/messages/`: los textos, uno por idioma (`es.ts`, `en.ts`), y `resolve.ts`, que elige los del documento.
 - `src/app/plugins/` y `types/`: los plugins de la app y los tipos que comparten varios componentes.
-- `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: los dos módulos (`ui.ts` y `editor.ts`), sus opciones, las fuentes, Tailwind y el recorte de estilos. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
-- `src/index.ts`, `runtime.ts` y `editor.ts`: las entradas del paquete; sólo reexportan.
+- `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: el módulo (`ui.ts`), sus opciones, las fuentes, Tailwind y el recorte de estilos. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
+- `src/index.ts` y `runtime.ts`: las entradas del paquete; sólo reexportan.
 - `playground/`: app Meeko local para probar los componentes uno por uno; no se publica ni se despliega (ver [Playground](#playground)).
 - `scripts/`: construcción de `dist/` (`build-package.mjs`, `copy-components.mjs`), generadores (`generate/`), la plantilla de `bun run new` (`new-component.ts`) y pruebas de navegador (`browser-tests.mjs`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: pruebas `node:test`; auxiliares en `tests/helpers/` y contratos de tipos en `tests/types/`.
@@ -19,8 +19,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 
 | Carpeta                  | Qué lleva                                                                                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public/`                | Los que registra el módulo principal: `public/Button` es `UIButton` y `public/Layout/Default`, `UILayoutDefault`.                                    |
-| `optional/`              | Los públicos que registra un módulo aparte, con su propia hoja: `UIMarkdownEditor`, obsoleto (sus arreglos van a `meekojs/editor`).                  |
+| `public/`                | Los que registra el módulo: `public/Button` es `UIButton` y `public/Layout/Default`, `UILayoutDefault`.                                              |
 | `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
@@ -30,7 +29,7 @@ Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la n
 
 ### Quién importa a quién
 
-Los componentes usan `lib/`, `messages/` y `types/`, y nunca al revés: de un componente, esas carpetas sólo toman tipos. `src/app` no importa Node, `src/module/` ni las entradas del paquete; `src/module/` sólo toma de la app mensajes y tipos; nadie importa `optional/`, salvo su entrada, ni un `info.ts`. Son reglas de `eslint.config.ts`, y `tests/import-rules.test.mjs` comprueba que cada una sigue fallando cuando debe.
+Los componentes usan `lib/`, `messages/` y `types/`, y nunca al revés: de un componente, esas carpetas sólo toman tipos. `src/app` no importa Node, `src/module/` ni las entradas del paquete; `src/module/` sólo toma de la app mensajes y tipos; nadie importa un `info.ts`. Son reglas de `eslint.config.ts`, y `tests/import-rules.test.mjs` comprueba que cada una sigue fallando cuando debe.
 
 ### Añadir un componente
 
@@ -58,7 +57,6 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 - TypeScript, identificadores en inglés y JSDoc público en español. Los imports relativos en `src/` no llevan `.js`. No edites `dist/`.
 - Versiones literales en `package.json`, sin catálogo. `@meekojs/meeko` es peer y devDependency: si usas algo nuevo del núcleo, sube el mínimo del peer. `core-main.yml` prueba cada día contra su `main`.
 - Los avisos de Dependabot no leen `bun.lock`: `audit.yml` ejecuta cada día `bun audit` y falla con una vulnerabilidad alta o crítica.
-- `overrides` lleva `katex` a 0.19, la de Crepe, hasta que `micromark-extension-math` la admita. No llega a quien instala el paquete.
 - Lo que cambie para quien instala el paquete lleva su entrada en `CHANGELOG.md`, bajo `## Sin publicar`.
 
 ## Archivos generados
@@ -84,7 +82,7 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 
 `{ version, components: { UIButton: { … } } }`. Cada componente tiene:
 
-- `group` y `summary` (en inglés), `since` y, si no lo registra el módulo principal, `module` (`"@meekojs/ui/editor"`).
+- `group` y `summary` (en inglés), `since`.
 - `props`: `{ name, type, description, default?, since?, required?, control, options?, shape? }`. `description` es el JSDoc, en español. `default` sale de `defineProps`; sin él, de lo que afirme el JSDoc (`` `"md"` por defecto ``) y, si no, del valor que la plantilla pasa a `look()`; lo que depende de otra prop no tiene `default`. `shape` es la forma corta de un array de objetos (`{value, label, disabled?}[]`).
 - `models`: `{ name, type, default?, since?, control, options? }`. `name` es como se enlaza: `model` o `model:open`.
 - `snippets` y `events`: `{ name, description, params, since? }`. Un nombre con `<…>` (`panel-<id>`, `<key>`) es uno por clave.

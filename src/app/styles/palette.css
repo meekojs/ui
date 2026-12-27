@@ -27,7 +27,7 @@
 	   gold (#8b6600, white text) reaches 3:1 but its tints are beige. */
 	--ui-color-warning-9: #ffc53d;
 	--ui-color-danger-9: #cf2c4d;
-	/* The code (tokens.css) and the syntax of the editor. */
+	/* The code (tokens.css), the charts and the syntax of `@meekojs/editor`. */
 	--ui-color-cyan-9: #008fa6;
 	--ui-color-orange-9: #af501b;
 	/* The alpha gray of the glass treatment and of the close button of a solid message: black or white, translucent. */
@@ -233,7 +233,7 @@
 	--ui-color-danger-12: oklch(from var(--ui-color-danger-9) var(--ui-text-l-12) min(c, var(--ui-text-c-12, 1)) h);
 	--ui-color-danger-contrast: contrast-color(var(--ui-color-danger-9));
 	--ui-color-danger-contrast-hover: var(--ui-color-danger-contrast);
-	/* Only the steps of cyan and orange that the code and the editor read. */
+	/* Only the steps of cyan and orange that the code (tokens.css) and `@meekojs/editor` read: step 11 of both is only for it. */
 	--ui-color-cyan-2: oklch(from color-mix(in oklch, oklch(from var(--ui-color-cyan-9) var(--ui-tint-l, l) c h) var(--ui-mix-2), var(--ui-color-surface-1)) l calc(c * var(--ui-tint-chroma)) h);
 	--ui-color-cyan-3: oklch(from color-mix(in oklch, oklch(from var(--ui-color-cyan-9) var(--ui-tint-l, l) c h) var(--ui-mix-3), var(--ui-color-surface-1)) l calc(c * var(--ui-tint-chroma)) h);
 	--ui-color-cyan-6: oklch(from color-mix(in oklch, oklch(from var(--ui-color-cyan-9) var(--ui-tint-l, l) c h) var(--ui-mix-6), var(--ui-color-surface-1)) l calc(c * var(--ui-tint-chroma)) h);

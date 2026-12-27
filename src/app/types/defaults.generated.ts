@@ -65,7 +65,6 @@ import type { UILinkCardProps } from '../components/public/LinkCard/types'
 import type { UILinkProps } from '../components/public/Link/types'
 import type { UILocaleSuggestionProps } from '../components/public/LocaleSuggestion/types'
 import type { UILocaleSwitcherProps } from '../components/public/LocaleSwitcher/types'
-import type { UIMarkdownEditorProps } from '../components/optional/MarkdownEditor/types'
 import type { UIMarkerProps } from '../components/public/Marker/types'
 import type { UIMenuProps } from '../components/public/Menu/types'
 import type { UIMenubarProps } from '../components/public/Menubar/types'
@@ -362,8 +361,6 @@ export interface UIDefaultsByComponent {
 	readonly linkCard?: UIComponentDefaults<UILinkCardProps, 'variant' | 'color' | 'radius' | 'elevation'>
 	readonly localeSuggestion?: UIComponentDefaults<UILocaleSuggestionProps>
 	readonly localeSwitcher?: UIComponentDefaults<UILocaleSwitcherProps>
-	/** `UIMarkdownEditor`, del módulo `@meekojs/ui/editor`. */
-	readonly markdownEditor?: UIComponentDefaults<UIMarkdownEditorProps>
 	/**
 	 * `UIMarker`: `class` llega a la raíz, y `variant` es su valor de base; `ui` añade clases a `base`, `icon`, `label` y `dots`.
 	 *

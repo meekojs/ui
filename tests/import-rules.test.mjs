@@ -27,7 +27,6 @@ for (const [name, file, statement] of [
 	['the type of every info.ts from one', 'src/app/components/public/Button/info.ts', "import type { ComponentInfo } from '../../info'"],
 	['messages from the module', options, "import { a } from '../app/messages/resolve'"],
 	['Node from the module', options, "import { a } from 'node:fs'"],
-	['an optional component from its entry', 'src/editor.ts', "export { a } from './app/components/optional/MarkdownEditor/logic'"],
 ]) {
 	test(`the linter allows ${name}`, async () => assert.ok(await allows(file, statement)))
 }
@@ -42,7 +41,6 @@ for (const [name, file, statement] of [
 	['src/module from the app', button, "import { a } from '../../../../module/options'"],
 	['an entry of the package from the app', look, "import { a } from '../../../runtime'"],
 	['Node from the app', look, "import { a } from 'node:fs'"],
-	['an optional component from another', button, "import type { A } from '../../optional/MarkdownEditor/types'"],
 	['the code of a component from lib', look, "import { a } from '../../components/shared/a'"],
 	['lib from the module', options, "export { a } from '../app/lib/theme/look'"],
 	['a component from the module', options, "import type { A } from '../app/components/public/Button/types'"],

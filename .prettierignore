@@ -7,7 +7,6 @@ node_modules/
 .serena/
 **/*.generated.ts
 **/*.d.meeko.ts
-tests/fixtures/markdown/
 api.json
 since.json
 catalog.json

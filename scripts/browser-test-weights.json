@@ -41,7 +41,6 @@
 	"item-scroll-area.e2e.mjs": 9,
 	"layout-chat.e2e.mjs": 9,
 	"layout-scroll.e2e.mjs": 14,
-	"markdown-editor.e2e.mjs": 21,
 	"menu-segmented.e2e.mjs": 13,
 	"menubar.e2e.mjs": 9,
 	"message-scroller.e2e.mjs": 17,
