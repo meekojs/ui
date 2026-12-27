@@ -1,6 +1,6 @@
 # Migración a CSS puro (3.0)
 
-Propuesta del 2026-12-23, pendiente de aprobar. Incidencia: [meekojs/meeko#796](https://github.com/meekojs/meeko/issues/796).
+Propuesta del 2026-12-23, ya aplicada: cómo migrar una app está en [MIGRATION.md](../MIGRATION.md). Incidencia: [meekojs/meeko#796](https://github.com/meekojs/meeko/issues/796).
 
 **Objetivo:** que `@meekojs/ui` pinte sus componentes con CSS propio, sin Tailwind, `tailwind-variants` ni Tailwind Merge. Cada cosa que se repite se escribe una vez, con un nombre que se deduce de una regla.
 
