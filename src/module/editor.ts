@@ -34,6 +34,7 @@ const browserDependencies = [
  * opcionales.
  *
  * @since 1.8.0
+ * @deprecated Registra `@meekojs/editor`, su paquete propio: este módulo se retira en la 4.0.
  * @example
  * ```ts
  * import { defineMeekoConfig } from '@meekojs/meeko/framework'
@@ -51,6 +52,7 @@ export default defineMeekoModule({
 		},
 	},
 	setup(_options, meeko) {
+		meeko.warn('@meekojs/ui/editor está obsoleto y se retira en @meekojs/ui 4.0. Instale @meekojs/editor y póngalo en su lugar en modules: https://github.com/meekojs/editor#desde-meekojsuieditor')
 		const useSource = meeko.dev && hasSource()
 		const components = new URL('app/components/optional', useSource ? sourceDir : distDir)
 		meeko.addComponentsDir(components, { prefix: 'UI', exclude: ['**/internal/**'], rename: indexComponentNames(components, 'UI'), generateTypesInDev: useSource })

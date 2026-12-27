@@ -19,8 +19,8 @@ export interface ModuleMetadata {
 export const modules: Readonly<Record<string, ModuleMetadata>> = {
 	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
 	'./runtime': { summary: 'Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `useUILocales`, `copyText` and `withViewTransition`.' },
-	'./editor': { summary: 'The light half of the Markdown editor: the splicer of the source and the types of `UIMarkdownEditor`.' },
-	'./editor/module': { summary: 'The Meeko module that registers `UIMarkdownEditor` and its lazy editor chunk.' },
+	'./editor': { summary: 'Deprecated, removed in 4.0: import the same names from `@meekojs/editor`.' },
+	'./editor/module': { summary: 'Deprecated, removed in 4.0: register `@meekojs/editor` instead.' },
 	'./hues': { summary: 'Optional CSS with the raw Radix hues and their tones, which the package leaves out of its sheets.' },
 	'./tailwind.css': { summary: 'Optional bridge for an app with Tailwind 4: the tokens as utilities, such as `bg-ui-surface` and `text-tone-11`.' },
 	'./tailwind-hues.css': { summary: 'The raw Radix hues as Tailwind utilities, such as `bg-crimson-3`; it needs `@meekojs/ui/hues`.' },

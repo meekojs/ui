@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`@meekojs/ui/editor` está obsoleto: `UIMarkdownEditor` tiene paquete propio, [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1028](https://github.com/meekojs/meeko/issues/1028)). Sigue funcionando igual en toda la 3.x, con un aviso al registrar el módulo, y se retira en la 4.0. Los arreglos van ya sólo al paquete nuevo. [Cómo cambiar](https://github.com/meekojs/editor#desde-meekojsuieditor).
+
 ## 3.1.0 — 2026-12-27
 
 - **Un paquete con componentes propios sobre UI puede seguir su idioma y sus capas** ([#1000](https://github.com/meekojs/meeko/issues/1000)). `useUILocales()`, de `@meekojs/ui/runtime`, da los idiomas en los que UI busca sus textos, del que más manda al de reserva. `@meekojs/ui/styles/layers.css` fija el orden de las capas aunque ese paquete se registre antes que UI.

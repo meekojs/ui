@@ -20,7 +20,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 | Carpeta                  | Qué lleva                                                                                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `public/`                | Los que registra el módulo principal: `public/Button` es `UIButton` y `public/Layout/Default`, `UILayoutDefault`.                                    |
-| `optional/`              | Los públicos que registra un módulo aparte, con su propia hoja: `UIMarkdownEditor`.                                                                  |
+| `optional/`              | Los públicos que registra un módulo aparte, con su propia hoja: `UIMarkdownEditor`, obsoleto (sus arreglos van a `meekojs/editor`).                  |
 | `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
