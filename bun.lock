@@ -20,7 +20,7 @@
         "@lezer/highlight": "^1.2.5",
         "@meekojs/eslint-plugin": "^2.0.1",
         "@meekojs/i18n": "^2.7.1",
-        "@meekojs/meeko": "^2.10.0",
+        "@meekojs/meeko": "^2.12.1",
         "@meekojs/prettier-plugin": "^1.16.0",
         "@milkdown/crepe": "7.23.0",
         "@milkdown/kit": "7.23.0",
@@ -324,7 +324,7 @@
 
     "@meekojs/icon": ["@meekojs/icon@2.7.1", "", { "dependencies": { "@iconify/types": "^2.0.0", "@iconify/utils": "^3.1.7" }, "peerDependencies": { "@meekojs/meeko": ">=2 <3" } }, "sha512-1isBH2bMsgPT4YCPKKfqh/kV8G5NDF2qhhzUXjsTY4MBDgfSO6Q9VCW+sA/egsX5mmfwCWEGw3MHvqzcpic8WQ=="],
 
-    "@meekojs/meeko": ["@meekojs/meeko@2.10.0", "", { "dependencies": { "@typescript/typescript6": "6.0.2", "parse5": "^8.1.1", "postcss": "^8.5.33", "postcss-selector-parser": "^7.2.1", "prettier": "^3.10.1", "typescript": "7.1.2", "vscode-css-languageservice": "6.3.10", "vscode-html-languageservice": "5.6.2", "vscode-languageserver": "11.0.0", "vscode-languageserver-textdocument": "1.0.16", "ws": "8.23.0" }, "peerDependencies": { "vite": "^8.3.5" }, "optionalPeers": ["vite"], "bin": { "meeko": "bin/meeko.js", "meeko-language-server": "bin/meeko-language-server.js" } }, "sha512-JHrXQrzydwoTyaD2KxvXyNj8ZmmbUwtY+EBgeZ9xcJBJBjkY1RRYepIenTYDjym6tSllONEqcZphWST/Fmwzww=="],
+    "@meekojs/meeko": ["@meekojs/meeko@2.12.1", "", { "dependencies": { "@typescript/typescript6": "6.0.2", "parse5": "^8.1.1", "postcss": "^8.5.33", "postcss-selector-parser": "^7.2.1", "prettier": "^3.10.1", "typescript": "7.1.2", "vscode-css-languageservice": "6.3.10", "vscode-html-languageservice": "5.6.2", "vscode-languageserver": "11.0.0", "vscode-languageserver-textdocument": "1.0.16", "ws": "8.23.0" }, "peerDependencies": { "playwright-core": "^1.65.1", "vite": "^8.3.5" }, "optionalPeers": ["playwright-core", "vite"], "bin": { "meeko": "bin/meeko.js", "meeko-language-server": "bin/meeko-language-server.js" } }, "sha512-AGudrlT74s0wqjwHhx4S5Jmn5mqJqtumEhX6nCsVn6NrvizY2RkDOpyz2qNx1cHa51a4AoUqzoTC1ecBD+9MIw=="],
 
     "@meekojs/prettier-plugin": ["@meekojs/prettier-plugin@1.18.0", "", { "peerDependencies": { "@meekojs/meeko": ">=1.17 <3", "prettier": "^3.9.10" } }, "sha512-8QUwCz9uYoHbUYcIBHExfv0qrj1husEzuzUelAGPIVLMLCR+oxpZGYDLEdGEn6djHPhGaMaOUkawkfCm18clVw=="],
 

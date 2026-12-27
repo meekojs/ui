@@ -68,10 +68,11 @@ export interface UsedStylesOptions {
 }
 
 /**
- * Los archivos de UI que la aplicación alcanza, para dejar sólo sus estilos. Recorre el grafo del build desde sus entradas. El registro de `resolveComponent` importa todos
- * los componentes, así que no cuenta: de él sólo entran los que nombra el código del proyecto o el de
- * otro paquete (`<UIButton>`, `resolveComponent('UIButton')`), y los que no se sepa cómo se llaman. Esos
- * nombres cubren también lo que sólo se renderiza en el servidor, que no está en el grafo del cliente.
+ * Los archivos de UI que la aplicación alcanza, para dejar sólo sus estilos. Recorre el grafo del build desde sus
+ * entradas. El registro de `resolveComponent` importa todos los componentes, así que no cuenta: de él sólo entran los
+ * que nombra el código del proyecto o el de otro paquete (`<UIButton>`, `resolveComponent('UIButton')`), los que abre
+ * `useModal().open()`, que empiezan por `Modal`, y los que no se sepa cómo se llaman. Esos nombres cubren también lo
+ * que sólo se renderiza en el servidor, que no está en el grafo del cliente.
  *
  * Se llama mientras se transforma la hoja: los `.css` no se recorren, porque esperar a la propia hoja
  * bloquearía el build.
@@ -96,6 +97,8 @@ export async function usedFiles(graph: ModuleGraph, { root, entries, registry, p
 	}
 	const named = new Set(registered.values())
 	const unnamed = [...registryIds.values()].filter((id) => !named.has(id))
+	// `useModal().open()` takes any name with this beginning, which may only be in the data of the app.
+	const modals = [...registered].filter(([name]) => name.startsWith('Modal')).map(([, id]) => id)
 
 	const used = new Set<string>()
 	const visited = new Set<string>()
@@ -127,7 +130,7 @@ export async function usedFiles(graph: ModuleGraph, { root, entries, registry, p
 			path === undefined && !isRegistry ? visitNamed(readText(file) ?? info.code ?? '') : undefined,
 		])
 	}
-	await Promise.all([...[...entries, ...unnamed].map(visit), ...[...projectFiles(root)].map((file) => visitNamed(readText(file) ?? ''))])
+	await Promise.all([...[...entries, ...unnamed, ...modals].map(visit), ...[...projectFiles(root)].map((file) => visitNamed(readText(file) ?? ''))])
 
 	for (const prefix of composed) warn(`El código compone en ejecución un nombre de componente que empieza por "${prefix}": el CSS conserva las clases de todos los que empiezan así. Para dejar sólo las que usa, escribe los nombres completos.`)
 	return used

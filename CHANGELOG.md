@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`useModal().open()` abre también en el build un modal de un paquete cuyo nombre sólo está en los datos** ([#1042](https://github.com/meekojs/meeko/issues/1042)). Con `@meekojs/meeko` 2.12.1 fallaba con `Componente de Meeko no registrado`, y con uno anterior se abría sin los estilos de los componentes que sólo usa él. Los componentes de paquetes que empiezan por `Modal` van ahora siempre en el build, cada uno en su chunk.
+
 ## 3.2.0 — 2026-12-27
 
 - **`@meekojs/ui/editor` está obsoleto: `UIMarkdownEditor` tiene paquete propio, [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1028](https://github.com/meekojs/meeko/issues/1028)). Sigue funcionando igual en toda la 3.x, con un aviso al registrar el módulo, y se retira en la 4.0. Los arreglos van ya sólo al paquete nuevo. [Cómo cambiar](https://github.com/meekojs/editor#desde-meekojsuieditor).

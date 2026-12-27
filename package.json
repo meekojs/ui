@@ -103,7 +103,7 @@
 		"@lezer/highlight": "^1.2.5",
 		"@meekojs/eslint-plugin": "^2.0.1",
 		"@meekojs/i18n": "^2.7.1",
-		"@meekojs/meeko": "^2.10.0",
+		"@meekojs/meeko": "^2.12.1",
 		"@meekojs/prettier-plugin": "^1.16.0",
 		"@milkdown/crepe": "7.23.0",
 		"@milkdown/kit": "7.23.0",
