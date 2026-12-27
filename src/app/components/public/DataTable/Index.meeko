@@ -17,7 +17,6 @@
 	import { clampPage, paginationCount } from '../../../lib/data/pagination'
 	import { withViewTransition } from '../../../lib/dom/view-transition'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -121,7 +120,7 @@
 		const state = columnSort(column)
 		return state === 'ascending' || state === 'descending' ? state : undefined
 	}
-	const sortIcon = (column: TableColumn<Row>): string => (sortState(column) === 'ascending' ? icons.arrowUp : sortState(column) === 'descending' ? icons.arrowDown : icons.sortBoth)
+	const sortIcon = (column: TableColumn<Row>): string => (sortState(column) === 'ascending' ? 'arrowUp' : sortState(column) === 'descending' ? 'arrowDown' : 'sortBoth')
 
 	/** The type of the View Transition of a sort: style.css names the rows (`match-element`) only during it, and only in the table that sorts. */
 	const SORT_TRANSITION = 'ui-table-sort'
@@ -329,7 +328,7 @@
 							bind:aria-expanded="trigger['aria-expanded']"
 							bind:aria-haspopup="trigger['aria-haspopup']"
 						>
-							<Icon bind:path="icons.columns" />
+							<Icon name="columns" />
 							{columnsName.value}
 						</button>
 					</snippet>
@@ -390,7 +389,7 @@
 					<template if="!columnHeader(column) && !snippets.header">{column.label}</template>
 					<Icon
 						if="sortable(column)"
-						bind:path="sortIcon(column)"
+						bind:name="sortIcon(column)"
 						bind:class="part('ui-data-table__sort-icon', theme.ui.sortIcon)"
 					/>
 				</component>

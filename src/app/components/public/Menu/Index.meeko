@@ -8,7 +8,7 @@
 	import type { MenuSnippets, UIMenuItem, UIMenuLink, UIMenuProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { iconPath, icons } from '../../../lib/theme/icons'
+	import { itemIcon } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -135,11 +135,11 @@
 					>{props.triggerLabel
 					}<Icon
 						size="sm"
-						bind:path="icons.chevron"
+						name="chevron"
 						bind:class="['ui-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></template
 				><Icon
 					if="iconOnly.value"
-					bind:path="icons.dots"
+					name="dots"
 			/></button></snippet
 		><component
 			each:of="rows.value"
@@ -175,7 +175,7 @@
 					snippet="snippets.icon"
 					args="row.item" /><Icon
 					if="!snippets.icon && row.item.icon"
-					bind:path="iconPath(row.item.icon, 'UIMenu') ?? ''"
+					bind:name="itemIcon(row.item.icon, 'UIMenu') ?? ''"
 					bind:class="['ui-menu__icon', theme.ui.icon].filter(Boolean).join(' ')" /><span bind:class="['ui-menu__label', theme.ui.label]"
 					>{row.item.label
 					}<span
@@ -189,7 +189,7 @@
 					>{row.item.shortcut}</kbd
 				><Icon
 					if="row.item.checked !== undefined"
-					bind:path="icons.check"
+					name="check"
 					bind:class="['ui-menu__check', theme.ui.check].filter(Boolean).join(' ')" /></template></component
 		><render
 			if="snippets.default"

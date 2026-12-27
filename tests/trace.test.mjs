@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { traceIconPath, traceIcons, traceStatusText, traceSummary } from '../dist/app/components/public/Trace/logic.js'
+import { traceIcons, traceStatusText, traceSummary } from '../dist/app/components/public/Trace/logic.js'
 import { resolveUIMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
+import { drawing } from './helpers/icons.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -67,14 +68,11 @@ test('the summary says the step that fails, the one that runs or that the proces
 	assert.equal(traceSummary([{ title: 'A', status: 'running' }], resolveUIMessages('en').trace), 'In progress: A, step 1 of 1')
 })
 
-test('the status of a step is text, and an icon is the name of one of the package or a path', () => {
+test('the status of a step is text', () => {
 	const text = resolveUIMessages('es').trace
 	assert.equal(traceStatusText('running', text), 'En curso')
 	assert.equal(traceStatusText('error', text), 'Error')
 	assert.equal(traceStatusText(undefined, text), undefined)
-	assert.equal(traceIconPath('globe').startsWith('M8 14.25'), true)
-	assert.equal(traceIconPath('M1 1h14'), 'M1 1h14')
-	assert.ok(traceIcons.dot && traceIcons.done && traceIcons.error)
 })
 
 test('a trace is an ordered list named by label, with one step per item and a line to the next', { timeout: 30_000 }, async (context) => {
@@ -111,12 +109,12 @@ test('the status of each step is text for a reader, and only the running step is
 
 test('the marker says the status: a spinner while it runs, a check when done, a cross on error and a dot while it waits', { timeout: 30_000 }, async (context) => {
 	const [plan, search, read, source] = itemsOf(await render(context))
-	assert.match(plan, /class="[^"]*\bui-tone-success\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m3\.5 8\.5 3 3 6-7"/)
+	assert.match(plan, new RegExp(`class="[^"]*\\bui-tone-success\\b[^"]*"[^>]*>\\s*<svg[^>]*>${drawing('check')}`))
 	assert.match(search, /class="[^"]*\bui-tone-primary\b[^"]*"[^>]*><span aria-hidden="true" class="[^"]*\bui-spinner-ring\b/)
 	assert.match(read, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	assert.match(source, new RegExp(`<path d="${traceIcons.dot.replaceAll('.', '\\.')}"`))
 	const error = (await render(context, '', '', `[{ id: 'a', title: 'Falla', status: 'error' }]`)).split('<li')[1]
-	assert.match(error, /\bui-tone-danger\b[^"]*"[^>]*>\s*<svg[^>]*><path d="m4\.5 4\.5 7 7M11\.5 4\.5l-7 7"/)
+	assert.match(error, new RegExp(`\\bui-tone-danger\\b[^"]*"[^>]*>\\s*<svg[^>]*>${drawing('close')}`))
 	const rules = await sheet()
 	assert.match(error, /<p class="ui-trace__title ui-tone-danger"/, 'the title of a failed step is red')
 	assert.equal(styleOf(rules, '.ui-trace__title.ui-tone-danger').color, 'var(--ui-tone-11)')
@@ -131,7 +129,7 @@ test('a step with an icon of its own shows it, and pulses instead of turning whi
 	const rules = await sheet()
 	assert.match(styleOf(rules, '.ui-trace__marker--pulse').animation, /^ui-trace-pulse /)
 	assert.ok(rules.some(({ selector, media, declarations }) => selector === '.ui-trace__marker--pulse' && media === '(prefers-reduced-motion: reduce)' && declarations.animation === 'none'))
-	assert.match(first, /<path d="M8 14\.25A6\.25/)
+	assert.match(first, new RegExp(drawing('globe')))
 	assert.doesNotMatch(first, /ui-spinner-ring/)
 	assert.match(second, /<path d="M2 2h12"/)
 	assert.doesNotMatch(second, /ui-trace__marker--pulse/)

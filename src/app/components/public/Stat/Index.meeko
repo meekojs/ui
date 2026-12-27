@@ -8,7 +8,6 @@
 	import type { UIStatProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Hint from '../Hint/Index.meeko'
@@ -34,7 +33,7 @@
 	const messages = uiMessages()
 	const text = messages.stat
 
-	const arrows = { up: icons.arrowUp, down: icons.arrowDown, flat: icons.arrowEnd }
+	const arrows = { up: 'arrowUp', down: 'arrowDown', flat: 'arrowEnd' }
 
 	// `null` is a change without a base to compare with: a dash, with no arrow or tone.
 	const unknown = computed(() => props.change === null)
@@ -80,7 +79,7 @@
 			>
 				<Icon
 					size="sm"
-					bind:path="arrows[direction.value]"
+					bind:name="arrows[direction.value]"
 					bind:class="['ui-stat__icon', direction.value === 'flat' && 'ui-stat__icon--flat', theme.ui.icon].filter(Boolean).join(' ')"
 				/>
 				<span aria-hidden="true">{change.value?.shown}</span>

@@ -8,7 +8,6 @@
 
 	import { linkTarget } from '../../../lib/navigation/navigation'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { fillMessage, uiMessages, uiMessagesFor } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -49,8 +48,8 @@
 		bind:aria-label="props.label ?? texts.value?.messages.language.suggestion"
 	>
 		<Icon
+			name="globe"
 			bind:class="['ui-locale-suggestion__icon', theme.ui.icon].filter(Boolean).join(' ')"
-			bind:path="icons.globe"
 		/>
 		<p
 			role="status"

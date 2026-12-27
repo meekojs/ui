@@ -3,10 +3,10 @@ import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { icons } from '../dist/app/lib/theme/icons.js'
 import { validateDefaults } from '../dist/module/defaults.js'
 import { tsc } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
+import { drawing } from './helpers/icons.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
 const components = ['Popover', 'Tooltip', 'IconButton', 'Hint', 'Button', 'Badge', 'StatusDot']
@@ -36,7 +36,7 @@ test('UIIconButton is a <button> named by its label, with its icon and a tooltip
 	assert.equal(tooltip.attributes.popover, 'hint')
 	assert.match(html, /role="tooltip"[^>]*>Cerrar<\/span>/)
 	// The icon of the package, hidden from the accessibility tree.
-	assert.match(html, new RegExp(`<svg[^>]*aria-hidden="true"[^>]*>\\s*<path d="${icons.close}"`))
+	assert.match(html, new RegExp(`<svg[^>]*aria-hidden="true"[^>]*>\\s*${drawing('close')}`))
 	// Neutral ghost by default, square, of the size md: a button with only an icon.
 	for (const name of ['ui-icon-button', 'ui-button', 'ui-button--icon', 'ui-focus-ring', 'ui-interactive', 'ui-variant-ghost', 'ui-tone-neutral', 'ui-size-md', 'ui-radius-md']) assert.ok(button.classes.includes(name), name)
 	const sheet = await sheetRules('components/public/Button/style.css')
@@ -161,7 +161,7 @@ test('UIHint is a button named by the UI texts and described by its help, of the
 	assert.equal(button.attributes.interestfor, tooltip.attributes.id)
 	assert.equal(button.attributes.type, 'button')
 	assert.match(html, /role="tooltip"[^>]*>Sin impuestos ni devoluciones\.<\/span>/)
-	assert.match(html, new RegExp(`<svg[^>]*class="[^"]*ui-icon--text[^"]*"[^>]*>\\s*<path d="${icons.info.replace(/\./g, '\\.')}"`))
+	assert.match(html, new RegExp(`<svg[^>]*class="[^"]*ui-icon--text[^"]*"[^>]*>\\s*${drawing('info')}`))
 	for (const name of ['ui-hint', 'ui-focus-ring']) assert.ok(button.classes.includes(name), name)
 	const sheet = await sheetRules('components/public/Hint/style.css')
 	const hint = styleOf(sheet, '.ui-hint')

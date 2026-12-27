@@ -106,25 +106,11 @@
 
 	/* A square as tall as the control, at the end of the trigger. */
 	.ui-listbox__clear {
-		display: inline-flex;
+		--_action-size: var(--_size-height);
+		--_action-hover: transparent;
 		position: absolute;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
 		inset-block-end: 0;
 		inset-inline-end: 0;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: 0;
-		width: var(--_size-height);
-		height: var(--_size-height);
-		color: var(--ui-foreground-muted);
-	}
-	@media (hover: hover) {
-		.ui-listbox__clear:hover {
-			color: var(--ui-foreground);
-		}
 	}
 	/* What a required control says when the form found it empty, under the trigger. */
 	.ui-listbox__error.ui-field-error {

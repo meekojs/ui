@@ -1,14 +1,33 @@
 <script lang="ts">
-	// An icon of the package: a path on a grid of 16 by 16, drawn with lines (`ui-icon`, styles/shared/visuals.css).
-	const props = defineProps<{ path: string; size?: 'md' | 'sm' | 'text'; class?: string }>()
+	// An icon drawn with lines (`ui-icon`, styles/shared/visuals.css): `name` is one of the package (lib/theme/icons.ts), one of
+	// `resolved`, like in <UIIcon>, or the `d` of a path of the app on a grid of 16 by 16.
+	import type { IconData } from '@meekojs/icon'
+
+	import { iconView } from '@meekojs/icon'
+	import { computed, trustHtml } from '@meekojs/meeko'
+
+	import { icons } from '../../lib/theme/icons'
+
+	const props = defineProps<{ name: string; resolved?: Readonly<Record<string, IconData>>; size?: 'md' | 'sm' | 'text'; class?: string }>()
+
+	const view = computed(() => iconView(props.name, props.resolved, icons, '', undefined))
+	const classes = computed(() => ['ui-icon', !view.value.missing && 'ui-icon--grid-24', props.size && props.size !== 'md' && `ui-icon--${props.size}`, props.class])
 </script>
 
 <template>
 	<svg
+		if="!view.value.missing"
+		aria-hidden="true"
+		bind:viewBox="view.value.viewBox"
+		bind:class="classes.value"
+		html="trustHtml(view.value.body)"
+	/>
+	<svg
+		else
 		viewBox="0 0 16 16"
 		aria-hidden="true"
-		bind:class="['ui-icon', props.size && props.size !== 'md' && `ui-icon--${props.size}`, props.class]"
+		bind:class="classes.value"
 	>
-		<path bind:d="props.path" />
+		<path bind:d="props.name" />
 	</svg>
 </template>

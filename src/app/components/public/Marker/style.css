@@ -33,16 +33,6 @@
 		align-items: center;
 		width: var(--ui-icon-size-sm);
 		height: var(--ui-icon-size-sm);
-
-		> svg {
-			fill: none;
-			stroke: currentColor;
-			stroke-linecap: round;
-			stroke-linejoin: round;
-			stroke-width: var(--ui-icon-stroke-width);
-			width: 100%;
-			height: 100%;
-		}
 	}
 	.ui-marker__label {
 		min-width: 0;

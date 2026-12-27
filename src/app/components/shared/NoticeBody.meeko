@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from '@meekojs/meeko'
 
-	import { icons } from '../../lib/theme/icons'
 	import { uiMessages } from '../../messages/resolve'
-	import * as Icon from './Icon.meeko'
+	import * as IconAction from './IconAction.meeko'
 
 	/** What goes inside the box of <UIAlert> and <UIToast>, which own the box itself: its place, its role and how it leaves. */
 	const props = defineProps<{
@@ -23,6 +22,11 @@
 	}>()
 
 	const emit = defineEmits<{ dismiss: [] }>()
+
+	const snippets = defineSnippets<{
+		/** The button that the owner builds from data, in the place of the actions: `actions` wins over it. */
+		action?: []
+	}>()
 
 	const text = uiMessages().feedback
 
@@ -61,20 +65,25 @@
 			snippet="props.body"
 		/>
 		<div
-			if="props.actions"
+			if="props.actions || snippets.action"
 			bind:class="part('actions', 'ui-notice__actions')"
 		>
-			<render snippet="props.actions" />
+			<render
+				if="props.actions"
+				snippet="props.actions"
+			/>
+			<render
+				else
+				snippet="snippets.action"
+			/>
 		</div>
 	</div>
-	<button
+	<IconAction
 		if="props.dismiss"
-		type="button"
+		icon="close"
 		data-ui-message-dismiss
-		bind:class="'ui-focus-ring ' + part('dismiss', 'ui-notice__dismiss', true)"
-		bind:aria-label="props.closeLabel ?? text.close"
+		bind:label="props.closeLabel ?? text.close"
+		bind:class="part('dismiss', 'ui-notice__dismiss', true)"
 		on:click="() => emit('dismiss')"
-	>
-		<Icon bind:path="icons.close" />
-	</button>
+	/>
 </template>

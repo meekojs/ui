@@ -4,7 +4,6 @@
 	import type { UIDisclosureProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import * as ContentBody from '../../shared/ContentBody.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
 
@@ -44,7 +43,7 @@
 			{summary}
 			<Icon
 				class="ui-chevron"
-				bind:path="icons.chevron"
+				name="chevron"
 			/>
 		</summary>
 		<ContentBody

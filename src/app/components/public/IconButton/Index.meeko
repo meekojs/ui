@@ -12,7 +12,6 @@
 	import type { UIIconButtonProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Badge from '../Badge/Index.meeko'
@@ -59,8 +58,6 @@
 	const nativeDisabled = computed(() => (native.value ? disabled : undefined))
 	// `pressed` makes a toggle of a <button>; without it, the button is not one.
 	const ariaPressed = computed(() => (native.value && pressed !== undefined ? String(pressed) : undefined))
-	// The name of an icon of the package, or the `d` of a path on the grid of 16 by 16.
-	const path = computed(() => (icon === undefined ? undefined : Object.hasOwn(icons, icon) ? icons[icon as keyof typeof icons] : icon))
 	const linkRel = computed(() => rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined))
 
 	function activate(event: MouseEvent): void {
@@ -105,10 +102,10 @@
 				bind="rest"
 				on:click="activate"
 				><Icon
-					if="path.value"
-					bind:path="path.value"
+					if="icon"
+					bind:name="icon"
 					bind:class="theme.ui.icon" /><render
-					if="!path.value && snippets.default"
+					if="!icon && snippets.default"
 					snippet="snippets.default" /><span
 					if="hasBadge.value"
 					aria-hidden="true"
@@ -146,10 +143,10 @@
 		bind="rest"
 		on:click="activate"
 		><Icon
-			if="path.value"
-			bind:path="path.value"
+			if="icon"
+			bind:name="icon"
 			bind:class="theme.ui.icon" /><render
-			if="!path.value && snippets.default"
+			if="!icon && snippets.default"
 			snippet="snippets.default" /><span
 			if="hasBadge.value"
 			aria-hidden="true"

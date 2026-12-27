@@ -71,7 +71,7 @@
 			aria-hidden="true"
 			bind:data-value="shown.value"
 			bind:style="'--slider-ratio: ' + fill.value / 100"
-			bind:class="['ui-slider__bubble ui-surface-raised', theme.ui.bubble]"
+			bind:class="['ui-mark-tooltip ui-surface-raised ui-slider__bubble', theme.ui.bubble]"
 		/>
 	</label>
 </template>

@@ -1,0 +1,26 @@
+/*
+ * The name of an account or a person over a second line, each on one line that is cut at the end. It is the text of
+ * components/shared/Identity.meeko; the row, its padding and what goes after belong to its owner.
+ */
+@layer ui.pieces {
+	.ui-identity__text {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+	.ui-identity__name,
+	.ui-identity__description {
+		overflow: hidden;
+		line-height: var(--ui-line-height-snug);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ui-identity__name {
+		font-weight: var(--ui-font-weight-medium);
+		font-size: var(--ui-font-size-sm);
+	}
+	.ui-identity__description {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+	}
+}

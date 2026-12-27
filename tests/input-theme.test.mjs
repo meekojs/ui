@@ -10,7 +10,7 @@ import { validateDefaults } from '../dist/module/defaults.js'
 import { meekoUrl } from '../scripts/meeko-package.mjs'
 import { renderGroup } from './helpers/group-render.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
-import { readComponent, relink } from './helpers/ui-source.mjs'
+import { relink, sourcesWithImports } from './helpers/ui-source.mjs'
 
 const components = ['Input', 'Textarea']
 
@@ -28,8 +28,7 @@ async function render(context, template, defaults) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	await write('Icon', await readComponent('Icon'))
-	for (const name of components) await write(name, await readComponent(name))
+	for (const [name, source] of await sourcesWithImports(components)) await write(name, source)
 	const imports = components.map((name) => `import * as UI${name} from "./${name}.meeko"`).join('; ')
 	await write('Page', `<script lang="ts">${imports}</script><template>${template}</template>`)
 	const page = await import(pathToFileURL(`${directory}/Page.ts`).href)
@@ -135,7 +134,7 @@ test('xs and sm read the text of a field from tokens that a coarse pointer raise
 })
 
 test('each size fits its line, padding and border in the height of its token, the one of a button of that size', () => {
-	const field = styleOf(input, '.ui-input')
+	const field = { ...styleOf(fieldSize, ':where(.ui-input, .ui-input-group)'), ...styleOf(input, '.ui-input') }
 	assert.deepEqual([field['min-height'], field.padding, field['font-size']], ['var(--_size-height)', 'var(--_field-pad) var(--_field-inset)', 'var(--_field-font)'])
 	const sizeOf = (size) => ({ ...styleOf(fieldSize, ':where(.ui-input, .ui-input-group)'), ...(size === 'md' ? {} : styleOf(fieldSize, `:where(.ui-input, .ui-input-group).ui-size-${size}`)) })
 	const pads = { xs: '0-5', sm: '0-5', md: '1-5', lg: '1-5', xl: '1-5' }

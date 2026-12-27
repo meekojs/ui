@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { offcanvasSidebarHint } from '../dist/app/lib/navigation/navigation.js'
-import { icons as builtinIcons } from '../dist/app/lib/theme/icons.js'
 import { validateDefaults } from '../dist/module/defaults.js'
 import { attribute, classes, tag, tags, wrapperOf } from './helpers/group-render.mjs'
+import { strokeOf } from './helpers/icons.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -140,7 +140,7 @@ test('UISidebar: the icon of an item is a name of the package or a stroke, and a
 	const icons = `const groups = [{ items: [{ label: 'A', href: '/a', icon: 'close' }, { label: 'B', href: '/b', icon: 'M2 2h4' }, { label: 'C', href: '/c', icon: 'lucide:pencil' }] }]`
 	const html = await renderComponent(context, 'Sidebar', '<Component bind:groups="groups" collapsible="none" />', { script: icons })
 	const drawn = [...html.matchAll(/<path d="([^"]*)"/g)].map(([, d]) => d)
-	assert.ok(drawn.includes(builtinIcons.close) && drawn.includes('M2 2h4'))
+	assert.ok(drawn.includes(strokeOf('close')) && drawn.includes('M2 2h4'))
 	assert.ok(!drawn.includes('lucide:pencil'), 'a name is not a stroke: no broken <path>')
 })
 

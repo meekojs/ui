@@ -38,7 +38,7 @@
 	const messages = uiMessages()
 	const text = messages.conversations
 	/** The classes of a part that is handed to another component, which takes a string. */
-	const rowClass = (own: string | undefined): string => (own ? `ui-conversations__row ui-focus-ring ui-focus-ring--inset ${own}` : 'ui-conversations__row ui-focus-ring ui-focus-ring--inset')
+	const rowClass = (own: string | undefined): string => ['ui-conversations__row ui-row ui-focus-ring ui-focus-ring--inset', own].filter(Boolean).join(' ')
 
 	// The server and the first render of the browser write the same date; «today» and the zone are known after mounting.
 	const mounted = signal(false)
@@ -100,7 +100,7 @@
 			if="shown.value.length > 0"
 			bind:aria-label="label ?? text.label"
 			bind:aria-busy="loading ? 'true' : undefined"
-			bind:class="['ui-conversations__list', theme.ui.list]"
+			bind:class="['ui-conversations__list ui-scroll-list', theme.ui.list]"
 			on:click="follow"
 		>
 			<li
@@ -152,13 +152,13 @@
 			else-if="loading"
 			role="status"
 			bind:aria-label="messages.feedback.loading"
-			bind:class="['ui-conversations__list', theme.ui.list]"
+			bind:class="['ui-conversations__list ui-scroll-list', theme.ui.list]"
 		>
 			<div
 				each:of="loadingRows"
 				each:as="placeholder"
 				each:key="placeholder"
-				bind:class="['ui-conversations__row ui-conversations__row--loading', theme.ui.row]"
+				bind:class="['ui-conversations__row ui-row ui-conversations__row--loading', theme.ui.row]"
 			>
 				<Skeleton
 					if="!hidePicture"

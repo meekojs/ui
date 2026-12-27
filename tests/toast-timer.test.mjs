@@ -119,6 +119,7 @@ test('the default duration is longer with actions or a danger color, and an expl
 		[{ duration: 2 ** 31 }, 0],
 		[{ duration: 2 ** 31 - 1 }, 2 ** 31 - 1],
 		[{ duration: Number.NaN }, toastDefaultDuration],
+		[{ action: { label: 'Deshacer', onClick() {} } }, toastLongDuration],
 	]
 	for (const [source, expected] of cases) assert.equal(toastDuration(source), expected, JSON.stringify(source))
 	assert.equal(toastDefaultDuration, 5000)

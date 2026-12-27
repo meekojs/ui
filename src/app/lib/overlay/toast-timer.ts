@@ -1,7 +1,7 @@
 /** Milliseconds that a toast stays when it has no `duration`. */
 export const toastDefaultDuration = 5000
 
-/** What a toast with `actions` or `color="danger"` stays when it has no `duration`: time to reach the action, or to read an error. */
+/** What a toast with `action`, `actions` or `color="danger"` stays when it has no `duration`: time to reach the action, or to read an error. */
 export const toastLongDuration = 10_000
 
 /** The longest delay of a browser timer: past it, `setTimeout` fires at once. */
@@ -13,12 +13,14 @@ interface ToastDurationSource {
 	readonly color?: string | undefined
 	/** Whether it has actions, whether as a prop (`useToast().add`) or as the `actions` snippet. */
 	readonly actions?: unknown
+	/** The button of `useToast().add`, built from data. */
+	readonly action?: unknown
 }
 
 /** The milliseconds until a toast closes, zero if it stays: its own `duration` always wins, and one longer than a timer can count (`Infinity`) keeps it. */
-export function toastDuration({ duration, color, actions }: ToastDurationSource): number {
+export function toastDuration({ duration, color, action, actions }: ToastDurationSource): number {
 	if (duration !== undefined && !Number.isNaN(duration)) return duration > longestDelay ? 0 : Math.max(0, duration)
-	return actions || color === 'danger' ? toastLongDuration : toastDefaultDuration
+	return action || actions || color === 'danger' ? toastLongDuration : toastDefaultDuration
 }
 
 /** The reasons for which a toast holds its timer, besides the page being hidden. */

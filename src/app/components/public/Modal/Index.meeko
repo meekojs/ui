@@ -9,6 +9,8 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as ContentStatus from '../../shared/ContentStatus.meeko'
+	import * as Heading from '../../shared/Heading.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as ModalSpinner from '../../shared/ModalSpinner.meeko'
 	import { useModalVeil } from './logic'
 
@@ -146,18 +148,13 @@
 	>
 		<div bind:class="['ui-modal__heading', { 'ui-modal__heading--alone': !snippets.default, 'ui-modal__heading--closable': props.closeButton !== false }, theme.ui.heading]">
 			<div>
-				<h2
+				<Heading
+					bind:title="props.title"
 					bind:id="id + '-title'"
-					bind:class="['ui-modal__title', theme.ui.title]"
-					>{props.title}</h2
-				>
-				<p
-					if="props.description"
-					bind:class="['ui-modal__description', theme.ui.description]"
-					bind:id="id + '-description'"
-				>
-					{props.description}
-				</p>
+					bind:description="props.description"
+					bind:descriptionId="id + '-description'"
+					bind:classes="{ title: ['ui-modal__title', theme.ui.title], description: ['ui-modal__description', theme.ui.description] }"
+				/>
 			</div>
 		</div>
 		<div
@@ -186,25 +183,13 @@
 				args="boundary.ready.value"
 			/>
 		</footer>
-		<button
+		<IconAction
 			if="props.closeButton !== false"
-			type="button"
-			bind:class="['ui-modal__close ui-focus-ring', theme.ui.close]"
-			bind:aria-label="props.closeLabel ?? text.close"
+			icon="close"
+			bind:label="props.closeLabel ?? text.close"
+			bind:class="['ui-modal__close', theme.ui.close]"
 			on:click="() => request('button')"
-		>
-			<svg
-				width="20"
-				height="20"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.75"
-				aria-hidden="true"
-			>
-				<path d="M6 6l12 12M6 18L18 6" />
-			</svg>
-		</button>
+		/>
 		<ModalSpinner
 			if="veil.waiting.value"
 			bind:delay="props.loadingDelay"

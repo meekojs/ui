@@ -8,10 +8,10 @@
 	import { createCombobox } from '../../../lib/forms/combobox'
 	import { useFieldDescription } from '../../../lib/forms/field-context'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { fillMessage, selectStatusText, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Popover from '../Popover/Index.meeko'
 
 	const props = defineProps<UIComboboxProps<T, Multiple>>()
@@ -107,8 +107,8 @@
 						bind:class="['ui-combobox__placeholder ui-listbox__placeholder', theme.ui.placeholder]"
 						>{props.placeholder ?? ''}</span
 					><Icon
+						name="chevronDown"
 						bind:size="iconSize.value"
-						bind:path="icons.chevronDown"
 						bind:class="['ui-combobox__chevron ui-listbox__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><span
 					if="props.searchable && combobox.multiple.value && combobox.selected.value.length"
@@ -142,25 +142,21 @@
 						bind="combobox.triggerAttributes.value"
 						on:input="combobox.input"
 						on:click="combobox.inputClick"
-						on:keydown="combobox.keydown" /><button
+						on:keydown="combobox.keydown" /><IconAction
 						if="combobox.showClear.value"
-						type="button"
-						data-meeko-select-clear
-						bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
-						bind:aria-label="props.clearLabel ?? text.clear"
-						on:click="combobox.clear"
-						><Icon
-							bind:size="iconSize.value"
-							bind:path="icons.close" /></button
-					><span
+						icon="close"
+						bind:label="props.clearLabel ?? text.clear"
+						bind:size="iconSize.value"
+						bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring--inset', theme.ui.clear]"
+						on:click="combobox.clear" /><span
 						aria-hidden="true"
 						data-meeko-select-arrow
 						bind:class="['ui-combobox__arrow', theme.ui.arrow]"
 						on:mousedown="combobox.keepFocus"
 						on:click="combobox.arrowClick"
 						><Icon
+							name="chevronDown"
 							bind:size="iconSize.value"
-							bind:path="icons.chevronDown"
 							bind:class="['ui-combobox__arrow-icon', theme.ui.arrowIcon].filter(Boolean).join(' ')" /></span
 				></span></snippet
 			><div
@@ -209,7 +205,7 @@
 							><Icon
 								if="combobox.isSelected(entry)"
 								size="sm"
-								bind:path="icons.check"
+								name="check"
 								bind:class="['ui-combobox__indicator ui-listbox__indicator', theme.ui.indicator].filter(Boolean).join(' ')" /></div></div
 					><div
 						if="combobox.loading.value"
@@ -235,17 +231,14 @@
 			data-meeko-select-status
 			class="ui-sr-only"
 			>{selectStatusText(text, combobox.status.value)}</div
-		><button
+		><IconAction
 			if="combobox.showClear.value && !props.searchable"
-			type="button"
-			data-meeko-select-clear
-			bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring ui-focus-ring--inset', theme.ui.clear]"
-			bind:aria-label="props.clearLabel ?? text.clear"
+			icon="close"
+			bind:label="props.clearLabel ?? text.clear"
+			bind:size="iconSize.value"
+			bind:class="['ui-combobox__clear ui-listbox__clear ui-focus-ring--inset', theme.ui.clear]"
 			on:click="combobox.clear"
-			><Icon
-				bind:size="iconSize.value"
-				bind:path="icons.close" /></button
-		><input
+		/><input
 			each:of="combobox.hiddenValues.value"
 			each:as="value"
 			type="hidden"

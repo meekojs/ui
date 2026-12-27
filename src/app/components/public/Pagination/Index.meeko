@@ -10,7 +10,6 @@
 
 	import { clampPage, paginationCount, paginationItems } from '../../../lib/data/pagination'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -100,11 +99,11 @@
 		}
 		const numbers = paginationItems(at, last, props.siblings).map((value, index) => (value === null ? { key: `gap-${index}`, page: null, text: '…', label: '', current: false, disabled: false } : entry(String(value), value, fillMessage(text.page, { page: format.format(value) }), { text: format.format(value) })))
 		return [
-			...(props.edges ? [entry('first', 1, text.first, { icon: icons.chevronsStart, edge: at <= 1 })] : []),
-			entry('previous', at - 1, text.previous, { icon: icons.chevronStart, rel: 'prev', edge: at <= 1 }),
+			...(props.edges ? [entry('first', 1, text.first, { icon: 'chevronsStart', edge: at <= 1 })] : []),
+			entry('previous', at - 1, text.previous, { icon: 'chevronStart', rel: 'prev', edge: at <= 1 }),
 			...numbers,
-			entry('next', at + 1, text.next, { icon: icons.chevronEnd, rel: 'next', edge: at >= last }),
-			...(props.edges ? [entry('last', last, text.last, { icon: icons.chevronsEnd, edge: at >= last })] : []),
+			entry('next', at + 1, text.next, { icon: 'chevronEnd', rel: 'next', edge: at >= last }),
+			...(props.edges ? [entry('last', last, text.last, { icon: 'chevronsEnd', edge: at >= last })] : []),
 		]
 	})
 
@@ -211,7 +210,7 @@
 					<Icon
 						if="entry.icon"
 						bind:class="['ui-pagination__icon', theme.ui.icon].filter(Boolean).join(' ')"
-						bind:path="entry.icon!"
+						bind:name="entry.icon!"
 					/>
 					{entry.text}
 				</ItemLink>
@@ -228,7 +227,7 @@
 					<Icon
 						if="entry.icon"
 						bind:class="['ui-pagination__icon', theme.ui.icon].filter(Boolean).join(' ')"
-						bind:path="entry.icon!"
+						bind:name="entry.icon!"
 					/>
 					{entry.text}
 				</button>

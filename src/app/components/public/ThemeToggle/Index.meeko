@@ -12,11 +12,10 @@
 
 	import { withViewTransition } from '../../../lib/dom/view-transition'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
-	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeToggleStatus } from './logic'
+	import { themeToggleGroupLabel, themeToggleItems, themeToggleKeyTarget, themeToggleMode, themeTogglePinned, themeToggleStatus } from './logic'
 
 	const props = defineProps<UIThemeToggleProps>()
 
@@ -24,8 +23,8 @@
 
 	const snippets = defineSnippets<ThemeToggleSnippets>()
 
-	const themeIcons: Readonly<Record<string, string | undefined>> = { light: icons.themeLight, dark: icons.themeDark, system: icons.themeSystem }
-	/** The stroke of a choice for `icons`; a snippet or another theme keep their own content. */
+	const themeIcons: Readonly<Record<string, string | undefined>> = { light: 'themeLight', dark: 'themeDark', system: 'themeSystem' }
+	/** The icon of a choice for `icons`; a snippet or another theme keep their own content. */
 	const iconOf = (name: string): string | undefined => (props.icons && !named[name] ? themeIcons[name] : undefined)
 
 	// The template reads them by the name of each choice, a string: in an application, the names of
@@ -45,7 +44,8 @@
 	const label = computed(() => status.value.label)
 	const checked = computed(() => status.value.checked)
 	const focused = computed(() => status.value.focused)
-	const group = computed(() => themeToggleGroupLabel(props.messages, text))
+	const disabled = computed(() => themeTogglePinned(toggle))
+	const group = computed(() => themeToggleGroupLabel(props.messages, text, disabled.value))
 	/** Every choice paints its own icon: the buttons are squares. A snippet or a name keeps the padding. */
 	const iconOnly = computed(() => items.value.every((item) => iconOf(item.name) !== undefined))
 	/** The track of `select` goes around its radios: it takes the next radius. */
@@ -83,6 +83,8 @@
 
 	/** The arrow keys, `Home` and `End` move the focus and the choice, as in a native radio group. */
 	const keydown = (event: KeyboardEvent): void => {
+		// A radio that had the focus when a navigation disabled the group still receives keys.
+		if (disabled.value) return
 		const group = event.currentTarget as HTMLElement
 		const radios = [...group.querySelectorAll<HTMLButtonElement>('[role=radio]')]
 		const current = radios.indexOf(event.target as HTMLButtonElement)
@@ -113,6 +115,7 @@
 			bind:value="route.url.value"
 		/><button
 			type="submit"
+			bind:disabled="disabled.value"
 			bind:aria-label="label.value"
 			bind:class="classes.value.button"
 			><span
@@ -127,7 +130,7 @@
 					snippet="named[item.name]"
 				/><Icon
 					if="iconOf(item.name)"
-					bind:path="iconOf(item.name) ?? ''"
+					bind:name="iconOf(item.name) ?? ''"
 				/><template if="!named[item.name] && !iconOf(item.name)">{item.label}</template></span
 			></button
 		></form
@@ -155,6 +158,7 @@
 				type="submit"
 				name="theme"
 				role="radio"
+				bind:disabled="disabled.value"
 				bind:value="item.name"
 				bind:aria-checked="checked.value === undefined ? undefined : String(checked.value === item.name)"
 				bind:tabindex="focused.value === undefined ? undefined : focused.value === item.name ? '0' : '-1'"
@@ -166,7 +170,7 @@
 					snippet="named[item.name]"
 				/><Icon
 					if="iconOf(item.name)"
-					bind:path="iconOf(item.name) ?? ''"
+					bind:name="iconOf(item.name) ?? ''"
 				/><template if="!named[item.name] && !iconOf(item.name)">{item.label}</template></button
 			></div
 		></form

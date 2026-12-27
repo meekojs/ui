@@ -8,7 +8,6 @@
 	import type { TextLinkSnippets, UITextLinkProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 
@@ -74,7 +73,7 @@
 		><Icon
 			if="isExternal.value"
 			size="text"
-			bind:path="icons.external"
+			name="external"
 			bind:class="['ui-text-link__icon', theme.ui.icon].filter(Boolean).join(' ')"
 		/><span
 			if="isExternal.value"

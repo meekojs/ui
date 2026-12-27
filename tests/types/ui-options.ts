@@ -159,6 +159,11 @@ const badgeDefaults: UIOptions = { defaults: { badge: { variant: 'solid', color:
 const coloredBadge: UIBadgeProps = { variant: 'outline', color: 'danger', radius: 'full', dot: true }
 const coloredAlert: UIAlertProps = { variant: 'solid', color: 'warning', title: 'x' }
 const coloredToast: UIToastProps = { text: 'x', variant: 'outline', color: 'info' }
+// The action of a toast is data, with a synchronous or an asynchronous `onClick`.
+const actionToast: UIToastProps = { text: 'x', action: { label: 'Undo', onClick: () => undefined } }
+const asyncActionToast: UIToastProps = { text: 'x', action: { label: 'Undo', onClick: async () => undefined } }
+// @ts-expect-error An action has both a label and what it does.
+const idleActionToast: UIToastProps = { text: 'x', action: { label: 'Undo' } }
 const coloredLine: UISparklineProps = { values: [1, 2], color: 'primary' }
 const coloredAvatar: UIAvatarProps = { name: 'Ana', variant: 'solid', color: 'secondary', radius: 'md', size: 'sm' }
 // @ts-expect-error tone is gone from UIBadge: color="primary".
@@ -172,6 +177,7 @@ const lineAccent: UISparklineProps = { values: [1], color: 'accent' }
 // @ts-expect-error shape is now radius.
 const avatarShape: UIOptions = { defaults: { avatar: { shape: 'rounded' } } }
 void [badgeDefaults, coloredBadge, coloredAlert, coloredToast, coloredLine, coloredAvatar, badgeTone, badgeAppearance, alertTone, lineAccent, avatarShape]
+void [actionToast, asyncActionToast, idleActionToast]
 
 /** The `ui` of each component in ui.defaults is exactly the `ui` prop of the component. */
 // The parts of a migrated component are readonly in its props and not in `UIDefaults` yet: `readonly` is not compared.

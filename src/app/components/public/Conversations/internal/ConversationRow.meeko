@@ -5,7 +5,6 @@
 	import type { UIConversation } from '../types'
 
 	import { messageDateTime } from '../../../../lib/dates/message-time'
-	import { icons } from '../../../../lib/theme/icons'
 	import { fillMessage, uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 	import * as Avatar from '../../Avatar/Index.meeko'
@@ -67,14 +66,14 @@
 			>
 				<template if="props.item.muted">
 					<Icon
-						bind:path="icons.muted"
+						name="muted"
 						bind:class="part('ui-conversations__mark', props.ui?.mark)"
 					/>
 					<span class="ui-sr-only">{text.muted}</span>
 				</template>
 				<template if="props.item.pinned">
 					<Icon
-						bind:path="icons.pin"
+						name="pin"
 						bind:class="part('ui-conversations__mark', props.ui?.mark)"
 					/>
 					<span class="ui-sr-only">{text.pinned}</span>

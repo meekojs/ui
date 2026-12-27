@@ -11,11 +11,11 @@
 	import { closeWhenWide, offcanvasSidebarWarning, revealCurrentLink, revealCurrentOnChange } from '../../../lib/navigation/navigation'
 	import { useCurrentPlace } from '../../../lib/navigation/useCurrentPlace'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
-	import { buttonClass, look } from '../../../lib/theme/look'
+	import { quietIconButtonClass } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Brand from '../../shared/Brand.meeko'
 	import * as Icon from '../../shared/Icon.meeko'
+	import * as IconAction from '../../shared/IconAction.meeko'
 	import * as Drawer from '../Drawer/Index.meeko'
 	import * as SidebarAccounts from './internal/SidebarAccounts.meeko'
 	import * as SidebarGroups from './internal/SidebarGroups.meeko'
@@ -173,7 +173,6 @@
 	)
 
 	// The button of the bar of the narrow screens: a ghost button with the icon of the menu.
-	const triggerClass = (): string => `${buttonClass} ${look(undefined, undefined, { variant: 'ghost', color: 'neutral', size: 'md', radius: 'md' })} ui-button--icon`
 
 	/** Until the script loads the button opens it natively, by `command`. From then on the model does, alone: the command would open it again. */
 	function show(event: MouseEvent): void {
@@ -222,18 +221,16 @@
 						bind:ui="theme.ui"
 					/>
 				</div>
-				<button
+				<IconAction
 					if="props.collapsible !== 'none'"
-					type="button"
-					bind:class="['ui-sidebar__toggle ui-focus-ring', rail.value && 'ui-sidebar__toggle--rail', theme.ui.toggle]"
-					bind:aria-label="toggleLabel.value"
+					icon="panelStart"
+					bind:label="toggleLabel.value"
+					bind:class="['ui-sidebar__toggle', rail.value && 'ui-sidebar__toggle--rail', theme.ui.toggle]"
 					bind:aria-expanded="folded.value ? 'false' : 'true'"
 					bind:aria-controls="panelId()"
 					bind:aria-keyshortcuts="keyShortcuts.value"
 					on:click="toggle"
-				>
-					<Icon bind:path="icons.panelStart" />
-				</button>
+				/>
 			</div>
 			<div
 				if="!snippets.header && rail.value && props.accounts"
@@ -334,10 +331,10 @@
 						aria-haspopup="dialog"
 						bind:commandfor="id"
 						bind:aria-label="props.openLabel ?? text.open"
-						bind:class="triggerClass()"
+						bind:class="quietIconButtonClass()"
 						on:click="show"
 					>
-						<Icon bind:path="icons.menu" />
+						<Icon name="menu" />
 					</button>
 				</snippet>
 				<snippet

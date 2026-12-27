@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { attachmentExtension, attachmentIcons, attachmentKind, attachmentProgress, attachmentTypeLabel, focusableFromEnd, formatFileSize, formatProgress, splitFileName } from '../dist/app/components/public/Attachment/logic.js'
+import { attachmentExtension, attachmentKind, attachmentProgress, attachmentTypeLabel, focusableFromEnd, formatFileSize, formatProgress, splitFileName } from '../dist/app/components/public/Attachment/logic.js'
+import { fileIcons } from '../dist/app/lib/theme/icons.js'
 import { resolveUIMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
+import { drawing } from './helpers/icons.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -30,7 +32,7 @@ test('the kind of a file comes from its MIME type or, without a useful one, from
 	assert.equal(attachmentExtension('archive.tar.GZ'), 'gz')
 	assert.equal(attachmentExtension('.env'), '')
 	assert.equal(attachmentExtension('name.'), '')
-	for (const kind of ['archive', 'audio', 'code', 'file', 'image', 'sheet', 'text', 'video']) assert.ok(attachmentIcons[kind], kind)
+	for (const kind of ['archive', 'audio', 'code', 'file', 'image', 'sheet', 'text', 'video']) assert.ok(fileIcons[kind], kind)
 })
 
 test('the label of the type is the extension in capitals or the subtype of the MIME type', () => {
@@ -105,7 +107,7 @@ test('an attachment at rest is a div with its medium, its name cut in the middle
 	const html = await render(context, 'type="application/pdf" bind:bytes="482304" id="file" bind:aria-label="undefined"')
 	assert.match(html, /^<div(?=[^>]*\sid="file")/)
 	assert.doesNotMatch(html, /<a\b|<button\b|<progress\b/, 'nothing to press or to wait for')
-	assert.match(html, /<svg[^>]*aria-hidden="true"[^>]*><path d="M9\.5 1\.75H4\.5/, 'the icon of a document')
+	assert.match(html, new RegExp(`<svg[^>]*aria-hidden="true"[^>]*>${drawing('text')}`), 'the icon of a document')
 	// The visible name is hidden from the reader, in two parts: the beginning shrinks and the end always shows.
 	assert.match(html, /<span aria-hidden="true" class="ui-attachment__name-text" title="informe-final-2026\.pdf"[^>]*><span class="ui-attachment__name-start"[^>]*>informe-final-<\/span>\s*<span class="ui-attachment__name-end"[^>]*>2026\.pdf<\/span>/)
 	// And the reader gets the whole name once.
@@ -172,7 +174,7 @@ test('an error shows its message with the border of an invalid control, a button
 
 test('done shows its text and a check, and announces the end of the upload', { timeout: 30_000 }, async (context) => {
 	const html = await render(context, 'state="done"')
-	assert.match(html, /<p[^>]*class="[^"]*\bui-tone-success\b[^"]*"[^>]*>[\s\S]*<path d="m3\.5 8\.5 3 3 6-7"[\s\S]*<span[^>]*>Subido<\/span>/)
+	assert.match(html, new RegExp(`<p[^>]*class="[^"]*\\bui-tone-success\\b[^"]*"[^>]*>[\\s\\S]*${drawing('check')}[\\s\\S]*<span[^>]*>Subido</span>`))
 	assert.match(html, /<span role="status" class="ui-attachment__live ui-sr-only"[^>]*>informe-final-2026\.pdf: subida completada<\/span>/)
 	assert.doesNotMatch(html, /aria-busy/)
 })

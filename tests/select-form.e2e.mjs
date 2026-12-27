@@ -61,7 +61,7 @@ test('a required select says why, Tab chooses its option, and a reset restores t
 	assert.equal(await alerts.count(), 1)
 	assert.equal(await plan.getAttribute('aria-invalid'), null)
 	assert.equal(await plan.getAttribute('aria-describedby'), null)
-	await tab.locator('[data-meeko-select-clear]').click()
+	await tab.locator('.ui-listbox__clear').click()
 	await tab.locator('#send').click()
 	assert.equal(await alerts.count(), 2, 'the form asks again')
 	await tab.locator('#reset').click()

@@ -113,7 +113,7 @@ export type UIDateRangeProps = UIPartProps<
 		 */
 		today?: string
 		/**
-		 * Atajos en orden; por defecto «Hoy», «7 días», «Este mes» y «Mes anterior». `[]` los quita. El que
+		 * Atajos en orden; por defecto «Hoy», «7 días», «Este mes» y «Mes pasado». `[]` los quita. El que
 		 * coincide con el rango lleva `aria-pressed="true"`.
 		 */
 		presets?: readonly UIDateRangePreset[]

@@ -11,6 +11,7 @@
 	import { uiTheme } from '../../../lib/theme/defaults'
 	import { look, surfaceClasses } from '../../../lib/theme/look'
 	import * as NoticeBody from '../../shared/NoticeBody.meeko'
+	import * as Button from '../Button/Index.meeko'
 
 	/** `stack` and `entry` come from the host of <UIApp>: what its toasts share, and the ID of this one. Without them it is alone, as a popover. */
 	const props = defineProps<UIToastProps & { stack?: ToastStack; entry?: number }>()
@@ -75,6 +76,17 @@
 		withViewTransition(finish, { types: ['ui-toast-close'] })
 	}
 
+	/** The button of `action`. A second click finds the toast closing, so `onClick` runs once. */
+	function act() {
+		if (closing) return
+		try {
+			// Not caught: a rejection reaches the console and the error reports of the app.
+			void props.action?.onClick()
+		} finally {
+			close()
+		}
+	}
+
 	// Pointer events, not mouse ones: a finger enters as it touches and leaves as it lifts, so a tap holds nothing.
 	function enter() {
 		timer?.hold('pointer', true)
@@ -96,7 +108,7 @@
 		// Manual popovers do not steal focus or close one another.
 		if (!hosted.value) element.value?.showPopover?.()
 		stack = props.stack ?? createToastStack()
-		timer = createToastTimer(toastDuration({ duration: props.duration, color: props.color, actions: snippets.actions ?? props.actions }), close, { timers: stack.timers, id: props.entry })
+		timer = createToastTimer(toastDuration({ duration: props.duration, color: props.color, action: props.action, actions: snippets.actions ?? props.actions }), close, { timers: stack.timers, id: props.entry })
 		const root = element.value
 		if (!root) return
 		const swipe = trackSwipe(root, {
@@ -137,6 +149,19 @@
 			bind:actions="snippets.actions ?? props.actions"
 			bind:closeLabel="props.closeLabel"
 			on:dismiss="close"
-		/>
+		>
+			<snippet
+				if="props.action"
+				name="action"
+			>
+				<Button
+					size="sm"
+					variant="outline"
+					color="auto"
+					on:click="act"
+					>{props.action?.label}</Button
+				>
+			</snippet>
+		</NoticeBody>
 	</div>
 </template>

@@ -46,6 +46,11 @@
 		min-height: var(--_box);
 		font-size: var(--ui-font-size-sm);
 		line-height: inherit;
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
 	}
 	.ui-theme-toggle--size-xs .ui-theme-toggle__button,
 	.ui-theme-toggle--size-sm .ui-theme-toggle__button {
@@ -135,15 +140,15 @@
 	}
 
 	@media (hover: hover) {
-		.ui-theme-toggle--mode-cycle.ui-theme-toggle--variant-control .ui-theme-toggle__button:hover,
-		.ui-theme-toggle--mode-select .ui-theme-toggle__button:not([aria-checked='true']):hover {
+		.ui-theme-toggle--mode-cycle.ui-theme-toggle--variant-control .ui-theme-toggle__button:not(:disabled):hover,
+		.ui-theme-toggle--mode-select .ui-theme-toggle__button:not(:disabled, [aria-checked='true']):hover {
 			background-color: var(--ui-tone-4);
 		}
-		.ui-theme-toggle--mode-select:is(.ui-theme-toggle--variant-control, .ui-theme-toggle--variant-solid) .ui-theme-toggle__button[aria-checked='true']:hover {
+		.ui-theme-toggle--mode-select:is(.ui-theme-toggle--variant-control, .ui-theme-toggle--variant-solid) .ui-theme-toggle__button[aria-checked='true']:not(:disabled):hover {
 			background-color: var(--ui-tone-10);
 			color: var(--ui-tone-contrast-hover);
 		}
-		.ui-theme-toggle--mode-select.ui-theme-toggle--variant-control.ui-tone-neutral .ui-theme-toggle__button[aria-checked='true']:hover {
+		.ui-theme-toggle--mode-select.ui-theme-toggle--variant-control.ui-tone-neutral .ui-theme-toggle__button[aria-checked='true']:not(:disabled):hover {
 			background-color: var(--ui-accent-10);
 			color: var(--ui-accent-contrast-hover);
 		}

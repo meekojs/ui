@@ -145,6 +145,37 @@ test('closing a toast moves the focus to the next toast, or back to where it was
 	assert.equal(await active(tab), 'before')
 })
 
+test('the action of a toast is a button that runs once, closes it by the path of its close button and passes the focus on', { timeout: 300_000 }, async (context) => {
+	const tab = await visit(context)
+	await tab.evaluate(() => {
+		globalThis.__runs = 0
+		globalThis.__exits = []
+		globalThis.__rejections = []
+		globalThis.addEventListener('unhandledrejection', (event) => globalThis.__rejections.push(event.reason.message))
+		const start = globalThis.document.startViewTransition.bind(globalThis.document)
+		globalThis.document.startViewTransition = (options) => {
+			globalThis.__exits.push(...options.types)
+			return start(options)
+		}
+		globalThis.__toast.add({ text: 'Archivo borrado', duration: 0, action: { label: 'Deshacer', onClick: () => void globalThis.__runs++ } })
+	})
+	const action = () => toasts(tab).getByRole('button', { name: 'Deshacer', exact: true })
+	await action().dblclick()
+	await toasts(tab).first().waitFor({ state: 'detached', timeout: 3000 })
+	assert.deepEqual(await tab.evaluate(() => [globalThis.__runs, globalThis.__exits]), [1, ['ui-toast-close']])
+	// From the keyboard, with a rejected promise: the toast closes all the same and the error is not swallowed.
+	await tab.evaluate(() => globalThis.__toast.add({ text: 'Otro', duration: 0, action: { label: 'Deshacer', onClick: () => Promise.reject(new Error('no restore')) } }))
+	await tab.locator('#before').focus()
+	await action().focus()
+	assert.equal(await action().getAttribute('type'), 'button')
+	await tab.keyboard.press('Enter')
+	await toasts(tab).first().waitFor({ state: 'detached', timeout: 3000 })
+	assert.equal(await active(tab), 'before')
+	// The browser reports a rejection in a later task.
+	await tab.waitForFunction(() => globalThis.__rejections.length > 0, undefined, { timeout: 3000 })
+	assert.deepEqual(await tab.evaluate(() => globalThis.__rejections), ['no restore'])
+})
+
 test('a toast that goes without its button gives the focus away too: remove, clear and the limit', { timeout: 300_000 }, async (context) => {
 	const tab = await visit(context)
 	const [first] = await add(tab, { text: 'uno', duration: 0 }, { text: 'dos', duration: 0 }, { text: 'tres', duration: 0 })
@@ -343,7 +374,9 @@ test('a toast alone, outside of the host, is in the same corner and enters from 
 
 <template>
 	<button id="show" type="button" on:click="() => (shown.value = true)">Mostrar</button>
-	<UIToast if="shown.value" text="Suelto" bind:duration="0" />
+	<UIToast if="shown.value" text="Suelto" bind:duration="0" bind:action="{ label: 'Deshacer', onClick: () => undefined }">
+		<snippet name="actions"><a href="#detalle">Ver detalle</a></snippet>
+	</UIToast>
 </template>
 `
 	const tab = await visit(context, { width: 1280, height: 800 }, { 'app/pages/toasts.meeko': alone })
@@ -359,6 +392,7 @@ test('a toast alone, outside of the host, is in the same corner and enters from 
 		return { bottom, right, slides: start > toast.getBoundingClientRect().x }
 	})
 	assert.deepEqual(place, { bottom: '16px', right: '16px', slides: true })
+	assert.deepEqual(await tab.locator('[popover]:not([aria-live]) :is(a, button)').allTextContents(), ['Ver detalle', ''], 'its own `actions` win over `action`: only they and the close button')
 	await tab.getByRole('button', { name: 'Cerrar aviso' }).click()
 	await tab.locator('[popover]:not([aria-live])').waitFor({ state: 'detached', timeout: 3000 })
 })

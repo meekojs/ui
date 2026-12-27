@@ -4,23 +4,15 @@
  * controls of its context.
  */
 @import '../../../styles/shared/field-size.css';
+@import '../../../styles/shared/icon-action.css';
 
 @layer ui.components {
 	.ui-input {
 		display: block;
-		transition: background-color var(--ui-duration-fast) ease;
-		box-sizing: border-box;
-		border-width: var(--ui-border-width);
-		border-style: solid;
 		border-color: var(--ui-border-strong);
 		padding: var(--_field-pad) var(--_field-inset);
-		width: 100%;
-		min-height: var(--_size-height);
-		font-weight: var(--ui-font-weight-regular);
-		font-size: var(--_field-font);
 		/* The browser centers this line in the field; with a taller leading Chromium moves the text off center. */
 		line-height: normal;
-		font-family: var(--ui-font-sans);
 
 		/* The catalog gives these no resting background, and a field would keep the one of the browser. */
 		&.ui-variant-outline,
@@ -108,39 +100,11 @@
 		}
 	}
 	.ui-input__toggle {
-		display: inline-flex;
+		--_action-hover: transparent;
 		position: absolute;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
 		inset-block: 0;
 		inset-inline-end: 0;
-		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
-		padding: 0;
 		width: var(--_size-height);
-		color: var(--ui-foreground-muted);
-
-		&:disabled {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-		/* Until hydration it could do nothing: it waits without moving anything. */
-		&[data-waiting] {
-			visibility: hidden;
-		}
-	}
-
-	@media (hover: hover) {
-		.ui-input__toggle:not(:disabled):hover {
-			color: var(--ui-foreground);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-input {
-			transition: none;
-		}
+		height: auto;
 	}
 }

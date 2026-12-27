@@ -9,7 +9,6 @@
 
 	import { usePaneFocus } from '../../../lib/navigation/usePaneFocus'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { buttonClass, look } from '../../../lib/theme/look'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
@@ -88,7 +87,7 @@
 					bind:class="backClass()"
 					on:click="back"
 				>
-					<Icon bind:path="icons.arrowStart" />
+					<Icon name="arrowStart" />
 					<span if="!props.backIconOnly">{backText.value}</span>
 				</button>
 				<render

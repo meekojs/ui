@@ -24,6 +24,8 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 | `shared/`                | Piezas que usan dos o más componentes, como `Icon`. La app no las ve.                                                                                |
 | `<Componente>/internal/` | Las partes de un solo componente. Las de una familia van en la carpeta que la agrupa: `public/Blog/internal/` es de `UIBlogPosts` y `UIBlogArticle`. |
 
+Un componente no vuelve a escribir lo que ya hace otro. Si existe, lo usa; si pesa demasiado, se separa su base. Si se repiten el HTML y el aspecto, la pieza es un componente de `shared/`; si sólo el aspecto, una clase de `styles/shared/`. Quien usa una pieza decide su sitio (posición, espacio, borde), no su aspecto. Un `<div>` que sólo coloca es de su componente. `tests/css-reuse.test.mjs` falla si dos hojas repiten un bloque.
+
 Una pieza nace en el `internal/` de su componente y pasa a `shared/` cuando la necesita otro; si vuelve a tener un solo dueño, regresa. La lógica sigue la misma regla: nace en el `logic.ts` de su componente y pasa a `lib/` cuando la necesita otro. Una pieza de CSS, igual: nace en el `style.css` de su componente y pasa a `styles/shared/`. `tests/component-folders.test.mjs` falla si no se cumple.
 
 ### Quién importa a quién
@@ -66,6 +68,7 @@ Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo 
 | Archivo                                                                               | Qué es                                                             |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `hues.css`, `tailwind-hues.css` y el gris alfa de `palette.css`, en `src/app/styles/` | Escalas de `@radix-ui/colors`.                                     |
+| `src/app/lib/theme/icons.generated.ts`                                                | Los iconos de los componentes, de Lucide (`@iconify-json/lucide`). |
 | `src/app/styles/component-sheets.css`                                                 | Importa la hoja de cada componente.                                |
 | `src/app/types/components.generated.ts`                                               | Los tipos públicos de los componentes, que reexporta `runtime.ts`. |
 | `src/app/types/defaults.generated.ts` y `src/module/default-props.generated.ts`       | Los tipos de `ui.defaults` y las props que valida el módulo.       |
@@ -89,6 +92,20 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 
 `since` sólo aparece en un miembro posterior a su componente. `control` es con qué se edita el valor: `select` (con todos sus literales en `options`, que pueden ser textos, números o booleanos), `boolean`, `number`, `text` o `none`. Un tipo que admite texto, número o booleano además de otra cosa (`string | Date`) toma ese control, porque lo que escribe siempre vale; un parámetro de tipo, el de su restricción; y un único literal, `none`.
 
+## Iconos
+
+Un botón de sólo icono dentro de un componente es `shared/IconAction.meeko`: `<IconAction icon="close" bind:label="text.close" class="ui-modal__close" />`. El dueño sólo decide su sitio y, si hace falta, `--_action-size` o `--_action-hover`; si necesita una referencia al elemento, como `UIHeader`, escribe el `<button>` con la clase `ui-icon-action`. `UIIconButton` es el de la app: lleva las variantes y el tooltip de un botón.
+
+Quién es una cuenta o una persona (imagen, nombre y segunda línea) es `shared/Identity.meeko`; el dueño pinta la fila y pasa las clases de sus partes en `classes`.
+
+Una fila que se pulsa entera (un enlace lateral, una cuenta, una conversación) lleva la clase `ui-row` (`styles/shared/row.css`), y además `ui-row--nav` si es de una lista de enlaces o `ui-row--bar` si es de la barra de un sitio; el título de un grupo es `ui-row-title`, y la lista que se desplaza, `ui-scroll-list`. Es sólo CSS porque puede ser un `<a>`, un `<button>`, un `<summary>` o un `<div>`.
+
+El botón que abre lo de un componente (el de `UIPopover`, cada menú de `UIMenubar` y el de `UICommandPalette`) lleva la clase `ui-trigger` (`styles/shared/trigger.css`): el dueño pone su relleno y sólo cambia lo que difiere, con `--_trigger-background`, `--_trigger-color`, `--_trigger-hover` y `--_trigger-open`. No es un `UIButton`: lo de dentro es de la app.
+
+El título de una caja y su descripción son `shared/Heading.meeko`: el dueño fija el tamaño del título y el espacio de alrededor.
+
+Los componentes pintan sus iconos con `shared/Icon.meeko` y el nombre: `<Icon name="close" />`; ninguno escribe su `<svg>` ni su trazo. Para añadir uno, apúntalo con su nombre en Lucide en `scripts/generate/icons.ts` y ejecuta `bun run generate`: los de `icons` son públicos (`UIIconName`), y los de un solo componente van en su propia lista. `<UIIcon>` de `@meekojs/icon` no sirve aquí: resuelve los nombres con el módulo y las colecciones de la app.
+
 ## Playground
 
 - Cada componente tiene su página, con controles generados desde `api.json`, el estado en la URL y el código para copiar. `bun run dev` compila los componentes desde `src/`, así que un cambio se ve sin reiniciar.
@@ -98,11 +115,12 @@ Lo que las fuentes no dicen se escribe a mano: el grupo y el resumen de cada com
 ## Pruebas
 
 - Leen `dist/`: ejecuta antes `bun run build`. Después, `bun test tests/<archivo>.test.mjs --timeout 120000` (sin él, Bun corta cada prueba a los 5 s). Se escriben con `node:test` y también pasan con `node --test`, que es como las ejecuta `core-main.yml`. Ejecuta sólo las afectadas por el cambio.
-- Al tocar una hoja, incluye `tests/tokens.test.mjs`, `tests/css-architecture.test.mjs` y `tests/css-usage.test.mjs`: recorren todos los componentes. El último falla con lo que sobra: una hoja que nadie carga, una clase que nadie escribe, un valor que la prop no tiene, y un `@keyframes`, una variable o un `@import` sin uso. Una clase pensada para la app, que ningún componente escribe, va en su lista `ofTheApp`. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
+- Al tocar una hoja, incluye `tests/tokens.test.mjs`, `tests/css-architecture.test.mjs`, `tests/css-usage.test.mjs` y `tests/css-reuse.test.mjs`: recorren todos los componentes. `css-usage` falla con lo que sobra: una hoja que nadie carga, una clase que nadie escribe, un valor que la prop no tiene, y un `@keyframes`, una variable o un `@import` sin uso. Una clase pensada para la app, que ningún componente escribe, va en su lista `ofTheApp`. Para comprobar qué pinta una clase, `sheetRules` y `styleOf` (`tests/helpers/ui-sheets.mjs`).
 - Las de navegador (`tests/*.e2e.mjs`) usan el Chrome instalado o el de `MEEKO_CHROME_PATH`; con el de Playwright: `MEEKO_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()") node --test tests/<archivo>.e2e.mjs`.
 - La CI las reparte por su duración (`scripts/browser-test-weights.json`). Para actualizarla, descarga los artefactos `durations-*` de una ejecución y pasa sus archivos a `node scripts/browser-tests.mjs --update-weights`.
-- Las que abren también Firefox y WebKit van juntas en un fragmento, el único que los instala en la CI; en local se omiten los que falten.
+- Las que abren también Firefox y WebKit se reparten como las demás, y cada fragmento de la CI los instala sólo si le toca alguna; en local se omiten los que falten.
 - Las que recorren páginas de ejemplo usan `tests/fixtures/site/`, una web propia con una página por componente. `startDemo` (`tests/helpers/demo.mjs`) arranca una copia por prueba. Añade ahí sólo lo que la prueba necesite; sus textos van en español y sólo pasan por `app/locales/` si la prueba compara idiomas.
+- Lo que un control cambia bajo el puntero lo comprueba la tabla de `tests/hover-states.e2e.mjs`, contra su token: un control o una pieza compartida con estado nuevo lleva ahí su caso.
 - Las capturas de `color-visual.e2e.mjs` sólo se comparan en el Linux de la CI (`tests/helpers/visual-environment.mjs`). Si un cambio de aspecto es intencionado, descarga el artefacto `color-visual-*` de la ejecución fallida, revisa cada diferencia y sustituye la referencia por su `.actual.png`.
 
 ## Probar un cambio en la documentación antes de publicar
@@ -132,4 +150,4 @@ bun pm pack --destination /ruta/temporal
 
 Conventional Commits en español e imperativo (`fix(select): corrige el foco`). Cada tarea termina con su PR en verde hacia `main`; no crees etiquetas de publicación ni apruebes la publicación en npm sin autorización de Diego. Las incidencias viven en [meekojs/meeko](https://github.com/meekojs/meeko/issues).
 
-`main` exige el check `test`, y sólo un administrador crea etiquetas `v*`. Una etiqueta ejecuta `publish.yml`, que pasa toda la CI sobre ese commit antes de pedir la aprobación. Para ensayarlo sin publicar: `gh workflow run publish.yml --ref <rama>`; si la versión de `package.json` ya está en npm, el último paso falla.
+`main` exige el check `test`, y sólo un administrador crea etiquetas `v*`. Una etiqueta ejecuta `publish.yml`, que pasa toda la CI sobre ese commit antes de pedir la aprobación. Para ensayarlo sin publicar: `gh workflow run publish.yml --ref <rama>`; si la versión de `package.json` ya está en npm, el último paso lo avisa y termina en verde.

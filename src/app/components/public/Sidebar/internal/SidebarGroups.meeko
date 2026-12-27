@@ -10,8 +10,9 @@
 	import type { UISidebarGroup, UISidebarItem, UISidebarLeaf } from '../types'
 
 	import { followsLink, isCurrentItem, itemKey } from '../../../../lib/navigation/navigation'
-	import { iconPath, icons } from '../../../../lib/theme/icons'
+	import { itemIcon } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
+	import * as IconAction from '../../../shared/IconAction.meeko'
 	import * as Popover from '../../Popover/Index.meeko'
 	import * as Tooltip from '../../Tooltip/Index.meeko'
 	import * as SidebarItem from './SidebarItem.meeko'
@@ -65,7 +66,7 @@
 		<p
 			if="group.title !== undefined"
 			bind:id="titleId(index)"
-			bind:class="['ui-sidebar__group-title', props.rail && 'ui-sr-only', props.ui?.groupTitle]"
+			bind:class="['ui-sidebar__group-title ui-row-title', props.rail && 'ui-sr-only', props.ui?.groupTitle]"
 		>
 			{group.title}
 		</p>
@@ -97,7 +98,7 @@
 							bind:aria-controls="trigger['aria-controls']"
 							bind:aria-expanded="trigger['aria-expanded']"
 							bind:data-current="holdsCurrent(item) ? '' : undefined"
-							bind:class="['ui-sidebar__link ui-sidebar__summary ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
+							bind:class="['ui-sidebar__link ui-sidebar__summary ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
 						>
 							<render
 								if="snippets.icon && item.icon"
@@ -106,7 +107,7 @@
 							/>
 							<Icon
 								if="!snippets.icon && item.icon"
-								bind:path="iconPath(item.icon, 'UISidebar') ?? ''"
+								bind:name="itemIcon(item.icon, 'UISidebar') ?? ''"
 								bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 							/>
 							<span
@@ -120,7 +121,7 @@
 					</snippet>
 					<p
 						aria-hidden="true"
-						bind:class="['ui-sidebar__flyout-title', props.ui?.flyoutTitle]"
+						bind:class="['ui-sidebar__flyout-title ui-row-title', props.ui?.flyoutTitle]"
 					>
 						{item.label}
 					</p>
@@ -161,18 +162,14 @@
 									/>
 								</snippet>
 							</SidebarItem>
-							<button
+							<IconAction
 								if="child.action"
-								type="button"
-								bind:aria-label="child.action!.label"
-								bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
+								size="sm"
+								bind:icon="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
+								bind:label="child.action!.label"
+								bind:class="['ui-sidebar__action', props.ui?.action]"
 								on:click="() => act(child)"
-							>
-								<Icon
-									size="sm"
-									bind:path="iconPath(child.action!.icon, 'UISidebar') ?? ''"
-								/>
-							</button>
+							/>
 						</li>
 					</ul>
 				</Popover>
@@ -183,7 +180,7 @@
 				>
 					<summary
 						bind:data-current="holdsCurrent(item) ? '' : undefined"
-						bind:class="['ui-sidebar__link ui-sidebar__summary ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
+						bind:class="['ui-sidebar__link ui-sidebar__summary ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.rail && 'ui-sidebar__link--rail', props.ui?.summary, props.ui?.link]"
 					>
 						<render
 							if="snippets.item"
@@ -197,7 +194,7 @@
 						/>
 						<Icon
 							if="!snippets.item && !snippets.icon && item.icon"
-							bind:path="iconPath(item.icon, 'UISidebar') ?? ''"
+							bind:name="itemIcon(item.icon, 'UISidebar') ?? ''"
 							bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 						/>
 						<span
@@ -211,7 +208,7 @@
 							>{item.badge}</span
 						>
 						<Icon
-							bind:path="icons.chevron"
+							name="chevron"
 							bind:class="['ui-chevron ui-sidebar__chevron', props.ui?.chevron].filter(Boolean).join(' ')"
 						/>
 					</summary>
@@ -249,18 +246,14 @@
 									/>
 								</snippet>
 							</SidebarItem>
-							<button
+							<IconAction
 								if="child.action"
-								type="button"
-								bind:aria-label="child.action!.label"
-								bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
+								size="sm"
+								bind:icon="itemIcon(child.action!.icon, 'UISidebar') ?? ''"
+								bind:label="child.action!.label"
+								bind:class="['ui-sidebar__action', props.ui?.action]"
 								on:click="() => act(child)"
-							>
-								<Icon
-									size="sm"
-									bind:path="iconPath(child.action!.icon, 'UISidebar') ?? ''"
-								/>
-							</button>
+							/>
 						</li>
 					</ul>
 				</details>
@@ -331,18 +324,14 @@
 						/>
 					</snippet>
 				</SidebarItem>
-				<button
+				<IconAction
 					if="!item.children && item.action && !props.rail"
-					type="button"
-					bind:aria-label="item.action!.label"
-					bind:class="['ui-sidebar__action ui-focus-ring', props.ui?.action]"
+					size="sm"
+					bind:icon="itemIcon(item.action!.icon, 'UISidebar') ?? ''"
+					bind:label="item.action!.label"
+					bind:class="['ui-sidebar__action', props.ui?.action]"
 					on:click="() => act(item)"
-				>
-					<Icon
-						size="sm"
-						bind:path="iconPath(item.action!.icon, 'UISidebar') ?? ''"
-					/>
-				</button>
+				/>
 			</li>
 		</ul>
 	</div>

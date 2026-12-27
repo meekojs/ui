@@ -324,7 +324,7 @@
 				><Icon
 					if="item.icon"
 					class="ui-menu__icon"
-					bind:path="item.icon ?? ''" /><span class="ui-menu__label">{item.label}</span
+					bind:name="item.icon ?? ''" /><span class="ui-menu__label">{item.label}</span
 				><Kbd
 					if="item.shortcut"
 					size="sm"

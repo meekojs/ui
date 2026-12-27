@@ -7,7 +7,7 @@
 	import type { MarkerSnippets, UIMarkerProps } from './types'
 
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
+	import * as Icon from '../../shared/Icon.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
 
 	const { variant, label, icon, status, indicator, ui: ownUi, class: ownClass, ...rest } = defineProps<UIMarkerProps>()
@@ -20,8 +20,6 @@
 		const look = variant ?? theme.defaults?.variant ?? 'default'
 		return ['ui-component ui-marker', look !== 'default' && `ui-marker--variant-${look}`, look === 'separator' && 'ui-separator ui-separator--orientation-horizontal ui-separator--labeled', theme.ui.base, theme.class]
 	})
-	// The name of an icon of the package, or the `d` of a path on the grid of 16 by 16.
-	const path = computed(() => (icon === undefined ? undefined : Object.hasOwn(icons, icon) ? icons[icon as keyof typeof icons] : icon))
 </script>
 
 <template>
@@ -38,11 +36,14 @@
 			<render snippet="snippets.icon" />
 		</span>
 		<span
-			if="!snippets.icon && path.value"
+			if="!snippets.icon && icon"
 			aria-hidden="true"
 			bind:class="['ui-marker__icon', theme.ui.icon]"
 		>
-			<svg viewBox="0 0 16 16"><path bind:d="path.value" /></svg>
+			<Icon
+				size="sm"
+				bind:name="icon"
+			/>
 		</span>
 		<span bind:class="['ui-marker__label', theme.ui.label]"
 			><template if="!snippets.default">{label}</template

@@ -11,7 +11,6 @@
 
 	import { useFormControl } from '../../../lib/forms/form-control'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { fillMessage, uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as Spinner from '../Spinner/Index.meeko'
@@ -132,7 +131,7 @@
 			/>
 			<Icon
 				if="!loading"
-				bind:path="icons.upload"
+				name="upload"
 				bind:class="['ui-file-input__icon', theme.ui.icon].filter(Boolean).join(' ')"
 			/>
 			<span bind:class="['ui-file-input__label', hidden(), theme.ui.label]">{zoneText.value}</span>

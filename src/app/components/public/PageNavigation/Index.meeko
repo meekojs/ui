@@ -4,7 +4,6 @@
 
 	import { linkTarget } from '../../../lib/navigation/navigation'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
@@ -32,8 +31,8 @@
 		>
 			<small bind:class="['ui-page-navigation__hint', theme.ui.hint]">
 				<Icon
+					name="arrowStart"
 					bind:class="['ui-page-navigation__icon', theme.ui.icon].filter(Boolean).join(' ')"
-					bind:path="icons.arrowStart"
 				/>
 				{props.previousLabel ?? text.previous}
 			</small>
@@ -47,8 +46,8 @@
 			<small bind:class="['ui-page-navigation__hint', theme.ui.hint]">
 				{props.nextLabel ?? text.next}
 				<Icon
+					name="arrowEnd"
 					bind:class="['ui-page-navigation__icon', theme.ui.icon].filter(Boolean).join(' ')"
-					bind:path="icons.arrowEnd"
 				/>
 			</small>
 			<span bind:class="['ui-page-navigation__label', theme.ui.label]">{props.next?.label}</span>

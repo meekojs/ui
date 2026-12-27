@@ -107,6 +107,8 @@ export interface UIMessages {
 		readonly unknown: string
 		/** `aria-label` del grupo de radios. */
 		readonly group: string
+		/** `aria-label` del botón y del grupo, desactivados en una página que fija su tema. */
+		readonly pinned: string
 		/**
 		 * `aria-label` del botón: `{current}` y `{next}` son las etiquetas de la elección y de la
 		 * siguiente, en minúsculas. `messages.cycle`, la prop, las recibe tal cual.

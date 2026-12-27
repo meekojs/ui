@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { uiDefaultsKey } from '../dist/app/lib/theme/defaults.js'
 import { importMeeko, meekoUrl } from '../scripts/meeko-package.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
-import { readComponent, relink } from './helpers/ui-source.mjs'
+import { relink, sourcesWithImports } from './helpers/ui-source.mjs'
 
 const { routeKey } = await importMeeko('app/runtime/navigation.js')
 
@@ -28,8 +28,7 @@ async function render(context, template, defaults) {
 			.replace(/from ["'](\.[^"']*)["']/g, (_, specifier) => relink(specifier, file))
 		await writeFile(`${directory}/${file}.ts`, code)
 	}
-	for (const name of components) {
-		const source = await readComponent(name)
+	for (const [name, source] of await sourcesWithImports(components)) {
 		// useId is an auto-import of the app; this compilation has no app, so it imports it.
 		await write(name, source.includes('useId()') && !/import \{[^}]*\buseId\b/.test(source) ? source.replace(/(<script[^>]*>)/, '$1\nimport { useId } from "@meekojs/meeko"') : source)
 	}

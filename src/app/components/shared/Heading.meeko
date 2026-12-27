@@ -1,0 +1,35 @@
+<script lang="ts">
+	// The title of a box and, under it, what it is about (`ui-heading__*`, styles/shared/heading.css): two elements without a
+	// wrapper, so they are items of the layout of their owner, which gives the classes of its parts.
+	type Classes = readonly (string | false | undefined)[]
+
+	const props = defineProps<{
+		/** Without it, only the description. */
+		title: string | undefined
+		as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | undefined
+		id?: string | undefined
+		tabindex?: number | undefined
+		description?: string | undefined
+		descriptionId?: string | undefined
+		classes: { readonly title: Classes; readonly description?: Classes }
+	}>()
+</script>
+
+<template>
+	<component
+		if="props.title"
+		is="props.as ?? 'h2'"
+		bind:id="props.id"
+		bind:tabindex="props.tabindex"
+		bind:class="['ui-heading__title', props.classes.title]"
+	>
+		{props.title}
+	</component>
+	<p
+		if="props.description"
+		bind:id="props.descriptionId"
+		bind:class="['ui-heading__description', props.classes.description]"
+	>
+		{props.description}
+	</p>
+</template>

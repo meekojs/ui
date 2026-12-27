@@ -4,6 +4,7 @@
  */
 @import '../Popover/style.css';
 @import '../Menu/style.css';
+@import '../../../styles/shared/trigger.css';
 
 @layer ui.components {
 	.ui-menubar {
@@ -24,35 +25,17 @@
 		display: contents;
 	}
 
-	/* A menu of the bar: a button with the look of a ghost control that stays pressed while its list is open. */
+	/* A menu of the bar, over `ui-trigger`: a ghost control that stays pressed while its list is open. */
 	.ui-menubar__trigger {
-		display: inline-flex;
-		align-items: center;
-		transition-duration: var(--ui-duration-fast);
-		transition-property: background-color;
-		transition-timing-function: ease;
-		cursor: pointer;
+		--_trigger-background: transparent;
+		--_trigger-hover: var(--ui-hover);
+		--_trigger-open: var(--ui-active);
 		border: 0;
-		border-radius: var(--ui-radius-md);
-		background-color: transparent;
 		padding: 0 var(--ui-space-3);
 		min-height: var(--ui-control-height-sm);
-		color: var(--ui-foreground);
-		font-weight: var(--ui-control-font-weight);
-		font-size: var(--ui-control-font-size);
-		line-height: var(--ui-line-height-tight);
-		letter-spacing: var(--ui-tracking-snug);
+		font-family: inherit;
 		user-select: none;
 		white-space: nowrap;
-	}
-	@media (hover: hover) {
-		.ui-menubar__trigger:hover {
-			background-color: var(--ui-hover);
-		}
-	}
-	/* After the hover: an open menu under the pointer stays pressed. */
-	.ui-menubar__trigger[aria-expanded='true'] {
-		background-color: var(--ui-active);
 	}
 	.ui-menubar__trigger:disabled {
 		opacity: var(--ui-opacity-disabled);
@@ -105,12 +88,6 @@
 		.ui-menubar__dot {
 			background-color: CanvasText;
 			forced-color-adjust: none;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.ui-menubar__trigger {
-			transition: none;
 		}
 	}
 }

@@ -7,8 +7,8 @@ import type { UIButtonAnchorProps, UIButtonNativeProps, UIButtonRouteProps, UITo
 import type { PopoverPlacement } from '../Popover/types'
 
 /**
- * Nombre de un icono propio del paquete para `<UIIconButton icon>`: los trazos que pintan sus componentes, en
- * una rejilla de 16 por 16 (`close`, `menu`, `check`, `info`…).
+ * Nombre de un icono propio del paquete para `<UIIconButton icon>`: los que pintan sus componentes,
+ * con el dibujo de Lucide (`close`, `menu`, `check`, `info`…).
  *
  * @since 1.10.0
  * @example

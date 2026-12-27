@@ -7,6 +7,8 @@
  */
 @import '../../../styles/shared/custom-surface.css';
 @import '../../../styles/shared/dialog.css';
+@import '../../../styles/shared/icon-action.css';
+@import '../../../styles/shared/trigger.css';
 
 @layer ui.components {
 	/* The dialog, near the top of the page and inside the safe area of the device. */
@@ -22,29 +24,19 @@
 		}
 	}
 
+	/* Over `ui-trigger`: the look of a search field, muted until the pointer is on it. */
 	.ui-command-palette__trigger {
-		display: inline-flex;
-		align-items: center;
+		--_trigger-background: var(--ui-field);
+		--_trigger-hover: var(--ui-field-hover);
+		--_trigger-color: var(--ui-foreground-muted);
 		gap: var(--ui-space-2);
-		transition-duration: var(--ui-duration-fast);
 		transition-property: background-color, color;
-		transition-timing-function: ease;
-		cursor: pointer;
-		box-sizing: border-box;
-		border-width: var(--ui-border-width);
-		border-style: solid;
-		border-color: var(--ui-border-strong);
-		border-radius: var(--ui-radius-md);
-		background-color: var(--ui-field);
 		padding-inline: var(--ui-space-2) var(--ui-space-1);
 		padding-block: 0;
 		min-width: var(--ui-command-trigger-width);
-		min-height: var(--ui-control-height-md);
-		color: var(--ui-foreground-muted);
 		font-weight: var(--ui-font-weight-regular);
-		font-size: var(--ui-control-font-size);
 		line-height: var(--ui-line-height-snug);
-		font-family: var(--ui-font-sans);
+		letter-spacing: inherit;
 
 		> span:not(:has(kbd)) {
 			flex: 1;
@@ -75,9 +67,6 @@
 	.ui-command-palette__trigger > svg,
 	.ui-command-palette__icon {
 		flex: none;
-		fill: none;
-		stroke: currentColor;
-		stroke-linecap: round;
 		stroke-width: var(--ui-command-icon-stroke);
 		width: var(--ui-command-icon-size);
 		height: var(--ui-command-icon-size);
@@ -127,16 +116,14 @@
 	 * in the markup, so nothing flickers on hydration).
 	 */
 	.ui-command-palette__close {
-		display: inline-flex;
-		flex: none;
-		justify-content: center;
-		align-items: center;
-		cursor: pointer;
-		border: 0;
+		--_action-size: auto;
+		--_action-hover: transparent;
 		border-radius: var(--ui-radius-sm);
-		background-color: transparent;
-		padding: 0;
 
+		/* base.css gives a key its own color; here it follows the button under the pointer. */
+		> kbd {
+			color: inherit;
+		}
 		> svg {
 			display: none;
 		}
@@ -197,13 +184,6 @@
 	}
 
 	@media (hover: hover) {
-		.ui-command-palette__trigger:hover {
-			background-color: var(--ui-field-hover);
-			color: var(--ui-foreground);
-		}
-		.ui-command-palette__close:hover kbd {
-			color: var(--ui-foreground);
-		}
 		.ui-command-palette__row:hover {
 			background-color: var(--ui-active);
 		}
@@ -211,8 +191,7 @@
 
 	@media (pointer: coarse) {
 		.ui-command-palette__close {
-			width: var(--ui-control-height-lg);
-			height: var(--ui-control-height-lg);
+			--_action-size: var(--ui-control-height-lg);
 
 			> kbd {
 				display: none;
@@ -227,8 +206,8 @@
 	@media (width < 40rem) {
 		.ui-command-palette__trigger {
 			justify-content: center;
+			--_trigger-background: transparent;
 			border-color: transparent;
-			background-color: transparent;
 			padding: 0;
 			width: var(--ui-control-height-md);
 			min-width: 0;
@@ -238,8 +217,7 @@
 			}
 		}
 		.ui-command-palette__close {
-			width: var(--ui-control-height-lg);
-			height: var(--ui-control-height-lg);
+			--_action-size: var(--ui-control-height-lg);
 
 			> kbd {
 				display: none;

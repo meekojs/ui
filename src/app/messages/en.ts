@@ -9,6 +9,7 @@ export const english: UIMessages = {
 		labels: { light: 'Light', dark: 'Dark', system: 'System' },
 		unknown: 'Change theme',
 		group: 'Theme',
+		pinned: 'Theme set by this page',
 		cycle: 'Theme: {current}. Switch to {next}',
 	},
 	page: { skip: 'Skip to content' },

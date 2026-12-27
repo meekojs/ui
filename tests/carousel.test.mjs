@@ -4,6 +4,7 @@ import test from 'node:test'
 import { carouselControls, carouselKeyAction, carouselPosition, carouselState, carouselTarget } from '../dist/app/components/public/Carousel/logic.js'
 import { resolveUIMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
+import { drawing } from './helpers/icons.mjs'
 import { renderComponent } from './helpers/render-ssr.mjs'
 import { sheetRules, styleOf } from './helpers/ui-sheets.mjs'
 
@@ -164,7 +165,7 @@ test('a vertical carousel and perView reach the viewport, and the arrows point a
 	const vertical = await render(context, 'orientation="vertical" bind:perView="2" indicators')
 	assert.match(vertical, /data-orientation="vertical"/)
 	assert.match(vertical, /class="[^"]*\bui-carousel--orientation-vertical\b[^"]*\bui-carousel--per-view-2\b/)
-	assert.match(vertical, /data-carousel-button="previous"[\s\S]*?<path d="M8 13V3M4 7l4-4 4 4"/, 'up')
+	assert.match(vertical, new RegExp(`data-carousel-button="previous"[\\s\\S]*?${drawing('arrowUp')}`), 'up')
 })
 
 test('slides written by hand are the children of the viewport, and the script gives them their role and their name', { timeout: 30_000 }, async (context) => {

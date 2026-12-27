@@ -10,7 +10,7 @@
 	import type { UISidebarItem } from '../types'
 
 	import { isCurrentLink, linkTarget } from '../../../../lib/navigation/navigation'
-	import { iconPath } from '../../../../lib/theme/icons'
+	import { itemIcon } from '../../../../lib/theme/icons'
 	import { uiMessages } from '../../../../messages/resolve'
 	import * as Icon from '../../../shared/Icon.meeko'
 
@@ -64,7 +64,7 @@
 		bind:aria-describedby="props.trigger?.['aria-describedby']"
 		bind:interestfor="props.trigger?.interestfor"
 		bind:aria-current="ariaCurrent()"
-		bind:class="['ui-sidebar__link ui-focus-ring ui-focus-ring--inset', props.rail ? 'ui-sidebar__link--rail' : props.item.action && 'ui-sidebar__link--action', props.ui?.link]"
+		bind:class="['ui-sidebar__link ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.rail ? 'ui-sidebar__link--rail' : props.item.action && 'ui-sidebar__link--action', props.ui?.link]"
 		on:click="select"
 	>
 		<render
@@ -80,7 +80,7 @@
 			/>
 			<Icon
 				if="!snippets.icon && props.item.icon"
-				bind:path="iconPath(props.item.icon, 'UISidebar') ?? ''"
+				bind:name="itemIcon(props.item.icon, 'UISidebar') ?? ''"
 				bind:class="['ui-sidebar__icon', props.ui?.icon].filter(Boolean).join(' ')"
 			/>
 			<span

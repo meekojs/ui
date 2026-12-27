@@ -6,7 +6,7 @@
 	import type { UISettingsGroup, UISettingsSection } from '../types'
 
 	import { revealCurrentOnChange } from '../../../../lib/navigation/navigation'
-	import { iconPath } from '../../../../lib/theme/icons'
+	import { itemIcon } from '../../../../lib/theme/icons'
 	import * as Icon from '../../../shared/Icon.meeko'
 
 	const props = defineProps<{
@@ -55,7 +55,7 @@
 			<p
 				if="group.title !== undefined"
 				bind:id="id + '-group-' + index"
-				bind:class="['ui-settings-modal__group-title', props.ui?.groupTitle]"
+				bind:class="['ui-settings-modal__group-title ui-row-title', props.ui?.groupTitle]"
 			>
 				{group.title}
 			</p>
@@ -74,7 +74,7 @@
 						bind:aria-current="props.current === item.value ? 'page' : undefined"
 						bind:data-current="props.current === item.value ? '' : undefined"
 						bind:autofocus="props.current === item.value"
-						bind:class="['ui-settings-modal__link ui-focus-ring ui-focus-ring--inset', props.ui?.link]"
+						bind:class="['ui-settings-modal__link ui-row ui-row--nav ui-focus-ring ui-focus-ring--inset', props.ui?.link]"
 						on:click="() => emit('choose', item.value)"
 					>
 						<render
@@ -84,7 +84,7 @@
 						/>
 						<Icon
 							if="!snippets.icon && item.icon"
-							bind:path="iconPath(item.icon, 'UISettingsModal') ?? ''"
+							bind:name="itemIcon(item.icon, 'UISettingsModal') ?? ''"
 							bind:class="'ui-settings-modal__icon ' + (props.ui?.icon ?? '')"
 						/>
 						<span bind:class="['ui-settings-modal__label', props.ui?.label]">{item.label}</span>

@@ -1,4 +1,6 @@
 /* A native range with its label, its value and the bubble that shows it while it is dragged. */
+@import '../../../styles/shared/mark-tooltip.css';
+
 @layer ui.components {
 	.ui-slider {
 		--slider-height: var(--_size-height);
@@ -119,27 +121,16 @@
 	}
 	/* Over the thumb, without leaving the slider at either end. */
 	.ui-slider__bubble {
-		position: absolute;
 		translate: 0 var(--ui-space-1);
 		opacity: var(--ui-opacity-hidden);
-		z-index: 10;
 		transition-duration: var(--ui-duration-fast);
 		transition-property: opacity, translate;
 		transition-timing-function: var(--ui-ease-out);
 		margin-block-end: var(--ui-space-1);
 		inset-block-end: var(--slider-height);
 		inset-inline-start: clamp(0%, calc(var(--ui-slider-thumb) / 2 + (100% - var(--ui-slider-thumb)) * var(--slider-ratio) - var(--ui-slider-bubble-min-width) / 2), calc(100% - var(--ui-slider-bubble-min-width)));
-		box-shadow: var(--ui-shadow-sm);
-		border: var(--ui-border-width) solid var(--ui-border);
-		border-radius: var(--ui-radius-md);
-		background-color: var(--ui-surface);
 		padding: var(--ui-space-0-5) var(--ui-space-2);
-		width: max-content;
 		min-width: var(--ui-slider-bubble-min-width);
-		pointer-events: none;
-		color: var(--ui-foreground);
-		font-size: var(--ui-font-size-sm);
-		line-height: var(--ui-line-height-snug);
 		font-variant-numeric: tabular-nums;
 		text-align: center;
 

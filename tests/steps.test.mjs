@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { resolveUIMessages } from '../dist/app/messages/resolve.js'
 import { validateDefaults } from '../dist/module/defaults.js'
+import { drawing, strokeOf } from './helpers/icons.mjs'
 import { element, render } from './helpers/render-basic.mjs'
 import { sheetRules, styleOf, underApp } from './helpers/ui-sheets.mjs'
 
@@ -11,7 +12,6 @@ const page = (context, template, options) => render(context, ['Steps', 'Icon'], 
 
 const steps = `[{ title: 'Datos', description: 'Datos básicos' }, { title: 'Pago', icon: 'globe', date: '1 mar' }, { title: 'Envío' }]`
 const plain = `[{ title: 'Datos', description: 'Datos básicos' }, { title: 'Pago' }, { title: 'Envío' }]`
-const check = 'm3.5 8.5 3 3 6-7'
 
 /** The markup of every <li> of the list, in order, and the opening tag of each. */
 const itemsOf = (html) =>
@@ -77,9 +77,9 @@ test('the status of a step is also text, hidden, after its title, and an upcomin
 
 test('a completed step shows the check and the others the number, the icon of the step or a dot', async (context) => {
 	const [done, current, upcoming] = itemsOf(await page(context, `<UISteps bind:current="1" bind:items="${steps}" />`))
-	assert.match(done, new RegExp(`<path d="${check.replaceAll('.', '\\.')}"`))
+	assert.match(done, new RegExp(drawing('check')))
 	assert.doesNotMatch(done, />1\s*</)
-	assert.match(current, /<svg[^>]*><path d="M8 14\.25A6\.25/, 'the icon of the package by its name')
+	assert.match(current, new RegExp(`<svg[^>]*>${drawing('globe')}`), 'the icon of the package by its name')
 	assert.match(upcoming, />3\s*</)
 	const path = await page(context, `<UISteps bind:items="[{ title: 'A', icon: 'M2 2h12' }]" />`)
 	assert.match(path, /<path d="M2 2h12"/, 'or the path of its own')
@@ -153,10 +153,10 @@ test('the list variant shows the check in the numeral of a completed step, and e
 		items.map((item) => tagOf(item).attributes['data-status']),
 		['complete', 'current', 'upcoming'],
 	)
-	assert.ok(items[0].includes(check), 'the completed numeral is the check')
+	assert.ok(items[0].includes(strokeOf('check')), 'the completed numeral is the check')
 	assert.doesNotMatch(items[0], /ui-steps__numeral[^>]*>\s*1\s*</)
 	assert.match(items[1], /ui-steps__numeral[^>]*>2\s*<\/span>/)
-	assert.ok(!items[1].includes(check))
+	assert.ok(!items[1].includes(strokeOf('check')))
 	const numbered = itemsOf(await page(context, `<UISteps bind:current="1" bind:items="${steps}" />`))
 	assert.deepEqual(
 		numbered.map((item) => tagOf(item).attributes['data-status']),

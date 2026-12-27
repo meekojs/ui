@@ -2,24 +2,31 @@
 // nothing else would notice.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { assignShards, browserTestFiles, parseShard, readWeights, updatedWeights } from '../scripts/browser-tests.mjs'
+import { assignShards, browserTestFiles, multiBrowserFiles, parseShard, readWeights, updatedWeights } from '../scripts/browser-tests.mjs'
 
 const script = fileURLToPath(new URL('../scripts/browser-tests.mjs', import.meta.url))
 
+/** What the script prints for a shard. */
+function run(shard, flag) {
+	const result = spawnSync(process.execPath, [script, shard, flag], { encoding: 'utf8', timeout: 30_000 })
+	assert.equal(result.status, 0, result.stderr)
+	return result.stdout.trim()
+}
+
 for (const total of [1, 5]) {
 	test(`${total} shard(s) list every browser test file exactly once`, () => {
-		const listed = Array.from({ length: total }, (_, index) => {
-			const result = spawnSync(process.execPath, [script, `${index + 1}/${total}`, '--list'], { encoding: 'utf8', timeout: 30_000 })
-			assert.equal(result.status, 0, result.stderr)
-			return result.stdout.split('\n').filter(Boolean)
-		})
+		const listed = Array.from({ length: total }, (_, index) =>
+			run(`${index + 1}/${total}`, '--list')
+				.split('\n')
+				.filter(Boolean),
+		)
 		assert.deepEqual(listed.flat().sort(), browserTestFiles())
 	})
 }
@@ -42,21 +49,20 @@ test('a file without a weight counts as the median and the order of the files do
 	assert.deepEqual(assignShards(['a', 'b', 'c', 'new'], weights, 2), shards)
 })
 
-test('the files that stay together land in one shard, and the rest balance around them', () => {
-	const weights = { a: 60, b: 40, c: 40, d: 20, e: 20 }
-	assert.deepEqual(assignShards(Object.keys(weights), weights, 2, ['d', 'e', 'c']), [
-		['c', 'd', 'e'],
-		['a', 'b'],
-	])
+test('a shard installs Firefox and WebKit only when one of its files opens them', () => {
+	const multiBrowser = multiBrowserFiles()
+	// With one shard per file there are shards of both kinds.
+	const total = browserTestFiles().length
+	for (const file of [multiBrowser[0], browserTestFiles().find((name) => !multiBrowser.includes(name))]) {
+		const shard = assignShards(browserTestFiles(), readWeights(), total).findIndex((files) => files.includes(file)) + 1
+		assert.equal(run(`${shard}/${total}`, '--browsers'), multiBrowser.includes(file) ? 'chromium firefox webkit' : 'chromium', file)
+	}
 })
 
-test('a single shard needs Firefox and WebKit', () => {
-	const needed = [1, 2, 3, 4].map((index) => {
-		const result = spawnSync(process.execPath, [script, `${index}/4`, '--browsers'], { encoding: 'utf8', timeout: 30_000 })
-		assert.equal(result.status, 0, result.stderr)
-		return result.stdout.trim()
-	})
-	assert.deepEqual(needed.sort(), ['chromium', 'chromium', 'chromium', 'chromium firefox webkit'])
+// One that launched them another way would land in a shard without them, and skip those engines without failing.
+test('every file that launches Firefox or WebKit is one whose shard installs them', () => {
+	const launching = browserTestFiles().filter((file) => /\b(?:firefox|webkit)\.launch\(/.test(readFileSync(new URL(file, import.meta.url), 'utf8')))
+	assert.deepEqual(multiBrowserFiles(), launching)
 })
 
 test('more shards than files leaves the extra shards empty', () => {

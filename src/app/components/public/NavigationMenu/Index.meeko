@@ -13,7 +13,6 @@
 	import { isCurrentLink, itemKey, linkTarget } from '../../../lib/navigation/navigation'
 	import { popoverClasses } from '../../../lib/overlay/popover'
 	import { uiTheme } from '../../../lib/theme/defaults'
-	import { icons } from '../../../lib/theme/icons'
 	import { uiMessages } from '../../../messages/resolve'
 	import * as Icon from '../../shared/Icon.meeko'
 	import * as ItemLink from '../../shared/ItemLink.meeko'
@@ -68,7 +67,7 @@
 					if="!view.panel"
 					bind:link="linkTarget(view.item as UINavigationLink)"
 					bind:current="current(view.item as UINavigationLink)"
-					bind:class="['ui-navigation-menu__link ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
+					bind:class="['ui-navigation-menu__link ui-row ui-row--bar ui-focus-ring', theme.ui.link].filter(Boolean).join(' ')"
 					>{view.item.label}</ItemLink
 				><button
 					if="view.panel"
@@ -78,11 +77,11 @@
 					bind:popovertarget="view.panelId"
 					bind:aria-controls="view.panelId"
 					bind:aria-expanded="opened.value.includes(view.panelId) ? 'true' : 'false'"
-					bind:class="['ui-navigation-menu__trigger ui-focus-ring', theme.ui.trigger]"
+					bind:class="['ui-navigation-menu__trigger ui-row ui-row--bar ui-focus-ring', theme.ui.trigger]"
 					>{view.item.label
 					}<Icon
 						size="sm"
-						bind:path="icons.chevron"
+						name="chevron"
 						bind:class="['ui-navigation-menu__chevron', theme.ui.chevron].filter(Boolean).join(' ')" /></button
 				><div
 					if="view.panel"
@@ -108,7 +107,7 @@
 								if="entry.icon"
 								class="ui-item__media"
 								><Icon
-									bind:path="entry.icon ?? ''"
+									bind:name="entry.icon ?? ''"
 									bind:class="['ui-navigation-menu__icon', theme.ui.icon].filter(Boolean).join(' ')" /></div
 							><div class="ui-item__content"
 								><p bind:class="['ui-item__title ui-navigation-menu__title', theme.ui.title]"

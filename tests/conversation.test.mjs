@@ -157,7 +157,7 @@ test('the relative times of all the messages share one interval of a minute, whi
 test('a marker is static text, a live status or a separator with a label, and its icon and dots are decorative', { timeout: 30_000 }, async (context) => {
 	const plain = await renderComponent(context, 'Marker', '<Component icon="info" label="Ana se unió" />')
 	assert.match(plain, /^<div(?=[^>]*class="[^"]*\bui-marker\b)(?![^>]*\srole=)/)
-	assert.match(plain, /<span[^>]*aria-hidden="true"[^>]*>\s*<svg[^>]*><path d="[^"]+"/)
+	assert.match(plain, /<span[^>]*aria-hidden="true"[^>]*>\s*<svg[^>]*><(?:circle|path) /)
 	assert.match(plain, />Ana se unió<\/span>/)
 	const live = await renderComponent(context, 'Marker', '<Component status indicator="dots" label="Luis está escribiendo" />')
 	assert.match(live, /^<div[^>]*\srole="status"/)
