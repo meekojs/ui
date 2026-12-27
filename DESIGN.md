@@ -339,6 +339,8 @@ Un estado no tiene clase: se lee de `[aria-current]`, `:disabled`, `[open]` o el
 
 Cualquier regla sin capa de la app gana a todas, así que ninguna hoja necesita `!important`.
 
+Una capa toma el sitio de su primera mención. Un paquete con componentes sobre UI empieza su hoja con `@import '@meekojs/ui/styles/layers.css'`: así el orden es este aunque su módulo se registre antes.
+
 ### Cómo se escribe una hoja
 
 - **Todo elemento que pinta un componente lleva clase.** El reset sólo alcanza a `.ui-component` y a `ui-<componente>__<parte>`: un `<p>` o un `<ul>` sin ella conserva los márgenes del navegador en una app sin el preflight de Tailwind.

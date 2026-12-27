@@ -56,7 +56,7 @@ test('UI registers public components and composables without leaking private glo
 	const fromUi = entries.filter((entry) => entry.file === '@meekojs/ui/runtime')
 	assert.deepEqual(fromUi.map(({ name }) => name).sort(), ['useModal', 'useModalInstance', 'useModalParam', 'useScrollLock', 'useScrolled', 'useToast'])
 	assert.ok(!entries.some(({ name }) => name.startsWith('UIInternalModalInstance') || name.startsWith('UIModalInstance')))
-	assert.deepEqual(Object.keys(runtime).sort(), ['copyText', 'useModal', 'useModalInstance', 'useModalParam', 'useScrollLock', 'useScrolled', 'useToast', 'withViewTransition'])
+	assert.deepEqual(Object.keys(runtime).sort(), ['copyText', 'useModal', 'useModalInstance', 'useModalParam', 'useScrollLock', 'useScrolled', 'useToast', 'useUILocales', 'withViewTransition'])
 	await access(new URL('../dist/app/components/public/App/internal/ModalInstance.meeko', import.meta.url))
 	await access(new URL('../dist/app/components/public/App/internal/ModalInstance.d.meeko.ts', import.meta.url))
 })

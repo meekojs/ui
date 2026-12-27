@@ -18,7 +18,7 @@ export interface ModuleMetadata {
 /** The entries of `exports`, in reading order. */
 export const modules: Readonly<Record<string, ModuleMetadata>> = {
 	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
-	'./runtime': { summary: 'Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `copyText` and `withViewTransition`.' },
+	'./runtime': { summary: 'Composables, utilities and the `UI<Name>Props` types: `useModal`, `useModalParam`, `useUILocales`, `copyText` and `withViewTransition`.' },
 	'./editor': { summary: 'The light half of the Markdown editor: the splicer of the source and the types of `UIMarkdownEditor`.' },
 	'./editor/module': { summary: 'The Meeko module that registers `UIMarkdownEditor` and its lazy editor chunk.' },
 	'./hues': { summary: 'Optional CSS with the raw Radix hues and their tones, which the package leaves out of its sheets.' },
@@ -26,6 +26,7 @@ export const modules: Readonly<Record<string, ModuleMetadata>> = {
 	'./tailwind-hues.css': { summary: 'The raw Radix hues as Tailwind utilities, such as `bg-crimson-3`; it needs `@meekojs/ui/hues`.' },
 	'./styles/code.css': { summary: 'The code blocks of rendered Markdown, with the look of `UICodeBlock`.' },
 	'./styles/fonts.css': { summary: 'The Geist and Geist Mono variable fonts, self-hosted.' },
+	'./styles/layers.css': { summary: 'The order of the CSS layers of UI, for the sheet of a package whose components go on top of it.' },
 	'./styles/prose.css': { summary: 'The `ui-prose` class: long-form text rendered from Markdown, with a reading measure.' },
 }
 

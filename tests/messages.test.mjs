@@ -12,6 +12,7 @@ import { resolveUIMessages, uiMessages, uiMessagesKey } from '../dist/app/messag
 import messagesPlugin from '../dist/app/plugins/messages.js'
 import ui from '../dist/index.js'
 import { validateOptions } from '../dist/module/options.js'
+import { useUILocales } from '../dist/runtime.js'
 import { meekoCli, tsc, viteRoot } from '../scripts/meeko-package.mjs'
 
 const i18nKey = Symbol.for('meeko.i18n')
@@ -71,6 +72,20 @@ test('a locale is read in its canonical form, and an invalid one counts as absen
 	assert.equal(resolveUIMessages(undefined, { locale: 'en-u' }).locale, 'es')
 	// The locale of a document with an invalid tag reaches the provider of useI18n() as it is.
 	assert.equal(inRoot([[i18nKey, { locale: 'en-u' }]], uiMessages).locale, 'es')
+})
+
+test('useUILocales gives the languages of the document, the strongest first and Spanish last', () => {
+	for (const { i18n, config, expected } of [
+		{ expected: ['es'] },
+		{ i18n: 'pt-br', config: 'en', expected: ['pt-BR', 'pt', 'en', 'es'] },
+		{ config: 'en-GB', expected: ['en-GB', 'en', 'es'] },
+		{ i18n: 'en-GB', config: 'en', expected: ['en-GB', 'en', 'es'] },
+		{ i18n: 'es', config: 'en', expected: ['es', 'en'] },
+		{ i18n: 'en-u', config: 'en', expected: ['en', 'es'] },
+	]) {
+		const values = [...(i18n ? [[i18nKey, { locale: i18n }]] : []), ...(config ? [[uiMessagesKey, { locale: config }]] : [])]
+		assert.deepEqual(inRoot(values, useUILocales), expected, `i18n: ${i18n}, ui.locale: ${config}`)
+	}
 })
 
 test('UIThemeToggle never throws because of a locale', () => {

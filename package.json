@@ -44,6 +44,7 @@
 		"./tailwind-hues.css": "./src/app/styles/tailwind-hues.css",
 		"./styles/code.css": "./src/app/styles/code.css",
 		"./styles/fonts.css": "./src/app/styles/fonts.css",
+		"./styles/layers.css": "./src/app/styles/layers.css",
 		"./styles/prose.css": "./src/app/styles/prose.css",
 		"./api.json": "./api.json",
 		"./package.json": "./package.json"

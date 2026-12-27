@@ -13,7 +13,7 @@
 		"2.2.0": ["FileRejection","PopoverSlots","RadioGroupSnippets","RejectedFile","UIFieldWidth","UIFileInputProps"],
 		"2.4.0": ["UIBarListColor","UIBarListItem","UIBarListProps","UIBarListSize","UIBarListVariant","UIColorInputProps","UIColorSwatch"],
 		"3.0.0": ["UIComponentDefaults","UIFonts","UIPartProps","UIParts"],
-		"unreleased": ["UIThemeToggleMessages","UIToastAction"]
+		"unreleased": ["UIThemeToggleMessages","UIToastAction","useUILocales"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
