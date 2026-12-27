@@ -54,6 +54,8 @@ const sheetsIn = (css) => Object.keys(sheetClass).filter((name) => new RegExp(`\
 for (const { title, template, expected, linked } of [
 	{ title: 'leaves out the sheet of a component that nothing uses', template: '<UIButton>Ok</UIButton>', expected: ['Button'] },
 	{ title: 'leaves it out too if the project opens through a link', template: '<UIButton>Ok</UIButton>', expected: ['Button'], linked: true },
+	// The page and the plugin of the modals import the registry by two paths of the same file, as in Windows with `\\` and `/`.
+	{ title: 'ends if the page of a project opened through a link also loads a component by name', template: '<UIButton on:click="() => resolveComponent(\'UISkeleton\')">Ok</UIButton>', expected: ['Button', 'Skeleton'], linked: true },
 	{ title: 'keeps the sheet of a component that only another one imports', template: "<UINavigationTabs label=\"Secciones\" bind:items=\"[{ label: 'A', href: '#a', badge: '1' }]\" />", expected: ['Badge'] },
 ]) {
 	test(`the browser build ${title}`, async (context) => {

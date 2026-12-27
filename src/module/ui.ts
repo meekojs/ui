@@ -138,7 +138,7 @@ export default defineMeekoModule<UIOptions>({
 		meeko.addVitePlugin({
 			name: 'meeko-ui:components',
 			resolveId(id: string) {
-				if (id === 'virtual:meeko-ui-components') return components
+				if (id === 'virtual:meeko-ui-components') return realFile(components)
 			},
 		})
 		meeko.addPlugin(plugin('modal'))

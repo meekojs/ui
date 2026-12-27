@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **`meeko build` termina en Windows si la aplicación usa `resolveComponent` con `@meekojs/meeko` 2.12.1** ([#1051](https://github.com/meekojs/meeko/issues/1051)). El módulo daba al registro de componentes otra ruta que los imports del proyecto, y el build se quedaba esperando sin decir nada. Pasaba también en los demás sistemas con un proyecto abierto por un enlace.
 - **`useModal().open()` abre también en el build un modal de un paquete cuyo nombre sólo está en los datos** ([#1042](https://github.com/meekojs/meeko/issues/1042)). Con `@meekojs/meeko` 2.12.1 fallaba con `Componente de Meeko no registrado`, y con uno anterior se abría sin los estilos de los componentes que sólo usa él. Los componentes de paquetes que empiezan por `Modal` van ahora siempre en el build, cada uno en su chunk.
 
 ## 3.2.0 — 2026-12-27
