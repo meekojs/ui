@@ -35,8 +35,6 @@ export interface ApiMember extends SourceMember {
 
 export interface ApiComponent extends ComponentMetadata, ComponentStyles {
 	readonly since: string
-	/** The entry that registers it, when it is not the main one. */
-	readonly module?: string
 	/** How it is used, in Spanish and Markdown. */
 	readonly notes?: string
 	readonly props: readonly ApiProp[]
@@ -54,7 +52,7 @@ export interface PackageApi {
 
 /** The API of the components, with what is written by hand about each one and the version of what came after it. */
 export function packageApi(sources: Readonly<Record<string, SourceComponent>>, metadata: Readonly<Record<string, ComponentMetadata>>, since: SinceIndex): PackageApi {
-	const components = Object.entries(sources).map(([name, { module, notes, props, models, snippets, events, parts, variables, attributes }]): [string, ApiComponent] => {
+	const components = Object.entries(sources).map(([name, { notes, props, models, snippets, events, parts, variables, attributes }]): [string, ApiComponent] => {
 		const index = since.components[name]!
 		const [propVersions, memberVersions] = [versionsOf(index.props), versionsOf(index.members)]
 		const later = (version: string | undefined): { since?: string } => (version === undefined || version === index.since ? {} : { since: version })
@@ -64,7 +62,6 @@ export function packageApi(sources: Readonly<Record<string, SourceComponent>>, m
 				group: metadata[name]!.group,
 				summary: metadata[name]!.summary,
 				since: index.since,
-				...(module ? { module } : {}),
 				...(notes ? { notes } : {}),
 				props: props.map(({ required, control, options, shape, ...prop }) => ({ ...prop, ...later(propVersions.get(prop.name)), ...(required ? { required } : {}), control, ...(options ? { options } : {}), ...(shape ? { shape } : {}) })),
 				models: models.map(({ control, options, ...model }) => ({ ...model, ...later(memberVersions.get(model.name)), control, ...(options ? { options } : {}) })),

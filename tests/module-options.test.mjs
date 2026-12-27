@@ -45,7 +45,6 @@ test('ui.defaults accepts class and ui for every component, and the variants of 
 				link: { radius: 'full' },
 				toast: { ui: { base: 'my-toast' } },
 				tooltip: { class: 'my-tooltip' },
-				markdownEditor: { ui: { bar: 'my-bar' } },
 				modal: { class: undefined },
 			},
 		}),

@@ -1,3 +1,21 @@
+# Migrar a la 4.0
+
+En la 4.0 sólo cambia el editor de Markdown: `UIMarkdownEditor` está en su propio paquete, [`@meekojs/editor`](https://github.com/meekojs/editor). Si tu app no lo usa, actualiza y no toques nada más.
+
+El componente, sus props y sus clases son los mismos. Puedes cambiarlo antes de subir a la 4.0: el paquete nuevo funciona con `@meekojs/ui` desde la 3.1.
+
+1. Instala `@meekojs/editor` y quita del `package.json` las dependencias de Crepe, CodeMirror y `@lezer/highlight` que sólo usaba el editor.
+2. Cambia los nombres:
+
+   | Antes                                            | Ahora                                         |
+   | ------------------------------------------------ | --------------------------------------------- |
+   | `modules: ['@meekojs/ui', '@meekojs/ui/editor']` | `modules: ['@meekojs/ui', '@meekojs/editor']` |
+   | `import { … } from '@meekojs/ui/editor'`         | `import { … } from '@meekojs/editor'`         |
+   | `ui.messages.<idioma>.markdownEditor`            | `editor.messages.<idioma>`                    |
+   | `ui.defaults.markdownEditor`                     | La prop `class` o `ui` de cada editor         |
+
+3. Comprueba con `meeko check` y `meeko build`.
+
 # Migrar a la 3.0
 
 En la 3.0 los componentes se pintan con CSS puro. Los modelos, los eventos y los snippets no cambian, y de las props sólo se retiran las que ya estaban en desuso: una app que sólo usa los componentes y `ui.tokens` apenas toca su instalación. Tiene más trabajo la que usa las recetas de `@meekojs/ui/theme`, las clases `tone-*` o los selectores `meeko-ui-*`.

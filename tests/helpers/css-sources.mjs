@@ -13,7 +13,7 @@ export const read = (path) => readFileSync(`${root}/${path}`, 'utf8')
 const sheet = (path) => ({ path, css: read(path), tree: parseCss(read(path)) })
 
 /** The sheet of each component, with the class of its root: `Item/Group/style.css` is `ui-item-group`. */
-export const sheets = list('app/components/{public,optional}/**/style.css').map((path) => ({ ...sheet(path), name: `ui-${dirname(path).split('/').slice(3).map(kebab).join('-')}` }))
+export const sheets = list('app/components/public/**/style.css').map((path) => ({ ...sheet(path), name: `ui-${dirname(path).split('/').slice(3).map(kebab).join('-')}` }))
 /** The pieces that several components import. */
 export const shared = list('app/styles/shared/*.css').map(sheet)
 /** The sheets that are of no component: the tokens, the context, the content and the pieces. */

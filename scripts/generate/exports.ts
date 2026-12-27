@@ -14,7 +14,7 @@ export function publicTypes(text: string): string[] {
 	return [...declared, ...passed].map(({ name }) => name.text).sort()
 }
 
-/** src/app/types/components.generated.ts: the types of the components of `@meekojs/ui`, which its runtime entry exports. Those of an optional one come with its own entry. */
+/** src/app/types/components.generated.ts: the types of the components of `@meekojs/ui`, which its runtime entry exports. */
 export function componentTypes(): string {
 	const files = globSync('src/app/components/public/**/types.ts', { cwd: root })
 		.map((path) => path.replaceAll('\\', '/'))

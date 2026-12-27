@@ -22,7 +22,7 @@ Pasos de cada escala: 1-2 fondos, 3-5 controles, 6-8 bordes, 9-10 sólidos, 11-1
 
 Cada nivel consume el anterior, y sólo el tercero cambia de una superficie a otra:
 
-1. **Fuentes:** en `palette.css`, por tema, el fondo y el texto de la página (`--ui-color-surface-1` y `-12`) y el paso 9 de cada color semántico (`primary`, `secondary`, `info`, `success`, `warning`, `danger`; además `cyan` y `orange`, para el código y el editor), y los tonos de Radix en `hues.css`.
+1. **Fuentes:** en `palette.css`, por tema, el fondo y el texto de la página (`--ui-color-surface-1` y `-12`) y el paso 9 de cada color semántico (`primary`, `secondary`, `info`, `success`, `warning`, `danger`; además `cyan` y `orange`, para el código, las gráficas y `@meekojs/editor`), y los tonos de Radix en `hues.css`.
 2. **Semánticos:** `--ui-color-<color>-<1..12>`, `-contrast`, `--ui-color-bg`, `--ui-color-text`… (la tabla siguiente). El navegador los deriva de las fuentes y es lo que sobrescribe `ui.tokens`; los componentes sólo los leen para declarar un contexto.
 3. **Contextuales:** los declara la página (`:root` y cualquier `[data-theme]`) y cada superficie, y los heredan sus descendientes (la tabla de «Contexto»).
 4. **De componente:** el tono local de un control (`ui-tone-primary`, `ui-tone-auto`… con `--ui-tone-1…12`, `--ui-tone-contrast`) y las familias `--ui-<componente>-*`.
@@ -150,7 +150,7 @@ La interfaz crece con la pantalla en un solo sitio, la base global: `html { font
 | `--ui-font-size-3xl`                 | 1,75       | Título de página                    | `tight`      | `tight`   |
 | `--ui-font-size-4xl`, `-5xl`, `-6xl` | 2,25, 3, 4 | Portadas                            | `tight`      | `display` |
 
-- **Título de página:** `--ui-page-title-size` y `--ui-page-title-tracking` son el único sitio de este tamaño: los leen `UIPageHeader`, el `h1` de `UIProse` y el del editor. Una portada usa `--ui-landing-title-size`.
+- **Título de página:** `--ui-page-title-size` y `--ui-page-title-tracking` son el único sitio de este tamaño: los leen `UIPageHeader` y el `h1` de `UIProse`. Una portada usa `--ui-landing-title-size`.
 - **Papeles de texto:** `UIText size="body|lead|heading-sm|heading-md|heading-lg|heading-xl|display"` lee `--ui-text-<papel>-size`, `-line-height` y `-tracking`, que por defecto son pasos de esta escala (`body` es `lg` con `relaxed`; `heading-lg`, el título de página; `display`, `--ui-landing-title-size`). Una marca redefine los tokens, también con tamaños fluidos, y `--ui-font-display` (la familia de `font="display"`, por defecto la de la interfaz).
 - **Interlineado** (`--ui-line-height-*`): `none` 1, `tight` 1,2, `snug` 1,35, `normal` 1,5, `relaxed` 1,65.
 - **Peso** (`--ui-font-weight-*`): `regular` 400, `medium` 500 en etiquetas y controles, `semibold` 600 en títulos y `bold` 700 sólo en portadas.
@@ -369,15 +369,6 @@ Una app no debe escribir su propio `body`: borra el suyo al migrar. El contenido
 
 - **`@meekojs/ui/hues`:** las escalas de Radix Colors y sus tonos (`ui-tone-crimson`), en CSS puro. Las genera `bun run generate`.
 - **Tailwind:** si la app instala `tailwindcss` y `@tailwindcss/vite`, el módulo registra el plugin. `@meekojs/ui/tailwind.css` da nombre a los tokens (`bg-ui-surface`, `text-tone-11`, `max-w-md`) y `@meekojs/ui/tailwind-hues.css`, a los tonos crudos (`bg-crimson-3`). Se suman al tema de Tailwind sin quitarle nada: cada `text-*` conserva su interlineado, y cada `transition-*`, su duración. Ningún componente los necesita.
-
-## Editor de Markdown
-
-`<UIMarkdownEditor>`, de `@meekojs/ui/editor` (obsoleto: su sitio es [meekojs/editor](https://github.com/meekojs/editor)), pinta Crepe con los tokens. `theme.css`, junto a su `style.css`, asigna cada `--crepe-*` a un token de uso y sustituye a `classic.css` y `classic-dark.css`: `data-theme` cambia los colores sin reglas por tema, también en el CodeMirror de los bloques de código. No importes esos temas ni `theme/common/style.css`, que arrastra KaTeX y sus fuentes.
-
-- **Títulos:** los tamaños de esta guía, no los de Crepe, que son de una página entera.
-- **Lo que flota** (barra de formato, menú `/`, enlaces, lenguajes): `--ui-color-surface-raised`, con borde `--ui-color-border`.
-- **Altura:** fija desde el primer pintado, con `--ui-markdown-editor-height`, para que no salte nada al llegar Crepe.
-- **Código:** colorea con tokens TypeScript, JavaScript, HTML, CSS, JSON y los bloques de terminal (`sh`, `powershell`), cada uno cargado aparte. Cualquier otro lenguaje se ve sin color.
 
 ## Personalizar
 

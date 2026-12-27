@@ -16,7 +16,7 @@ const components = resolve(source, 'app/components')
 export function componentFile(name) {
 	// A component in a subfolder takes its folder in the name: `LayoutDefault` is `Layout/Default`, `ItemGroup` is `Item/Group`.
 	const folders = [name, name.replace(/([a-z])([A-Z])/, '$1/$2')]
-	const [file] = globSync([...folders.map((folder) => `{public,optional}/${folder}/Index.meeko`), `shared/${name}.meeko`, `*/**/internal/${name}.meeko`], { cwd: components })
+	const [file] = globSync([...folders.map((folder) => `public/${folder}/Index.meeko`), `shared/${name}.meeko`, `*/**/internal/${name}.meeko`], { cwd: components })
 	return file && resolve(components, file)
 }
 

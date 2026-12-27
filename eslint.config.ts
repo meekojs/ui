@@ -38,12 +38,8 @@ const restrictedImports = (...patterns: ImportPattern[]): [severity: 'error', op
 /** What runs in the browser and in SSR cannot import. */
 const appImports: ImportPattern[] = [
 	{
-		regex: '^node:|^(?:\\.\\./)+(?:module/|(?:index|runtime|editor)$)',
+		regex: '^node:|^(?:\\.\\./)+(?:module/|(?:index|runtime)$)',
 		message: 'src/app runs in the browser: src/module is for Node, and the entries of the package only export.',
-	},
-	{
-		regex: '/optional/',
-		message: 'An optional component has its own module and its own dependencies: nothing else can import it.',
 	},
 ]
 
@@ -65,7 +61,7 @@ export default defineEslint(
 			'perfectionist/sort-objects': 'off',
 			'perfectionist/sort-union-types': 'off',
 		},
-		ignores: ['**/dist/**', '**/node_modules/**', '**/.meeko/**', '.claude/**', '.codex/**', '.worktrees/**', '.serena/**', '**/*.generated.ts', '**/*.d.meeko.ts', 'tests/fixtures/markdown/**'],
+		ignores: ['**/dist/**', '**/node_modules/**', '**/.meeko/**', '.claude/**', '.codex/**', '.worktrees/**', '.serena/**', '**/*.generated.ts', '**/*.d.meeko.ts'],
 	},
 	{
 		// No `files`: these rules hold for every linted file, TypeScript, .meeko and plain JavaScript alike.

@@ -1,4 +1,4 @@
-// The folders of src/app say who may use what: `components/public` and `components/optional` are registered in the app,
+// The folders of src/app say who may use what: `components/public` is registered in the app,
 // `components/shared`, `styles/shared`, `lib` and `types` are for several components, and `internal/` and `logic.ts`, for the one that holds them.
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
@@ -32,11 +32,11 @@ const importers = new Map(components.map((path) => [path, new Set([...users.get(
 const internal = components.filter((path) => path.includes('/internal/'))
 const shared = components.filter((path) => path.startsWith('shared/') && !path.includes('/internal/'))
 
-test('every component is in public, optional or shared', () => {
-	assert.deepEqual([...new Set(components.map((path) => path.split('/')[0]))].sort(), ['optional', 'public', 'shared'])
+test('every component is in public or shared', () => {
+	assert.deepEqual([...new Set(components.map((path) => path.split('/')[0]))].sort(), ['public', 'shared'])
 })
 
-test('a component of public or optional is the Index of its folder, and the rest of its parts are in internal', () => {
+test('a component of public is the Index of its folder, and the rest of its parts are in internal', () => {
 	assert.deepEqual(
 		components.filter((path) => !path.startsWith('shared/') && !path.includes('/internal/') && !path.endsWith('/Index.meeko')),
 		[],
@@ -59,11 +59,11 @@ test('a shared component is used by two or more', () => {
 	}
 })
 
-test('the logic of a component is only used by it, and by the entries of the package', () => {
+test('the logic of a component is only used by it', () => {
 	const logic = modules.filter((path) => path.endsWith('/logic.ts'))
 	assert.ok(logic.length > 0)
 	for (const path of logic) {
-		for (const user of users.get(path)) assert.ok(user.startsWith(`${dirname(path)}/`) || !user.includes('/'), `${user} imports ${path}: move it to lib/`)
+		for (const user of users.get(path)) assert.ok(user.startsWith(`${dirname(path)}/`), `${user} imports ${path}: move it to lib/`)
 	}
 })
 
@@ -82,7 +82,7 @@ test('a module of lib or a contract of types is used by two or more components, 
 	const reach = (path, seen = new Set()) => {
 		if (seen.has(path)) return []
 		seen.add(path)
-		return [...users.get(path)].flatMap((user) => (user.startsWith('app/lib/') ? reach(user, seen) : /^app\/components\/(?:public|optional)\//.test(user) ? [familyOf(user.slice(folder.length))] : ['app', 'shared']))
+		return [...users.get(path)].flatMap((user) => (user.startsWith('app/lib/') ? reach(user, seen) : user.startsWith(`${folder}public/`) ? [familyOf(user.slice(folder.length))] : ['app', 'shared']))
 	}
 	const common = modules.filter((path) => /^app\/(?:lib|types)\//.test(path) && !/\.(?:generated|d)\.ts$/.test(path))
 	assert.ok(common.length > 0)

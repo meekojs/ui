@@ -1,5 +1,11 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+**Cambios que rompen.** La guía para actualizar está en [Migrar a la 4.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
+
+- **`UIMarkdownEditor` ya no está en el paquete: vive en [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1046](https://github.com/meekojs/meeko/issues/1046)). Se retiran `@meekojs/ui/editor` y `@meekojs/ui/editor/module`, `ui.messages.<idioma>.markdownEditor`, `ui.defaults.markdownEditor` y las 9 dependencias opcionales de Crepe y CodeMirror. Una app sin el editor no cambia nada.
+
 ## 3.2.0 — 2026-12-27
 
 - **`@meekojs/ui/editor` está obsoleto: `UIMarkdownEditor` tiene paquete propio, [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1028](https://github.com/meekojs/meeko/issues/1028)). Sigue funcionando igual en toda la 3.x, con un aviso al registrar el módulo, y se retira en la 4.0. Los arreglos van ya sólo al paquete nuevo. [Cómo cambiar](https://github.com/meekojs/editor#desde-meekojsuieditor).
