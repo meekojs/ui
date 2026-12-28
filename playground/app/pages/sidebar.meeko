@@ -15,7 +15,7 @@
 		{
 			items: [
 				{ href: '/sidebar?client=ana', label: 'Ana Ruiz' },
-				{ href: '/sidebar/luis', label: 'Luis Soto' },
+				{ href: '/sidebar?client=luis', label: 'Luis Soto' },
 			],
 			title: 'Clientes',
 		},

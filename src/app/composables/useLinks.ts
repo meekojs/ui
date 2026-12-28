@@ -7,6 +7,6 @@ import { closestLink, markOfAddress } from '../utils/links'
 export const useLinks = () => {
 	const route = useRoute()
 	/** It is this page, one that this page is under, or neither. */
-	const markOf = (link: UILinkItem) => (link.to === undefined ? markOfAddress(link.href, route.path.value) : route.isActive(link.to, { prefix: true }) || undefined)
+	const markOf = (link: UILinkItem) => (link.to === undefined ? markOfAddress(link.href, route.url.value) : route.isActive(link.to, { prefix: true }) || undefined)
 	return { closest: (links: readonly UILinkItem[]) => closestLink(links, markOf), markOf }
 }

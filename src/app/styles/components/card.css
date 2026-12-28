@@ -51,13 +51,18 @@
 	.ui-card-header {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 1.25rem 1rem;
+
+		/* What does not fit beside the title goes under it, or the title would break in the middle of a word. What closes it stays. */
+		&:where(:has(> .ui-card-actions):not(:has(> .ui-card-actions > .ui-card-close))) {
+			flex-wrap: wrap;
+		}
 	}
 
 	.ui-card-heading {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		flex: 1;
+		flex: 1 1 6rem;
 		gap: var(--spacing);
 		min-width: 0;
 	}

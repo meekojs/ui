@@ -2,6 +2,7 @@
 @layer ui.components {
 	:is(.ui-sidebar, .ui-nav-drawer) > .ui-card-header {
 		flex-shrink: 0;
+		flex-wrap: nowrap;
 		/* Over the line of its card, which is there although it is only seen at its side. */
 		margin-block-start: -1px;
 		padding-block: 0;

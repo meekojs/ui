@@ -1,10 +1,13 @@
 import type { UILinkItem } from '../types/ui'
 const pathOf = (address: string) => address.split(/[?#]/)[0]!.replace(/(?<=.)\/$/, '')
 
-/** As `isActive` of `useRoute`, for an address: it is this page, one that this page is under, or neither. */
-export const markOfAddress = (address: string, path: string) => {
-	const [target, here] = [pathOf(address), pathOf(path)]
-	if (target === here) return 'page'
+const searchOf = (address: string) => new URLSearchParams(/\?([^#]*)/.exec(address)?.[1])
+
+/** As `isActive` of `useRoute`, for an address: it is this page, one that this page is under, or neither. With a search, such as a filter, it is only the page that has it. */
+export const markOfAddress = (address: string, url: string) => {
+	const [target, here] = [pathOf(address), pathOf(url)]
+	const current = searchOf(url)
+	if (target === here) return [...searchOf(address)].every(([name, value]) => current.getAll(name).includes(value)) ? 'page' : undefined
 	return target && `${here}/`.startsWith(`${target}/`) ? 'true' : undefined
 }
 

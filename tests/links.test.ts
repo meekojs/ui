@@ -27,7 +27,10 @@ test('the current link is that of the page, or the closest one that it is under'
 
 test('an address says if it is the page, one over it, or another', () => {
 	const cases: [address: string, path: string, mark: string | undefined][] = [
-		['/blog?page=2', '/blog/', 'page'],
+		['/blog', '/blog/?page=2#comments', 'page'],
+		['/clients?client=ana', '/clients?client=ana&tab=orders', 'page'],
+		['/clients?client=ana', '/clients?client=luis', undefined],
+		['/clients?client=ana', '/clients', undefined],
 		['/', '/', 'page'],
 		['/blog', '/blog/first', 'true'],
 		['/', '/blog', undefined],
