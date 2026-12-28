@@ -34,6 +34,7 @@
 				indeterminate?: boolean
 				/** One of several that are wrong together: the error is said once, by what they are in. */
 				invalid?: boolean
+				/** `switch` when what it says applies at once. */
 				type?: 'checkbox' | 'switch'
 			}
 	>()

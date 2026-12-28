@@ -11,6 +11,7 @@
 		...rest
 	} = defineProps<
 		Omit<ElementAttributes<'div'>, 'class'> & {
+			/** The tag. */
 			as?: 'article' | 'div' | 'section'
 			class?: string
 			/** `sm` for a chat or a panel. */

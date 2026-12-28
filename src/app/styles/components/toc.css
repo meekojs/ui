@@ -26,6 +26,7 @@
 		color: var(--color-text-muted);
 		text-decoration: none;
 		text-wrap: pretty;
+		overflow-wrap: anywhere;
 
 		&[data-nested] {
 			padding-inline-start: 1.5rem;

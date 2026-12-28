@@ -19,10 +19,17 @@
 		}
 	}
 
+	/* The title leaves the space of its link: alone in the next line, it would leave a gap under the title. */
+	.ui-page-header-title:has(> .ui-section-link) {
+		--_link: calc(var(--size-control-small) + 0.25rem);
+
+		padding-inline-end: var(--_link);
+	}
+
 	.ui-section-link {
 		vertical-align: middle;
-		margin-inline-start: 0.25rem;
-		/* It does not make the line of the title taller. */
+		margin-inline: 0.25rem calc(-1 * var(--_link));
+		/* It does not make the line of the title taller, nor longer. */
 		margin-block: -0.5rem;
 
 		/* A finger has no way to look for it: there it is always in sight. */

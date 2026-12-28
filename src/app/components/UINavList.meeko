@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { computed, onMounted, useId } from '@meekojs/meeko'
-	import { useRoute } from '@meekojs/meeko/framework'
 
-	import type { UINavGroup } from '../types/ui'
+	import type { UILinkItem, UINavGroup } from '../types/ui'
 
+	import { useLinks } from '../composables/useLinks'
 	import { keepInSight } from '../utils/keepInSight'
+	import { keyOfLink } from '../utils/links'
 	import * as Icon from './internal/Icon.meeko'
+	import * as UINavLink from './internal/UINavLink.meeko'
+	import * as UIBadge from './UIBadge.meeko'
 	// The links of a site, one under another: in UISidebar, and in the drawer of UINavbar.
 	const props = defineProps<{
-		groups: readonly UINavGroup[]
+		/** The links, in groups with an optional title. */
+		groups: readonly UINavGroup<UILinkItem>[]
 		/** Only the icons are seen, so UITooltip says the name of each one. */
 		iconsOnly?: boolean
 		label: string
@@ -18,16 +22,9 @@
 
 	const id = useId()
 
-	const route = useRoute()
+	const links = useLinks()
 
-	/** That of this page or, without one, of the closest one that it is under: that of the orders, in an order. */
-	const current = computed(
-		() =>
-			props.groups
-				.flatMap(({ items }) => items.map(({ to }) => to))
-				.filter((to) => route.isActive(to, { prefix: true }))
-				.sort((one, other) => other.length - one.length)[0],
-	)
+	const current = computed(() => links.closest(props.groups.flatMap(({ items }) => items)))
 
 	const nav = useElementRef('nav')
 
@@ -82,15 +79,15 @@
 				<li
 					each:of="group.items"
 					each:as="item"
-					each:key="item.to"
+					each:key="keyOfLink(item)"
 				>
-					<MeekoLink
+					<UINavLink
 						class="ui-button ui-button-row ui-nav-item"
 						data-tooltip-side="right"
 						data-variant="ghost"
 						bind:data-tooltip="props.iconsOnly ? item.label : undefined"
-						bind:match="item.to === current.value ? 'prefix' : 'exact'"
-						bind:to="item.to"
+						bind:current="item === current.value"
+						bind:link="item"
 						on:click="() => emit('navigate')"
 					>
 						<Icon
@@ -104,7 +101,13 @@
 						>
 							{item.label}
 						</span>
-					</MeekoLink>
+						<UIBadge
+							if="item.badge"
+							class="ui-nav-badge"
+						>
+							{item.badge}
+						</UIBadge>
+					</UINavLink>
 				</li>
 			</ul>
 		</div>

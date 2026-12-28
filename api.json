@@ -1,5 +1,5 @@
 {
-	"version": "5.0.0",
+	"version": "5.1.0",
 	"components": {
 		"UIAccordion": {
 			"group": "content",
@@ -8,19 +8,19 @@
 			"notes": "Sections that open and close, one under another, in a card. Its content is UIAccordionItem.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string","since":"5.0.0"},
-				{"name":"descriptionId","type":"string","since":"5.0.0"},
-				{"name":"headingLevel","type":"UIHeadingLevel"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
+				{"name":"descriptionId","type":"string","description":"The `id` of its description, to name it from another element.","since":"5.0.0"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page."},
 				{"name":"multiple","type":"boolean","description":"Several can be open at once. Without it, opening one closes the other.","default":"false"},
-				{"name":"title","type":"string","since":"5.0.0"},
-				{"name":"titleId","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
+				{"name":"titleId","type":"string","description":"The `id` of its title, to name something else with it.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[],"since":"5.0.0"}
+				{"name":"default","description":"Its content.","params":[],"since":"5.0.0"}
 			],
 			"events": []
 		},
@@ -31,16 +31,16 @@
 			"notes": "A section that opens and closes: a <details> of the browser, so it works without JavaScript and its search finds what is closed. Any attribute of <details> works as is. Alone, or in a UIAccordion.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"disabled","type":"boolean","description":"It cannot be opened or closed.","default":"false"},
 				{"name":"open","type":"boolean","description":"Open from the start.","default":"false"},
-				{"name":"title","type":"string","required":true}
+				{"name":"title","type":"string","description":"Its title.","required":true}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
+				{"name":"default","description":"Its content.","params":[]},
 				{"name":"end","description":"At the end of its header, such as a UIBadge. Nothing that can be pressed: all of the header opens it.","params":[]},
-				{"name":"icon","params":[]}
+				{"name":"icon","description":"Its icon, before the text.","params":[]}
 			],
 			"events": []
 		},
@@ -52,21 +52,21 @@
 			"attributes": true,
 			"props": [
 				{"name":"action","type":"UIAction","description":"A short one goes beside a title that is alone. For other buttons, or more than one, the `actions` snippet.","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"closable","type":"boolean","description":"An X that emits `close`. Who shows it takes it away, and moves the focus that was in it.","default":"false","since":"5.0.0"},
-				{"name":"description","type":"string"},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
 				{"name":"status","type":"UIStatus","description":"An icon with its color. The text has to say it too: not everybody sees them. Without it there is no icon.","since":"5.0.0"},
-				{"name":"title","type":"string"},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"1.12.0"}
+				{"name":"title","type":"string","description":"Its title."},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"1.12.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[]},
-				{"name":"default","params":[]}
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[]},
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": [
-				{"name":"close","params":[],"since":"5.0.0"}
+				{"name":"close","description":"Its button to close is pressed: who shows it takes it away.","params":[],"since":"5.0.0"}
 			]
 		},
 		"UIApp": {
@@ -90,43 +90,43 @@
 			"notes": "The control of a field of `useForm`, by `control` or by the value the field starts with. It only chooses: each control brings its label, its help and its error. It is chosen once, so what is written never changes it. Without JavaScript, after a failed send, a value comes back as it was written: give `control` to numbers and checkboxes of such a form.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearLabel","type":"string","description":"The name of that button.","since":"5.0.0"},
 				{"name":"clearable","type":"boolean","description":"With something written, a button empties it.","since":"5.0.0"},
-				{"name":"control","type":"Control","since":"5.0.0"},
+				{"name":"control","type":"Control","description":"The control, when the value of the field does not say it: `number`, `date`…","since":"5.0.0"},
 				{"name":"counter","type":"number","description":"How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it.","since":"5.0.0"},
 				{"name":"country","type":"CountryCode","description":"The one that it has while it is empty: that of most of those who fill it in.","since":"5.0.0"},
 				{"name":"decimals","type":"number","description":"The ones it always shows, as in a price. By default, up to those of its step.","since":"5.0.0"},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
-				{"name":"disabled","type":"AttributeValueOf<\"input\", \"disabled\"> | boolean | AttributeValueOf<\"textarea\", \"disabled\">","since":"5.0.0"},
+				{"name":"disabled","type":"AttributeValueOf<\"input\", \"disabled\"> | boolean | AttributeValueOf<\"textarea\", \"disabled\">","description":"It is seen, but it cannot be used.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<Value>","description":"A field of `useForm`: it brings the value, the name and the error.","required":true,"since":"5.0.0"},
 				{"name":"formField","type":"UIFieldProps['field']","description":"The one that is behind it, when its value is not what is written: it brings all but the value, which comes in `model`.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
 				{"name":"indeterminate","type":"boolean","description":"Neither on nor off, as when it stands for others that do not agree. It is only how it looks.","since":"5.0.0"},
 				{"name":"invalid","type":"boolean","description":"One of several that are wrong together: the error is said once, by what they are in.","since":"5.0.0"},
 				{"name":"isUnavailable","type":"(day: string) => boolean","description":"The days that cannot be chosen, besides those out of `min` and `max`.","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
 				{"name":"max","type":"AttributeValueOf<\"input\", \"max\"> | number | string","description":"`2026-12-31`: the last day.","since":"5.0.0"},
 				{"name":"maxRows","type":"number","description":"The lines it grows up to; from there on it scrolls. The same as `rows`, it does not grow.","since":"5.0.0"},
 				{"name":"min","type":"AttributeValueOf<\"input\", \"min\"> | number | string","description":"With a negative one, a phone opens the whole keyboard: the numeric one does not have the sign.","since":"5.0.0"},
 				{"name":"minLength","type":"number | never","description":"With fewer letters it does not ask the server.","since":"5.0.0"},
-				{"name":"mode","type":"DateMode","since":"5.0.0"},
+				{"name":"mode","type":"DateMode","description":"A day, a period, or a day with its time.","since":"5.0.0"},
 				{"name":"months","type":"UICalendarProps['months']","description":"Two are easier for a range. With an hour there is only one: the list is beside it.","since":"5.0.0"},
-				{"name":"name","type":"string","since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"only","type":"readonly CountryCode[]","description":"Only these countries in the list, in this order. The number can still be of another one: the schema decides.","since":"5.0.0"},
-				{"name":"options","type":"readonly UIOption<T>[]","since":"5.0.0"},
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","since":"5.0.0"},
 				{"name":"placeholder","type":"AttributeValueOf<\"input\", \"placeholder\"> | string | AttributeValueOf<\"textarea\", \"placeholder\">","description":"What it says until something is chosen, while its value is `''`, `null` or an empty list.","since":"5.0.0"},
 				{"name":"required","type":"AttributeValueOf<\"input\", \"required\"> | boolean | AttributeValueOf<\"textarea\", \"required\">","description":"It only says so: the one that checks it is the schema of the form.","since":"5.0.0"},
 				{"name":"rows","type":"number","description":"The lines it has when it is empty.","since":"5.0.0"},
 				{"name":"search","type":"UIOptionSearch<T> | never","description":"It waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"5.0.0"},
 				{"name":"shortcuts","type":"readonly UIDateShortcut[]","description":"What is chosen by its name, beside the calendar, such as those of `useDateShortcuts`. Of a range that is partly out of `min` and `max`, it takes what is left.","since":"5.0.0"},
 				{"name":"step","type":"AttributeValueOf<\"input\", \"step\"> | number","description":"How much each press adds.","since":"5.0.0"},
-				{"name":"type","type":"UIInputProps['type']","since":"5.0.0"},
+				{"name":"type","type":"UIInputProps['type']","description":"As in its HTML element.","since":"5.0.0"},
 				{"name":"unit","type":"string","description":"What it counts, such as `€` or `kg`.","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [],
@@ -139,9 +139,9 @@
 			"notes": "A person: their initials and, over them, their photo. Where the name is written beside it, pass `aria-hidden=\"true\"`.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"name","type":"string","description":"Whose it is: what a screen reader says, and where its initials and its color come from.","required":true},
-				{"name":"size","type":"'lg' | 'md' | 'sm'","default":"'md'"},
+				{"name":"size","type":"'lg' | 'md' | 'sm'","description":"How big it is.","default":"'md'"},
 				{"name":"src","type":"string","description":"Their photo. Without one, or if it fails, the initials are seen."}
 			],
 			"models": [],
@@ -155,15 +155,15 @@
 			"notes": "How something is, or how many there are. It is read and not pressed: what does something is a UIButton.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"status","type":"UIStatus","description":"Its color, in a dot or, if it has one, in its icon. The text has to say it too: not everybody tells the colors.","since":"5.0.0"},
 				{"name":"truncate","type":"boolean","description":"In one line, for where all have to be as tall, such as a table. UITooltip shows what is cut, but not on a phone.","default":"false","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"1.12.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"1.12.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": []
 		},
@@ -174,13 +174,13 @@
 			"notes": "Where this page is, and the way back up. Always in one line: long names are cut, and the levels in between go to a menu when there are many, or when it is narrow. CSS decides it, so it is right before the JavaScript loads.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"items","type":"readonly UIBreadcrumbItem[]","description":"From the top to this page. The last one is where you are, and is not a link even with an address.","required":true,"since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name for a screen reader. With several in a page, say of what each one is.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"icon","params":[],"since":"5.0.0"}
+				{"name":"icon","description":"Its icon, before the text.","params":[],"since":"5.0.0"}
 			],
 			"events": []
 		},
@@ -191,29 +191,30 @@
 			"notes": "Any attribute of <button> works as is: `command`, `popovertarget`, `form`, `disabled`…",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"danger","type":"boolean","description":"What it does cannot be undone. Filled in with `inverted`, for the one that does it; without it, for the one that asks.","default":"false","since":"5.0.0"},
-				{"name":"disabled","type":"boolean","default":"false"},
-				{"name":"download","type":"AttributeValueOf<\"a\", \"download\">"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","default":"false"},
+				{"name":"download","type":"AttributeValueOf<\"a\", \"download\">","description":"As in `<a>`: the destination is saved instead of opened."},
 				{"name":"href","type":"string","description":"It goes somewhere: it is then a link, which can be opened in another tab."},
+				{"name":"hreflang","type":"AttributeValueOf<\"a\", \"hreflang\">","description":"As in `<a>`: the language of the destination.","since":"5.1.0"},
 				{"name":"label","type":"string","description":"The name of a button that only shows an icon, which UITooltip shows; it also makes it square."},
 				{"name":"loading","type":"boolean","description":"Busy: it keeps the focus, unlike with `disabled`, but it ignores the clicks.","default":"false"},
-				{"name":"rel","type":"AttributeValueOf<\"a\", \"rel\">"},
+				{"name":"rel","type":"AttributeValueOf<\"a\", \"rel\">","description":"As in `<a>`: what the destination is to this page."},
 				{"name":"rounded","type":"boolean","description":"A circle when it only shows an icon, and with a text a pill.","default":"false","since":"5.0.0"},
 				{"name":"size","type":"'md' | 'sm'","description":"`sm` for a small surface, such as a notice: drawn smaller, but as big to press as any other.","default":"'md'"},
-				{"name":"target","type":"AttributeValueOf<\"a\", \"target\">"},
+				{"name":"target","type":"AttributeValueOf<\"a\", \"target\">","description":"As in `<a>`: where the destination opens."},
 				{"name":"tooltip","type":"string","description":"What it does, when its text or its icon is not enough. It cannot be the only place that says it.","since":"5.0.0"},
-				{"name":"type","type":"AttributeValueOf<\"button\", \"type\">","default":"'button'"},
+				{"name":"type","type":"AttributeValueOf<\"button\", \"type\">","description":"As in its HTML element.","default":"'button'"},
 				{"name":"unavailable","type":"boolean","description":"As `disabled`, but it keeps the focus: for what stops working while it is being pressed.","default":"false","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'default'"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"It is pressed.","params":["event"]}
 			]
 		},
 		"UICalendar": {
@@ -223,12 +224,12 @@
 			"notes": "A month, to choose a day or a range. Its value is a text: `2026-12-27`, or `2026-12-01/2026-12-27`.",
 			"props": [
 				{"name":"autofocus","type":"boolean","description":"In what opens it: its day takes the focus.","default":"false"},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"isUnavailable","type":"((day: string) => boolean)","description":"The days that cannot be chosen, besides those out of `min` and `max`.","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name for a screen reader.","required":true},
-				{"name":"max","type":"string"},
-				{"name":"min","type":"string"},
-				{"name":"mode","type":"'date' | 'range'","default":"'date'"},
+				{"name":"max","type":"string","description":"The last value it admits."},
+				{"name":"min","type":"string","description":"The first value it admits."},
+				{"name":"mode","type":"'date' | 'range'","description":"One day, or two that are the ends of a period.","default":"'date'"},
 				{"name":"months","type":"1 | 2","description":"Two, one beside the other, for a range that goes from one to the next. Where both do not fit, only one is seen.","default":"1","since":"5.0.0"}
 			],
 			"models": [
@@ -247,27 +248,27 @@
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"'div' | 'form'","description":"The tag, with the same parts inside: UIForm is a card that is a form.","default":"'div'","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'none'","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string"},
-				{"name":"descriptionId","type":"string","since":"5.0.0"},
-				{"name":"divide","type":"boolean","since":"5.0.0"},
-				{"name":"headingLevel","type":"UIHeadingLevel","default":"2","since":"1.16.0"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'none'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
+				{"name":"descriptionId","type":"string","description":"The `id` of its description, to name it from another element.","since":"5.0.0"},
+				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","default":"2","since":"1.16.0"},
 				{"name":"locked","type":"boolean","description":"Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves.","default":"false","since":"5.0.0"},
-				{"name":"scroll","type":"boolean","since":"5.0.0"},
-				{"name":"title","type":"string"},
-				{"name":"titleId","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'default'"}
+				{"name":"scroll","type":"boolean","description":"What does not fit scrolls inside, with its title and its actions in sight.","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title."},
+				{"name":"titleId","type":"string","description":"The `id` of its title, to name something else with it.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]},
-				{"name":"header","params":[]}
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[]},
+				{"name":"default","description":"Its content.","params":[]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":[]},
+				{"name":"header","description":"Its own header, in place of the title and the description.","params":[]}
 			],
 			"events": [
-				{"name":"submit","params":["event"],"since":"5.0.0"}
+				{"name":"submit","description":"It is sent, when it is a `<form>`.","params":["event"],"since":"5.0.0"}
 			]
 		},
 		"UIChart": {
@@ -277,7 +278,7 @@
 			"notes": "How something changes, or how much each one is. It has no card: it goes in a UICard, with its title and its actions. The server draws it whole and at any width: the strokes are an SVG that stretches, and the texts, the bars and the dots are HTML over it, placed in percentages.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"emptyText","type":"string","description":"What it says without data. With something to do about it, use the `empty` snippet.","since":"1.16.0"},
 				{"name":"format","type":"(value: number) => string","description":"The text of its values. That of the axis is better short: a series can have a longer one.","since":"5.0.0"},
 				{"name":"height","type":"string","description":"Of the plot, without its texts: any length of CSS. With `horizontal` it is that of its rows.","default":"'14rem'","since":"5.0.0"},
@@ -287,10 +288,10 @@
 				{"name":"loadingRows","type":"number","description":"With `horizontal`, about how many will come, so nothing moves.","default":"5","since":"5.0.0"},
 				{"name":"max","type":"number","description":"The axis gets at least here, such as to 100 with percentages."},
 				{"name":"min","type":"number","description":"The axis starts at least here. That of the bars and the areas always has the zero."},
-				{"name":"rows","type":"readonly T[]","required":true,"since":"5.0.0"},
+				{"name":"rows","type":"readonly T[]","description":"What is drawn: one point, bar or part for each one.","required":true,"since":"5.0.0"},
 				{"name":"series","type":"readonly UIChartSeries<T>[]","description":"Up to six: with more, nobody tells their colors apart.","required":true},
 				{"name":"stacked","type":"boolean","description":"With `bar` and `area`, each series over the previous one: what matters is the total.","default":"false"},
-				{"name":"type","type":"UIChartType","default":"'line'"},
+				{"name":"type","type":"UIChartType","description":"How it is drawn.","default":"'line'"},
 				{"name":"x","type":"Extract<keyof T, string>","description":"The property that says which datum it is, such as its day.","required":true},
 				{"name":"xFormat","type":"(row: T) => string","description":"The text of that property, when it is not the value as it is."},
 				{"name":"xLabel","type":"string","description":"What that property is, for the table of a screen reader."}
@@ -308,17 +309,17 @@
 			"notes": "A checkbox of the browser drawn with icons, and a switch when what it says applies at once. Any attribute of <input> works as is.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"2.1.0"},
 				{"name":"field","type":"FormField<boolean>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`.","since":"1.15.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"1.16.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
 				{"name":"indeterminate","type":"boolean","description":"Neither on nor off, as when it stands for others that do not agree. It is only how it looks.","default":"false","since":"1.16.0"},
 				{"name":"invalid","type":"boolean","description":"One of several that are wrong together: the error is said once, by what they are in.","default":"false"},
-				{"name":"label","type":"string","required":true},
-				{"name":"name","type":"string","since":"5.0.0"},
-				{"name":"type","type":"'checkbox' | 'switch'","default":"'checkbox'","since":"5.0.0"}
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
+				{"name":"type","type":"'checkbox' | 'switch'","description":"`switch` when what it says applies at once.","default":"'checkbox'","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"boolean"}
@@ -332,17 +333,17 @@
 			"since": "5.0.0",
 			"notes": "All its options in sight, to choose several. Each one is a UICheckbox, and the value is the list of the chosen ones.",
 			"props": [
-				{"name":"allLabel","type":"string","description":"The label of one more, before the others, that stands for all of them: `Todas las áreas`."},
-				{"name":"class","type":"string"},
+				{"name":"allLabel","type":"string","description":"The label of one more, before the others, that stands for all of them: `Every area`."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control."},
-				{"name":"disabled","type":"boolean"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<readonly T[]>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
-				{"name":"name","type":"string"},
-				{"name":"options","type":"readonly UIDescribedOption<T>[]","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"options","type":"readonly UIDescribedOption<T>[]","description":"What there is to choose from.","required":true},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
 				{"name":"row","type":"boolean","description":"One beside the other, for a few short ones."}
 			],
@@ -359,21 +360,21 @@
 			"notes": "Code to read and copy. It does not color the syntax: who has it already colored, by Shiki for example, gives it in the snippet, with a `code-line` element per line for the numbers. `code` is still what gets copied.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"code","type":"string","required":true},
-				{"name":"description","type":"string","since":"5.0.0"},
-				{"name":"headingLevel","type":"UIHeadingLevel","default":"3","since":"5.0.0"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"code","type":"string","description":"The text that is shown and copied.","required":true},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","default":"3","since":"5.0.0"},
 				{"name":"highlight","type":"readonly number[]","description":"The lines that are marked, from 1.","default":"[]","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name when it has no title."},
 				{"name":"numbers","type":"boolean","description":"Line numbers, which are neither copied nor read.","default":"false","since":"5.0.0"},
-				{"name":"title","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"},
 				{"name":"wrap","type":"boolean","description":"Long lines go on below instead of scrolling.","default":"false","since":"1.15.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": []
 		},
@@ -383,31 +384,31 @@
 			"since": "1.8.0",
 			"notes": "A UISelect with a search over its list, for when there are too many options to read them all. With `search`, the server does it: `options` is what is shown before writing, and what gives its text to a value that comes already set (the box only knows these and those chosen in it). Without JavaScript, only those of `options` can be chosen.",
 			"props": [
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearable","type":"boolean","description":"With something chosen, a button takes it away, as Delete does."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
-				{"name":"disabled","type":"boolean"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<UIChoice<T, M>>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"minLength","type":"number | never","description":"With fewer letters it does not ask the server.","default":"0","since":"5.0.0"},
 				{"name":"multiple","type":"M","description":"Several options: its value is a list, and the popover stays open while they are chosen."},
-				{"name":"name","type":"string"},
-				{"name":"options","type":"readonly UIOption<T>[]"},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from."},
 				{"name":"placeholder","type":"string","description":"What it says until something is chosen, while its value is `''`, `null` or an empty list."},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
 				{"name":"search","type":"UIOptionSearch<T> | never","description":"It waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"1.16.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"1.16.0"}
 			],
 			"models": [
 				{"name":"model","type":"UIChoice<T, M>"}
 			],
 			"snippets": [
 				{"name":"chosen","description":"What the box says of the chosen one, when it is not the same as in the list.","params":["option"],"since":"5.0.0"},
-				{"name":"icon","params":[],"since":"5.0.0"},
+				{"name":"icon","description":"Its icon, before the text.","params":[],"since":"5.0.0"},
 				{"name":"option","description":"An option, in the list and in the box, when it is more than its label.","params":["option"]}
 			],
 			"events": []
@@ -418,8 +419,10 @@
 			"since": "1.8.0",
 			"notes": "All that can be done or where to go, found by its name: a button and the dialog that it opens, also with Ctrl K.",
 			"props": [
-				{"name":"commands","type":"readonly UICommand[]","required":true,"since":"5.0.0"},
+				{"name":"commands","type":"readonly UICommand[]","description":"With `search`, those shown before writing.","default":"[]","since":"5.0.0"},
 				{"name":"label","type":"string","description":"What its button says, and what a screen reader calls it."},
+				{"name":"minLength","type":"number","description":"With fewer letters it does not ask the server.","default":"0","since":"5.1.0"},
+				{"name":"search","type":"UICommandSearch","description":"The server searches: it waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"5.1.0"},
 				{"name":"shortcut","type":"boolean","description":"Ctrl K, or ⌘ K, opens it from anywhere in the page. With several in a page, only one can have it.","default":"true"},
 				{"name":"trigger","type":"boolean","description":"Without its own button it is opened with `model`, from any other place.","default":"true"}
 			],
@@ -441,17 +444,17 @@
 				{"name":"accept","type":"string","description":"As that of `<input type=\"file\">`: types and extensions.","since":"5.0.0"},
 				{"name":"attach","type":"boolean","description":"It takes files: with its button, or pasted or dropped on it.","default":"false","since":"5.0.0"},
 				{"name":"busy","type":"boolean","description":"A reply is coming: the button to send stops it, and emits `stop`.","default":"false","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"disabled","type":"boolean","default":"false"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","default":"false"},
 				{"name":"disabledReason","type":"string","description":"Why it cannot be written, in sight while it is disabled.","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name for a screen reader."},
-				{"name":"maxFiles","type":"number","since":"5.0.0"},
+				{"name":"maxFiles","type":"number","description":"How many files a message can have.","since":"5.0.0"},
 				{"name":"maxRows","type":"number","description":"The lines it grows up to; from there on it scrolls.","default":"8"},
 				{"name":"maxSize","type":"number","description":"In bytes, of each file.","since":"5.0.0"},
-				{"name":"maxlength","type":"number"},
-				{"name":"name","type":"string","default":"'message'"},
+				{"name":"maxlength","type":"number","description":"How many characters it can have."},
+				{"name":"name","type":"string","description":"The name its value is sent with.","default":"'message'"},
 				{"name":"pending","type":"boolean","description":"What was sent is on its way, and it cannot be written over until it gets there or not.","default":"false","since":"5.0.0"},
-				{"name":"placeholder","type":"string"},
+				{"name":"placeholder","type":"string","description":"What it says while it is empty."},
 				{"name":"sendLabel","type":"string","description":"The name of the button that sends."}
 			],
 			"models": [
@@ -466,7 +469,7 @@
 			],
 			"events": [
 				{"name":"send","description":"Call `accept` once it is taken: then what was sent goes away. If it fails, do not, and nothing is lost.","params":["message","accept"],"since":"5.0.0"},
-				{"name":"stop","params":[]}
+				{"name":"stop","description":"The answer that is being written is stopped.","params":[]}
 			]
 		},
 		"UICopyButton": {
@@ -476,10 +479,10 @@
 			"notes": "It copies a text and says it in its own icon, so nothing moves. Without a text it is only the icon, with its name in the tooltip. The browser only lets a page copy over HTTPS or in localhost.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"danger","type":"boolean","description":"What it does cannot be undone. Filled in with `inverted`, for the one that does it; without it, for the one that asks.","since":"5.0.0"},
-				{"name":"disabled","type":"boolean"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"href","type":"string","description":"Where it goes when it is a link too, which copies its own address: it can be opened in another tab, and works without JavaScript.","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name when it only shows the icon. With several in sight, say what each one copies."},
 				{"name":"rounded","type":"boolean","description":"A circle when it only shows an icon, and with a text a pill.","since":"5.0.0"},
@@ -487,7 +490,7 @@
 				{"name":"tooltip","type":"string","description":"What it does, when its text or its icon is not enough. It cannot be the only place that says it."},
 				{"name":"unavailable","type":"boolean","description":"As `disabled`, but it keeps the focus: for what stops working while it is being pressed.","since":"5.0.0"},
 				{"name":"value","type":"(() => string) | string","description":"What it copies, or how to get it when it is pressed.","required":true},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [],
 			"snippets": [
@@ -495,7 +498,7 @@
 				{"name":"icon","description":"In place of that of copying.","params":[],"since":"5.0.0"}
 			],
 			"events": [
-				{"name":"copy","params":["value"]}
+				{"name":"copy","description":"It is copied, with its text.","params":["value"]}
 			]
 		},
 		"UICountrySelect": {
@@ -504,23 +507,23 @@
 			"since": "5.0.0",
 			"notes": "A UICombobox of countries, each one with its flag. Its value is the code of the country, such as «MX».",
 			"props": [
-				{"name":"border","type":"UIDataBorder"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line."},
 				{"name":"callingCode","type":"boolean","description":"With the calling code of each one, for a phone: the box only says that one."},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearable","type":"boolean","description":"With something chosen, a button takes it away, as Delete does."},
 				{"name":"description","type":"string","description":"The help under the control."},
-				{"name":"disabled","type":"boolean"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<UIChoice<T, M>>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"multiple","type":"M","description":"Several options: its value is a list, and the popover stays open while they are chosen."},
-				{"name":"name","type":"string"},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"only","type":"readonly CountryCode[]","description":"Only these ones, in this order: where you sell, or those that are chosen most. By default all of them, by name."},
 				{"name":"placeholder","type":"string","description":"What it says until something is chosen, while its value is `''`, `null` or an empty list."},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [
 				{"name":"model","type":"UIChoice<T, M>"}
@@ -535,25 +538,25 @@
 			"notes": "A day, a range or a day with its hour, that is written in any way or chosen in a calendar. Its value is a text: `2026-12-27`, `2026-12-01/2026-12-27` or `2026-12-27T09:30`. What nobody understands stays as it was written, so the schema of the form has to check it, with `isDateValue`.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearLabel","type":"string","description":"The name of that button."},
 				{"name":"clearable","type":"boolean","description":"With something written, a button empties it."},
 				{"name":"description","type":"string","description":"The help under the control."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
-				{"name":"id","type":"string"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
 				{"name":"isUnavailable","type":"(day: string) => boolean","description":"The days that cannot be chosen, besides those out of `min` and `max`."},
-				{"name":"label","type":"string","required":true},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"max","type":"string","description":"`2026-12-31`: the last day."},
-				{"name":"min","type":"string"},
-				{"name":"mode","type":"DateMode","default":"'date'"},
+				{"name":"min","type":"string","description":"The first value it admits."},
+				{"name":"mode","type":"DateMode","description":"A day, a period, or a day with its time.","default":"'date'"},
 				{"name":"months","type":"UICalendarProps['months']","description":"Two are easier for a range. With an hour there is only one: the list is beside it.","default":"1"},
-				{"name":"name","type":"string"},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"shortcuts","type":"readonly UIDateShortcut[]","description":"What is chosen by its name, beside the calendar, such as those of `useDateShortcuts`. Of a range that is partly out of `min` and `max`, it takes what is left.","default":"[]"},
 				{"name":"step","type":"number","description":"With the hour, the minutes between those of the list.","default":"30"},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [
 				{"name":"model","type":"string"}
@@ -568,10 +571,10 @@
 			"notes": "What is known about one thing: a name and a value for each. For many things with the same names there is UITable, and for a figure alone UIStat.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"columns","type":"1 | 2 | 3 | 4","description":"The name goes above its value, in up to this many columns: those that fit. Without it, it goes beside."},
 				{"name":"divide","type":"boolean","description":"A line between them, when they are one under another.","default":"false","since":"5.0.0"},
-				{"name":"items","type":"readonly UIDescription<K>[]","required":true},
+				{"name":"items","type":"readonly UIDescription<K>[]","description":"Each fact: its name and its value.","required":true},
 				{"name":"loading","type":"boolean","description":"What has no value yet is still to come. Its name is already there, so nothing moves.","default":"false","since":"5.0.0"},
 				{"name":"numeric","type":"boolean","description":"The values are at the end, as in a bill.","default":"false","since":"5.0.0"}
 			],
@@ -586,19 +589,19 @@
 			"notes": "What changes between two texts, line by line, with the changed words marked. It works without JavaScript. The split view becomes unified where it does not fit.",
 			"attributes": true,
 			"props": [
-				{"name":"after","type":"string","required":true,"since":"5.0.0"},
-				{"name":"before","type":"string","required":true,"since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"after","type":"string","description":"The text as it is now.","required":true,"since":"5.0.0"},
+				{"name":"before","type":"string","description":"The text as it was.","required":true,"since":"5.0.0"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"context","type":"number","description":"How many equal lines are seen around each change.","default":"3","since":"5.0.0"},
-				{"name":"description","type":"string","since":"5.0.0"},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
 				{"name":"emptyText","type":"string","description":"What it says when both are equal."},
-				{"name":"headingLevel","type":"UIHeadingLevel","default":"3","since":"5.0.0"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","default":"3","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name when it has no title."},
-				{"name":"numbers","type":"boolean","default":"false","since":"5.0.0"},
-				{"name":"title","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"},
-				{"name":"view","type":"UIDiffView","default":"'unified'","since":"5.0.0"},
+				{"name":"numbers","type":"boolean","description":"With the number of each line.","default":"false","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"},
+				{"name":"view","type":"UIDiffView","description":"One column, or the two texts side by side.","default":"'unified'","since":"5.0.0"},
 				{"name":"wrap","type":"boolean","description":"Long lines go on below instead of scrolling, for prose. In two columns they always do.","default":"false","since":"2.3.0"}
 			],
 			"models": [],
@@ -612,28 +615,28 @@
 			"attributes": true,
 			"props": [
 				{"name":"busy","type":"boolean","description":"It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so.","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"danger","type":"boolean","description":"With a `form` that does what cannot be undone: its button is red.","since":"5.0.0"},
-				{"name":"description","type":"string","since":"5.0.0"},
-				{"name":"divide","type":"boolean","since":"5.0.0"},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
+				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
 				{"name":"form","type":"UIDialogForm<T>","description":"Of `useForm`. The card is then a form: it closes when it is saved, and is empty the next time.","since":"5.0.0"},
 				{"name":"id","type":"string","description":"To open and close it from a button: `command=\"show-modal\"` and `commandfor`."},
 				{"name":"load","type":"(signal: AbortSignal) => PromiseLike<T>","description":"What it needs before it opens. The page is blocked meanwhile, and the content comes in with everything in it. It fills in the `form`, and the content gets it too. The signal says that it was closed before the end.","since":"5.0.0"},
 				{"name":"side","type":"'left' | 'right'","description":"The edge of the screen it is on, and it comes from.","default":"'right'"},
 				{"name":"size","type":"'lg' | 'md' | 'sm'","description":"How wide it is: `sm` for a question or a list of links, and `lg` for a table or two columns. A phone is always narrower.","since":"5.0.0"},
-				{"name":"submitLabel","type":"string","since":"5.0.0"},
-				{"name":"title","type":"string","required":true},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"submitLabel","type":"string","description":"What its button to send says: with `form`, the dialog has the actions of the form.","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title.","required":true},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","params":["data"]},
-				{"name":"footer","params":["data"]}
+				{"name":"default","description":"Its content.","params":["data"]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":["data"]}
 			],
 			"events": [
-				{"name":"closed","params":[],"since":"5.0.0"}
+				{"name":"closed","description":"It has gone away, with its animation finished.","params":[],"since":"5.0.0"}
 			]
 		},
 		"UIEmpty": {
@@ -643,14 +646,14 @@
 			"notes": "What there is when there is nothing: why, and what to do about it. It has no surface: it goes in a card, in a table or in the page. Who shows it knows if it has to be read out, with a `role=\"status\"` around that was already there.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string","since":"5.0.0"},
-				{"name":"title","type":"string","since":"5.0.0"}
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
 				{"name":"default","description":"Its buttons, if there is something to do about it.","params":[]},
-				{"name":"icon","params":[],"since":"5.0.0"}
+				{"name":"icon","description":"Its icon, before the text.","params":[],"since":"5.0.0"}
 			],
 			"events": []
 		},
@@ -660,20 +663,20 @@
 			"since": "1.8.0",
 			"notes": "What every control shares: its label, one line under it, and the attributes that tie them to it.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"Pick<FormField<unknown>, 'blur' | 'error' | 'id' | 'name'>","description":"A field of `useForm`: it brings the name and the error, and is checked when the focus goes out of all that is here.","since":"5.0.0"},
 				{"name":"group","type":"boolean","description":"Its control is several ones, each with its own label: this one is their title.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
-				{"name":"name","type":"string","since":"5.0.0"}
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
 				{"name":"aside","description":"At the end of the line of the label, such as the value of a slider.","params":[],"since":"5.0.0"},
-				{"name":"default","params":["control"]}
+				{"name":"default","description":"Its content.","params":["control"]}
 			],
 			"events": []
 		},
@@ -685,23 +688,23 @@
 			"attributes": true,
 			"props": [
 				{"name":"accept","type":"string","description":"Types and extensions: `image/*,.pdf`. It also looks at what is dropped, but the server has to check it again. Better an extension than a type: each system has its own, such as Windows for a `.csv`."},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"compact","type":"boolean","description":"As tall as any other field.","default":"false"},
 				{"name":"description","type":"string","description":"The help under the control."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<readonly (File | T)[]>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. Among them there can be some that are already in the server, with their `url`."},
 				{"name":"first","type":"string","description":"With `reorderable`, what the first one is, such as `Portada`.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"max","type":"number","description":"With `multiple`, how many at most."},
 				{"name":"maxSize","type":"number","description":"In bytes, of each one.","since":"5.0.0"},
 				{"name":"multiple","type":"boolean","description":"Several files: what is chosen is added to what there was. Without it, it takes its place.","default":"false"},
-				{"name":"name","type":"string","since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"reorderable","type":"boolean","description":"With `multiple`, their order matters, and can be changed.","default":"false","since":"5.0.0"},
 				{"name":"stateOf","type":"(file: File | T) => UIFileState","description":"How each file is on its way to the server.","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"5.0.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"readonly (File | T)[]","since":"5.0.0"}
@@ -709,7 +712,7 @@
 			"snippets": [],
 			"events": [
 				{"name":"remove","description":"It is no longer in the value, taken away or changed for another: the time to stop sending it.","params":["file"],"since":"5.0.0"},
-				{"name":"retry","params":["file"],"since":"5.0.0"}
+				{"name":"retry","description":"What failed is asked for again.","params":["file"],"since":"5.0.0"}
 			]
 		},
 		"UIFileList": {
@@ -718,20 +721,20 @@
 			"since": "5.0.0",
 			"notes": "Files, one under another: those of UIFileInput, or some that are already in the server.",
 			"props": [
-				{"name":"files","type":"readonly T[]","required":true},
+				{"name":"files","type":"readonly T[]","description":"The files, chosen now or already saved.","required":true},
 				{"name":"first","type":"string","description":"With `reorderable`, what the first one is, such as `Portada`: it says it, and the others can take its place."},
 				{"name":"label","type":"string","description":"Its name for a screen reader.","required":true},
 				{"name":"removable","type":"boolean","description":"Each one has a button that emits `remove`: whoever gives them takes it away."},
 				{"name":"reorderable","type":"boolean","description":"They can be dragged, or moved with a menu and with the arrows. It emits `reorder`: whoever gives them keeps the new order."},
-				{"name":"stateOf","type":"((file: T) => UIFileState | undefined)"},
+				{"name":"stateOf","type":"((file: T) => UIFileState | undefined)","description":"How each one is going: uploading, failed or done."},
 				{"name":"tiles","type":"boolean","description":"One beside another, for the few of a message."}
 			],
 			"models": [],
 			"snippets": [],
 			"events": [
-				{"name":"remove","params":["file"]},
-				{"name":"reorder","params":["files"]},
-				{"name":"retry","params":["file"]}
+				{"name":"remove","description":"One is taken away, with it.","params":["file"]},
+				{"name":"reorder","description":"The order changes, with the whole list in the new one.","params":["files"]},
+				{"name":"retry","description":"What failed is asked for again.","params":["file"]}
 			]
 		},
 		"UIFlag": {
@@ -741,11 +744,11 @@
 			"notes": "The flag of a country, round. It comes from public/flags, which `bun run flags` writes.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
-				{"name":"country","type":"CountryCode","required":true},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"country","type":"CountryCode","description":"The two letters of the country, as in `ES`.","required":true},
 				{"name":"label","type":"string","description":"Its name, when there is no text beside it that says it."},
 				{"name":"loading","type":"'eager' | 'lazy'","description":"`lazy` in a long list. In sight from the start it would blink each time that the page loads.","default":"'eager'"},
-				{"name":"size","type":"'lg' | 'md' | 'sm'","default":"'md'"}
+				{"name":"size","type":"'lg' | 'md' | 'sm'","description":"How big it is.","default":"'md'"}
 			],
 			"models": [],
 			"snippets": [],
@@ -758,15 +761,15 @@
 			"notes": "What ends a site: its name, where to go from here, and what the law asks for. Each part is only there if it is given.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"What the site is, in a sentence."},
 				{"name":"groups","type":"readonly UIFooterGroup[]","description":"Links with a title, in as many columns as fit.","default":"[]"},
 				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'","since":"5.0.0"},
 				{"name":"label","type":"string","description":"The name of its groups of links for a screen reader."},
 				{"name":"legal","type":"string","description":"Whose the site is, in the last line.","since":"5.0.0"},
 				{"name":"links","type":"readonly UILinkItem[]","description":"Those of the last line, such as the privacy policy.","default":"[]","since":"5.0.0"},
-				{"name":"title","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'page'","since":"5.0.0"}
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'page'","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
@@ -782,27 +785,27 @@
 			"notes": "A card that is a form of `useForm`. Its parts are those of the card, so it also works inside a dialog: UIModal and UIDrawer use it when they get a `form`.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"danger","type":"boolean","description":"What it does cannot be undone: its button is red."},
-				{"name":"description","type":"string"},
-				{"name":"descriptionId","type":"string"},
-				{"name":"divide","type":"boolean"},
-				{"name":"form","type":"UIFormState","required":true},
-				{"name":"headingLevel","type":"UIHeadingLevel"},
-				{"name":"id","type":"string"},
-				{"name":"scroll","type":"boolean"},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
+				{"name":"descriptionId","type":"string","description":"The `id` of its description, to name it from another element."},
+				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions."},
+				{"name":"form","type":"UIFormState","description":"What `useForm` returns: it says when it is saving and what went wrong.","required":true},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page."},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"scroll","type":"boolean","description":"What does not fit scrolls inside, with its title and its actions in sight."},
 				{"name":"submitLabel","type":"string","description":"The button that comes without a `footer` of its own."},
-				{"name":"title","type":"string"},
-				{"name":"titleId","type":"string"},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"title","type":"string","description":"Its title."},
+				{"name":"titleId","type":"string","description":"The `id` of its title, to name something else with it."},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[]},
-				{"name":"default","params":[]},
-				{"name":"footer","params":[]},
-				{"name":"header","params":[]}
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[]},
+				{"name":"default","description":"Its content.","params":[]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":[]},
+				{"name":"header","description":"Its own header, in place of the title and the description.","params":[]}
 			],
 			"events": []
 		},
@@ -813,10 +816,10 @@
 			"notes": "All that is wrong in a form that does not fit in the screen, over its fields: each one is a link to its own. The focus comes here after sending it, so the form goes without `focusInvalid`. What is wrong with the form as a whole is not here: UIForm says it next to its button.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"form","type":"UIFormErrorsState","required":true,"since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"form","type":"UIFormErrorsState","description":"What `useForm` returns.","required":true,"since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [],
@@ -829,8 +832,8 @@
 			"notes": "Any attribute of <input> works as is: `autocomplete`, `placeholder`, `required`, `inputmode`… Only the types that look the same in every browser: the others are UIDateInput, UINumberInput, UISearchInput and UITimeInput.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearLabel","type":"string","description":"The name of that button.","since":"5.0.0"},
 				{"name":"clearable","type":"boolean","description":"With something written, a button empties it.","default":"false","since":"5.0.0"},
 				{"name":"counter","type":"number","description":"How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it.","since":"5.0.0"},
@@ -839,22 +842,22 @@
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`.","since":"1.15.0"},
 				{"name":"formField","type":"UIFieldProps['field']","description":"The one that is behind it, when its value is not what is written: it brings all but the value, which comes in `model`.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"1.10.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
-				{"name":"name","type":"string","since":"5.0.0"},
-				{"name":"type","type":"'email' | 'password' | 'tel' | 'text' | 'url'","default":"'text'"},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"1.12.0"}
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
+				{"name":"type","type":"'email' | 'password' | 'tel' | 'text' | 'url'","description":"What is written: it chooses the keyboard of a phone and what the browser offers.","default":"'text'"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"1.12.0"}
 			],
 			"models": [
 				{"name":"model","type":"string"}
 			],
 			"snippets": [
 				{"name":"action","description":"Its buttons, at the end.","params":[],"since":"5.0.0"},
-				{"name":"icon","params":[],"since":"5.0.0"},
+				{"name":"icon","description":"Its icon, before the text.","params":[],"since":"5.0.0"},
 				{"name":"popover","description":"What an action opens.","params":[],"since":"5.0.0"}
 			],
 			"events": [
-				{"name":"keydown","params":["event"],"since":"5.0.0"},
+				{"name":"keydown","description":"A key is pressed in it.","params":["event"],"since":"5.0.0"},
 				{"name":"leave","description":"The focus went out of it, and of its actions.","params":[],"since":"5.0.0"}
 			]
 		},
@@ -866,26 +869,26 @@
 			"attributes": true,
 			"props": [
 				{"name":"autoSubmit","type":"boolean","description":"It sends its form with the last character, as Enter would. Only if there is nothing else to fill in.","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"groupSize","type":"number","description":"A space after each so many, as it comes in the message: 123 456.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
-				{"name":"length","type":"number","default":"6"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
+				{"name":"length","type":"number","description":"How many digits it has.","default":"6"},
 				{"name":"letters","type":"boolean","description":"With letters too, always as capitals.","default":"false","since":"5.0.0"},
-				{"name":"name","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"5.0.0"}
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"string","since":"5.0.0"}
 			],
 			"snippets": [],
 			"events": [
-				{"name":"complete","params":["code"]}
+				{"name":"complete","description":"Its last digit is written.","params":["code"]}
 			]
 		},
 		"UIItem": {
@@ -895,13 +898,13 @@
 			"notes": "Someone or something, in a row: a person, an order, a setting. Alone in a card, or many in a UIItemList. For data in columns there is UITable.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
 				{"name":"headingLevel","type":"UIHeadingLevel","description":"Its title is then a heading, to go from one to another with a screen reader.","since":"1.16.0"},
 				{"name":"href","type":"string","description":"It goes somewhere, and the whole row is pressed. What it has in `actions` is still pressed by itself."},
 				{"name":"pressable","type":"boolean","description":"It does something in this page, such as opening its details: it emits `click`.","default":"false","since":"5.0.0"},
 				{"name":"selected","type":"boolean","description":"It is the one that is being seen, among others.","since":"1.16.0"},
-				{"name":"title","type":"string"}
+				{"name":"title","type":"string","description":"Its title."}
 			],
 			"models": [],
 			"snippets": [
@@ -913,7 +916,7 @@
 				{"name":"title","description":"In place of `title`, when it is more than a text.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":[],"since":"1.16.0"}
+				{"name":"click","description":"It is pressed.","params":[],"since":"1.16.0"}
 			]
 		},
 		"UIItemList": {
@@ -924,13 +927,13 @@
 			"attributes": true,
 			"props": [
 				{"name":"autoMore","type":"boolean","description":"They are also asked for on coming to the last row, without pressing.","default":"false"},
-				{"name":"border","type":"UIDataBorder","default":"'all'"},
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string"},
-				{"name":"descriptionId","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
+				{"name":"descriptionId","type":"string","description":"The `id` of its description, to name it from another element."},
 				{"name":"emptyText","type":"string","description":"What it says without rows. With something to do about it, use the `empty` snippet."},
 				{"name":"hasMore","type":"boolean","description":"There are more rows than those given: a button in the footer emits `more`, and whoever has them adds them to `rows`.","default":"false"},
-				{"name":"headingLevel","type":"UIHeadingLevel"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page."},
 				{"name":"label","type":"string","description":"Its name for a screen reader, when there is no `title`."},
 				{"name":"loading","type":"boolean","description":"Without rows, there are others in their place; with them, they stay until the new ones come.","default":"false"},
 				{"name":"loadingMore","type":"boolean","description":"They are on their way. The ones there are can still be used.","default":"false"},
@@ -938,24 +941,24 @@
 				{"name":"reorderable","type":"boolean","description":"The rows can be dragged, or moved with a menu and with the arrows. It emits `reorder`: whoever gives them keeps the new order.","default":"false"},
 				{"name":"rowKey","type":"Extract<keyof T, string>","description":"The property that tells a row from the others.","required":true},
 				{"name":"rowName","type":"(row: T) => string","description":"With `reorderable`, which row it is, for a screen reader."},
-				{"name":"rows","type":"readonly T[]","required":true},
-				{"name":"title","type":"string"},
-				{"name":"titleId","type":"string"},
+				{"name":"rows","type":"readonly T[]","description":"What there is in the list.","required":true},
+				{"name":"title","type":"string","description":"Its title."},
+				{"name":"titleId","type":"string","description":"The `id` of its title, to name something else with it."},
 				{"name":"total","type":"number","description":"With `hasMore`, how many rows there are in all, if it is known."},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[]},
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[]},
 				{"name":"empty","description":"Without rows, in place of `emptyText`: a UIEmpty that says why, and what to do about it.","params":[]},
-				{"name":"footer","params":[]},
-				{"name":"header","params":[]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":[]},
+				{"name":"header","description":"Its own header, in place of the title and the description.","params":[]},
 				{"name":"row","description":"The UIItem of a row.","params":["row"]},
 				{"name":"waiting","description":"The one that waits, when it is not two lines of text: a UIItem with a UISkeleton in each of its parts.","params":[]}
 			],
 			"events": [
-				{"name":"more","params":[]},
-				{"name":"reorder","params":["rows"]}
+				{"name":"more","description":"The end is near: it is the time to ask for more.","params":[]},
+				{"name":"reorder","description":"The order changes, with the whole list in the new one.","params":["rows"]}
 			]
 		},
 		"UILeaveGuard": {
@@ -965,8 +968,8 @@
 			"notes": "Asks before leaving the page while there is something that would be lost, such as a form that was not saved. When the tab is closed or loaded again it is the browser that asks, with its own words. A dialog with a form already does it.",
 			"props": [
 				{"name":"active","type":"boolean","description":"There is something to lose: `form.dirty.value`.","required":true},
-				{"name":"description","type":"string"},
-				{"name":"title","type":"string"}
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
+				{"name":"title","type":"string","description":"Its title."}
 			],
 			"models": [],
 			"snippets": [],
@@ -980,11 +983,11 @@
 			"props": [
 				{"name":"align","type":"UIPopoverAlign","description":"That of its menu.","since":"5.0.0"},
 				{"name":"border","type":"UIDataBorder","description":"That of the button of its menu.","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"compact","type":"boolean","description":"Only the codes, where the names do not fit. A screen reader still says the names.","default":"false","since":"5.0.0"},
 				{"name":"current","type":"string","description":"The code of the one of this page, when it is not in `model`.","since":"5.0.0"},
 				{"name":"label","type":"string","description":"What a screen reader calls it."},
-				{"name":"locales","type":"readonly UILocale[]","required":true,"since":"5.0.0"},
+				{"name":"locales","type":"readonly UILocale[]","description":"The versions of the page, each one with its address.","required":true,"since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"That of the button of its menu.","default":"'default'","since":"5.0.0"}
 			],
 			"models": [
@@ -992,7 +995,7 @@
 			],
 			"snippets": [],
 			"events": [
-				{"name":"change","params":["code"],"since":"5.0.0"}
+				{"name":"change","description":"It is changed, with what is chosen.","params":["code"],"since":"5.0.0"}
 			]
 		},
 		"UIMenu": {
@@ -1002,18 +1005,18 @@
 			"notes": "The actions of a button: a popover that blocks the page, with the keyboard of a menu. Its content is UIMenuItem, and <hr data-border=\"top\"> between groups. The button that opens it says `popovertarget` and `aria-haspopup=\"menu\"`.",
 			"props": [
 				{"name":"align","type":"UIPopoverAlign","description":"The edge of the button it lines up with.","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"id","type":"string","description":"The button that opens it says it in `popovertarget`, and is the one it stays next to.","required":true,"since":"5.0.0"},
 				{"name":"label","type":"string","description":"What a screen reader calls it.","required":true},
 				{"name":"side","type":"UIPopoverSide","description":"The side of the button it is on, if it fits.","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [
 				{"name":"model","type":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": []
 		},
@@ -1025,22 +1028,23 @@
 			"attributes": true,
 			"props": [
 				{"name":"danger","type":"boolean","description":"What it does cannot be undone. Filled in with `inverted`, for the one that does it; without it, for the one that asks."},
-				{"name":"disabled","type":"boolean"},
-				{"name":"download","type":"AttributeValueOf<\"a\", \"download\">"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
+				{"name":"download","type":"AttributeValueOf<\"a\", \"download\">","description":"As in `<a>`: the destination is saved instead of opened."},
 				{"name":"href","type":"string","description":"It goes somewhere: it is then a link, which can be opened in another tab."},
-				{"name":"rel","type":"AttributeValueOf<\"a\", \"rel\">"},
+				{"name":"hreflang","type":"AttributeValueOf<\"a\", \"hreflang\">","description":"As in `<a>`: the language of the destination.","since":"5.1.0"},
+				{"name":"rel","type":"AttributeValueOf<\"a\", \"rel\">","description":"As in `<a>`: what the destination is to this page."},
 				{"name":"size","type":"'md' | 'sm'","description":"`sm` for a small surface, such as a notice: drawn smaller, but as big to press as any other."},
-				{"name":"target","type":"AttributeValueOf<\"a\", \"target\">"},
-				{"name":"to","type":"StaticRouteId"},
+				{"name":"target","type":"AttributeValueOf<\"a\", \"target\">","description":"As in `<a>`: where the destination opens."},
+				{"name":"to","type":"StaticRouteId","description":"The route it goes to. With it, the option is a link."},
 				{"name":"tooltip","type":"string","description":"What it does, when its text or its icon is not enough. It cannot be the only place that says it."},
 				{"name":"unavailable","type":"boolean","description":"As `disabled`, but it keeps the focus: for what stops working while it is being pressed."}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": [
-				{"name":"click","params":["event"]}
+				{"name":"click","description":"It is pressed.","params":["event"]}
 			]
 		},
 		"UIMessage": {
@@ -1050,10 +1054,10 @@
 			"notes": "What somebody said: yours at the right with a background, and theirs at the left. What it says is text or a snippet, never HTML. Any attribute of <article> works as is.",
 			"attributes": true,
 			"props": [
-				{"name":"author","type":"string","description":"Who says it. It is seen over theirs; yours, «Tú» without it, is only heard."},
-				{"name":"class","type":"string"},
+				{"name":"author","type":"string","description":"Who says it. It is seen over theirs; yours, “You” without it, is only heard."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"continued","type":"boolean","description":"It follows one of the same author: the name and the picture are not repeated.","default":"false"},
-				{"name":"own","type":"boolean","default":"false","since":"5.0.0"},
+				{"name":"own","type":"boolean","description":"It is of who is reading.","default":"false","since":"5.0.0"},
 				{"name":"plain","type":"boolean","description":"Without a bubble and as wide as the conversation, as the answers of an assistant.","default":"false","since":"5.0.0"},
 				{"name":"status","type":"UIMessageStatus","description":"How one of yours is doing."},
 				{"name":"time","type":"number | string","description":"When it was said: an ISO date or milliseconds."},
@@ -1065,10 +1069,10 @@
 				{"name":"actions","description":"Its buttons, such as copying it: with `size=\"sm\"`.","params":[]},
 				{"name":"attachments","description":"Over the text, such as a UIFileList.","params":[],"since":"5.0.0"},
 				{"name":"avatar","description":"The picture of who says it, such as a UIAvatar.","params":[]},
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": [
-				{"name":"retry","params":[],"since":"5.0.0"}
+				{"name":"retry","description":"What failed is asked for again.","params":[],"since":"5.0.0"}
 			]
 		},
 		"UIMessageList": {
@@ -1078,17 +1082,17 @@
 			"notes": "A conversation, with the last message in sight: it follows what comes while you are at the end, and does not move you while you read above. Its owner gives it its height, such as a card with `scroll` or a drawer. Its rows are given as those of UIItemList, and each one is usually a UIMessage. Any attribute of <div> works as is.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"emptyText","type":"string","description":"What it says without rows. With something to do about it, use the `empty` snippet."},
 				{"name":"hasMore","type":"boolean","description":"There are older ones: they are asked for on reaching the top.","default":"false"},
 				{"name":"label","type":"string","description":"Its name for a screen reader, such as with whom it is."},
 				{"name":"loading","type":"boolean","description":"Without rows, there are others in their place.","default":"false"},
 				{"name":"loadingMore","type":"boolean","description":"The older ones are on their way.","default":"false"},
-				{"name":"loadingRows","type":"number","default":"4"},
+				{"name":"loadingRows","type":"number","description":"How many messages stand in while they load.","default":"4"},
 				{"name":"rowAuthor","type":"(row: T) => string","description":"Who says a row. Those of one author that come one after another go together."},
 				{"name":"rowKey","type":"Extract<keyof T, string>","description":"The property that tells a row from the others. Two rows with the same one are an error: older ones may repeat some.","required":true},
 				{"name":"rowTime","type":"(row: T) => number | string","description":"When a row was said: an ISO date or milliseconds. With it, each day has its name over its first one."},
-				{"name":"rows","type":"readonly T[]","required":true},
+				{"name":"rows","type":"readonly T[]","description":"The messages, the oldest one first.","required":true},
 				{"name":"timeZone","type":"string","description":"Where the days are told apart. Without it, where the browser is. Give each UIMessage the same one."}
 			],
 			"models": [
@@ -1100,7 +1104,7 @@
 				{"name":"waiting","description":"What waits, when it is not a few messages of a line or two.","params":[]}
 			],
 			"events": [
-				{"name":"more","params":[]}
+				{"name":"more","description":"The end is near: it is the time to ask for more.","params":[]}
 			]
 		},
 		"UIModal": {
@@ -1109,29 +1113,29 @@
 			"since": "1.8.0",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
 				{"name":"busy","type":"boolean","description":"It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so.","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"danger","type":"boolean","description":"With a `form` that does what cannot be undone: its button is red.","since":"5.0.0"},
-				{"name":"description","type":"string"},
-				{"name":"divide","type":"boolean","since":"5.0.0"},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
+				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
 				{"name":"form","type":"UIDialogForm<T>","description":"Of `useForm`. The card is then a form: it closes when it is saved, and is empty the next time.","since":"5.0.0"},
 				{"name":"id","type":"string","description":"To open and close it from a button: `command=\"show-modal\"` and `commandfor`.","since":"5.0.0"},
 				{"name":"load","type":"(signal: AbortSignal) => PromiseLike<T>","description":"What it needs before it opens. The page is blocked meanwhile, and the content comes in with everything in it. It fills in the `form`, and the content gets it too. The signal says that it was closed before the end.","since":"5.0.0"},
 				{"name":"size","type":"'lg' | 'md' | 'sm'","description":"How wide it is: `sm` for a question or a list of links, and `lg` for a table or two columns. A phone is always narrower."},
-				{"name":"submitLabel","type":"string","since":"5.0.0"},
-				{"name":"title","type":"string","required":true},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"submitLabel","type":"string","description":"What its button to send says: with `form`, the dialog has the actions of the form.","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title.","required":true},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","params":["data"]},
-				{"name":"footer","params":["data"]}
+				{"name":"default","description":"Its content.","params":["data"]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":["data"]}
 			],
 			"events": [
-				{"name":"closed","params":[],"since":"5.0.0"}
+				{"name":"closed","description":"It has gone away, with its animation finished.","params":[],"since":"5.0.0"}
 			]
 		},
 		"UINavList": {
@@ -1140,14 +1144,14 @@
 			"since": "5.0.0",
 			"notes": "The links of a site, one under another: in UISidebar, and in the drawer of UINavbar.",
 			"props": [
-				{"name":"groups","type":"readonly UINavGroup[]","required":true},
+				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title.","required":true},
 				{"name":"iconsOnly","type":"boolean","description":"Only the icons are seen, so UITooltip says the name of each one.","default":"false"},
-				{"name":"label","type":"string","required":true}
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true}
 			],
 			"models": [],
 			"snippets": [],
 			"events": [
-				{"name":"navigate","params":[]}
+				{"name":"navigate","description":"A link is chosen, to close what holds the list.","params":[]}
 			]
 		},
 		"UINavTabs": {
@@ -1156,7 +1160,7 @@
 			"since": "5.0.0",
 			"notes": "Tabs that are pages: each one has its address, its data and its title, and only the one in sight is loaded. It goes in the `+layout.meeko` of their folder, over its `<MeekoOutlet />`. For parts of one page, use UITabs.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"items","type":"readonly UILinkItem[]","description":"A page can also be under one of them, such as that of an order: the tab is then the closest one.","required":true},
 				{"name":"label","type":"string","description":"What they are of. Only a screen reader gets it.","required":true}
 			],
@@ -1173,16 +1177,16 @@
 			"notes": "The bar above a site: its name, its links and a few actions. Where the links do not fit, a button opens them in a drawer. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from one page to another.",
 			"props": [
 				{"name":"border","type":"'bottom' | 'none'","description":"`none` when there is little under it to tell it from, such as in the screens to sign in.","default":"'bottom'"},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"collapsible","type":"boolean","description":"The UISidebar beside it is `collapsible`, with the same `home`: its button is here. Where there is no sidebar, that of the menu takes its place.","default":"false"},
 				{"name":"compact","type":"boolean","description":"The links are always in the drawer, however wide it is.","default":"false"},
 				{"name":"divide","type":"boolean","description":"The lines of the drawer.","default":"true"},
 				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'"},
-				{"name":"items","type":"readonly (UINavGroup | UINavItem)[]","description":"Links, and groups of them with a title, which open as a menu.","default":"[]"},
+				{"name":"items","type":"readonly (UILinkItem | UINavGroup<UILinkItem>)[]","description":"Links, and groups of them with a title, which open as a menu.","default":"[]"},
 				{"name":"label","type":"string","description":"The name of its links for a screen reader, when there are others in the page. By default, that of the site."},
 				{"name":"sidebar","type":"boolean","description":"It is beside a UISidebar without its `bar`. Where that one is in sight, the name and the button of the menu are not repeated.","default":"false"},
 				{"name":"title","type":"string","description":"The name of the site: it goes to its home page.","required":true},
-				{"name":"variant","type":"UIVariant","default":"'page'"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'page'"},
 				{"name":"width","type":"'full' | 'page'","description":"`page` lines its name and its actions up with the text of a UIPage under it, and with a UIFooter.","default":"'full'"}
 			],
 			"models": [],
@@ -1201,21 +1205,21 @@
 			"notes": "A UIInput whose value is a number, or `null` when it is empty. It is written with a comma or with a point, and shown as in the language of the page. The wheel does not change it: it would do it without wanting, while the page scrolls.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"decimals","type":"number","description":"The ones it always shows, as in a price. By default, up to those of its step.","since":"5.0.0"},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<null | number>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
-				{"name":"max","type":"number"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
+				{"name":"max","type":"number","description":"The last value it admits."},
 				{"name":"min","type":"number","description":"With a negative one, a phone opens the whole keyboard: the numeric one does not have the sign."},
-				{"name":"name","type":"string","since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"step","type":"number","description":"How much each press adds.","default":"1"},
 				{"name":"unit","type":"string","description":"What it counts, such as `€` or `kg`.","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [
 				{"name":"model","type":"null | number"}
@@ -1231,14 +1235,14 @@
 			"attributes": true,
 			"props": [
 				{"name":"as","type":"'div' | 'main'","description":"`div` when it is shown inside of another page.","default":"'main'","since":"1.15.0"},
-				{"name":"class","type":"string"},
-				{"name":"id","type":"AttributeValueOf<\"main\", \"id\">","default":"'content'"},
-				{"name":"toc","type":"boolean","description":"Its sections with an `id`, at its side in a wide screen, with the one that is being read marked.","default":"false","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"id","type":"AttributeValueOf<\"main\", \"id\">","description":"The `id` of its element. Without it, it has one of its own.","default":"'content'"},
+				{"name":"toc","type":"boolean | readonly UITableOfContentsItem[]","description":"Its sections with an `id`, at its side in a wide screen, with the one that is being read marked. When its titles are not those of a UISection, such as in an article written in Markdown, the list of them.","default":"false","since":"5.0.0"},
 				{"name":"width","type":"'default' | 'full' | 'narrow'","description":"`narrow` for what is read or filled in from top to bottom, and `full` for a wide table or a board.","default":"'default'","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": []
 		},
@@ -1249,19 +1253,19 @@
 			"notes": "What a page is, and what can be done in it. With another level it is the title of one of its sections.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string"},
-				{"name":"headingLevel","type":"UIHeadingLevel","default":"1","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","default":"1","since":"5.0.0"},
 				{"name":"size","type":"'page' | 'section'","description":"How big the title is, when it is not what its level says.","since":"5.0.0"},
-				{"name":"title","type":"string","required":true},
+				{"name":"title","type":"string","description":"Its title.","required":true},
 				{"name":"titleId","type":"string","description":"To name with it what it is the title of, with `aria-labelledby`.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[]},
-				{"name":"breadcrumb","params":[]},
-				{"name":"mark","params":[],"since":"5.0.0"},
-				{"name":"tabs","params":[],"since":"5.0.0"}
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[]},
+				{"name":"breadcrumb","description":"Where the page is, over its title.","params":[]},
+				{"name":"mark","description":"What goes beside the title, such as a UIBadge.","params":[],"since":"5.0.0"},
+				{"name":"tabs","description":"The tabs of the page, below its title.","params":[],"since":"5.0.0"}
 			],
 			"events": []
 		},
@@ -1272,10 +1276,10 @@
 			"notes": "What is seen of a list, and the way to the rest. It does not cut the list: that is of whoever has it, or of UITable.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"label","type":"string","description":"Its name for a screen reader. With several in a page, say of what each one is."},
 				{"name":"pageHref","type":"(page: number) => string","description":"Where each page is, such as `href('/blog', { search: { page } })`: they are then links, and `model` only says which one it is.","since":"5.0.0"},
-				{"name":"pageSize","type":"number","default":"10","since":"1.10.0"},
+				{"name":"pageSize","type":"number","description":"How many rows a page has.","default":"10","since":"1.10.0"},
 				{"name":"total","type":"number","description":"Of the whole list, and not of the pages.","required":true}
 			],
 			"models": [
@@ -1291,18 +1295,18 @@
 			"notes": "A phone, with its country beside it. Its value is a single text, `+59171234567`: the country is that of the number, so it is not saved apart. What is pasted, or filled in by the browser, can bring another one.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"country","type":"CountryCode","description":"The one that it has while it is empty: that of most of those who fill it in."},
 				{"name":"description","type":"string","description":"The help under the control."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
-				{"name":"name","type":"string"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"only","type":"readonly CountryCode[]","description":"Only these countries in the list, in this order. The number can still be of another one: the schema decides."},
-				{"name":"variant","type":"UIVariant","default":"'default'"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'"}
 			],
 			"models": [
 				{"name":"model","type":"string"}
@@ -1320,26 +1324,26 @@
 				{"name":"align","type":"UIPopoverAlign","description":"The edge of the button it lines up with.","default":"'start'","since":"5.0.0"},
 				{"name":"as","type":"'div' | 'form'","description":"The tag, with the same parts inside: UIForm is a card that is a form.","since":"5.0.0"},
 				{"name":"blocking","type":"boolean","description":"The page behind neither scrolls nor takes clicks until it closes: for a menu, where you choose or leave.","default":"false","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string","since":"5.0.0"},
-				{"name":"divide","type":"boolean","since":"5.0.0"},
-				{"name":"headingLevel","type":"UIHeadingLevel","since":"5.0.0"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
+				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","since":"5.0.0"},
 				{"name":"id","type":"string","description":"The button that opens it says it in `popovertarget`, and is the one it stays next to.","required":true,"since":"5.0.0"},
 				{"name":"locked","type":"boolean","description":"Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves.","since":"5.0.0"},
 				{"name":"side","type":"UIPopoverSide","description":"The side of the button it is on, if it fits.","default":"'bottom'","since":"5.0.0"},
-				{"name":"title","type":"string","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"boolean"}
 			],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"footer","params":[],"since":"5.0.0"}
+				{"name":"default","description":"Its content.","params":[]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":[],"since":"5.0.0"}
 			],
 			"events": [
-				{"name":"opening","params":[],"since":"5.0.0"}
+				{"name":"opening","description":"It is about to be seen: it is the time to load what it needs.","params":[],"since":"5.0.0"}
 			]
 		},
 		"UIProgress": {
@@ -1348,12 +1352,12 @@
 			"since": "1.16.0",
 			"notes": "How far along something that takes time is. It is the native <progress>, which without a value says that it is not known. It does not announce each change: who shows it says once how it ended.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"Under the bar. With `status=\"danger\"` it is what went wrong.","since":"5.0.0"},
 				{"name":"format","type":"(value: number, max: number) => string","description":"What it says at the end, also to a screen reader. By default, the percentage.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a table, where the row already says it.","default":"false","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name.","required":true},
-				{"name":"max","type":"number","default":"100"},
+				{"name":"max","type":"number","description":"The last value it admits.","default":"100"},
 				{"name":"status","type":"UIStatus","description":"The color of the bar. Without it, that of the text.","since":"5.0.0"},
 				{"name":"value","type":"number","description":"Without one, how much is left is not known."}
 			],
@@ -1368,14 +1372,14 @@
 			"notes": "A long text written as plain HTML: an article, some terms, what an assistant answers. It takes no string of HTML: who has one paints it with `html` in a <div> inside, once it is sanitized. What has a class, such as another component, is left as it is.",
 			"attributes": true,
 			"props": [
-				{"name":"as","type":"'article' | 'div' | 'section'","default":"'div'"},
-				{"name":"class","type":"string"},
+				{"name":"as","type":"'article' | 'div' | 'section'","description":"The tag.","default":"'div'"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"size","type":"'md' | 'sm'","description":"`sm` for a chat or a panel.","default":"'md'","since":"5.0.0"},
 				{"name":"wide","type":"boolean","description":"All the width there is, and not only what is comfortable to read.","default":"false","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]}
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": []
 		},
@@ -1385,16 +1389,16 @@
 			"since": "1.8.0",
 			"notes": "All its options in sight, to choose one. They are those of the browser, with its keyboard: Tab goes in and out, and the arrows choose.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"2.1.0"},
-				{"name":"disabled","type":"boolean","since":"5.0.0"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"2.1.0"},
 				{"name":"field","type":"FormField<UIChosen<T>>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`.","since":"1.15.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
-				{"name":"name","type":"string"},
-				{"name":"options","type":"readonly UIDescribedOption<T>[]","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"options","type":"readonly UIDescribedOption<T>[]","description":"What there is to choose from.","required":true},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
 				{"name":"row","type":"boolean","description":"One beside the other, for a few short ones.","since":"5.0.0"}
 			],
@@ -1415,12 +1419,12 @@
 				{"name":"name","type":"string","description":"Which one it is, for a screen reader.","required":true},
 				{"name":"place","type":"number","description":"Its place among all of them, from 0.","required":true},
 				{"name":"reason","type":"string","description":"Why it cannot be moved now."},
-				{"name":"unavailable","type":"boolean"}
+				{"name":"unavailable","type":"boolean","description":"It cannot be moved now, but keeps the focus."}
 			],
 			"models": [],
 			"snippets": [],
 			"events": [
-				{"name":"move","params":["to"]}
+				{"name":"move","description":"It is moved to another place, from zero.","params":["to"]}
 			]
 		},
 		"UISearchInput": {
@@ -1430,17 +1434,17 @@
 			"notes": "A UIInput to search, with its icon and what empties it. In a phone, Enter says that it searches.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"loading","type":"boolean","description":"It is looking for it: the ring takes the place of the icon.","default":"false"},
-				{"name":"name","type":"string"},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [
 				{"name":"model","type":"string"}
@@ -1455,16 +1459,16 @@
 			"notes": "A part of a page. With an `id` it has its own address, `/page#id`, and the way to copy it is beside its title.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
-				{"name":"description","type":"string","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
 				{"name":"headingLevel","type":"UIHeadingLevel","description":"One more than that of what it is in.","default":"2","since":"5.0.0"},
 				{"name":"id","type":"string","description":"What comes after the `#`. Once it is shared, another one breaks those links.","since":"5.0.0"},
-				{"name":"title","type":"string","required":true,"since":"5.0.0"}
+				{"name":"title","type":"string","description":"Its title.","required":true,"since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"actions","params":[],"since":"5.0.0"},
-				{"name":"default","params":[]}
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[],"since":"5.0.0"},
+				{"name":"default","description":"Its content.","params":[]}
 			],
 			"events": []
 		},
@@ -1474,17 +1478,17 @@
 			"since": "1.10.0",
 			"notes": "A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the browser, with its keyboard: Tab goes in and out, and the arrows choose.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
-				{"name":"disabled","type":"boolean","since":"5.0.0"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<T>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`.","since":"1.15.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true},
-				{"name":"name","type":"string"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"onlyIcons","type":"boolean","description":"What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip.","since":"5.0.0"},
-				{"name":"options","type":"readonly UIOption<T>[]","required":true},
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."}
 			],
 			"models": [
@@ -1501,34 +1505,34 @@
 			"since": "1.8.0",
 			"notes": "A box like that of UIInput that opens a list: a popover with the keyboard of a menu.",
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearable","type":"boolean","description":"With something chosen, a button takes it away, as Delete does.","default":"false"},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
-				{"name":"disabled","type":"boolean"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<UIChoice<T, M>>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"multiple","type":"M","description":"Several options: its value is a list, and the popover stays open while they are chosen."},
-				{"name":"name","type":"string"},
-				{"name":"options","type":"readonly UIOption<T>[]","required":true},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true},
 				{"name":"placeholder","type":"string","description":"What it says until something is chosen, while its value is `''`, `null` or an empty list.","default":"''"},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"1.16.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"1.16.0"}
 			],
 			"models": [
 				{"name":"model","type":"UIChoice<T, M>"}
 			],
 			"snippets": [
 				{"name":"chosen","description":"What the box says of the chosen one, when it is not the same as in the list. Of several, it says their labels.","params":["option"],"since":"5.0.0"},
-				{"name":"icon","params":[],"since":"5.0.0"},
+				{"name":"icon","description":"Its icon, before the text.","params":[],"since":"5.0.0"},
 				{"name":"list","description":"What opens, in place of the list: UICombobox adds a search. `id` is that of its root, and `pinned` those that go first.","params":["list"],"since":"5.0.0"},
 				{"name":"option","description":"An option, in the list and in the box, when it is more than its label.","params":["option"]}
 			],
 			"events": [
-				{"name":"opening","params":[],"since":"5.0.0"}
+				{"name":"opening","description":"It is about to be seen: it is the time to load what it needs.","params":[],"since":"5.0.0"}
 			]
 		},
 		"UISidebar": {
@@ -1538,17 +1542,17 @@
 			"notes": "The links of a site on the left of the page and, where there is no room, a UINavbar that opens them in a drawer.",
 			"props": [
 				{"name":"bar","type":"boolean","description":"Without it, a UINavbar with `sidebar` takes its place: it is the one with the links where there is no room.","default":"true"},
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"collapsible","type":"boolean","description":"With a button that leaves only the icons, and remembers it: at its foot or, without its `bar`, in the UINavbar beside it, which also has to be `collapsible`. Each link needs its `icon`, and the site its logo; the footer, something as narrow as a button. Only one in a page.","default":"false"},
 				{"name":"divide","type":"boolean","description":"Its lines say that the links go on under its header and its footer.","default":"true","since":"5.0.0"},
-				{"name":"groups","type":"readonly UINavGroup[]","required":true},
+				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title.","required":true},
 				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'","since":"5.0.0"},
 				{"name":"title","type":"string","description":"The name of the site: it goes to its home page.","required":true},
-				{"name":"variant","type":"UIVariant","default":"'page'","since":"5.0.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'page'","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"footer","params":[]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":[]},
 				{"name":"icon","description":"The logo, before the name.","params":[]}
 			],
 			"events": []
@@ -1560,11 +1564,11 @@
 			"notes": "The place of what is still to come. It goes inside the element that the text will have, so it is as tall as its line and nothing moves when it comes. A screen reader skips it: who shows it says once that it is loading, and not each piece.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"height","type":"string","description":"For what is not a text: `var(--size-control)` is as tall as a button.","since":"5.0.0"},
 				{"name":"lines","type":"number","description":"A paragraph: the last line is shorter, as in a real one.","default":"1"},
 				{"name":"rounded","type":"boolean","description":"A circle with the same width and height, and a pill with any other.","default":"false","since":"5.0.0"},
-				{"name":"width","type":"string","since":"5.0.0"}
+				{"name":"width","type":"string","description":"How wide it is, as in CSS.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [],
@@ -1576,20 +1580,20 @@
 			"since": "1.8.0",
 			"notes": "A number that is chosen by eye, or two of them. They are those of the browser, with its keyboard and its touch. For an exact one, UINumberInput.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
-				{"name":"disabled","type":"boolean","since":"5.0.0"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<UISliderValue<R>>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`.","since":"1.15.0"},
 				{"name":"format","type":"(value: number) => string","description":"How a value is said, also to a screen reader: `20 €`. By default, the number.","since":"5.0.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true},
-				{"name":"max","type":"number","default":"100","since":"5.0.0"},
-				{"name":"min","type":"number","default":"0","since":"5.0.0"},
-				{"name":"name","type":"string","since":"5.0.0"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"max","type":"number","description":"The last value it admits.","default":"100","since":"5.0.0"},
+				{"name":"min","type":"number","description":"The first value it admits.","default":"0","since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"range","type":"R","description":"From one to another: its value is a pair.","since":"5.0.0"},
-				{"name":"step","type":"number","default":"1","since":"5.0.0"}
+				{"name":"step","type":"number","description":"How much it changes each time.","default":"1","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"UISliderValue<R>"}
@@ -1604,13 +1608,13 @@
 			"notes": "How something goes, as tall as a line of text: in a cell, beside a figure. To read its values there is UIChart.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
-				{"name":"height","type":"string","default":"'1lh'","since":"5.0.0"},
-				{"name":"label","type":"string","description":"What it says, for a screen reader: «Ventas: de 12 a 30 en una semana».","required":true},
-				{"name":"status","type":"UIStatus","default":"'neutral'","since":"5.0.0"},
-				{"name":"type","type":"'bar' | 'line'","default":"'line'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"height","type":"string","description":"How tall it is, as in CSS. By default, a line of text.","default":"'1lh'","since":"5.0.0"},
+				{"name":"label","type":"string","description":"What it says, for a screen reader: “Sales: from 12 to 30 in a week”.","required":true},
+				{"name":"status","type":"UIStatus","description":"The color it is drawn with.","default":"'neutral'","since":"5.0.0"},
+				{"name":"type","type":"'bar' | 'line'","description":"How it is drawn.","default":"'line'","since":"5.0.0"},
 				{"name":"values","type":"readonly (null | number)[]","description":"From the oldest one to the last one, which is marked. `null` when it is missing, and it is as tall without any.","required":true},
-				{"name":"width","type":"string","default":"'5rem'","since":"5.0.0"}
+				{"name":"width","type":"string","description":"How wide it is, as in CSS.","default":"'5rem'","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [],
@@ -1623,9 +1627,9 @@
 			"notes": "The ring of what is busy, on its own. It has no surface: over a page that is dark, it goes in a card.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"label","type":"string","description":"What a screen reader says."},
-				{"name":"size","type":"'lg' | 'md' | 'sm'","default":"'md'"}
+				{"name":"size","type":"'lg' | 'md' | 'sm'","description":"How big it is.","default":"'md'"}
 			],
 			"models": [],
 			"snippets": [],
@@ -1637,12 +1641,12 @@
 			"since": "1.16.0",
 			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"fixed","type":"boolean","description":"A line that cannot be moved.","default":"false","since":"5.0.0"},
 				{"name":"height","type":"string","description":"Any length of CSS; `100%` fills its owner. By default, 24rem, or all of the pane it is in.","since":"5.0.0"},
 				{"name":"label","type":"string","description":"What a screen reader calls the bar.","since":"5.0.0"},
 				{"name":"max","type":"number","description":"The most and the least that the first pane takes, in percent.","default":"80","since":"5.0.0"},
-				{"name":"min","type":"number","default":"20","since":"5.0.0"},
+				{"name":"min","type":"number","description":"The first value it admits.","default":"20","since":"5.0.0"},
 				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"`horizontal` is one beside the other; `vertical`, one over the other.","default":"'horizontal'","since":"5.0.0"},
 				{"name":"storageKey","type":"string","description":"It remembers its size with this name, one for each place.","since":"5.0.0"}
 			],
@@ -1651,8 +1655,8 @@
 				{"name":"model:pane","type":"UIPane","since":"5.0.0"}
 			],
 			"snippets": [
-				{"name":"end","params":[],"since":"5.0.0"},
-				{"name":"start","params":[],"since":"5.0.0"}
+				{"name":"end","description":"The second pane.","params":[],"since":"5.0.0"},
+				{"name":"start","description":"The first pane.","params":[],"since":"5.0.0"}
 			],
 			"events": []
 		},
@@ -1664,17 +1668,17 @@
 			"attributes": true,
 			"props": [
 				{"name":"better","type":"'higher' | 'lower'","description":"What is good news, which gives the change its color: with fewer mistakes, `lower`.","default":"'higher'","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"What it is compared with, or of when it is.","since":"5.0.0"},
 				{"name":"format","type":"(value: number) => string","description":"Its text, when it is not only the number: with its currency, its unit.","since":"5.0.0"},
 				{"name":"href","type":"string","description":"Where it is explained. The whole card is pressed.","since":"1.10.0"},
-				{"name":"label","type":"string","required":true},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"loading","type":"boolean","description":"Without a value, there is another one in its place; with it, it stays until the new one comes.","default":"false","since":"5.0.0"},
 				{"name":"previous","type":"null | number","description":"What it was before, and the change is worked out from it. `null` when there is nothing to compare with.","since":"5.0.0"},
 				{"name":"trend","type":"readonly (null | number)[]","description":"How it got here, from the oldest value to the last one. While they come, an empty list keeps their place.","since":"1.10.0"},
-				{"name":"value","type":"null | number"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"value","type":"null | number","description":"The figure. Without one, a dash."},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [],
@@ -1687,12 +1691,12 @@
 			"notes": "The steps of something that goes in order, and where it is. In a row, a narrow place only shows the name of the current one.",
 			"attributes": true,
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"done","type":"number","description":"How many are done, when somebody can go back to one of them. By default, those before the current one.","since":"5.0.0"},
-				{"name":"items","type":"readonly UIStep[]","required":true},
+				{"name":"items","type":"readonly UIStep[]","description":"The steps, in order.","required":true},
 				{"name":"label","type":"string","description":"What they are of. Only a screen reader gets it.","required":true,"since":"5.0.0"},
 				{"name":"loading","type":"boolean","description":"The current one is being done now.","default":"false","since":"5.0.0"},
-				{"name":"orientation","type":"'horizontal' | 'vertical'","default":"'horizontal'"},
+				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"One beside another, or one under another.","default":"'horizontal'"},
 				{"name":"pressable","type":"boolean","description":"Those already done can be pressed, to go back to them.","default":"false","since":"5.0.0"},
 				{"name":"status","type":"UIStatus","description":"The color of the current one, such as `danger` if it went wrong. What happened goes in its description.","since":"5.0.0"}
 			],
@@ -1710,13 +1714,13 @@
 			"since": "5.0.0",
 			"notes": "An option of UIMenu that opens another menu at its side. One level is enough: a second one is hard to use.",
 			"props": [
-				{"name":"disabled","type":"boolean"},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"label","type":"string","description":"The text of the option, and what a screen reader calls its menu.","required":true}
 			],
 			"models": [],
 			"snippets": [
-				{"name":"default","params":[]},
-				{"name":"icon","params":[]}
+				{"name":"default","description":"Its content.","params":[]},
+				{"name":"icon","description":"Its icon, before the text.","params":[]}
 			],
 			"events": []
 		},
@@ -1728,15 +1732,15 @@
 			"attributes": true,
 			"props": [
 				{"name":"autoMore","type":"boolean","description":"They are also asked for on coming to the last row, without pressing.","default":"false","since":"5.0.0"},
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
-				{"name":"columns","type":"readonly UITableColumn<T>[]","required":true},
-				{"name":"description","type":"string","since":"5.0.0"},
-				{"name":"descriptionId","type":"string","since":"5.0.0"},
-				{"name":"divide","type":"boolean","since":"5.0.0"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"columns","type":"readonly UITableColumn<T>[]","description":"What each column shows, and how.","required":true},
+				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
+				{"name":"descriptionId","type":"string","description":"The `id` of its description, to name it from another element.","since":"5.0.0"},
+				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
 				{"name":"emptyText","type":"string","description":"What it says without rows. With something to do about it, use the `empty` snippet."},
 				{"name":"hasMore","type":"boolean","description":"There are more rows than those given: a button in the footer emits `more`, and whoever has them adds them to `rows`. In place of pages, and with `manual` if it can be sorted: here only the ones there are would be.","default":"false","since":"5.0.0"},
-				{"name":"headingLevel","type":"UIHeadingLevel","since":"5.0.0"},
+				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name for a screen reader, when there is no `title`."},
 				{"name":"loading","type":"boolean","description":"Without rows, there are others in their place; with them, they stay until the new ones come.","default":"false","since":"5.0.0"},
 				{"name":"loadingMore","type":"boolean","description":"They are on their way. The ones there are can still be used.","default":"false","since":"5.0.0"},
@@ -1745,12 +1749,12 @@
 				{"name":"pageSize","type":"number","description":"By pages, with this many rows in each one. It cuts them once they are sorted: done before, only a page would be.","since":"5.0.0"},
 				{"name":"reorderable","type":"boolean","description":"The rows can be dragged, or moved with a menu and with the arrows. It emits `reorder` with all of them: whoever gives them keeps the new order. Not while a column sorts them, nor with `manual` and pages: the others are not here.","default":"false","since":"5.0.0"},
 				{"name":"rowKey","type":"Extract<keyof T, string>","description":"The property that tells a row from the others.","required":true},
-				{"name":"rows","type":"readonly T[]","required":true},
+				{"name":"rows","type":"readonly T[]","description":"What each row is of.","required":true},
 				{"name":"selectable","type":"((row: T) => boolean) | boolean","description":"With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`.","default":"false","since":"5.0.0"},
-				{"name":"title","type":"string","since":"5.0.0"},
-				{"name":"titleId","type":"string","since":"5.0.0"},
+				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
+				{"name":"titleId","type":"string","description":"The `id` of its title, to name something else with it.","since":"5.0.0"},
 				{"name":"total","type":"number","description":"How many rows there are in all, with those that are not here: those of other pages, with `manual`, or those still to be asked for.","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","since":"5.0.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model:sort","type":"null | UITableSort<T>","since":"5.0.0"},
@@ -1758,17 +1762,17 @@
 				{"name":"model:selected","type":"readonly string[]","since":"5.0.0"}
 			],
 			"snippets": [
-				{"name":"actions","params":[],"since":"5.0.0"},
+				{"name":"actions","description":"Its buttons, at the end of its title.","params":[],"since":"5.0.0"},
 				{"name":"empty","description":"Without rows, in place of `emptyText`: a UIEmpty that says why, and what to do about it.","params":[]},
-				{"name":"footer","params":[]},
-				{"name":"header","params":[]},
+				{"name":"footer","description":"What closes it: its buttons or a note.","params":[]},
+				{"name":"header","description":"Its own header, in place of the title and the description.","params":[]},
 				{"name":"headerStart","description":"Over `rowStart`.","params":[],"since":"1.15.0"},
 				{"name":"rowEnd","description":"After the columns, such as what can be done with the row.","params":["row"],"since":"1.15.0"},
 				{"name":"rowStart","description":"Before the columns, such as a photo. To choose rows there is `selectable`.","params":["row"],"since":"1.15.0"}
 			],
 			"events": [
-				{"name":"more","params":[],"since":"5.0.0"},
-				{"name":"reorder","params":["rows"],"since":"5.0.0"}
+				{"name":"more","description":"The end is near: it is the time to ask for more.","params":[],"since":"5.0.0"},
+				{"name":"reorder","description":"The order changes, with the whole list in the new one.","params":["rows"],"since":"5.0.0"}
 			]
 		},
 		"UITableOfContents": {
@@ -1778,7 +1782,7 @@
 			"notes": "The parts of a page, with the one that is being read marked. UIPage has it with `toc`; on its own, it is for an article.",
 			"props": [
 				{"name":"items","type":"readonly UITableOfContentsItem[]","description":"In the order of the page, each one with the `id` of its title or its section.","required":true,"since":"5.0.0"},
-				{"name":"label","type":"string","since":"5.0.0"}
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","since":"5.0.0"}
 			],
 			"models": [],
 			"snippets": [],
@@ -1790,15 +1794,15 @@
 			"since": "1.8.0",
 			"notes": "Parts of the same thing, of which only one is in sight. If each one is a page, use UINavTabs.",
 			"props": [
-				{"name":"class","type":"string"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"label","type":"string","description":"What they are of. Only a screen reader gets it.","required":true},
-				{"name":"options","type":"readonly UIOption<T>[]","required":true,"since":"5.0.0"}
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true,"since":"5.0.0"}
 			],
 			"models": [
 				{"name":"model","type":"T"}
 			],
 			"snippets": [
-				{"name":"panel","params":["option"]},
+				{"name":"panel","description":"What each option shows.","params":["option"]},
 				{"name":"tab","description":"What a tab shows in place of its label, such as an icon or a count beside it.","params":["option"]}
 			],
 			"events": []
@@ -1810,19 +1814,19 @@
 			"notes": "It grows with what you write, only with CSS. Any attribute of <textarea> works as is: `maxlength`, `placeholder`…",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'all'","since":"5.0.0"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"counter","type":"number","description":"How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it.","since":"5.0.0"},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves.","since":"5.0.0"},
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`.","since":"1.15.0"},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it.","since":"5.0.0"},
-				{"name":"id","type":"string","since":"5.0.0"},
-				{"name":"label","type":"string","required":true,"since":"5.0.0"},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own.","since":"5.0.0"},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true,"since":"5.0.0"},
 				{"name":"maxRows","type":"number","description":"The lines it grows up to; from there on it scrolls. The same as `rows`, it does not grow.","default":"12","since":"2.0.0"},
-				{"name":"name","type":"string","since":"5.0.0"},
+				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"rows","type":"number","description":"The lines it has when it is empty.","default":"3","since":"5.0.0"},
-				{"name":"variant","type":"UIVariant","default":"'default'","since":"1.12.0"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"1.12.0"}
 			],
 			"models": [
 				{"name":"model","type":"string"}
@@ -1837,15 +1841,15 @@
 			"notes": "Without a text it is only the icon of the theme you go to, with its name in the tooltip.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder","default":"'none'"},
-				{"name":"class","type":"string"},
-				{"name":"disabled","type":"boolean"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'none'"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"label","type":"string","description":"Its name when it only shows the icon."},
 				{"name":"rounded","type":"boolean","description":"A circle when it only shows an icon, and with a text a pill.","default":"true"},
 				{"name":"size","type":"'md' | 'sm'","description":"`sm` for a small surface, such as a notice: drawn smaller, but as big to press as any other."},
 				{"name":"tooltip","type":"string","description":"What it does, when its text or its icon is not enough. It cannot be the only place that says it."},
 				{"name":"unavailable","type":"boolean","description":"As `disabled`, but it keeps the focus: for what stops working while it is being pressed."},
-				{"name":"variant","type":"UIVariant","default":"'ghost'"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'ghost'"}
 			],
 			"models": [],
 			"snippets": [
@@ -1860,21 +1864,21 @@
 			"notes": "An hour, `09:30`, that is written in any way or chosen from a list.",
 			"attributes": true,
 			"props": [
-				{"name":"border","type":"UIDataBorder"},
-				{"name":"class","type":"string"},
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"clearLabel","type":"string","description":"The name of that button."},
 				{"name":"clearable","type":"boolean","description":"With something written, a button empties it."},
 				{"name":"description","type":"string","description":"The help under the control."},
 				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
 				{"name":"field","type":"FormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
 				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
-				{"name":"id","type":"string"},
-				{"name":"label","type":"string","required":true},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"max","type":"string","description":"`20:00`: the last one."},
-				{"name":"min","type":"string"},
-				{"name":"name","type":"string"},
+				{"name":"min","type":"string","description":"The first value it admits."},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"step","type":"number","description":"The minutes between those of the list. Any other can still be written.","default":"30"},
-				{"name":"variant","type":"UIVariant"}
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
 			],
 			"models": [
 				{"name":"model","type":"string"}

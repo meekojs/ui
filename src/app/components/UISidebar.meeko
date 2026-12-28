@@ -4,7 +4,7 @@
 	import { computed, effect, onMounted, untrack } from '@meekojs/meeko'
 	import { useHead } from '@meekojs/meeko/framework'
 
-	import type { UINavGroup, UIVariant } from '../types/ui'
+	import type { UILinkItem, UINavGroup, UIVariant } from '../types/ui'
 
 	import { useSidebar } from '../composables/useSidebar'
 	import * as UIBrand from './internal/UIBrand.meeko'
@@ -24,7 +24,8 @@
 		collapsible?: boolean
 		/** Its lines say that the links go on under its header and its footer. */
 		divide?: boolean
-		groups: readonly UINavGroup[]
+		/** The links, in groups with an optional title. */
+		groups: readonly UINavGroup<UILinkItem>[]
 		/** Where its name goes. */
 		home?: StaticRouteId
 		/** The name of the site: it goes to its home page. */

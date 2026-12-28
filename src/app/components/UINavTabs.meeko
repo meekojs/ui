@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { computed } from '@meekojs/meeko'
-	import { useRoute } from '@meekojs/meeko/framework'
 
 	import type { UILinkItem } from '../types/ui'
 
-	import { addressOf, currentAddress, isSamePage } from '../utils/links'
-	import * as UIButton from './UIButton.meeko'
+	import { useLinks } from '../composables/useLinks'
+	import { keyOfLink } from '../utils/links'
+	import * as UINavLink from './internal/UINavLink.meeko'
 	// Tabs that are pages: each one has its address, its data and its title, and only the one in sight is loaded. It goes in
 	// the `+layout.meeko` of their folder, over its `<MeekoOutlet />`. For parts of one page, use UITabs.
 	const {
@@ -25,21 +25,9 @@
 		tab?: [item: UILinkItem]
 	}>()
 
-	const route = useRoute()
+	const links = useLinks()
 
-	const tabs = computed(() => items.map((item) => ({ address: addressOf(item), item })))
-
-	const current = computed(() =>
-		currentAddress(
-			tabs.value.map(({ address }) => address),
-			route.path.value,
-		),
-	)
-
-	const markOf = (address: string) => {
-		if (address !== current.value) return
-		return isSamePage(address, route.path.value) ? 'page' : 'true'
-	}
+	const current = computed(() => links.closest(items))
 </script>
 
 <template>
@@ -48,23 +36,22 @@
 		bind:class="['ui-tabs-list', ownClass]"
 		bind:aria-label="label"
 	>
-		<UIButton
-			each:of="tabs.value"
-			each:as="tab"
-			each:key="tab.address"
-			border="none"
-			variant="ghost"
-			bind:aria-current="markOf(tab.address)"
-			bind:href="tab.address"
+		<UINavLink
+			each:of="items"
+			each:as="item"
+			each:key="keyOfLink(item)"
+			class="ui-button"
+			data-border="none"
+			data-variant="ghost"
+			bind:current="item === current.value"
+			bind:link="item"
 		>
-			<snippet name="default">
-				<render
-					if="snippets.tab"
-					snippet="snippets.tab"
-					args="tab.item"
-				/>
-				<template else>{tab.item.label}</template>
-			</snippet>
-		</UIButton>
+			<render
+				if="snippets.tab"
+				snippet="snippets.tab"
+				args="item"
+			/>
+			<template else>{item.label}</template>
+		</UINavLink>
 	</nav>
 </template>

@@ -15,7 +15,10 @@ export interface UIBreadcrumbItem {
 }
 
 /** One of `UICommandPalette`: it goes to a page, or does something. */
-export type UICommand = Omit<UIDescribedOption, 'value'> & ({ run: () => void; to?: never } | { run?: never; to: StaticRouteId })
+export type UICommand = Omit<UIDescribedOption, 'value'> & ({ href: string; run?: never; to?: never } | { href?: never; run: () => void; to?: never } | { href?: never; run?: never; to: StaticRouteId })
+
+/** What `UICommandPalette` asks a server. The signal says that the answer is of no use any more. */
+export type UICommandSearch = (query: string, signal: AbortSignal) => PromiseLike<readonly UICommand[] | { more?: boolean; options: readonly UICommand[] }>
 
 /** What `useConfirm` asks. */
 export interface UIConfirmOptions {
@@ -109,8 +112,8 @@ export interface UIDescription<K extends string = string> {
 	value?: null | number | string | undefined
 }
 
-/** One of `UIFooter` and `UINavTabs`: a page of the app, or any address, such as that of a route with `params`. */
-export type UILinkItem = UINavItem | { href: string; label: string; to?: never }
+/** A page of the app, or any address: that of a route with `params`, or of another site. */
+export type UILinkItem = (Omit<UINavItem, 'href' | 'to'> & { href: string; to?: never }) | UINavItem
 
 export interface UIFooterGroup {
 	items: readonly UILinkItem[]
@@ -138,8 +141,9 @@ export interface UIOption<T extends UIOptionValue = string> {
 	value: T
 }
 
-export interface UINavGroup {
-	items: readonly UINavItem[]
+/** With `UILinkItem`, its links can also be any address. */
+export interface UINavGroup<T extends UILinkItem = UINavItem> {
+	items: readonly T[]
 	title?: string
 }
 
@@ -149,6 +153,9 @@ export type UIPopoverAlign = 'center' | 'end' | 'start'
 export type UIPopoverSide = 'bottom' | 'left' | 'right' | 'top'
 
 export interface UINavItem {
+	/** Something short at its end, in a UISidebar and in the drawer: `Nuevo`, or how many there are. */
+	badge?: string
+	href?: never
 	/** For a UISidebar and its drawer. Its name goes also in `icon.include` of `meeko.config.ts`, because it is not written in a template. */
 	icon?: IconName
 	label: string

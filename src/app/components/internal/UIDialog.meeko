@@ -54,6 +54,7 @@
 			load?: (signal: AbortSignal) => PromiseLike<T>
 			/** How wide it is: `sm` for a question or a list of links, and `lg` for a table or two columns. A phone is always narrower. */
 			size?: 'lg' | 'md' | 'sm'
+			/** What its button to send says: with `form`, the dialog has the actions of the form. */
 			submitLabel?: string
 			title: string
 		}

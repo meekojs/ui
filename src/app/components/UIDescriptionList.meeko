@@ -30,6 +30,7 @@
 			columns?: 1 | 2 | 3 | 4
 			/** A line between them, when they are one under another. */
 			divide?: boolean
+			/** Each fact: its name and its value. */
 			items: readonly UIDescription<K>[]
 			/** What has no value yet is still to come. Its name is already there, so nothing moves. */
 			loading?: boolean

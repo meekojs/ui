@@ -1,5 +1,5 @@
 {
-	"version": "5.0.0",
+	"version": "5.1.0",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],
@@ -55,7 +55,8 @@
 		} },
 		"UIButton": { "since": "1.8.0", "props": {
 			"1.8.0": ["disabled","download","href","label","loading","rel","size","target","type","variant"],
-			"5.0.0": ["border","danger","rounded","tooltip","unavailable"]
+			"5.0.0": ["border","danger","rounded","tooltip","unavailable"],
+			"5.1.0": ["hreflang"]
 		}, "members": {
 			"1.8.0": ["on:click","snippet:default"]
 		} },
@@ -111,7 +112,8 @@
 		} },
 		"UICommandPalette": { "since": "1.8.0", "props": {
 			"1.8.0": ["label","shortcut","trigger"],
-			"5.0.0": ["commands"]
+			"5.0.0": ["commands"],
+			"5.1.0": ["minLength","search"]
 		}, "members": {
 			"1.8.0": ["model"],
 			"5.0.0": ["snippet:option"]
@@ -243,7 +245,8 @@
 			"1.10.0": ["model","snippet:default"]
 		} },
 		"UIMenuItem": { "since": "5.0.0", "props": {
-			"5.0.0": ["danger","disabled","download","href","rel","size","target","to","tooltip","unavailable"]
+			"5.0.0": ["danger","disabled","download","href","rel","size","target","to","tooltip","unavailable"],
+			"5.1.0": ["hreflang"]
 		}, "members": {
 			"5.0.0": ["on:click","snippet:default"]
 		} },

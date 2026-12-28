@@ -17,7 +17,7 @@
 		variant = 'ghost',
 		...rest
 	} = defineProps<
-		Omit<UIButtonProps, 'danger' | 'download' | 'href' | 'label' | 'loading' | 'rel' | 'target' | 'type'> & {
+		Omit<UIButtonProps, 'danger' | 'download' | 'href' | 'hreflang' | 'label' | 'loading' | 'rel' | 'target' | 'type'> & {
 			/** Its name when it only shows the icon. */
 			label?: string
 		}

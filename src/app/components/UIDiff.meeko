@@ -29,7 +29,9 @@
 		...rest
 	} = defineProps<
 		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'locked' | 'scroll' | 'titleId'> & {
+			/** The text as it is now. */
 			after: string
+			/** The text as it was. */
 			before: string
 			class?: string
 			/** How many equal lines are seen around each change. */
@@ -38,7 +40,9 @@
 			emptyText?: string
 			/** Its name when it has no title. */
 			label?: string
+			/** With the number of each line. */
 			numbers?: boolean
+			/** One column, or the two texts side by side. */
 			view?: UIDiffView
 			/** Long lines go on below instead of scrolling, for prose. In two columns they always do. */
 			wrap?: boolean

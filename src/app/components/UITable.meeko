@@ -53,6 +53,7 @@
 		Omit<UICardProps, 'as' | 'locked' | 'scroll'> & {
 			/** They are also asked for on coming to the last row, without pressing. */
 			autoMore?: boolean
+			/** What each column shows, and how. */
 			columns: readonly UITableColumn<T>[]
 			/** What it says without rows. With something to do about it, use the `empty` snippet. */
 			emptyText?: string
@@ -77,6 +78,7 @@
 			reorderable?: boolean
 			/** The property that tells a row from the others. */
 			rowKey: Extract<keyof T, string>
+			/** What each row is of. */
 			rows: readonly T[]
 			/** With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`. */
 			selectable?: ((row: T) => boolean) | boolean

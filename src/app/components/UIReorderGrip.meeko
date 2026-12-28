@@ -20,6 +20,7 @@
 		place: number
 		/** Why it cannot be moved now. */
 		reason?: string | undefined
+		/** It cannot be moved now, but keeps the focus. */
 		unavailable?: boolean | undefined
 	}>()
 

@@ -1,5 +1,19 @@
 # Cambios de Meeko UI
 
+## 5.1.0 — 2026-12-28
+
+- **Los menús admiten cualquier dirección.** Un enlace de `UISidebar`, `UINavbar`, `UINavList` o `UIMenuItem` puede llevar `href` en lugar de `to`: para una ruta con parámetros, unos enlaces que salen de unos datos u otra web. Se marca igual que los demás. El tipo de un grupo con ellos es `UINavGroup<UILinkItem>`.
+- **`UICommandPalette` busca en el servidor** con `search`: espera a la última letra, cancela lo que ya no sirve y deja reintentar. `commands` es entonces lo que se ve antes de escribir. Un comando también puede llevar `href`.
+- **`UIFooter` y `UINavTabs` respetan el idioma de la página.** Con `@meekojs/i18n`, sus enlaces con `to` volvían al idioma por defecto.
+- **Un enlace del menú lleva una marca** con `badge`: que es nuevo, o cuántos hay.
+- **`UIPage` recibe el índice en `toc`,** cuando los títulos no son de una `UISection`, como en un artículo de Markdown.
+- **`UIButton` con `href` admite `hreflang`.**
+- **Cada prop, evento y snippet dice qué es** en `api.json`, de donde sale la referencia de la web. Antes faltaba la mitad.
+- **`UITableOfContents` parte las palabras que no caben,** como el nombre de un paquete, en lugar de cortarlas.
+- **Los botones que no caben junto al título de una tarjeta o un aviso bajan de línea.** Antes el título se partía en mitad de una palabra.
+- **El título largo de una `UISection` no deja un hueco debajo:** el icono que copia su enlace se queda en su última línea.
+- **Dos enlaces de un menú que solo cambian en su búsqueda (`?client=ana`) ya no se marcan a la vez:** solo el de la dirección abierta.
+
 ## 5.0.0 — 2026-12-28
 
 **Cambios que rompen.** Todas las piezas son nuevas. La guía para actualizar está en [Migrar a la 5.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).

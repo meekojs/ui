@@ -32,6 +32,7 @@
 
 	/** A control, the value of the fields it is for, and its own props. */
 	type UIAutoFieldOf<Control, Value, Props> = UIAutoFieldRest<Props> & {
+		/** The control, when the value of the field does not say it: `number`, `date`… */
 		control: Control
 		/** A field of `useForm`: it brings the value, the name and the error. */
 		field: FormField<Value>

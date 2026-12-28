@@ -43,6 +43,7 @@
 			min?: number
 			/** From one to another: its value is a pair. */
 			range?: R
+			/** How much it changes each time. */
 			step?: number
 		}
 	>()

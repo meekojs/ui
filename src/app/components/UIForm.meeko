@@ -24,6 +24,7 @@
 			id?: string
 			/** What it does cannot be undone: its button is red. */
 			danger?: boolean | undefined
+			/** What `useForm` returns: it says when it is saving and what went wrong. */
 			form: UIFormState
 			/** The button that comes without a `footer` of its own. */
 			submitLabel?: string

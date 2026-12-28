@@ -29,6 +29,7 @@
 			headingLevel?: UIHeadingLevel
 			/** Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves. */
 			locked?: boolean
+			/** What does not fit scrolls inside, with its title and its actions in sight. */
 			scroll?: boolean
 			title?: string
 			titleId?: string

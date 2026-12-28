@@ -19,7 +19,7 @@
 		variant,
 		...rest
 	} = defineProps<
-		Omit<UIButtonProps, 'class' | 'download' | 'href' | 'label' | 'loading' | 'rel' | 'target' | 'type' | 'value'> & {
+		Omit<UIButtonProps, 'class' | 'download' | 'href' | 'hreflang' | 'label' | 'loading' | 'rel' | 'target' | 'type' | 'value'> & {
 			class?: string
 			/** Where it goes when it is a link too, which copies its own address: it can be opened in another tab, and works without JavaScript. */
 			href?: string

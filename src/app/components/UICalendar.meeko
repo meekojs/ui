@@ -28,6 +28,7 @@
 		label: string
 		max?: string | undefined
 		min?: string | undefined
+		/** One day, or two that are the ends of a period. */
 		mode?: 'date' | 'range'
 		/** Two, one beside the other, for a range that goes from one to the next. Where both do not fit, only one is seen. */
 		months?: 1 | 2

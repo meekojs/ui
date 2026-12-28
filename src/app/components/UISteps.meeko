@@ -25,11 +25,13 @@
 			class?: string
 			/** How many are done, when somebody can go back to one of them. By default, those before the current one. */
 			done?: number | undefined
+			/** The steps, in order. */
 			items: readonly UIStep[]
 			/** What they are of. Only a screen reader gets it. */
 			label: string
 			/** The current one is being done now. */
 			loading?: boolean
+			/** One beside another, or one under another. */
 			orientation?: 'horizontal' | 'vertical'
 			/** Those already done can be pressed, to go back to them. */
 			pressable?: boolean

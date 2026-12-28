@@ -19,13 +19,17 @@
 	} = defineProps<
 		{
 			class?: string
+			/** How tall it is, as in CSS. By default, a line of text. */
 			height?: string
-			/** What it says, for a screen reader: «Ventas: de 12 a 30 en una semana». */
+			/** What it says, for a screen reader: “Sales: from 12 to 30 in a week”. */
 			label: string
+			/** The color it is drawn with. */
 			status?: UIStatus
+			/** How it is drawn. */
 			type?: 'bar' | 'line'
 			/** From the oldest one to the last one, which is marked. `null` when it is missing, and it is as tall without any. */
 			values: readonly (null | number)[]
+			/** How wide it is, as in CSS. */
 			width?: string
 		} & Omit<ElementAttributes<'span'>, 'aria-label' | 'class' | 'role' | 'style'>
 	>()

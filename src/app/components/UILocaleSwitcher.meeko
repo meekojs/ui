@@ -37,6 +37,7 @@
 		current?: string | undefined
 		/** What a screen reader calls it. */
 		label?: string
+		/** The versions of the page, each one with its address. */
 		locales: readonly UILocale[]
 		/** That of the button of its menu. */
 		variant?: UIVariant

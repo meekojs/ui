@@ -1,0 +1,53 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UILinkItem } from '../../types/ui'
+
+	import { useLinks } from '../../composables/useLinks'
+	// A link of a menu: a page of the app, in the language of this one, or any other address.
+	const {
+		current = false,
+		link,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'a'>, 'href'> & {
+			/** It is also that of the pages under it. */
+			current?: boolean
+			link: UILinkItem
+		}
+	>()
+
+	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+
+	const { markOf } = useLinks()
+
+	const mark = computed(() => {
+		const own = markOf(link)
+		return own === 'page' || current ? own : undefined
+	})
+</script>
+
+<template>
+	<MeekoLink
+		if="link.to !== undefined"
+		bind:match="current ? 'prefix' : 'exact'"
+		bind:to="link.to"
+		bind="rest"
+		on:click="(event) => emit('click', event)"
+	>
+		<render snippet="snippets.default" />
+	</MeekoLink>
+	<a
+		else
+		bind:aria-current="mark.value"
+		bind:href="link.href"
+		bind="rest"
+		on:click="(event) => emit('click', event)"
+	>
+		<render snippet="snippets.default" />
+	</a>
+</template>
