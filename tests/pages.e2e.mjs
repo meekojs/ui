@@ -18,6 +18,11 @@ const PAGES_AT_ONCE = 8
  */
 const KNOWN = /FaviconLoader|'data:,'|"interactive-widget" not recognized|Ignoring ‘x-frame-options’|Layout was forced before the page was fully loaded/
 
+/** With the machine busy, WebKit says it of the code of a page that uses it a little later. Chromium still looks for what is asked for and not used. */
+const LATE = /was preloaded using link preload but not used within a few seconds/
+
+const isKnown = (text) => KNOWN.test(text) || (engine === 'webkit' && LATE.test(text))
+
 /** Each page, with an example of those that have a parameter. */
 const examples = { '/demo/dashboard/clients/[id]': '1', '/demo/dashboard/orders/[id]': '1036', '/demo/dashboard/products/[id]': 'chair' }
 const routes = globSync('**/*.meeko', { cwd: 'playground/app/pages' })
@@ -63,7 +68,7 @@ async function open(context, route) {
 	const page = await context.newPage()
 	const problems = []
 	page.on('pageerror', (error) => problems.push(String(error)))
-	page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !KNOWN.test(message.text()) && problems.push(message.text()))
+	page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !isKnown(message.text()) && problems.push(message.text()))
 	page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
 	// With the machine busy, WebKit sometimes leaves a page without even asking for it, and the server answers meanwhile:
 	// only then it is asked again. A page that arrived and does not finish is still a failure.
@@ -75,6 +80,9 @@ async function open(context, route) {
 	await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
 	return { page, problems }
 }
+
+/** Also when two go out at once: the one that waited for the code, and the one that came after it. */
+const noDialogs = (page) => page.waitForFunction(() => !document.querySelector('dialog[open]'))
 
 for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
 	test(`every page loads on a ${device} without an error, without going out of the screen and with its classes`, { timeout: 180_000 }, async () => {
@@ -123,7 +131,7 @@ describe('what opens', () => {
 		// Until its code arrives there is another one, with a spinner.
 		await page.getByRole('dialog', { name: 'Nuevo contacto' }).waitFor()
 		await page.keyboard.press('Escape')
-		await page.locator('dialog[open]').waitFor({ state: 'detached' })
+		await noDialogs(page)
 
 		assert.ok(await opener.evaluate((button) => button === document.activeElement), 'the focus goes back to its button')
 		assert.deepEqual(problems, [])
@@ -156,6 +164,36 @@ describe('what opens', () => {
 
 		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached', timeout: 5000 })
 	})
+
+	for (const [name, route, opener, viewport] of [
+		['a drawer', '/drawer', 'main button[command="show-modal"]', { height: 900, width: 1440 }],
+		['the menu of a phone', '/demo/site', 'header button[command="show-modal"]', { height: 800, width: 390 }],
+	]) {
+		test(`${name} that is opened before the page has its JavaScript, which goes on open and closes`, async () => {
+			const page = await context.newPage()
+			await page.setViewportSize(viewport)
+			const problems = []
+			page.on('pageerror', (error) => problems.push(String(error)))
+			page.on('console', (message) => message.type() === 'error' && !KNOWN.test(message.text()) && problems.push(message.text()))
+			let load
+			const isLoaded = new Promise((done) => (load = done))
+			await page.route(/\.js$/, async (request) => {
+				await isLoaded
+				await request.continue()
+			})
+			await page.goto(origin + route, { waitUntil: 'commit' })
+
+			await page.locator(opener).first().click()
+			await page.locator('dialog[open]').waitFor()
+			load()
+			await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+
+			assert.equal(await page.locator('dialog[open]').count(), 1)
+			await page.keyboard.press('Escape')
+			await noDialogs(page)
+			assert.deepEqual(problems, [])
+		})
+	}
 
 	test('a page that is painted before it has its JavaScript, and a select that is opened then and stays open', async () => {
 		const page = await context.newPage()

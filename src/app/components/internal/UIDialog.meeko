@@ -278,9 +278,13 @@
 				}
 				void (isOpen ? enter() : leave(element))
 			}
-			// A button opened it before the JavaScript loaded.
-			else if (element.open && !isOpen) open.value = true
 		})
+	})
+
+	// A button opened it before the JavaScript loaded. It is said once all of it is hydrated: the server painted it closed, and
+	// hydration fails, with the whole page, on what it did not paint.
+	onMounted(() => {
+		if (dialog.value?.open) open.value = true
 	})
 
 	effect(() => {
