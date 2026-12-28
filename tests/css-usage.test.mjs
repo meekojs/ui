@@ -90,11 +90,13 @@ test('a sheet paints its component only with the values that its props have', ()
 })
 
 test('an attribute data-* of a sheet is one that the code writes', () => {
+	/** Those that Meeko writes on its own. */
+	const ofMeeko = new Set(['data-meeko-hydrated'])
 	const camel = (attribute) => attribute.slice('data-'.length).replace(/-(\w)/g, (_, letter) => letter.toUpperCase())
 	const unused = [...sheets, ...shared].flatMap(({ path, tree }) =>
 		[...walkCss(tree)]
 			.flatMap(({ block }) => Array.from(block.prelude.matchAll(/\[(data-[\w-]+)/g), ([, attribute]) => attribute))
-			.filter((attribute) => !names(everyCode, attribute) && !names(everyCode, `dataset\\.${camel(attribute)}`))
+			.filter((attribute) => !ofMeeko.has(attribute) && !names(everyCode, attribute) && !names(everyCode, `dataset\\.${camel(attribute)}`))
 			.map((attribute) => `${path}: ${attribute}`),
 	)
 	assert.deepEqual(unused, [])

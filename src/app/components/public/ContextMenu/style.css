@@ -34,14 +34,15 @@
  * click on the same place reaches the zone and not the list that is leaving.
  */
 @layer ui.compose {
-	.ui-context-menu__menu {
+	.ui-context-menu__menu:not(:is([open], :popover-open, :open)) {
+		pointer-events: none;
+	}
+	/* When it has them is what `.ui-popover` says (../Popover/style.css). */
+	.ui-context-menu__menu:is([open], :popover-open, :open),
+	:where([data-meeko-hydrated]) .ui-context-menu__menu {
 		position-try-fallbacks:
 			flip-block,
 			flip-inline,
 			flip-block flip-inline;
-
-		&:not(:is([open], :popover-open, :open)) {
-			pointer-events: none;
-		}
 	}
 }
