@@ -30,7 +30,7 @@
 		row,
 	} = defineProps<
 		{
-			/** The label of one more, before the others, that stands for all of them: `Todas las áreas`. */
+			/** The label of one more, before the others, that stands for all of them: `Every area`. */
 			allLabel?: string
 			disabled?: boolean
 			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */

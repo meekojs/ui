@@ -1,10 +1,13 @@
 <script lang="ts">
-	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+	import { computed, effect, onCleanup, onMounted, untrack, useId } from '@meekojs/meeko'
 	import { navigate } from '@meekojs/meeko/framework'
 
-	import type { UICommand, UIDescribedOption } from '../types/ui'
+	import type { UICommand, UICommandSearch, UIDescribedOption } from '../types/ui'
+	import type { RemoteSearchState } from '../utils/remoteSearch'
 
 	import { useUIMessages } from '../composables/useUIMessages'
+	import { openAddress } from '../utils/links'
+	import { createRemoteSearch } from '../utils/remoteSearch'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UISearchList from './internal/UISearchList.meeko'
 	import * as UIButton from './UIButton.meeko'
@@ -13,14 +16,21 @@
 	const { messages } = useUIMessages()
 
 	const {
-		commands,
+		commands = [],
 		label,
+		minLength = 0,
+		search,
 		shortcut = true,
 		trigger = true,
 	} = defineProps<{
-		commands: readonly UICommand[]
+		/** With `search`, those shown before writing. */
+		commands?: readonly UICommand[]
 		/** What its button says, and what a screen reader calls it. */
 		label?: string
+		/** With fewer letters it does not ask the server. */
+		minLength?: number
+		/** The server searches: it waits for the last letter and cancels the request that is of no use. One that fails can be retried. */
+		search?: UICommandSearch
 		/** Ctrl K, or ⌘ K, opens it from anywhere in the page. With several in a page, only one can have it. */
 		shortcut?: boolean
 		/** Without its own button it is opened with `model`, from any other place. */
@@ -38,16 +48,33 @@
 
 	const openings = signal(0)
 
-	effect(() => {
-		if (open.value) untrack(() => (openings.value += 1))
+	const answer = signal<RemoteSearchState<UICommand>>({ more: false, status: 'idle' })
+
+	const remote = createRemoteSearch<UICommand>({
+		minLength: untrack(() => minLength),
+		onChange: (next) => (answer.value = next),
+		search: (query, signal) => search!(query, signal),
 	})
 
-	const options = computed(() => commands.map((command, index) => ({ ...command, value: String(index) })))
+	onCleanup(remote.stop)
+
+	effect(() => {
+		if (!open.value) return
+		untrack(() => {
+			remote.reset()
+			openings.value += 1
+		})
+	})
+
+	const listed = computed(() => answer.value.options ?? commands)
+
+	const options = computed(() => listed.value.map((command, index) => ({ ...command, value: String(index) })))
 
 	const choose = (value: string) => {
-		const command = commands[Number(value)]
+		const command = listed.value[Number(value)]
 		open.value = false
 		if (command?.to) void navigate({ to: command.to })
+		else if (command?.href) openAddress(command.href)
 		else command?.run?.()
 	}
 
@@ -96,7 +123,10 @@
 			bind:label="label ?? messages.commandPalette.label"
 			bind:openings="openings.value"
 			bind:options="options.value"
+			bind:remote="search ? { minLength, more: answer.value.more, status: answer.value.status } : undefined"
 			on:choose="choose"
+			on:retry="remote.retry"
+			on:search="remote.write"
 		>
 			<snippet
 				name="option"

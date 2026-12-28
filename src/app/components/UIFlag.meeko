@@ -13,6 +13,7 @@
 	} = defineProps<
 		Omit<ElementAttributes<'img'>, 'alt' | 'class' | 'height' | 'loading' | 'src' | 'width'> & {
 			class?: string
+			/** The two letters of the country, as in `ES`. */
 			country: CountryCode
 			/** Its name, when there is no text beside it that says it. */
 			label?: string

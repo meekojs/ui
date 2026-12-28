@@ -5,7 +5,9 @@
 </script>
 
 <script lang="ts">
-	import type { UICommand } from '@meekojs/ui/runtime'
+	import type { UICommand, UICommandSearch } from '@meekojs/ui/runtime'
+
+	import { matchesText } from '@meekojs/ui/runtime'
 	const { resolved, set } = useTheme()
 
 	const { add } = useToast()
@@ -34,6 +36,15 @@
 		label: `Tarea ${index + 1}`,
 		run: () => add({ title: `Abierta la tarea ${index + 1}` }),
 	}))
+
+	/** As a server would: it answers with the ones that fit, and says if there are more. */
+	const findTasks: UICommandSearch = async (query, signal) => {
+		await new Promise((resolve) => setTimeout(resolve, 400))
+		signal.throwIfAborted()
+		if (matchesText('error', query)) throw new Error('The example of a search that fails')
+		const found = many.filter(({ label }) => matchesText(label, query))
+		return { more: found.length > 8, options: found.slice(0, 8) }
+	}
 
 	const isOpen = signal(false)
 </script>
@@ -73,6 +84,27 @@
 			<UICommandPalette
 				label="Buscar una tarea"
 				bind:commands="many"
+				bind:shortcut="false"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-el-servidor"
+		description="Con search, quien busca es el servidor, y commands es lo que se ve antes de escribir. Espera a la última letra y cancela lo que ya no sirve. Prueba «tarea 1», algo que no exista y «error»."
+		title="En el servidor"
+	>
+		<div class="lab-row">
+			<UICommandPalette
+				label="Buscar en todas las tareas"
+				bind:commands="actions"
+				bind:search="findTasks"
+				bind:shortcut="false"
+			/>
+			<UICommandPalette
+				label="Sin nada antes de escribir"
+				bind:minLength="2"
+				bind:search="findTasks"
 				bind:shortcut="false"
 			/>
 		</div>

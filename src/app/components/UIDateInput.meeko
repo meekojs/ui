@@ -38,6 +38,7 @@
 			/** `2026-12-31`: the last day. */
 			max?: string
 			min?: string
+			/** A day, a period, or a day with its time. */
 			mode?: DateMode
 			/** Two are easier for a range. With an hour there is only one: the list is beside it. */
 			months?: UICalendarProps['months']

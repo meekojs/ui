@@ -51,11 +51,13 @@
 			loading?: boolean
 			/** The older ones are on their way. */
 			loadingMore?: boolean
+			/** How many messages stand in while they load. */
 			loadingRows?: number
 			/** Who says a row. Those of one author that come one after another go together. */
 			rowAuthor?: (row: T) => string | undefined
 			/** The property that tells a row from the others. Two rows with the same one are an error: older ones may repeat some. */
 			rowKey: Extract<keyof T, string>
+			/** The messages, the oldest one first. */
 			rows: readonly T[]
 			/** When a row was said: an ISO date or milliseconds. With it, each day has its name over its first one. */
 			rowTime?: (row: T) => number | string | undefined

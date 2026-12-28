@@ -39,6 +39,7 @@
 				field?: FormField<string>
 				/** A space after each so many, as it comes in the message: 123 456. */
 				groupSize?: number
+				/** How many digits it has. */
 				length?: number
 				/** With letters too, always as capitals. */
 				letters?: boolean

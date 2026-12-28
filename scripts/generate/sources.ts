@@ -2,6 +2,7 @@ import ts from '@typescript/typescript6'
 import { basename } from 'node:path'
 
 import { readText, root, sourceFiles } from './files.ts'
+import { sharedMembers, sharedProps } from './sharedDescriptions.ts'
 
 /*
  * The public API of the pieces, read from the declarations that `meeko types` writes in `.meeko/types/src`: there a piece
@@ -82,8 +83,9 @@ export function readComponents(): Record<string, SourceComponent> {
 	})
 	const checker = program.getTypeChecker()
 
-	const describe = (symbol: ts.Symbol | undefined): { description?: string } => {
-		const description = oneLine(ts.displayPartsToString(symbol?.getDocumentationComment(checker)))
+	/** What its JSDoc says or, without one, what it means in every piece. */
+	const describe = (symbols: readonly (ts.Symbol | undefined)[], shared: string | undefined): { description?: string } => {
+		const description = symbols.map((symbol) => oneLine(ts.displayPartsToString(symbol?.getDocumentationComment(checker)))).find(Boolean) ?? shared
 		return description ? { description } : {}
 	}
 
@@ -117,7 +119,7 @@ export function readComponents(): Record<string, SourceComponent> {
 			.map(([name, symbols]): SourceProp => {
 				const isRequired = symbols.length === alternatives.length && symbols.every((symbol) => !(symbol.flags & ts.SymbolFlags.Optional))
 				const value = defaults.get(name)
-				return { name, type: [...new Set(symbols.flatMap((symbol) => typeText(symbol).split(/ \| (?=[^()<>{}]*$)/)))].join(' | '), ...describe(symbols.find((symbol) => describe(symbol).description)), ...(value === undefined ? {} : { default: value }), ...(isRequired ? { required: true } : {}) }
+				return { name, type: [...new Set(symbols.flatMap((symbol) => typeText(symbol).split(/ \| (?=[^()<>{}]*$)/)))].join(' | '), ...describe(symbols, sharedProps[name]), ...(value === undefined ? {} : { default: value }), ...(isRequired ? { required: true } : {}) }
 			})
 			.toSorted((first, second) => (first.name < second.name ? -1 : 1))
 		// Every element has this one: it says which one a piece is. The `href` of a button is of another, and it is a prop.
@@ -126,11 +128,12 @@ export function readComponents(): Record<string, SourceComponent> {
 		const isAttribute = (type: string) => elementsOf(type).some((element) => elements.has(element))
 		const own = props.filter(({ default: value, name, type: written }) => name !== 'modelValue' && (value !== undefined || !isAttribute(written)))
 
-		const readMembers = (name: string): SourceMember[] =>
-			members(name).map((member) => {
+		const readMembers = (list: string, kind: 'on' | 'snippet'): SourceMember[] =>
+			members(list).map((member) => {
 				const given = typeOf(member)
 				const params = given && ts.isTupleTypeNode(given) ? given.elements.map((element, place) => (ts.isNamedTupleMember(element) ? element.name.text : `value${place || ''}`)) : []
-				return { name: nameOf(member), ...describe(checker.getSymbolAtLocation(member.name!)), params }
+				const name = nameOf(member)
+				return { name, ...describe([checker.getSymbolAtLocation(member.name!)], sharedMembers[`${kind}:${name}`]), params }
 			})
 
 		const notes = notesOf(basename(file, '.d.meeko.ts'))
@@ -139,8 +142,8 @@ export function readComponents(): Record<string, SourceComponent> {
 			...(elements.size ? { attributes: true } : {}),
 			props: own,
 			models: members('__MeekoModels').map((member) => ({ name: nameOf(member) === 'default' ? 'model' : `model:${nameOf(member)}`, type: oneLine(typeOf(member)?.getText() ?? '') })),
-			snippets: readMembers('__MeekoSnippets'),
-			events: readMembers('__MeekoEmits'),
+			snippets: readMembers('__MeekoSnippets', 'snippet'),
+			events: readMembers('__MeekoEmits', 'on'),
 		}
 	}
 

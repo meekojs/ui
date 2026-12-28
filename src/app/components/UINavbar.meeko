@@ -2,13 +2,15 @@
 	import type { StaticRouteId } from '@meekojs/meeko/framework'
 
 	import { computed, signal, useId } from '@meekojs/meeko'
-	import { useRoute } from '@meekojs/meeko/framework'
 
-	import type { UINavGroup, UINavItem, UIVariant } from '../types/ui'
+	import type { UILinkItem, UINavGroup, UIVariant } from '../types/ui'
 
+	import { useLinks } from '../composables/useLinks'
 	import { useUIMessages } from '../composables/useUIMessages'
+	import { keyOfLink } from '../utils/links'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UIBrand from './internal/UIBrand.meeko'
+	import * as UINavLink from './internal/UINavLink.meeko'
 	import * as UISidebarToggle from './internal/UISidebarToggle.meeko'
 	import * as UIButton from './UIButton.meeko'
 	import * as UIDrawer from './UIDrawer.meeko'
@@ -45,7 +47,7 @@
 		/** Where its name goes. */
 		home?: StaticRouteId
 		/** Links, and groups of them with a title, which open as a menu. */
-		items?: readonly (UINavGroup | UINavItem)[]
+		items?: readonly (UILinkItem | UINavGroup<UILinkItem>)[]
 		/** The name of its links for a screen reader, when there are others in the page. By default, that of the site. */
 		label?: string
 		/** It is beside a UISidebar without its `bar`. Where that one is in sight, the name and the button of the menu are not repeated. */
@@ -68,23 +70,23 @@
 		icon?: []
 	}>()
 
-	const route = useRoute()
+	const { markOf } = useLinks()
 
 	const id = useId()
 
 	const open = signal(false)
 
-	const isGroup = (item: UINavGroup | UINavItem): item is UINavGroup => 'items' in item
+	const isGroup = (item: UILinkItem | UINavGroup<UILinkItem>): item is UINavGroup<UILinkItem> => 'items' in item
 
 	/** A link is also that of the pages under it. The home page has all of them under it, so it is only its own. */
-	const matchOf = (item: UINavItem) => (item.to === home ? 'exact' : 'prefix')
+	const hasPages = (item: UILinkItem) => item.to !== home
 
 	/** One of them is this page, or the section it is in. */
-	const isHere = (group: UINavGroup) => group.items.some((item) => route.isActive(item.to, { prefix: matchOf(item) === 'prefix' }))
+	const isHere = (group: UINavGroup<UILinkItem>) => group.items.some((item) => (hasPages(item) ? markOf(item) : markOf(item) === 'page'))
 
 	/** In the drawer, the links that are alone go together, before the groups. */
 	const groups = computed(() => {
-		const links = items.filter((item): item is UINavItem => !isGroup(item))
+		const links = items.filter((item): item is UILinkItem => !isGroup(item))
 		return [...(links.length > 0 ? [{ items: links }] : []), ...items.filter(isGroup)]
 	})
 </script>
@@ -170,23 +172,24 @@
 							<UIMenuItem
 								each:of="item.items"
 								each:as="link"
-								each:key="link.to"
+								each:key="keyOfLink(link)"
+								bind:href="link.href"
 								bind:to="link.to"
 							>
 								{link.label}
 							</UIMenuItem>
 						</UIMenu>
 					</template>
-					<MeekoLink
+					<UINavLink
 						else
 						class="ui-button ui-nav-item"
 						data-border="none"
 						data-variant="ghost"
-						bind:match="matchOf(item)"
-						bind:to="item.to"
+						bind:current="hasPages(item)"
+						bind:link="item"
 					>
 						<span class="ui-nav-label">{item.label}</span>
-					</MeekoLink>
+					</UINavLink>
 				</li>
 			</ul>
 		</nav>

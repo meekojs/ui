@@ -19,14 +19,15 @@
 	<UISection id="facturas" title="Facturas">…</UISection>
 </UIPage>`
 
-	const articleCode = `<UITableOfContents
-	label="En este artículo"
-	bind:items="[
-		{ id: 'que-incluye', label: 'Qué incluye' },
-		{ id: 'el-envio', label: 'El envío' },
-		{ id: 'fuera-de-la-ciudad', label: 'Fuera de la ciudad', level: 3 },
-	]"
-/>`
+	const articleCode = `const parts = [
+	{ id: 'que-incluye', label: 'Qué incluye' },
+	{ id: 'el-envio', label: 'El envío' },
+	{ id: 'fuera-de-la-ciudad', label: 'Fuera de la ciudad', level: 3 },
+]
+
+<UIPage bind:toc="parts">
+	<UIProse><div html="article" /></UIProse>
+</UIPage>`
 
 	const isShown = signal(false)
 </script>
@@ -76,7 +77,7 @@
 
 	<UISection
 		id="en-un-articulo"
-		description="Por su cuenta, con items. Es para un texto cuyos títulos vienen de otra parte, como un Markdown."
+		description="Para un texto cuyos títulos vienen de otra parte, como un Markdown: en toc va la lista. Por su cuenta, fuera de una UIPage, es UITableOfContents con items."
 		title="En un artículo"
 	>
 		<div class="lab-article">

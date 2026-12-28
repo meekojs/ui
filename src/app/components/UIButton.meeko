@@ -24,7 +24,7 @@
 		...rest
 	} = defineProps<
 		Omit<ElementAttributes<'button'>, 'aria-label' | 'class' | 'disabled'> &
-			Pick<ElementAttributes<'a'>, 'download' | 'rel' | 'target'> & {
+			Pick<ElementAttributes<'a'>, 'download' | 'hreflang' | 'rel' | 'target'> & {
 				border?: UIDataBorder
 				class?: string
 				/** What it does cannot be undone. Filled in with `inverted`, for the one that does it; without it, for the one that asks. */

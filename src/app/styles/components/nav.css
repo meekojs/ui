@@ -60,6 +60,11 @@
 		line-height: 1.5;
 	}
 
+	.ui-nav-badge {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+	}
+
 	:is(.ui-nav-icon, .ui-nav-label) {
 		color: var(--color-text-muted);
 

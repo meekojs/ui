@@ -7,7 +7,7 @@ Lo que se gana: un solo sistema de superficies (`variant`, `border`), formulario
 ## 1. Antes de actualizar
 
 - `@meekojs/meeko` 2.14 o posterior.
-- `@meekojs/editor` todavía no admite la 5.0: si tu app lo usa, espera a su próxima versión mayor.
+- `@meekojs/editor` 2.0 o posterior, si tu app lo usa: la 1 es para la 4.
 - `@meekojs/eslint-plugin` 2.0.4 o posterior: con una anterior, ESLint no arranca. Si activaste `meeko/ui-color-tokens` o `meeko/ui-spacing-var`, quítalas: son para la 4.
 
 ## 2. La configuración

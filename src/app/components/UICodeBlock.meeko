@@ -25,6 +25,7 @@
 	} = defineProps<
 		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'locked' | 'scroll' | 'titleId'> & {
 			class?: string
+			/** The text that is shown and copied. */
 			code: string
 			/** The lines that are marked, from 1. */
 			highlight?: readonly number[]

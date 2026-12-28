@@ -27,11 +27,12 @@
 		...rest
 	} = defineProps<
 		{
-			/** Who says it. It is seen over theirs; yours, «Tú» without it, is only heard. */
+			/** Who says it. It is seen over theirs; yours, “You” without it, is only heard. */
 			author?: string | undefined
 			class?: string
 			/** It follows one of the same author: the name and the picture are not repeated. */
 			continued?: boolean
+			/** It is of who is reading. */
 			own?: boolean | undefined
 			/** Without a bubble and as wide as the conversation, as the answers of an assistant. */
 			plain?: boolean | undefined

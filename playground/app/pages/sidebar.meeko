@@ -5,10 +5,32 @@
 </script>
 
 <script lang="ts">
-	import type { UINavGroup } from '@meekojs/ui/runtime'
+	import type { UILinkItem, UINavGroup } from '@meekojs/ui/runtime'
 	const variants = ['default', 'inverted'] as const
 
 	const here = [{ href: '/', label: 'Meeko' }, { label: 'Este ejemplo' }]
+
+	const addresses: UINavGroup<UILinkItem>[] = [
+		{ items: [{ label: 'Panel', to: '/dashboard' }] },
+		{
+			items: [
+				{ href: '/sidebar?client=ana', label: 'Ana Ruiz' },
+				{ href: '/sidebar/luis', label: 'Luis Soto' },
+			],
+			title: 'Clientes',
+		},
+		{ items: [{ href: 'https://example.com', label: 'Ayuda' }], title: 'En otro sitio' },
+	]
+
+	const badges: UINavGroup[] = [
+		{
+			items: [
+				{ label: 'Panel', to: '/dashboard' },
+				{ badge: '12', label: 'Pedidos', to: '/sidebar' },
+				{ badge: 'Nuevo', label: 'Informes de ventas por tienda', to: '/access' },
+			],
+		},
+	]
 
 	const groups: UINavGroup[] = [
 		{
@@ -43,6 +65,36 @@
 				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
 				<snippet name="footer"><UITheme /></snippet>
 			</UISidebar>
+			<p class="lab-frame-content">Contenido de la página.</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="otras-direcciones"
+		description="Cuando los enlaces salen de unos datos o van a otra web, se escriben con href en lugar de to. Se marcan igual, y los de esta web también abren sin recargar."
+		title="Otras direcciones"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				title="Meeko"
+				bind:groups="addresses"
+			/>
+			<p class="lab-frame-content">Contenido de la página.</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-una-marca"
+		description="Con badge, un enlace dice algo corto al final: que es nuevo, o cuántos hay pendientes. Un nombre largo se corta antes que ella."
+		title="Con una marca"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				title="Meeko"
+				bind:groups="badges"
+			/>
 			<p class="lab-frame-content">Contenido de la página.</p>
 		</div>
 	</UISection>

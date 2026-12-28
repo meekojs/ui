@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { currentAddress, isSamePage } from '../src/app/utils/links.ts'
+import { closestLink, markOfAddress } from '../src/app/utils/links.ts'
 
-test('the current tab is that of the page, or the closest one that it is under', () => {
-	const tabs = ['/account', '/account/security', '/account/orders?state=open']
+const current = (addresses: string[], path: string) =>
+	closestLink(
+		addresses.map((href) => ({ href, label: href })),
+		(link) => markOfAddress(link.href!, path),
+	)?.href
+
+test('the current link is that of the page, or the closest one that it is under', () => {
+	const links = ['/account', '/account/security', '/account/orders?state=open']
 	const cases: [path: string, current: string | undefined][] = [
 		['/account', '/account'],
 		['/account/', '/account'],
@@ -15,10 +21,19 @@ test('the current tab is that of the page, or the closest one that it is under',
 		['/accounts', undefined],
 	]
 
-	for (const [path, current] of cases) assert.equal(currentAddress(tabs, path), current, path)
-	assert.equal(currentAddress(['/', '/blog'], '/blog/first'), '/blog')
+	for (const [path, expected] of cases) assert.equal(current(links, path), expected, path)
+	assert.equal(current(['/', '/blog'], '/blog/first'), '/blog')
 })
 
-test('a page is the same with or without its last slash and its search', () => {
-	assert.deepEqual([isSamePage('/blog?page=2', '/blog/'), isSamePage('/', '/'), isSamePage('/blog', '/blog/first')], [true, true, false])
+test('an address says if it is the page, one over it, or another', () => {
+	const cases: [address: string, path: string, mark: string | undefined][] = [
+		['/blog?page=2', '/blog/', 'page'],
+		['/', '/', 'page'],
+		['/blog', '/blog/first', 'true'],
+		['/', '/blog', undefined],
+		['#comments', '/blog', undefined],
+		['https://example.com/blog', '/blog', undefined],
+	]
+
+	for (const [address, path, mark] of cases) assert.equal(markOfAddress(address, path), mark, `${address} in ${path}`)
 })

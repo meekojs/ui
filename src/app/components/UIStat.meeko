@@ -45,6 +45,7 @@
 			previous?: null | number | undefined
 			/** How it got here, from the oldest value to the last one. While they come, an empty list keeps their place. */
 			trend?: readonly (null | number)[] | undefined
+			/** The figure. Without one, a dash. */
 			value?: null | number | undefined
 		}
 	>()

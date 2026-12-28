@@ -18,6 +18,7 @@
 			lines?: number
 			/** A circle with the same width and height, and a pill with any other. */
 			rounded?: boolean
+			/** How wide it is, as in CSS. */
 			width?: string
 		}
 	>()

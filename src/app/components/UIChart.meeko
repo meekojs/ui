@@ -61,11 +61,13 @@
 			max?: number | undefined
 			/** The axis starts at least here. That of the bars and the areas always has the zero. */
 			min?: number | undefined
+			/** What is drawn: one point, bar or part for each one. */
 			rows: readonly T[]
 			/** Up to six: with more, nobody tells their colors apart. */
 			series: readonly UIChartSeries<T>[]
 			/** With `bar` and `area`, each series over the previous one: what matters is the total. */
 			stacked?: boolean
+			/** How it is drawn. */
 			type?: UIChartType
 			/** The property that says which datum it is, such as its day. */
 			x: Extract<keyof T, string>

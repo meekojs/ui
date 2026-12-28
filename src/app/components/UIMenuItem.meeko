@@ -5,7 +5,12 @@
 
 	import * as UIButton from './UIButton.meeko'
 	// An option of UIMenu: a button or, with `to`, a link. The menu closes when it is chosen.
-	const { disabled, to, ...rest } = defineProps<Omit<UIButtonProps, 'border' | 'class' | 'label' | 'loading' | 'rounded' | 'variant'> & { to?: StaticRouteId }>()
+	const { disabled, to, ...rest } = defineProps<
+		Omit<UIButtonProps, 'border' | 'class' | 'label' | 'loading' | 'rounded' | 'variant'> & {
+			/** The route it goes to. With it, the option is a link. */
+			to?: StaticRouteId
+		}
+	>()
 
 	const emit = defineEmits<{ click: [event: MouseEvent] }>()
 

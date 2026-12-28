@@ -49,6 +49,7 @@
 				field?: FormField<string>
 				/** The one that is behind it, when its value is not what is written: it brings all but the value, which comes in `model`. */
 				formField?: UIFieldProps['field']
+				/** What is written: it chooses the keyboard of a phone and what the browser offers. */
 				type?: 'email' | 'password' | 'tel' | 'text' | 'url'
 				variant?: UIVariant
 			}

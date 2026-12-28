@@ -51,7 +51,9 @@
 			disabledReason?: string | undefined
 			/** Its name for a screen reader. */
 			label?: string
+			/** How many files a message can have. */
 			maxFiles?: number
+			/** How many characters it can have. */
 			maxlength?: number
 			/** The lines it grows up to; from there on it scrolls. */
 			maxRows?: number
@@ -60,6 +62,7 @@
 			name?: string
 			/** What was sent is on its way, and it cannot be written over until it gets there or not. */
 			pending?: boolean
+			/** What it says while it is empty. */
 			placeholder?: string
 			/** The name of the button that sends. */
 			sendLabel?: string

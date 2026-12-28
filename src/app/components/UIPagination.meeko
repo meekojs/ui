@@ -24,6 +24,7 @@
 			label?: string
 			/** Where each page is, such as `href('/blog', { search: { page } })`: they are then links, and `model` only says which one it is. */
 			pageHref?: (page: number) => string
+			/** How many rows a page has. */
 			pageSize?: number
 			/** Of the whole list, and not of the pages. */
 			total: number

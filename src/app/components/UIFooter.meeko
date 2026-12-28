@@ -3,13 +3,12 @@
 	import type { StaticRouteId } from '@meekojs/meeko/framework'
 
 	import { useId } from '@meekojs/meeko'
-	import { useRoute } from '@meekojs/meeko/framework'
 
 	import type { UIFooterGroup, UILinkItem, UIVariant } from '../types/ui'
 
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { addressOf } from '../utils/links'
 	import * as UIBrand from './internal/UIBrand.meeko'
+	import * as UINavLink from './internal/UINavLink.meeko'
 	// What ends a site: its name, where to go from here, and what the law asks for. Each part is only there if it is given.
 	const { messages } = useUIMessages()
 
@@ -52,10 +51,6 @@
 	}>()
 
 	const id = useId()
-
-	const route = useRoute()
-
-	const currentOf = (item: UILinkItem) => (item.to && route.isActive(item.to)) || undefined
 </script>
 
 <template>
@@ -125,13 +120,12 @@
 							each:as="item"
 							each:key="item.label"
 						>
-							<a
+							<UINavLink
 								class="ui-footer-link"
-								bind:aria-current="currentOf(item)"
-								bind:href="addressOf(item)"
+								bind:link="item"
 							>
 								{item.label}
-							</a>
+							</UINavLink>
 						</li>
 					</ul>
 				</div>
@@ -152,13 +146,12 @@
 					each:as="item"
 					each:key="item.label"
 				>
-					<a
+					<UINavLink
 						class="ui-footer-link"
-						bind:aria-current="currentOf(item)"
-						bind:href="addressOf(item)"
+						bind:link="item"
 					>
 						{item.label}
-					</a>
+					</UINavLink>
 				</li>
 			</ul>
 		</div>

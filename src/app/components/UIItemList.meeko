@@ -59,6 +59,7 @@
 			rowKey: Extract<keyof T, string>
 			/** With `reorderable`, which row it is, for a screen reader. */
 			rowName?: (row: T) => string
+			/** What there is in the list. */
 			rows: readonly T[]
 			/** With `hasMore`, how many rows there are in all, if it is known. */
 			total?: number

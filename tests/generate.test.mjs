@@ -4,6 +4,7 @@ import test from 'node:test'
 import { apiText, packageApi } from '../scripts/generate/api.ts'
 import { catalogText, packageCatalog } from '../scripts/generate/catalog.ts'
 import { metadataProblems } from '../scripts/generate/metadata.ts'
+import { sharedMembers, sharedProps } from '../scripts/generate/sharedDescriptions.ts'
 import { componentSymbols, entryExports, sinceIndex, sinceText } from '../scripts/generate/since.ts'
 import { readComponents } from '../scripts/generate/sources.ts'
 
@@ -12,14 +13,19 @@ test('the API of a piece is what its source declares, also what it takes from an
 	const prop = ({ props }, name) => props.find((entry) => entry.name === name)
 
 	assert.deepEqual(prop(UISelect, 'clearable'), { name: 'clearable', type: 'boolean', description: 'With something chosen, a button takes it away, as Delete does.', default: 'false' })
-	assert.deepEqual(prop(UISelect, 'label'), { name: 'label', type: 'string', required: true }, 'from UIField')
+	assert.deepEqual(prop(UISelect, 'label'), { name: 'label', type: 'string', description: sharedProps.label, required: true }, 'from UIField')
 	assert.equal(prop(UITheme, 'href'), undefined, 'UITheme leaves it out of those of UIButton')
 	assert.equal(prop(UIAutoField, 'label').required, true)
 	assert.equal(prop(UIAutoField, 'control').required, undefined, 'only some alternatives ask for it')
 	assert.deepEqual(UISelect.models, [{ name: 'model', type: 'UIChoice<T, M>' }])
-	assert.deepEqual(UISelect.events, [{ name: 'opening', params: [] }])
+	assert.deepEqual(UISelect.events, [{ name: 'opening', description: sharedMembers['on:opening'], params: [] }])
 	assert.deepEqual(UISelect.snippets.find(({ name }) => name === 'option').params, ['option'])
 	assert.match(UISelect.notes, /^A box like that of UIInput/)
+})
+
+test('every prop, snippet and event says what it is', () => {
+	const silent = Object.entries(readComponents()).flatMap(([component, { props, snippets, events }]) => [...props, ...snippets, ...events].filter(({ description }) => !description).map(({ name }) => `${component}.${name}`))
+	assert.deepEqual(silent, [], 'write its JSDoc in the piece or, if it means the same in several, in scripts/generate/sharedDescriptions.ts')
 })
 
 /** A component with the four kinds of members, as readComponents() gives it. */

@@ -1,13 +1,24 @@
-import { href } from '@meekojs/meeko/framework'
-
 import type { UILinkItem } from '../types/ui'
-/** Where a link goes. */
-export const addressOf = (item: UILinkItem) => (item.to === undefined ? item.href : href(item.to))
-
 const pathOf = (address: string) => address.split(/[?#]/)[0]!.replace(/(?<=.)\/$/, '')
 
-/** The one of this page or, if there is none, the closest one that it is under: the first tab of a section has all the others under it. */
-export const currentAddress = (addresses: readonly string[], path: string) => addresses.filter((address) => `${pathOf(path)}/`.startsWith(`${pathOf(address)}/`)).sort((first, second) => pathOf(second).length - pathOf(first).length)[0]
+/** As `isActive` of `useRoute`, for an address: it is this page, one that this page is under, or neither. */
+export const markOfAddress = (address: string, path: string) => {
+	const [target, here] = [pathOf(address), pathOf(path)]
+	if (target === here) return 'page'
+	return target && `${here}/`.startsWith(`${target}/`) ? 'true' : undefined
+}
 
-/** It is the page itself, and not another one under it. */
-export const isSamePage = (address: string, path: string) => pathOf(address) === pathOf(path)
+/** What tells a link from the others. */
+export const keyOfLink = (link: UILinkItem) => link.to ?? link.href
+
+/** The one of this page or, without one, the closest one that it is under: that of the orders, in an order. */
+export const closestLink = (links: readonly UILinkItem[], isHere: (link: UILinkItem) => unknown) => links.filter(isHere).sort((first, second) => pathOf(keyOfLink(second)).length - pathOf(keyOfLink(first)).length)[0]
+
+/** Goes to an address as if its link was pressed: a page of the app opens without loading everything again. */
+export const openAddress = (address: string) => {
+	const link = document.createElement('a')
+	link.href = address
+	document.body.append(link)
+	link.click()
+	link.remove()
+}

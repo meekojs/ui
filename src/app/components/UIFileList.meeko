@@ -12,6 +12,7 @@
 	import * as UIFileItem from './internal/UIFileItem.meeko'
 	// Files, one under another: those of UIFileInput, or some that are already in the server.
 	const props = defineProps<{
+		/** The files, chosen now or already saved. */
 		files: readonly T[]
 		/** With `reorderable`, what the first one is, such as `Portada`: it says it, and the others can take its place. */
 		first?: string | undefined
@@ -21,6 +22,7 @@
 		removable?: boolean
 		/** They can be dragged, or moved with a menu and with the arrows. It emits `reorder`: whoever gives them keeps the new order. */
 		reorderable?: boolean
+		/** How each one is going: uploading, failed or done. */
 		stateOf?: ((file: T) => UIFileState | undefined) | undefined
 		/** One beside another, for the few of a message. */
 		tiles?: boolean
