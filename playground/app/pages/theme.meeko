@@ -25,7 +25,7 @@
 
 	<UISection
 		id="variantes"
-		description="Las mismas que UIButton. Sin decir nada es la de la página."
+		description="Las mismas que UIButton. Sin decir nada es la fantasma."
 		title="Variantes"
 	>
 		<div class="lab-row">
@@ -40,24 +40,22 @@
 
 	<UISection
 		id="forma-y-tamano"
-		description="Redondo, sin línea y pequeño, para una barra o el pie de un menú."
+		description="Sin decir nada es redondo y sin línea, para una barra o el pie de un menú. También con línea, cuadrado y pequeño."
 		title="Forma y tamaño"
 	>
 		<div class="lab-row">
-			<UITheme rounded />
+			<UITheme />
+			<UITheme border="all" />
 			<UITheme
-				rounded
-				variant="inverted"
+				border="all"
+				bind:rounded="false"
 			/>
-			<UITheme
-				border="none"
-				variant="ghost"
-			/>
+			<UITheme variant="inverted" />
 			<UITheme size="sm" />
 			<UITheme
 				size="sm"
-				rounded
-				variant="default"
+				border="all"
+				bind:rounded="false"
 			/>
 		</div>
 	</UISection>
@@ -68,19 +66,15 @@
 		title="Con su texto"
 	>
 		<div class="lab-row">
-			<UITheme variant="default">Cambiar tema</UITheme>
+			<UITheme>Cambiar tema</UITheme>
 			<UITheme
-				border="none"
-				variant="ghost"
+				border="all"
+				variant="default"
+				bind:rounded="false"
 			>
 				Cambiar tema
 			</UITheme>
-			<UITheme
-				rounded
-				variant="inverted"
-			>
-				Cambiar tema
-			</UITheme>
+			<UITheme variant="inverted">Cambiar tema</UITheme>
 		</div>
 	</UISection>
 
@@ -101,8 +95,8 @@
 				<div class="lab-row">
 					<UITheme />
 					<UITheme
-						border="none"
-						variant="ghost"
+						border="all"
+						variant="default"
 					/>
 					<UITheme disabled />
 				</div>

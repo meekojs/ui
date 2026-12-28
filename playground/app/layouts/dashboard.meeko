@@ -68,10 +68,7 @@
 				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
 				<snippet name="default"><UIBreadcrumb bind:items="here.value" /></snippet>
 				<snippet name="actions">
-					<UITheme
-						border="none"
-						variant="ghost"
-					/>
+					<UITheme />
 					<UIButton
 						aria-haspopup="menu"
 						border="none"
