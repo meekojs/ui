@@ -190,7 +190,7 @@ describe('what opens', () => {
 
 			assert.equal(await page.locator('dialog[open]').count(), 1)
 			await page.keyboard.press('Escape')
-			await page.locator('dialog[open]').waitFor({ state: 'detached' })
+			await noDialogs(page)
 			assert.deepEqual(problems, [])
 		})
 	}
