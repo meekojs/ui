@@ -1,5 +1,5 @@
 {
-	"version": "4.0.1",
+	"version": "5.0.0",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],
@@ -9,74 +9,74 @@
 		"2.1.0": ["UIFormErrorsProps"],
 		"2.2.0": ["UIFileInputProps"],
 		"3.0.0": ["UIFonts"],
-		"unreleased": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"]
+		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
 			"1.15.0": ["headingLevel","multiple"],
-			"unreleased": ["border","description","descriptionId","title","titleId","variant"]
+			"5.0.0": ["border","description","descriptionId","title","titleId","variant"]
 		}, "members": {
-			"unreleased": ["snippet:default"]
+			"5.0.0": ["snippet:default"]
 		} },
-		"UIAccordionItem": { "since": "unreleased", "props": {
-			"unreleased": ["disabled","open","title"]
+		"UIAccordionItem": { "since": "5.0.0", "props": {
+			"5.0.0": ["disabled","open","title"]
 		}, "members": {
-			"unreleased": ["snippet:default","snippet:end","snippet:icon"]
+			"5.0.0": ["snippet:default","snippet:end","snippet:icon"]
 		} },
 		"UIAlert": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","title"],
 			"1.12.0": ["variant"],
-			"unreleased": ["action","border","closable","status"]
+			"5.0.0": ["action","border","closable","status"]
 		}, "members": {
 			"1.8.0": ["snippet:actions","snippet:default"],
-			"unreleased": ["on:close"]
+			"5.0.0": ["on:close"]
 		} },
 		"UIApp": { "since": "1.8.0", "props": {
-			"unreleased": ["skipLabel"]
+			"5.0.0": ["skipLabel"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
 		"UIAutoField": { "since": "2.0.0", "props": {
-			"unreleased": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"]
+			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
 		} },
 		"UIBadge": { "since": "1.8.0", "props": {
 			"1.12.0": ["variant"],
-			"unreleased": ["border","status","truncate"]
+			"5.0.0": ["border","status","truncate"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
 		"UIBreadcrumb": { "since": "1.8.0", "props": {
-			"unreleased": ["items","label"]
+			"5.0.0": ["items","label"]
 		}, "members": {
-			"unreleased": ["snippet:icon"]
+			"5.0.0": ["snippet:icon"]
 		} },
 		"UIButton": { "since": "1.8.0", "props": {
 			"1.8.0": ["disabled","download","href","label","loading","rel","size","target","type","variant"],
-			"unreleased": ["border","danger","rounded","tooltip","unavailable"]
+			"5.0.0": ["border","danger","rounded","tooltip","unavailable"]
 		}, "members": {
 			"1.8.0": ["on:click","snippet:default"]
 		} },
 		"UICalendar": { "since": "1.15.0", "props": {
 			"1.15.0": ["autofocus","label","max","min","mode"],
-			"unreleased": ["isUnavailable","months"]
+			"5.0.0": ["isUnavailable","months"]
 		}, "members": {
-			"unreleased": ["model","on:choose"]
+			"5.0.0": ["model","on:choose"]
 		} },
 		"UICard": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","title","variant"],
 			"1.16.0": ["headingLevel"],
-			"unreleased": ["as","border","descriptionId","divide","locked","scroll","titleId"]
+			"5.0.0": ["as","border","descriptionId","divide","locked","scroll","titleId"]
 		}, "members": {
 			"1.8.0": ["snippet:actions","snippet:default","snippet:footer","snippet:header"],
-			"unreleased": ["on:submit"]
+			"5.0.0": ["on:submit"]
 		} },
 		"UIChart": { "since": "1.15.0", "props": {
 			"1.15.0": ["label","max","min","series","stacked","type","x","xFormat","xLabel"],
 			"1.16.0": ["emptyText","loading"],
-			"unreleased": ["format","height","horizontal","loadingRows","rows"]
+			"5.0.0": ["format","height","horizontal","loadingRows","rows"]
 		}, "members": {
 			"1.15.0": ["snippet:empty"]
 		} },
@@ -85,247 +85,247 @@
 			"1.15.0": ["field"],
 			"1.16.0": ["hideLabel","indeterminate"],
 			"2.1.0": ["error"],
-			"unreleased": ["id","name","type"]
+			"5.0.0": ["id","name","type"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
-		"UICheckboxGroup": { "since": "unreleased", "props": {
-			"unreleased": ["allLabel","description","disabled","error","field","hideLabel","id","label","name","options","required","row"]
+		"UICheckboxGroup": { "since": "5.0.0", "props": {
+			"5.0.0": ["allLabel","description","disabled","error","field","hideLabel","id","label","name","options","required","row"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
 		"UICodeBlock": { "since": "1.8.0", "props": {
 			"1.8.0": ["code","label"],
 			"1.15.0": ["wrap"],
-			"unreleased": ["border","description","headingLevel","highlight","numbers","title","variant"]
+			"5.0.0": ["border","description","headingLevel","highlight","numbers","title","variant"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
 		"UICombobox": { "since": "1.8.0", "props": {
 			"1.8.0": ["clearable","disabled","field","id","label","multiple","name","options","placeholder","required"],
 			"1.16.0": ["variant"],
-			"unreleased": ["border","description","error","hideLabel","minLength","search"]
+			"5.0.0": ["border","description","error","hideLabel","minLength","search"]
 		}, "members": {
 			"1.8.0": ["model","snippet:option"],
-			"unreleased": ["snippet:chosen","snippet:icon"]
+			"5.0.0": ["snippet:chosen","snippet:icon"]
 		} },
 		"UICommandPalette": { "since": "1.8.0", "props": {
 			"1.8.0": ["label","shortcut","trigger"],
-			"unreleased": ["commands"]
+			"5.0.0": ["commands"]
 		}, "members": {
 			"1.8.0": ["model"],
-			"unreleased": ["snippet:option"]
+			"5.0.0": ["snippet:option"]
 		} },
 		"UIComposer": { "since": "1.16.0", "props": {
 			"1.16.0": ["disabled","label","maxRows","maxlength","name","placeholder","sendLabel"],
-			"unreleased": ["accept","attach","busy","disabledReason","maxFiles","maxSize","pending"]
+			"5.0.0": ["accept","attach","busy","disabledReason","maxFiles","maxSize","pending"]
 		}, "members": {
 			"1.16.0": ["model","on:stop","snippet:actions","snippet:footer"],
-			"unreleased": ["model:files","on:send","snippet:actionsEnd","snippet:footerEnd"]
+			"5.0.0": ["model:files","on:send","snippet:actionsEnd","snippet:footerEnd"]
 		} },
 		"UICopyButton": { "since": "1.10.0", "props": {
 			"1.10.0": ["disabled","label","size","tooltip","value","variant"],
-			"unreleased": ["border","danger","href","rounded","unavailable"]
+			"5.0.0": ["border","danger","href","rounded","unavailable"]
 		}, "members": {
 			"1.10.0": ["on:copy"],
-			"unreleased": ["snippet:default","snippet:icon"]
+			"5.0.0": ["snippet:default","snippet:icon"]
 		} },
-		"UICountrySelect": { "since": "unreleased", "props": {
-			"unreleased": ["border","callingCode","clearable","description","disabled","error","field","hideLabel","id","label","multiple","name","only","placeholder","required","variant"]
+		"UICountrySelect": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","callingCode","clearable","description","disabled","error","field","hideLabel","id","label","multiple","name","only","placeholder","required","variant"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
-		"UIDateInput": { "since": "unreleased", "props": {
-			"unreleased": ["border","clearLabel","clearable","description","error","field","hideLabel","id","isUnavailable","label","max","min","mode","months","name","shortcuts","step","variant"]
+		"UIDateInput": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","isUnavailable","label","max","min","mode","months","name","shortcuts","step","variant"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
 		"UIDescriptionList": { "since": "1.8.0", "props": {
 			"1.8.0": ["columns","items"],
-			"unreleased": ["divide","loading","numeric"]
+			"5.0.0": ["divide","loading","numeric"]
 		} },
 		"UIDiff": { "since": "1.8.0", "props": {
 			"1.8.0": ["emptyText","label"],
 			"2.3.0": ["wrap"],
-			"unreleased": ["after","before","border","context","description","headingLevel","numbers","title","variant","view"]
+			"5.0.0": ["after","before","border","context","description","headingLevel","numbers","title","variant","view"]
 		} },
 		"UIDrawer": { "since": "1.8.0", "props": {
 			"1.8.0": ["id","side","title"],
-			"unreleased": ["busy","danger","description","divide","form","load","size","submitLabel","variant"]
+			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
-			"unreleased": ["on:closed"]
+			"5.0.0": ["on:closed"]
 		} },
 		"UIEmpty": { "since": "1.8.0", "props": {
-			"unreleased": ["description","title"]
+			"5.0.0": ["description","title"]
 		}, "members": {
 			"1.8.0": ["snippet:default"],
-			"unreleased": ["snippet:icon"]
+			"5.0.0": ["snippet:icon"]
 		} },
 		"UIField": { "since": "1.8.0", "props": {
-			"unreleased": ["description","error","field","group","hideLabel","id","label","name"]
+			"5.0.0": ["description","error","field","group","hideLabel","id","label","name"]
 		}, "members": {
 			"1.8.0": ["snippet:default"],
-			"unreleased": ["snippet:aside"]
+			"5.0.0": ["snippet:aside"]
 		} },
 		"UIFileInput": { "since": "2.2.0", "props": {
 			"2.2.0": ["accept","compact","description","error","field","label","max","multiple"],
-			"unreleased": ["border","first","hideLabel","id","maxSize","name","reorderable","stateOf","variant"]
+			"5.0.0": ["border","first","hideLabel","id","maxSize","name","reorderable","stateOf","variant"]
 		}, "members": {
-			"unreleased": ["model","on:remove","on:retry"]
+			"5.0.0": ["model","on:remove","on:retry"]
 		} },
-		"UIFileList": { "since": "unreleased", "props": {
-			"unreleased": ["files","first","label","removable","reorderable","stateOf","tiles"]
+		"UIFileList": { "since": "5.0.0", "props": {
+			"5.0.0": ["files","first","label","removable","reorderable","stateOf","tiles"]
 		}, "members": {
-			"unreleased": ["on:remove","on:reorder","on:retry"]
+			"5.0.0": ["on:remove","on:reorder","on:retry"]
 		} },
-		"UIFlag": { "since": "unreleased", "props": {
-			"unreleased": ["country","label","loading","size"]
+		"UIFlag": { "since": "5.0.0", "props": {
+			"5.0.0": ["country","label","loading","size"]
 		} },
 		"UIFooter": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","groups","label"],
-			"unreleased": ["home","legal","links","title","variant"]
+			"5.0.0": ["home","legal","links","title","variant"]
 		}, "members": {
 			"1.8.0": ["snippet:actions"],
 			"1.16.0": ["snippet:icon"]
 		} },
-		"UIForm": { "since": "unreleased", "props": {
-			"unreleased": ["border","danger","description","descriptionId","divide","form","headingLevel","id","scroll","submitLabel","title","titleId","variant"]
+		"UIForm": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","danger","description","descriptionId","divide","form","headingLevel","id","scroll","submitLabel","title","titleId","variant"]
 		}, "members": {
-			"unreleased": ["snippet:actions","snippet:default","snippet:footer","snippet:header"]
+			"5.0.0": ["snippet:actions","snippet:default","snippet:footer","snippet:header"]
 		} },
 		"UIFormErrors": { "since": "2.1.0", "props": {
-			"unreleased": ["border","form","variant"]
+			"5.0.0": ["border","form","variant"]
 		} },
 		"UIInput": { "since": "1.8.0", "props": {
 			"1.8.0": ["type"],
 			"1.10.0": ["hideLabel"],
 			"1.12.0": ["variant"],
 			"1.15.0": ["field"],
-			"unreleased": ["border","clearLabel","clearable","counter","description","error","formField","id","label","name"]
+			"5.0.0": ["border","clearLabel","clearable","counter","description","error","formField","id","label","name"]
 		}, "members": {
 			"1.8.0": ["model"],
-			"unreleased": ["on:keydown","on:leave","snippet:action","snippet:icon","snippet:popover"]
+			"5.0.0": ["on:keydown","on:leave","snippet:action","snippet:icon","snippet:popover"]
 		} },
 		"UIInputOTP": { "since": "1.15.0", "props": {
 			"1.15.0": ["field","length"],
-			"unreleased": ["autoSubmit","border","description","error","groupSize","hideLabel","id","label","letters","name","variant"]
+			"5.0.0": ["autoSubmit","border","description","error","groupSize","hideLabel","id","label","letters","name","variant"]
 		}, "members": {
 			"1.15.0": ["on:complete"],
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
 		"UIItem": { "since": "1.15.0", "props": {
 			"1.15.0": ["description","href","title"],
 			"1.16.0": ["headingLevel","selected"],
-			"unreleased": ["pressable"]
+			"5.0.0": ["pressable"]
 		}, "members": {
 			"1.15.0": ["snippet:actions","snippet:default","snippet:description","snippet:media","snippet:title"],
 			"1.16.0": ["on:click","snippet:meta"]
 		} },
-		"UIItemList": { "since": "unreleased", "props": {
-			"unreleased": ["autoMore","border","description","descriptionId","emptyText","hasMore","headingLevel","label","loading","loadingMore","loadingRows","reorderable","rowKey","rowName","rows","title","titleId","total","variant"]
+		"UIItemList": { "since": "5.0.0", "props": {
+			"5.0.0": ["autoMore","border","description","descriptionId","emptyText","hasMore","headingLevel","label","loading","loadingMore","loadingRows","reorderable","rowKey","rowName","rows","title","titleId","total","variant"]
 		}, "members": {
-			"unreleased": ["on:more","on:reorder","snippet:actions","snippet:empty","snippet:footer","snippet:header","snippet:row","snippet:waiting"]
+			"5.0.0": ["on:more","on:reorder","snippet:actions","snippet:empty","snippet:footer","snippet:header","snippet:row","snippet:waiting"]
 		} },
-		"UILeaveGuard": { "since": "unreleased", "props": {
-			"unreleased": ["active","description","title"]
+		"UILeaveGuard": { "since": "5.0.0", "props": {
+			"5.0.0": ["active","description","title"]
 		} },
 		"UILocaleSwitcher": { "since": "1.8.0", "props": {
 			"1.8.0": ["label"],
-			"unreleased": ["align","border","compact","current","locales","variant"]
+			"5.0.0": ["align","border","compact","current","locales","variant"]
 		}, "members": {
-			"unreleased": ["model","on:change"]
+			"5.0.0": ["model","on:change"]
 		} },
 		"UIMenu": { "since": "1.10.0", "props": {
 			"1.10.0": ["label","variant"],
-			"unreleased": ["align","border","id","side"]
+			"5.0.0": ["align","border","id","side"]
 		}, "members": {
 			"1.10.0": ["model","snippet:default"]
 		} },
-		"UIMenuItem": { "since": "unreleased", "props": {
-			"unreleased": ["danger","disabled","download","href","rel","size","target","to","tooltip","unavailable"]
+		"UIMenuItem": { "since": "5.0.0", "props": {
+			"5.0.0": ["danger","disabled","download","href","rel","size","target","to","tooltip","unavailable"]
 		}, "members": {
-			"unreleased": ["on:click","snippet:default"]
+			"5.0.0": ["on:click","snippet:default"]
 		} },
 		"UIMessage": { "since": "1.15.0", "props": {
 			"1.15.0": ["author","continued","status","time","timeZone"],
-			"unreleased": ["own","plain","typing"]
+			"5.0.0": ["own","plain","typing"]
 		}, "members": {
 			"1.15.0": ["snippet:actions","snippet:avatar","snippet:default"],
-			"unreleased": ["on:retry","snippet:attachments"]
+			"5.0.0": ["on:retry","snippet:attachments"]
 		} },
-		"UIMessageList": { "since": "unreleased", "props": {
-			"unreleased": ["emptyText","hasMore","label","loading","loadingMore","loadingRows","rowAuthor","rowKey","rowTime","rows","timeZone"]
+		"UIMessageList": { "since": "5.0.0", "props": {
+			"5.0.0": ["emptyText","hasMore","label","loading","loadingMore","loadingRows","rowAuthor","rowKey","rowTime","rows","timeZone"]
 		}, "members": {
-			"unreleased": ["model:atEnd","on:more","snippet:empty","snippet:row","snippet:waiting"]
+			"5.0.0": ["model:atEnd","on:more","snippet:empty","snippet:row","snippet:waiting"]
 		} },
 		"UIModal": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","size","title"],
-			"unreleased": ["border","busy","danger","divide","form","id","load","submitLabel","variant"]
+			"5.0.0": ["border","busy","danger","divide","form","id","load","submitLabel","variant"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
-			"unreleased": ["on:closed"]
+			"5.0.0": ["on:closed"]
 		} },
-		"UINavList": { "since": "unreleased", "props": {
-			"unreleased": ["groups","iconsOnly","label"]
+		"UINavList": { "since": "5.0.0", "props": {
+			"5.0.0": ["groups","iconsOnly","label"]
 		}, "members": {
-			"unreleased": ["on:navigate"]
+			"5.0.0": ["on:navigate"]
 		} },
-		"UINavTabs": { "since": "unreleased", "props": {
-			"unreleased": ["items","label"]
+		"UINavTabs": { "since": "5.0.0", "props": {
+			"5.0.0": ["items","label"]
 		}, "members": {
-			"unreleased": ["snippet:tab"]
+			"5.0.0": ["snippet:tab"]
 		} },
-		"UINavbar": { "since": "unreleased", "props": {
-			"unreleased": ["border","collapsible","compact","divide","home","items","label","sidebar","title","variant","width"]
+		"UINavbar": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","collapsible","compact","divide","home","items","label","sidebar","title","variant","width"]
 		}, "members": {
-			"unreleased": ["snippet:actions","snippet:default","snippet:footer","snippet:icon"]
+			"5.0.0": ["snippet:actions","snippet:default","snippet:footer","snippet:icon"]
 		} },
 		"UINumberInput": { "since": "1.16.0", "props": {
 			"1.16.0": ["field","max","min","step","variant"],
-			"unreleased": ["border","decimals","description","error","hideLabel","id","label","name","unit"]
+			"5.0.0": ["border","decimals","description","error","hideLabel","id","label","name","unit"]
 		}, "members": {
 			"1.16.0": ["model"]
 		} },
 		"UIPage": { "since": "1.8.0", "props": {
 			"1.8.0": ["id"],
 			"1.15.0": ["as"],
-			"unreleased": ["toc","width"]
+			"5.0.0": ["toc","width"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
 		"UIPageHeader": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","title"],
-			"unreleased": ["headingLevel","size","titleId"]
+			"5.0.0": ["headingLevel","size","titleId"]
 		}, "members": {
 			"1.8.0": ["snippet:actions","snippet:breadcrumb"],
-			"unreleased": ["snippet:mark","snippet:tabs"]
+			"5.0.0": ["snippet:mark","snippet:tabs"]
 		} },
 		"UIPagination": { "since": "1.8.0", "props": {
 			"1.8.0": ["label","total"],
 			"1.10.0": ["pageSize"],
-			"unreleased": ["pageHref"]
+			"5.0.0": ["pageHref"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
-		"UIPhoneInput": { "since": "unreleased", "props": {
-			"unreleased": ["border","country","description","error","field","hideLabel","id","label","name","only","variant"]
+		"UIPhoneInput": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","country","description","error","field","hideLabel","id","label","name","only","variant"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
 		"UIPopover": { "since": "1.8.0", "props": {
-			"unreleased": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"]
+			"5.0.0": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default"],
-			"unreleased": ["on:opening","snippet:footer"]
+			"5.0.0": ["on:opening","snippet:footer"]
 		} },
 		"UIProgress": { "since": "1.16.0", "props": {
 			"1.16.0": ["label","max","value"],
-			"unreleased": ["description","format","hideLabel","status"]
+			"5.0.0": ["description","format","hideLabel","status"]
 		} },
 		"UIProse": { "since": "1.8.0", "props": {
 			"1.8.0": ["as"],
-			"unreleased": ["size","wide"]
+			"5.0.0": ["size","wide"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -333,102 +333,102 @@
 			"1.8.0": ["name","options","required"],
 			"1.15.0": ["field"],
 			"2.1.0": ["description","error"],
-			"unreleased": ["disabled","hideLabel","id","label","row"]
+			"5.0.0": ["disabled","hideLabel","id","label","row"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
-		"UIReorderGrip": { "since": "unreleased", "props": {
-			"unreleased": ["count","first","name","place","reason","unavailable"]
+		"UIReorderGrip": { "since": "5.0.0", "props": {
+			"5.0.0": ["count","first","name","place","reason","unavailable"]
 		}, "members": {
-			"unreleased": ["on:move"]
+			"5.0.0": ["on:move"]
 		} },
-		"UISearchInput": { "since": "unreleased", "props": {
-			"unreleased": ["border","description","error","field","hideLabel","id","label","loading","name","variant"]
+		"UISearchInput": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","description","error","field","hideLabel","id","label","loading","name","variant"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
 		"UISection": { "since": "1.16.0", "props": {
-			"unreleased": ["description","headingLevel","id","title"]
+			"5.0.0": ["description","headingLevel","id","title"]
 		}, "members": {
 			"1.16.0": ["snippet:default"],
-			"unreleased": ["snippet:actions"]
+			"5.0.0": ["snippet:actions"]
 		} },
 		"UISegmentedControl": { "since": "1.10.0", "props": {
 			"1.10.0": ["label","name","options","required"],
 			"1.15.0": ["field"],
-			"unreleased": ["description","disabled","error","hideLabel","id","onlyIcons"]
+			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"]
 		}, "members": {
 			"1.10.0": ["model"],
-			"unreleased": ["snippet:option"]
+			"5.0.0": ["snippet:option"]
 		} },
 		"UISelect": { "since": "1.8.0", "props": {
 			"1.8.0": ["clearable","disabled","field","id","label","multiple","name","options","placeholder","required"],
 			"1.16.0": ["variant"],
-			"unreleased": ["border","description","error","hideLabel"]
+			"5.0.0": ["border","description","error","hideLabel"]
 		}, "members": {
 			"1.8.0": ["model","snippet:option"],
-			"unreleased": ["on:opening","snippet:chosen","snippet:icon","snippet:list"]
+			"5.0.0": ["on:opening","snippet:chosen","snippet:icon","snippet:list"]
 		} },
 		"UISidebar": { "since": "1.15.0", "props": {
 			"1.15.0": ["bar","collapsible","groups","title"],
-			"unreleased": ["divide","home","variant"]
+			"5.0.0": ["divide","home","variant"]
 		}, "members": {
 			"1.15.0": ["snippet:footer","snippet:icon"]
 		} },
 		"UISkeleton": { "since": "1.8.0", "props": {
 			"1.8.0": ["lines"],
-			"unreleased": ["height","rounded","width"]
+			"5.0.0": ["height","rounded","width"]
 		} },
 		"UISlider": { "since": "1.8.0", "props": {
 			"1.8.0": ["label"],
 			"1.15.0": ["field"],
-			"unreleased": ["description","disabled","error","format","hideLabel","id","max","min","name","range","step"]
+			"5.0.0": ["description","disabled","error","format","hideLabel","id","max","min","name","range","step"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
 		"UISparkline": { "since": "1.10.0", "props": {
 			"1.10.0": ["label","values"],
-			"unreleased": ["height","status","type","width"]
+			"5.0.0": ["height","status","type","width"]
 		} },
 		"UISpinner": { "since": "1.15.0", "props": {
 			"1.15.0": ["label","size"]
 		} },
 		"UISplitView": { "since": "1.16.0", "props": {
-			"unreleased": ["fixed","height","label","max","min","orientation","storageKey"]
+			"5.0.0": ["fixed","height","label","max","min","orientation","storageKey"]
 		}, "members": {
-			"unreleased": ["model:pane","model:size","snippet:end","snippet:start"]
+			"5.0.0": ["model:pane","model:size","snippet:end","snippet:start"]
 		} },
 		"UIStat": { "since": "1.8.0", "props": {
 			"1.8.0": ["label","value"],
 			"1.10.0": ["href","trend"],
-			"unreleased": ["better","border","description","format","loading","previous","variant"]
+			"5.0.0": ["better","border","description","format","loading","previous","variant"]
 		} },
 		"UISteps": { "since": "1.16.0", "props": {
 			"1.16.0": ["items","orientation"],
-			"unreleased": ["done","label","loading","pressable","status"]
+			"5.0.0": ["done","label","loading","pressable","status"]
 		}, "members": {
 			"1.16.0": ["snippet:content"],
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} },
-		"UISubmenu": { "since": "unreleased", "props": {
-			"unreleased": ["disabled","label"]
+		"UISubmenu": { "since": "5.0.0", "props": {
+			"5.0.0": ["disabled","label"]
 		}, "members": {
-			"unreleased": ["snippet:default","snippet:icon"]
+			"5.0.0": ["snippet:default","snippet:icon"]
 		} },
 		"UITable": { "since": "1.8.0", "props": {
 			"1.8.0": ["columns","emptyText","label","rowKey","rows"],
-			"unreleased": ["autoMore","border","description","descriptionId","divide","hasMore","headingLevel","loading","loadingMore","loadingRows","manual","pageSize","reorderable","selectable","title","titleId","total","variant"]
+			"5.0.0": ["autoMore","border","description","descriptionId","divide","hasMore","headingLevel","loading","loadingMore","loadingRows","manual","pageSize","reorderable","selectable","title","titleId","total","variant"]
 		}, "members": {
 			"1.8.0": ["snippet:empty","snippet:footer","snippet:header"],
 			"1.15.0": ["snippet:headerStart","snippet:rowEnd","snippet:rowStart"],
-			"unreleased": ["model:page","model:selected","model:sort","on:more","on:reorder","snippet:actions"]
+			"5.0.0": ["model:page","model:selected","model:sort","on:more","on:reorder","snippet:actions"]
 		} },
 		"UITableOfContents": { "since": "1.8.0", "props": {
-			"unreleased": ["items","label"]
+			"5.0.0": ["items","label"]
 		} },
 		"UITabs": { "since": "1.8.0", "props": {
 			"1.8.0": ["label"],
-			"unreleased": ["options"]
+			"5.0.0": ["options"]
 		}, "members": {
 			"1.8.0": ["model","snippet:panel","snippet:tab"]
 		} },
@@ -436,19 +436,19 @@
 			"1.12.0": ["variant"],
 			"1.15.0": ["field"],
 			"2.0.0": ["maxRows"],
-			"unreleased": ["border","counter","description","error","hideLabel","id","label","name","rows"]
+			"5.0.0": ["border","counter","description","error","hideLabel","id","label","name","rows"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
-		"UITheme": { "since": "unreleased", "props": {
-			"unreleased": ["border","disabled","label","rounded","size","tooltip","unavailable","variant"]
+		"UITheme": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","disabled","label","rounded","size","tooltip","unavailable","variant"]
 		}, "members": {
-			"unreleased": ["snippet:default"]
+			"5.0.0": ["snippet:default"]
 		} },
-		"UITimeInput": { "since": "unreleased", "props": {
-			"unreleased": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"]
+		"UITimeInput": { "since": "5.0.0", "props": {
+			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"]
 		}, "members": {
-			"unreleased": ["model"]
+			"5.0.0": ["model"]
 		} }
 	}
 }

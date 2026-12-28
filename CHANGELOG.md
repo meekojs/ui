@@ -1,8 +1,8 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.0.0 — 2026-12-28
 
-**Cambios que rompen: es la 5.0.** Todas las piezas son nuevas. La guía para actualizar está en [Migrar a la 5.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
+**Cambios que rompen.** Todas las piezas son nuevas. La guía para actualizar está en [Migrar a la 5.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
 
 - **Las piezas se sustituyen por otras 75, con un solo sistema de superficies.** Cualquier cosa con fondo elige `variant` (`default`, `page`, `ghost`, `inverted`) y `border`; el resto del aspecto sale de ahí, también los estados.
 - **Cada control lleva su etiqueta, su ayuda y su error,** y se une a un campo de `useForm` con `field`. `UIForm` bloquea los campos mientras guarda y avisa antes de perder cambios.
