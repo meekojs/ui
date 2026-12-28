@@ -1,5 +1,24 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+**Cambios que rompen: es la 5.0.** Todas las piezas son nuevas. La guía para actualizar está en [Migrar a la 5.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
+
+- **Las piezas se sustituyen por otras 75, con un solo sistema de superficies.** Cualquier cosa con fondo elige `variant` (`default`, `page`, `ghost`, `inverted`) y `border`; el resto del aspecto sale de ahí, también los estados.
+- **Cada control lleva su etiqueta, su ayuda y su error,** y se une a un campo de `useForm` con `field`. `UIForm` bloquea los campos mientras guarda y avisa antes de perder cambios.
+- **Piezas nuevas:** `UIAccordionItem`, `UICheckboxGroup`, `UICountrySelect`, `UIDateInput`, `UIFileList`, `UIFlag`, `UIForm`, `UIItemList`, `UILeaveGuard`, `UIMenuItem`, `UIMessageList`, `UINavbar`, `UINavList`, `UINavTabs`, `UIPhoneInput`, `UIReorderGrip`, `UISearchInput`, `UISubmenu`, `UITheme` y `UITimeInput`.
+- **Composables nuevos,** que las páginas usan sin importarlos: `useConfirm`, `useDateShortcuts`, `useFieldValue`, `useKeydown`, `useLocalZone`, `useReorder`, `useRowFocus`, `useSearchFilters` y `useUIMessages`, además de `useModal`, `useModalInstance` y `useToast`.
+- **Desaparecen 65 piezas,** entre ellas los layouts, el blog y los selectores de fecha por separado. La guía dice qué usar en lugar de cada una.
+- **Se retiran Tailwind y Radix Colors,** con `@meekojs/ui/tailwind.css`, `tailwind-hues.css`, `hues`, `styles/code.css`, `styles/fonts.css` y `styles/prose.css`.
+- **Las variables CSS son otras y muchas menos.** `--ui-*` deja paso a `--color-text`, `--color-border`, `--size-control`… La marca es un solo color, `ui.tokens.primary`, y lo que va encima se calcula para que se lea.
+- **Se retiran `ui.defaults`, `ui.base`, la prop `ui` y casi todos los `ui.tokens`.** Una opción que ya no existe detiene el arranque con un error que dice qué hacer.
+- **Las clases de las piezas empiezan por `ui-`,** para no chocar con las de una app, y todo el CSS está en la capa `ui`.
+- **Geist Mono ya no va en el paquete.** El código usa la fuente del sistema, u otra con `ui.fonts.mono`.
+- **Las banderas de `UIFlag` y `UICountrySelect` las sirve el módulo** en `/_meeko-ui/flags/`: el navegador sólo pide las que se ven.
+- **`api.json` cambia de forma:** desaparecen `parts`, `variables`, `control`, `options` y `shape`, y las descripciones están en inglés.
+- **`@meekojs/ui/runtime` ya no importa módulos virtuales al cargarse,** así que las pruebas de una app pueden usarlo sin compilar.
+- Necesita `@meekojs/meeko` 2.14.
+
 ## 4.0.0 — 2026-12-28
 
 **Cambios que rompen.** La guía para actualizar está en [Migrar a la 4.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).

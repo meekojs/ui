@@ -1,3 +1,122 @@
+# Migrar a la 5.0
+
+La 5.0 sustituye todas las piezas del paquete. Cambian el aspecto, los nombres de las clases, las variables CSS y buena parte de las props; varias piezas desaparecen. No es una actualización de una tarde: cuenta con revisar cada pantalla.
+
+Lo que se gana: un solo sistema de superficies (`variant`, `border`), formularios con su etiqueta, su ayuda y su error en la misma pieza, y ninguna dependencia de Tailwind ni de Radix.
+
+## 1. Antes de actualizar
+
+- `@meekojs/meeko` 2.14 o posterior.
+- `@meekojs/editor` todavía no admite la 5.0: si tu app lo usa, espera a su próxima versión mayor.
+- La regla `meeko/no-unknown-theme-color` de `@meekojs/eslint-plugin` falla al arrancar con este paquete ([meekojs/meeko#1107](https://github.com/meekojs/meeko/issues/1107)). Desactívala hasta que se corrija.
+
+## 2. La configuración
+
+| En `ui`                               | En la 5.0                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `tokens.primary`, `font` y `fontMono` | Igual                                                                            |
+| Los demás `tokens`                    | Una variable CSS en la hoja de tu app: mira la tabla del paso 4                  |
+| `fonts.sans` y `fonts.mono`           | Igual. `fonts.display` ya no existe: los títulos llevan la fuente de la interfaz |
+| `defaults`                            | Escribe la prop donde usas la pieza, o haz un componente tuyo que la envuelva    |
+| `base`                                | Ya no existe: las piezas necesitan la base del paquete                           |
+| `locale` y `messages`                 | Igual, con otras claves: los tipos de `ui.messages` dicen cuáles                 |
+
+Una opción que ya no existe detiene el arranque con un error que dice qué hacer.
+
+Geist Mono ya no va en el paquete. El código usa la fuente del sistema; para otra, `ui.fonts.mono`.
+
+Los iconos de las piezas van dentro del paquete. Los que tu app elige por datos, como los de un menú lateral (`icon: 'lucide:house'`), necesitan `@meekojs/icon` y su nombre en `icon.include`.
+
+## 3. La raíz de la app
+
+Envuelve la aplicación una sola vez, en `app/app.meeko`:
+
+```html
+<template>
+	<UIApp><MeekoOutlet /></UIApp>
+</template>
+```
+
+`UIApp` pinta los avisos de `useToast()`, lo que abren `useModal()` y `useConfirm()`, los tooltips y el enlace para saltar al contenido. Sin él, esos composables lanzan un error que lo dice.
+
+## 4. Tailwind y el CSS
+
+El paquete ya no usa Tailwind ni ofrece `@meekojs/ui/tailwind.css`, `tailwind-hues.css`, `hues` ni las hojas `styles/code.css`, `styles/fonts.css` y `styles/prose.css`. Quita esos `@import`.
+
+Tu app puede seguir con Tailwind mientras lo retiras. Ten en cuenta dos cosas:
+
+- Todo lo del paquete está en la capa `ui`, por debajo de `components` y `utilities`: tus utilidades ganan.
+- `--text-lg`, `--font-sans`, `--font-mono`, `--spacing`, `--radius-md` y `--radius-lg` se llaman igual en Tailwind 4. Si las cambias en su `@theme`, cambian también en las piezas.
+
+| Antes                                                    | Ahora                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `--ui-color-bg`                                          | `--color-bg-level-0`                                                   |
+| `--ui-color-surface`                                     | `--color-bg-level-1`                                                   |
+| `--ui-color-text`, `--ui-color-text-soft`                | `--color-text`, `--color-text-muted`                                   |
+| `--ui-color-border`, `--ui-color-border-strong`          | `--color-border`, `--color-border-strong`                              |
+| `--ui-color-primary`, `--ui-color-primary-text`          | `--color-primary`, `--color-primary-text`                              |
+| `--ui-color-danger`, `success`, `warning`, `info`        | `--color-danger`, `--color-success`, `--color-warning`, `--color-info` |
+| Las variantes `-hover`, `-soft`, `-active` y las escalas | No existen: cada estado se calcula del color de la pieza               |
+| `--ui-control-height-md`                                 | `--size-control`                                                       |
+| `--ui-font-sans`, `--ui-font-mono`                       | `--font-sans`, `--font-mono`                                           |
+
+Las clases de las piezas empiezan por `ui-` y son internas: pueden cambiar en cualquier versión. Para retocar una pieza, pásale tu clase con `class`. La prop `ui`, que daba clases a sus partes, ya no existe.
+
+## 5. Lo que comparten las piezas
+
+| Antes                                                     | Ahora                                                                                                   |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `variant="solid"`, `"surface"`, `"outline"`…              | `variant`: `default`, `page`, `ghost` o `inverted`. La acción principal es `inverted`, con tu marca     |
+| `color="success"`                                         | `status="success"` donde la pieza dice cómo está algo; un botón que no se puede deshacer lleva `danger` |
+| `radius`                                                  | `rounded` donde tiene sentido                                                                           |
+| `size` de `xs` a `xl`                                     | Una medida. `UIButton` tiene además `sm`                                                                |
+| `to` y `params`                                           | `href`, con `href('/clients/[id]', { params })` de Meeko                                                |
+| `UIField` alrededor de cada control                       | `label`, `description` y `error` en el propio control. `UIField` queda para un control tuyo             |
+| `labelBy`, `disabledBy`… en `UISelect` y `UICombobox`     | Opciones `{ value, label, … }`                                                                          |
+| `beforeDismiss`, `closeOnEscape`, `closeOnBackdrop`       | `UIForm` avisa al modal de que hay cambios, y este pregunta antes de perderlos                          |
+| `lazy`, `loadingDelay` y los snippets `loading` y `error` | `load` en `UIModal` y `UIDrawer`                                                                        |
+
+## 6. Las piezas que ya no están
+
+| Pieza                                            | En su lugar                                                                                  |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `UIIconButton`                                   | `UIButton` con `label` y sólo un icono dentro                                                |
+| `UIToggle`                                       | `UIButton` con `aria-pressed`                                                                |
+| `UIToggleGroup`                                  | `UISegmentedControl`, o `UICheckboxGroup` si se eligen varias                                |
+| `UILink`, `UITextLink`, `UILinkCard`             | `UIButton` con `href`, un `<a>`, o `UIItem` con `href`                                       |
+| `UISwitch`                                       | `UICheckbox` con `type="switch"`                                                             |
+| `UIDateField`, `UIDatePicker`, `UIDateRange`     | `UIDateInput`, con `mode="range"` o `mode="datetime"`                                        |
+| `UIFieldGroup`                                   | `UIField` con `group`, o `UICheckboxGroup`                                                   |
+| `UIInputGroup`                                   | Los snippets `icon` y `action` de `UIInput`                                                  |
+| `UIDataTable`                                    | `UITable`                                                                                    |
+| `UIDisclosure`                                   | `UIAccordionItem`                                                                            |
+| `UIThemeToggle`                                  | `UITheme`                                                                                    |
+| `UITooltip`                                      | `tooltip` en `UIButton`, o `data-tooltip` en cualquier elemento                              |
+| `UIToast`                                        | `useToast()`                                                                                 |
+| `UIHeader`, `UINavigationMenu`                   | `UINavbar`                                                                                   |
+| `UINavigationTree`                               | `UINavList`                                                                                  |
+| `UINavigationTabs`                               | `UINavTabs`                                                                                  |
+| `UIContainer`                                    | `UIPage`                                                                                     |
+| `UISectionHeader`                                | `UISection`                                                                                  |
+| `UIResizable`                                    | `UISplitView`                                                                                |
+| `UIItemGroup`                                    | `UIItemList`                                                                                 |
+| `UIStatusDot`                                    | `UIBadge` con `status`                                                                       |
+| `UIAttachment`, `UIAttachmentGroup`              | `UIFileList`                                                                                 |
+| `UIBarList`                                      | `UIChart` con `horizontal`                                                                   |
+| `UIBubble`, `UIBubbleGroup`, `UIMessageScroller` | `UIMessage` y `UIMessageList`                                                                |
+| `UIText`, `UICode`, `UIKbd`, `UISeparator`       | El elemento de HTML: `<p>`, `<code>`, `<kbd>`, `<hr>`. Dentro de `UIProse` ya tienen aspecto |
+| `UIScrollArea`, `UIAspectRatio`                  | CSS: `overflow: auto` y `aspect-ratio`. Las barras ya llevan el aspecto del paquete          |
+| `UILayout*`                                      | Las pantallas de `playground/app/pages/demo` y sus `layouts`, para copiar y adaptar          |
+| `UIQuestionnaire`                                | `UISteps` con `UIForm`                                                                       |
+
+Sin sustituto: `UIAccountSwitcher`, `UIBlogArticle`, `UIBlogPosts`, `UIButtonGroup`, `UICarousel`, `UIColorInput`, `UIContextMenu`, `UIConversations`, `UIHint`, `UIHoverCard`, `UILocaleSuggestion`, `UIMarker`, `UIMenubar`, `UIPageFeedback`, `UIPageNavigation`, `UIPostMeta`, `UISettingsModal`, `UITour` y `UITrace`. Si tu app usa alguna, cópiala de la 4.0 a tus componentes o [cuéntalo](https://github.com/meekojs/meeko/issues).
+
+De `@meekojs/ui/runtime` desaparecen `copyText`, `useModalParam`, `useScrolled`, `useScrollLock`, `useUILocales` y `withViewTransition`.
+
+## 7. Comprueba
+
+`meeko check` señala cada prop y cada pieza que ya no existe. Lo que no ve son tus propias reglas sobre clases `ui-…` y variables `--ui-…`: búscalas en el proyecto. Después, abre cada pantalla en claro, en oscuro y en un teléfono.
+
 # Migrar a la 4.0
 
 En la 4.0 sólo cambia el editor de Markdown: `UIMarkdownEditor` está en su propio paquete, [`@meekojs/editor`](https://github.com/meekojs/editor). Si tu app no lo usa, actualiza y no toques nada más.
