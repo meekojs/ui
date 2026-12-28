@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## 4.0.1 — 2026-12-28
+
+- **Safari pinta la página sin esperar a todo el JavaScript** ([#1110](https://github.com/meekojs/meeko/issues/1110)). Con un menú, un tooltip o un popover cerrado, se quedaba en blanco hasta que llegaban todos los módulos, aunque el HTML y los estilos ya estuvieran.
+
 ## 4.0.0 — 2026-12-28
 
 **Cambios que rompen.** La guía para actualizar está en [Migrar a la 4.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
