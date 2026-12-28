@@ -1,5 +1,5 @@
 {
-	"version": "5.0.0",
+	"version": "5.1.0",
 	"components": {
 		"UIAccordion": {
 			"group": "content",
@@ -197,7 +197,7 @@
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","default":"false"},
 				{"name":"download","type":"AttributeValueOf<\"a\", \"download\">","description":"As in `<a>`: the destination is saved instead of opened."},
 				{"name":"href","type":"string","description":"It goes somewhere: it is then a link, which can be opened in another tab."},
-				{"name":"hreflang","type":"AttributeValueOf<\"a\", \"hreflang\">","description":"As in `<a>`: the language of the destination.","since":"unreleased"},
+				{"name":"hreflang","type":"AttributeValueOf<\"a\", \"hreflang\">","description":"As in `<a>`: the language of the destination.","since":"5.1.0"},
 				{"name":"label","type":"string","description":"The name of a button that only shows an icon, which UITooltip shows; it also makes it square."},
 				{"name":"loading","type":"boolean","description":"Busy: it keeps the focus, unlike with `disabled`, but it ignores the clicks.","default":"false"},
 				{"name":"rel","type":"AttributeValueOf<\"a\", \"rel\">","description":"As in `<a>`: what the destination is to this page."},
@@ -421,8 +421,8 @@
 			"props": [
 				{"name":"commands","type":"readonly UICommand[]","description":"With `search`, those shown before writing.","default":"[]","since":"5.0.0"},
 				{"name":"label","type":"string","description":"What its button says, and what a screen reader calls it."},
-				{"name":"minLength","type":"number","description":"With fewer letters it does not ask the server.","default":"0","since":"unreleased"},
-				{"name":"search","type":"UICommandSearch","description":"The server searches: it waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"unreleased"},
+				{"name":"minLength","type":"number","description":"With fewer letters it does not ask the server.","default":"0","since":"5.1.0"},
+				{"name":"search","type":"UICommandSearch","description":"The server searches: it waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"5.1.0"},
 				{"name":"shortcut","type":"boolean","description":"Ctrl K, or ⌘ K, opens it from anywhere in the page. With several in a page, only one can have it.","default":"true"},
 				{"name":"trigger","type":"boolean","description":"Without its own button it is opened with `model`, from any other place.","default":"true"}
 			],
@@ -1031,7 +1031,7 @@
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used."},
 				{"name":"download","type":"AttributeValueOf<\"a\", \"download\">","description":"As in `<a>`: the destination is saved instead of opened."},
 				{"name":"href","type":"string","description":"It goes somewhere: it is then a link, which can be opened in another tab."},
-				{"name":"hreflang","type":"AttributeValueOf<\"a\", \"hreflang\">","description":"As in `<a>`: the language of the destination.","since":"unreleased"},
+				{"name":"hreflang","type":"AttributeValueOf<\"a\", \"hreflang\">","description":"As in `<a>`: the language of the destination.","since":"5.1.0"},
 				{"name":"rel","type":"AttributeValueOf<\"a\", \"rel\">","description":"As in `<a>`: what the destination is to this page."},
 				{"name":"size","type":"'md' | 'sm'","description":"`sm` for a small surface, such as a notice: drawn smaller, but as big to press as any other."},
 				{"name":"target","type":"AttributeValueOf<\"a\", \"target\">","description":"As in `<a>`: where the destination opens."},
