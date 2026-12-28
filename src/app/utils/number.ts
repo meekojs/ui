@@ -6,6 +6,9 @@ export interface NumberRules {
 	step?: number | undefined
 }
 
+/** More than anybody writes, and less than those that a sum leaves by mistake: 0.1 + 0.2. */
+export const MOST_DECIMALS = 10
+
 export const decimalsOf = (value: number) => (String(value).split('.')[1] ?? '').length
 
 const round = (value: number, decimals: number) => Number(value.toFixed(decimals))
@@ -27,7 +30,7 @@ const isGrouped = (text: string, separator: string, locale: string) => text.spli
 const WRITTEN = /^(\D*?)([.,]?\d[\d\s.,]*)\D*$/
 
 /** What somebody wrote or pasted: `1.234,5 €` is 1234.5, and `1,234.5` too. It is `null` without a number, or with more than one: `5-3`. */
-export const parseNumber = (text: string, decimals = 10, locale: string = DEFAULT_LOCALE) => {
+export const parseNumber = (text: string, decimals = MOST_DECIMALS, locale: string = DEFAULT_LOCALE) => {
 	const [, before = '', written] = WRITTEN.exec(text) ?? []
 	if (written === undefined) return null
 	const digits = written.replaceAll(/\s/g, '')

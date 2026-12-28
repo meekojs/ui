@@ -42,6 +42,7 @@
 			<UINumberInput
 				label="Usuarios"
 				model="seats"
+				bind:decimals="0"
 				bind:max="50"
 				bind:min="1"
 				bind:description="`${formatNumber((seats.value ?? 0) * PRICE, 2)} € al mes. Hasta 50.`"
@@ -158,6 +159,7 @@
 				<UINumberInput
 					label="Personas"
 					required
+					bind:decimals="0"
 					bind:field="form.field('people')"
 					bind:max="20"
 					bind:min="1"
