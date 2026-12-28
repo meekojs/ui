@@ -23,6 +23,11 @@
 		display: grid;
 		gap: var(--spacing);
 		max-width: 26rem;
+
+		/* A name of a file or an address has no spaces, and would make it wider than where it is. */
+		> * {
+			overflow-wrap: anywhere;
+		}
 	}
 
 	.ui-empty-title {

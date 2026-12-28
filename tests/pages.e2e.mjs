@@ -226,4 +226,17 @@ describe('what has nothing', () => {
 		assert.deepEqual(space.between, [12, 4, 12])
 		assert.ok(Math.abs(space.above - space.below) <= 1, `${space.above}px above and ${space.below}px below`)
 	})
+
+	test('a title without spaces does not go out of it', async () => {
+		const { page } = await open(context, '/empty')
+
+		const outside = await page.evaluate(() => {
+			const title = document.querySelector('main .ui-empty-title')
+			title.textContent = '3a49949cd539a3cebf138cbaafd3e36e3a49949cd539a3cebf138cbaafd3e36e.jpg'
+			const empty = title.closest('.ui-empty')
+			return Math.round(title.getBoundingClientRect().right - empty.getBoundingClientRect().right)
+		})
+
+		assert.ok(outside <= 0, `${outside}px outside`)
+	})
 })

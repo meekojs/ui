@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **`UIEmpty` ya no separa sus partes en una caja alta:** el icono, el texto y las acciones quedan juntos, en el centro ([meekojs/meeko#1013](https://github.com/meekojs/meeko/issues/1013)).
+- **Un título sin espacios ya no se sale de `UIEmpty`,** como el nombre de un archivo en un teléfono ([meekojs/meeko#1069](https://github.com/meekojs/meeko/issues/1069)).
 
 ## 5.1.0 — 2026-12-28
 
