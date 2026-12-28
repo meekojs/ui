@@ -4,7 +4,7 @@ En la 4.0 sólo cambia el editor de Markdown: `UIMarkdownEditor` está en su pro
 
 El componente, sus props y sus clases son los mismos. Puedes cambiarlo antes de subir a la 4.0: el paquete nuevo funciona con `@meekojs/ui` desde la 3.1.
 
-1. Instala `@meekojs/editor` y quita del `package.json` las dependencias de Crepe, CodeMirror y `@lezer/highlight` que sólo usaba el editor.
+1. Instala `@meekojs/editor` (con la 4.0, la 1.0.1 o posterior) y quita del `package.json` las dependencias de Crepe, CodeMirror y `@lezer/highlight` que sólo usaba el editor.
 2. Cambia los nombres:
 
    | Antes                                            | Ahora                                         |
