@@ -1,0 +1,44 @@
+@layer ui.tokens {
+	:root {
+		--spacing: 4px;
+
+		--radius-md: 6px;
+		--radius-lg: 8px;
+		--radius-full: 999px;
+
+		/* The height of everything you press: a finger needs more than a pointer. */
+		--size-control: 32px;
+		/* Where one of that size does not fit. Only what is drawn: it is still pressed as any other. */
+		--size-control-small: 28px;
+
+		/* The height of what goes along the top: a navbar and the header of the sidebar beside it, so their lines are one. */
+		--size-bar: calc(var(--size-control) + 1.5rem);
+
+		/* The widest that the content of a page is, and the space at its sides: a bar and a footer line up with it. */
+		--page-width: 72rem;
+		--page-side: clamp(1rem, 4vw, 3rem);
+		/* From the edge of what is as wide as the screen to the text of the page: `100%` is that of who uses it as a padding. */
+		--page-gutter: calc(var(--page-side) + max(0px, 100% - var(--page-width)) / 2);
+
+		/*
+		 * The most that a floating list takes: less than half of the screen, so it always fits above or below. The bars of a
+		 * phone come and go while it scrolls: `svh` counts with them and does not change, and `dvh` is only for what has to
+		 * fill what is seen, such as a drawer.
+		 */
+		--size-floating: min(24rem, 50svh - 3rem);
+
+		/* What cannot be used. Inside something that is already dimmed it is 1, or it would be dimmed twice. */
+		--opacity-disabled: 0.5;
+
+		/* What the notch and the bar of the system cover on each side. Zero almost everywhere. */
+		--inset-top: env(safe-area-inset-top, 0px);
+		--inset-right: env(safe-area-inset-right, 0px);
+		--inset-bottom: env(safe-area-inset-bottom, 0px);
+		--inset-left: env(safe-area-inset-left, 0px);
+
+		@media (pointer: coarse) {
+			--size-control: 44px;
+			--size-bar: calc(var(--size-control) + 1rem);
+		}
+	}
+}

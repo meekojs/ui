@@ -1,0 +1,410 @@
+<script lang="ts" generic="T = undefined">
+	import { computed, effect, onCleanup, onMounted, untrack, useId } from '@meekojs/meeko'
+	import { useLeaveGuard } from '@meekojs/meeko/framework'
+
+	import type { UIDialogForm } from '../../types/ui'
+	import type { __MeekoPropsOnly as UICardProps } from '../UICard.meeko'
+
+	import { useKeydown } from '../../composables/useKeydown'
+	import { useModalDialog } from '../../composables/useModal'
+	import { useTouchLock } from '../../composables/useTouchLock'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import { withViewTransition } from '../../utils/withViewTransition'
+	import * as UIButton from '../UIButton.meeko'
+	import * as UICard from '../UICard.meeko'
+	import * as UIForm from '../UIForm.meeko'
+	import * as UIModal from '../UIModal.meeko'
+	import * as UISpinner from '../UISpinner.meeko'
+	import * as UIDialogClose from './UIDialogClose.meeko'
+	import * as UIToast from './UIToast.meeko'
+	// The base of UIModal and UIDrawer: a native dialog with a card inside, or a form with the same parts. It gives the
+	// behavior; they only say where it is and where it comes from. Every prop that is not of the dialog goes to the card.
+	const { messages } = useUIMessages()
+
+	const {
+		id,
+		border = 'all',
+		busy = false,
+		cardClass,
+		class: ownClass,
+		danger,
+		description,
+		form,
+		load,
+		size = 'md',
+		submitLabel,
+		title,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'descriptionId' | 'headingLevel' | 'locked' | 'scroll' | 'titleId'> & {
+			/** To open and close it from a button: `command="show-modal"` and `commandfor`. */
+			id?: string
+			/** It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so. */
+			busy?: boolean
+			/** `class` is for the dialog, and this one for its card. */
+			cardClass?: string
+			/** With a `form` that does what cannot be undone: its button is red. */
+			danger?: boolean | undefined
+			/** Of `useForm`. The card is then a form: it closes when it is saved, and is empty the next time. */
+			form?: UIDialogForm<T>
+			/**
+			 * What it needs before it opens. The page is blocked meanwhile, and the content comes in with everything in it. It
+			 * fills in the `form`, and the content gets it too. The signal says that it was closed before the end.
+			 */
+			load?: (signal: AbortSignal) => PromiseLike<T>
+			/** How wide it is: `sm` for a question or a list of links, and `lg` for a table or two columns. A phone is always narrower. */
+			size?: 'lg' | 'md' | 'sm'
+			submitLabel?: string
+			title: string
+		}
+	>()
+
+	const emit = defineEmits<{
+		/** Once it is out of sight: what it shows can change now without being seen. */
+		closed: []
+	}>()
+
+	const open = defineModel<boolean>({ default: false })
+
+	const snippets = defineSnippets<{ default?: [data: T]; footer?: [data: T] }>()
+
+	const dialog = useElementRef('dialog')
+
+	useTouchLock(dialog)
+
+	const ownId = useId()
+
+	const dialogId = computed(() => id ?? ownId)
+
+	const data = signal<T | undefined>(undefined)
+
+	/** Trying again does not go back to the spinner: the button that did it is the busy one. */
+	const state = signal<'failed' | 'loading' | 'ready' | 'retrying'>(untrack(() => load) ? 'loading' : 'ready')
+
+	const isReady = computed(() => state.value === 'ready')
+
+	/** The content comes in on its own, because there was no spinner in sight to grow from. */
+	const isEntering = signal(false)
+
+	const isAsking = signal(false)
+
+	const isBusy = computed(() => Boolean(busy || form?.pending.value))
+
+	const isKept = computed(() => Boolean(isBusy.value || form?.dirty.value))
+
+	useLeaveGuard(() => open.value && isKept.value)
+
+	// What was written is not thrown away without asking. While it is being saved it waits: the server would go on with it,
+	// and there would be nobody to say how it ended.
+	const dismiss = () => {
+		if (isKept.value) isAsking.value = !isBusy.value
+		else open.value = false
+	}
+
+	// The browser would close it at once, and `leave` lets it go out first.
+	const close = (event: Event) => {
+		event.preventDefault()
+		dismiss()
+	}
+
+	// Pressing outside, or going back in a phone. A file field has an event with the same name, and that one bubbles.
+	const cancel = (event: Event) => {
+		if (event.target === event.currentTarget) close(event)
+	}
+
+	const command = (event: CommandEvent) => {
+		if (event.command === 'close') close(event)
+		// The browser would open it after this, and the focus would come too late: Safari on iOS only shows the keyboard if the
+		// field takes it during the touch.
+		if (event.command === 'show-modal') {
+			event.preventDefault()
+			open.value = true
+		}
+	}
+
+	const modal = useModalDialog(open, dismiss)
+
+	/** It comes after the one that waited for its code, and goes on from how that one was. */
+	const waited = modal?.content.type === 'component' ? modal.content.waited : undefined
+
+	const hasOpenList = () => Boolean(dialog.value?.querySelector('[popover="auto"]:popover-open'))
+
+	const isOnTop = () => [...document.querySelectorAll('dialog[open]')].at(-1) === dialog.value
+
+	// The browser does not let `cancel` stop two Escape in a row. What is open inside, a list or a dialog, closes first.
+	const keydown = useKeydown([{ handler: dismiss, keys: ({ key }) => key === 'Escape' && open.value && isKept.value && isOnTop() && !hasOpenList() }])
+
+	// In the whole page: after pressing a text, the focus is nowhere.
+	onMounted(() => {
+		document.addEventListener('keydown', keydown)
+		return () => document.removeEventListener('keydown', keydown)
+	})
+
+	// Pressing outside does not take the focus from the field: it is still there after going on editing.
+	const keepFocus = (event: MouseEvent) => {
+		if (event.target === event.currentTarget) event.preventDefault()
+	}
+
+	let isPressedOutside = false
+
+	const press = (event: PointerEvent) => {
+		isPressedOutside = event.target === event.currentTarget && state.value !== 'loading' && !hasOpenList()
+	}
+
+	// Safari does not know `closedby` yet. In the others it is already going out by now, or asking.
+	const release = (event: MouseEvent) => {
+		if (isPressedOutside && event.target === event.currentTarget && open.value) dismiss()
+	}
+
+	const discard = () => {
+		isAsking.value = false
+		open.value = false
+	}
+
+	let request: AbortController | undefined
+
+	onCleanup(() => request?.abort())
+
+	let growth: undefined | ViewTransition
+
+	// What waits grows into what comes after it. The mark says which dialog it is, as there can be one over another.
+	const grow = (update: () => void) => {
+		const element = dialog.value
+		const isWaitSeen = element?.querySelector('.ui-dialog-wait')?.checkVisibility({ opacityProperty: true })
+		if (!element || !isWaitSeen) {
+			isEntering.value = true
+			update()
+			return
+		}
+		element.dataset.growing = ''
+		growth = withViewTransition(update)
+		isEntering.value = !growth
+		const settle = () => delete element.dataset.growing
+		if (growth) void growth.finished.then(settle, settle)
+		else settle()
+	}
+
+	// The browser gives the focus to the first button, which is the one that closes it, and before the content is there.
+	const focusContent = () => {
+		const card = dialog.value?.querySelector('.ui-card')
+		const field = form && card?.querySelector<HTMLElement>('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		const target = field || card?.querySelector<HTMLElement>('a[href], button:enabled')
+		// It is still coming in, maybe from out of the screen: the page does not have to go after it.
+		target?.focus({ preventScroll: true })
+		// The cursor at the end of what it has, to go on writing: the browser leaves it at the start. A new value moves it
+		// there in every type of field, while `setSelectionRange` does not work in an email or a number.
+		if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return
+		const { value } = target
+		target.value = ''
+		target.value = value
+	}
+
+	const enter = async () => {
+		if (!load) {
+			if (form) focusContent()
+			return
+		}
+		const controller = new AbortController()
+		request = controller
+		if (state.value === 'failed') state.value = 'retrying'
+		// Closed before the change, it stays as it was until it is out of sight.
+		const show = (update: () => void) => {
+			if (!controller.signal.aborted) grow(() => !controller.signal.aborted && update())
+		}
+		try {
+			const loaded = await load(controller.signal)
+			show(() => {
+				if (loaded) form?.load(loaded)
+				data.value = loaded
+				state.value = 'ready'
+				focusContent()
+			})
+		} catch (error) {
+			if (controller.signal.aborted) return
+			reportError(error)
+			if (state.value === 'retrying') {
+				state.value = 'failed'
+				return
+			}
+			show(() => {
+				state.value = 'failed'
+				dialog.value?.querySelector<HTMLElement>('.ui-card-footer button')?.focus()
+			})
+		}
+	}
+
+	const leave = async (element: HTMLDialogElement) => {
+		request?.abort()
+		growth?.skipTransition()
+		// The browser leaves them open inside, and they would be there the next time.
+		for (const popover of element.querySelectorAll<HTMLElement>('[popover="auto"]:popover-open')) popover.hidePopover()
+		// And the dialogs, which would keep the page blocked.
+		for (const inner of [...element.querySelectorAll<HTMLDialogElement>('dialog[open]:not([data-leaving])')].reverse()) inner.close()
+		if (element.open) element.dataset.leaving = ''
+		await Promise.allSettled(element.getAnimations().map(({ finished }) => finished))
+		if (open.value) return
+		// The browser tells it a little later, and whoever hears `closed` may take the dialog away: then nobody would hear it.
+		const told = element.open ? new Promise((tell) => element.addEventListener('close', tell, { once: true })) : undefined
+		element.close()
+		isPresent.value = false
+		form?.reset()
+		if (load) {
+			state.value = 'loading'
+			isEntering.value = false
+			data.value = undefined
+		}
+		await told
+		emit('closed')
+		modal?.remove()
+	}
+
+	/** Until it is out of sight. A notice of what it just did comes out in it, and then goes to the page: before, nobody would hear it there. */
+	const isPresent = signal(false)
+
+	let wasOpen = false
+
+	effect(() => {
+		const element = dialog.value
+		if (!element) return
+		const isOpen = open.value
+		untrack(() => {
+			if (isOpen !== wasOpen) {
+				wasOpen = isOpen
+				if (isOpen) {
+					delete element.dataset.leaving
+					if (!element.open) element.showModal()
+					isPresent.value = true
+				}
+				void (isOpen ? enter() : leave(element))
+			}
+			// A button opened it before the JavaScript loaded.
+			else if (element.open && !isOpen) open.value = true
+		})
+	})
+
+	effect(() => {
+		if (form?.submitted.value) open.value = false
+	})
+</script>
+
+<template>
+	<dialog
+		ref:dialog
+		bind:class="['ui-overlay ui-dialog', ownClass]"
+		bind:id="dialogId.value"
+		bind:aria-describedby="description || !isReady.value ? `${dialogId.value}-description` : undefined"
+		bind:aria-label="isReady.value ? undefined : title"
+		bind:aria-labelledby="isReady.value ? `${dialogId.value}-title` : undefined"
+		bind:closedby="state.value === 'loading' ? 'closerequest' : 'any'"
+		bind:data-follows="waited === undefined ? undefined : ''"
+		bind:style="waited === undefined ? undefined : `--_waited: ${Math.round(waited)}ms`"
+		on:cancel="cancel"
+		on:click="release"
+		on:command="command"
+		on:mousedown="keepFocus"
+		on:pointerdown="press"
+		on:toggle="(event) => (open.value = event.currentTarget.open && event.currentTarget.dataset.leaving === undefined)"
+	>
+		<div
+			if="!isReady.value"
+			class="ui-dialog-wait"
+			tabindex="-1"
+		>
+			<UICard
+				if="state.value === 'loading'"
+				class="ui-spinner-card"
+				border="all"
+			>
+				<UISpinner bind:id="`${dialogId.value}-description`" />
+			</UICard>
+			<UICard
+				else
+				border="all"
+				bind:description="messages.dialog.failed"
+				bind:descriptionId="`${dialogId.value}-description`"
+				bind:title="title"
+			>
+				<snippet name="actions">
+					<UIDialogClose bind:for="dialogId.value" />
+				</snippet>
+				<snippet name="footer">
+					<UIButton
+						bind:aria-describedby="`${dialogId.value}-description`"
+						bind:loading="state.value === 'retrying'"
+						on:click="enter"
+					>
+						{messages.common.retry}
+					</UIButton>
+				</snippet>
+			</UICard>
+			<UIButton
+				if="state.value === 'loading'"
+				class="ui-dialog-wait-cancel"
+				command="close"
+				bind:commandfor="dialogId.value"
+			>
+				{messages.common.cancel}
+			</UIButton>
+		</div>
+		<component
+			else
+			is="form ? UIForm : UICard"
+			scroll
+			bind:border="border"
+			bind:class="[cardClass, isEntering.value && 'ui-dialog-enter'].filter(Boolean).join(' ')"
+			bind:danger="danger"
+			bind:data-size="size"
+			bind:description="description"
+			bind:descriptionId="`${dialogId.value}-description`"
+			bind:form="form!"
+			bind:submitLabel="submitLabel"
+			bind:title="title"
+			bind:titleId="`${dialogId.value}-title`"
+			bind="rest"
+		>
+			<snippet name="actions">
+				<UIDialogClose
+					bind:for="dialogId.value"
+					bind:unavailable="isBusy.value"
+				/>
+			</snippet>
+			<snippet
+				if="snippets.default"
+				name="default"
+			>
+				<render
+					snippet="snippets.default"
+					args="data.value as T"
+				/>
+			</snippet>
+			<snippet
+				if="snippets.footer"
+				name="footer"
+			>
+				<render
+					snippet="snippets.footer"
+					args="data.value as T"
+				/>
+			</snippet>
+		</component>
+		<UIModal
+			if="form"
+			size="sm"
+			model="isAsking"
+			bind:title="messages.dialog.discard"
+			bind:description="messages.common.loss"
+		>
+			<snippet name="footer">
+				<UIButton
+					autofocus
+					variant="inverted"
+					on:click="() => (isAsking.value = false)"
+				>
+					{messages.common.keepEditing}
+				</UIButton>
+				<UIButton on:click="discard">{messages.dialog.discardChanges}</UIButton>
+			</snippet>
+		</UIModal>
+		<UIToast if="isPresent.value" />
+	</dialog>
+</template>

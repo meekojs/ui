@@ -1,0 +1,164 @@
+/* Seven columns of buttons: their colors and states are those of any button, and each day is a square as big as one. */
+@layer ui.components {
+	.ui-calendar {
+		/* As wide as its seven days: with more, they would not be squares, or a range would have gaps. */
+		--_month: calc(var(--size-control) * 7);
+		--_gap: 1.5rem;
+
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		max-width: var(--_month);
+
+		/* The buttons share the place of the months. */
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		/* By its own width: beside something else, or on a phone, there is room for only one. */
+		&[data-months='2'] {
+			container: calendar / inline-size;
+			width: 100%;
+			max-width: calc(var(--_month) * 2 + var(--_gap));
+		}
+	}
+
+	.ui-calendar-months {
+		display: flex;
+		gap: var(--_gap);
+	}
+
+	.ui-calendar-month {
+		display: grid;
+		flex: 1;
+		gap: 0.25rem;
+		min-width: 0;
+
+		+ .ui-calendar-month {
+			display: none;
+
+			@container calendar (width >= 29.5rem) {
+				display: grid;
+			}
+		}
+	}
+
+	/* On the line of the title, at the end of the last month. Over it, to be the one that is pressed. */
+	.ui-calendar-turn {
+		display: flex;
+		position: relative;
+		place-self: start end;
+	}
+
+	.ui-calendar-title {
+		/* Over the text of the first column. */
+		padding-inline-start: 0.625rem;
+		font-weight: 500;
+		font-size: var(--text-md);
+		/* As tall as the buttons beside it. */
+		line-height: var(--size-control);
+
+		&::first-letter {
+			text-transform: uppercase;
+		}
+	}
+
+	.ui-calendar-grid {
+		/* The space between the weeks, and none between the days of a range. */
+		border-spacing: 0 2px;
+		width: 100%;
+		table-layout: fixed;
+
+		th {
+			position: relative;
+			padding: 0;
+			height: 1.75rem;
+			color: var(--color-text-muted);
+			font-weight: 400;
+			font-size: 0.75rem;
+		}
+
+		td {
+			padding: 0;
+
+			&[data-range] {
+				background-color: var(--color-fill);
+			}
+
+			&:is([data-range='first'], :first-child) {
+				border-start-start-radius: var(--radius-md);
+				border-end-start-radius: var(--radius-md);
+			}
+
+			&:is([data-range='last'], :last-child) {
+				border-start-end-radius: var(--radius-md);
+				border-end-end-radius: var(--radius-md);
+			}
+
+			&[data-outside]:not([aria-selected='true']) span {
+				color: var(--color-text-muted);
+			}
+
+			/* With two months it would be in both. Its place stays, and so does the height. */
+			[data-months='2'] &[data-outside] {
+				visibility: hidden;
+			}
+
+			[data-months='2'] &:has(+ [data-outside]) {
+				border-start-end-radius: var(--radius-md);
+				border-end-end-radius: var(--radius-md);
+			}
+
+			[data-months='2'] [data-outside] + &:not([data-outside]) {
+				border-start-start-radius: var(--radius-md);
+				border-end-start-radius: var(--radius-md);
+			}
+		}
+	}
+
+	.ui-calendar-day {
+		display: flex;
+		position: relative;
+		padding: 0;
+		aspect-ratio: 1;
+		width: 100%;
+		/* Where seven do not fit, as beside the hours on a phone, all of them are smaller, and still squares. */
+		min-width: 0;
+		height: auto;
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+
+		/* The next day is right beside it. */
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+
+		/* Today. Its line is thinner than that of the focus, and lighter than its number. */
+		&[aria-current='date'] {
+			font-weight: 700;
+
+			&::after {
+				position: absolute;
+				/* Over the border of the button. */
+				inset: -1px;
+				border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+				border-radius: inherit;
+				content: '';
+			}
+
+			/* On the edge of a day that is filled it would not be seen. */
+			&[data-variant='inverted']::after {
+				inset: 1px;
+				border-radius: calc(var(--radius-md) - 2px);
+			}
+
+			/* One line over the other would change its color. */
+			&:focus-visible::after {
+				content: none;
+			}
+		}
+
+		&[aria-disabled='true'] > span {
+			text-decoration: line-through;
+		}
+	}
+}

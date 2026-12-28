@@ -1,0 +1,23 @@
+/* What everything you press or fill has in common, so a field and a button in the same row match. */
+@layer ui.components {
+	.ui-button,
+	.ui-input {
+		--_radius: var(--radius-md);
+
+		border-radius: var(--_radius);
+		padding: 0 0.75rem;
+		height: var(--size-control);
+		font-size: var(--text-md);
+	}
+
+	/*
+	 * It is pressed, or is among what is pressed, and not read: several clicks in a row would mark its text, and a finger
+	 * would select it instead of scrolling. Safari only knows it with the prefix.
+	 */
+	.ui-button,
+	.ui-field-label,
+	.ui-nav-title {
+		-webkit-user-select: none;
+		user-select: none;
+	}
+}

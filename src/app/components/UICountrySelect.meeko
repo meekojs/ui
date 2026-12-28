@@ -1,0 +1,85 @@
+<script
+	lang="ts"
+	generic="T extends string, M extends boolean = false"
+>
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIChoice, UIOption } from '../types/ui'
+	import type { CountryCode } from '../utils/countries'
+	import type { __MeekoPropsOnly as UISelectProps } from './UISelect.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { callingCodeOf, callingOption } from '../utils/callingCodes'
+	import { choicesOf } from '../utils/choices'
+	import { countryCodes, countryName, countryOption, listCountries } from '../utils/countries'
+	import * as UICombobox from './UICombobox.meeko'
+	import * as UIFlag from './UIFlag.meeko'
+	// A UICombobox of countries, each one with its flag. Its value is the code of the country, such as «MX».
+	const { locale } = useUIMessages()
+
+	const { callingCode, field, label, multiple, only, ...rest } = defineProps<
+		Omit<UISelectProps<T, M>, 'options'> & {
+			/** With the calling code of each one, for a phone: the box only says that one. */
+			callingCode?: boolean
+			/** Only these ones, in this order: where you sell, or those that are chosen most. By default all of them, by name. */
+			only?: readonly CountryCode[]
+		}
+	>()
+
+	const model = defineModel<UIChoice<T, M>>({ default: '' as UIChoice<T, M> })
+
+	const value = useFieldValue(() => field, model)
+
+	const values = computed(() => choicesOf<T>(value.value, multiple))
+
+	// `T` is `CountryCode`, or the `string` that the schema of a form gives.
+	const options = computed(() => {
+		const codes = only ?? listCountries(locale)
+		// What is chosen is always there, or the box would say that there is none.
+		const chosen = countryCodes.filter((code) => !codes.includes(code) && values.value.includes(code as string as T))
+		const shown = [...chosen, ...codes]
+		return (callingCode ? shown.filter(callingCodeOf).map((code) => callingOption(code, locale)) : shown.map((code) => countryOption(code, locale))) as unknown as UIOption<T>[]
+	})
+
+	const codeOf = (option: UIOption<T>) => option.value as string as CountryCode
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UICombobox
+		ref:root
+		model="model"
+		bind:field="field"
+		bind:label="label"
+		bind:multiple="multiple"
+		bind:options="options.value"
+		bind="rest"
+	>
+		<snippet
+			if="callingCode"
+			name="chosen"
+			params="option"
+		>
+			<UIFlag
+				bind:country="codeOf(option)"
+				bind:label="countryName(codeOf(option), locale)"
+			/>
+			+{callingCodeOf(codeOf(option))}
+		</snippet>
+		<snippet
+			name="option"
+			params="option"
+		>
+			<!-- The chosen one is also in the box, in sight from the start. -->
+			<UIFlag
+				bind:country="codeOf(option)"
+				bind:loading="values.value.includes(option.value) ? 'eager' : 'lazy'"
+			/>
+			{option.label}
+		</snippet>
+	</UICombobox>
+</template>

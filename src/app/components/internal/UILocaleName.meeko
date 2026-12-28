@@ -1,0 +1,20 @@
+<script lang="ts">
+	// How UILocaleSwitcher writes a language: in itself, and with `compact` only its code, although its name is still read.
+	const { code, compact = false, name } = defineProps<{ code: string; compact?: boolean; name: string }>()
+</script>
+
+<template>
+	<span
+		if="compact"
+		aria-hidden="true"
+	>
+		{code.toUpperCase()}
+	</span>
+	<span
+		dir="auto"
+		bind:class="compact ? 'ui-visually-hidden' : undefined"
+		bind:lang="code"
+	>
+		{name}
+	</span>
+</template>

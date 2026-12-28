@@ -1,0 +1,67 @@
+<script lang="ts">
+	import { useTheme } from '@meekojs/meeko/framework'
+
+	import type { __MeekoPropsOnly as UIButtonProps } from './UIButton.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { withViewTransition } from '../utils/withViewTransition'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// Without a text it is only the icon of the theme you go to, with its name in the tooltip.
+	const { messages } = useUIMessages()
+
+	const {
+		border = 'none',
+		label,
+		rounded = true,
+		variant = 'ghost',
+		...rest
+	} = defineProps<
+		Omit<UIButtonProps, 'danger' | 'download' | 'href' | 'label' | 'loading' | 'rel' | 'target' | 'type'> & {
+			/** Its name when it only shows the icon. */
+			label?: string
+		}
+	>()
+
+	const snippets = defineSnippets<{
+		/** Its text. */
+		default?: []
+	}>()
+
+	const { resolved, set } = useTheme()
+
+	const toggle = (event: MouseEvent) => {
+		const button = event.currentTarget
+		if (button instanceof Element) {
+			const { height, left, top, width } = button.getBoundingClientRect()
+			document.documentElement.style.setProperty('--theme-x', `${left + width / 2}px`)
+			document.documentElement.style.setProperty('--theme-y', `${top + height / 2}px`)
+		}
+		withViewTransition(() => set(resolved.value === 'dark' ? 'light' : 'dark'), 'theme')
+	}
+</script>
+
+<template>
+	<UIButton
+		bind:label="snippets.default ? undefined : (label ?? messages.theme.label)"
+		bind:variant="variant"
+		bind:border="border"
+		bind:rounded="rounded"
+		bind="rest"
+		on:click="toggle"
+	>
+		<!-- Both icons are in the HTML and the CSS picks one, so a prerendered page never shows the wrong one. -->
+		<Icon
+			class="ui-theme-moon"
+			name="lucide:moon"
+		/>
+		<Icon
+			class="ui-theme-sun"
+			name="lucide:sun"
+		/>
+		<render
+			if="snippets.default"
+			snippet="snippets.default"
+		/>
+	</UIButton>
+</template>

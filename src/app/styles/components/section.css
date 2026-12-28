@@ -1,0 +1,41 @@
+/* Its title is that of UIPageHeader: here are the space under it, and the link to it. */
+@layer ui.components {
+	.ui-section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 1rem;
+		/* It only takes the focus from a link that comes to it, to go on from here with Tab. */
+		outline: none;
+		min-width: 0;
+
+		/* One inside another. */
+		.ui-section > .ui-page-header {
+			--_title: var(--text-lg);
+		}
+
+		> .ui-section:not(:last-child) {
+			margin-block-end: 0.5rem;
+		}
+	}
+
+	.ui-section-link {
+		vertical-align: middle;
+		margin-inline-start: 0.25rem;
+		/* It does not make the line of the title taller. */
+		margin-block: -0.5rem;
+
+		/* A finger has no way to look for it: there it is always in sight. */
+		@media (hover: hover) {
+			opacity: 0;
+			transition: opacity 120ms;
+
+			.ui-page-header:hover &,
+			.ui-section:focus > .ui-page-header &,
+			&:focus-visible,
+			&[data-status] {
+				opacity: 1;
+			}
+		}
+	}
+}

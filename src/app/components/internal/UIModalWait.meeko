@@ -1,0 +1,24 @@
+<script lang="ts">
+	import type { ResolvedComponent } from '@meekojs/meeko'
+
+	import type { ModalName } from '../../composables/useModal'
+
+	import { useModalInstance } from '../../composables/useModal'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as UIModal from '../UIModal.meeko'
+	// While the code of a modal comes. It is only seen the first time, and gives way to the modal without growing into it.
+	const { messages } = useUIMessages()
+
+	const { load } = defineProps<{ load: () => Promise<ResolvedComponent<ModalName>> }>()
+
+	const modal = useModalInstance<ResolvedComponent<ModalName>>()
+
+	const wait = async () => modal.close(await load())
+</script>
+
+<template>
+	<UIModal
+		bind:title="messages.dialog.open"
+		bind:load="wait"
+	/>
+</template>

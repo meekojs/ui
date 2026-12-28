@@ -1,0 +1,226 @@
+<script lang="ts">
+	import type { StaticRouteId } from '@meekojs/meeko/framework'
+
+	import { computed, signal, useId } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UINavGroup, UINavItem, UIVariant } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIBrand from './internal/UIBrand.meeko'
+	import * as UISidebarToggle from './internal/UISidebarToggle.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIDrawer from './UIDrawer.meeko'
+	import * as UIMenu from './UIMenu.meeko'
+	import * as UIMenuItem from './UIMenuItem.meeko'
+	import * as UINavList from './UINavList.meeko'
+	// The bar above a site: its name, its links and a few actions. Where the links do not fit, a button opens them in a
+	// drawer. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from one page to another.
+	const { messages } = useUIMessages()
+
+	const {
+		border = 'bottom',
+		class: ownClass,
+		collapsible = false,
+		compact = false,
+		divide = true,
+		home = '/',
+		items = [],
+		label,
+		sidebar = false,
+		title,
+		variant = 'page',
+		width = 'full',
+	} = defineProps<{
+		/** `none` when there is little under it to tell it from, such as in the screens to sign in. */
+		border?: 'bottom' | 'none'
+		class?: string
+		/** The UISidebar beside it is `collapsible`, with the same `home`: its button is here. Where there is no sidebar, that of the menu takes its place. */
+		collapsible?: boolean
+		/** The links are always in the drawer, however wide it is. */
+		compact?: boolean
+		/** The lines of the drawer. */
+		divide?: boolean
+		/** Where its name goes. */
+		home?: StaticRouteId
+		/** Links, and groups of them with a title, which open as a menu. */
+		items?: readonly (UINavGroup | UINavItem)[]
+		/** The name of its links for a screen reader, when there are others in the page. By default, that of the site. */
+		label?: string
+		/** It is beside a UISidebar without its `bar`. Where that one is in sight, the name and the button of the menu are not repeated. */
+		sidebar?: boolean
+		/** The name of the site: it goes to its home page. */
+		title: string
+		variant?: UIVariant
+		/** `page` lines its name and its actions up with the text of a UIPage under it, and with a UIFooter. */
+		width?: 'full' | 'page'
+	}>()
+
+	const snippets = defineSnippets<{
+		/** At its end, always in sight: on a phone there is room for two or three. */
+		actions?: []
+		/** In place of the links, such as where this page is. They are then always in the drawer. */
+		default?: []
+		/** That of the drawer. */
+		footer?: []
+		/** The logo, before the name. */
+		icon?: []
+	}>()
+
+	const route = useRoute()
+
+	const id = useId()
+
+	const open = signal(false)
+
+	const isGroup = (item: UINavGroup | UINavItem): item is UINavGroup => 'items' in item
+
+	/** A link is also that of the pages under it. The home page has all of them under it, so it is only its own. */
+	const matchOf = (item: UINavItem) => (item.to === home ? 'exact' : 'prefix')
+
+	/** One of them is this page, or the section it is in. */
+	const isHere = (group: UINavGroup) => group.items.some((item) => route.isActive(item.to, { prefix: matchOf(item) === 'prefix' }))
+
+	/** In the drawer, the links that are alone go together, before the groups. */
+	const groups = computed(() => {
+		const links = items.filter((item): item is UINavItem => !isGroup(item))
+		return [...(links.length > 0 ? [{ items: links }] : []), ...items.filter(isGroup)]
+	})
+</script>
+
+<template>
+	<header
+		bind:class="['ui-navbar', ownClass]"
+		bind:data-border="border"
+		bind:data-compact="compact || snippets.default ? '' : undefined"
+		bind:data-sidebar="sidebar ? '' : undefined"
+		bind:data-variant="variant"
+		bind:data-width="width"
+	>
+		<UIButton
+			if="items.length > 0"
+			border="none"
+			class="ui-navbar-toggle"
+			command="show-modal"
+			variant="ghost"
+			bind:label="messages.navbar.open"
+			bind:commandfor="id"
+		>
+			<Icon name="lucide:menu" />
+		</UIButton>
+		<UISidebarToggle
+			if="sidebar && collapsible"
+			class="ui-navbar-collapse"
+			bind:home="home"
+		/>
+		<UIBrand
+			bind:home="home"
+			bind:title="title"
+		>
+			<snippet
+				if="snippets.icon"
+				name="icon"
+			>
+				<render snippet="snippets.icon" />
+			</snippet>
+		</UIBrand>
+		<div
+			if="snippets.default"
+			class="ui-navbar-links"
+		>
+			<render snippet="snippets.default" />
+		</div>
+		<nav
+			else-if="!compact && items.length > 0"
+			class="ui-navbar-links"
+			data-marker
+			bind:aria-label="label ?? title"
+		>
+			<ul
+				class="ui-navbar-items"
+				role="list"
+			>
+				<li
+					each:of="items"
+					each:as="item"
+					each:index="index"
+					each:key="index"
+				>
+					<template if="isGroup(item)">
+						<UIButton
+							aria-haspopup="menu"
+							border="none"
+							class="ui-nav-item"
+							variant="ghost"
+							bind:aria-current="isHere(item) ? 'true' : undefined"
+							bind:popovertarget="`${id}-${index}`"
+						>
+							<span class="ui-nav-label">{item.title}</span>
+							<Icon
+								class="ui-button-end"
+								name="lucide:chevron-down"
+								size="14px"
+							/>
+						</UIButton>
+						<UIMenu
+							bind:id="`${id}-${index}`"
+							bind:label="item.title ?? title"
+						>
+							<UIMenuItem
+								each:of="item.items"
+								each:as="link"
+								each:key="link.to"
+								bind:to="link.to"
+							>
+								{link.label}
+							</UIMenuItem>
+						</UIMenu>
+					</template>
+					<MeekoLink
+						else
+						class="ui-button ui-nav-item"
+						data-border="none"
+						data-variant="ghost"
+						bind:match="matchOf(item)"
+						bind:to="item.to"
+					>
+						<span class="ui-nav-label">{item.label}</span>
+					</MeekoLink>
+				</li>
+			</ul>
+		</nav>
+		<div
+			if="snippets.actions"
+			class="ui-navbar-actions"
+		>
+			<render snippet="snippets.actions" />
+		</div>
+	</header>
+
+	<UIDrawer
+		if="items.length > 0"
+		class="ui-nav-drawer"
+		size="sm"
+		side="left"
+		model="open"
+		bind:id="id"
+		bind:divide="divide"
+		bind:title="title"
+		bind:variant="variant"
+	>
+		<snippet name="default">
+			<UINavList
+				bind:groups="groups.value"
+				bind:label="title"
+				on:navigate="() => (open.value = false)"
+			/>
+		</snippet>
+		<snippet
+			if="snippets.footer"
+			name="footer"
+		>
+			<render snippet="snippets.footer" />
+		</snippet>
+	</UIDrawer>
+</template>

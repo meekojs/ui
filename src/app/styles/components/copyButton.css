@@ -1,0 +1,24 @@
+/* A UIButton: here there is only how the result comes in, in the place of its icon. */
+@layer ui.components {
+	.ui-copy-button {
+		/* Nothing would happen. */
+		@media (scripting: none) {
+			&:not([href]) {
+				display: none;
+			}
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			&[data-status] > svg {
+				transition:
+					opacity 150ms,
+					scale 150ms ease-out;
+
+				@starting-style {
+					scale: 0.6;
+					opacity: 0;
+				}
+			}
+		}
+	}
+}

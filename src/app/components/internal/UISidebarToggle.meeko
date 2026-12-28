@@ -1,0 +1,36 @@
+<script lang="ts">
+	import { untrack } from '@meekojs/meeko'
+
+	import type { __MeekoPropsOnly as UIButtonProps } from '../UIButton.meeko'
+
+	import { useSidebar } from '../../composables/useSidebar'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as UIButton from '../UIButton.meeko'
+	import * as Icon from './Icon.meeko'
+	// The button that leaves only the icons of a UISidebar with `collapsible`: at its foot, or in the UINavbar beside it.
+	const { messages } = useUIMessages()
+
+	const { home, ...rest } = defineProps<
+		Pick<UIButtonProps, 'class'> & {
+			'data-tooltip-side'?: 'right'
+			/** That of its sidebar. */
+			home: string
+		}
+	>()
+
+	const { isNarrow } = useSidebar(untrack(() => home))
+</script>
+
+<template>
+	<UIButton
+		border="none"
+		variant="ghost"
+		bind:label="messages.sidebar.label"
+		bind:aria-expanded="isNarrow.value ? 'false' : 'true'"
+		bind:tooltip="isNarrow.value ? messages.sidebar.expand : messages.sidebar.collapse"
+		bind="rest"
+		on:click="() => (isNarrow.value = !isNarrow.value)"
+	>
+		<Icon name="lucide:panel-left" />
+	</UIButton>
+</template>

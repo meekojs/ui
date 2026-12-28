@@ -1,0 +1,120 @@
+<script lang="ts">
+	import { computed, useId } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UIFormState } from '../types/ui'
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as UIButton from './UIButton.meeko'
+	import * as UICard from './UICard.meeko'
+	// A card that is a form of `useForm`. Its parts are those of the card, so it also works inside a dialog: UIModal and
+	// UIDrawer use it when they get a `form`.
+	const { messages } = useUIMessages()
+
+	const {
+		id,
+		border = 'all',
+		danger,
+		form,
+		submitLabel,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'locked'> & {
+			id?: string
+			/** What it does cannot be undone: its button is red. */
+			danger?: boolean | undefined
+			form: UIFormState
+			/** The button that comes without a `footer` of its own. */
+			submitLabel?: string
+		}
+	>()
+
+	// The fields are blocked while it saves, or they could say something else than what is saved. The focus cannot stay in
+	// them: it waits in the button, and goes back if nobody moved it, as `useForm` does to a field that is wrong.
+	const submit = async (event: SubmitEvent) => {
+		const focused = document.activeElement
+		const button = event.submitter
+		const saving = form.submit(event)
+		if (!form.pending.value) return
+		button?.focus()
+		await saving
+		if (focused instanceof HTMLElement && document.activeElement === button) focused.focus()
+	}
+
+	const ownId = useId()
+
+	const formId = computed(() => id ?? ownId)
+
+	const route = useRoute()
+
+	const snippets = defineSnippets<{ actions?: []; default?: []; footer?: []; header?: [] }>()
+</script>
+
+<template>
+	<!-- `post` even without a route: sent before the page has JavaScript, what was written would end up in the URL. -->
+	<UICard
+		as="form"
+		method="post"
+		bind:id="formId.value"
+		bind:border="border"
+		bind:locked="form.pending.value"
+		bind="{ ...rest, ...form.formAttrs.value }"
+		on:submit="submit"
+	>
+		<snippet
+			if="snippets.header"
+			name="header"
+		>
+			<render snippet="snippets.header" />
+		</snippet>
+		<snippet
+			if="snippets.actions"
+			name="actions"
+		>
+			<render snippet="snippets.actions" />
+		</snippet>
+		<snippet
+			if="snippets.default"
+			name="default"
+		>
+			<render snippet="snippets.default" />
+		</snippet>
+		<snippet name="footer">
+			<input
+				if="form.csrfToken"
+				name="_csrf"
+				type="hidden"
+				bind:value="form.csrfToken"
+			/>
+			<!-- Without JavaScript, it comes back to the form and not to the top of the page. -->
+			<input
+				if="form.formAttrs.value.action"
+				name="return"
+				type="hidden"
+				bind:value="`${route.path.value}#${formId.value}`"
+			/>
+			<!-- What is wrong with the form as a whole. Next to the button, so it is in sight even if the fields scroll. -->
+			<p
+				if="form.error.value"
+				class="ui-field-message ui-field-error ui-form-error"
+				role="alert"
+			>
+				{form.error.value}
+			</p>
+			<render
+				if="snippets.footer"
+				snippet="snippets.footer"
+			/>
+			<UIButton
+				else
+				type="submit"
+				variant="inverted"
+				bind:danger="danger"
+				bind:loading="form.pending.value"
+			>
+				{submitLabel ?? messages.form.submit}
+			</UIButton>
+		</snippet>
+	</UICard>
+</template>

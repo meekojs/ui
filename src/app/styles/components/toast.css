@@ -1,0 +1,88 @@
+/* In a corner, over everything. Each notice is a UIAlert, and the newest is the nearest to the edge. */
+@layer ui.components {
+	.ui-toasts {
+		position: fixed;
+		inset: auto max(1rem, var(--inset-right)) max(1rem, var(--inset-bottom)) auto;
+		border: 0;
+		background: none;
+		padding: 0;
+		width: min(22rem, 100vw - 1rem);
+		overflow: visible;
+		/* Only its cards are pressed: what is between them is still of the page. */
+		pointer-events: none;
+		color: inherit;
+
+		@media (width < 30rem) {
+			inset-inline: 0.5rem;
+			width: auto;
+		}
+	}
+
+	.ui-toast {
+		--_duration: 200ms;
+
+		display: grid;
+		grid-template-rows: 1fr;
+		grid-template-columns: minmax(0, 1fr);
+		transition: opacity var(--_duration);
+
+		&[data-leaving] {
+			opacity: 0;
+		}
+
+		&:not([data-moved]) {
+			@starting-style {
+				opacity: 0;
+			}
+		}
+
+		/* It makes and leaves its room little by little, so the others slide instead of jumping. */
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				opacity var(--_duration),
+				translate var(--_duration) ease-out,
+				grid-template-rows var(--_duration) ease-out;
+
+			&[data-leaving] {
+				grid-template-rows: 0fr;
+			}
+
+			&:not([data-moved]) {
+				@starting-style {
+					grid-template-rows: 0fr;
+					translate: 0 0.5rem;
+				}
+			}
+		}
+	}
+
+	/* The space over it is inside, to come and go with it. */
+	.ui-toast-room {
+		padding-block-start: 0.5rem;
+		min-height: 0;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: padding var(--_duration) ease-out;
+
+			[data-leaving] > & {
+				padding-block-start: 0;
+			}
+
+			:not([data-moved]) > & {
+				@starting-style {
+					padding-block-start: 0;
+				}
+			}
+		}
+	}
+
+	/* The class that adjusts the alert: it floats, and it is pressed while it is there. */
+	.ui-toast-card {
+		box-shadow: var(--shadow-floating);
+		pointer-events: auto;
+
+		[data-leaving] & {
+			pointer-events: none;
+		}
+	}
+}

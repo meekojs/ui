@@ -1,0 +1,334 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, signal } from '@meekojs/meeko'
+
+	import type { UIComposerMessage } from '../types/chat'
+
+	import { dragsFiles, useKeepPageOnDrop } from '../composables/useFileDrop'
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { isChatSendKey } from '../utils/chat'
+	import { addFiles } from '../utils/files'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIFileList from './UIFileList.meeko'
+	import * as UITextarea from './UITextarea.meeko'
+	// Where a message is written, in a single box: it grows with what you write, takes files, and is sent with Enter. It is a
+	// <form>: without JavaScript it is sent with its button, with `action` and `method`. Any attribute of <form> works as is.
+	const texts = useUIMessages()
+
+	const { fill, messages } = texts
+
+	const {
+		accept,
+		attach = false,
+		busy = false,
+		class: ownClass,
+		disabled = false,
+		disabledReason,
+		label,
+		maxFiles,
+		maxlength,
+		maxRows = 8,
+		maxSize,
+		name = 'message',
+		pending = false,
+		placeholder,
+		sendLabel,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'form'>, 'class'> & {
+			/** As that of `<input type="file">`: types and extensions. */
+			accept?: string
+			/** It takes files: with its button, or pasted or dropped on it. */
+			attach?: boolean
+			/** A reply is coming: the button to send stops it, and emits `stop`. */
+			busy?: boolean
+			class?: string
+			disabled?: boolean | undefined
+			/** Why it cannot be written, in sight while it is disabled. */
+			disabledReason?: string | undefined
+			/** Its name for a screen reader. */
+			label?: string
+			maxFiles?: number
+			maxlength?: number
+			/** The lines it grows up to; from there on it scrolls. */
+			maxRows?: number
+			/** In bytes, of each file. */
+			maxSize?: number
+			name?: string
+			/** What was sent is on its way, and it cannot be written over until it gets there or not. */
+			pending?: boolean
+			placeholder?: string
+			/** The name of the button that sends. */
+			sendLabel?: string
+		}
+	>()
+
+	const emit = defineEmits<{
+		/** Call `accept` once it is taken: then what was sent goes away. If it fails, do not, and nothing is lost. */
+		send: [message: UIComposerMessage, accept: () => void]
+		stop: []
+	}>()
+
+	const text = defineModel<string>({ default: '' })
+
+	const files = defineModel<readonly File[]>('files', { default: [] })
+
+	const snippets = defineSnippets<{
+		/** Its other buttons, at the left. */
+		actions?: []
+		/** Those beside the one that sends, such as dictating. */
+		actionsEnd?: []
+		/** Under the box, what it is written with or for: a project, a channel. */
+		footer?: []
+		/** At the other end of the same line, such as the model that answers. */
+		footerEnd?: []
+	}>()
+
+	const field = useElementRef('field')
+
+	const isEmpty = computed(() => text.value.trim() === '' && files.value.length === 0)
+
+	/** Why the last files were left out. */
+	const rejection = signal('')
+
+	/** Only for a screen reader: what was added or taken away. */
+	const news = signal('')
+
+	const add = (chosen: readonly File[]) => {
+		if (chosen.length === 0) return
+		const result = addFiles(files.value, chosen, { accept, max: maxFiles, maxSize }, texts)
+		const added = result.files.slice(files.value.length)
+		files.value = result.files
+		rejection.value = result.message ?? ''
+		news.value = added.length > 0 ? fill(messages.composer.attached, { names: added.map((file) => file.name).join(', ') }) : ''
+	}
+
+	const remove = (file: File) => {
+		files.value = files.value.filter((other) => other !== file)
+		rejection.value = ''
+		news.value = fill(messages.fileInput.removed, { name: file.name })
+		// With more, the list keeps the focus.
+		if (files.value.length === 0) field.value?.focus()
+	}
+
+	const choose = (event: Event) => {
+		const input = event.currentTarget as HTMLInputElement
+		add([...(input.files ?? [])])
+		// The same one can be chosen again after taking it away.
+		input.value = ''
+	}
+
+	const paste = (event: ClipboardEvent) => {
+		const data = event.clipboardData
+		// With a text, as what is copied from a document, the text is what is wanted.
+		if (!attach || disabled || !data || data.files.length === 0 || data.types.includes('text/plain')) return
+		event.preventDefault()
+		add([...data.files])
+	}
+
+	useKeepPageOnDrop()
+
+	const isDragged = signal(false)
+
+	const takes = (event: DragEvent) => attach && !disabled && dragsFiles(event)
+
+	const dragOver = (event: DragEvent) => {
+		if (!takes(event)) return
+		event.preventDefault()
+		isDragged.value = true
+	}
+
+	const dragLeave = (event: DragEvent) => {
+		const form = event.currentTarget as HTMLElement
+		if (!form.contains(event.relatedTarget as Node | null)) isDragged.value = false
+	}
+
+	const drop = (event: DragEvent) => {
+		isDragged.value = false
+		if (!takes(event)) return
+		event.preventDefault()
+		add([...(event.dataTransfer?.files ?? [])])
+	}
+
+	const submit = (event: SubmitEvent) => {
+		event.preventDefault()
+		if (disabled || busy || pending || isEmpty.value) return
+		const written = text.value
+		const sent: UIComposerMessage = { files: [...files.value], text: written.trim() }
+		emit('send', sent, () => {
+			// What was written while it was on its way stays.
+			if (text.value === written) text.value = ''
+			files.value = files.value.filter((file) => !sent.files.includes(file))
+			rejection.value = ''
+		})
+		field.value?.focus()
+	}
+
+	const keydown = useKeydown([
+		{
+			handler: (event) => (event.target as HTMLTextAreaElement).form?.requestSubmit(),
+			keys: (event) => event.target instanceof HTMLTextAreaElement && isChatSendKey(event, window.matchMedia('(pointer: coarse)').matches),
+		},
+	])
+
+	const stop = (event: MouseEvent) => {
+		if (!busy) return
+		// The button becomes the one that sends before the click is over, and it would send what is written.
+		event.preventDefault()
+		emit('stop')
+		field.value?.focus()
+	}
+
+	// Pressing the button does not take the focus from the text, and the keyboard of a phone does not close.
+	const keepFocus = (event: MouseEvent) => event.preventDefault()
+
+	/** Around the text and the buttons there is only the box: pressing it is pressing the text. */
+	const isAround = (event: MouseEvent) => event.target instanceof Element && !event.target.closest('a, button, label, li, textarea')
+
+	const pressBox = (event: MouseEvent) => {
+		if (isAround(event)) event.preventDefault()
+	}
+
+	const enterText = (event: MouseEvent) => {
+		if (isAround(event) && !disabled) field.value?.focus()
+	}
+
+	defineExpose({ focus: () => field.value?.focus() })
+</script>
+
+<template>
+	<form
+		bind:class="['ui-composer', ownClass]"
+		bind="rest"
+		on:dragleave="dragLeave"
+		on:dragover="dragOver"
+		on:drop="drop"
+		on:keydown="keydown"
+		on:paste="paste"
+		on:submit="submit"
+	>
+		<div
+			class="ui-composer-box"
+			data-border="all"
+			data-variant="default"
+			bind:data-dragged="isDragged.value ? '' : undefined"
+			on:click="enterText"
+			on:mousedown="pressBox"
+		>
+			<div
+				if="files.value.length > 0"
+				class="ui-composer-files"
+			>
+				<UIFileList
+					removable
+					tiles
+					bind:label="messages.composer.files"
+					bind:files="files.value"
+					on:remove="remove"
+				/>
+			</div>
+			<UITextarea
+				ref:field
+				border="none"
+				hideLabel
+				variant="ghost"
+				model="text"
+				bind:disabled="disabled"
+				bind:label="label ?? messages.composer.label"
+				bind:maxlength="maxlength"
+				bind:maxRows="maxRows"
+				bind:name="name"
+				bind:placeholder="placeholder ?? messages.composer.placeholder"
+				bind:readonly="pending"
+				bind:rows="1"
+			/>
+			<div class="ui-composer-bar">
+				<!-- A label with its input: the browser opens its files by itself, also with the keyboard. -->
+				<label
+					if="attach"
+					class="ui-button ui-composer-attach"
+					data-border="none"
+					data-variant="ghost"
+					bind:data-tooltip="messages.composer.attach"
+				>
+					<Icon name="lucide:plus" />
+					<input
+						class="ui-visually-hidden"
+						multiple
+						name="files"
+						type="file"
+						bind:aria-label="messages.composer.attach"
+						bind:accept="accept"
+						bind:disabled="disabled"
+						on:change="choose"
+					/>
+				</label>
+				<render
+					if="snippets.actions"
+					snippet="snippets.actions"
+				/>
+				<p
+					if="disabled && disabledReason"
+					class="ui-field-message ui-composer-reason"
+				>
+					{disabledReason}
+				</p>
+				<div
+					class="ui-composer-send"
+					on:mousedown="keepFocus"
+				>
+					<render
+						if="snippets.actionsEnd"
+						snippet="snippets.actionsEnd"
+					/>
+					<UIButton
+						border="none"
+						variant="inverted"
+						bind:disabled="disabled && !busy"
+						bind:label="busy ? messages.composer.stop : (sendLabel ?? messages.composer.send)"
+						bind:loading="pending"
+						bind:type="busy ? 'button' : 'submit'"
+						bind:unavailable="!busy && isEmpty.value"
+						on:click="stop"
+					>
+						<Icon
+							if="busy"
+							name="lucide:square"
+						/>
+						<Icon
+							else
+							name="lucide:arrow-up"
+						/>
+					</UIButton>
+				</div>
+			</div>
+		</div>
+		<div
+			if="snippets.footer || snippets.footerEnd"
+			class="ui-composer-footer"
+		>
+			<render
+				if="snippets.footer"
+				snippet="snippets.footer"
+			/>
+			<div
+				if="snippets.footerEnd"
+				class="ui-composer-footer-end"
+			>
+				<render snippet="snippets.footerEnd" />
+			</div>
+		</div>
+		<div role="status">
+			<p
+				if="rejection.value"
+				class="ui-field-message ui-field-error ui-composer-rejection"
+			>
+				{rejection.value}
+			</p>
+			<span class="ui-visually-hidden">{news.value}</span>
+		</div>
+	</form>
+</template>

@@ -1,0 +1,103 @@
+/* The boxes of a code, and the input over them. Each one is drawn as any other field, only bigger: there is one thing to fill in. */
+@layer ui.components {
+	.ui-otp {
+		position: relative;
+		justify-self: start;
+		max-width: 100%;
+	}
+
+	/* All of it is there to be pressed and to be pasted in, and nothing of it is seen. Safari does not offer to paste in what has no opacity. */
+	.ui-otp-input {
+		position: absolute;
+		inset: 0;
+		outline: none;
+		border: 0;
+		background: none;
+		height: 100%;
+		color: transparent;
+		caret-color: transparent;
+
+		&::selection {
+			background-color: transparent;
+		}
+
+		/* The browser paints what it fills in by itself, and there is no other way to tell it not to. */
+		&:autofill {
+			transition: background-color 0s 999999s;
+			-webkit-text-fill-color: transparent;
+		}
+
+		@media (scripting: none) {
+			position: static;
+			outline: revert-layer;
+			border: 1px solid var(--color-border-strong);
+			height: var(--size-control);
+			color: inherit;
+			caret-color: auto;
+		}
+	}
+
+	.ui-otp-boxes {
+		--_box: calc(var(--size-control) + 0.5rem);
+
+		display: flex;
+		gap: 0.5rem;
+
+		@media (scripting: none) {
+			display: none;
+		}
+
+		:disabled + & {
+			opacity: var(--opacity-disabled);
+		}
+	}
+
+	/* Where they do not fit they get narrower, all the same. */
+	.ui-otp-box {
+		display: grid;
+		flex: 0 1 auto;
+		place-content: center;
+		padding: 0;
+		width: var(--_box);
+		height: var(--_box);
+		font-weight: 500;
+		font-size: 1.25rem;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+
+		&[data-group] {
+			margin-inline-start: 0.75rem;
+		}
+
+		[readonly] + .ui-otp-boxes > & {
+			--border-color: var(--color-border);
+		}
+
+		[aria-invalid='true'] + .ui-otp-boxes > & {
+			--border-color: var(--color-danger);
+		}
+
+		:focus + .ui-otp-boxes > &[data-active] {
+			outline: 2px solid var(--color-text);
+			outline-offset: -1px;
+
+			/* The cursor, where the next one goes. */
+			&:empty::after {
+				background-color: currentcolor;
+				width: 1px;
+				height: 1.25rem;
+				content: '';
+
+				@media (prefers-reduced-motion: no-preference) {
+					animation: ui-otp-caret 1s steps(1) infinite;
+				}
+			}
+		}
+	}
+}
+
+@keyframes ui-otp-caret {
+	50% {
+		opacity: 0;
+	}
+}

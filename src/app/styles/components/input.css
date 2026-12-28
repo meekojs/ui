@@ -1,0 +1,102 @@
+/* The input is the whole box, and the icon and the action are over it: its states are those of any control. */
+@layer ui.components {
+	.ui-input-box {
+		--_icon: 16px;
+		--_action: calc(var(--size-control) - 0.5rem);
+		--_actions: 1;
+
+		position: relative;
+
+		&:has(> .ui-input-action .ui-button ~ .ui-button) {
+			--_actions: 2;
+		}
+	}
+
+	.ui-input {
+		--border-color: var(--color-border-strong);
+
+		width: 100%;
+		min-width: 0;
+		/* What it says is a value, also in a select, which is a button. */
+		font-weight: 400;
+		font-size: var(--text-input);
+
+		/* With the line of a card: there is nothing to fill. */
+		&[readonly] {
+			--border-color: var(--color-border);
+		}
+
+		/* The one of Edge to show a password, which not every browser has: it goes in the action. */
+		&::-ms-reveal {
+			display: none;
+		}
+
+		/* Over its own line, not around it. */
+		&:focus-visible {
+			outline-offset: -1px;
+		}
+
+		.ui-input-icon + & {
+			padding-inline-start: calc(0.75rem + var(--_icon) + 0.5rem);
+		}
+
+		&:has(+ .ui-input-action) {
+			padding-inline-end: calc(var(--_actions) * var(--_action) + var(--_unit, 0px) + 0.75rem);
+		}
+	}
+
+	.ui-input-icon,
+	.ui-input-action {
+		display: grid;
+		position: absolute;
+		align-items: center;
+		inset-block: 0;
+	}
+
+	/* Over the input but not inside it: when it is inverted, so are they. */
+	.ui-input-icon:has(+ [data-variant='inverted']),
+	[data-variant='inverted'] + .ui-input-action {
+		color-scheme: var(--scheme-opposite);
+
+		[data-variant='inverted'] & {
+			color-scheme: var(--scheme);
+		}
+	}
+
+	/* A click on it goes to the input. */
+	.ui-input-icon {
+		inset-inline-start: 0.75rem;
+		pointer-events: none;
+		color: var(--color-text-muted);
+
+		.ui-input-box:has(> :disabled) > & {
+			opacity: var(--opacity-disabled);
+		}
+	}
+
+	.ui-input-action {
+		--size-control: var(--_action);
+
+		grid-auto-flow: column;
+		inset-inline-end: 0.25rem;
+		/* A click on what is not a button goes to the input. */
+		pointer-events: none;
+
+		.ui-button {
+			position: relative;
+			pointer-events: auto;
+
+			/* Drawn smaller, but as tall to press as the input. */
+			&::after {
+				position: absolute;
+				inset: -0.25rem 0;
+				content: '';
+			}
+
+			/* All of them need JavaScript. */
+			@media (scripting: none) {
+				display: none;
+			}
+		}
+	}
+}

@@ -1,0 +1,59 @@
+/* A choice that applies at once. Its colors are those of the variants: here is only the drawing. */
+@layer ui.components {
+	.ui-switch {
+		--_size: 1rem;
+		/* Stronger than that of a field: off, this small line is all there is to see. */
+		--border-color: var(--color-text-muted);
+
+		display: grid;
+		align-items: center;
+		border-radius: var(--_size);
+		width: calc(1.75 * var(--_size));
+		height: var(--_size);
+
+		@media (pointer: coarse) {
+			--_size: 1.25rem;
+		}
+
+		/* Made of a border, which is still there with the high contrast of Windows. */
+		&::before {
+			margin-inline: 2px;
+			border: calc(var(--_size) / 2 - 3px) solid var(--color-text-muted);
+			border-radius: 50%;
+			width: 0;
+			height: 0;
+			content: '';
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: translate 120ms;
+			}
+		}
+
+		/* On, it is seen by its color. */
+		&:checked {
+			--border-color: transparent;
+		}
+
+		&:checked::before {
+			translate: calc(0.75 * var(--_size));
+			border-color: currentcolor;
+		}
+	}
+
+	/* The switches of a list line up at the end, and what each one does is read first. */
+	.ui-field:has(> .ui-field-label ~ .ui-switch) {
+		grid-template-columns: minmax(0, 1fr) auto;
+
+		> .ui-switch {
+			grid-area: 1 / 2;
+		}
+
+		> .ui-field-label {
+			grid-area: 1 / 1;
+		}
+
+		> .ui-field-message {
+			grid-column: 1;
+		}
+	}
+}

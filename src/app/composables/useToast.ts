@@ -1,0 +1,68 @@
+import { computed, onMounted, signal, useId } from '@meekojs/meeko'
+
+import type { UIToastEntry, UIToastOptions } from '../types/ui'
+
+import { needsApp } from '../utils/needsApp'
+/** The most at once: with more, there is no time to read them, and on a phone they cover the page. */
+const MAX_TOASTS = 3
+
+/** Enough to read a few words. */
+const SHORT_TIME = 5000
+
+/** An error takes longer to read, and an action also has to be reached. */
+const LONG_TIME = 10_000
+
+// Of the whole app, so any code can notify, also outside of a component. Only the browser writes in them: on the server
+// they would be shared by every visitor.
+const toasts = signal<readonly UIToastEntry[]>([])
+
+const hosts = signal<readonly string[]>([])
+
+let lastId = 0
+
+/** The mark makes it go out, and once it is out of sight it is dropped. */
+const remove = (id: number) => {
+	toasts.value = toasts.value.map((toast) => (toast.id === id ? { ...toast, isLeaving: true } : toast))
+}
+
+const drop = (id: number) => {
+	toasts.value = toasts.value.filter((toast) => toast.id !== id)
+}
+
+const add = (options: UIToastOptions) => {
+	if (typeof window === 'undefined') throw new Error('A toast can only be added in the browser')
+	needsApp('useToast')
+	const id = ++lastId
+	const remaining = options.duration ?? (options.action || options.status === 'danger' ? LONG_TIME : SHORT_TIME)
+	toasts.value = [...toasts.value, { ...options, id, clock: { remaining }, isLeaving: false, isMoved: false }]
+	const staying = toasts.value.filter((toast) => !toast.isLeaving)
+	const oldest = staying.find((toast) => toast.duration !== Infinity && toast.id !== id)
+	if (staying.length > MAX_TOASTS && oldest) remove(oldest.id)
+	return id
+}
+
+/** Brief notices of what just happened: `add({ title: 'Guardado' })`. UIApp shows them. */
+export const useToast = () => ({ add, remove })
+
+/** They go to another place as they are, without coming in again. */
+const move = (next: readonly string[]) => {
+	hosts.value = next
+	toasts.value = toasts.value.map((toast) => ({ ...toast, isMoved: true }))
+}
+
+/**
+ * For UIToast. There is one in UIApp and one in each open dialog, because a dialog leaves out all the rest: nobody could
+ * press a notice of the page, and a screen reader would not say it. The last one to arrive shows them all.
+ */
+export const useToastHost = () => {
+	const id = useId()
+
+	onMounted(() => {
+		move([...hosts.value, id])
+		return () => move(hosts.value.filter((host) => host !== id))
+	})
+
+	const shown = computed(() => (hosts.value.at(-1) === id ? toasts.value : []))
+
+	return { drop, shown }
+}

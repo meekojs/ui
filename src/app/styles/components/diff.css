@@ -1,0 +1,112 @@
+/* A UICard with the lines of codeBlock.css: here there is only what tells them apart and where each one goes. */
+@layer ui.components {
+	.ui-diff .ui-code {
+		--_sign: 2ch;
+	}
+
+	/* One number for each: that of its own text. */
+	.ui-diff .ui-code[data-numbers] .ui-code-line::before {
+		content: attr(data-number) / '';
+	}
+
+	.ui-diff-line {
+		&[data-kind='added'] {
+			--_change: var(--color-success);
+		}
+
+		&[data-kind='removed'] {
+			--_change: var(--color-danger);
+		}
+
+		&:not([data-kind='same']) {
+			background-color: color-mix(in srgb, var(--_change) 12%, transparent);
+		}
+
+		/* The sign, so it is not only the color that tells it. */
+		&:not([data-kind='same'])::after {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: calc(var(--_padding) + var(--_gutter));
+			color: var(--_change);
+			user-select: none;
+		}
+
+		&[data-kind='added']::after {
+			content: '+' / '';
+		}
+
+		&[data-kind='removed']::after {
+			content: '−' / '';
+		}
+
+		/* Read before the line, and not copied with it. */
+		> .ui-visually-hidden {
+			user-select: none;
+		}
+
+		ins,
+		del {
+			border-radius: 2px;
+			background-color: color-mix(in srgb, var(--_change) 28%, transparent);
+			color: inherit;
+			text-decoration: none;
+
+			@media (forced-colors: active) {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.ui-diff-copy {
+		display: none;
+	}
+
+	.ui-diff-more {
+		position: sticky;
+		inset-inline-start: 0;
+		width: 100%;
+		color: var(--color-text-muted);
+		font-family: var(--font-sans);
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+	}
+
+	details:not([open]) .ui-diff-hide,
+	details[open] .ui-diff-show {
+		display: none;
+	}
+
+	.ui-diff[data-view='split'] {
+		> .ui-card-body {
+			container: diff / inline-size;
+		}
+
+		@container diff (width >= 40rem) {
+			/* Each pair in its row: they stay level although one takes more lines. */
+			.ui-diff-chunk {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+
+			.ui-diff-line {
+				grid-row: var(--_row);
+
+				&[data-side='before'] {
+					grid-column: 1;
+					border-inline-end: 1px solid var(--color-border);
+				}
+
+				&[data-side='after'] {
+					grid-column: 2;
+				}
+			}
+
+			.ui-diff-copy {
+				display: block;
+			}
+		}
+	}
+}

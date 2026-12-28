@@ -1,0 +1,147 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { UIBreadcrumbItem } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIMenu from './UIMenu.meeko'
+	import * as UIMenuItem from './UIMenuItem.meeko'
+	// Where this page is, and the way back up. Always in one line: long names are cut, and the levels in between go to a menu
+	// when there are many, or when it is narrow. CSS decides it, so it is right before the JavaScript loads.
+	const { messages } = useUIMessages()
+
+	const {
+		class: ownClass,
+		items,
+		label,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'nav'>, 'aria-label' | 'class'> & {
+			class?: string
+			/** From the top to this page. The last one is where you are, and is not a link even with an address. */
+			items: readonly UIBreadcrumbItem[]
+			/** Its name for a screen reader. With several in a page, say of what each one is. */
+			label?: string
+		}
+	>()
+
+	/** `icon` goes before the first name. */
+	const snippets = defineSnippets<{ icon?: [] }>()
+
+	/** A name of this length is not cut: the dots would take as much room as what they hide. */
+	const SHORT_NAME = 8
+
+	const menuId = useId()
+
+	const last = computed(() => items.length - 1)
+
+	const between = computed(() => items.slice(1, -1))
+</script>
+
+<template>
+	<nav
+		bind:class="['ui-breadcrumb', ownClass]"
+		bind:aria-label="label ?? messages.breadcrumb.label"
+		bind="rest"
+	>
+		<!-- With more than four, what is in between is always in the menu. -->
+		<ol
+			class="ui-breadcrumb-list"
+			role="list"
+			bind:data-levels="Math.min(items.length, 5)"
+		>
+			<template
+				each:of="items"
+				each:as="item"
+				each:index="place"
+				each:key="place"
+			>
+				<li
+					bind:class="[
+						'ui-breadcrumb-item',
+						{
+							'ui-breadcrumb-between': place > 0 && place < last.value,
+							'ui-breadcrumb-current': place === last.value,
+							'ui-breadcrumb-long': place < last.value && item.label.length > SHORT_NAME,
+						},
+					]"
+				>
+					<Icon
+						if="place > 0"
+						class="ui-breadcrumb-separator"
+						name="lucide:chevron-right"
+						size="14px"
+					/>
+					<UIButton
+						if="item.href !== undefined && place < last.value"
+						border="none"
+						class="ui-breadcrumb-text ui-breadcrumb-link"
+						variant="ghost"
+						bind:href="item.href"
+					>
+						<template if="place === 0"><render snippet="snippets.icon" /></template>
+						<span
+							class="ui-breadcrumb-label"
+							data-truncate
+						>
+							{item.label}
+						</span>
+					</UIButton>
+					<span
+						else
+						class="ui-breadcrumb-text"
+						data-border="none"
+						bind:aria-current="place === last.value ? 'page' : undefined"
+					>
+						<template if="place === 0"><render snippet="snippets.icon" /></template>
+						<span
+							class="ui-breadcrumb-label"
+							data-truncate
+						>
+							{item.label}
+						</span>
+					</span>
+				</li>
+				<li
+					if="place === 0 && between.value.length > 0"
+					class="ui-breadcrumb-item ui-breadcrumb-more"
+				>
+					<Icon
+						class="ui-breadcrumb-separator"
+						name="lucide:chevron-right"
+						size="14px"
+					/>
+					<UIButton
+						aria-haspopup="menu"
+						border="none"
+						variant="ghost"
+						bind:label="messages.breadcrumb.showLevels"
+						bind:popovertarget="menuId"
+					>
+						<Icon name="lucide:ellipsis" />
+					</UIButton>
+				</li>
+			</template>
+		</ol>
+		<UIMenu
+			if="between.value.length > 0"
+			bind:label="messages.breadcrumb.levels"
+			bind:id="menuId"
+		>
+			<UIMenuItem
+				each:of="between.value"
+				each:as="item"
+				each:index="place"
+				each:key="place"
+				bind:disabled="item.href === undefined"
+				bind:href="item.href"
+			>
+				{item.label}
+			</UIMenuItem>
+		</UIMenu>
+	</nav>
+</template>

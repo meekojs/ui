@@ -1,0 +1,13 @@
+@layer ui.utilities {
+	:where([data-divide]) {
+		--_divide: var(--divide-width, 1px) var(--divide-style, solid) var(--divide-color, var(--color-border));
+
+		&:where([data-divide='x']) > :where(:not(:last-child)) {
+			border-inline-end: var(--_divide);
+		}
+
+		&:where([data-divide='y']) > :where(:not(:last-child)) {
+			border-block-end: var(--_divide);
+		}
+	}
+}

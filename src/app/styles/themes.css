@@ -1,0 +1,26 @@
+/* The color tokens use light-dark(): a theme only has to choose the scheme. */
+@layer ui.themes {
+	:root {
+		--scheme: light;
+		--scheme-opposite: dark;
+
+		@media (prefers-color-scheme: dark) {
+			--scheme: dark;
+			--scheme-opposite: light;
+		}
+	}
+
+	:root[data-theme='light'] {
+		--scheme: light;
+		--scheme-opposite: dark;
+
+		color-scheme: light;
+	}
+
+	:root[data-theme='dark'] {
+		--scheme: dark;
+		--scheme-opposite: light;
+
+		color-scheme: dark;
+	}
+}

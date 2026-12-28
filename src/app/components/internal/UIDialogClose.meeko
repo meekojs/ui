@@ -1,0 +1,22 @@
+<script lang="ts">
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as UIButton from '../UIButton.meeko'
+	import * as Icon from './Icon.meeko'
+	const { messages } = useUIMessages()
+
+	const props = defineProps<{ for: string; unavailable?: boolean }>()
+</script>
+
+<template>
+	<UIButton
+		class="ui-card-close"
+		border="none"
+		variant="ghost"
+		command="close"
+		bind:label="messages.common.close"
+		bind:commandfor="props.for"
+		bind:unavailable="props.unavailable"
+	>
+		<Icon name="lucide:x" />
+	</UIButton>
+</template>

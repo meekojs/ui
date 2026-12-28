@@ -1,0 +1,131 @@
+<script lang="ts">
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIDiffView } from '../types/diff'
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { diffTexts, MAX_DIFF_LENGTH, MAX_DIFF_LINES, splitLines } from '../utils/diff'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UICard from './UICard.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	// What changes between two texts, line by line, with the changed words marked. It works without JavaScript. The split
+	// view becomes unified where it does not fit.
+	const { fill, messages, number, plural } = useUIMessages()
+
+	const {
+		after,
+		before,
+		border = 'all',
+		class: ownClass,
+		context = 3,
+		emptyText,
+		headingLevel = 3,
+		label,
+		numbers = false,
+		title,
+		view = 'unified',
+		wrap = false,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'locked' | 'scroll' | 'titleId'> & {
+			after: string
+			before: string
+			class?: string
+			/** How many equal lines are seen around each change. */
+			context?: number
+			/** What it says when both are equal. */
+			emptyText?: string
+			/** Its name when it has no title. */
+			label?: string
+			numbers?: boolean
+			view?: UIDiffView
+			/** Long lines go on below instead of scrolling, for prose. In two columns they always do. */
+			wrap?: boolean
+		}
+	>()
+
+	const chunks = computed(() => diffTexts(before, after, { context, view }))
+
+	const digits = computed(() => String(Math.max(splitLines(before).length, splitLines(after).length)).length)
+
+	const PREFIXES = { added: `${messages.diff.added} `, removed: `${messages.diff.removed} `, same: '' }
+
+	const CHANGED_TAGS = { added: 'ins', removed: 'del', same: 'span' } as const
+</script>
+
+<template>
+	<UICard
+		divide
+		bind:class="['ui-card-rows ui-diff', ownClass].filter(Boolean).join(' ')"
+		bind:border="border"
+		bind:data-view="view"
+		bind:headingLevel="headingLevel"
+		bind:title="title"
+		bind="rest"
+	>
+		<snippet name="default">
+			<UIEmpty
+				if="!chunks.value"
+				bind:title="messages.diff.tooLarge"
+				bind:description="fill(messages.diff.tooLargeHint, { characters: number(MAX_DIFF_LENGTH), lines: number(MAX_DIFF_LINES) })"
+			/>
+			<UIEmpty
+				else-if="chunks.value.length === 0"
+				bind:description="emptyText ?? messages.diff.empty"
+			/>
+			<div
+				else
+				class="ui-code"
+				role="group"
+				tabindex="0"
+				bind:aria-label="title ? fill(messages.diff.labelOf, { name: title }) : (label ?? messages.diff.label)"
+				bind:data-numbers="numbers ? '' : undefined"
+				bind:data-wrap="wrap || view === 'split' ? '' : undefined"
+				bind:style="{ '--_digits': digits.value }"
+			>
+				<div class="ui-code-lines">
+					<component
+						each:of="chunks.value"
+						each:as="chunk"
+						is="chunk.hidden ? 'details' : 'div'"
+					>
+						<summary
+							if="chunk.hidden"
+							class="ui-button ui-button-row ui-diff-more"
+							data-border="none"
+							data-variant="ghost"
+						>
+							<Icon name="lucide:chevrons-up-down" />
+							<span class="ui-diff-show">{plural(messages.diff.show, chunk.hidden)}</span>
+							<span class="ui-diff-hide">{plural(messages.diff.hide, chunk.hidden)}</span>
+						</summary>
+						<div class="ui-diff-chunk">
+							<div
+								each:of="chunk.cells"
+								each:as="cell"
+								bind:class="cell.copy ? 'ui-code-line ui-diff-line ui-diff-copy' : 'ui-code-line ui-diff-line'"
+								bind:aria-hidden="cell.copy ? 'true' : undefined"
+								bind:data-kind="cell.line.kind"
+								bind:data-number="cell.number"
+								bind:data-side="cell.side"
+								bind:style="{ '--_row': cell.row }"
+							>
+								<span class="ui-visually-hidden">{PREFIXES[cell.line.kind]}</span>
+								<span class="ui-code-text">
+									<component
+										each:of="cell.line.parts"
+										each:as="part"
+										is="part.changed ? CHANGED_TAGS[cell.line.kind] : 'span'"
+									>
+										{part.text}
+									</component>
+								</span>
+							</div>
+						</div>
+					</component>
+				</div>
+			</div>
+		</snippet>
+	</UICard>
+</template>

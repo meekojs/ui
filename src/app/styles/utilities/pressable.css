@@ -1,0 +1,34 @@
+/*
+ * A row or a card that is pressed whole, with other things inside. Only the link or the button in its text says what it
+ * does, in `data-stretched`, and it covers the rest: a screen reader hears its name, and not all that there is.
+ */
+@layer ui.utilities {
+	[data-pressable] {
+		position: relative;
+		/* What is pressed by itself is over what covers it, and not over the rest of the page. */
+		isolation: isolate;
+
+		/* Around all that is pressed. */
+		&:has([data-stretched]:focus-visible) {
+			outline: 2px solid var(--color-text);
+			outline-offset: var(--_outline-offset, 2px);
+		}
+	}
+
+	[data-stretched] {
+		outline: none;
+		border: 0;
+		background: none;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		text-align: inherit;
+		text-decoration: none;
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			content: '';
+		}
+	}
+}

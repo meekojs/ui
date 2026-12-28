@@ -1,0 +1,5 @@
+/* The icon is the theme you go to. Without a layer, because those of `@meekojs/icon` have none. */
+:root:not([data-theme='dark']) .ui-theme-sun,
+:root[data-theme='dark'] .ui-theme-moon {
+	display: none;
+}

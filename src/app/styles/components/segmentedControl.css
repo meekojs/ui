@@ -1,0 +1,54 @@
+/* The box of UISegmentedControl, as tall as a button, and what is pressed in it: each segment is a button that is the label of its radio. */
+@layer ui.components {
+	.ui-segmented {
+		--_radius: var(--radius-md);
+		--_height: var(--size-control);
+		--_gap: 2px;
+		/* What there is around a segment: that space, and the line. */
+		--_around: calc(var(--_gap) + 1px);
+		--marker-radius: calc(var(--_radius) - var(--_around));
+
+		/* What does not fit goes to the next line: with a scroll, there would be options that nobody sees. */
+		display: flex;
+		flex-wrap: wrap;
+		justify-self: start;
+		gap: var(--_gap);
+		border-radius: var(--_radius);
+		padding: var(--_gap);
+		max-width: 100%;
+
+		/* Its line is not the one of a field: there is nothing to fill, and its options are always in sight. */
+		> .ui-button {
+			--size-control: calc(var(--_height) - 2 * var(--_around));
+			--_radius: var(--marker-radius);
+
+			position: relative;
+			flex-grow: 1;
+			cursor: pointer;
+
+			/* An icon alone is a square, as in a button. */
+			&[data-tooltip] {
+				padding: 0;
+			}
+
+			&:has(> :focus-visible) {
+				outline: 2px solid var(--color-text);
+				outline-offset: 0;
+			}
+
+			&:has(> :disabled) {
+				opacity: var(--opacity-disabled);
+				cursor: not-allowed;
+			}
+
+			/* Over all of it and up to the line, so it is as tall to press as any control. What is seen is the segment. */
+			> input {
+				position: absolute;
+				appearance: none;
+				opacity: 0;
+				cursor: inherit;
+				inset: calc(-1 * var(--_around)) 0;
+			}
+		}
+	}
+}

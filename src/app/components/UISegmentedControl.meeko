@@ -1,0 +1,115 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import type { UIOption, UIOptionValue } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useRadioGroup } from '../composables/useRadioGroup'
+	import { textOfValue } from '../utils/choices'
+	import * as UIField from './UIField.meeko'
+	// A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the
+	// browser, with its keyboard: Tab goes in and out, and the arrows choose.
+	const {
+		id,
+		class: ownClass,
+		description,
+		disabled,
+		error,
+		field,
+		hideLabel,
+		label,
+		name,
+		onlyIcons,
+		options,
+		required,
+	} = defineProps<
+		Omit<UIFieldProps, 'field' | 'group'> & {
+			disabled?: boolean
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: FormField<T>
+			/** What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip. */
+			onlyIcons?: boolean
+			options: readonly UIOption<T>[]
+			/** It only says so: the one that checks it is the schema of the form. */
+			required?: boolean
+		}
+	>()
+
+	const model = defineModel<T>({ default: '' as T })
+
+	const snippets = defineSnippets<{
+		/** What an option shows in place of its label, such as an icon, or a count beside it. */
+		option?: [option: UIOption<T>]
+	}>()
+
+	const root = useElementRef('root')
+
+	const { focus, keepValue, text } = useRadioGroup(root, {
+		field: () => field,
+		model,
+		options: () => options,
+	})
+
+	defineExpose({ focus })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		group
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				class="ui-segmented"
+				data-border="all"
+				data-marker
+				role="radiogroup"
+				bind:id="control.id"
+				bind:aria-describedby="control['aria-describedby']"
+				bind:aria-invalid="control['aria-invalid']"
+				bind:aria-label="control['aria-label']"
+				bind:aria-labelledby="control['aria-labelledby']"
+				bind:aria-required="required ? 'true' : undefined"
+				on:change="keepValue"
+			>
+				<label
+					each:of="options"
+					each:as="option"
+					each:key="textOfValue(option.value)"
+					class="ui-button"
+					data-variant="ghost"
+					bind:data-tooltip="onlyIcons ? option.label : undefined"
+				>
+					<input
+						type="radio"
+						model="text"
+						bind:aria-label="onlyIcons ? option.label : undefined"
+						bind:disabled="disabled || option.disabled"
+						bind:name="control.name ?? control.id"
+						bind:value="textOfValue(option.value)"
+					/>
+					<render
+						if="snippets.option"
+						snippet="snippets.option"
+						args="option"
+					/>
+					<template else>{option.label}</template>
+				</label>
+			</div>
+		</snippet>
+	</UIField>
+</template>

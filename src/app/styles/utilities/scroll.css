@@ -1,0 +1,54 @@
+/*
+ * The same scrollbar for the page and for what scrolls inside it: thin, round and with the colors of its surface. On a
+ * touch screen it only gets the color: there it floats over the content, and drawing it would make it take room.
+ */
+@layer ui.utilities {
+	/* A page that fits and one that does not are as wide, so nothing moves from one to the other. */
+	:root {
+		scrollbar-gutter: stable;
+	}
+
+	@media (hover: none), not (pointer: fine) {
+		* {
+			scrollbar-color: var(--color-scrollbar) transparent;
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+		/* Firefox has no other way. Where there is, these would turn it off. */
+		@supports not selector(::-webkit-scrollbar) {
+			* {
+				scrollbar-color: var(--color-scrollbar) transparent;
+				scrollbar-width: thin;
+			}
+		}
+
+		::-webkit-scrollbar {
+			width: 10px;
+			height: 10px;
+		}
+
+		::-webkit-scrollbar-track,
+		::-webkit-scrollbar-corner {
+			background-color: transparent;
+		}
+
+		/* Drawn thinner than what the pointer can take. */
+		::-webkit-scrollbar-thumb {
+			border: 2px solid transparent;
+			border-radius: 5px;
+			background-clip: padding-box;
+			background-color: var(--color-scrollbar);
+			min-width: 2rem;
+			min-height: 2rem;
+
+			&:hover {
+				background-color: color-mix(in srgb, var(--color-text) 45%, transparent);
+			}
+
+			&:active {
+				background-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+			}
+		}
+	}
+}

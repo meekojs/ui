@@ -1,0 +1,145 @@
+/* The input is the whole place, and what it says is over it: its states are those of any control. */
+@layer ui.components {
+	.ui-file-input {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.ui-file-zone {
+		/* Half of the line is missing, and it is all that says that files are dropped here. */
+		--border-color: color-mix(in oklab, var(--color-text-muted) 75%, transparent);
+		--border-style: dashed;
+
+		display: block;
+		/* What the browser writes in it, and in Safari its icon, goes out of sight: it is the whole width away. */
+		padding-inline: calc(100% - 2px) 0;
+		height: 7rem;
+		overflow: hidden;
+		color: transparent;
+
+		&::file-selector-button {
+			display: none;
+		}
+
+		&[data-dragged] {
+			--border-color: var(--color-text);
+			--border-style: solid;
+		}
+	}
+
+	.ui-file-zone-compact {
+		height: var(--size-control);
+	}
+
+	/* A click on it goes to the input. */
+	.ui-file-prompt {
+		display: flex;
+		position: absolute;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 0.5rem;
+		inset: 0;
+		padding-inline: 0.75rem;
+		pointer-events: none;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		text-align: center;
+
+		.ui-file-zone-compact + & {
+			flex-direction: row;
+			justify-content: start;
+
+			/* In one line: where both do not fit, that they can be dropped goes under it, out of sight. */
+			> span:not(.meeko-icon) {
+				display: flex;
+				column-gap: 0.5ch;
+				flex-wrap: wrap;
+				height: 1lh;
+				overflow: hidden;
+			}
+		}
+
+		.ui-input-box:has(> :disabled) > & {
+			opacity: var(--opacity-disabled);
+		}
+	}
+
+	.ui-file-prompt-action {
+		color: var(--color-text);
+		font-weight: 500;
+	}
+
+	/* Nobody drags with a finger. */
+	.ui-file-prompt-drop {
+		@media (pointer: coarse) {
+			display: none;
+		}
+	}
+
+	.ui-files {
+		border-radius: var(--radius-md);
+		min-width: 0;
+	}
+
+	.ui-file-tiles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+
+		> li {
+			border-radius: var(--radius-md);
+			background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
+			width: 15rem;
+			max-width: 100%;
+		}
+
+		.ui-file {
+			padding: 0.375rem;
+		}
+
+		.ui-item-picture {
+			width: 2.25rem;
+			height: 2.25rem;
+		}
+	}
+
+	/* As dark as its name: it is small, and on a gray. */
+	.ui-file-extension {
+		color: var(--color-text);
+		font-weight: 600;
+		font-size: 0.625rem;
+		letter-spacing: 0.02em;
+	}
+
+	/* A UIItem with less space around. */
+	.ui-file {
+		gap: 0.25rem;
+		padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+
+		> .ui-item-picture {
+			margin-inline-end: 0.5rem;
+		}
+
+		/* It brings its own space. */
+		&:has(> [data-grip]) {
+			padding-inline-start: 0.25rem;
+		}
+	}
+
+	.ui-file-name {
+		display: flex;
+		width: fit-content;
+		max-width: 100%;
+		color: inherit;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: pre;
+
+		&:is(a):hover {
+			text-decoration: underline;
+		}
+	}
+}

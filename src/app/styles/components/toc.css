@@ -1,0 +1,89 @@
+/* The parts of a page, at its side. Where both do not fit, it goes away: there the page is read from top to bottom. */
+@layer ui.components {
+	.ui-toc {
+		font-size: var(--text-md);
+		line-height: 1.4;
+	}
+
+	.ui-toc-title {
+		margin-block-end: 0.5rem;
+		font-weight: 500;
+	}
+
+	/* One line for all of them, and the current one marks its part. */
+	.ui-toc-list {
+		border-inline-start: 1px solid var(--color-border);
+	}
+
+	.ui-toc-link {
+		display: block;
+		transition:
+			border-color 120ms,
+			color 120ms;
+		margin-inline-start: -1px;
+		border-inline-start: 1px solid transparent;
+		padding: 0.25rem 0.75rem;
+		color: var(--color-text-muted);
+		text-decoration: none;
+		text-wrap: pretty;
+
+		&[data-nested] {
+			padding-inline-start: 1.5rem;
+		}
+
+		&:is(:hover, [aria-current]) {
+			color: var(--color-text);
+		}
+
+		&[aria-current] {
+			border-color: var(--color-text);
+		}
+
+		/* The list scrolls, and would cut a line outside. */
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	/* In a UIPage it stays in sight while the page goes by. */
+	.ui-page-toc {
+		display: none;
+	}
+
+	@media (width >= 80rem) {
+		/* The content is as wide as without it, if there is room. The place is always kept, so nothing moves when the parts are known. */
+		.ui-page[data-toc] {
+			--_toc: 13rem;
+
+			position: relative;
+			padding-inline-end: calc(var(--page-side) + var(--_toc) + 3rem);
+			max-width: calc(var(--page-width) + var(--_toc) + 3rem);
+
+			&[data-width='narrow'] {
+				max-width: calc(44rem + var(--_toc) + 3rem);
+			}
+		}
+
+		.ui-page-toc {
+			display: block;
+			position: absolute;
+			inset-block: 0;
+			inset-inline-end: var(--page-side);
+			width: var(--_toc);
+
+			> .ui-toc {
+				position: sticky;
+				inset-block-start: 0;
+				padding-block: 2.5rem;
+				max-height: 100svh;
+				overflow-y: auto;
+				overscroll-behavior: contain;
+
+				:root:has(.ui-navbar) & {
+					inset-block-start: var(--size-bar);
+					max-height: calc(100svh - var(--size-bar));
+				}
+			}
+		}
+	}
+}

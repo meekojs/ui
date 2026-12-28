@@ -1,0 +1,300 @@
+<script
+	lang="ts"
+	generic="T extends object"
+>
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, effect, onMounted, signal, untrack } from '@meekojs/meeko'
+	import { useState } from '@meekojs/meeko/framework'
+
+	import { useAskMore } from '../composables/useAskMore'
+	import { useLocalZone } from '../composables/useLocalZone'
+	import { useStickToEnd } from '../composables/useStickToEnd'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { countChatArrivals, groupChatRows } from '../utils/chat'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	import * as UIMessage from './UIMessage.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+	// A conversation, with the last message in sight: it follows what comes while you are at the end, and does not move you
+	// while you read above. Its owner gives it its height, such as a card with `scroll` or a drawer. Its rows are given as
+	// those of UIItemList, and each one is usually a UIMessage. Any attribute of <div> works as is.
+	const texts = useUIMessages()
+
+	const { messages, plural } = texts
+
+	const {
+		class: ownClass,
+		emptyText,
+		hasMore = false,
+		label,
+		loading = false,
+		loadingMore = false,
+		loadingRows = 4,
+		rowAuthor,
+		rowKey,
+		rows,
+		rowTime,
+		timeZone,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'class'> & {
+			class?: string
+			/** What it says without rows. With something to do about it, use the `empty` snippet. */
+			emptyText?: string
+			/** There are older ones: they are asked for on reaching the top. */
+			hasMore?: boolean
+			/** Its name for a screen reader, such as with whom it is. */
+			label?: string
+			/** Without rows, there are others in their place. */
+			loading?: boolean
+			/** The older ones are on their way. */
+			loadingMore?: boolean
+			loadingRows?: number
+			/** Who says a row. Those of one author that come one after another go together. */
+			rowAuthor?: (row: T) => string | undefined
+			/** The property that tells a row from the others. Two rows with the same one are an error: older ones may repeat some. */
+			rowKey: Extract<keyof T, string>
+			rows: readonly T[]
+			/** When a row was said: an ISO date or milliseconds. With it, each day has its name over its first one. */
+			rowTime?: (row: T) => number | string | undefined
+			/** Where the days are told apart. Without it, where the browser is. Give each UIMessage the same one. */
+			timeZone?: string
+		}
+	>()
+
+	const emit = defineEmits<{ more: [] }>()
+
+	/** Whether its end is in sight. Writing `true` takes it there, such as after sending one. */
+	const atEnd = defineModel<boolean>('atEnd', { default: true })
+
+	const snippets = defineSnippets<{
+		/** Without rows, in place of `emptyText`. */
+		empty?: []
+		/** A UIMessage. `continued` says that it follows one of the same author. */
+		row: [row: T, continued: boolean]
+		/** What waits, when it is not a few messages of a line or two. */
+		waiting?: []
+	}>()
+
+	/** How long after the last change what came is read: an answer that is being written is read once. */
+	const NEWS_DELAY = 800
+
+	/** The widths of the messages that wait, one for each in turn. */
+	const WAITING = [
+		{ own: false, width: '14em' },
+		{ own: false, width: '9em' },
+		{ own: true, width: '12em' },
+		{ own: false, width: '17em' },
+	]
+
+	const box = useElementRef('box')
+
+	const keys = computed(() => rows.map((row) => String(row[rowKey])))
+
+	const stick = useStickToEnd(
+		() => box.value,
+		() => keys.value,
+		atEnd,
+	)
+
+	const localZone = useLocalZone()
+
+	// The «today» of the server goes with the page, which may be from another day, and the browser corrects it once it is
+	// there. A plain signal does not travel, and the page would not hydrate.
+	const now = useState('chat-now', () => Date.now())
+
+	onMounted(() => {
+		now.value = Date.now()
+		const timer = setInterval(() => (now.value = Date.now()), 60_000)
+		return () => clearInterval(timer)
+	})
+
+	const entries = computed(() => groupChatRows(rows, { authorOf: rowAuthor, now: now.value, texts, timeOf: rowTime, timeZone: timeZone ?? localZone.value }))
+
+	const isWaiting = computed(() => loading && rows.length === 0)
+
+	const older = useElementRef('older')
+
+	const ask = useAskMore({
+		ask: () => emit('more'),
+		count: () => rows.length,
+		end: () => older.value,
+		loading: () => loadingMore,
+		observer: () => ({ root: box.value, rootMargin: '200px 0px 0px' }),
+	})
+
+	const goToEnd = () => {
+		atEnd.value = true
+		// The button goes away: the focus stays in the conversation.
+		box.value?.focus({ preventScroll: true })
+	}
+
+	// The log itself says nothing: it would read every message when the older ones come, or the whole conversation at once.
+	const news = signal('')
+
+	/** What came and is still to be said. */
+	let unsaid: string[] = []
+
+	let timer: ReturnType<typeof setTimeout> | undefined
+
+	const say = () => {
+		const texts: string[] = []
+		unsaid = unsaid.filter((key) => {
+			const row = box.value?.querySelector(`[data-key="${CSS.escape(key)}"]`)
+			// Yours, you already know.
+			if (!row || row.querySelector('[data-own]')) return false
+			const parts = [...row.querySelectorAll('[data-announce]')]
+			texts.push((parts.length > 0 ? parts : [row]).map((part) => part.textContent.trim()).join(' '))
+			return row.querySelector('[data-typing]') !== null
+		})
+		if (texts.length > 0) news.value = texts.join(' ')
+	}
+
+	const schedule = () => {
+		clearTimeout(timer)
+		timer = setTimeout(say, NEWS_DELAY)
+	}
+
+	onMounted(() => {
+		// Not while it loads: what comes then is what there already was. An empty one is known, and its first message is news.
+		let known = untrack(() => (isWaiting.value ? undefined : keys.value))
+		effect(() => {
+			const next = keys.value
+			const isLoading = isWaiting.value
+			untrack(() => {
+				const count = known ? (countChatArrivals(known, next) ?? 0) : 0
+				known = isLoading ? undefined : next
+				if (count === 0) return
+				news.value = ''
+				unsaid = [...unsaid, ...next.slice(-count)]
+				schedule()
+			})
+		})
+		const content = box.value?.firstElementChild
+		if (!content) return
+		const observer = new MutationObserver(() => {
+			if (unsaid.length > 0) schedule()
+		})
+		observer.observe(content, { characterData: true, childList: true, subtree: true })
+		return () => {
+			observer.disconnect()
+			clearTimeout(timer)
+		}
+	})
+</script>
+
+<template>
+	<div
+		bind:class="['ui-message-list', ownClass]"
+		bind="rest"
+	>
+		<div
+			ref:box
+			aria-live="off"
+			class="ui-message-list-box"
+			role="log"
+			tabindex="0"
+			bind:aria-label="label ?? messages.messageList.label"
+		>
+			<div class="ui-message-list-content">
+				<div
+					ref:older
+					if="hasMore && rows.length > 0"
+					class="ui-message-list-older"
+				>
+					<UIButton
+						size="sm"
+						bind:loading="loadingMore"
+						on:click="ask"
+					>
+						{messages.messageList.older}
+					</UIButton>
+				</div>
+				<div
+					if="isWaiting.value"
+					aria-hidden="true"
+					class="ui-message-list-rows"
+				>
+					<render
+						if="snippets.waiting"
+						snippet="snippets.waiting"
+					/>
+					<template else>
+						<UIMessage
+							each:of="Array.from({ length: loadingRows }, (_, place) => ({ place, ...WAITING[place % WAITING.length]! }))"
+							each:as="waiting"
+							each:key="waiting.place"
+							bind:own="waiting.own"
+						>
+							<UISkeleton bind:width="waiting.width" />
+						</UIMessage>
+					</template>
+				</div>
+				<ol
+					else
+					class="ui-message-list-rows"
+					role="list"
+				>
+					<li
+						each:of="entries.value"
+						each:as="entry"
+						each:key="String(entry.row[rowKey])"
+						bind:data-continued="entry.continued ? '' : undefined"
+						bind:data-key="String(entry.row[rowKey])"
+					>
+						<p
+							if="entry.day"
+							class="ui-message-list-day"
+						>
+							{entry.day}
+						</p>
+						<render
+							snippet="snippets.row"
+							args="entry.row, entry.continued"
+						/>
+					</li>
+				</ol>
+			</div>
+		</div>
+		<!-- It is always there: a screen reader only says what comes into a place that already was. -->
+		<div
+			class="ui-message-list-state"
+			role="status"
+		>
+			<span
+				if="loading"
+				class="ui-visually-hidden"
+			>
+				{messages.common.loading}
+			</span>
+			<template else-if="rows.length === 0">
+				<render
+					if="snippets.empty"
+					snippet="snippets.empty"
+				/>
+				<UIEmpty
+					else
+					bind:description="emptyText ?? messages.messageList.empty"
+				/>
+			</template>
+		</div>
+		<p
+			class="ui-visually-hidden"
+			role="status"
+		>
+			{news.value}
+		</p>
+		<UIButton
+			if="!atEnd.value"
+			class="ui-message-list-end"
+			size="sm"
+			rounded
+			on:click="goToEnd"
+		>
+			<Icon name="lucide:arrow-down" />
+			{[messages.messageList.end, stick.arrived.value > 0 && plural(messages.messageList.new, stick.arrived.value)].filter(Boolean).join(' · ')}
+		</UIButton>
+	</div>
+</template>

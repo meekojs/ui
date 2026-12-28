@@ -1,0 +1,294 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { addDays, addMonths, daysOf, describeDay, getToday, isDay, listWeeks, startOfMonth, startOfWeek } from '../utils/date'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// A month, to choose a day or a range. Its value is a text: `2026-12-27`, or `2026-12-01/2026-12-27`.
+	const { locale, messages } = useUIMessages()
+
+	const {
+		autofocus = false,
+		class: ownClass,
+		isUnavailable,
+		label,
+		max,
+		min,
+		mode = 'date',
+		months = 1,
+	} = defineProps<{
+		/** In what opens it: its day takes the focus. */
+		autofocus?: boolean
+		class?: string
+		/** The days that cannot be chosen, besides those out of `min` and `max`. */
+		isUnavailable?: ((day: string) => boolean) | undefined
+		/** Its name for a screen reader. */
+		label: string
+		max?: string | undefined
+		min?: string | undefined
+		mode?: 'date' | 'range'
+		/** Two, one beside the other, for a range that goes from one to the next. Where both do not fit, only one is seen. */
+		months?: 1 | 2
+	}>()
+
+	const emit = defineEmits<{
+		/** With a range, once it has both ends. */
+		choose: [value: string]
+	}>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const id = useId()
+
+	const today = signal(getToday())
+
+	const keepInside = (day: string) => (min !== undefined && day < min ? min : max !== undefined && day > max ? max : day)
+
+	// Before the year 1 and after 9999 there is nothing that can be written.
+	const isOut = (day: string) => !isDay(day) || keepInside(day) !== day
+
+	/** Where the keyboard is. Its month is always seen. */
+	const active = signal(keepInside(daysOf(model.value)[0] ?? today.value))
+
+	/** The end that was already pressed, of a range that is not whole yet. */
+	const start = signal<string | undefined>(undefined)
+
+	/** The other end, if it was pressed now. */
+	const pointed = signal(active.value)
+
+	/** How many months are seen: the styles hide the second one where it does not fit. */
+	const shown = signal<number>(months)
+
+	/** The month of a day is the first of the two, unless nothing can be chosen in the next one. */
+	const viewOf = (day: string) => {
+		const month = startOfMonth(day)
+		return shown.value === 2 && isOut(addMonths(month, 1)) && !isOut(addDays(month, -1)) ? addMonths(month, -1) : month
+	}
+
+	/** The first month that is seen, by its first day. */
+	const view = signal(viewOf(active.value))
+
+	const pages = computed(() =>
+		Array.from({ length: months }, (_, place) => {
+			const first = addMonths(view.value, place)
+			return { first, weeks: isDay(first) ? listWeeks(first, locale) : [] }
+		}),
+	)
+
+	const isIn = (day: string, first: string) => startOfMonth(day) === first
+
+	const range = computed(() => {
+		const days = start.value === undefined ? daysOf(model.value) : [start.value, pointed.value].sort()
+		return { first: days[0] ?? '', last: days.at(-1) ?? '' }
+	})
+
+	const canChoose = (day: string) => !isOut(day) && !isUnavailable?.(day)
+
+	const isEnd = (day: string) => day === range.value.first || day === range.value.last
+
+	const placeOf = (day: string) => {
+		const { first, last } = range.value
+		if (first === last || day < first || day > last) return
+		return day === first ? 'first' : day === last ? 'last' : 'middle'
+	}
+
+	/** The last day before what is seen, and the first one after it. */
+	const edges = computed(() => ({ after: addMonths(view.value, shown.value), before: addDays(view.value, -1) }))
+
+	const goTo = (day: string) => {
+		if (!isDay(day)) return
+		active.value = keepInside(day)
+		pointed.value = active.value
+		const month = startOfMonth(active.value)
+		const last = addMonths(view.value, shown.value - 1)
+		if (month >= view.value && month <= last) return
+		// To the month after the ones that are seen it only moves by one, and the others stay.
+		view.value = month === addMonths(last, 1) ? addMonths(view.value, 1) : viewOf(month)
+	}
+
+	const turn = (count: number) => {
+		view.value = addMonths(view.value, count)
+		const isSeen = Array.from({ length: shown.value }, (_, place) => addMonths(view.value, place)).includes(startOfMonth(active.value))
+		goTo(isSeen ? active.value : addMonths(active.value, count))
+	}
+
+	const grid = useElementRef('grid')
+
+	const moveTo = (day: string) => {
+		goTo(day)
+		grid.value?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ focusVisible: true })
+	}
+
+	/** So the calendar stays where it is when it was the one that changed the value. */
+	let own = model.value
+
+	const choose = (day: string) => {
+		goTo(day)
+		if (mode === 'range' && start.value === undefined) {
+			start.value = day
+			return
+		}
+		own = mode === 'range' ? `${range.value.first}/${range.value.last}` : day
+		start.value = undefined
+		model.value = own
+		emit('choose', own)
+	}
+
+	effect(() => {
+		const { value } = model
+		if (value === own) return
+		own = value
+		start.value = undefined
+		const [day] = daysOf(value)
+		if (day) untrack(() => goTo(day))
+	})
+
+	const keydown = useKeydown([
+		{ handler: () => moveTo(addDays(active.value, -1)), keys: ['ArrowLeft'] },
+		{ handler: () => moveTo(addDays(active.value, 1)), keys: ['ArrowRight'] },
+		{ handler: () => moveTo(addDays(active.value, -7)), keys: ['ArrowUp'] },
+		{ handler: () => moveTo(addDays(active.value, 7)), keys: ['ArrowDown'] },
+		{ handler: () => moveTo(startOfWeek(active.value, locale)), keys: ['Home'] },
+		{ handler: () => moveTo(addDays(startOfWeek(active.value, locale), 6)), keys: ['End'] },
+		{ handler: (event) => moveTo(addMonths(active.value, event.shiftKey ? -12 : -1)), keys: ['PageUp'] },
+		{ handler: (event) => moveTo(addMonths(active.value, event.shiftKey ? 12 : 1)), keys: ['PageDown'] },
+		// The first end was a mistake: it does not close what the calendar is in.
+		{ handler: () => (start.value = undefined), keys: (event) => event.key === 'Escape' && start.value !== undefined },
+	])
+
+	const point = (event: Event) => {
+		const day = (event.target as Element).closest('button')?.value
+		if (day) pointed.value = day
+	}
+
+	// The page may have been made another day, or in another time zone.
+	onMounted(() => {
+		const isUntouched = model.value === '' && active.value === keepInside(today.value)
+		today.value = getToday()
+		if (isUntouched) {
+			goTo(today.value)
+			view.value = viewOf(active.value)
+		}
+		const element = grid.value
+		if (!element) return
+		const observer = new ResizeObserver(() => {
+			// In a panel that is closed, nothing is seen yet.
+			if (!element.checkVisibility()) return
+			shown.value = [...element.children].filter((page) => page.checkVisibility()).length
+			untrack(() => goTo(active.value))
+		})
+		observer.observe(element)
+		return () => observer.disconnect()
+	})
+</script>
+
+<template>
+	<div
+		role="group"
+		bind:class="['ui-calendar', ownClass]"
+		bind:aria-label="label"
+		bind:data-months="months"
+	>
+		<div class="ui-calendar-turn">
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:label="messages.calendar.previous"
+				bind:unavailable="isOut(edges.value.before)"
+				on:click="() => turn(-1)"
+			>
+				<Icon name="lucide:chevron-left" />
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:label="messages.calendar.next"
+				bind:unavailable="isOut(edges.value.after)"
+				on:click="() => turn(1)"
+			>
+				<Icon name="lucide:chevron-right" />
+			</UIButton>
+		</div>
+		<div
+			ref:grid
+			class="ui-calendar-months"
+			on:focusin="point"
+			on:keydown="keydown"
+			on:pointerover="point"
+		>
+			<div
+				each:of="pages.value"
+				each:as="page"
+				each:index="which"
+				each:key="which"
+				class="ui-calendar-month"
+			>
+				<p
+					aria-live="polite"
+					class="ui-calendar-title"
+					bind:id="`${id}-month-${which}`"
+				>
+					{isDay(page.first) ? describeDay(page.first, 'month', locale) : ''}
+				</p>
+				<table
+					class="ui-calendar-grid"
+					role="grid"
+					bind:aria-labelledby="`${id}-month-${which}`"
+					bind:aria-multiselectable="mode === 'range' ? 'true' : undefined"
+				>
+					<thead>
+						<tr>
+							<th
+								each:of="page.weeks[0] ?? []"
+								each:as="day"
+								each:index="place"
+								each:key="place"
+								scope="col"
+							>
+								<span aria-hidden="true">{describeDay(day, 'weekday', locale).slice(0, 2)}</span>
+								<span class="ui-visually-hidden">{describeDay(day, 'weekday', locale)}</span>
+							</th>
+						</tr>
+					</thead>
+					<!-- By its place and not by its day: another month changes what the buttons say, and none is made again. -->
+					<tbody>
+						<tr
+							each:of="page.weeks"
+							each:as="week"
+							each:index="row"
+							each:key="row"
+						>
+							<td
+								each:of="week"
+								each:as="day"
+								each:index="place"
+								each:key="place"
+								role="gridcell"
+								bind:aria-selected="isEnd(day) || placeOf(day) ? 'true' : 'false'"
+								bind:data-outside="isIn(day, page.first) ? undefined : ''"
+								bind:data-range="placeOf(day)"
+							>
+								<UIButton
+									border="none"
+									class="ui-calendar-day"
+									bind:aria-current="day === today.value ? 'date' : undefined"
+									bind:autofocus="autofocus && day === active.value && isIn(day, page.first)"
+									bind:tabindex="day === active.value && isIn(day, page.first) ? '0' : '-1'"
+									bind:unavailable="!canChoose(day)"
+									bind:value="day"
+									bind:variant="isEnd(day) ? 'inverted' : 'ghost'"
+									on:click="() => choose(day)"
+								>
+									<span aria-hidden="true">{Number(day.slice(-2))}</span>
+									<span class="ui-visually-hidden">{describeDay(day, 'day', locale)}</span>
+								</UIButton>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</template>

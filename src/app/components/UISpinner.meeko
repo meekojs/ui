@@ -1,0 +1,31 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	// The ring of what is busy, on its own. It has no surface: over a page that is dark, it goes in a card.
+	const { messages } = useUIMessages()
+
+	const {
+		class: ownClass,
+		label,
+		size = 'md',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'span'>, 'aria-label' | 'class' | 'role'> & {
+			class?: string
+			/** What a screen reader says. */
+			label?: string
+			size?: 'lg' | 'md' | 'sm'
+		}
+	>()
+</script>
+
+<template>
+	<span
+		role="status"
+		bind:class="['ui-spinner', ownClass]"
+		bind:aria-label="label ?? messages.common.loading"
+		bind:data-size="size"
+		bind="rest"
+	/>
+</template>

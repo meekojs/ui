@@ -1,0 +1,117 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
+
+	import type { UIOption, UIOptionValue } from '../types/ui'
+
+	import { useKeydown } from '../composables/useKeydown'
+	import { useMoveFocus } from '../composables/useMoveFocus'
+	import { textOfValue } from '../utils/choices'
+	import * as UIButton from './UIButton.meeko'
+	// Parts of the same thing, of which only one is in sight. If each one is a page, use UINavTabs.
+	const {
+		class: ownClass,
+		label,
+		options,
+	} = defineProps<{
+		class?: string
+		/** What they are of. Only a screen reader gets it. */
+		label: string
+		options: readonly UIOption<T>[]
+	}>()
+
+	/** The chosen one. Without it, or with one that cannot be chosen, it is the first that can. */
+	const model = defineModel<T>({ default: '' as T })
+
+	const snippets = defineSnippets<{
+		panel: [option: UIOption<T>]
+		/** What a tab shows in place of its label, such as an icon or a count beside it. */
+		tab?: [option: UIOption<T>]
+	}>()
+
+	const id = useId()
+
+	const list = useElementRef('list')
+
+	/** Without JavaScript all of them are in sight, also for a screen reader. */
+	const isMounted = signal(false)
+
+	onMounted(() => {
+		isMounted.value = true
+	})
+
+	const selected = computed(() => {
+		const enabled = options.filter((option) => !option.disabled)
+		return (enabled.find((option) => option.value === model.value) ?? enabled[0])?.value
+	})
+
+	// The panels are already there, so the arrows show each one as they go through its tab.
+	const { toFirst, toLast, toNext, toPrevious } = useMoveFocus(list, '[role="tab"]:enabled', (tab) => tab.click())
+
+	const keydown = useKeydown([
+		{ handler: toNext, keys: ['ArrowRight'] },
+		{ handler: toPrevious, keys: ['ArrowLeft'] },
+		{ handler: toFirst, keys: ['Home'] },
+		{ handler: toLast, keys: ['End'] },
+	])
+</script>
+
+<template>
+	<div bind:class="ownClass">
+		<div
+			ref:list
+			class="ui-tabs-list"
+			data-marker
+			role="tablist"
+			bind:aria-label="label"
+			on:keydown="keydown"
+		>
+			<UIButton
+				each:of="options"
+				each:as="option"
+				each:index="index"
+				each:key="textOfValue(option.value)"
+				border="none"
+				role="tab"
+				variant="ghost"
+				bind:id="`${id}-tab-${index}`"
+				bind:aria-controls="`${id}-panel-${index}`"
+				bind:aria-selected="option.value === selected.value ? 'true' : 'false'"
+				bind:disabled="option.disabled"
+				bind:tabindex="option.value === selected.value ? 0 : -1"
+				on:click="() => (model.value = option.value)"
+			>
+				<snippet name="default">
+					<render
+						if="snippets.tab"
+						snippet="snippets.tab"
+						args="option"
+					/>
+					<template else>{option.label}</template>
+				</snippet>
+			</UIButton>
+		</div>
+		<!-- The search of the browser also finds what is in the others, and shows it. -->
+		<div
+			each:of="options"
+			each:as="option"
+			each:index="index"
+			each:key="textOfValue(option.value)"
+			class="ui-tabs-panel"
+			role="tabpanel"
+			bind:id="`${id}-panel-${index}`"
+			bind:hidden="option.value === selected.value ? undefined : 'until-found'"
+			bind:aria-hidden="isMounted.value && option.value !== selected.value ? 'true' : undefined"
+			bind:aria-label="option.label"
+			bind:tabindex="option.value === selected.value ? 0 : undefined"
+			on:beforematch="() => (model.value = option.value)"
+		>
+			<render
+				snippet="snippets.panel"
+				args="option"
+			/>
+		</div>
+	</div>
+</template>

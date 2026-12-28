@@ -1,0 +1,154 @@
+/*
+ * A checkbox or a radio. The control is that of the browser, and what is seen of it are icons: the CSS picks them, so it
+ * works without JavaScript.
+ */
+@layer ui.components {
+	.ui-choice {
+		--_size: 20px;
+
+		display: grid;
+		/* The icon has some air around: its line, and not that air, is what lines up with the rest. */
+		margin-inline: -2px;
+		/* An icon is a drawing of lines; empty, only that line says that it is there. */
+		color: var(--color-text-muted);
+
+		@media (pointer: coarse) {
+			--_size: 24px;
+		}
+
+		@media (hover: hover) {
+			&:has(:enabled:hover) {
+				color: var(--color-text);
+			}
+		}
+
+		/* A circle has less of that air than a square. */
+		&:has([type='radio']) {
+			margin-inline: -1px;
+		}
+
+		&:has([aria-invalid='true']),
+		[aria-invalid='true'] & {
+			color: var(--color-danger);
+		}
+
+		&:has(:disabled) {
+			opacity: var(--opacity-disabled);
+		}
+
+		> * {
+			grid-area: 1 / 1;
+			width: var(--_size);
+			height: var(--_size);
+		}
+
+		> input {
+			opacity: 1;
+			outline-offset: 0;
+			border-radius: var(--radius-md);
+
+			&[type='radio'] {
+				border-radius: 50%;
+			}
+		}
+	}
+
+	.ui-choice-icon {
+		pointer-events: none;
+	}
+
+	/* Filled in, over the empty one. */
+	.ui-choice-on,
+	.ui-choice-mixed {
+		--_fill: light-dark(var(--color-primary), var(--_primary-lighter));
+
+		opacity: 0;
+		transition: opacity 120ms;
+		color: var(--_fill, var(--color-text));
+
+		@media (prefers-reduced-motion: no-preference) {
+			scale: 0.7;
+			transition:
+				opacity 120ms,
+				scale 160ms cubic-bezier(0.3, 1.4, 0.6, 1);
+		}
+
+		rect {
+			fill: currentcolor;
+		}
+
+		path {
+			stroke: var(--color-on-primary, var(--color-bg-level-0));
+		}
+	}
+
+	:is(.ui-choice:has([aria-invalid='true']), [aria-invalid='true'] .ui-choice) > :is(.ui-choice-on, .ui-choice-mixed) {
+		color: var(--color-danger);
+
+		path {
+			stroke: var(--color-bg-level-0);
+		}
+	}
+
+	/* The empty circle, with a line so wide that it only leaves the dot. Without anything over it, its color has to be seen on the page. */
+	.ui-choice-dot {
+		color: var(--color-primary-text, var(--color-text));
+
+		circle {
+			r: 7.5px;
+			stroke-width: 7px;
+		}
+	}
+
+	/* An option of a list is not a control: it says it itself. And `:indeterminate` is not there until there is JavaScript. */
+	[aria-selected='true'] > .ui-choice > .ui-choice-on,
+	:checked ~ .ui-choice-on,
+	[data-mixed]:not(:checked) ~ .ui-choice-mixed {
+		scale: 1;
+		opacity: 1;
+	}
+
+	:is(.ui-choice > input, .ui-switch) {
+		position: relative;
+		appearance: none;
+
+		/* As big to press as any control, though it is drawn smaller. */
+		&::after {
+			position: absolute;
+			inset: calc((var(--_size) - var(--size-control)) / 2);
+			content: '';
+		}
+	}
+
+	/* Its label is beside it and not above, as tall as any control: all of it can be pressed. */
+	.ui-field:has(> :is(.ui-choice, .ui-switch)) {
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 0 0.5rem;
+
+		> :is(.ui-choice, .ui-switch) {
+			grid-area: 1 / 1;
+			/* In the middle of the first line of its label. */
+			margin-block: calc((var(--size-control) - var(--_size)) / 2);
+		}
+
+		> .ui-field-label {
+			grid-area: 1 / 2;
+			cursor: inherit;
+			padding-block: calc((var(--size-control) - 1lh) / 2);
+		}
+
+		> .ui-field-message {
+			grid-column: 2;
+			/* As far from the next one as its label would be. */
+			padding-block-end: calc((var(--size-control) - 1lh) / 2);
+		}
+
+		&:has(:disabled) > .ui-field-label {
+			color: var(--color-text-muted);
+		}
+
+		&:has(:enabled) > .ui-field-label {
+			cursor: pointer;
+		}
+	}
+}

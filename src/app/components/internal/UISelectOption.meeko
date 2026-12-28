@@ -1,0 +1,74 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import type { UIOption, UIOptionValue } from '../../types/ui'
+
+	import * as UIButton from '../UIButton.meeko'
+	import * as Icon from './Icon.meeko'
+	// An option in the list of UISelect or UICombobox.
+	const {
+		active = false,
+		multiple = false,
+		option,
+		selected = false,
+		...rest
+	} = defineProps<
+		Pick<ElementAttributes<'button'>, 'id' | 'tabindex'> & {
+			/** Marked while the focus is in a search. */
+			active?: boolean
+			/** One of several: it has a checkbox, also while it is not chosen. */
+			multiple?: boolean
+			option: UIOption<T>
+			/** The chosen one. */
+			selected?: boolean
+		}
+	>()
+
+	const emit = defineEmits<{ choose: [] }>()
+
+	const snippets = defineSnippets<{ option?: [option: UIOption<T>] }>()
+</script>
+
+<template>
+	<UIButton
+		class="ui-button-row ui-button-option"
+		border="none"
+		role="option"
+		variant="ghost"
+		bind:aria-selected="selected ? 'true' : 'false'"
+		bind:data-active="active ? '' : undefined"
+		bind:disabled="option.disabled"
+		bind="rest"
+		on:click="() => emit('choose')"
+	>
+		<snippet name="default">
+			<span
+				if="multiple"
+				class="ui-choice"
+			>
+				<Icon
+					class="ui-choice-icon"
+					name="lucide:square"
+				/>
+				<Icon
+					class="ui-choice-icon ui-choice-on"
+					name="lucide:square-check"
+				/>
+			</span>
+			<render
+				if="snippets.option"
+				snippet="snippets.option"
+				args="option"
+			/>
+			<template else>{option.label}</template>
+			<Icon
+				if="selected && !multiple"
+				class="ui-button-end"
+				name="lucide:check"
+			/>
+		</snippet>
+	</UIButton>
+</template>

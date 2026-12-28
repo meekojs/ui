@@ -1,0 +1,122 @@
+/*
+ * A card on the left of the page. Where there is no room it is a UINavbar above the page, which opens the same content in a
+ * drawer. Its owner only has to be a flex container, that wraps if the bar is its own.
+ */
+@layer ui.components {
+	.ui-sidebar {
+		--card-radius: 0;
+
+		display: none;
+		position: sticky;
+		top: 0;
+		flex-shrink: 0;
+		padding: var(--inset-top) 0 var(--inset-bottom) var(--inset-left);
+		width: calc(16rem + var(--inset-left));
+		height: 100dvh;
+
+		@media (width >= 48rem) {
+			display: flex;
+		}
+	}
+
+	/* What is at its foot lines up with the icons over it. */
+	.ui-sidebar[data-collapsible] {
+		--_icons: 3.5rem;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: width 200ms cubic-bezier(0.2, 0, 0, 1);
+
+			:is(.ui-nav-label, .ui-nav-title, .ui-brand > span) {
+				transition:
+					opacity 150ms,
+					color 150ms;
+			}
+		}
+
+		/* When it gets narrow, the button that did it stays where it is, and the others go over it. */
+		> .ui-card-footer {
+			display: flex;
+			flex-wrap: wrap-reverse;
+			align-items: center;
+			gap: 0.5rem;
+			padding-inline: calc((var(--_icons) - var(--size-control)) / 2);
+		}
+	}
+
+	/*
+	 * Only its icons. Each one stays where it was: they already were in the middle of this width, and a title leaves a line
+	 * in its place, as tall as itself. The names are still there for a screen reader.
+	 */
+	:root[data-sidebar='icons'] .ui-sidebar[data-collapsible] {
+		/* With the line that its card has at each side. */
+		width: calc(var(--_icons) + 2px + var(--inset-left));
+
+		> .ui-card-body {
+			scrollbar-width: none;
+		}
+
+		/* Without its text there is nothing to be apart from. */
+		:is(.ui-nav-item, .ui-brand) {
+			gap: 0;
+		}
+
+		:is(.ui-nav-label, .ui-brand > span) {
+			opacity: 0;
+		}
+
+		.ui-nav-title {
+			position: relative;
+			overflow: hidden;
+			color: transparent;
+			white-space: nowrap;
+
+			&::before {
+				position: absolute;
+				inset: 50% 0.75rem auto;
+				background-color: var(--color-border);
+				height: 1px;
+				content: '';
+			}
+		}
+	}
+
+	.ui-sidebar-bar {
+		flex: 0 0 100%;
+
+		@media (width >= 48rem) {
+			display: none;
+		}
+	}
+
+	/* A navbar beside it: the name and the links are already in the sidebar, and so is the room of the notch. */
+	.ui-navbar[data-sidebar] {
+		> .ui-navbar-collapse {
+			@media (width < 48rem) {
+				display: none;
+			}
+
+			/* Beside a button, which has its own air, less than at the edge. */
+			~ .ui-navbar-links {
+				margin-inline-start: 0.25rem;
+			}
+		}
+
+		@media (width >= 48rem) {
+			--inset-left: 0px;
+
+			> :is(.ui-navbar-toggle, .ui-brand) {
+				display: none;
+			}
+
+			> .ui-navbar-links {
+				display: block;
+			}
+		}
+	}
+
+	:root:has(.ui-sidebar-bar) {
+		@media (width >= 48rem) {
+			scroll-padding-block-start: 1rem;
+		}
+	}
+}

@@ -1,0 +1,523 @@
+<script
+	lang="ts"
+	generic="T extends object"
+>
+	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+	import { batch, type Snippet } from '@meekojs/meeko'
+
+	import type { UITableColumn, UITableSort, UITableValue } from '../types/ui'
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useReorder } from '../composables/useReorder'
+	import { useRowFocus } from '../composables/useRowFocus'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { setItems, toggleItem } from '../utils/choices'
+	import { clampPage, countPages, toPageSize } from '../utils/pages'
+	import { sortRows } from '../utils/sortRows'
+	import { withViewTransition } from '../utils/withViewTransition'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UILoadMore from './internal/UILoadMore.meeko'
+	import * as UIMoreMark from './internal/UIMoreMark.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UICard from './UICard.meeko'
+	import * as UICheckbox from './UICheckbox.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	import * as UIPagination from './UIPagination.meeko'
+	import * as UIReorderGrip from './UIReorderGrip.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+
+	// A card with a table inside. What it can do comes from its columns, and the rows are what it is given.
+	const { fill, locale, messages } = useUIMessages()
+
+	const {
+		autoMore = false,
+		border = 'all',
+		class: ownClass,
+		columns,
+		emptyText,
+		hasMore = false,
+		label,
+		loading = false,
+		loadingMore = false,
+		loadingRows,
+		manual = false,
+		pageSize,
+		reorderable = false,
+		rowKey,
+		rows,
+		selectable = false,
+		title,
+		total,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'locked' | 'scroll'> & {
+			/** They are also asked for on coming to the last row, without pressing. */
+			autoMore?: boolean
+			columns: readonly UITableColumn<T>[]
+			/** What it says without rows. With something to do about it, use the `empty` snippet. */
+			emptyText?: string
+			/** There are more rows than those given: a button in the footer emits `more`, and whoever has them adds them to `rows`. In place of pages, and with `manual` if it can be sorted: here only the ones there are would be. */
+			hasMore?: boolean
+			/** Its name for a screen reader, when there is no `title`. */
+			label?: string
+			/** Without rows, there are others in their place; with them, they stay until the new ones come. */
+			loading?: boolean
+			/** They are on their way. The ones there are can still be used. */
+			loadingMore?: boolean
+			/** How many are in their place: about as many as will come, so nothing moves. Those of a page, if it has them. */
+			loadingRows?: number
+			/** The rows already come in the order of `sort`, and are those of `page`: whoever gives them, such as a server, does it. */
+			manual?: boolean
+			/** By pages, with this many rows in each one. It cuts them once they are sorted: done before, only a page would be. */
+			pageSize?: number
+			/**
+			 * The rows can be dragged, or moved with a menu and with the arrows. It emits `reorder` with all of them: whoever gives
+			 * them keeps the new order. Not while a column sorts them, nor with `manual` and pages: the others are not here.
+			 */
+			reorderable?: boolean
+			/** The property that tells a row from the others. */
+			rowKey: Extract<keyof T, string>
+			rows: readonly T[]
+			/** With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`. */
+			selectable?: ((row: T) => boolean) | boolean
+			/** How many rows there are in all, with those that are not here: those of other pages, with `manual`, or those still to be asked for. */
+			total?: number
+		}
+	>()
+
+	const emit = defineEmits<{ more: []; reorder: [rows: T[]] }>()
+
+	/** Of one column. Without it, the rows are as they come. */
+	const sort = defineModel<null | UITableSort<T>>('sort', { default: null })
+
+	/** From 1, with `pageSize`. */
+	const page = defineModel<number>('page', { default: 1 })
+
+	/** The chosen rows, by their `rowKey`. Those of other pages are also there, and those that a search left out. */
+	const selected = defineModel<readonly string[]>('selected', { default: [] })
+
+	const snippets = defineSnippets<
+		{
+			/** What the column shows in place of its text. */
+			[K in Extract<keyof T, string> as `cell-${K}`]?: [row: T]
+		} & {
+			actions?: []
+			/** Without rows, in place of `emptyText`: a UIEmpty that says why, and what to do about it. */
+			empty?: []
+			footer?: []
+			header?: []
+			/** Over `rowStart`. */
+			headerStart?: []
+			/** After the columns, such as what can be done with the row. */
+			rowEnd?: [row: T]
+			/** Before the columns, such as a photo. To choose rows there is `selectable`. */
+			rowStart?: [row: T]
+		}
+	>()
+
+	// Over T, TypeScript does not read a name that is put together.
+	const byName = snippets as Readonly<Record<string, Snippet<never> | undefined>>
+
+	const cellOf = ({ key }: UITableColumn<T>) => byName[`cell-${key}`] as Snippet<[row: T]> | undefined
+
+	const textOf = (row: T, { format, key }: UITableColumn<T>) => {
+		const value = row[key]
+		return format ? format(value as never, row) : String(value ?? '')
+	}
+
+	const name = computed(() => label ?? title)
+
+	/** The column that says which row it is: a screen reader says it with each cell. */
+	const headerKey = computed(() => (columns.find(({ isRowHeader }) => isRowHeader) ?? columns[0])?.key)
+
+	const sorted = computed(() => {
+		const { direction, key } = sort.value ?? {}
+		const sortable = !manual && direction && columns.find((column) => column.key === key)?.sortable
+		if (!sortable || !key) return rows
+		return sortRows(rows, sortable === true ? (row) => row[key] as UITableValue : sortable, direction, locale)
+	})
+
+	const rowCount = computed(() => (manual ? total : undefined) ?? rows.length)
+
+	const currentPage = computed(() => (pageSize ? clampPage(page.value, countPages(rowCount.value, pageSize)) : 1))
+
+	const shown = computed(() => (pageSize && !manual ? sorted.value.slice((currentPage.value - 1) * toPageSize(pageSize), currentPage.value * toPageSize(pageSize)) : sorted.value))
+
+	const keyOf = (row: T) => String(row[rowKey])
+
+	const canSelect = (row: T) => (typeof selectable === 'function' ? selectable(row) : selectable)
+
+	/** Those of the page, which are the ones that the checkbox of the header stands for: what is not seen is not chosen by mistake. */
+	const selectableKeys = computed(() => shown.value.filter(canSelect).map(keyOf))
+
+	const selectedHere = computed(() => selectableKeys.value.filter((key) => selected.value.includes(key)))
+
+	const isAllSelected = computed(() => selectableKeys.value.length > 0 && selectedHere.value.length === selectableKeys.value.length)
+
+	/** What a screen reader says of the checkbox of a row: which one it is. */
+	const rowName = (row: T) => {
+		const column = columns.find(({ key }) => key === headerKey.value)
+		return column ? textOf(row, column) : keyOf(row)
+	}
+
+	const canReorder = computed(() => reorderable && !(manual && pageSize))
+
+	/** How many rows there are in the previous pages. */
+	const skipped = computed(() => (pageSize ? (currentPage.value - 1) * toPageSize(pageSize) : 0))
+
+	const bodyId = useId()
+
+	const order = useReorder(() => document.getElementById(bodyId), {
+		before: () => skipped.value,
+		items: () => rows,
+		nameOf: rowName,
+		// Out of its page, it is followed to the one where it goes.
+		onReorder: (next, to) =>
+			batch(() => {
+				emit('reorder', next)
+				if (pageSize) page.value = Math.floor(to / toPageSize(pageSize)) + 1
+			}),
+	})
+
+	const scrollerId = useId()
+
+	/** Its rows go to their new place. Not when some are out of sight: on their way they would be seen out of the table. */
+	const moveRows = (update: () => void) => {
+		const scroller = document.getElementById(scrollerId)
+		const isWhole = scroller && scroller.scrollHeight <= scroller.clientHeight && scroller.scrollWidth <= scroller.clientWidth
+		if (!isWhole || manual) {
+			update()
+			return
+		}
+		scroller.dataset.sorting = ''
+		const settle = () => delete scroller.dataset.sorting
+		const transition = withViewTransition(update, 'sort')
+		if (transition) void transition.finished.then(settle, settle)
+		else settle()
+	}
+
+	// Another page is read from its first row.
+	onMounted(() =>
+		effect(() => {
+			if (currentPage.value) document.getElementById(scrollerId)?.scrollTo({ top: 0 })
+		}),
+	)
+
+	// The rows are blocked while others come, and the focus cannot stay in them: it waits in what scrolls, and goes back if
+	// nobody moved it.
+	let focused: Element | null = null
+
+	effect(() => {
+		if (typeof document === 'undefined') return
+		const scroller = document.getElementById(scrollerId)
+		if (loading) {
+			focused = document.activeElement?.closest('tbody') && scroller?.contains(document.activeElement) ? document.activeElement : null
+			if (focused) scroller?.focus({ preventScroll: true })
+			return
+		}
+		const element = focused
+		focused = null
+		// Once they can be used again.
+		queueMicrotask(() => {
+			if (element instanceof HTMLElement && document.activeElement === scroller) element.focus({ preventScroll: true })
+		})
+	})
+
+	const enterRow = useRowFocus()
+
+	/** Its footer stays once they are all there. */
+	const isByParts = signal(untrack(() => hasMore))
+
+	effect(() => {
+		if (hasMore) isByParts.value = true
+	})
+
+	/** All the same, they would not look like a list. */
+	const WAITING_WIDTHS = ['7em', '5em', '6em']
+
+	/** The rows are still to come for the first time. */
+	const isWaiting = computed(() => loading && rows.length === 0)
+
+	const waitingRows = computed(() => loadingRows ?? pageSize ?? 5)
+
+	/** Without rows after all, it stays as tall as it was while it waited. */
+	const hasWaited = signal(false)
+
+	effect(() => {
+		if (isWaiting.value) hasWaited.value = true
+	})
+
+	const hasPages = computed(() => pageSize !== undefined && (loading || hasWaited.value || rowCount.value > 0))
+
+	const directionOf = ({ key }: UITableColumn<T>) => (sort.value?.key === key ? sort.value.direction : undefined)
+
+	/** Up, down, and back to how they came. In another order, the page where it was has other rows: it starts again. */
+	const toggle = (column: UITableColumn<T>) => {
+		const direction = directionOf(column)
+		// Together, or a server would be asked twice.
+		moveRows(() =>
+			batch(() => {
+				page.value = 1
+				sort.value = direction === 'desc' ? null : { direction: direction ? 'desc' : 'asc', key: column.key }
+			}),
+		)
+	}
+</script>
+
+<template>
+	<UICard
+		divide
+		bind:class="['ui-table-card ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		bind:aria-busy="loading && !isWaiting.value ? 'true' : undefined"
+		bind:border="border"
+		bind:title="title"
+		bind="rest"
+	>
+		<snippet
+			if="snippets.header"
+			name="header"
+		>
+			<render snippet="snippets.header" />
+		</snippet>
+		<snippet
+			if="snippets.actions"
+			name="actions"
+		>
+			<render snippet="snippets.actions" />
+		</snippet>
+		<snippet name="default">
+			<!-- What does not fit scrolls here, and it takes the focus to do it with the keyboard. -->
+			<div
+				class="ui-table-scroll"
+				data-scroll
+				role="region"
+				tabindex="0"
+				bind:id="scrollerId"
+				bind:aria-label="name.value"
+			>
+				<table
+					class="ui-table"
+					bind:aria-label="name.value"
+				>
+					<thead>
+						<tr>
+							<td
+								if="canReorder.value"
+								class="ui-table-side ui-table-grip"
+							/>
+							<td
+								if="selectable"
+								class="ui-table-side"
+							>
+								<UICheckbox
+									hideLabel
+									bind:disabled="loading || selectableKeys.value.length === 0"
+									bind:indeterminate="selectedHere.value.length > 0"
+									bind:label="pageSize ? messages.table.choosePage : messages.table.chooseAll"
+									bind:modelValue="isAllSelected.value"
+									on:update:modelValue="(isChosen) => (selected.value = setItems(selected.value, selectableKeys.value, isChosen))"
+								/>
+							</td>
+							<td
+								if="snippets.rowStart"
+								class="ui-table-side"
+							>
+								<render snippet="snippets.headerStart" />
+							</td>
+							<th
+								each:of="columns"
+								each:as="column"
+								each:key="column.key"
+								scope="col"
+								bind:aria-sort="column.sortable ? ({ asc: 'ascending', desc: 'descending', none: 'none' } as const)[directionOf(column) ?? 'none'] : undefined"
+								bind:data-numeric="column.numeric ? '' : undefined"
+								bind:style="column.width ? { '--table-column': column.width } : undefined"
+							>
+								<UIButton
+									if="column.sortable"
+									class="ui-table-sort"
+									border="none"
+									variant="ghost"
+									on:click="() => toggle(column)"
+								>
+									{column.label}
+									<Icon
+										class="ui-table-sort-icon"
+										bind:name="directionOf(column) === 'asc' ? 'lucide:arrow-up' : directionOf(column) === 'desc' ? 'lucide:arrow-down' : 'lucide:chevrons-up-down'"
+									/>
+								</UIButton>
+								<template else>{column.label}</template>
+							</th>
+							<th
+								if="snippets.rowEnd"
+								class="ui-table-side"
+								scope="col"
+							>
+								<span class="ui-visually-hidden">{messages.table.actions}</span>
+							</th>
+						</tr>
+					</thead>
+					<!-- Only the rows are blocked: the button that sorts them keeps the focus. -->
+					<tbody
+						if="isWaiting.value"
+						aria-hidden="true"
+					>
+						<tr
+							each:of="Array.from({ length: waitingRows.value }, (_, place) => place)"
+							each:as="place"
+							each:key="place"
+						>
+							<td if="canReorder.value" />
+							<td if="selectable" />
+							<td if="snippets.rowStart" />
+							<td
+								each:of="columns"
+								each:as="column"
+								each:key="column.key"
+								bind:data-numeric="column.numeric ? '' : undefined"
+							>
+								<UISkeleton bind:width="WAITING_WIDTHS[place % WAITING_WIDTHS.length]!" />
+							</td>
+							<td if="snippets.rowEnd" />
+						</tr>
+					</tbody>
+					<tbody
+						else
+						bind:id="bodyId"
+						bind:inert="loading"
+						on:focusin="enterRow"
+						on:keydown="(event) => canReorder.value && order.keydown(event)"
+						on:pointerdown="(event) => canReorder.value && order.press(event)"
+					>
+						<tr
+							each:of="shown.value"
+							each:as="row"
+							each:index="place"
+							each:key="keyOf(row)"
+							bind:data-selected="selectable && selected.value.includes(keyOf(row)) ? '' : undefined"
+						>
+							<td
+								if="canReorder.value"
+								class="ui-table-side ui-table-grip"
+							>
+								<UIReorderGrip
+									bind:count="rows.length"
+									bind:name="rowName(row)"
+									bind:place="skipped.value + place"
+									bind:reason="sort.value ? messages.table.sorted : undefined"
+									on:move="(to) => order.move(skipped.value + place, to)"
+								/>
+							</td>
+							<td
+								if="selectable"
+								class="ui-table-side"
+							>
+								<UICheckbox
+									hideLabel
+									bind:disabled="!canSelect(row)"
+									bind:label="fill(messages.table.choose, { name: rowName(row) })"
+									bind:modelValue="selected.value.includes(keyOf(row))"
+									on:update:modelValue="() => (selected.value = toggleItem(selected.value, keyOf(row)))"
+								/>
+							</td>
+							<td
+								if="snippets.rowStart"
+								class="ui-table-side"
+							>
+								<render
+									snippet="snippets.rowStart"
+									args="row"
+								/>
+							</td>
+							<component
+								each:of="columns"
+								each:as="column"
+								each:key="column.key"
+								is="column.key === headerKey.value ? 'th' : 'td'"
+								bind:data-numeric="column.numeric ? '' : undefined"
+								bind:scope="column.key === headerKey.value ? 'row' : undefined"
+							>
+								<render
+									if="cellOf(column)"
+									snippet="cellOf(column)"
+									args="row"
+								/>
+								<template else>{textOf(row, column)}</template>
+							</component>
+							<td
+								if="snippets.rowEnd"
+								class="ui-table-side"
+							>
+								<render
+									snippet="snippets.rowEnd"
+									args="row"
+								/>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<UIMoreMark
+					if="autoMore && hasMore && rows.length > 0"
+					bind:count="rows.length"
+					bind:loading="loading || loadingMore"
+					on:more="() => emit('more')"
+				/>
+			</div>
+			<p
+				if="canReorder.value"
+				class="ui-visually-hidden"
+				role="status"
+			>
+				{order.news.value}
+			</p>
+			<!-- Outside of the table, to stay in sight when the columns scroll. It is always there: a screen reader only says what
+			comes into a place that already was. -->
+			<div role="status">
+				<span
+					if="loading"
+					class="ui-visually-hidden"
+				>
+					{messages.common.loading}
+				</span>
+				<div
+					else-if="rows.length === 0"
+					class="ui-table-empty"
+					bind:style="hasWaited.value ? { '--table-rows': String(waitingRows.value) } : undefined"
+				>
+					<render
+						if="snippets.empty"
+						snippet="snippets.empty"
+					/>
+					<UIEmpty
+						else
+						bind:description="emptyText ?? messages.common.empty"
+					/>
+				</div>
+			</div>
+		</snippet>
+		<snippet
+			if="snippets.footer || hasPages.value || isByParts.value"
+			name="footer"
+		>
+			<render
+				if="snippets.footer"
+				snippet="snippets.footer"
+			/>
+			<UILoadMore
+				if="isByParts.value"
+				bind:count="rows.length"
+				bind:hasMore="hasMore"
+				bind:loading="loadingMore"
+				bind:total="total"
+				on:more="() => emit('more')"
+			/>
+			<UIPagination
+				if="pageSize && hasPages.value"
+				model="page"
+				bind:label="name.value ? fill(messages.table.pages, { name: name.value }) : undefined"
+				bind:pageSize="pageSize"
+				bind:total="rowCount.value"
+			/>
+		</snippet>
+	</UICard>
+</template>

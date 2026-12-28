@@ -1,0 +1,25 @@
+<script lang="ts">
+	import { useLeaveGuard } from '@meekojs/meeko/framework'
+
+	import { useConfirm } from '../composables/useConfirm'
+	import { useUIMessages } from '../composables/useUIMessages'
+	// Asks before leaving the page while there is something that would be lost, such as a form that was not saved. When the
+	// tab is closed or loaded again it is the browser that asks, with its own words. A dialog with a form already does it.
+	const { messages } = useUIMessages()
+
+	const { active, description, title } = defineProps<{
+		/** There is something to lose: `form.dirty.value`. */
+		active: boolean
+		description?: string
+		title?: string
+	}>()
+
+	const confirm = useConfirm()
+
+	useLeaveGuard(
+		() => active,
+		() => confirm({ cancelLabel: messages.common.keepEditing, confirmLabel: messages.leaveGuard.leave, danger: true, description: description ?? messages.common.loss, title: title ?? messages.leaveGuard.title }),
+	)
+</script>
+
+<template></template>

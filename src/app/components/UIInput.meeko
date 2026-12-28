@@ -1,0 +1,168 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIControlAttributes, UIDataBorder, UIVariant } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldLeave } from '../composables/useFieldLeave'
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UICharacterCount from './internal/UICharacterCount.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIField from './UIField.meeko'
+	// Any attribute of <input> works as is: `autocomplete`, `placeholder`, `required`, `inputmode`… Only the types that look
+	// the same in every browser: the others are UIDateInput, UINumberInput, UISearchInput and UITimeInput.
+	const { messages } = useUIMessages()
+
+	const {
+		id,
+		border = 'all',
+		class: ownClass,
+		clearable = false,
+		clearLabel,
+		counter,
+		description,
+		error,
+		field,
+		formField,
+		hideLabel,
+		label,
+		name,
+		type = 'text',
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'input'>, 'checked' | 'type' | 'value' | keyof UIControlAttributes | keyof UIFieldProps> &
+			Omit<UIFieldProps, 'field' | 'group'> & {
+				border?: UIDataBorder
+				/** With something written, a button empties it. */
+				clearable?: boolean
+				/** The name of that button. */
+				clearLabel?: string
+				/** How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it. */
+				counter?: number
+				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+				field?: FormField<string>
+				/** The one that is behind it, when its value is not what is written: it brings all but the value, which comes in `model`. */
+				formField?: UIFieldProps['field']
+				type?: 'email' | 'password' | 'tel' | 'text' | 'url'
+				variant?: UIVariant
+			}
+	>()
+
+	const emit = defineEmits<{
+		keydown: [event: KeyboardEvent]
+		/** The focus went out of it, and of its actions. */
+		leave: []
+	}>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const snippets = defineSnippets<{
+		/** Its buttons, at the end. */
+		action?: []
+		icon?: []
+		/** What an action opens. */
+		popover?: []
+	}>()
+
+	const value = useFieldValue(() => field, model)
+
+	const leave = useFieldLeave(() => ({ blur: () => emit('leave') }))
+
+	// Pressing an action does not take the focus from the input: on a phone, the keyboard would close. What it opens does take it.
+	const keepFocus = (event: MouseEvent) => {
+		const button = event.target instanceof Element && event.target.closest('button')
+		if (button && !button.popoverTargetElement) event.preventDefault()
+	}
+
+	const root = useElementRef('root')
+
+	const focus = () => root.value?.focus()
+
+	const canClear = computed(() => clearable && value.value !== '' && !rest.disabled && !rest.readonly)
+
+	const clear = () => {
+		// Before: the button goes away with the text, and the focus would go with it.
+		focus()
+		value.value = ''
+	}
+
+	defineExpose({ clear, focus })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="formField ?? field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			if="counter"
+			name="aside"
+		>
+			<UICharacterCount
+				bind:length="value.value.length"
+				bind:limit="counter"
+			/>
+		</snippet>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				class="ui-input-box"
+				on:focusout="leave"
+			>
+				<span
+					if="snippets.icon"
+					class="ui-input-icon"
+				>
+					<render snippet="snippets.icon" />
+				</span>
+				<input
+					class="ui-input"
+					model="value"
+					bind:type="type"
+					bind:data-border="border"
+					bind:data-variant="variant"
+					bind="{ ...rest, ...control }"
+					on:keydown="(event) => emit('keydown', event)"
+				/>
+				<span
+					if="snippets.action || canClear.value"
+					class="ui-input-action"
+					on:mousedown="keepFocus"
+				>
+					<UIButton
+						if="canClear.value"
+						border="none"
+						variant="ghost"
+						bind:label="clearLabel ?? messages.input.clear"
+						on:click="clear"
+					>
+						<Icon name="lucide:x" />
+					</UIButton>
+					<render
+						if="snippets.action"
+						snippet="snippets.action"
+					/>
+				</span>
+				<render
+					if="snippets.popover"
+					snippet="snippets.popover"
+				/>
+			</div>
+		</snippet>
+	</UIField>
+</template>

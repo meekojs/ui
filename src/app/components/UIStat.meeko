@@ -1,0 +1,136 @@
+<script lang="ts">
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIStatus } from '../types/ui'
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { readChange } from '../utils/change'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIBadge from './UIBadge.meeko'
+	import * as UICard from './UICard.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+	import * as UISparkline from './UISparkline.meeko'
+	// A figure that matters, in its card: its name, how much it is and how it changed. For several data of one thing there
+	// is UIDescriptionList.
+	const { fill, locale, messages, number } = useUIMessages()
+
+	const {
+		better = 'higher',
+		border = 'all',
+		class: ownClass,
+		description,
+		format,
+		href,
+		label,
+		loading = false,
+		previous,
+		trend,
+		value,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'description' | 'descriptionId' | 'divide' | 'headingLevel' | 'locked' | 'scroll' | 'title' | 'titleId'> & {
+			/** What is good news, which gives the change its color: with fewer mistakes, `lower`. */
+			better?: 'higher' | 'lower'
+			/** What it is compared with, or of when it is. */
+			description?: string
+			/** Its text, when it is not only the number: with its currency, its unit. */
+			format?: (value: number) => string
+			/** Where it is explained. The whole card is pressed. */
+			href?: string | undefined
+			label: string
+			/** Without a value, there is another one in its place; with it, it stays until the new one comes. */
+			loading?: boolean
+			/** What it was before, and the change is worked out from it. `null` when there is nothing to compare with. */
+			previous?: null | number | undefined
+			/** How it got here, from the oldest value to the last one. While they come, an empty list keeps their place. */
+			trend?: readonly (null | number)[] | undefined
+			value?: null | number | undefined
+		}
+	>()
+
+	const isMissing = computed(() => value === undefined || value === null)
+
+	const change = computed(() => (value === undefined || value === null || previous === undefined ? undefined : readChange(value, previous, locale)))
+
+	const status = computed<UIStatus>(() => {
+		if (!change.value || change.value.direction === 'same') return 'neutral'
+		return (change.value.direction === 'up') === (better === 'higher') ? 'success' : 'danger'
+	})
+</script>
+
+<template>
+	<UICard
+		bind:class="['ui-stat', ownClass].filter(Boolean).join(' ')"
+		bind:aria-busy="loading && !isMissing.value ? 'true' : undefined"
+		bind:border="border"
+		bind:data-pressable="href === undefined ? undefined : ''"
+		bind="rest"
+	>
+		<snippet name="default">
+			<dl class="ui-stat-list">
+				<dt class="ui-stat-label">
+					<a
+						if="href !== undefined"
+						data-stretched
+						bind:href="href"
+					>
+						{label}
+					</a>
+					<template else>{label}</template>
+				</dt>
+				<dd class="ui-stat-value">
+					<UISkeleton
+						if="loading && isMissing.value"
+						width="4em"
+					/>
+					<template else-if="isMissing.value">
+						<span aria-hidden="true">—</span>
+						<span class="ui-visually-hidden">{messages.common.noData}</span>
+					</template>
+					<span else>{format ? format(value!) : number(value!, 2, 0)}</span>
+					<UIBadge
+						if="change.value"
+						border="none"
+						variant="ghost"
+						bind:status="status.value"
+					>
+						<Icon
+							if="change.value.direction === 'up'"
+							name="lucide:arrow-up"
+						/>
+						<Icon
+							else-if="change.value.direction === 'down'"
+							name="lucide:arrow-down"
+						/>
+						<Icon
+							else
+							name="lucide:minus"
+						/>
+						<span class="ui-visually-hidden">{messages.stat[change.value.direction]}</span>
+						{change.value.text}
+					</UIBadge>
+				</dd>
+				<dd
+					if="description"
+					class="ui-stat-description"
+				>
+					{description}
+				</dd>
+			</dl>
+			<UISkeleton
+				if="trend && loading && isMissing.value"
+				height="2rem"
+				width="100%"
+			/>
+			<UISparkline
+				else-if="trend"
+				height="2rem"
+				width="100%"
+				bind:label="fill(messages.stat.trend, { label })"
+				bind:status="status.value"
+				bind:values="trend"
+			/>
+		</snippet>
+	</UICard>
+</template>

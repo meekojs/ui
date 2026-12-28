@@ -1,0 +1,499 @@
+<script
+	lang="ts"
+	generic="T extends object"
+>
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, onMounted, signal } from '@meekojs/meeko'
+
+	import type { UIChartSeries, UIChartType } from '../types/chart'
+	import type { ChartSpan } from '../utils/chart'
+
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { chartArea, chartCenter, chartDots, chartFromTop, chartIndexAt, chartLabelNeeds, chartLabelWidth, chartLine, chartPlace, chartScale, readChartValue, stackChart } from '../utils/chart'
+	import * as UIChartKey from './internal/UIChartKey.meeko'
+	import * as UICard from './UICard.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+	// How something changes, or how much each one is. It has no card: it goes in a UICard, with its title and its actions.
+	// The server draws it whole and at any width: the strokes are an SVG that stretches, and the texts, the bars and the dots
+	// are HTML over it, placed in percentages.
+	const { messages, number } = useUIMessages()
+
+	const {
+		class: ownClass,
+		emptyText,
+		format: ownFormat,
+		height = '14rem',
+		horizontal = false,
+		label,
+		loading = false,
+		loadingRows = 5,
+		max,
+		min,
+		rows,
+		series,
+		stacked = false,
+		type = 'line',
+		x,
+		xFormat,
+		xLabel,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'aria-busy' | 'class'> & {
+			class?: string
+			/** What it says without data. With something to do about it, use the `empty` snippet. */
+			emptyText?: string
+			/** The text of its values. That of the axis is better short: a series can have a longer one. */
+			format?: (value: number) => string
+			/** Of the plot, without its texts: any length of CSS. With `horizontal` it is that of its rows. */
+			height?: string
+			/** With `bar`, from side to side and one under another: for names that are long. */
+			horizontal?: boolean
+			/** What it shows, for a screen reader. */
+			label: string
+			/** Without data, there is something as tall in their place; with them, they stay until the new ones come. */
+			loading?: boolean
+			/** With `horizontal`, about how many will come, so nothing moves. */
+			loadingRows?: number
+			/** The axis gets at least here, such as to 100 with percentages. */
+			max?: number | undefined
+			/** The axis starts at least here. That of the bars and the areas always has the zero. */
+			min?: number | undefined
+			rows: readonly T[]
+			/** Up to six: with more, nobody tells their colors apart. */
+			series: readonly UIChartSeries<T>[]
+			/** With `bar` and `area`, each series over the previous one: what matters is the total. */
+			stacked?: boolean
+			type?: UIChartType
+			/** The property that says which datum it is, such as its day. */
+			x: Extract<keyof T, string>
+			/** The text of that property, when it is not the value as it is. */
+			xFormat?: (row: T) => string
+			/** What that property is, for the table of a screen reader. */
+			xLabel?: string
+		}
+	>()
+
+	const format = (value: number) => (ownFormat ? ownFormat(value) : number(value, 2, 0))
+
+	const snippets = defineSnippets<{
+		/** Without data, in place of `emptyText`: a UIEmpty that says why, and what to do about it. */
+		empty?: []
+	}>()
+
+	const hasBars = computed(() => type === 'bar')
+
+	const isHorizontal = computed(() => hasBars.value && horizontal)
+
+	const isStacked = computed(() => stacked && type !== 'line')
+
+	const values = computed(() => series.map(({ key }) => rows.map((row) => readChartValue(row[key]))))
+
+	const hasData = computed(() => values.value.some((ofSeries) => ofSeries.some((value) => value !== null)))
+
+	const spans = computed(() => (isStacked.value ? stackChart(values.value) : values.value.map((ofSeries) => ofSeries.map((value): ChartSpan | null => (value === null ? null : [0, value])))))
+
+	const scale = computed(() => chartScale(isStacked.value ? spans.value.flatMap((ofSeries) => ofSeries.map((span) => span && span[1])) : values.value.flat(), { max, min, zero: type !== 'line' }))
+
+	const placeOf = (value: number) => chartPlace(value, scale.value)
+
+	const centerOf = (place: number) => chartCenter(place, rows.length, hasBars.value)
+
+	/** From the seventh one, there is no color: it is not that of another one. */
+	const colorOf = (place: number) => series[place]!.color ?? place + 1
+
+	const names = computed(() => rows.map((row) => (xFormat ? xFormat(row) : String(row[x] ?? ''))))
+
+	const nameLabels = computed(() => names.value.map((text, place) => ({ at: centerOf(place), text })))
+
+	const valueLabels = computed(() => scale.value.ticks.map((value) => ({ at: placeOf(value), isZero: value === 0, text: format(value) })))
+
+	/** Those at the side, from the top. Those of the values go up. */
+	const sideLabels = computed(() => (isHorizontal.value ? nameLabels.value : valueLabels.value.map(({ at, text }) => ({ at: chartFromTop(at), text }))))
+
+	const bottomLabels = computed(() => {
+		const labels = isHorizontal.value ? valueLabels.value : nameLabels.value
+		const needs = chartLabelNeeds(
+			labels.map(({ text }) => text),
+			hasBars.value && !isHorizontal.value,
+		)
+		return labels.flatMap(({ at, text }, place) => {
+			const need = needs[place]
+			if (need === null || need === undefined) return []
+			return [{ place, style: { '--_at': `${at}%`, '--_half': `${chartLabelWidth(text) / 2}em`, '--_needs': `${need}em` }, text }]
+		})
+	})
+
+	const bands = computed(() => {
+		if (!hasBars.value) return []
+		return rows.map((_, place) => {
+			const ends = spans.value.map((ofSeries) => ofSeries[place] ?? null)
+			return ends.flatMap((span, order) => {
+				if (!span || span[0] === span[1]) return []
+				const isNegative = span[1] < span[0]
+				const [from, to] = [placeOf(Math.min(...span)), placeOf(Math.max(...span))]
+				return [
+					{
+						color: colorOf(order),
+						// Only the far end of what is piled up is round.
+						isEnd: !isStacked.value || !ends.slice(order + 1).some((other) => other && other[0] !== other[1] && other[1] < other[0] === isNegative),
+						isNegative,
+						isOver: span[0] !== 0,
+						order,
+						style: { '--_order': String(isStacked.value ? 1 : order + 1), '--_size': `${chartPlace(Math.abs(span[1] - span[0]), { max: scale.value.max - scale.value.min, min: 0 })}%`, '--_start': `${isHorizontal.value ? from : chartFromTop(to)}%` },
+					},
+				]
+			})
+		})
+	})
+
+	const strokes = computed(() => {
+		if (hasBars.value) return []
+		return spans.value.map((ofSeries, order) => {
+			const points = ofSeries.map((span, place) => (span ? { x: centerOf(place), y: chartFromTop(placeOf(span[1])) } : null))
+			return {
+				area:
+					type === 'area'
+						? chartArea(
+								points,
+								ofSeries.map((span) => chartFromTop(placeOf(span?.[0] ?? 0))),
+							)
+						: '',
+				color: colorOf(order),
+				dots: chartDots(points),
+				line: chartLine(points),
+				order,
+				points,
+			}
+		})
+	})
+
+	const textOf = ({ format: ofSeries = format }: UIChartSeries<T>, value: null | number) => (value === null ? messages.common.noData : ofSeries(value))
+
+	/** Which datum is being looked at. */
+	const active = signal<null | number>(null)
+
+	/** What a screen reader says when the arrows change it. The pointer says nothing. */
+	const news = signal('')
+
+	const current = computed(() => {
+		const place = active.value
+		// With other rows, it may no longer be there.
+		if (place === null || place >= rows.length) return
+		const at = centerOf(place)
+		return {
+			// The box goes after it, or before it when it is in the second half.
+			isLate: at > 50,
+			name: names.value[place]!,
+			style: { '--_after': `${at > 50 ? chartFromTop(at) : at}%`, '--_at': `${at}%`, '--_band': hasBars.value ? `${100 / rows.length}%` : '0%' },
+			values: series.map((ofSeries, order) => {
+				const value = values.value[order]![place] ?? null
+				return { color: colorOf(order), label: ofSeries.label, order, text: textOf(ofSeries, value), y: strokes.value[order]?.points[place]?.y }
+			}),
+		}
+	})
+
+	const plot = useElementRef('plot')
+
+	const hide = () => {
+		active.value = null
+		news.value = ''
+	}
+
+	const point = ({ clientX, clientY }: PointerEvent) => {
+		const box = plot.value?.getBoundingClientRect()
+		if (!box?.width || !box.height) return
+		const fraction = isHorizontal.value ? (clientY - box.top) / box.height : (clientX - box.left) / box.width
+		active.value = chartIndexAt(fraction, rows.length, hasBars.value)
+	}
+
+	// A finger that leaves is one that is lifted: what it touched stays, or it would have been under the finger all the time.
+	const leave = ({ pointerType }: PointerEvent) => {
+		if (pointerType !== 'touch') hide()
+	}
+
+	// Until something else is touched.
+	onMounted(() => {
+		const pressOutside = ({ target }: PointerEvent) => {
+			if (active.value !== null && !plot.value?.contains(target as Node)) hide()
+		}
+		document.addEventListener('pointerdown', pressOutside)
+		return () => document.removeEventListener('pointerdown', pressOutside)
+	})
+
+	const goTo = (place: number) => {
+		active.value = Math.min(Math.max(place, 0), rows.length - 1)
+		const { name, values: shown } = current.value!
+		news.value = `${name}: ${shown.map(({ label: ofSeries, text }) => `${ofSeries}, ${text}`).join('; ')}`
+	}
+
+	// Only the arrows of its axis: the others still scroll the page.
+	const keydown = useKeydown([
+		{ handler: () => goTo(current.value ? active.value! + 1 : 0), keys: ({ key }) => key === (isHorizontal.value ? 'ArrowDown' : 'ArrowRight') },
+		{ handler: () => goTo(current.value ? active.value! - 1 : rows.length - 1), keys: ({ key }) => key === (isHorizontal.value ? 'ArrowUp' : 'ArrowLeft') },
+		{ handler: () => goTo(0), keys: ['Home'] },
+		{ handler: () => goTo(rows.length - 1), keys: ['End'] },
+		// The next one closes the dialog where it is.
+		{ handler: hide, keys: ({ key }) => key === 'Escape' && current.value !== undefined },
+	])
+
+	/** In `rem`, how tall is each row of a horizontal one: its bars, one under another, and some air. */
+	const rowHeight = computed(() => Math.max(2.25, (isStacked.value ? 1 : series.length) + 1))
+
+	const plotHeight = computed(() => (isHorizontal.value ? `${(hasData.value ? rows.length : loadingRows) * rowHeight.value}rem` : height))
+</script>
+
+<template>
+	<div
+		bind:class="['ui-chart', ownClass]"
+		bind:aria-busy="loading && hasData.value ? 'true' : undefined"
+		bind:data-horizontal="isHorizontal.value ? '' : undefined"
+		bind:data-type="type"
+		bind="rest"
+	>
+		<!-- What is already known is there from the start. The table says it to a screen reader. -->
+		<ul
+			if="series.length > 1"
+			aria-hidden="true"
+			class="ui-chart-legend"
+			role="list"
+		>
+			<li
+				each:of="series"
+				each:as="ofSeries"
+				each:index="order"
+				each:key="ofSeries.key"
+			>
+				<UIChartKey bind:series="colorOf(order)" />
+				{ofSeries.label}
+			</li>
+		</ul>
+		<div
+			class="ui-chart-view"
+			bind:style="{ '--_height': plotHeight.value }"
+		>
+			<div
+				if="hasData.value"
+				class="ui-chart-frame"
+				role="application"
+				tabindex="0"
+				bind:aria-roledescription="messages.chart.role"
+				bind:aria-label="label"
+				on:blur="hide"
+				on:keydown="keydown"
+			>
+				<div
+					aria-hidden="true"
+					class="ui-chart-side"
+				>
+					<span
+						each:of="sideLabels.value"
+						each:as="tick"
+						each:index="place"
+						each:key="place"
+						data-truncate
+						bind:style="{ '--_at': `${tick.at}%` }"
+					>
+						{tick.text}
+					</span>
+				</div>
+				<div
+					ref:plot
+					aria-hidden="true"
+					class="ui-chart-plot"
+					on:pointercancel="hide"
+					on:pointerdown="point"
+					on:pointerleave="leave"
+					on:pointermove="point"
+				>
+					<span
+						each:of="valueLabels.value"
+						each:as="tick"
+						each:index="place"
+						each:key="place"
+						class="ui-chart-rule"
+						bind:data-zero="tick.isZero ? '' : undefined"
+						bind:style="{ '--_at': `${isHorizontal.value ? tick.at : chartFromTop(tick.at)}%` }"
+					/>
+					<span
+						if="current.value"
+						class="ui-chart-cursor"
+						bind:style="current.value.style"
+					/>
+					<div
+						if="hasBars.value"
+						class="ui-chart-bars"
+						bind:style="{ '--_count': String(isStacked.value ? 1 : series.length) }"
+					>
+						<div
+							each:of="bands.value"
+							each:as="band"
+							each:index="place"
+							each:key="place"
+						>
+							<span
+								each:of="band"
+								each:as="bar"
+								each:key="bar.order"
+								bind:data-end="bar.isEnd ? '' : undefined"
+								bind:data-negative="bar.isNegative ? '' : undefined"
+								bind:data-over="bar.isOver ? '' : undefined"
+								bind:data-series="bar.color"
+								bind:style="bar.style"
+							/>
+						</div>
+					</div>
+					<svg
+						else
+						class="ui-chart-strokes"
+						preserveAspectRatio="none"
+						viewBox="0 0 100 100"
+					>
+						<g
+							each:of="strokes.value"
+							each:as="stroke"
+							each:key="stroke.order"
+							bind:data-series="stroke.color"
+						>
+							<path
+								if="stroke.area"
+								class="ui-chart-area"
+								bind:d="stroke.area"
+							/>
+							<path bind:d="stroke.line" />
+							<path
+								class="ui-chart-dots"
+								bind:d="stroke.dots"
+							/>
+						</g>
+					</svg>
+					<template if="current.value">
+						<template
+							each:of="current.value.values"
+							each:as="value"
+							each:key="value.order"
+						>
+							<span
+								if="value.y !== undefined"
+								class="ui-chart-dot"
+								bind:data-series="value.color"
+								bind:style="{ ...current.value.style, '--_y': `${value.y}%` }"
+							/>
+						</template>
+						<div
+							class="ui-chart-tip"
+							bind:data-late="current.value.isLate ? '' : undefined"
+							bind:style="current.value.style"
+						>
+							<UICard
+								border="all"
+								class="ui-popover-card ui-tooltip-card ui-chart-card"
+							>
+								<div class="ui-chart-values">
+									<p>{current.value.name}</p>
+									<div
+										each:of="current.value.values"
+										each:as="value"
+										each:key="value.order"
+									>
+										<UIChartKey bind:series="value.color" />
+										<span>{value.label}</span>
+										<strong>{value.text}</strong>
+									</div>
+								</div>
+							</UICard>
+						</div>
+					</template>
+				</div>
+				<div
+					aria-hidden="true"
+					class="ui-chart-bottom"
+				>
+					<span
+						each:of="bottomLabels.value"
+						each:as="tick"
+						each:key="tick.place"
+						data-truncate
+						bind:style="tick.style"
+					>
+						{tick.text}
+					</span>
+				</div>
+			</div>
+			<UISkeleton
+				else-if="loading"
+				height="100%"
+				width="100%"
+			/>
+			<!-- It is always there: a screen reader only says what comes into a place that already was. -->
+			<div role="status">
+				<span
+					if="loading"
+					class="ui-visually-hidden"
+				>
+					{messages.common.loading}
+				</span>
+				<template else-if="!hasData.value">
+					<render
+						if="snippets.empty"
+						snippet="snippets.empty"
+					/>
+					<UIEmpty
+						else
+						bind:description="emptyText ?? messages.chart.empty"
+					/>
+				</template>
+				<span
+					else
+					class="ui-visually-hidden"
+				>
+					{news.value}
+				</span>
+			</div>
+		</div>
+		<!-- Around it, because a table cannot be made smaller than what it has. -->
+		<div
+			if="hasData.value"
+			class="ui-visually-hidden"
+		>
+			<table>
+				<caption>
+					{label}
+				</caption>
+				<thead>
+					<tr>
+						<th scope="col">{xLabel ?? messages.chart.column}</th>
+						<th
+							each:of="series"
+							each:as="ofSeries"
+							each:key="ofSeries.key"
+							scope="col"
+						>
+							{ofSeries.label}
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						each:of="names.value"
+						each:as="name"
+						each:index="place"
+						each:key="place"
+					>
+						<th scope="row">{name}</th>
+						<td
+							each:of="series"
+							each:as="ofSeries"
+							each:index="order"
+							each:key="ofSeries.key"
+						>
+							{textOf(ofSeries, values.value[order]?.[place] ?? null)}
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</template>

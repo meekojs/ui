@@ -1,0 +1,92 @@
+/* The box is a button that looks like an input, and the list a menu: here is only the width that ties them. */
+@layer ui.components {
+	/* As wide as the box or, if that is too narrow to read, wider. */
+	.ui-input-box > .ui-popover {
+		min-width: anchor-size(width);
+		max-width: max(anchor-size(width), min(20rem, 100vw - 1rem));
+	}
+
+	@supports not (position-area: end) {
+		.ui-input-box > .ui-popover {
+			min-width: var(--_anchor-width);
+			max-width: max(var(--_anchor-width, 0px), min(20rem, 100vw - 1rem));
+		}
+	}
+
+	/* What empties it goes before the arrow, which stays where it was. */
+	.ui-button-option.ui-input:has(+ .ui-input-action) {
+		--_unit: calc(var(--_icon) + 0.25rem);
+
+		position: relative;
+		padding-inline-end: calc(var(--_action) + var(--_unit) + 0.75rem);
+
+		> .ui-button-end {
+			position: absolute;
+			inset-inline-end: 0.75rem;
+		}
+
+		+ .ui-input-action {
+			inset-inline-end: calc(var(--_icon) + 0.75rem);
+		}
+	}
+
+	/* The class that adjusts the card: the limits are of the popover, which is the one that knows the box. */
+	.ui-select-card {
+		max-width: none;
+	}
+
+	/* How many, and to start again. It stays while the options scroll. */
+	.ui-select-card > .ui-card-footer {
+		justify-content: space-between;
+	}
+
+	/* What the footer and its line take from the list. */
+	.ui-select-card:has(> .ui-card-footer) {
+		--_footer: calc(var(--size-control-small) + 0.5rem + 1px);
+	}
+
+	.ui-select-status {
+		padding-inline-start: 0.75rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* The line of the box is not as tall as a badge, and it would grow with the second one. */
+	.ui-select-count {
+		flex-shrink: 0;
+		/* Always in the same place, whatever the text before it is. */
+		margin-inline-start: auto;
+		margin-block: -0.25rem;
+
+		/* The arrow would take half of that room. */
+		+ .ui-button-end {
+			margin-inline-start: 0;
+		}
+	}
+
+	/* Inside it, as in the options: outside it would touch the edge of the list. */
+	.ui-select-clear:focus-visible {
+		outline-offset: -2px;
+	}
+
+	/* Choosing in the list needs JavaScript; without it, the one of the browser takes the place of the box. */
+	.ui-select-native {
+		display: none;
+	}
+
+	@media (scripting: none) {
+		.ui-select-native {
+			display: block;
+
+			/* A list, with several of its options in sight. */
+			&[multiple] {
+				height: auto;
+			}
+		}
+
+		.ui-input-box:has(> .ui-select-native) > .ui-button {
+			display: none;
+		}
+	}
+}

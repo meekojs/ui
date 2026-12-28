@@ -1,0 +1,118 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIDescribedOption, UIOptionValue } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { setItems, textOfValue } from '../utils/choices'
+	import * as UICheckbox from './UICheckbox.meeko'
+	import * as UIField from './UIField.meeko'
+	// All its options in sight, to choose several. Each one is a UICheckbox, and the value is the list of the chosen ones.
+	const {
+		id,
+		allLabel,
+		class: ownClass,
+		description,
+		disabled,
+		error,
+		field,
+		hideLabel,
+		label,
+		name,
+		options,
+		required,
+		row,
+	} = defineProps<
+		{
+			/** The label of one more, before the others, that stands for all of them: `Todas las áreas`. */
+			allLabel?: string
+			disabled?: boolean
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: FormField<readonly T[]>
+			options: readonly UIDescribedOption<T>[]
+			/** It only says so: the one that checks it is the schema of the form. */
+			required?: boolean
+			/** One beside the other, for a few short ones. */
+			row?: boolean
+		} & Omit<UIFieldProps, 'field' | 'group'>
+	>()
+
+	const model = defineModel<readonly T[]>({ default: [] })
+
+	const value = useFieldValue(() => field, model)
+
+	/** What cannot be chosen cannot be taken away either. */
+	const enabled = computed(() => options.filter((option) => !option.disabled).map((option) => option.value))
+
+	const isAny = computed(() => enabled.value.some((option) => value.value.includes(option)))
+
+	const isAll = computed(() => enabled.value.length > 0 && enabled.value.every((option) => value.value.includes(option)))
+
+	const root = useElementRef('root')
+
+	const focus = () => root.value?.find()?.querySelector<HTMLElement>('input:enabled')?.focus()
+
+	defineExpose({ focus })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		group
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				role="group"
+				bind:id="control.id"
+				bind:class="['ui-choice-group', row && 'ui-choice-group-row']"
+				bind:aria-describedby="control['aria-describedby']"
+				bind:aria-label="control['aria-label']"
+				bind:aria-labelledby="control['aria-labelledby']"
+				bind:data-required="required ? '' : undefined"
+			>
+				<!-- Without a name: it is not one of the values. -->
+				<UICheckbox
+					if="allLabel"
+					class="ui-choice-all"
+					bind:disabled="disabled || enabled.value.length === 0"
+					bind:indeterminate="isAny.value"
+					bind:invalid="Boolean(control['aria-invalid'])"
+					bind:label="allLabel"
+					bind:modelValue="isAll.value"
+					on:update:modelValue="(isChosen) => (value.value = setItems(value.value, enabled.value, isChosen))"
+				/>
+				<!-- The brackets: with only one chosen, a form without JavaScript would send a text and not a list. -->
+				<UICheckbox
+					each:of="options"
+					each:as="option"
+					each:key="textOfValue(option.value)"
+					bind:description="option.description"
+					bind:disabled="disabled || option.disabled"
+					bind:invalid="Boolean(control['aria-invalid'])"
+					bind:label="option.label"
+					bind:modelValue="value.value.includes(option.value)"
+					bind:name="control.name && `${control.name}[]`"
+					bind:value="textOfValue(option.value)"
+					on:update:modelValue="(isChosen) => (value.value = setItems(value.value, [option.value], isChosen))"
+				/>
+			</div>
+		</snippet>
+	</UIField>
+</template>

@@ -1,0 +1,127 @@
+/*
+ * Next to the button that opens it, which the browser takes as its anchor. The side is one axis of `position-area` and
+ * the alignment is the other. Where it does not fit, it goes to the opposite side or alignment, and at last below or
+ * above, moved along the button as much as it needs. Without a place that fits, it would stay out of the screen.
+ */
+@position-try --popover-below {
+	position-area: end span-all;
+	margin: var(--_gap) var(--_edge) 0;
+	min-width: var(--_fallback-width);
+}
+
+@position-try --popover-above {
+	position-area: start span-all;
+	margin: 0 var(--_edge) var(--_gap);
+	min-width: var(--_fallback-width);
+}
+
+@layer ui.components {
+	.ui-popover {
+		--_align: span-end;
+		/* What it leaves before the edge of the screen. With less, it does not fit there and tries the next place. */
+		--_edge: max(0.5rem, var(--inset-left), var(--inset-right));
+		--_fallback-width: 0;
+		--_gap: 0.5rem;
+
+		/* Chromium only tries the first five. */
+		position-try-fallbacks:
+			flip-block,
+			flip-inline,
+			flip-block flip-inline,
+			--popover-below,
+			--popover-above;
+		margin: 0.5rem var(--_edge);
+		inset: auto;
+	}
+
+	.ui-popover-center {
+		--_align: span-all;
+	}
+
+	.ui-popover-end {
+		--_align: span-start;
+	}
+
+	/* None on the side that lines up with the button, or it would not be in line. */
+	.ui-popover-start:where(.ui-popover-bottom, .ui-popover-top) {
+		margin-inline-start: 0;
+	}
+
+	.ui-popover-start:where(.ui-popover-left, .ui-popover-right) {
+		margin-block-start: 0;
+	}
+
+	.ui-popover-end:where(.ui-popover-bottom, .ui-popover-top) {
+		margin-inline-end: 0;
+	}
+
+	.ui-popover-end:where(.ui-popover-left, .ui-popover-right) {
+		margin-block-end: 0;
+	}
+
+	.ui-popover-bottom {
+		position-area: end var(--_align);
+		margin-block-start: var(--_gap);
+	}
+
+	.ui-popover-top {
+		position-area: start var(--_align);
+		margin-block-end: var(--_gap);
+	}
+
+	.ui-popover-left {
+		position-area: var(--_align) start;
+		margin-inline-end: var(--_gap);
+	}
+
+	.ui-popover-right {
+		position-area: var(--_align) end;
+		margin-inline-start: var(--_gap);
+	}
+
+	/* Safari before 26 and Firefox before 147: `usePopoverPlace` says where. */
+	@supports not (position-area: end) {
+		.ui-popover {
+			margin: 0;
+			inset: var(--_top, auto) auto auto var(--_left, auto);
+		}
+	}
+
+	/* Over the page and under the card. */
+	.ui-popover-blocker {
+		position: fixed;
+		z-index: -1;
+		cursor: default;
+		inset: 0;
+		border: 0;
+		background: none;
+	}
+
+	/*
+	 * The class that adjusts the card. A class of the page goes to the card too, and wins over this one. The limits are
+	 * here and not in the popover, because it swaps its own width and height when it goes from a side to below.
+	 */
+	.ui-popover-card {
+		--card-padding: 1rem;
+
+		box-shadow: var(--shadow-floating);
+		width: 18rem;
+		max-width: calc(100vw - 1rem);
+		max-height: var(--size-floating);
+
+		/* On a phone on its side, the header and the footer leave no room for the body: the whole card scrolls. */
+		@media (height < 30rem) {
+			&.ui-card[data-scroll] {
+				overflow: auto;
+
+				> * {
+					flex-shrink: 0;
+				}
+
+				> .ui-card-body {
+					overflow: visible;
+				}
+			}
+		}
+	}
+}

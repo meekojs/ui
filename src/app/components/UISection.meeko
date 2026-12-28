@@ -1,0 +1,111 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, effect, useId } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UIHeadingLevel } from '../types/ui'
+
+	import { usePageSection } from '../composables/usePageSections'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UICopyButton from './UICopyButton.meeko'
+	import * as UIPageHeader from './UIPageHeader.meeko'
+	// A part of a page. With an `id` it has its own address, `/page#id`, and the way to copy it is beside its title.
+	const { fill, messages } = useUIMessages()
+
+	const {
+		id,
+		class: ownClass,
+		description,
+		headingLevel = 2,
+		title,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'section'>, 'class' | 'id' | 'title'> & {
+			/** What comes after the `#`. Once it is shared, another one breaks those links. */
+			id?: string
+			class?: string
+			description?: string
+			/** One more than that of what it is in. */
+			headingLevel?: UIHeadingLevel
+			title: string
+		}
+	>()
+
+	/** `actions` goes at the end of the line of the title. */
+	const snippets = defineSnippets<{ actions?: []; default?: [] }>()
+
+	const titleId = useId()
+
+	const route = useRoute()
+
+	const section = useElementRef('section')
+
+	usePageSection({
+		get element() {
+			return section.value
+		},
+		get item() {
+			return id === undefined ? undefined : { id, label: title, level: headingLevel }
+		},
+	})
+
+	const addressIn = (page: string) => new URL(`#${id}`, page)
+
+	// Apart from the rest of the address, or a filter that changes its search would take the focus from its own field.
+	const hash = computed(() => /#.*/.exec(route.url.value)?.[0])
+
+	// Meeko only scrolls to it. With the focus too, Tab goes on from here, and a screen reader says where it is.
+	effect(() => {
+		const element = section.value
+		if (!element || id === undefined || hash.value !== addressIn(location.href).hash) return
+		if (element.contains(document.activeElement)) return
+		// Only while it has it: otherwise a click anywhere in it would give it the focus.
+		element.tabIndex = -1
+		element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true })
+		element.focus({ preventScroll: true })
+	})
+</script>
+
+<template>
+	<section
+		ref:section
+		bind:id="id"
+		bind:class="['ui-section', ownClass]"
+		bind:aria-labelledby="titleId"
+		bind="rest"
+	>
+		<UIPageHeader
+			bind:description="description"
+			bind:headingLevel="headingLevel"
+			bind:title="title"
+			bind:titleId="titleId"
+		>
+			<snippet
+				if="id !== undefined"
+				name="mark"
+			>
+				<UICopyButton
+					class="ui-section-link"
+					size="sm"
+					bind:href="`#${id}`"
+					bind:label="fill(messages.section.copy, { title: title! })"
+					bind:value="() => addressIn(location.href).href"
+				>
+					<snippet name="icon"><Icon name="lucide:link" /></snippet>
+				</UICopyButton>
+			</snippet>
+			<snippet
+				if="snippets.actions"
+				name="actions"
+			>
+				<render snippet="snippets.actions" />
+			</snippet>
+		</UIPageHeader>
+		<render
+			if="snippets.default"
+			snippet="snippets.default"
+		/>
+	</section>
+</template>

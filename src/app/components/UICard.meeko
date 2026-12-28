@@ -1,0 +1,104 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import type { UIDataBorder, UIHeadingLevel, UIVariant } from '../types/ui'
+	// Any attribute of <form> works as is with `as="form"`, and the common ones, such as `aria-busy`, always.
+	const {
+		as = 'div',
+		border = 'none',
+		class: ownClass,
+		description,
+		descriptionId,
+		divide,
+		headingLevel = 2,
+		locked = false,
+		scroll,
+		title,
+		titleId,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'form'>, 'class' | 'title'> & {
+			/** The tag, with the same parts inside: UIForm is a card that is a form. */
+			as?: 'div' | 'form'
+			border?: UIDataBorder
+			class?: string
+			description?: string | undefined
+			descriptionId?: string
+			divide?: boolean
+			headingLevel?: UIHeadingLevel
+			/** Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves. */
+			locked?: boolean
+			scroll?: boolean
+			title?: string
+			titleId?: string
+			variant?: UIVariant
+		}
+	>()
+
+	const emit = defineEmits<{ submit: [event: SubmitEvent] }>()
+
+	const snippets = defineSnippets<{ actions?: []; default?: []; footer?: []; header?: [] }>()
+</script>
+
+<template>
+	<component
+		is="as"
+		bind:class="['ui-card', ownClass]"
+		bind:data-border="border"
+		bind:data-divide="divide ? 'y' : undefined"
+		bind:data-scroll="scroll ? '' : undefined"
+		bind:data-variant="variant"
+		bind="rest"
+		on:submit="(event) => emit('submit', event)"
+	>
+		<div
+			if="snippets.header || snippets.actions || title || description"
+			class="ui-card-header"
+		>
+			<render
+				if="snippets.header"
+				snippet="snippets.header"
+			/>
+			<div
+				else
+				class="ui-card-heading"
+			>
+				<component
+					if="title"
+					is="`h${headingLevel}` as const"
+					class="ui-card-title"
+					bind:id="titleId"
+				>
+					{title}
+				</component>
+				<p
+					if="description"
+					class="ui-card-description"
+					bind:id="descriptionId"
+				>
+					{description}
+				</p>
+			</div>
+			<div
+				if="snippets.actions"
+				class="ui-card-actions"
+			>
+				<render snippet="snippets.actions" />
+			</div>
+		</div>
+		<div
+			if="snippets.default"
+			class="ui-card-body"
+			bind:inert="locked"
+		>
+			<render snippet="snippets.default" />
+		</div>
+		<div
+			if="snippets.footer"
+			class="ui-card-footer"
+		>
+			<render snippet="snippets.footer" />
+		</div>
+	</component>
+</template>

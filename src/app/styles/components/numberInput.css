@@ -1,0 +1,14 @@
+/* What goes at the end of the input: what it counts, and how to add or take away. */
+@layer ui.components {
+	.ui-number-unit {
+		padding-inline-end: 0.5rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+	}
+
+	.ui-number-steps {
+		display: flex;
+		/* Several quick touches add, and do not zoom in. */
+		touch-action: manipulation;
+	}
+}

@@ -1,0 +1,95 @@
+/* Only the shape and the color of each person. It is round by `data-rounded`. */
+@layer ui.components {
+	.ui-avatar {
+		--_size: 1.5rem;
+
+		display: inline-grid;
+		grid-template: 100% / 100%;
+		flex-shrink: 0;
+		place-items: center;
+		vertical-align: middle;
+		border-radius: var(--_radius);
+		isolation: isolate;
+		width: var(--_size);
+		height: var(--_size);
+		overflow: hidden;
+		font-weight: 500;
+		font-size: 0.625rem;
+		line-height: 1;
+		white-space: nowrap;
+
+		&[data-size='sm'] {
+			--_size: 1.25rem;
+
+			font-size: 0.5625rem;
+		}
+
+		&[data-size='lg'] {
+			--_size: 2rem;
+
+			font-size: 0.8125rem;
+		}
+
+		/* One hue for each, mixed with the surface and the text, so it follows the scheme of where it is. */
+		&[data-tone] {
+			--_tone: oklch(0.62 0.15 var(--_hue));
+
+			background-color: color-mix(in oklab, var(--_tone) 18%, var(--color-bg-level-1));
+			color: color-mix(in oklab, var(--_tone) 45%, var(--color-text));
+		}
+
+		&[data-tone='0'] {
+			--_hue: 25;
+		}
+
+		&[data-tone='1'] {
+			--_hue: 70;
+		}
+
+		&[data-tone='2'] {
+			--_hue: 150;
+		}
+
+		&[data-tone='3'] {
+			--_hue: 205;
+		}
+
+		&[data-tone='4'] {
+			--_hue: 265;
+		}
+
+		&[data-tone='5'] {
+			--_hue: 330;
+		}
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		/* Stretched, and without a width or a height: with them, Chrome draws the icon of a broken image over the initials. */
+		> img {
+			place-self: stretch;
+			min-width: 0;
+			max-width: none;
+			min-height: 0;
+			object-fit: cover;
+		}
+	}
+
+	.ui-avatar-group {
+		/* Of the surface around the group: one of them may have its own, like the one that counts the rest. */
+		--_gap-color: var(--_surface, var(--color-bg-level-0));
+
+		display: inline-flex;
+		vertical-align: middle;
+
+		> .ui-avatar {
+			outline: 2px solid var(--_gap-color);
+		}
+
+		/* As much as it can be without covering a letter of the one before. */
+		> .ui-avatar + .ui-avatar {
+			margin-inline-start: calc(var(--_size) / -8);
+		}
+	}
+}

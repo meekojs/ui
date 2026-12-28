@@ -1,0 +1,122 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { effect, onMounted } from '@meekojs/meeko'
+
+	import type { UIControlAttributes } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIField from './UIField.meeko'
+	// A checkbox of the browser drawn with icons, and a switch when what it says applies at once. Any attribute of
+	// <input> works as is.
+	const {
+		id,
+		class: ownClass,
+		description,
+		error,
+		field,
+		hideLabel,
+		indeterminate = false,
+		invalid = false,
+		label,
+		name,
+		type = 'checkbox',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'input'>, 'checked' | 'readonly' | 'type' | keyof UIControlAttributes | keyof UIFieldProps> &
+			Omit<UIFieldProps, 'field' | 'group'> & {
+				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+				field?: FormField<boolean>
+				/** Neither on nor off, as when it stands for others that do not agree. It is only how it looks. */
+				indeterminate?: boolean
+				/** One of several that are wrong together: the error is said once, by what they are in. */
+				invalid?: boolean
+				type?: 'checkbox' | 'switch'
+			}
+	>()
+
+	const model = defineModel<boolean>({ default: false })
+
+	const value = useFieldValue(() => field, model)
+
+	const isInvalid = (control: UIControlAttributes) => control['aria-invalid'] ?? (invalid ? 'true' : undefined)
+
+	const root = useElementRef('root')
+
+	/** How it has to look. There is no attribute for `indeterminate`: from the server it is `data-mixed`, which is what the CSS reads. */
+	const paint = () => {
+		const input = root.value?.find()
+		if (!(input instanceof HTMLInputElement)) return
+		input.checked = value.value
+		input.indeterminate = indeterminate && !value.value
+	}
+
+	// Also with each click, that the browser already painted: the value may not have changed.
+	onMounted(() => {
+		root.value?.find()?.addEventListener('change', paint)
+		return effect(paint)
+	})
+
+	// After an error without JavaScript, Meeko gives back what the form sent, "on": the next time it would not be valid.
+	// Only then: writing the value it already has could change others. It goes away with meekojs/meeko#1019.
+	onMounted(() => {
+		if (typeof value.value !== 'boolean') value.value = true
+	})
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<input
+				if="type === 'switch'"
+				class="ui-switch"
+				data-border="all"
+				data-variant="default"
+				role="switch"
+				type="checkbox"
+				model="value"
+				bind="{ ...rest, ...control, 'aria-invalid': isInvalid(control) }"
+			/>
+			<span
+				else
+				class="ui-choice"
+			>
+				<input
+					type="checkbox"
+					model="value"
+					bind="{ ...rest, ...control, 'aria-invalid': isInvalid(control), 'data-mixed': indeterminate ? '' : undefined }"
+				/>
+				<Icon
+					class="ui-choice-icon"
+					name="lucide:square"
+				/>
+				<Icon
+					class="ui-choice-icon ui-choice-on"
+					name="lucide:square-check"
+				/>
+				<Icon
+					class="ui-choice-icon ui-choice-mixed"
+					name="lucide:square-minus"
+				/>
+			</span>
+		</snippet>
+	</UIField>
+</template>

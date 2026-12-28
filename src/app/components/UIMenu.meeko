@@ -1,0 +1,40 @@
+<script lang="ts">
+	import type { __MeekoPropsOnly as UIPopoverProps } from './UIPopover.meeko'
+
+	import * as UIMenuList from './internal/UIMenuList.meeko'
+	import * as UIPopover from './UIPopover.meeko'
+	// The actions of a button: a popover that blocks the page, with the keyboard of a menu. Its content is UIMenuItem, and
+	// <hr data-border="top"> between groups. The button that opens it says `popovertarget` and `aria-haspopup="menu"`.
+	const {
+		class: ownClass,
+		label,
+		...rest
+	} = defineProps<
+		Pick<UIPopoverProps, 'align' | 'border' | 'class' | 'id' | 'side' | 'variant'> & {
+			/** What a screen reader calls it. */
+			label: string
+		}
+	>()
+
+	const open = defineModel<boolean>({ default: false })
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<UIPopover
+		blocking
+		model="open"
+		bind:class="`ui-menu-card ${ownClass ?? ''}`"
+		bind="rest"
+	>
+		<snippet name="default">
+			<UIMenuList
+				bind:label="label"
+				on:close="() => (open.value = false)"
+			>
+				<snippet name="default"><render snippet="snippets.default" /></snippet>
+			</UIMenuList>
+		</snippet>
+	</UIPopover>
+</template>

@@ -1,0 +1,168 @@
+/* Two panes and the line between them. Its owner gives it its surface, such as a card, and its height. */
+@layer ui.components {
+	.ui-split {
+		/* Its bar goes over its panes, and not over a header of the page. */
+		isolation: isolate;
+		min-width: 0;
+		height: 24rem;
+
+		&[data-resizing] {
+			user-select: none;
+
+			/* Or a frame would keep the pointer on its way over it. */
+			iframe {
+				pointer-events: none;
+			}
+		}
+	}
+
+	/* Only those side by side give way for lack of room, and what is in one over the other asks the one around it. */
+	.ui-split[data-orientation='horizontal'] {
+		container: split / inline-size;
+	}
+
+	.ui-split-pane > .ui-split:only-child {
+		height: 100%;
+	}
+
+	.ui-split-panes {
+		/* Here and not in the script, so the limits also hold before it runs. */
+		--_first: clamp(var(--_min), var(--_size), var(--_max));
+
+		display: grid;
+		grid-template: minmax(0, 1fr) / var(--_first) 1px minmax(0, 1fr);
+		height: 100%;
+	}
+
+	.ui-split[data-orientation='vertical'] > .ui-split-panes {
+		grid-template: var(--_first) 1px minmax(0, 1fr) / minmax(0, 1fr);
+	}
+
+	.ui-split-pane {
+		/* What it has over itself, such as the headers of a table, stays under the bar. */
+		isolation: isolate;
+		min-width: 0;
+		min-height: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	/* A line of one pixel, and around it a much wider part to take it by. */
+	.ui-split-bar {
+		--_reach: -4px;
+
+		position: relative;
+		z-index: 1;
+		background-color: var(--color-border);
+		touch-action: none;
+
+		@media (pointer: coarse) {
+			--_reach: -21.5px;
+		}
+
+		&:focus-visible {
+			outline-offset: 0;
+		}
+
+		&[role='separator']::after {
+			position: absolute;
+			inset: 0 var(--_reach);
+			content: '';
+		}
+
+		/* What marks it under the pointer. A finger has no hover: there it always has a handle in its middle. */
+		&[role='separator']::before {
+			position: absolute;
+			opacity: 0;
+			inset: 0 -1px;
+			background-color: var(--color-text);
+			content: '';
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: opacity 120ms;
+			}
+
+			@media (pointer: coarse) {
+				opacity: 0.3;
+				margin: auto;
+				inset: 0 -2px;
+				border-radius: var(--radius-full);
+				width: 5px;
+				height: 2rem;
+			}
+		}
+
+		@media (hover: hover) {
+			&:hover::before {
+				opacity: 0.4;
+			}
+		}
+
+		@media (forced-colors: active) {
+			background-color: CanvasText;
+		}
+	}
+
+	.ui-split-bar[role='separator'] {
+		cursor: col-resize;
+
+		@media (scripting: none) {
+			cursor: auto;
+		}
+	}
+
+	.ui-split[data-resizing] > .ui-split-panes > .ui-split-bar::before {
+		opacity: 1;
+	}
+
+	.ui-split[data-orientation='vertical'] > .ui-split-panes > .ui-split-bar {
+		&[role='separator'] {
+			cursor: row-resize;
+
+			&::after {
+				inset: var(--_reach) 0;
+			}
+
+			&::before {
+				inset: -1px 0;
+
+				@media (pointer: coarse) {
+					inset: -2px 0;
+					width: 2rem;
+					height: 5px;
+				}
+			}
+		}
+	}
+
+	/* Side by side and without room for both: one over the other, and only one is seen. Hidden, each one keeps its scroll. */
+	@container split (width < 40rem) {
+		.ui-split[data-orientation='horizontal'] > .ui-split-panes {
+			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+			> .ui-split-pane {
+				grid-area: 1 / 1;
+			}
+
+			> .ui-split-bar {
+				display: none;
+			}
+		}
+
+		.ui-split[data-orientation='horizontal'][data-pane='start'] > .ui-split-panes > .ui-split-end,
+		.ui-split[data-orientation='horizontal'][data-pane='end'] > .ui-split-panes > .ui-split-start {
+			visibility: hidden;
+		}
+	}
+
+	/* The way to the other pane, or the element it is in: it is only needed with one in sight. */
+	@container split (width >= 40rem) {
+		.ui-split-back {
+			display: none;
+		}
+	}
+}

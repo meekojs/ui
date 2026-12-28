@@ -1,0 +1,74 @@
+<script lang="ts">
+	import { signal } from '@meekojs/meeko'
+
+	import type { UIConfirmOptions } from '../../types/ui'
+
+	import { useModalInstance } from '../../composables/useModal'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as UIAlert from '../UIAlert.meeko'
+	import * as UIButton from '../UIButton.meeko'
+	import * as UIModal from '../UIModal.meeko'
+	// What `useConfirm` asks. It comes out in UIModalHost.
+	const { messages } = useUIMessages()
+
+	const { cancelLabel, confirmLabel, danger = false, description, errorText, run, title } = defineProps<UIConfirmOptions>()
+
+	const modal = useModalInstance<boolean>()
+
+	const isBusy = signal(false)
+
+	const hasFailed = signal(false)
+
+	const accept = async () => {
+		hasFailed.value = false
+		isBusy.value = true
+		try {
+			await run?.()
+		} catch (error) {
+			hasFailed.value = true
+			reportError(error)
+			return
+		} finally {
+			isBusy.value = false
+		}
+		modal.close(true)
+	}
+</script>
+
+<template>
+	<UIModal
+		size="sm"
+		bind:busy="isBusy.value"
+		bind:description="description"
+		bind:title="title"
+	>
+		<snippet
+			if="hasFailed.value"
+			name="default"
+		>
+			<UIAlert
+				role="alert"
+				status="danger"
+				bind:title="errorText ?? messages.confirm.failed"
+			/>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				variant="inverted"
+				bind:autofocus="!danger"
+				bind:danger="danger"
+				bind:loading="isBusy.value"
+				on:click="accept"
+			>
+				{confirmLabel}
+			</UIButton>
+			<UIButton
+				bind:autofocus="danger"
+				bind:unavailable="isBusy.value"
+				on:click="() => modal.close()"
+			>
+				{cancelLabel ?? messages.common.cancel}
+			</UIButton>
+		</snippet>
+	</UIModal>
+</template>

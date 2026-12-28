@@ -1,0 +1,60 @@
+<script lang="ts">
+	import { effect } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import { useCommands } from '../composables/useCommands'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as UIModalHost from './internal/UIModalHost.meeko'
+	import * as UIToast from './internal/UIToast.meeko'
+	import * as UITooltip from './internal/UITooltip.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// Around the whole app, once, in `app/app.meeko`: so it is there in every layout, and a notice stays when the page changes.
+	// It brings what comes out over any page: the notices of `useToast`, what `useModal` and `useConfirm` open, and the text of
+	// each button with only an icon.
+	const { messages } = useUIMessages()
+
+	const { skipLabel } = defineProps<{
+		/** The first thing that Tab reaches, for who uses the keyboard: to the UIPage, without going through all the menu. */
+		skipLabel?: string
+	}>()
+
+	useCommands()
+
+	const route = useRoute()
+
+	let shown: string | undefined
+
+	// Another page comes in little by little, and not at once. It is not a view transition: while it lasts nothing under it
+	// can be pressed, and the second of two quick links would be lost. Only the address says it: a filter does not change it.
+	effect(() => {
+		const path = route.path.value
+		if (typeof document === 'undefined') return
+		const isFirst = shown === undefined
+		shown = path
+		if (isFirst) return
+		// Once the new one is there: it may bring its own `<main>`.
+		queueMicrotask(() => {
+			if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+			document.querySelector('main')?.animate({ opacity: [0, 1] }, { duration: 160, easing: 'ease-out' })
+		})
+	})
+
+	const snippets = defineSnippets<{
+		/** The `MeekoOutlet`. */
+		default: []
+	}>()
+</script>
+
+<template>
+	<UIButton
+		class="ui-skip-link"
+		href="#content"
+		variant="inverted"
+	>
+		{skipLabel ?? messages.app.skip}
+	</UIButton>
+	<render snippet="snippets.default" />
+	<UIToast />
+	<UIModalHost />
+	<UITooltip />
+</template>

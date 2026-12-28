@@ -1,0 +1,31 @@
+/* The content of a page: how wide it is and the space around and between its parts. */
+@layer ui.components {
+	.ui-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		/* In a tall screen, a short page does not share out the height that is left. */
+		align-content: start;
+		gap: 2.5rem;
+		margin-inline: auto;
+		/* It only takes the focus from the first link of UIApp, to go on from here with Tab: there is nothing to press. */
+		outline: none;
+		padding: 2.5rem max(var(--page-side), var(--inset-right)) calc(2.5rem + var(--inset-bottom)) max(var(--page-side), var(--inset-left));
+		min-width: 0;
+		max-width: var(--page-width);
+
+		/* The sidebar already leaves the room of the notch. */
+		.ui-sidebar ~ :is(&, * > &) {
+			@media (width >= 48rem) {
+				padding-left: var(--page-side);
+			}
+		}
+
+		&[data-width='narrow'] {
+			max-width: 44rem;
+		}
+
+		&[data-width='full'] {
+			max-width: none;
+		}
+	}
+}

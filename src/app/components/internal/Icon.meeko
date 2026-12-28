@@ -1,0 +1,27 @@
+<script lang="ts">
+	// The icons that the pieces draw, which come in the package: an app needs neither their collection nor the module of the
+	// icons. One that comes in the data, such as that of a link of UINavList, is of the app, in its `icon.include`.
+	import { iconView } from '@meekojs/icon'
+	import { computed, trustHtml } from '@meekojs/meeko'
+
+	import { appIcons } from '../../utils/appIcons'
+	import { icons } from '../../utils/icons.generated'
+
+	const props = defineProps<{ class?: string; name: string; size?: string }>({ size: '16px' })
+
+	const view = computed(() => iconView(props.name, icons, appIcons, props.size, undefined))
+</script>
+
+<template>
+	<svg
+		aria-hidden="true"
+		fill="currentColor"
+		focusable="false"
+		xmlns="http://www.w3.org/2000/svg"
+		bind:class="['meeko-icon', props.class]"
+		bind:height="view.value.height"
+		bind:viewBox="view.value.viewBox"
+		bind:width="view.value.width"
+		html="trustHtml(view.value.body)"
+	/>
+</template>

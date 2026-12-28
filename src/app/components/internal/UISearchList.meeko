@@ -1,0 +1,313 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import { computed, effect, signal, useId } from '@meekojs/meeko'
+
+	import type { UIDescribedOption, UIOption, UIOptionValue } from '../../types/ui'
+	import type { RemoteSearchStatus } from '../../utils/remoteSearch'
+
+	import { useKeydown } from '../../composables/useKeydown'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import { splitChosen, textOfValue } from '../../utils/choices'
+	import { bestMatch, matchesText } from '../../utils/matchesText'
+	import * as UIButton from '../UIButton.meeko'
+	import * as UIInput from '../UIInput.meeko'
+	import * as UISkeleton from '../UISkeleton.meeko'
+	import * as Icon from './Icon.meeko'
+	import * as UISelectOption from './UISelectOption.meeko'
+	// A search over a list of options, in UICombobox and in UICommandPalette. The focus stays in the search, and the arrows
+	// move the mark of the active option.
+	const { messages, plural } = useUIMessages()
+
+	const {
+		label,
+		multiple = false,
+		openings,
+		options,
+		pinned = [],
+		remote,
+		values = [],
+	} = defineProps<{
+		label: string
+		multiple?: boolean
+		/** How many times it has been opened. Each one starts over, and before the first there are no options: they would only make the page heavier. */
+		openings: number
+		options: readonly UIDescribedOption<T>[]
+		/** Those that go first until something is searched: what was chosen on opening. */
+		pinned?: readonly T[]
+		/** The server searches: `options` is what it gave, and all of them are shown. */
+		remote?: undefined | { minLength: number; more: boolean; status: RemoteSearchStatus }
+		/** The chosen ones. */
+		values?: readonly T[]
+	}>()
+
+	const emit = defineEmits<{
+		choose: [value: T]
+		/** Only with `remote`: to search again what failed. */
+		retry: []
+		/** Only with `remote`: what is written. */
+		search: [query: string]
+	}>()
+
+	const snippets = defineSnippets<{ option?: [option: UIDescribedOption<T>] }>()
+
+	const id = useId()
+
+	const search = signal('')
+
+	const found = computed(() => (remote ? options : options.filter((option) => matchesText([option.label, option.keywords, option.description].join(' '), search.value))))
+
+	const groups = computed(() => {
+		// While it searches, what looks most like the text goes first.
+		const { chosen, others } = splitChosen(found.value, search.value ? [] : pinned)
+		const titles = [...new Set(others.map((option) => option.group))]
+		const titled = titles.map((title) => ({ isPinned: false, items: others.filter((option) => option.group === title), title }))
+		return chosen.length > 0 ? [{ isPinned: true, items: chosen, title: undefined }, ...titled] : titled
+	})
+
+	/** In the order they are seen. */
+	const enabled = computed(() => groups.value.flatMap(({ items }) => items.filter((option) => !option.disabled)))
+
+	/** The option that the arrows or the pointer went to. */
+	const pointed = signal<T | undefined>(undefined)
+
+	/** What it shows is of the text from before: Enter does not choose from it. */
+	const isStale = computed(() => remote?.status === 'loading')
+
+	// Always one, so Enter chooses the best that it finds. The server already gives the best first.
+	const active = computed(() => {
+		const marked = enabled.value.find((option) => option.value === pointed.value)
+		if (marked || isStale.value) return marked
+		const preferred = !search.value ? enabled.value.find((option) => values.includes(option.value)) : remote ? undefined : bestMatch(enabled.value, search.value)
+		return preferred ?? enabled.value[0]
+	})
+
+	const isWaiting = computed(() => isStale.value && found.value.length === 0)
+
+	const hasFailed = computed(() => remote?.status === 'error')
+
+	/** What is read out. In sight only while there is no option to see. */
+	const status = computed(() => {
+		if (!remote) return found.value.length === 0 ? messages.searchList.empty : ''
+		const { length } = found.value
+		const min = plural(messages.searchList.short, remote.minLength)
+		if (remote.status === 'loading') return messages.searchList.loading
+		if (remote.status === 'error') return messages.searchList.failed
+		if (remote.status === 'short') return min
+		if (remote.status === 'idle') return length > 0 ? '' : remote.minLength > 1 ? min : messages.searchList.idle
+		if (length === 0) return messages.searchList.empty
+		return [plural(messages.searchList.found, length), remote.more ? messages.searchList.more : ''].join(' ').trim()
+	})
+
+	/** The width of each line of the skeleton, as names of different lengths. */
+	const SKELETON = ['60%', '45%', '70%', '50%']
+
+	const idOf = (option: UIOption<T>) => `${id}-${options.indexOf(option)}`
+
+	const activeId = computed(() => active.value && idOf(active.value))
+
+	const activeElement = () => (activeId.value === undefined ? null : document.getElementById(activeId.value))
+
+	const showActive = () => activeElement()?.scrollIntoView({ block: 'nearest' })
+
+	const move = (step: -1 | 1) => {
+		const index = enabled.value.findIndex((option) => option === active.value)
+		// Without a marked one, as while the server searches, it starts from the end that the arrow comes from.
+		const next = index < 0 ? Math.min(step, 0) : (index + step) % enabled.value.length
+		pointed.value = enabled.value.at(next)?.value
+		showActive()
+	}
+
+	const box = useElementRef('box')
+
+	const retry = () => {
+		// The button goes away: the focus goes first to the search.
+		box.value?.focus()
+		emit('retry')
+	}
+
+	const isRetry = ({ target }: Event) => (target as Element).matches('.ui-search-list-retry')
+
+	const keydown = useKeydown([
+		{ handler: () => move(1), keys: ['ArrowDown'] },
+		{ handler: () => move(-1), keys: ['ArrowUp'] },
+		// Also when there is none: in a form, it would submit it. On «Reintentar», the button does it.
+		{ handler: () => (hasFailed.value ? retry() : activeElement()?.click()), keys: (event) => event.key === 'Enter' && !isRetry(event) },
+		// Tab would close what this is in before getting to «Reintentar».
+		{ handler: (event) => (event.currentTarget as Element).querySelector<HTMLElement>('.ui-search-list-retry')?.focus(), keys: (event) => event.key === 'Tab' && !event.shiftKey && hasFailed.value && !isRetry(event) },
+		{ handler: () => box.value?.focus(), keys: (event) => event.key === 'Tab' && event.shiftKey && isRetry(event) },
+	])
+
+	const point = (event: PointerEvent) => {
+		if (event.pointerType !== 'mouse') return
+		const element = (event.target as Element).closest('[role="option"]')
+		const option = element && enabled.value.find((candidate) => idOf(candidate) === element.id)
+		if (option) pointed.value = option.value
+	}
+
+	const choose = (option: UIOption<T>) => {
+		// With several it stays open, and the mark where it is.
+		if (multiple) pointed.value = option.value
+		emit('choose', option.value)
+	}
+
+	/** The size of the list before searching. It keeps it, or what it is in would move and shrink with each letter. */
+	const size = signal<undefined | { 'min-height': string; 'min-width': string }>(undefined)
+
+	const write = (event: InputEvent) => {
+		pointed.value = undefined
+		const list = (event.currentTarget as Element).querySelector<HTMLElement>('[role="listbox"]')
+		if (!list) return
+		list.scrollTop = 0
+		// What the server gives has a size of its own.
+		if (remote) return
+		size.value ??= { 'min-height': `${list.offsetHeight}px`, 'min-width': `${list.offsetWidth}px` }
+	}
+
+	const input = (event: Event) => {
+		if (remote) emit('search', (event.target as HTMLInputElement).value)
+		else showActive()
+	}
+
+	// On opening and not on closing, when it would be seen while it goes out.
+	effect(() => {
+		if (openings === 0) return
+		search.value = ''
+		pointed.value = undefined
+		size.value = undefined
+		// Before it is painted: the first time, its options are not there yet when it takes the focus.
+		requestAnimationFrame(showActive)
+	})
+</script>
+
+<template>
+	<div
+		class="ui-search-list"
+		bind:data-remote="remote ? '' : undefined"
+		on:beforeinput="write"
+		on:input="input"
+		on:keydown="keydown"
+	>
+		<UIInput
+			ref:box
+			aria-autocomplete="list"
+			aria-expanded="true"
+			autocomplete="off"
+			border="none"
+			hideLabel
+			role="combobox"
+			variant="ghost"
+			model="search"
+			bind:placeholder="messages.searchList.placeholder"
+			bind:aria-activedescendant="activeId.value"
+			bind:aria-controls="`${id}-list`"
+			bind:autofocus="true"
+			bind:label="label"
+		>
+			<snippet name="icon"><Icon name="lucide:search" /></snippet>
+		</UIInput>
+		<hr data-border="top" />
+		<div
+			class="ui-menu"
+			data-scroll
+			role="listbox"
+			tabindex="-1"
+			bind:id="`${id}-list`"
+			bind:style="size.value"
+			bind:aria-activedescendant="activeId.value"
+			bind:aria-label="label"
+			bind:aria-multiselectable="multiple ? 'true' : undefined"
+			bind:data-stale="isStale.value ? '' : undefined"
+			on:mousedown="(event) => event.preventDefault()"
+			on:pointermove="point"
+		>
+			<div
+				each:of="openings > 0 ? groups.value : []"
+				each:as="group"
+				each:key="group.isPinned ? 'pinned' : `:${group.title ?? ''}`"
+				class="ui-menu"
+				bind:data-pinned="group.isPinned ? '' : undefined"
+				bind:aria-labelledby="group.title && `${id}-${group.title}`"
+				bind:role="group.title ? 'group' : undefined"
+			>
+				<p
+					if="group.title"
+					class="ui-menu-title"
+					bind:id="`${id}-${group.title}`"
+				>
+					{group.title}
+				</p>
+				<UISelectOption
+					each:of="group.items"
+					each:as="option"
+					each:key="textOfValue(option.value)"
+					tabindex="-1"
+					bind:id="idOf(option)"
+					bind:active="option === active.value"
+					bind:multiple="multiple"
+					bind:option="option"
+					bind:selected="values.includes(option.value)"
+					on:choose="() => choose(option)"
+				>
+					<snippet
+						if="snippets.option"
+						name="option"
+					>
+						<render
+							snippet="snippets.option"
+							args="option"
+						/>
+					</snippet>
+				</UISelectOption>
+			</div>
+		</div>
+		<div
+			class="ui-search-list-note"
+			on:mousedown="(event) => event.preventDefault()"
+		>
+			<p
+				role="status"
+				bind:class="['ui-search-list-status', remote && (found.value.length > 0 || isWaiting.value) && 'ui-visually-hidden']"
+			>
+				{status.value}
+				<span
+					if="hasFailed.value"
+					class="ui-visually-hidden"
+				>
+					{messages.searchList.pressToRetry}
+				</span>
+			</p>
+			<UIButton
+				if="hasFailed.value"
+				class="ui-search-list-retry"
+				size="sm"
+				on:click="retry"
+			>
+				{messages.common.retry}
+			</UIButton>
+			<div
+				if="isWaiting.value"
+				aria-hidden="true"
+				class="ui-search-list-skeleton"
+			>
+				<p
+					each:of="SKELETON"
+					each:as="width"
+					each:key="width"
+				>
+					<UISkeleton bind:width="width" />
+				</p>
+			</div>
+		</div>
+		<!-- A screen reader already got it with the count. -->
+		<p
+			if="remote?.more"
+			aria-hidden="true"
+			class="ui-search-list-more"
+			data-border="top"
+		>
+			{messages.searchList.more}
+		</p>
+	</div>
+</template>

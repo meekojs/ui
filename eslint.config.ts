@@ -16,20 +16,6 @@ const restrictedImports = (...patterns: ImportPattern[]): [severity: 'error', op
 				group: ['@meekojs/ui', '@meekojs/ui/*'],
 				message: 'The package does not import itself: use the relative path.',
 			},
-			{
-				// `./internal/` and `../internal/` (`Blog/Posts` with `Blog/internal`) are of the own family.
-				regex: '^\\.{1,2}/.*\\w/internal/',
-				message: 'What is in internal/ belongs to its component. If another one needs it, move it to components/shared/.',
-			},
-			{
-				regex: '^\\.\\./.*\\w/logic$',
-				message: 'logic.ts belongs to its component. If another one needs it, move it to app/lib/.',
-			},
-			{
-				// `../../info`, the type of all of them, is the one that an info.ts imports.
-				regex: '^\\.{1,2}/(?:.*\\w/)?info$',
-				message: 'info.ts is only for `bun run generate`: it is not published.',
-			},
 			...patterns,
 		],
 	},
@@ -67,6 +53,8 @@ export default defineEslint(
 		// No `files`: these rules hold for every linted file, TypeScript, .meeko and plain JavaScript alike.
 		name: 'meeko-ui/defaults',
 		rules: {
+			// They are for the classes of Tailwind and for the colors of the 4.x, which this version does not have.
+			'meeko/no-unknown-theme-color': 'off',
 			// Sanitizers and validators match control characters on purpose (`[\x00-\x1f]`).
 			'no-control-regex': 'off',
 			'no-console': ['error', { allow: ['warn', 'error'] }],
@@ -77,18 +65,17 @@ export default defineEslint(
 		name: 'meeko-ui/typescript',
 		files: ['**/*.{ts,tsx,mts,cts,meeko}'],
 		rules: {
+			// The build drops an `import` that only declares a virtual module: the reference is what stays out of the declarations.
+			'@typescript-eslint/triple-slash-reference': 'off',
 			// Empty interfaces are augmentation points for applications; an empty object type anywhere else is still an error.
 			'@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'always' }],
 			'@typescript-eslint/no-unused-vars': unusedVars,
 		},
 	},
 	{
-		// The templates paint with the colors of the context (`ui-*`) and the tone of the element (`tone-*`),
-		// so that a control looks right on the page, on a colored surface and in the dark theme.
 		name: 'meeko-ui/sources',
 		files: ['src/**/*.{ts,meeko}'],
 		rules: {
-			'meeko/ui-color-tokens': 'error',
 			// The classes are of the sheets of the package, not of Tailwind: `tests/css-usage.test.mjs` checks that each one exists.
 			'meeko/no-dynamic-class': 'off',
 			'no-restricted-imports': restrictedImports(),
@@ -98,18 +85,6 @@ export default defineEslint(
 		name: 'meeko-ui/app',
 		files: ['src/app/**/*.{ts,meeko}'],
 		rules: { 'no-restricted-imports': restrictedImports(...appImports) },
-	},
-	{
-		// The components use these folders, not the other way round.
-		name: 'meeko-ui/below-components',
-		files: ['src/app/{lib,messages,types}/**/*.ts'],
-		rules: {
-			'no-restricted-imports': restrictedImports(...appImports, {
-				regex: '/components/',
-				allowTypeImports: true,
-				message: 'The components use this folder, not the other way round: only their types can be imported here.',
-			}),
-		},
 	},
 	{
 		name: 'meeko-ui/module',
@@ -127,21 +102,8 @@ export default defineEslint(
 		rules: { 'meeko/no-autofocus': 'error' },
 	},
 	{
-		// One-line templates whose rendered markup, attribute order included, is a contract: the tests match their
-		// SSR output. Template comments cannot carry ESLint directives, so the exception lives here.
-		name: 'meeko-ui/markup-contract-templates',
-		files: ['src/app/components/public/{Popover,Select,ThemeToggle}/Index.meeko'],
-		rules: { 'meeko/attributes-order': 'off' },
-	},
-	{
-		// The implementation that sets the context of a modal. This exception is not part of the preset consumers get.
-		name: 'meeko-ui/internal-composable-context',
-		files: ['src/app/lib/overlay/useModal.ts'],
-		rules: { 'meeko/rules-of-composables': 'off' },
-	},
-	{
 		name: 'meeko-ui/scripts',
-		files: ['scripts/**'],
+		files: ['scripts/**', 'playground/**'],
 		rules: { 'no-console': 'off' },
 	},
 	{

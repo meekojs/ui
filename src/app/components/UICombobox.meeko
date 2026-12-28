@@ -1,0 +1,177 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue, M extends boolean = false"
+>
+	import { computed, onCleanup, untrack } from '@meekojs/meeko'
+
+	import type { UIOptionSearch } from '../types/combobox'
+	import type { UIChoice, UIOption, UIOptionValue } from '../types/ui'
+	import type { RemoteSearchState } from '../utils/remoteSearch'
+	import type { __MeekoPropsOnly as UISelectProps } from './UISelect.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { choicesOf } from '../utils/choices'
+	import { createRemoteSearch } from '../utils/remoteSearch'
+	import * as UISearchList from './internal/UISearchList.meeko'
+	import * as UISelect from './UISelect.meeko'
+	// A UISelect with a search over its list, for when there are too many options to read them all. With `search`, the
+	// server does it: `options` is what is shown before writing, and what gives its text to a value that comes already set
+	// (the box only knows these and those chosen in it). Without JavaScript, only those of `options` can be chosen.
+	const { fill, messages } = useUIMessages()
+
+	const {
+		field,
+		label,
+		minLength = 0,
+		multiple,
+		options,
+		search,
+		...rest
+	} = defineProps<
+		Omit<UISelectProps<T, M>, 'options'> &
+			(
+				| {
+						/** With fewer letters it does not ask the server. */
+						minLength?: number
+						options?: readonly UIOption<T>[]
+						/** It waits for the last letter and cancels the request that is of no use. One that fails can be retried. */
+						search: UIOptionSearch<T>
+				  }
+				| { minLength?: never; options: readonly UIOption<T>[]; search?: never }
+			)
+	>()
+
+	const model = defineModel<UIChoice<T, M>>({ default: '' as UIChoice<T, M> })
+
+	const snippets = defineSnippets<{
+		/** What the box says of the chosen one, when it is not the same as in the list. */
+		chosen?: [option: UIOption<T>]
+		icon?: []
+		/** An option, in the list and in the box, when it is more than its label. */
+		option?: [option: UIOption<T>]
+	}>()
+
+	const value = useFieldValue(() => field, model)
+
+	const values = computed(() => choicesOf<T>(value.value, multiple))
+
+	const answer = signal<RemoteSearchState<UIOption<T>>>({ more: false, status: 'idle' })
+
+	const remote = createRemoteSearch<UIOption<T>>({
+		minLength: untrack(() => minLength),
+		onChange: (next) => (answer.value = next),
+		search: (query, signal) => search!(query, signal),
+	})
+
+	onCleanup(remote.stop)
+
+	/** Those chosen among what the server gave, which its next answer may not have. */
+	const picked = signal<readonly UIOption<T>[]>([])
+
+	/** Those that the box can name. */
+	const known = computed(() => {
+		const given = options ?? []
+		return [...given, ...picked.value.filter((option) => !given.some(({ value }) => value === option.value))]
+	})
+
+	/** Before searching in the server, also the chosen ones, so they can be taken away. */
+	const listed = computed(() => answer.value.options ?? known.value)
+
+	/** Until it opens, its options would only make the page heavier: without JavaScript there is a native <select>. */
+	const openings = signal(0)
+
+	const opening = () => {
+		remote.reset()
+		picked.value = picked.value.filter((option) => values.value.includes(option.value))
+		openings.value += 1
+	}
+
+	const keep = (next: T) => {
+		const option = search && listed.value.find((candidate) => candidate.value === next)
+		if (option) picked.value = [...picked.value.filter((candidate) => candidate.value !== next), option]
+	}
+
+	const choose = (next: T, set: (value: T) => void) => {
+		keep(next)
+		set(next)
+	}
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UISelect
+		ref:root
+		model="model"
+		bind:field="field"
+		bind:label="label"
+		bind:multiple="multiple"
+		bind:options="known.value"
+		bind="rest"
+		on:opening="opening"
+	>
+		<snippet
+			if="snippets.icon"
+			name="icon"
+		>
+			<render snippet="snippets.icon" />
+		</snippet>
+		<snippet
+			if="snippets.chosen"
+			name="chosen"
+			params="option"
+		>
+			<render
+				snippet="snippets.chosen"
+				args="option"
+			/>
+		</snippet>
+		<snippet
+			if="snippets.option"
+			name="option"
+			params="option"
+		>
+			<render
+				snippet="snippets.option"
+				args="option"
+			/>
+		</snippet>
+		<snippet
+			name="list"
+			params="list"
+		>
+			<div
+				role="dialog"
+				bind:id="list.id"
+				bind:aria-label="label"
+			>
+				<UISearchList
+					bind:label="fill(messages.combobox.search, { label })"
+					bind:multiple="Boolean(multiple)"
+					bind:openings="openings.value"
+					bind:options="listed.value"
+					bind:pinned="list.pinned"
+					bind:remote="search ? { minLength, more: answer.value.more, status: answer.value.status } : undefined"
+					bind:values="values.value"
+					on:choose="(next) => choose(next, list.choose)"
+					on:retry="remote.retry"
+					on:search="remote.write"
+				>
+					<snippet
+						if="snippets.option"
+						name="option"
+						params="option"
+					>
+						<render
+							snippet="snippets.option"
+							args="option"
+						/>
+					</snippet>
+				</UISearchList>
+			</div>
+		</snippet>
+	</UISelect>
+</template>

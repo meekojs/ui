@@ -1,0 +1,153 @@
+<script
+	lang="ts"
+	generic="R extends boolean = false"
+>
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIRange, UISliderValue } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { clampNumber, decimalsOf } from '../utils/number'
+	import * as UIField from './UIField.meeko'
+	// A number that is chosen by eye, or two of them. They are those of the browser, with its keyboard and its touch. For an
+	// exact one, UINumberInput.
+	const { messages, number } = useUIMessages()
+
+	const {
+		id,
+		class: ownClass,
+		description,
+		disabled,
+		error,
+		field,
+		format,
+		hideLabel,
+		label,
+		max = 100,
+		min = 0,
+		name,
+		range,
+		step = 1,
+	} = defineProps<
+		Omit<UIFieldProps, 'field' | 'group'> & {
+			disabled?: boolean
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: FormField<UISliderValue<R>>
+			/** How a value is said, also to a screen reader: `20 €`. By default, the number. */
+			format?: (value: number) => string
+			max?: number
+			min?: number
+			/** From one to another: its value is a pair. */
+			range?: R
+			step?: number
+		}
+	>()
+
+	const model = defineModel<UISliderValue<R>>({ default: 0 as UISliderValue<R> })
+
+	const value = useFieldValue(() => field, model)
+
+	const inside = (number: number) => clampNumber(number, { max, min })
+
+	/** Where it goes from and to. With only one, it goes from the start. */
+	const ends = computed((): UIRange => {
+		const current = value.value as number | UIRange
+		if (typeof current !== 'number') return [inside(current[0]), inside(current[1])]
+		return range ? [min, max] : [min, inside(current)]
+	})
+
+	const thumbs = computed((): { label?: string; place: 0 | 1 }[] =>
+		range
+			? [
+					{ label: messages.slider.from, place: 0 },
+					{ label: messages.slider.to, place: 1 },
+				]
+			: [{ place: 1 }],
+	)
+
+	const ratio = (number: number) => (max > min ? (number - min) / (max - min) : 0)
+
+	const say = (shown: number) => (format ? format(shown) : number(shown, decimalsOf(step)))
+
+	const text = computed(() => (range ? `${say(ends.value[0])} – ${say(ends.value[1])}` : say(ends.value[1])))
+
+	const widest = computed(() => (range ? `${say(max)} – ${say(max)}` : say(max)))
+
+	/** One does not go past the other: it stops there. */
+	const move = (event: Event, place: 0 | 1) => {
+		const input = event.currentTarget as HTMLInputElement
+		const [from, to] = ends.value
+		const next = place === 0 ? Math.min(input.valueAsNumber, to) : range ? Math.max(input.valueAsNumber, from) : input.valueAsNumber
+		value.value = (range ? (place === 0 ? [next, to] : [from, next]) : next) as UISliderValue<R>
+		// The browser has already moved it.
+		input.valueAsNumber = next
+	}
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:group="Boolean(range)"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet name="aside">
+			<span
+				class="ui-field-value"
+				aria-hidden="true"
+				bind:data-widest="widest.value"
+			>
+				{text.value}
+			</span>
+		</snippet>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				class="ui-slider"
+				bind:id="range ? control.id : undefined"
+				bind:role="range ? 'group' : undefined"
+				bind:aria-describedby="range ? control['aria-describedby'] : undefined"
+				bind:aria-label="range ? control['aria-label'] : undefined"
+				bind:aria-labelledby="control['aria-labelledby']"
+				bind:data-range="range ? '' : undefined"
+				bind:style="{ '--_from': ratio(ends.value[0]), '--_to': ratio(ends.value[1]) }"
+			>
+				<!-- The limits go before the value, or the browser would cut it to those of a slider without them. -->
+				<input
+					each:of="thumbs.value"
+					each:as="thumb"
+					each:key="thumb.place"
+					type="range"
+					bind:id="range ? undefined : control.id"
+					bind:aria-describedby="range ? undefined : control['aria-describedby']"
+					bind:aria-invalid="control['aria-invalid']"
+					bind:aria-label="thumb.label ?? control['aria-label']"
+					bind:aria-valuetext="say(ends.value[thumb.place])"
+					bind:disabled="disabled"
+					bind:max="max"
+					bind:min="min"
+					bind:name="range && control.name ? `${control.name}[]` : control.name"
+					bind:step="step"
+					bind:value="ends.value[thumb.place]"
+					on:input="(event) => move(event, thumb.place)"
+				/>
+			</div>
+		</snippet>
+	</UIField>
+</template>

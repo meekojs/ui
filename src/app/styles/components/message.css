@@ -1,0 +1,187 @@
+/* The bubble has no surface of its own: theirs is a line, and yours a veil over whatever it is on. */
+@layer ui.components {
+	.ui-message {
+		display: flex;
+		position: relative;
+		gap: 0.75rem;
+		min-width: 0;
+		font-size: var(--text-md);
+		overflow-wrap: anywhere;
+
+		/* It only takes the focus after trying again. */
+		&:focus-visible {
+			outline-offset: -2px;
+			border-radius: var(--radius-lg);
+		}
+	}
+
+	.ui-message-own {
+		flex-direction: row-reverse;
+	}
+
+	.ui-message-avatar {
+		display: flex;
+		flex-shrink: 0;
+		align-items: start;
+	}
+
+	/* It keeps its width, so the bubbles of one author stay one under another. */
+	.ui-message-continued > .ui-message-avatar {
+		visibility: hidden;
+		height: 0;
+		overflow: hidden;
+	}
+
+	.ui-message-main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: start;
+		gap: var(--spacing);
+		min-width: 0;
+
+		.ui-message-own > & {
+			align-items: end;
+		}
+	}
+
+	.ui-message-author {
+		font-weight: 500;
+	}
+
+	.ui-message-body {
+		display: flex;
+		flex-direction: column;
+		align-items: inherit;
+		gap: var(--spacing);
+		min-width: 0;
+		max-width: min(36rem, 85%);
+
+		/* A long name of a file is cut, not the card. */
+		> * {
+			max-width: 100%;
+		}
+
+		.ui-message-plain & {
+			align-self: stretch;
+			max-width: none;
+		}
+	}
+
+	.ui-message-bubble {
+		border-radius: var(--radius-lg);
+		padding: 0.5rem 0.75rem;
+		max-width: 100%;
+		/* With the line breaks it was written with. */
+		white-space: pre-wrap;
+
+		/* One with only files has nothing to say. */
+		&:empty {
+			display: none;
+		}
+
+		.ui-message-own & {
+			--border-color: transparent;
+
+			background-color: var(--color-fill);
+		}
+
+		.ui-message-failed & {
+			--border-color: var(--color-danger);
+		}
+
+		.ui-message-plain & {
+			align-self: stretch;
+			padding: 0;
+		}
+	}
+
+	/* As tall as a line of text, whatever it has: from one state to another nothing moves. */
+	.ui-message-foot {
+		display: flex;
+		column-gap: 0.5rem;
+		row-gap: var(--spacing);
+		flex-wrap: wrap;
+		align-items: center;
+		min-height: 1lh;
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+
+		.ui-message-own & {
+			justify-content: end;
+		}
+
+		/* Its buttons are taller than the line, but do not make it taller. */
+		> :is(.ui-button, .ui-message-actions) {
+			margin-block: calc((1lh - var(--size-control-small)) / 2);
+		}
+
+		/* What is read ends where the bubble does, and not the space around it. */
+		.ui-message-own & > .ui-button:last-child {
+			margin-inline-end: -0.625rem;
+		}
+	}
+
+	.ui-message-status {
+		--_status: currentcolor;
+
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing);
+		color: var(--_status);
+	}
+
+	/* Their place is always there; they are seen with the pointer or the focus on the message, and always without a pointer. */
+	.ui-message-actions {
+		display: flex;
+		align-items: center;
+		opacity: 0;
+		transition: opacity 120ms;
+
+		.ui-message:focus-within & {
+			opacity: 1;
+		}
+
+		@media (hover: hover) {
+			.ui-message:hover & {
+				opacity: 1;
+			}
+		}
+
+		@media (hover: none), (pointer: coarse) {
+			opacity: 1;
+		}
+
+		/* Of yours they go before the hour, which stays at the edge. */
+		.ui-message-own & {
+			order: -1;
+		}
+	}
+
+	.ui-message-typing {
+		display: inline-flex;
+		align-items: center;
+		vertical-align: top;
+		gap: var(--spacing);
+		height: 1lh;
+
+		/* Drawn with their line, which the high contrast of the system keeps. */
+		> span {
+			animation: ui-loading-pulse 1.2s ease-in-out infinite;
+			border: 0.1875rem solid var(--color-text-muted);
+			border-radius: 50%;
+
+			&:nth-child(2) {
+				animation-delay: 0.2s;
+			}
+
+			&:nth-child(3) {
+				animation-delay: 0.4s;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: none;
+			}
+		}
+	}
+}

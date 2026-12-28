@@ -1,0 +1,39 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import type { UIDataBorder, UIStatus, UIVariant } from '../types/ui'
+	// How something is, or how many there are. It is read and not pressed: what does something is a UIButton.
+	const {
+		border = 'all',
+		class: ownClass,
+		status,
+		truncate = false,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'span'>, 'class'> & {
+			border?: UIDataBorder
+			class?: string
+			/** Its color, in a dot or, if it has one, in its icon. The text has to say it too: not everybody tells the colors. */
+			status?: UIStatus | undefined
+			/** In one line, for where all have to be as tall, such as a table. UITooltip shows what is cut, but not on a phone. */
+			truncate?: boolean
+			variant?: UIVariant
+		}
+	>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<span
+		bind:class="['ui-badge', ownClass]"
+		bind:data-border="border"
+		bind:data-status="status"
+		bind:data-truncate="truncate ? '' : undefined"
+		bind:data-variant="variant"
+		bind="rest"
+	>
+		<render snippet="snippets.default" />
+	</span>
+</template>

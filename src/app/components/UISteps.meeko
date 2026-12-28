@@ -1,0 +1,135 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIStatus, UIStep } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	// The steps of something that goes in order, and where it is. In a row, a narrow place only shows the name of the current one.
+	const { messages } = useUIMessages()
+
+	const {
+		class: ownClass,
+		done,
+		items,
+		label,
+		loading = false,
+		orientation = 'horizontal',
+		pressable = false,
+		status,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'ol'>, 'aria-label' | 'class'> & {
+			class?: string
+			/** How many are done, when somebody can go back to one of them. By default, those before the current one. */
+			done?: number | undefined
+			items: readonly UIStep[]
+			/** What they are of. Only a screen reader gets it. */
+			label: string
+			/** The current one is being done now. */
+			loading?: boolean
+			orientation?: 'horizontal' | 'vertical'
+			/** Those already done can be pressed, to go back to them. */
+			pressable?: boolean
+			/** The color of the current one, such as `danger` if it went wrong. What happened goes in its description. */
+			status?: UIStatus | undefined
+		}
+	>()
+
+	/** The place of the current one, from 0. With as many as there are, all of them are done. */
+	const model = defineModel<number>({ default: 0 })
+
+	const snippets = defineSnippets<{
+		/** Under the text of each one, when they are one under another. */
+		content?: [item: UIStep, place: number]
+	}>()
+
+	const reached = computed(() => Math.max(done ?? 0, model.value))
+
+	const isDone = (place: number) => place < reached.value
+
+	const isCurrent = (place: number) => place === model.value
+</script>
+
+<template>
+	<ol
+		role="list"
+		bind:class="['ui-steps', ownClass]"
+		bind:aria-label="label"
+		bind:data-orientation="orientation"
+		bind:data-steps="Math.min(items.length, 5)"
+		bind="rest"
+	>
+		<li
+			each:of="items"
+			each:as="item"
+			each:index="place"
+			each:key="place"
+			class="ui-step"
+			bind:aria-current="isCurrent(place) ? 'step' : undefined"
+			bind:data-done="isDone(place) ? '' : undefined"
+		>
+			<!-- The current one is also a button: if it was not, the focus would be lost on pressing one. -->
+			<div
+				class="ui-step-head"
+				bind:data-pressable="pressable && place <= reached.value ? '' : undefined"
+			>
+				<span
+					aria-hidden="true"
+					class="ui-step-marker"
+					data-rounded
+					data-border="all"
+					bind:aria-busy="loading && isCurrent(place) ? 'true' : undefined"
+					bind:data-status="isCurrent(place) ? status : undefined"
+					bind:data-variant="isCurrent(place) && !status ? 'inverted' : undefined"
+				>
+					<Icon
+						if="isCurrent(place) && status === 'danger'"
+						name="lucide:x"
+						size="14px"
+					/>
+					<Icon
+						else-if="isDone(place) && !isCurrent(place)"
+						name="lucide:check"
+						size="14px"
+					/>
+					<template else>{place + 1}</template>
+				</span>
+				<div class="ui-step-text">
+					<component
+						is="pressable && place <= reached.value ? 'button' : 'span'"
+						class="ui-step-label"
+						bind:type="pressable && place <= reached.value ? 'button' : undefined"
+						bind:data-stretched="pressable && place <= reached.value ? '' : undefined"
+						on:click="() => pressable && place <= reached.value && (model.value = place)"
+					>
+						{item.label}
+						<span
+							if="isDone(place)"
+							class="ui-visually-hidden"
+						>
+							{messages.steps.done}
+						</span>
+					</component>
+					<p
+						if="item.description"
+						class="ui-step-description"
+					>
+						{item.description}
+					</p>
+				</div>
+			</div>
+			<div
+				if="snippets.content && orientation === 'vertical'"
+				class="ui-step-content"
+			>
+				<render
+					snippet="snippets.content"
+					args="item, place"
+				/>
+			</div>
+		</li>
+	</ol>
+</template>

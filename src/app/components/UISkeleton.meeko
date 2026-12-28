@@ -1,0 +1,43 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	// The place of what is still to come. It goes inside the element that the text will have, so it is as tall as its line and
+	// nothing moves when it comes. A screen reader skips it: who shows it says once that it is loading, and not each piece.
+	const {
+		class: ownClass,
+		height,
+		lines = 1,
+		rounded = false,
+		width,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'span'>, 'aria-hidden' | 'class' | 'style'> & {
+			class?: string
+			/** For what is not a text: `var(--size-control)` is as tall as a button. */
+			height?: string
+			/** A paragraph: the last line is shorter, as in a real one. */
+			lines?: number
+			/** A circle with the same width and height, and a pill with any other. */
+			rounded?: boolean
+			width?: string
+		}
+	>()
+
+	/** Without a width: a word, or all the lines whole but the last one. */
+	const widthOf = (line: number) => {
+		if (lines === 1) return width ?? '7em'
+		return line === lines ? '60%' : (width ?? '100%')
+	}
+</script>
+
+<template>
+	<span
+		each:of="Array.from({ length: lines }, (_, line) => line + 1)"
+		each:as="line"
+		each:key="line"
+		aria-hidden="true"
+		bind:class="['ui-skeleton', height === undefined && 'ui-skeleton-text', ownClass]"
+		bind:data-rounded="rounded ? '' : undefined"
+		bind:style="{ height: height ?? '', width: widthOf(line) }"
+		bind="rest"
+	/>
+</template>

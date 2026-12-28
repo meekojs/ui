@@ -1,0 +1,96 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { signal, untrack, useId } from '@meekojs/meeko'
+
+	import { useAccordionName } from '../composables/useAccordionName'
+	import { useEarlyOpen } from '../composables/useEarlyOpen'
+	import * as Icon from './internal/Icon.meeko'
+	// A section that opens and closes: a <details> of the browser, so it works without JavaScript and its search finds
+	// what is closed. Any attribute of <details> works as is. Alone, or in a UIAccordion.
+	const {
+		id,
+		class: ownClass,
+		disabled = false,
+		open = false,
+		title,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'details'>, 'class' | 'name' | 'open' | 'title'> & {
+			class?: string
+			/** It cannot be opened or closed. */
+			disabled?: boolean
+			/** Open from the start. */
+			open?: boolean
+			title: string
+		}
+	>()
+
+	const snippets = defineSnippets<{
+		default: []
+		/** At the end of its header, such as a UIBadge. Nothing that can be pressed: all of the header opens it. */
+		end?: []
+		icon?: []
+	}>()
+
+	const name = useAccordionName()
+
+	const ownId = useId()
+
+	const elementId = untrack(() => String(id ?? ownId))
+
+	const details = useElementRef('details')
+
+	const isOpen = useEarlyOpen(
+		elementId,
+		details,
+		untrack(() => open),
+	)
+
+	/** Closed, one that cannot be opened has nothing to show, or the search of the browser would open it. */
+	const isShown = signal(isOpen)
+
+	const click = (event: MouseEvent) => {
+		if (disabled) event.preventDefault()
+	}
+</script>
+
+<template>
+	<details
+		ref:details
+		bind:class="['ui-accordion-item', ownClass]"
+		bind:id="elementId"
+		bind:name="name"
+		bind:open="isOpen"
+		bind="rest"
+		on:toggle="(event) => (isShown.value = event.currentTarget.open)"
+	>
+		<summary
+			class="ui-button ui-button-row ui-button-option ui-accordion-summary"
+			data-variant="ghost"
+			bind:aria-disabled="disabled ? 'true' : undefined"
+			bind:tabindex="disabled ? -1 : undefined"
+			on:click="click"
+		>
+			<render
+				if="snippets.icon"
+				snippet="snippets.icon"
+			/>
+			<span class="ui-accordion-title">{title}</span>
+			<render
+				if="snippets.end"
+				snippet="snippets.end"
+			/>
+			<Icon
+				class="ui-button-end"
+				name="lucide:chevron-down"
+			/>
+		</summary>
+		<div
+			if="!disabled || isShown.value"
+			class="ui-accordion-content"
+		>
+			<render snippet="snippets.default" />
+		</div>
+	</details>
+</template>

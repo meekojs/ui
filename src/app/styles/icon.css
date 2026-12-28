@@ -1,0 +1,8 @@
+/* An icon sits on its text and never shrinks. It repeats what the module of the icons says: an app may not have it, and its rule is under the reset of the pieces. */
+@layer ui.base {
+	.meeko-icon {
+		display: inline-block;
+		flex-shrink: 0;
+		vertical-align: -0.125em;
+	}
+}

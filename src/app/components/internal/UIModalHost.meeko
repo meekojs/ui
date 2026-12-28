@@ -1,0 +1,15 @@
+<script lang="ts">
+	import { useModalHost } from '../../composables/useModal'
+	import * as UIModalEntry from './UIModalEntry.meeko'
+	// Where what `useModal` opens and `useConfirm` asks comes out. It is in UIApp.
+	const entries = useModalHost()
+</script>
+
+<template>
+	<UIModalEntry
+		each:of="entries.value"
+		each:as="entry"
+		each:key="entry.key"
+		bind:entry="entry"
+	/>
+</template>

@@ -1,0 +1,70 @@
+<script lang="ts">
+	import { computed } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UILinkItem } from '../types/ui'
+
+	import { addressOf, currentAddress, isSamePage } from '../utils/links'
+	import * as UIButton from './UIButton.meeko'
+	// Tabs that are pages: each one has its address, its data and its title, and only the one in sight is loaded. It goes in
+	// the `+layout.meeko` of their folder, over its `<MeekoOutlet />`. For parts of one page, use UITabs.
+	const {
+		class: ownClass,
+		items,
+		label,
+	} = defineProps<{
+		class?: string
+		/** A page can also be under one of them, such as that of an order: the tab is then the closest one. */
+		items: readonly UILinkItem[]
+		/** What they are of. Only a screen reader gets it. */
+		label: string
+	}>()
+
+	const snippets = defineSnippets<{
+		/** What a tab shows in place of its label, such as an icon or a count beside it. */
+		tab?: [item: UILinkItem]
+	}>()
+
+	const route = useRoute()
+
+	const tabs = computed(() => items.map((item) => ({ address: addressOf(item), item })))
+
+	const current = computed(() =>
+		currentAddress(
+			tabs.value.map(({ address }) => address),
+			route.path.value,
+		),
+	)
+
+	const markOf = (address: string) => {
+		if (address !== current.value) return
+		return isSamePage(address, route.path.value) ? 'page' : 'true'
+	}
+</script>
+
+<template>
+	<nav
+		data-marker
+		bind:class="['ui-tabs-list', ownClass]"
+		bind:aria-label="label"
+	>
+		<UIButton
+			each:of="tabs.value"
+			each:as="tab"
+			each:key="tab.address"
+			border="none"
+			variant="ghost"
+			bind:aria-current="markOf(tab.address)"
+			bind:href="tab.address"
+		>
+			<snippet name="default">
+				<render
+					if="snippets.tab"
+					snippet="snippets.tab"
+					args="tab.item"
+				/>
+				<template else>{tab.item.label}</template>
+			</snippet>
+		</UIButton>
+	</nav>
+</template>

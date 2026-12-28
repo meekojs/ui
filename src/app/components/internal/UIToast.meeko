@@ -1,0 +1,81 @@
+<script lang="ts">
+	import { computed, onMounted, signal } from '@meekojs/meeko'
+
+	import { useToast, useToastHost } from '../../composables/useToast'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as UIToastItem from './UIToastItem.meeko'
+	// Where the notices of `useToast` come out. There is one in UIApp, and each dialog brings its own.
+	const { messages } = useUIMessages()
+
+	const { remove } = useToast()
+
+	const { drop, shown } = useToastHost()
+
+	const host = useElementRef('host')
+
+	/** Only when it moves: a still pointer in the corner is not reading, and nothing would ever go. */
+	const isPointed = signal(false)
+
+	const isFocused = signal(false)
+
+	/** In another tab nobody reads them: they are still there on coming back. */
+	const isHidden = signal(false)
+
+	const isPaused = computed(() => isPointed.value || isFocused.value || isHidden.value)
+
+	/** What had the focus before it came here. */
+	let returnTo: HTMLElement | undefined
+
+	const isInside = (target: EventTarget | null) => target instanceof Node && Boolean(host.value?.contains(target))
+
+	const enter = (event: FocusEvent) => {
+		isFocused.value = true
+		if (!isInside(event.relatedTarget)) returnTo = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : undefined
+	}
+
+	const leave = (event: FocusEvent) => {
+		if (!isInside(event.relatedTarget)) isFocused.value = false
+	}
+
+	// Its button had the focus, or the pointer over it, and goes away with it.
+	const close = (id: number) => {
+		if (isInside(document.activeElement)) returnTo?.focus({ preventScroll: true })
+		isFocused.value = false
+		isPointed.value = false
+		remove(id)
+	}
+
+	onMounted(() => {
+		// Always open, even with nothing in it: a screen reader only says what comes into a place that was already there.
+		host.value?.showPopover()
+		const update = () => (isHidden.value = document.hidden)
+		update()
+		document.addEventListener('visibilitychange', update)
+		return () => document.removeEventListener('visibilitychange', update)
+	})
+</script>
+
+<template>
+	<div
+		ref:host
+		class="ui-toasts"
+		popover="manual"
+		role="log"
+		bind:aria-label="messages.toast.label"
+		on:focusin="enter"
+		on:focusout="leave"
+		on:pointerleave="() => (isPointed.value = false)"
+		on:pointermove="() => (isPointed.value = true)"
+	>
+		<UIToastItem
+			each:of="shown.value"
+			each:as="toast"
+			each:key="toast.id"
+			bind:paused="isPaused.value"
+			bind:toast="toast"
+			on:close="() => close(toast.id)"
+			on:expire="() => remove(toast.id)"
+			on:left="() => drop(toast.id)"
+		/>
+	</div>
+</template>

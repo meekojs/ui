@@ -1,0 +1,140 @@
+<script lang="ts">
+	import { onCleanup, onMounted } from '@meekojs/meeko'
+
+	import { useKeydown } from '../../composables/useKeydown'
+	import { useListKeys } from '../../composables/useListKeys'
+	import { aimsAt } from '../../utils/aimsAt'
+	// The options of a menu, with their keyboard and their pointer. A submenu is inside the menu that opens it, so its
+	// events also reach this one: a choice closes them all, and the rest is of the menu where it happens.
+	const props = defineProps<{ label: string }>()
+
+	const emit = defineEmits<{
+		/** To the menu that opened this one. */
+		back: []
+		close: []
+	}>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+
+	/** The pointer has to stop on an option for a moment before its menu opens. */
+	const OPEN_DELAY = 100
+
+	/** If the pointer stops on its way to a submenu, it was not going there. */
+	const REST_DELAY = 300
+
+	const menu = useElementRef('menu')
+
+	const option = '[role="menuitem"]:not(:disabled, [aria-disabled="true"])'
+
+	const openSubmenu = () => menu.value?.querySelector<HTMLElement>(':popover-open') ?? undefined
+
+	const { enter, isOwn, listKeys, optionOf } = useListKeys(menu, option, () => openSubmenu()?.hidePopover())
+
+	const submenuOf = (item?: HTMLElement) => {
+		const popover = item instanceof HTMLButtonElement ? item.popoverTargetElement : undefined
+		return popover instanceof HTMLElement && menu.value?.contains(popover) ? popover : undefined
+	}
+
+	const show = (item: HTMLElement) => {
+		const submenu = submenuOf(item)
+		if (!submenu?.matches(':popover-open')) submenu?.showPopover({ source: item })
+		return submenu
+	}
+
+	const enterSubmenu = (event: KeyboardEvent) => {
+		const item = optionOf(event)
+		const submenu = item && show(item)
+		submenu?.querySelector<HTMLElement>(option)?.focus({ focusVisible: true })
+	}
+
+	const keydown = useKeydown([
+		// The focus goes back to the button, and Tab moves on from there. From a submenu it also gets here, to close them all.
+		{ handler: () => emit('close'), keys: ['Tab'], preventDefault: false },
+		{ handler: () => emit('back'), keys: ['ArrowLeft'] },
+		{ handler: enterSubmenu, keys: ['ArrowRight'] },
+		...listKeys,
+		// The browser only does it with a button.
+		{ handler: (event) => optionOf(event)?.click(), keys: (event) => event.key === ' ' && optionOf(event) instanceof HTMLAnchorElement },
+	])
+
+	let timer: ReturnType<typeof setTimeout> | undefined
+
+	const later = (action: () => void, delay: number) => {
+		clearTimeout(timer)
+		timer = setTimeout(action, delay)
+	}
+
+	onCleanup(() => clearTimeout(timer))
+
+	let pointed: HTMLElement | undefined
+
+	let left = { x: 0, y: 0 }
+
+	const mark = (item?: HTMLElement) => {
+		if (item && item === pointed && item === document.activeElement) return
+		clearTimeout(timer)
+		pointed = item
+		const submenu = openSubmenu()
+		if (submenu && submenu !== submenuOf(item)) submenu.hidePopover()
+		;(item ?? menu.value)?.focus({ focusVisible: false, preventScroll: true })
+		if (item && submenuOf(item)) later(() => item === document.activeElement && show(item), OPEN_DELAY)
+	}
+
+	const point = (event: PointerEvent) => {
+		if (event.pointerType !== 'mouse') return
+		// It also leaves when a submenu closes under it, without moving: that is of the keyboard.
+		if (event.type === 'pointerleave' && !pointed) return
+		const isInside = !isOwn(event.target as Element)
+		const item = isInside || event.type === 'pointerleave' ? undefined : optionOf(event)
+		const submenu = openSubmenu()
+		if (submenu && !item) {
+			pointed = undefined
+			return clearTimeout(timer)
+		}
+		if (submenu && submenuOf(item) !== submenu && aimsAt(submenu.getBoundingClientRect(), left, event)) return later(() => mark(item), REST_DELAY)
+		left = { x: event.clientX, y: event.clientY }
+		mark(item)
+	}
+
+	// A submenu opens and closes with its option.
+	const choose = (event: MouseEvent) => {
+		const item = optionOf(event)
+		const submenu = submenuOf(item)
+		if (!item || !submenu) return
+		// The pointer already opened it, so a click would close it. A finger does close it.
+		const isTouch = event instanceof PointerEvent && event.pointerType === 'touch'
+		if (!isTouch && submenu.matches(':popover-open')) event.preventDefault()
+	}
+
+	// Before the option does anything: a dialog remembers what had the focus when it opens, and it has to be the button of
+	// the menu and not an option that is no longer there.
+	onMounted(() => {
+		const element = menu.value
+		const close = (event: MouseEvent) => {
+			const item = optionOf(event)
+			if (item && isOwn(item) && item.ariaDisabled !== 'true' && !submenuOf(item)) emit('close')
+		}
+		element?.addEventListener('click', close, { capture: true })
+		return () => element?.removeEventListener('click', close, { capture: true })
+	})
+</script>
+
+<template>
+	<!-- eslint-disable meeko/no-autofocus -- it is not for loading the page: it tells the browser where the focus goes when the popover opens -->
+	<div
+		ref:menu
+		class="ui-menu"
+		autofocus
+		role="menu"
+		tabindex="-1"
+		bind:aria-label="props.label"
+		on:click="choose"
+		on:focus="() => enter()"
+		on:keydown="keydown"
+		on:pointerleave="point"
+		on:pointermove="point"
+	>
+		<render snippet="snippets.default" />
+	</div>
+	<!-- eslint-enable meeko/no-autofocus -->
+</template>

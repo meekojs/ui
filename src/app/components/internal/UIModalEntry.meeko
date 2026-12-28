@@ -1,0 +1,30 @@
+<script lang="ts">
+	import { untrack } from '@meekojs/meeko'
+
+	import type { ModalEntry } from '../../composables/useModal'
+
+	import { provideModal } from '../../composables/useModal'
+	import * as UIConfirmDialog from './UIConfirmDialog.meeko'
+	import * as UIModalWait from './UIModalWait.meeko'
+	// One of UIModalHost, which shows as many as there are. The first dialog in it is the one that opens and closes with it.
+	const { entry } = defineProps<{ entry: ModalEntry }>()
+
+	const { content } = untrack(() => entry)
+
+	provideModal(untrack(() => entry))
+</script>
+
+<template>
+	<UIConfirmDialog
+		if="content.type === 'confirm'"
+		bind="content.ask"
+	/>
+	<UIModalWait
+		else-if="content.type === 'wait'"
+		bind:load="content.load"
+	/>
+	<component
+		else
+		is="content.component"
+	/>
+</template>

@@ -1,0 +1,112 @@
+<script lang="ts">
+	import { computed, onMounted, useId } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UINavGroup } from '../types/ui'
+
+	import { keepInSight } from '../utils/keepInSight'
+	import * as Icon from './internal/Icon.meeko'
+	// The links of a site, one under another: in UISidebar, and in the drawer of UINavbar.
+	const props = defineProps<{
+		groups: readonly UINavGroup[]
+		/** Only the icons are seen, so UITooltip says the name of each one. */
+		iconsOnly?: boolean
+		label: string
+	}>({ iconsOnly: false })
+
+	const emit = defineEmits<{ navigate: [] }>()
+
+	const id = useId()
+
+	const route = useRoute()
+
+	/** That of this page or, without one, of the closest one that it is under: that of the orders, in an order. */
+	const current = computed(
+		() =>
+			props.groups
+				.flatMap(({ items }) => items.map(({ to }) => to))
+				.filter((to) => route.isActive(to, { prefix: true }))
+				.sort((one, other) => other.length - one.length)[0],
+	)
+
+	const nav = useElementRef('nav')
+
+	// On loading, `scroll-initial-target` of nav.css has already done it where the browser knows it, and there is nothing to move.
+	// A closed drawer forgets its scroll. Whenever the links show up, on loading or on opening it, the current one is in sight;
+	// the observer runs before they are painted, so they do not jump.
+	const showCurrent = (element: HTMLElement) => {
+		const current = element.querySelector<HTMLElement>('[aria-current]')
+		const scroller = element.closest<HTMLElement>('.ui-card-body')
+		if (current && scroller) keepInSight(scroller, current)
+	}
+
+	onMounted(() => {
+		const element = nav.value
+		if (!element) return
+		let wasShown = false
+		const observer = new ResizeObserver(() => {
+			const isShown = element.checkVisibility()
+			if (isShown && !wasShown) showCurrent(element)
+			wasShown = isShown
+		})
+		observer.observe(element)
+		return () => observer.disconnect()
+	})
+</script>
+
+<template>
+	<nav
+		ref:nav
+		class="ui-nav-list"
+		bind:aria-label="props.label"
+	>
+		<div
+			each:of="props.groups"
+			each:as="group"
+			each:index="index"
+			each:key="index"
+			class="ui-nav-group"
+		>
+			<p
+				if="group.title"
+				class="ui-nav-title"
+				bind:id="`${id}-${index}`"
+			>
+				{group.title}
+			</p>
+			<ul
+				class="ui-nav-items"
+				role="list"
+				bind:aria-labelledby="group.title ? `${id}-${index}` : undefined"
+			>
+				<li
+					each:of="group.items"
+					each:as="item"
+					each:key="item.to"
+				>
+					<MeekoLink
+						class="ui-button ui-button-row ui-nav-item"
+						data-tooltip-side="right"
+						data-variant="ghost"
+						bind:data-tooltip="props.iconsOnly ? item.label : undefined"
+						bind:match="item.to === current.value ? 'prefix' : 'exact'"
+						bind:to="item.to"
+						on:click="() => emit('navigate')"
+					>
+						<Icon
+							if="item.icon"
+							class="ui-nav-icon"
+							bind:name="item.icon"
+						/>
+						<span
+							class="ui-nav-label"
+							data-truncate
+						>
+							{item.label}
+						</span>
+					</MeekoLink>
+				</li>
+			</ul>
+		</div>
+	</nav>
+</template>

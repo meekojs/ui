@@ -1,0 +1,14 @@
+<script lang="ts">
+	// The stroke with the color of a series, beside its name.
+	const { series } = defineProps<{ series: number }>()
+</script>
+
+<template>
+	<svg
+		class="ui-chart-key"
+		viewBox="0 0 16 8"
+		bind:data-series="series"
+	>
+		<path d="M1 4H15" />
+	</svg>
+</template>

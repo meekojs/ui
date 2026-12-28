@@ -1,0 +1,56 @@
+/* Only where its parts are: each page is a button. */
+@layer ui.components {
+	/* It measures itself and not the screen: it can be in the footer of a card. */
+	.ui-pagination {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		container: pagination / inline-size;
+		min-width: 0;
+		/* Also with nothing to say yet, so what is under it does not move. */
+		min-height: var(--size-control);
+		font-size: var(--text-md);
+		font-variant-numeric: tabular-nums;
+
+		/* Beside what the footer also has, or under it when both do not fit: measured, it has no width of its own. */
+		.ui-card-footer > & {
+			flex: 1 1 16rem;
+		}
+	}
+
+	.ui-pagination-range {
+		color: var(--color-text-muted);
+	}
+
+	.ui-pagination-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+	}
+
+	.ui-pagination-gap {
+		display: grid;
+		place-items: center;
+		width: var(--size-control);
+		height: var(--size-control);
+		color: var(--color-text-muted);
+	}
+
+	/* Where the numbers do not fit in the line, the range says where it is, and the arrows are enough. */
+	@container pagination (width < 30rem) {
+		.ui-pagination-page {
+			display: none;
+		}
+	}
+
+	/* With the size that a finger needs, they take more. */
+	@media (pointer: coarse) {
+		@container pagination (width < 38rem) {
+			.ui-pagination-page {
+				display: none;
+			}
+		}
+	}
+}

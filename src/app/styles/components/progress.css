@@ -1,0 +1,70 @@
+/*
+ * A native <progress>. The bar is painted on it and not on the parts of each browser, which do not move the same in all of
+ * them: the size of a background does.
+ */
+@keyframes ui-progress-slide {
+	from {
+		background-position:
+			0 0,
+			-67% 0;
+	}
+
+	to {
+		background-position:
+			0 0,
+			167% 0;
+	}
+}
+
+@layer ui.components {
+	.ui-progress {
+		/* Its own ones: they are inherited from a bar or a status around it. */
+		--_ratio: 0;
+		--_status: var(--color-primary-text, var(--color-text));
+		--_comet: none;
+
+		display: block;
+		appearance: none;
+		transition: background-size 200ms;
+		/* Only seen with forced colors, where the background of the track is lost. */
+		outline: 1px solid transparent;
+		border: 0;
+		border-radius: var(--_radius);
+		background-image: linear-gradient(var(--_status) 0 0), var(--_comet);
+		background-size:
+			calc(var(--_ratio) * 100%) 100%,
+			40% 100%;
+		background-repeat: no-repeat;
+		background-color: var(--color-fill);
+		width: 100%;
+		height: 6px;
+
+		&::-webkit-progress-bar,
+		&::-webkit-progress-value {
+			background: none;
+		}
+
+		/* Apart: a browser drops the whole rule if it does not know one of its selectors. */
+		&::-moz-progress-bar {
+			background: none;
+		}
+
+		/* Not known: the tail of the ring of loading goes along it. */
+		&:indeterminate {
+			--_comet: linear-gradient(90deg, var(--gradient-loading));
+
+			animation: ui-progress-slide 1.6s ease-in-out infinite;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+
+			&:indeterminate {
+				animation: ui-loading-pulse 2s ease-in-out infinite;
+				background-position:
+					0 0,
+					50% 0;
+			}
+		}
+	}
+}

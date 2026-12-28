@@ -1,0 +1,23 @@
+<script lang="ts">
+	import { useAskMore } from '../../composables/useAskMore'
+	// Goes after the last row of a list that comes in parts, and asks for the others when it comes into sight.
+	const { count, loading } = defineProps<{
+		count: number
+		loading: boolean
+	}>()
+
+	const emit = defineEmits<{ more: [] }>()
+
+	const mark = useElementRef('mark')
+
+	useAskMore({
+		ask: () => emit('more'),
+		count: () => count,
+		end: () => mark.value,
+		loading: () => loading,
+	})
+</script>
+
+<template>
+	<div ref:mark />
+</template>

@@ -1,0 +1,142 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, effect, onMounted } from '@meekojs/meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { clampPage, countPages, pageItems, toPageSize } from '../utils/pages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// What is seen of a list, and the way to the rest. It does not cut the list: that is of whoever has it, or of UITable.
+	const { fill, messages, number } = useUIMessages()
+
+	const {
+		class: ownClass,
+		label,
+		pageHref,
+		pageSize = 10,
+		total,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'class'> & {
+			class?: string
+			/** Its name for a screen reader. With several in a page, say of what each one is. */
+			label?: string
+			/** Where each page is, such as `href('/blog', { search: { page } })`: they are then links, and `model` only says which one it is. */
+			pageHref?: (page: number) => string
+			pageSize?: number
+			/** Of the whole list, and not of the pages. */
+			total: number
+		}
+	>()
+
+	/** From 1. If the list gets shorter and it is no longer there, it goes to the last one. */
+	const page = defineModel<number>({ default: 1 })
+
+	const size = computed(() => toPageSize(pageSize))
+
+	const count = computed(() => countPages(total, size.value))
+
+	const current = computed(() => clampPage(page.value, count.value))
+
+	const range = computed(() => {
+		if (total === 0) return ''
+		const from = (current.value - 1) * size.value + 1
+		const to = Math.min(current.value * size.value, total)
+		return fill(messages.pagination.range, { range: [...new Set([from, to])].map((place) => number(place)).join('–'), total: number(total) })
+	})
+
+	const items = computed(() => pageItems(current.value, count.value).map((item, index) => ({ key: item ?? `gap-${index}`, page: item })))
+
+	const exists = (target: number) => target >= 1 && target <= count.value
+
+	const hrefOf = (target: number) => (exists(target) ? pageHref?.(target) : undefined)
+
+	const go = (target: number) => {
+		if (!pageHref) page.value = target
+	}
+
+	// Without a total the list has not come yet, and the page that was asked for is still the good one.
+	onMounted(() =>
+		effect(() => {
+			if (!pageHref && total > 0 && page.value !== current.value) page.value = current.value
+		}),
+	)
+</script>
+
+<template>
+	<div
+		bind:class="['ui-pagination', ownClass]"
+		bind="rest"
+	>
+		<!-- It is always there: a screen reader only says what comes into a place that already was. -->
+		<p
+			class="ui-pagination-range"
+			role="status"
+		>
+			{range.value}
+		</p>
+		<nav
+			if="count.value > 1"
+			bind:aria-label="label ?? messages.pagination.label"
+		>
+			<ul
+				class="ui-pagination-list"
+				data-marker
+				role="list"
+			>
+				<li>
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:label="messages.pagination.previous"
+						bind:href="hrefOf(current.value - 1)"
+						bind:unavailable="!exists(current.value - 1)"
+						on:click="() => go(current.value - 1)"
+					>
+						<Icon name="lucide:chevron-left" />
+					</UIButton>
+				</li>
+				<li
+					each:of="items.value"
+					each:as="item"
+					each:key="item.key"
+					class="ui-pagination-page"
+				>
+					<span
+						if="item.page === null"
+						aria-hidden="true"
+						class="ui-pagination-gap"
+					>
+						<Icon name="lucide:ellipsis" />
+					</span>
+					<UIButton
+						else
+						border="none"
+						variant="ghost"
+						bind:aria-current="item.page === current.value ? 'page' : undefined"
+						bind:href="hrefOf(item.page)"
+						on:click="() => go(item.page ?? 1)"
+					>
+						<span>
+							<span class="ui-visually-hidden">{messages.pagination.page}</span>
+							{number(item.page)}
+						</span>
+					</UIButton>
+				</li>
+				<li>
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:label="messages.pagination.next"
+						bind:href="hrefOf(current.value + 1)"
+						bind:unavailable="!exists(current.value + 1)"
+						on:click="() => go(current.value + 1)"
+					>
+						<Icon name="lucide:chevron-right" />
+					</UIButton>
+				</li>
+			</ul>
+		</nav>
+	</div>
+</template>

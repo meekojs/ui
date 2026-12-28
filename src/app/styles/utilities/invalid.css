@@ -1,0 +1,6 @@
+/* What the validation rejected: any control with a border. */
+@layer ui.utilities {
+	:where([data-border][aria-invalid='true']) {
+		--border-color: var(--color-danger);
+	}
+}

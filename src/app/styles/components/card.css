@@ -1,0 +1,153 @@
+/* What the owner of a card sets on it. They are not inherited, so a card inside another one keeps its own values. */
+@property --card-padding {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --card-radius {
+	syntax: '*';
+	inherits: false;
+}
+
+/*
+ * The base of everything that has a surface. It only lays out its parts: the colors belong to its variant, and the width, the position, the
+ * behavior and the role belong to its owner (a grid, a dialog, a popover).
+ */
+@layer ui.components {
+	.ui-card {
+		--_padding: var(--card-padding, 1.25rem);
+		--_radius: var(--card-radius, var(--radius-lg));
+		--_title-line: 1.4;
+
+		display: flex;
+		flex-direction: column;
+		border-radius: var(--_radius);
+		min-width: 0;
+		overflow-wrap: anywhere;
+
+		/* Without a line between them, the parts share the space instead of adding theirs. */
+		&:not([data-divide]) > * + * {
+			padding-block-start: 0;
+		}
+
+		/* In an owner with a limited height, the body scrolls and the header and the footer stay. */
+		&[data-scroll] {
+			min-height: 0;
+			overflow: hidden;
+
+			> .ui-card-body {
+				min-height: 0;
+				overflow: auto;
+			}
+		}
+	}
+
+	.ui-card-header,
+	.ui-card-body,
+	.ui-card-footer {
+		padding: var(--_padding);
+	}
+
+	.ui-card-header {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.ui-card-heading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		flex: 1;
+		gap: var(--spacing);
+		min-width: 0;
+	}
+
+	.ui-card-title {
+		font-weight: 500;
+		font-size: var(--text-lg);
+		line-height: var(--_title-line);
+		letter-spacing: -0.01em;
+	}
+
+	.ui-card-description {
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+	}
+
+	/* As tall as a button, but it only takes the space of a line: an icon alone does not make the header taller. */
+	.ui-card-actions {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 0.5rem;
+		margin-block: calc((var(--text-lg) * var(--_title-line) - var(--size-control)) / 2);
+		min-height: var(--size-control);
+
+		/* A button that shows its shape does take its space: the padding of the card is around it. */
+		&:where(:has(> .ui-button[data-border='all'])) {
+			margin-block: 0;
+		}
+
+		/* What closes it is looked for in the corner, however long the text is. */
+		&:has(> .ui-card-close) {
+			align-self: start;
+		}
+	}
+
+	.ui-card-body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	/*
+	 * For a card of rows, such as a table: they go from side to side, and each one has its own space. Round in its corners,
+	 * or the background of a row would be over the border.
+	 */
+	.ui-card-rows {
+		/* Without a surface it is wider than what is around, so the texts of its rows line up with it. Its border is there, transparent. */
+		&:where([data-variant='ghost'][data-border='none']) {
+			--card-padding: 0.75rem;
+
+			margin-inline: calc(-1 * var(--card-padding) - var(--_border-width));
+		}
+
+		> .ui-card-body {
+			--_corner: calc(var(--_radius) - var(--_border-width, 0px));
+
+			gap: 0;
+			padding: 0;
+			min-height: 0;
+
+			&:first-child {
+				border-start-start-radius: var(--_corner);
+				border-start-end-radius: var(--_corner);
+			}
+
+			&:last-child {
+				border-end-start-radius: var(--_corner);
+				border-end-end-radius: var(--_corner);
+			}
+		}
+	}
+
+	.ui-card-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		/* At the bottom of a card that is taller than what it has, like the ones in a row. */
+		margin-block-start: auto;
+
+		/* One that is longer than the card takes more lines: it would come out of it. */
+		> .ui-button:not([data-size='sm']) {
+			flex-shrink: 1;
+			padding-block: 0.25rem;
+			height: auto;
+			min-height: var(--size-control);
+			line-height: 1.2;
+			white-space: normal;
+		}
+	}
+}

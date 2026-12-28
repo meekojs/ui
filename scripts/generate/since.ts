@@ -3,7 +3,7 @@ import type { SourceComponent, SourceMember } from './sources.ts'
 import { newSince, releasedSince, unreleased } from './files.ts'
 
 /*
- * since.json: the version that added each component, prop, event, model, snippet, field of a prop and named export.
+ * since.json: the version that added each component, prop, event, model, snippet and named export.
  * `meeko check` compares it with the version that an app declares (MEEK153). The stored file is the only history: a
  * symbol keeps its version, and a new one is `unreleased` until the version of the package goes up.
  */
@@ -23,20 +23,20 @@ export interface SinceIndex {
 /** The public symbols of the sources, without versions. */
 export interface Symbols {
 	readonly exports: readonly string[]
-	/** The props of each component, and its events, models, snippets and fields of its props. */
+	/** The props of each component, and its events, models and snippets. */
 	readonly components: Readonly<Record<string, { readonly props: readonly string[]; readonly members: readonly string[] }>>
 }
 
 /** Props that every component takes, which the index does not repeat. */
-const universalProps = new Set(['class', 'ui'])
+const universalProps = new Set(['class'])
 
-/** The props and members of a component as the index names them: `on:select`, `model:open`, `snippet:row`, `items.badge`. */
-export function componentSymbols({ props, models, events, snippets, fields }: SourceComponent): Symbols['components'][string] {
+/** The props and members of a component as the index names them: `on:select`, `model:open`, `snippet:row`. */
+export function componentSymbols({ events, models, props, snippets }: SourceComponent): Symbols['components'][string] {
 	// An index signature, `panel-<id>`, names no member that a template writes.
 	const named = (prefix: string, members: readonly SourceMember[]): string[] => members.filter(({ name }) => /^[\w$-]+$/.test(name)).map(({ name }) => `${prefix}:${name}`)
 	return {
 		props: props.map(({ name }) => name).filter((name) => !universalProps.has(name)),
-		members: [...models.map(({ name }) => name), ...named('on', events), ...named('snippet', snippets), ...fields],
+		members: [...models.map(({ name }) => name), ...named('on', events), ...named('snippet', snippets)],
 	}
 }
 

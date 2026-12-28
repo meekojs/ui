@@ -1,0 +1,70 @@
+/* The links of a site one under another, with a title over each group. */
+@layer ui.components {
+	:is(.ui-sidebar, .ui-nav-drawer) > .ui-card-header {
+		flex-shrink: 0;
+		/* Over the line of its card, which is there although it is only seen at its side. */
+		margin-block-start: -1px;
+		padding-block: 0;
+		height: var(--size-bar);
+
+		/* Its title is always one line. */
+		> .ui-card-actions {
+			align-self: center;
+		}
+	}
+
+	/* The links are wider than the text of the card, so that their own text lines up with it. */
+	:is(.ui-nav-list, .ui-nav-group, .ui-nav-items) {
+		display: grid;
+		/* Never wider than its place: a long name is cut. */
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ui-nav-list {
+		gap: 1.5rem;
+		margin-inline: -0.75rem;
+	}
+
+	.ui-nav-group {
+		gap: 0.25rem;
+	}
+
+	.ui-nav-title {
+		font-weight: 500;
+		font-size: var(--text-md);
+
+		.ui-nav-list & {
+			padding-inline: 0.75rem;
+		}
+	}
+
+	.ui-nav-items {
+		gap: 1px;
+	}
+
+	/*
+	 * A long list starts with the current link in the middle, from its first paint. UINavList also looks for it, for the
+	 * browsers without this, but it has to wait for the JavaScript, and there the list is seen to jump. Nothing snaps: that
+	 * would need a `scroll-snap-type`.
+	 */
+	.ui-nav-list [aria-current] {
+		scroll-initial-target: nearest;
+		scroll-snap-align: center;
+	}
+
+	.ui-nav-icon {
+		flex-shrink: 0;
+	}
+
+	.ui-nav-label {
+		line-height: 1.5;
+	}
+
+	:is(.ui-nav-icon, .ui-nav-label) {
+		color: var(--color-text-muted);
+
+		.ui-nav-item:is(:hover, [aria-current='page'], [aria-current='true']) > & {
+			color: inherit;
+		}
+	}
+}

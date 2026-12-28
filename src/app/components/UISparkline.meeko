@@ -1,0 +1,68 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIStatus } from '../types/ui'
+
+	import { readSparkline } from '../utils/chart'
+	// How something goes, as tall as a line of text: in a cell, beside a figure. To read its values there is UIChart.
+	const {
+		class: ownClass,
+		height = '1lh',
+		label,
+		status = 'neutral',
+		type = 'line',
+		values,
+		width = '5rem',
+		...rest
+	} = defineProps<
+		{
+			class?: string
+			height?: string
+			/** What it says, for a screen reader: «Ventas: de 12 a 30 en una semana». */
+			label: string
+			status?: UIStatus
+			type?: 'bar' | 'line'
+			/** From the oldest one to the last one, which is marked. `null` when it is missing, and it is as tall without any. */
+			values: readonly (null | number)[]
+			width?: string
+		} & Omit<ElementAttributes<'span'>, 'aria-label' | 'class' | 'role' | 'style'>
+	>()
+
+	const shape = computed(() => readSparkline(values, type))
+</script>
+
+<template>
+	<span
+		role="img"
+		bind:class="['ui-sparkline', ownClass]"
+		bind:aria-label="label"
+		bind:data-status="status"
+		bind:data-type="type"
+		bind:style="{ height, width }"
+		bind="rest"
+	>
+		<svg
+			aria-hidden="true"
+			preserveAspectRatio="none"
+			viewBox="0 0 100 100"
+		>
+			<path
+				class="ui-sparkline-rest"
+				bind:d="shape.value.rest"
+			/>
+			<path bind:d="shape.value.main" />
+			<path
+				class="ui-sparkline-dots"
+				bind:d="shape.value.dots"
+			/>
+		</svg>
+		<span
+			if="shape.value.last"
+			aria-hidden="true"
+			class="ui-sparkline-last"
+			bind:style="{ '--_x': `${shape.value.last.x}%`, '--_y': `${shape.value.last.y}%` }"
+		/>
+	</span>
+</template>

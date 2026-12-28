@@ -1,0 +1,97 @@
+<script
+	lang="ts"
+	generic="K extends string"
+>
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { Snippet } from '@meekojs/meeko'
+
+	import type { UIDescription } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as UICopyButton from './UICopyButton.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+
+	// What is known about one thing: a name and a value for each. For many things with the same names there is UITable, and
+	// for a figure alone UIStat.
+	const { fill, messages } = useUIMessages()
+
+	const {
+		class: ownClass,
+		columns,
+		divide = false,
+		items,
+		loading = false,
+		numeric = false,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'dl'>, 'class' | 'style'> & {
+			class?: string
+			/** The name goes above its value, in up to this many columns: those that fit. Without it, it goes beside. */
+			columns?: 1 | 2 | 3 | 4
+			/** A line between them, when they are one under another. */
+			divide?: boolean
+			items: readonly UIDescription<K>[]
+			/** What has no value yet is still to come. Its name is already there, so nothing moves. */
+			loading?: boolean
+			/** The values are at the end, as in a bill. */
+			numeric?: boolean
+		}
+	>()
+
+	const snippets = defineSnippets<{
+		/** What an item shows in place of its text, such as a UIBadge. */
+		[P in K as `value-${P}`]?: [item: UIDescription<K>]
+	}>()
+
+	// Over K, TypeScript does not read a name that is put together.
+	const byName = snippets as Readonly<Record<string, Snippet<never> | undefined>>
+
+	const valueOf = ({ key }: UIDescription<K>) => byName[`value-${key}`] as Snippet<[item: UIDescription<K>]> | undefined
+
+	const isMissing = ({ value }: UIDescription<K>) => value === undefined || value === null || value === ''
+</script>
+
+<template>
+	<dl
+		bind:class="['ui-descriptions', ownClass]"
+		bind:data-columns="columns ? '' : undefined"
+		bind:data-divide="divide && !columns ? 'y' : undefined"
+		bind:data-numeric="numeric ? '' : undefined"
+		bind:style="columns ? { '--description-columns': String(columns) } : undefined"
+		bind="rest"
+	>
+		<div
+			each:of="items"
+			each:as="item"
+			each:key="item.key"
+		>
+			<dt>{item.label}</dt>
+			<dd class="ui-description-value">
+				<UISkeleton if="loading && isMissing(item)" />
+				<render
+					else-if="valueOf(item)"
+					snippet="valueOf(item)"
+					args="item"
+				/>
+				<template else-if="isMissing(item)">
+					<span aria-hidden="true">—</span>
+					<span class="ui-visually-hidden">{messages.common.noData}</span>
+				</template>
+				<template else>
+					{item.value}
+					<UICopyButton
+						if="item.copyable"
+						bind:label="fill(messages.descriptionList.copy, { label: item.label })"
+						bind:value="String(item.value)"
+					/>
+				</template>
+			</dd>
+			<dd
+				if="item.description"
+				class="ui-description-more"
+			>
+				{item.description}
+			</dd>
+		</div>
+	</dl>
+</template>

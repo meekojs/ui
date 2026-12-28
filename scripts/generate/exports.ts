@@ -1,27 +1,10 @@
-import ts from '@typescript/typescript6'
-import { globSync, readFileSync } from 'node:fs'
+import { generatedHeader, sourceFiles } from './files.ts'
 
-import { generatedHeader } from './defaults.ts'
-import { root } from './sources.ts'
+/** The pieces that an app can use: the parts of them are in `internal/`. */
+export const publicComponents = (): string[] => sourceFiles('src/app/components/*.meeko').map((file) => file.slice('src/app/components/'.length, -'.meeko'.length))
 
-const isExported = (statement: ts.Statement): statement is ts.InterfaceDeclaration | ts.TypeAliasDeclaration => (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) && (statement.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword) ?? false)
-
-/** The types that a `types.ts` publishes: the ones it declares, except those with `@internal` in their JSDoc, and the ones of another file that it exports. */
-export function publicTypes(text: string): string[] {
-	const { statements } = ts.createSourceFile('types.ts', text, ts.ScriptTarget.Latest, true)
-	const declared = statements.filter(isExported).filter((statement) => !ts.getJSDocTags(statement).some(({ tagName }) => tagName.text === 'internal'))
-	const passed = statements.filter(ts.isExportDeclaration).flatMap(({ exportClause }) => (exportClause && ts.isNamedExports(exportClause) ? [...exportClause.elements] : []))
-	return [...declared, ...passed].map(({ name }) => name.text).sort()
-}
-
-/** src/app/types/components.generated.ts: the types of the components of `@meekojs/ui`, which its runtime entry exports. */
-export function componentTypes(): string {
-	const files = globSync('src/app/components/public/**/types.ts', { cwd: root })
-		.map((path) => path.replaceAll('\\', '/'))
-		.sort()
-	const lines = files.flatMap((path) => {
-		const names = publicTypes(readFileSync(`${root}/${path}`, 'utf8'))
-		return names.length ? [`export type { ${names.join(', ')} } from '${path.replace('src/app/', '../').replace(/\.ts$/, '')}'\n`] : []
-	})
-	return generatedHeader + lines.join('')
-}
+/** src/app/types/components.generated.ts: the props of each piece, `UIButtonProps`, for who writes a component around it. */
+export const componentTypes = (): string =>
+	`${generatedHeader}${publicComponents()
+		.map((name) => `export type { __MeekoPropsOnly as ${name}Props } from '../components/${name}.meeko'\n`)
+		.join('')}`

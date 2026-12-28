@@ -1,0 +1,76 @@
+<script lang="ts">
+	import { computed, useId } from '@meekojs/meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIMenu from './UIMenu.meeko'
+	import * as UIMenuItem from './UIMenuItem.meeko'
+	// What a row is dragged by, with `useReorder`. Who cannot drag presses it: its menu does the same.
+	const { fill, messages } = useUIMessages()
+
+	const props = defineProps<{
+		/** How many there are. With only one, there is nowhere to go. */
+		count: number
+		/** What the first one is, such as `Portada`. */
+		first?: string | undefined
+		/** Which one it is, for a screen reader. */
+		name: string
+		/** Its place among all of them, from 0. */
+		place: number
+		/** Why it cannot be moved now. */
+		reason?: string | undefined
+		unavailable?: boolean | undefined
+	}>()
+
+	const emit = defineEmits<{ move: [to: number] }>()
+
+	const menuId = useId()
+
+	const label = computed(() => fill(messages.reorder.move, { name: props.name }))
+
+	const isLast = computed(() => props.place + 1 >= props.count)
+</script>
+
+<template>
+	<UIButton
+		aria-haspopup="menu"
+		border="none"
+		data-grip
+		variant="ghost"
+		bind:label="label.value"
+		bind:popovertarget="menuId"
+		bind:tooltip="props.reason"
+		bind:unavailable="Boolean(props.unavailable || props.reason) || props.count < 2"
+	>
+		<Icon name="lucide:grip-vertical" />
+	</UIButton>
+	<UIMenu
+		bind:id="menuId"
+		bind:label="label.value"
+	>
+		<snippet name="default">
+			<UIMenuItem
+				bind:disabled="props.place === 0"
+				on:click="() => emit('move', 0)"
+			>
+				<Icon name="lucide:arrow-up-to-line" />
+				{props.first ? fill(messages.reorder.useAs, { role: props.first.toLowerCase() }) : messages.reorder.toFirst}
+			</UIMenuItem>
+			<UIMenuItem
+				bind:disabled="props.place === 0"
+				on:click="() => emit('move', props.place - 1)"
+			>
+				<Icon name="lucide:arrow-up" />
+				{messages.reorder.up}
+			</UIMenuItem>
+			<UIMenuItem
+				bind:disabled="isLast.value"
+				on:click="() => emit('move', props.place + 1)"
+			>
+				<Icon name="lucide:arrow-down" />
+				{messages.reorder.down}
+			</UIMenuItem>
+		</snippet>
+	</UIMenu>
+</template>

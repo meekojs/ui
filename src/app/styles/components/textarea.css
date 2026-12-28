@@ -1,0 +1,21 @@
+/* An input with more lines: with only one, it measures the same. */
+@layer ui.components {
+	.ui-textarea {
+		/* With more lines, as much air above the text as beside it. */
+		--_air: calc(min(var(--rows) - 1, 1) * var(--spacing));
+		--_one-line: calc(var(--size-control) + 2 * var(--_air));
+
+		display: block;
+		padding-block: calc((var(--size-control) - 1lh) / 2 - 1px + var(--_air));
+		height: auto;
+		min-height: calc(var(--_one-line) + (var(--rows) - 1) * 1lh);
+		max-height: calc(var(--_one-line) + (max(var(--rows), var(--max-rows)) - 1) * 1lh);
+		resize: vertical;
+
+		/* It grows by itself; a browser that does not know how leaves it to the hand. */
+		@supports (field-sizing: content) {
+			field-sizing: content;
+			resize: none;
+		}
+	}
+}
