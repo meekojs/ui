@@ -9,7 +9,6 @@
 @layer ui.components {
 	.ui-popover {
 		position-anchor: auto;
-		position-try-fallbacks: flip-block, flip-inline;
 		translate: var(--popover-from, 0 calc(var(--ui-space-1) * -1));
 		opacity: var(--ui-opacity-hidden);
 		box-sizing: border-box;
@@ -26,6 +25,16 @@
 			translate: 0;
 			opacity: var(--ui-opacity-visible);
 		}
+	}
+
+	/*
+	 * What depends on the trigger is not in a content that is closed while the page loads: with `position-try-fallbacks`
+	 * or `anchor-size()`, WebKit paints nothing until all the JavaScript is there. Once it is, every content has it: one
+	 * that goes away would change places without it.
+	 */
+	.ui-popover:is([open], :popover-open, :open),
+	:where([data-meeko-hydrated]) .ui-popover {
+		position-try-fallbacks: flip-block, flip-inline;
 	}
 
 	/*
@@ -90,8 +99,9 @@
 		font-size: var(--ui-font-size-sm);
 		line-height: var(--ui-line-height-snug);
 	}
-	/* At least as wide as its trigger; a menu keeps its own minimum. */
-	.ui-popover--match-width:not(.ui-popover--role-menu) {
+	/* At least as wide as its trigger; a menu keeps its own minimum. Not in one that is closed while the page loads: see above. */
+	.ui-popover--match-width:not(.ui-popover--role-menu):is([open], :popover-open, :open),
+	:where([data-meeko-hydrated]) .ui-popover--match-width:not(.ui-popover--role-menu) {
 		min-width: anchor-size(width);
 	}
 

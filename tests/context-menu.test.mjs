@@ -35,7 +35,7 @@ test('UIContextMenu renders the zone and the list of UIMenu, closed, with a poin
 	assert.equal(attribute(menu, 'aria-labelledby'), undefined, 'the point has no name to lend')
 	// It tries the opposite corner too, and does not catch the pointer while it leaves.
 	assert.ok(attribute(menu, 'class').split(' ').includes('ui-context-menu__menu'))
-	assert.match(styleOf(rules, '.ui-context-menu__menu')['position-try-fallbacks'], /flip-block flip-inline$/)
+	assert.match(styleOf(rules, '.ui-context-menu__menu:is([open], :popover-open, :open)')['position-try-fallbacks'], /flip-block flip-inline$/)
 	assert.equal(styleOf(rules, '.ui-context-menu__menu:not(:is([open], :popover-open, :open))')['pointer-events'], 'none')
 	const point = tags(html, /data-menu=/)[0]
 	assert.match(point, /^<span/)

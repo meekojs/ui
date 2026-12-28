@@ -53,7 +53,7 @@ test('SSR: the trigger is a button with the combobox pattern, and a closed list 
 	assert.equal(attribute(trigger, 'popovertarget'), attribute(popover, 'id'), 'the declarative popover')
 	for (const name of ['ui-popover', 'ui-popover--match-width', 'ui-popover--placement-bottom-start']) assert.ok(classes(popover).includes(name), name)
 	const sheet = await sheetRules('components/public/Popover/style.css')
-	assert.equal(styleOf(sheet, '.ui-popover--match-width:not(.ui-popover--role-menu)')['min-width'], 'anchor-size(width)', 'at least as wide as its trigger')
+	assert.equal(styleOf(sheet, '.ui-popover--match-width:not(.ui-popover--role-menu):is([open], :popover-open, :open)')['min-width'], 'anchor-size(width)', 'at least as wide as its trigger')
 	assert.equal(styleOf(sheet, '.ui-popover--placement-bottom-start')['position-area'], 'bottom span-right', 'bottom-start by default')
 	assert.ok(
 		sheet.some((rule) => rule.selector === '.ui-popover' && rule.media === '(prefers-reduced-motion: reduce)' && rule.declarations.transition === 'none'),
