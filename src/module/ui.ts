@@ -11,7 +11,7 @@ import type { UIOptions } from './options'
 import { normalizeDefaults } from './defaults'
 import { resolveFonts } from './fonts'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
-import { distDir, hasSource, indexComponentNames, realFile, sourceDir } from './paths'
+import { distDir, hasSource, realFile, sourceDir } from './paths'
 import { hasTailwind, importsTailwind, tailwindPlugins } from './tailwind'
 import { type ModuleGraph, type UsedFiles, usedFiles, usedSheets } from './used-styles'
 
@@ -55,11 +55,9 @@ export default defineMeekoModule<UIOptions>({
 				}),
 			})
 		}
-		const componentsDir = new URL('components/public', app)
-		meeko.addComponentsDir(componentsDir, {
+		meeko.addComponentsDir(new URL('components/public', app), {
 			prefix: 'UI',
 			exclude: ['**/internal/**'],
-			rename: indexComponentNames(componentsDir, 'UI'),
 			generateTypesInDev: useSource,
 		})
 
