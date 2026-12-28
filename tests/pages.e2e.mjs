@@ -198,3 +198,45 @@ describe('what opens', () => {
 		assert.deepEqual(problems, [])
 	})
 })
+
+describe('what has nothing', () => {
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })))
+	after(() => context.close())
+
+	test('its parts stay together, in the middle, in a box that is taller than them', async () => {
+		const { page } = await open(context, '/empty')
+
+		const space = await page.evaluate(() => {
+			const empty = document.querySelector('main .ui-empty:has(> .ui-empty-icon):has(> .ui-empty-actions)')
+			const box = document.createElement('div')
+			box.style.cssText = 'display: grid; height: 600px'
+			empty.before(box)
+			box.append(empty)
+			const outer = box.getBoundingClientRect()
+			// What is seen, not the rows of the grid: stretched, they still touch each other.
+			const [icon, title, description, action] = ['svg', '.ui-empty-title', '.ui-empty-title + p', '.ui-empty-actions > *'].map((part) => empty.querySelector(part).getBoundingClientRect())
+			return {
+				above: Math.round(icon.top - outer.top),
+				below: Math.round(outer.bottom - action.bottom),
+				between: [title.top - icon.bottom, description.top - title.bottom, action.top - description.bottom].map(Math.round),
+			}
+		})
+
+		assert.deepEqual(space.between, [12, 4, 12])
+		assert.ok(Math.abs(space.above - space.below) <= 1, `${space.above}px above and ${space.below}px below`)
+	})
+
+	test('a title without spaces does not go out of it', async () => {
+		const { page } = await open(context, '/empty')
+
+		const outside = await page.evaluate(() => {
+			const title = document.querySelector('main .ui-empty-title')
+			title.textContent = '3a49949cd539a3cebf138cbaafd3e36e3a49949cd539a3cebf138cbaafd3e36e.jpg'
+			const empty = title.closest('.ui-empty')
+			return Math.round(title.getBoundingClientRect().right - empty.getBoundingClientRect().right)
+		})
+
+		assert.ok(outside <= 0, `${outside}px outside`)
+	})
+})
