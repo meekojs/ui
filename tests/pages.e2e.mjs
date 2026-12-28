@@ -13,10 +13,10 @@ const PAGES_AT_ONCE = 8
 
 /**
  * What a browser says that is not of the package: the empty icon that Meeko writes in each page, which its own policy
- * blocks (https://github.com/meekojs/meeko/issues/983), a key
- * of the viewport that Safari does not know, and a header that is repeated for old browsers.
+ * blocks (https://github.com/meekojs/meeko/issues/983), a key of the viewport that Safari does not know, a header that is
+ * repeated for old browsers, and that Firefox was asked for a size while the page was still arriving.
  */
-const KNOWN = /FaviconLoader|'data:,'|"interactive-widget" not recognized|Ignoring ‘x-frame-options’/
+const KNOWN = /FaviconLoader|'data:,'|"interactive-widget" not recognized|Ignoring ‘x-frame-options’|Layout was forced before the page was fully loaded/
 
 /** Each page, with an example of those that have a parameter. */
 const examples = { '/demo/dashboard/clients/[id]': '1', '/demo/dashboard/orders/[id]': '1036', '/demo/dashboard/products/[id]': 'chair' }
@@ -59,14 +59,20 @@ after(async () => {
 })
 
 /** A page that keeps what goes wrong in it. */
-async function open(context, route, waitUntil = 'networkidle') {
+async function open(context, route) {
 	const page = await context.newPage()
 	const problems = []
 	page.on('pageerror', (error) => problems.push(String(error)))
 	page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !KNOWN.test(message.text()) && problems.push(message.text()))
 	page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
+	// With the machine busy, WebKit sometimes leaves a page without even asking for it, and the server answers meanwhile:
+	// only then it is asked again. A page that arrived and does not finish is still a failure.
+	await page.goto(origin + route, { timeout: 15_000 }).catch((error) => {
+		if (page.url() !== 'about:blank') throw error
+		return page.goto(origin + route)
+	})
 	// A key that is pressed before the page has its JavaScript is lost.
-	await page.goto(origin + route, { waitUntil })
+	await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
 	return { page, problems }
 }
 
@@ -78,7 +84,7 @@ for (const [device, viewport] of Object.entries({ desktop: { height: 900, width:
 		await Promise.all(
 			Array.from({ length: PAGES_AT_ONCE }, async () => {
 				for (let route = queue.shift(); route; route = queue.shift()) {
-					const { page, problems } = await open(context, route, 'load')
+					const { page, problems } = await open(context, route)
 					await page.waitForTimeout(150)
 					const [overflow, bare] = await page.evaluate((names) => {
 						const known = new Set(names)
@@ -114,7 +120,8 @@ describe('what opens', () => {
 		const opener = page.locator('main .ui-section button').first()
 
 		await opener.click()
-		await page.locator('dialog[open]').waitFor()
+		// Until its code arrives there is another one, with a spinner.
+		await page.getByRole('dialog', { name: 'Nuevo contacto' }).waitFor()
 		await page.keyboard.press('Escape')
 		await page.locator('dialog[open]').waitFor({ state: 'detached' })
 
@@ -136,6 +143,41 @@ describe('what opens', () => {
 
 		assert.notEqual(await select.innerText(), old)
 		assert.deepEqual(problems, [])
+	})
+
+	test('a select, where what is chosen before the browser says that it is open closes it too', async () => {
+		const { page } = await open(context, '/select')
+		const select = page.locator('main [role="combobox"]').first()
+
+		await select.evaluate((button) => {
+			button.click()
+			document.getElementById(button.getAttribute('aria-controls')).querySelector('[role="option"]:not([aria-selected="true"])').click()
+		})
+
+		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached', timeout: 5000 })
+	})
+
+	test('a select, which stays open if it was opened before the page had its JavaScript', async () => {
+		const page = await context.newPage()
+		let load
+		const isLoaded = new Promise((done) => (load = done))
+		await page.route(/\.js$/, async (request) => {
+			await isLoaded
+			await request.continue()
+		})
+		await page.goto(`${origin}/select`, { waitUntil: 'commit' })
+		const select = page.locator('main [role="combobox"]').first()
+		const old = await select.innerText()
+
+		await select.click()
+		await page.locator('[role="listbox"]:visible').waitFor()
+		load()
+		await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+		await page.locator('main [role="combobox"][aria-expanded="true"]').waitFor()
+		await page.locator('[role="option"][aria-selected="false"]:visible').first().click()
+		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached' })
+
+		assert.notEqual(await select.innerText(), old)
 	})
 
 	test('the search of pages, with Ctrl K, which goes to one', async () => {

@@ -60,6 +60,8 @@ export const usePopoverPlace = (popover: ReadonlySignal<HTMLElement | null>, fin
 			else following?.abort()
 		}
 
+		// Its button can open it before the JavaScript loads.
+		start()
 		element.addEventListener('beforetoggle', beforeToggle)
 		return () => {
 			element.removeEventListener('beforetoggle', beforeToggle)

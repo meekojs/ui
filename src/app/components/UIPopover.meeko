@@ -54,9 +54,24 @@
 
 	usePopoverPlace(popover, findAnchor, () => ({ align, side }))
 
+	/** What the browser is doing, until `toggle` says that it is done: `:popover-open` still says what it was. */
+	let isShowing: boolean | undefined
+
+	let isFirst = true
+
 	effect(() => {
 		const element = popover.value
-		if (!element || element.matches(':popover-open') === open.value) return
+		if (!element) return
+		const isShown = isShowing ?? element.matches(':popover-open')
+		const isEarly = isFirst && isShown
+		isFirst = false
+		if (isShown === open.value) return
+		// Its button opened it before the JavaScript loaded.
+		if (isEarly) {
+			emit('opening')
+			open.value = true
+			return
+		}
 		if (!open.value) return element.hidePopover()
 		// Opened from code there is no button to be next to, unless it is said.
 		const source = findButton()
@@ -66,10 +81,16 @@
 	// The place is chosen on opening, and kept. In a dialog that is still coming in, the button is not in its place yet: it
 	// would follow it, and stay where it only fitted on the way.
 	const beforeToggle = async (event: ToggleEvent) => {
-		if (event.newState !== 'open') return
+		const isOpening = event.newState === 'open'
 		const dialog = popover.value?.closest('dialog')
-		const moves = dialog?.getAnimations() ?? []
-		if (moves.length === 0) return emit('opening')
+		const moves = isOpening ? (dialog?.getAnimations() ?? []) : []
+		if (moves.length === 0) {
+			// Now, and not in `toggle`, which comes later: what is chosen in between would find it closed, and leave it open.
+			isShowing = isOpening
+			if (isOpening) emit('opening')
+			open.value = isOpening
+			return
+		}
 		event.preventDefault()
 		open.value = false
 		await Promise.allSettled(moves.map(({ finished }) => finished))
@@ -77,6 +98,7 @@
 	}
 
 	const toggle = (event: ToggleEvent) => {
+		isShowing = undefined
 		open.value = event.newState === 'open'
 		// The browser gives the focus back to the button, but not in a popover inside another one: there it is lost.
 		if (open.value || !popover.value?.parentElement?.closest(':popover-open')) return
