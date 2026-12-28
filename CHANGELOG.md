@@ -4,6 +4,8 @@
 
 - **`UIEmpty` ya no separa sus partes en una caja alta:** el icono, el texto y las acciones quedan juntos, en el centro ([meekojs/meeko#1013](https://github.com/meekojs/meeko/issues/1013)).
 - **Un título sin espacios ya no se sale de `UIEmpty`,** como el nombre de un archivo en un teléfono ([meekojs/meeko#1069](https://github.com/meekojs/meeko/issues/1069)).
+- **`UINavTabs` marca la pestaña del filtro abierto** y no la de «Todos», cuando las dos son la misma página con y sin `?estado=…` ([meekojs/meeko#1137](https://github.com/meekojs/meeko/issues/1137)).
+- **`UIButton` respeta `aria-label`,** para un botón con texto cuyo nombre necesita más: «Editar Casa matriz». Antes se perdía sin avisar ([meekojs/meeko#736](https://github.com/meekojs/meeko/issues/736)).
 
 ## 5.1.0 — 2026-12-28
 
