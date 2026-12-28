@@ -12,7 +12,7 @@ import { createFixture } from '../scripts/test-support/fixture.ts'
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 
 /** A class that only the sheet of each component has. */
-const sheetClass = { Carousel: '.ui-carousel__track', Badge: '.ui-badge__dot', Button: '.ui-button--icon', Calendar: '.ui-calendar__day', InputOTP: '.ui-input-otp__caret', Progress: '.ui-progress__indicator', Skeleton: '.ui-skeleton__row', Resizable: '.ui-resizable__handle' }
+const sheetClass = { Carousel: '.ui-carousel__viewport', Badge: '.ui-badge__dot', Button: '.ui-button--icon', Calendar: '.ui-calendar__day', InputOTP: '.ui-input-otp__caret', Progress: '.ui-progress__indicator', Skeleton: '.ui-skeleton__row', Resizable: '.ui-resizable__handle' }
 
 /** What a published component ships beside its source. */
 const declaration = "import type { ComponentModule } from '@meekojs/meeko'\ndeclare const component: ComponentModule<{}>\nexport = component\n"
@@ -57,6 +57,8 @@ for (const { title, template, expected, linked } of [
 	// The page and the plugin of the modals import the registry by two paths of the same file, as in Windows with `\\` and `/`.
 	{ title: 'ends if the page of a project opened through a link also loads a component by name', template: '<UIButton on:click="() => resolveComponent(\'UISkeleton\')">Ok</UIButton>', expected: ['Button', 'Skeleton'], linked: true },
 	{ title: 'keeps the sheet of a component that only another one imports', template: "<UINavigationTabs label=\"Secciones\" bind:items=\"[{ label: 'A', href: '#a', badge: '1' }]\" />", expected: ['Badge'] },
+	// `meeko build` sends every component to the browser, because any of them may be the one: each one needs its styles.
+	{ title: 'keeps every sheet if the name of a component is only in the data', template: '<UIButton on:click="async () => resolveComponent((await (await fetch(\'/block.json\')).json()).name)">Ok</UIButton>', expected: Object.keys(sheetClass) },
 ]) {
 	test(`the browser build ${title}`, async (context) => {
 		const { css } = await builtAssets(context, { 'app/pages/index.meeko': `<template>${template}</template>` }, { linked })
@@ -121,14 +123,14 @@ export default defineMeekoModule({ meta: { name: 'kit' }, setup: (_options, meek
 // Rolldown answers `load` before it resolves the imports of a module, unless it is asked to wait: since 1.4 the
 // list arrives empty, and without this every component looked unused.
 for (const { title, resolves, kept } of [
-	{ title: 'waits for the imports of each module', resolves: true, kept: ['app/components/public/Skeleton/Index'] },
+	{ title: 'waits for the imports of each module', resolves: true, kept: ['app/components/public/Skeleton/Index', 'app/components/public/Carousel/Index'] },
 	{ title: 'keeps the whole sheet if the bundler does not tell what the registry imports', resolves: false, kept: undefined },
 ]) {
 	test(`the search of the components in use ${title}`, async (context) => {
 		const { root } = await createFixture(context, join(packageRoot, '.meeko', 'tests'), 'used-graph-', {
 			files: {
 				'.meeko/components.ts': '"UISkeleton": () => import("../ui/app/components/public/Skeleton/Index.meeko"),\n"UICarousel": () => import("../ui/app/components/public/Carousel/Index.meeko"),\n',
-				'entry.ts': 'UISkeleton',
+				'entry.ts': '',
 				'ui/app/components/public/Skeleton/Index.meeko': '',
 				'ui/app/components/public/Carousel/Index.meeko': '',
 			},
@@ -138,7 +140,7 @@ for (const { title, resolves, kept } of [
 		const graph = {
 			load: async ({ id, resolveDependencies }) => ({ code: '', importedIds: [], dynamicallyImportedIds: resolves && resolveDependencies && id === file('.meeko/components.ts') ? components : [] }),
 		}
-		const used = await usedFiles(graph, { root, entries: [file('entry.ts')], registry: join(root, '.meeko/components.ts'), packageFolders: [file('ui/')], warn() {} })
+		const used = await usedFiles(graph, { entries: [file('entry.ts')], registry: join(root, '.meeko/components.ts'), packageFolders: [file('ui/')] })
 		assert.deepEqual(used && [...used], kept, 'without the imports of the registry nothing is known')
 	})
 }

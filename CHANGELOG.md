@@ -5,6 +5,7 @@
 **Cambios que rompen.** La guía para actualizar está en [Migrar a la 4.0](https://github.com/meekojs/ui/blob/main/MIGRATION.md).
 
 - **`UIMarkdownEditor` ya no está en el paquete: vive en [`@meekojs/editor`](https://github.com/meekojs/editor)** ([#1046](https://github.com/meekojs/meeko/issues/1046)). Se retiran `@meekojs/ui/editor` y `@meekojs/ui/editor/module`, `ui.messages.<idioma>.markdownEditor`, `ui.defaults.markdownEditor` y las 9 dependencias opcionales de Crepe y CodeMirror. Una app sin el editor no cambia nada.
+- **Un componente que se abre con `resolveComponent(nombre)` conserva sus estilos en el build aunque su nombre sólo esté en los datos** ([#1087](https://github.com/meekojs/meeko/issues/1087)). Llegaba al navegador sin su hoja. Qué componentes se usan lo decide ahora sólo Meeko, desde la 2.12.1; con uno anterior, la hoja lleva los estilos de todos.
 
 ## 3.2.1 — 2026-12-27
 

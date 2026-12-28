@@ -11,7 +11,7 @@ import type { UIOptions } from './options'
 import { normalizeDefaults } from './defaults'
 import { resolveFonts } from './fonts'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
-import { distDir, hasSource, indexComponentNames, realFile, sourceDir } from './paths'
+import { distDir, hasSource, realFile, sourceDir } from './paths'
 import { hasTailwind, importsTailwind, tailwindPlugins } from './tailwind'
 import { type ModuleGraph, type UsedFiles, usedFiles, usedSheets } from './used-styles'
 
@@ -55,11 +55,9 @@ export default defineMeekoModule<UIOptions>({
 				}),
 			})
 		}
-		const componentsDir = new URL('components/public', app)
-		meeko.addComponentsDir(componentsDir, {
+		meeko.addComponentsDir(new URL('components/public', app), {
 			prefix: 'UI',
 			exclude: ['**/internal/**'],
-			rename: indexComponentNames(componentsDir, 'UI'),
 			generateTypesInDev: useSource,
 		})
 
@@ -98,8 +96,8 @@ export default defineMeekoModule<UIOptions>({
 				},
 			})
 		const components = join(meeko.rootDir, '.meeko', 'generated', 'components.ts')
-		// component-sheets.css has the sheet of every component. The browser build knows which ones the app reaches and takes
-		// the rest out; `meeko dev` keeps them all, so a new component does not recompile the sheet.
+		// component-sheets.css has the sheet of every component. The browser build takes out those of the components that
+		// do not reach it; `meeko dev` keeps them all, so a new component does not recompile the sheet.
 		let entries: readonly string[] = []
 		let used: Promise<UsedFiles | undefined> | undefined
 		if (!meeko.dev)
@@ -117,7 +115,7 @@ export default defineMeekoModule<UIOptions>({
 						const file = id.replace(/[?#].*$/, '')
 						if (!entries.length || !isStylesheet(file, 'component-sheets.css')) return
 						const packageFolders = [fileURLToPath(sourceDir), fileURLToPath(distDir)]
-						used ??= usedFiles(this, { root: meeko.rootDir, entries, registry: components, packageFolders, warn: (message) => meeko.warn(message) })
+						used ??= usedFiles(this, { entries, registry: components, packageFolders })
 						const files = await used
 						if (files) return { code: usedSheets(code, files), map: null }
 					},
