@@ -64,8 +64,9 @@ jobs:
           path: ${{ runner.temp }}/core
       - name: Instalar el paquete con ese núcleo
         run: |
-          bun install --frozen-lockfile
-          bun add --dev "@meekojs/meeko@file:$(ls "$RUNNER_TEMP"/core/*.tgz)"
+          # Para todo el workspace: con dos copias del núcleo, los tipos del playground no casan con los del paquete.
+          npm pkg set "overrides.@meekojs/meeko=file:$(ls "$RUNNER_TEMP"/core/*.tgz)"
+          bun install --no-frozen-lockfile
           bun run build
       - name: Comprobar los tipos y las pruebas unitarias
         run: |
