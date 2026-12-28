@@ -23,15 +23,22 @@
 		--_fallback-width: 0;
 		--_gap: 0.5rem;
 
-		/* Chromium only tries the first five. */
+		margin: 0.5rem var(--_edge);
+		inset: auto;
+	}
+
+	/*
+	 * Not in one that is closed while the page loads: with it, Safari paints nothing until all the JavaScript is there.
+	 * Later it is always there, or one that goes away would change places. Chromium only tries the first five.
+	 */
+	.ui-popover:popover-open,
+	:where([data-meeko-hydrated]) .ui-popover {
 		position-try-fallbacks:
 			flip-block,
 			flip-inline,
 			flip-block flip-inline,
 			--popover-below,
 			--popover-above;
-		margin: 0.5rem var(--_edge);
-		inset: auto;
 	}
 
 	.ui-popover-center {
