@@ -1,0 +1,34 @@
+<script lang="ts">
+	// A page of an example in a frame. A layout looks at the width of the screen, and in a frame it is really that one.
+	const {
+		phone = false,
+		src,
+		title,
+	} = defineProps<{
+		/** As wide as a phone. */
+		phone?: boolean
+		src: string
+		title: string
+	}>()
+</script>
+
+<template>
+	<div
+		class="lab-demo"
+		bind:data-phone="phone ? '' : undefined"
+	>
+		<iframe
+			loading="lazy"
+			bind:src="src"
+			bind:title="title"
+		/>
+		<UIButton
+			rel="noopener"
+			target="_blank"
+			bind:href="src"
+		>
+			<UIIcon name="lucide:external-link" />
+			Abrir en otra pestaña
+		</UIButton>
+	</div>
+</template>

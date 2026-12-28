@@ -1,0 +1,136 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIApp' }
+
+	export const app = await readLabFile('app/app.meeko')
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	const confirm = useConfirm()
+
+	const { open } = useModal()
+
+	const removeDraft = async () => {
+		const isRemoved = await confirm({ confirmLabel: 'Eliminar', danger: true, description: 'No se puede deshacer.', title: '¿Eliminar el borrador?' })
+		if (isRemoved) add({ status: 'success', title: 'Borrador eliminado' })
+	}
+
+	const create = async () => {
+		const saved = await open<LabContact>('LabContactModal', {})
+		if (saved) add({ status: 'success', title: `${saved.name} está en tus contactos` })
+	}
+
+	const code = `const { add } = useToast()
+
+const confirm = useConfirm()
+
+const remove = async () => {
+	if (!(await confirm({ confirmLabel: 'Eliminar', danger: true, title: '¿Eliminar el borrador?' }))) return
+	await api.drafts.remove(id)
+	add({ status: 'success', title: 'Borrador eliminado' })
+}`
+</script>
+
+<template>
+	<UISection
+		id="como-se-pone"
+		description="Una sola vez, alrededor de todo. Así vale para todos los layouts, y un aviso sigue ahí al cambiar de página."
+		title="Cómo se pone"
+	>
+		<UICodeBlock
+			bind:code="app.code"
+			bind:title="app.file"
+		/>
+	</UISection>
+
+	<UISection
+		id="avisos"
+		description="Lo que acaba de pasar. Con un modal abierto salen dentro de él, porque lo demás no se puede tocar."
+		title="Avisos"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => add({ status: 'success', title: 'Ajustes guardados' })">Guardar</UIButton>
+			<UIButton on:click="() => add({ action: { label: 'Deshacer', run: () => add({ title: 'Proyecto recuperado' }) }, title: 'Proyecto archivado' })">Archivar</UIButton>
+			<UIButton
+				border="none"
+				href="/use-toast"
+				variant="ghost"
+			>
+				Ver useToast
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="preguntas"
+		description="Antes de algo que no se puede deshacer."
+		title="Preguntas"
+	>
+		<div class="lab-row">
+			<UIButton on:click="removeDraft">Eliminar el borrador</UIButton>
+			<UIButton
+				border="none"
+				href="/use-confirm"
+				variant="ghost"
+			>
+				Ver useConfirm
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="modales"
+		description="Se abren desde el código y devuelven su respuesta: aquí, el contacto que guardas."
+		title="Modales"
+	>
+		<div class="lab-row">
+			<UIButton on:click="create">Nuevo contacto</UIButton>
+			<UIButton
+				border="none"
+				href="/use-modal"
+				variant="ghost"
+			>
+				Ver useModal
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="textos-de-los-iconos"
+		description="El nombre de cada botón que solo tiene un icono, al parar el ratón o llegar con Tab."
+		title="Textos de los iconos"
+	>
+		<div class="lab-row">
+			<UIButton label="Editar"><UIIcon name="lucide:pencil" /></UIButton>
+			<UIButton label="Duplicar"><UIIcon name="lucide:copy" /></UIButton>
+			<UIButton label="Compartir"><UIIcon name="lucide:share-2" /></UIButton>
+			<UIButton
+				border="none"
+				href="/tooltip"
+				variant="ghost"
+			>
+				Ver UITooltip
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="saltar-al-contenido"
+		description="Recarga la página y pulsa Tab: lo primero que sale es un enlace que se salta el menú y lleva a la UIPage. En otro idioma, su texto va en skipLabel."
+		title="Saltar al contenido"
+	/>
+
+	<UISection
+		id="desde-una-pagina"
+		description="Sin nada en la plantilla. Si falta UIApp, la consola lo dice en cuanto se usa uno de ellos."
+		title="Desde una página"
+	>
+		<UICodeBlock
+			title="app/pages/drafts.meeko"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

@@ -1,0 +1,83 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useLocalZone' }
+</script>
+
+<script lang="ts">
+	const zone = useLocalZone()
+
+	const at = (time: string, timeZone: string) => new Intl.DateTimeFormat('es', { day: 'numeric', hour: '2-digit', hourCycle: 'h23', minute: '2-digit', month: 'short', timeZone }).format(new Date(time))
+
+	const orders = [
+		{ id: '1042', client: 'Ana Rojas', time: '2026-12-28T15:30:00Z' },
+		{ id: '1041', client: 'Luis Medina', time: '2026-12-28T02:15:00Z' },
+		{ id: '1040', client: 'Marta Vidal', time: '2026-12-27T23:50:00Z' },
+	]
+
+	const TIME = '2026-12-28T02:15:00Z'
+
+	const places = computed(() => [
+		{ key: 'here', label: 'Donde estás', value: at(TIME, zone.value) },
+		{ key: 'server', label: 'En el servidor (UTC)', value: at(TIME, 'UTC') },
+		{ key: 'bolivia', label: 'En La Paz', value: at(TIME, 'America/La_Paz') },
+		{ key: 'spain', label: 'En Madrid', value: at(TIME, 'Europe/Madrid') },
+	])
+
+	const code = `const zone = useLocalZone()
+
+const time = computed(() =>
+	new Intl.DateTimeFormat('es', { timeStyle: 'short', timeZone: zone.value }).format(new Date(order.time)),
+)`
+</script>
+
+<template>
+	<UISection
+		id="en-una-lista"
+		title="En una lista"
+		bind:description="`Las horas se guardan en UTC y se ven en la tuya. Tu zona es ${zone.value}.`"
+	>
+		<UIItemList
+			class="lab-form"
+			label="Pedidos"
+			rowKey="id"
+			bind:rows="orders"
+		>
+			<snippet
+				name="row"
+				params="order"
+			>
+				<UIItem
+					bind:description="`Pedido ${order.id}`"
+					bind:title="order.client"
+				>
+					<snippet name="meta">{at(order.time, zone.value)}</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+	</UISection>
+
+	<UISection
+		id="el-mismo-momento-en-otros-sitios"
+		description="También puede cambiar el día. Por eso no basta con sumar o restar horas."
+		title="El mismo momento en otros sitios"
+	>
+		<UIDescriptionList
+			class="lab-form"
+			divide
+			bind:items="places.value"
+		/>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="El servidor no sabe dónde estás: escribe la página con UTC y se corrige al cargar. Si leyera la zona del navegador desde el principio, los dos textos no serían iguales y la página fallaría."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useLocalZone"
+			bind:code="code"
+		/>
+		<p>No hace falta si la hora es de un sitio, como la de una tienda o la de una cita: usa siempre la zona de ese sitio.</p>
+	</UISection>
+</template>

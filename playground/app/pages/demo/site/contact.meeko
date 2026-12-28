@@ -1,0 +1,22 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Contacto' }
+</script>
+
+<script lang="ts">
+	const contact = [
+		{ copyable: true, key: 'mail', label: 'Correo', value: 'hola@example.com' },
+		{ key: 'place', label: 'Taller', value: 'Calle de la Madera, 12' },
+	]
+</script>
+
+<template>
+	<UIPage>
+		<UIPageHeader
+			description="Contestamos en el día."
+			title="Contacto"
+		/>
+		<UIDescriptionList bind:items="contact" />
+	</UIPage>
+</template>

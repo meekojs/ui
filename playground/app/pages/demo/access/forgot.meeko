@@ -1,0 +1,42 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Recuperar la contraseña' }
+</script>
+
+<script lang="ts">
+	const email = useState('access-email', () => '')
+
+	const form = useForm({
+		errorMessage: () => 'No se ha podido enviar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { email: email.value },
+		onSuccess: () => navigate('/demo/access/sent'),
+		schema: labSchema({ email: labText((written) => !written.includes('@') && 'Escribe tu correo.') }),
+		submit: async (values) => {
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+			email.value = values.email
+		},
+	})
+</script>
+
+<template>
+	<UIForm
+		description="Escribe tu correo y te enviamos un enlace para poner otra."
+		submitLabel="Enviar el enlace"
+		title="Recupera tu contraseña"
+		bind:form="form"
+		bind:headingLevel="1"
+	>
+		<UIInput
+			autocomplete="username"
+			label="Correo"
+			type="email"
+			bind:field="form.field('email')"
+		/>
+	</UIForm>
+	<p>
+		¿Ya la recuerdas?
+		<MeekoLink to="/demo/access">Entra</MeekoLink>
+	</p>
+</template>

@@ -1,0 +1,23 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Enlace caducado' }
+</script>
+
+<template>
+	<UICard
+		border="all"
+		description="Cada enlace vale durante una hora, y una sola vez. Pide otro y usa el último que te llegue."
+		title="Este enlace ya no sirve"
+		bind:headingLevel="1"
+	>
+		<snippet name="footer">
+			<UIButton
+				variant="inverted"
+				bind:href="href('/demo/access/forgot')"
+			>
+				Pedir otro enlace
+			</UIButton>
+		</snippet>
+	</UICard>
+</template>

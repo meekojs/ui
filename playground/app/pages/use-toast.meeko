@@ -1,0 +1,218 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useToast' }
+</script>
+
+<script lang="ts">
+	const { add, remove } = useToast()
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const projects = signal(['Tienda', 'Blog', 'Panel'])
+
+	const archive = (name: string) => {
+		const before = projects.value
+		projects.value = before.filter((project) => project !== name)
+		add({ action: { label: 'Deshacer', run: () => (projects.value = before) }, title: `${name} archivado` })
+	}
+
+	const isSaving = signal(false)
+
+	const isUploading = signal(false)
+
+	const save = async () => {
+		isSaving.value = true
+		await wait(1000)
+		isSaving.value = false
+		add({ status: 'success', title: 'Guardado' })
+	}
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { areas: [], name: '', notify: false, plan: '' },
+		onSuccess: (_, { fields }) => add({ status: 'success', title: `${fields.name.value} creado` }),
+		schema: projectSchema,
+		submit: () => wait(1000),
+	})
+
+	let count = 0
+
+	const addAnother = () => add({ title: `Aviso ${++count}` })
+
+	const code = `const { add, remove } = useToast()
+
+add({ status: 'success', title: 'Guardado' })
+
+// Con una acción. Dura 10 segundos, y con duration, lo que digas.
+add({
+	action: { label: 'Deshacer', run: restore },
+	title: 'Proyecto archivado',
+})
+
+// Uno que quitas tú cuando termina.
+const id = add({ duration: Infinity, title: 'Subiendo…' })
+await upload()
+remove(id)`
+
+	const upload = async () => {
+		isUploading.value = true
+		const id = add({ duration: Infinity, title: 'Subiendo…' })
+		await wait(2500)
+		remove(id)
+		isUploading.value = false
+		add({ status: 'success', title: 'Subido' })
+	}
+</script>
+
+<template>
+	<UISection
+		id="tipos"
+		description="Dura 5 segundos, o 10 si es un error o tiene una acción. No corre el tiempo con el ratón o el foco encima, ni en otra pestaña."
+		title="Tipos"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => add({ title: 'Enlace copiado' })">Aviso</UIButton>
+			<UIButton
+				bind:loading="isSaving.value"
+				on:click="save"
+			>
+				Guardar
+			</UIButton>
+			<UIButton on:click="() => add({ description: 'Inténtalo otra vez.', status: 'danger', title: 'No se ha podido guardar' })">Error</UIButton>
+			<UIButton on:click="() => add({ description: 'Lo verá todo el equipo en unos minutos.', status: 'success', title: 'Cambios publicados' })">
+				Con descripción
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-una-accion"
+		description="Mejor que preguntar antes: se hace al momento y se puede deshacer."
+		title="Con una acción"
+	>
+		<div class="lab-row">
+			<UIButton
+				each:of="projects.value"
+				each:as="project"
+				each:key="project"
+				on:click="() => archive(project)"
+			>
+				<UIIcon name="lucide:archive" />
+				Archivar {project}
+			</UIButton>
+			<p if="projects.value.length === 0">No queda ninguno.</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varios-largos-y-sin-tiempo"
+		description="Como mucho hay tres a la vez: el nuevo quita al más antiguo, menos a los que se quedan hasta que los cierras."
+		title="Varios, largos y sin tiempo"
+	>
+		<div class="lab-row">
+			<UIButton on:click="addAnother">Añadir otro</UIButton>
+			<UIButton
+				on:click="
+					() =>
+						add({
+							action: { label: 'Reintentar', run: () => add({ title: 'Reintentando…' }) },
+							description: 'El servidor no ha respondido a tiempo y dos de los doce archivos no se han llegado a analizar.',
+							status: 'danger',
+							title: 'El análisis de la tienda se ha quedado a medias',
+						})
+				"
+			>
+				Texto largo
+			</UIButton>
+			<UIButton on:click="() => add({ duration: Infinity, title: 'Hay una versión nueva' })">Hasta que lo cierres</UIButton>
+			<UIButton
+				bind:unavailable="isUploading.value"
+				on:click="upload"
+			>
+				Hasta que termine
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="desde-un-modal-o-un-panel"
+		description="Con el modal abierto también se puede pulsar. Si el modal se cierra, el aviso sigue en la página."
+		title="Desde un modal o un panel"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="share"
+			>
+				Compartir
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="create"
+			>
+				Nuevo proyecto
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="settings"
+			>
+				Ajustes
+			</UIButton>
+		</div>
+		<UIModal
+			id="share"
+			title="Compartir"
+			description="Quien tenga el enlace podrá verlo."
+		>
+			<snippet name="footer">
+				<UIButton on:click="() => add({ action: { label: 'Otra vez', run: () => add({ title: 'Enlace copiado otra vez' }) }, title: 'Enlace copiado' })">
+					<UIIcon name="lucide:copy" />
+					Copiar el enlace
+				</UIButton>
+			</snippet>
+		</UIModal>
+		<UIModal
+			id="create"
+			title="Nuevo proyecto"
+			submitLabel="Crear"
+			bind:form="form"
+		>
+			<snippet name="default">
+				<UIInput
+					label="Nombre"
+					required
+					bind:field="form.field('name')"
+				/>
+				<UISelect
+					label="Plan"
+					placeholder="Elige un plan"
+					required
+					bind:field="form.field('plan')"
+					bind:options="projectPlans"
+				/>
+			</snippet>
+		</UIModal>
+		<UIDrawer
+			id="settings"
+			title="Ajustes"
+		>
+			<snippet name="default">
+				<div class="lab-row">
+					<UIButton on:click="() => add({ status: 'success', title: 'Ajustes guardados' })">Guardar</UIButton>
+				</div>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Vale desde cualquier sitio, también fuera de un componente. Salen en UIApp, que va una sola vez, en app.meeko."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useToast"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

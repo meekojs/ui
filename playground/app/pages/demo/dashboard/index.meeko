@@ -1,0 +1,72 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Resumen' }
+
+	export const orders = sampleOrders.slice(0, 3)
+</script>
+
+<template>
+	<UIPage>
+		<UIPageHeader
+			description="Cómo va el mes."
+			title="Resumen"
+		>
+			<snippet name="actions">
+				<UIButton
+					variant="inverted"
+					bind:href="href('/demo/dashboard/orders/new')"
+				>
+					Nuevo pedido
+				</UIButton>
+			</snippet>
+		</UIPageHeader>
+		<div class="stats">
+			<UIStat
+				description="frente a noviembre"
+				label="Ventas"
+				bind:format="formatMoney"
+				bind:previous="121_000"
+				bind:value="128_400"
+			/>
+			<UIStat
+				description="frente a noviembre"
+				label="Pedidos"
+				bind:previous="430"
+				bind:value="412"
+			/>
+			<UIStat
+				description="frente a noviembre"
+				label="Clientes nuevos"
+				bind:previous="58"
+				bind:value="58"
+			/>
+		</div>
+		<UIItemList
+			rowKey="id"
+			title="Últimos pedidos"
+			bind:rows="orders"
+		>
+			<snippet
+				name="row"
+				params="order"
+			>
+				<UIItem
+					bind:description="order.client.name"
+					bind:href="href('/demo/dashboard/orders/[id]', { params: { id: order.id } })"
+					bind:title="`Pedido ${order.id}`"
+				>
+					<snippet name="meta">{formatMoney(orderTotal(order))}</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+	</UIPage>
+</template>
+
+<style scoped>
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 1rem;
+	}
+</style>

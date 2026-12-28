@@ -1,0 +1,71 @@
+<script lang="ts">
+	import type { UIFieldProps } from '@meekojs/ui/runtime'
+
+	import { toggleItem } from '@meekojs/ui/runtime'
+	// A control of the lab with nothing of its own: UIField around some buttons.
+	const { field, ...rest } = defineProps<
+		Omit<UIFieldProps, 'field' | 'group'> & {
+			/** A field of `useForm`: it brings the value and the error. Without it, use `model`. */
+			field?: FormField<readonly string[]>
+		}
+	>()
+
+	const model = defineModel<readonly string[]>({ default: [] })
+
+	const value = useFieldValue(() => field, model)
+
+	const days = [
+		{ label: 'Lunes', short: 'L', value: 'mon' },
+		{ label: 'Martes', short: 'M', value: 'tue' },
+		{ label: 'Miércoles', short: 'X', value: 'wed' },
+		{ label: 'Jueves', short: 'J', value: 'thu' },
+		{ label: 'Viernes', short: 'V', value: 'fri' },
+		{ label: 'Sábado', short: 'S', value: 'sat' },
+		{ label: 'Domingo', short: 'D', value: 'sun' },
+	]
+</script>
+
+<template>
+	<UIField
+		group
+		bind:field="field"
+		bind="rest"
+	>
+		<snippet name="aside">
+			<span class="ui-field-value">{value.value.length} de {days.length}</span>
+		</snippet>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				class="lab-days"
+				role="group"
+				bind:id="control.id"
+				bind:aria-describedby="control['aria-describedby']"
+				bind:aria-label="control['aria-label']"
+				bind:aria-labelledby="control['aria-labelledby']"
+			>
+				<UIButton
+					each:of="days"
+					each:as="day"
+					each:key="day.value"
+					bind:aria-pressed="value.value.includes(day.value) ? 'true' : 'false'"
+					bind:label="day.label"
+					bind:variant="value.value.includes(day.value) ? 'inverted' : 'default'"
+					on:click="() => (value.value = toggleItem(value.value, day.value))"
+				>
+					{day.short}
+				</UIButton>
+			</div>
+		</snippet>
+	</UIField>
+</template>
+
+<style scoped>
+	.lab-days {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+	}
+</style>

@@ -1,0 +1,74 @@
+<script lang="ts">
+	import type { UIFooterGroup, UILinkItem, UINavItem } from '@meekojs/ui/runtime'
+	// The bar with the links, the page, and a footer that is at the bottom however short the page is.
+	defineLayout({ pages: ['demo/site/**'] })
+
+	const items: UINavItem[] = [
+		{ label: 'Inicio', to: '/demo/site' },
+		{ label: 'Precios', to: '/demo/site/pricing' },
+		{ label: 'Contacto', to: '/demo/site/contact' },
+	]
+
+	const groups: UIFooterGroup[] = [
+		{ items, title: 'El taller' },
+		{ items: [{ href: 'mailto:hola@example.com', label: 'hola@example.com' }], title: 'Ayuda' },
+		{
+			items: [
+				{ label: 'Entrar', to: '/demo/access' },
+				{ label: 'Crear una cuenta', to: '/demo/access/register' },
+			],
+			title: 'Tu cuenta',
+		},
+	]
+
+	const links: UILinkItem[] = [
+		{ href: 'https://example.com/privacidad', label: 'Privacidad' },
+		{ href: 'https://example.com/condiciones', label: 'Condiciones' },
+	]
+</script>
+
+<template>
+	<div class="site">
+		<UINavbar
+			home="/demo/site"
+			title="Taller"
+			width="page"
+			bind:items="items"
+		>
+			<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+			<snippet name="actions">
+				<UIButton
+					variant="inverted"
+					bind:href="href('/demo/access')"
+				>
+					Entrar
+				</UIButton>
+			</snippet>
+			<snippet name="footer"><UITheme /></snippet>
+		</UINavbar>
+		<div class="site-page"><MeekoOutlet /></div>
+		<UIFooter
+			description="Muebles de madera, hechos por encargo."
+			home="/demo/site"
+			legal="© 2026 Taller"
+			title="Taller"
+			bind:groups="groups"
+			bind:links="links"
+		>
+			<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+			<snippet name="actions"><UITheme /></snippet>
+		</UIFooter>
+	</div>
+</template>
+
+<style scoped>
+	.site {
+		display: flex;
+		flex-direction: column;
+		min-height: 100svh;
+	}
+
+	.site-page {
+		flex: 1 0 auto;
+	}
+</style>

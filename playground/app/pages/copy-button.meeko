@@ -1,0 +1,267 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICopyButton' }
+</script>
+
+<script lang="ts">
+	import type { UITableColumn, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const LINK = 'https://example.com/pedidos/1042'
+
+	const variants: { title: string; variant: UIVariant }[] = [
+		{ title: 'Copiar enlace', variant: 'default' },
+		{ title: 'Copiar enlace', variant: 'page' },
+		{ title: 'Copiar enlace', variant: 'inverted' },
+		{ title: 'Copiar enlace', variant: 'ghost' },
+	]
+
+	const codes = [
+		{ id: 'summer', code: 'VERANO26', name: 'Verano' },
+		{ id: 'welcome', code: 'BIENVENIDA', name: 'Primera compra' },
+	]
+
+	const codeColumns: UITableColumn<(typeof codes)[number]>[] = [
+		{ key: 'name', label: 'Campaña', width: '9rem' },
+		{ key: 'code', label: 'Código', width: '10rem' },
+	]
+
+	const lastCopied = signal('')
+
+	const isFailing = signal(false)
+
+	/** As a browser that does not let the page copy, for the example. */
+	const breakClipboard = () => {
+		const { clipboard } = navigator
+		const original = clipboard.writeText.bind(clipboard)
+		clipboard.writeText = () => Promise.reject(new Error('Not allowed'))
+		isFailing.value = true
+		return () => {
+			clipboard.writeText = original
+			isFailing.value = false
+		}
+	}
+
+	let restore: (() => void) | undefined
+
+	const toggleFailure = () => {
+		if (restore) restore()
+		restore = restore ? undefined : breakClipboard()
+	}
+
+	onCleanup(() => restore?.())
+</script>
+
+<template>
+	<UISection
+		id="solo-el-icono"
+		description="Al copiar, el icono pasa dos segundos a un visto y el botón no cambia de tamaño. Su nombre sale al pasar por encima; con varios a la vista, di qué copia cada uno."
+		title="Solo el icono"
+	>
+		<div class="lab-row">
+			<UICopyButton bind:value="LINK" />
+			<UICopyButton
+				border="all"
+				label="Copiar el enlace del pedido"
+				variant="default"
+				bind:value="LINK"
+			/>
+			<UICopyButton
+				border="all"
+				label="Copiar en redondo"
+				rounded
+				variant="default"
+				bind:value="LINK"
+			/>
+			<UICopyButton
+				label="Copiar en pequeño"
+				size="sm"
+				bind:value="LINK"
+			/>
+			<UICopyButton
+				disabled
+				label="No se puede copiar"
+				bind:value="LINK"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-texto"
+		description="El texto se queda igual y solo cambia el icono, para que nada se mueva. Un lector de pantalla oye «Copiado»."
+		title="Con texto"
+	>
+		<div class="lab-row">
+			<UICopyButton
+				each:of="variants"
+				each:as="item"
+				each:key="item.variant"
+				bind:value="LINK"
+				bind:variant="item.variant"
+			>
+				{item.title}
+			</UICopyButton>
+			<UICopyButton
+				rounded
+				bind:value="LINK"
+			>
+				Copiar enlace
+			</UICopyButton>
+			<UICopyButton
+				disabled
+				bind:value="LINK"
+			>
+				Copiar enlace
+			</UICopyButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="si-falla"
+		description="El navegador solo deja copiar con HTTPS o en localhost. Si no puede, lo dice el icono."
+		title="Si falla"
+	>
+		<div class="lab-row">
+			<UICopyButton bind:value="LINK">Copiar enlace</UICopyButton>
+			<UIButton
+				bind:aria-pressed="isFailing.value ? 'true' : 'false'"
+				on:click="toggleFailure"
+			>
+				Simular que falla
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-campo"
+		description="Va al final, como cualquier acción de UIInput."
+		title="En un campo"
+	>
+		<div class="lab-form">
+			<UIInput
+				label="Enlace para compartir"
+				readonly
+				bind:modelValue="LINK"
+			>
+				<snippet name="action">
+					<UICopyButton
+						label="Copiar el enlace"
+						bind:value="LINK"
+					/>
+				</snippet>
+			</UIInput>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		description="Emite copy con lo que ha copiado."
+		title="En una tabla"
+	>
+		<UITable
+			label="Códigos de descuento"
+			rowKey="id"
+			bind:columns="codeColumns"
+			bind:rows="codes"
+		>
+			<snippet
+				name="rowEnd"
+				params="row"
+			>
+				<UICopyButton
+					bind:label="`Copiar ${row.code}`"
+					bind:value="row.code"
+					on:copy="(code) => (lastCopied.value = code)"
+				/>
+			</snippet>
+		</UITable>
+		<p>{lastCopied.value ? `Lo último copiado: ${lastCopied.value}.` : 'Todavía no has copiado ninguno.'}</p>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta en la que está."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<snippet name="actions"><UICopyButton bind:value="LINK" /></snippet>
+				<snippet name="default">
+					<div class="lab-row"><UICopyButton bind:value="LINK">Copiar enlace</UICopyButton></div>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="un-enlace"
+		description="Con href es también un enlace: al pulsarlo copia, con Ctrl se abre en otra pestaña y sin JavaScript lleva allí. El icono se puede cambiar."
+		title="Un enlace"
+	>
+		<div class="lab-row">
+			<UICopyButton
+				href="#un-enlace"
+				label="Copiar el enlace a «Un enlace»"
+				bind:value="() => new URL('#un-enlace', location.href).href"
+			>
+				<snippet name="icon"><UIIcon name="lucide:link" /></snippet>
+			</UICopyButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-un-modal"
+		description="Se queda abierto al copiar."
+		title="En un popover y un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="share-popover">
+				<UIIcon name="lucide:link" />
+				Compartir
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="key-modal"
+			>
+				Ver la clave
+			</UIButton>
+		</div>
+		<UIPopover id="share-popover">
+			<snippet name="default">
+				<div class="lab-row"><UICopyButton bind:value="LINK">Copiar enlace</UICopyButton></div>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="key-modal"
+			description="Guárdala ahora: no se vuelve a mostrar."
+			title="Tu clave de ejemplo"
+		>
+			<UIInput
+				label="Clave"
+				modelValue="clave-de-ejemplo-1042"
+				readonly
+			>
+				<snippet name="action">
+					<UICopyButton
+						label="Copiar la clave"
+						value="clave-de-ejemplo-1042"
+					/>
+				</snippet>
+			</UIInput>
+		</UIModal>
+	</UISection>
+</template>

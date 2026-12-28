@@ -1,0 +1,358 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICheckboxGroup' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const areas = [
+		{ label: 'Diseño', value: 'design' },
+		{ label: 'Desarrollo', value: 'code' },
+		{ label: 'Ventas', value: 'sales' },
+	] as const
+
+	const states = [
+		{ label: 'En curso', value: 'doing' },
+		{ disabled: true, label: 'En revisión', value: 'review' },
+		{ label: 'Terminado', value: 'done' },
+	] as const
+
+	const notices = [
+		{ description: 'Cuando alguien escribe tu nombre.', label: 'Menciones', value: 'mentions' },
+		{ description: 'Cuando algo pasa a ser tuyo o deja de serlo.', label: 'Tareas asignadas', value: 'tasks' },
+		{ description: 'Solo con el plan Equipo.', disabled: true, label: 'Resumen semanal', value: 'summary' },
+	] as const
+
+	const longOptions = [
+		{ label: 'Avisarme cuando alguien me mencione o me asigne algo', value: 'mentions' },
+		{
+			description: 'Puede ser mucho en un proyecto con muchas personas, y siempre se puede cambiar después.',
+			label: 'Avisarme de todo lo que pase en los proyectos en los que participo',
+			value: 'all',
+		},
+	]
+
+	const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((label, index) => ({ label, value: String(index + 1) }))
+
+	const shown = signal<readonly (typeof areas)[number]['value'][]>(['design'])
+
+	const shownText = computed(() =>
+		areas
+			.filter(({ value }) => shown.value.includes(value))
+			.map(({ label }) => label)
+			.join(', '),
+	)
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { areas: [] as readonly string[], name: '' },
+		schema: labSchema({
+			areas: labList((chosen) => chosen.length === 0 && 'Elige al menos un área.'),
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+	}
+
+	const pageForm = useForm(formOptions)
+
+	const modalForm = useForm(formOptions)
+
+	const serverForm = useForm({
+		action: '/api/projects',
+		errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { areas: [], name: '', notify: false, plan: '' },
+		schema: projectSchema,
+	})
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Para elegir varias entre pocas, con todas a la vista. Con más de seis o siete, mejor UISelect con multiple."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UICheckboxGroup
+				label="Sin elegir"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Con dos elegidas"
+				bind:modelValue="['design', 'sales']"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Obligatorio, con ayuda"
+				description="Se puede cambiar después."
+				required
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Con error"
+				error="Elige al menos un área."
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Elegida, con error"
+				error="Esa área ya está completa."
+				bind:modelValue="['sales']"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Con una opción deshabilitada"
+				bind:modelValue="['doing']"
+				bind:options="states"
+			/>
+			<UICheckboxGroup
+				label="Deshabilitado"
+				disabled
+				bind:modelValue="['code']"
+				bind:options="areas"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-una-para-todas"
+		description="Con allLabel sale una más, que las marca o las quita todas. Con solo algunas, tiene un guion. Lo deshabilitado se queda como está."
+		title="Con una para todas"
+	>
+		<div class="lab-grid">
+			<UICheckboxGroup
+				label="Áreas"
+				allLabel="Todas las áreas"
+				model="shown"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Con una que no se puede quitar"
+				allLabel="Todos los estados"
+				bind:modelValue="['review']"
+				bind:options="states"
+			/>
+			<UICheckboxGroup
+				label="Todas elegidas"
+				allLabel="Todas las áreas"
+				bind:modelValue="['design', 'code', 'sales']"
+				bind:options="areas"
+			/>
+		</div>
+		<p>Has elegido: {shownText.value || 'ninguna'}.</p>
+	</UISection>
+
+	<UISection
+		id="con-ayuda-en-cada-opcion"
+		title="Con ayuda en cada opción"
+	>
+		<div class="lab-grid">
+			<UICheckboxGroup
+				label="Avisos"
+				bind:modelValue="['mentions']"
+				bind:options="notices"
+			/>
+			<UICheckboxGroup
+				label="Textos largos"
+				bind:modelValue="['mentions']"
+				bind:options="longOptions"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-linea"
+		description="Para pocas y cortas. Si no caben, bajan a la siguiente."
+		title="En una línea"
+	>
+		<div class="lab-grid">
+			<UICheckboxGroup
+				label="Áreas"
+				row
+				model="shown"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Áreas, sin título"
+				hideLabel
+				row
+				model="shown"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Días de reparto"
+				row
+				bind:modelValue="['1', '3', '5']"
+				bind:options="days"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UICheckboxGroup
+					label="Estados"
+					allLabel="Todos los estados"
+					bind:modelValue="['doing']"
+					bind:options="states"
+				/>
+				<UICheckboxGroup
+					label="Áreas"
+					error="Esa área ya está completa."
+					row
+					bind:modelValue="['sales']"
+					bind:options="areas"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-en-un-modal-y-en-un-panel-lateral"
+		description="El filtro cambia al momento; el modal espera a que lo guardes."
+		title="En un popover, en un modal y en un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="areas">
+				<UIIcon name="lucide:list-filter" />
+				Áreas
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="team"
+			>
+				Nuevo equipo
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="filters"
+			>
+				Filtros
+			</UIButton>
+		</div>
+		<UIPopover id="areas">
+			<snippet name="default">
+				<UICheckboxGroup
+					label="Áreas"
+					allLabel="Todas las áreas"
+					model="shown"
+					bind:options="areas"
+				/>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="team"
+			title="Nuevo equipo"
+			submitLabel="Crear"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UICheckboxGroup
+				label="Áreas"
+				required
+				bind:field="modalForm.field('areas')"
+				bind:options="areas"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="filters"
+			title="Filtros"
+		>
+			<UICheckboxGroup
+				label="Áreas"
+				model="shown"
+				bind:options="areas"
+			/>
+			<UICheckboxGroup
+				label="Avisos"
+				bind:options="notices"
+			/>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="El error sale una sola vez, bajo el grupo, y el foco va a la primera casilla."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nuevo equipo"
+			submitLabel="Crear"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UICheckboxGroup
+				label="Áreas"
+				allLabel="Todas las áreas"
+				description="Se pueden cambiar después."
+				required
+				bind:field="pageForm.field('areas')"
+				bind:options="areas"
+			/>
+		</UIForm>
+		<p role="status">{pageForm.submitted.value ? 'Equipo creado.' : ''}</p>
+	</UISection>
+
+	<UISection
+		id="con-un-servidor-real"
+		description="También funciona sin JavaScript, y si algo falla vuelve con lo que habías marcado. El nombre «Web» ya existe."
+		title="Con un servidor real"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nuevo proyecto"
+			submitLabel="Crear"
+			bind:form="serverForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="serverForm.field('name')"
+			/>
+			<UIRadioGroup
+				label="Plan"
+				required
+				row
+				bind:field="serverForm.field('plan')"
+				bind:options="projectPlans"
+			/>
+			<UICheckboxGroup
+				label="Áreas"
+				allLabel="Todas las áreas"
+				bind:field="serverForm.field('areas')"
+				bind:options="projectAreas"
+			/>
+		</UIForm>
+		<p role="status">{serverForm.submitted.value ? 'Proyecto creado.' : ''}</p>
+	</UISection>
+</template>

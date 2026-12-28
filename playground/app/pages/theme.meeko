@@ -1,0 +1,112 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITheme' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const variants: { label: string; value: UIVariant }[] = [
+		{ label: 'Tarjeta', value: 'default' },
+		{ label: 'Página', value: 'page' },
+		{ label: 'Transparente', value: 'ghost' },
+		{ label: 'Invertido', value: 'inverted' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="boton-de-tema"
+		description="El icono es el tema al que vas. Hasta que lo pulses, la página sigue al sistema."
+		title="Botón de tema"
+	>
+		<div class="lab-row"><UITheme /></div>
+	</UISection>
+
+	<UISection
+		id="variantes"
+		description="Las mismas que UIButton. Sin decir nada es la de la página."
+		title="Variantes"
+	>
+		<div class="lab-row">
+			<UITheme
+				each:of="variants"
+				each:as="variant"
+				each:key="variant.value"
+				bind:variant="variant.value"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="forma-y-tamano"
+		description="Redondo, sin línea y pequeño, para una barra o el pie de un menú."
+		title="Forma y tamaño"
+	>
+		<div class="lab-row">
+			<UITheme rounded />
+			<UITheme
+				rounded
+				variant="inverted"
+			/>
+			<UITheme
+				border="none"
+				variant="ghost"
+			/>
+			<UITheme size="sm" />
+			<UITheme
+				size="sm"
+				rounded
+				variant="default"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-su-texto"
+		description="Para unos ajustes o un menú, donde hay sitio para decir qué hace."
+		title="Con su texto"
+	>
+		<div class="lab-row">
+			<UITheme variant="default">Cambiar tema</UITheme>
+			<UITheme
+				border="none"
+				variant="ghost"
+			>
+				Cambiar tema
+			</UITheme>
+			<UITheme
+				rounded
+				variant="inverted"
+			>
+				Cambiar tema
+			</UITheme>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados-y-superficies"
+		title="Estados y superficies"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="variant"
+				each:key="variant.value"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="variant.label"
+				bind:variant="variant.value"
+			>
+				<div class="lab-row">
+					<UITheme />
+					<UITheme
+						border="none"
+						variant="ghost"
+					/>
+					<UITheme disabled />
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+</template>

@@ -1,0 +1,75 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	const { params } = usePage()
+
+	const found = sampleProducts.find(({ id }) => id === params.id)
+
+	if (!found) notFound()
+
+	export const product = found
+
+	export const head = { title: product.name }
+
+	export const layoutProps = { title: product.name }
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	/** With what is changed here. */
+	const current = signal(product)
+
+	const save = (saved: Product) => {
+		current.value = saved
+		add({ status: 'success', title: 'Producto guardado' })
+	}
+
+	const confirm = useConfirm()
+
+	const isRemoved = signal(false)
+
+	const remove = async () => {
+		isRemoved.value = await confirm({
+			cancelLabel: 'Volver',
+			confirmLabel: 'Eliminar',
+			danger: true,
+			description: 'Deja de estar a la venta. No se puede deshacer.',
+			// Here goes what deletes it.
+			run: () => new Promise((resolve) => setTimeout(resolve, 800)),
+			title: `¿Eliminar «${current.value.name}»?`,
+		})
+		if (!isRemoved.value) return
+		add({ status: 'success', title: `Producto eliminado: ${current.value.name}` })
+		await navigate('/demo/dashboard/products')
+	}
+</script>
+
+<template>
+	<UIPage width="narrow">
+		<UIPageHeader bind:title="current.value.name">
+			<snippet name="actions">
+				<UIBadge bind:status="stockStates[stockState(current.value.stock)].status">{describeStock(current.value.stock)}</UIBadge>
+			</snippet>
+		</UIPageHeader>
+		<ProductForm
+			bind:leaving="isRemoved.value"
+			bind:product="current.value"
+			on:saved="save"
+		/>
+		<UICard
+			border="all"
+			description="Deja de estar a la venta. Los pedidos que ya lo llevan no cambian."
+			title="Eliminar el producto"
+		>
+			<snippet name="footer">
+				<UIButton
+					danger
+					on:click="remove"
+				>
+					Eliminar
+				</UIButton>
+			</snippet>
+		</UICard>
+	</UIPage>
+</template>

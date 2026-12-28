@@ -1,0 +1,606 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITable' }
+</script>
+
+<script lang="ts">
+	import type { UIStatus, UITableColumn, UITableSort, UIVariant } from '@meekojs/ui/runtime'
+
+	import { matchesText, sortRows } from '@meekojs/ui/runtime'
+	interface Project {
+		id: string
+		budget: null | number
+		name: string
+		owner: string
+		status: Status
+		/** As it comes from a server: JSON has no dates. */
+		updatedAt: string
+	}
+
+	type Status = 'active' | 'done' | 'review'
+
+	const statuses: Record<Status, { label: string; order: number; status: UIStatus }> = {
+		active: { label: 'En curso', order: 0, status: 'info' },
+		done: { label: 'Terminado', order: 2, status: 'success' },
+		review: { label: 'En revisión', order: 1, status: 'warning' },
+	}
+
+	const projects: Project[] = [
+		{ id: 'store', budget: 12_400, name: 'Tienda', owner: 'Ana', status: 'active', updatedAt: '2026-12-18' },
+		{ id: 'blog', budget: 3200, name: 'Blog', owner: 'Luis', status: 'done', updatedAt: '2026-10-02' },
+		{ id: 'panel', budget: null, name: 'Panel de control', owner: 'Óscar', status: 'review', updatedAt: '2026-12-21' },
+		{ id: 'app-10', budget: 980, name: 'Aplicación 10', owner: 'Marta', status: 'active', updatedAt: '2026-11-30' },
+		{ id: 'app-2', budget: 25_000, name: 'Aplicación 2', owner: 'Ana', status: 'review', updatedAt: '2026-09-14' },
+	]
+
+	const money = new Intl.NumberFormat('es', { currency: 'EUR', maximumFractionDigits: 0, style: 'currency', useGrouping: true })
+
+	// Its time zone, and not that of who looks: in some, midnight is still the day before.
+	const day = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric' })
+
+	const columns: UITableColumn<Project>[] = [
+		{ key: 'name', label: 'Proyecto', sortable: true, width: '10rem' },
+		{ key: 'owner', label: 'Responsable', sortable: true, width: '8rem' },
+		{ key: 'status', label: 'Estado', sortable: ({ status }) => statuses[status].order, width: '9rem' },
+		{ format: (date) => day.format(new Date(date)), key: 'updatedAt', label: 'Actualizado', sortable: true, width: '8.5rem' },
+		{ format: (budget) => (budget === null ? '—' : money.format(budget)), key: 'budget', label: 'Presupuesto', numeric: true, sortable: true, width: '8.5rem' },
+	]
+
+	const plainColumns = columns.map((column) => ({ ...column, sortable: false }))
+
+	const fewColumns = columns.filter(({ key }) => key === 'name' || key === 'budget').map((column) => ({ ...column, width: 'auto' }))
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const sort = signal<null | UITableSort<Project>>({ direction: 'desc', key: 'updatedAt' })
+
+	// The three moments of the same table.
+	const loaded = signal<Project[]>(projects)
+
+	const isLoading = signal(false)
+
+	const hasFailed = signal(false)
+
+	const load = async (isFailing = false) => {
+		hasFailed.value = false
+		isLoading.value = true
+		await wait(2000)
+		isLoading.value = false
+		hasFailed.value = isFailing
+		if (!isFailing) loaded.value = projects
+	}
+
+	const loadAgain = (isFailing = false) => {
+		loaded.value = []
+		return load(isFailing)
+	}
+
+	// What a server would do.
+	const remoteSort = signal<null | UITableSort<Project>>(null)
+
+	const remoteRows = signal<Project[]>(projects)
+
+	const isSorting = signal(false)
+
+	let lastRequest = 0
+
+	const sortInServer = async (next: null | UITableSort<Project>) => {
+		const request = ++lastRequest
+		remoteSort.value = next
+		isSorting.value = true
+		await wait(1200)
+		// Another one was asked meanwhile: this is no longer what is wanted.
+		if (request !== lastRequest) return
+		const column = columns.find(({ key }) => key === next?.key)
+		const { sortable } = column ?? {}
+		remoteRows.value = next ? sortRows(projects, typeof sortable === 'function' ? sortable : (row) => row[next.key], next.direction) : projects
+		isSorting.value = false
+	}
+
+	const search = signal('')
+
+	const found = computed(() => projects.filter(({ name, owner }) => matchesText(`${name} ${owner}`, search.value)))
+
+	const { add } = useToast()
+
+	const chosen = signal<readonly string[]>(['store'])
+
+	const chosenInvoices = signal<readonly string[]>(['F-2', 'F-14'])
+
+	const many = Array.from({ length: 40 }, (_, index) => ({ amount: ((index * 37) % 90) + 10, number: `F-${index + 1}` }))
+
+	const invoiceColumns: UITableColumn<(typeof many)[number]>[] = [
+		{ key: 'number', label: 'Factura', sortable: true },
+		{ format: (amount) => money.format(amount), key: 'amount', label: 'Importe', numeric: true, sortable: true },
+	]
+
+	// What a server would give, twelve at a time.
+	const PART = 12
+
+	const plainInvoiceColumns = invoiceColumns.map((column) => ({ ...column, sortable: false }))
+
+	const byHand = signal(many.slice(0, PART))
+
+	const isBringing = signal(false)
+
+	const byItself = signal(many.slice(0, PART))
+
+	const isComing = signal(false)
+
+	const bringMore = async (shown: typeof byHand, isBusy: typeof isBringing) => {
+		isBusy.value = true
+		await wait(1000)
+		shown.value = many.slice(0, shown.value.length + PART)
+		isBusy.value = false
+	}
+
+	const ranked = signal<readonly Project[]>(projects)
+
+	const rankedSort = signal<null | UITableSort<Project>>(null)
+
+	const queue = signal<readonly (typeof many)[number][]>(many)
+
+	const chosenRanked = signal<readonly string[]>([])
+
+	const notes = [
+		{ id: 1, name: 'Pagos', note: 'Falta probar la devolución parcial cuando el pedido se pagó con dos tarjetas distintas.' },
+		{ id: 2, name: 'Buscador', note: 'Listo.' },
+		{ id: 3, name: 'Importación de catálogos de proveedores', note: 'https://example.com/informes/2026/12/importacion-de-catalogos-de-proveedores-completa' },
+	]
+
+	const noteColumns: UITableColumn<(typeof notes)[number]>[] = [
+		{ key: 'name', label: 'Parte', width: '9rem' },
+		{ key: 'note', label: 'Nota', width: '16rem' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="con-orden"
+		description="Pulsa una cabecera: de menor a mayor, al revés y como estaba. El estado va por su orden y no por su nombre, y lo que no tiene valor queda siempre al final."
+		title="Con orden"
+	>
+		<UITable
+			label="Proyectos"
+			rowKey="id"
+			model:sort="sort"
+			bind:columns="columns"
+			bind:rows="projects"
+		>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				<UIBadge bind:status="statuses[row.status].status">
+					<UIIcon bind:name="row.status === 'done' ? 'lucide:circle-check' : row.status === 'review' ? 'lucide:circle-dot' : 'lucide:circle-dashed'" />
+					{statuses[row.status].label}
+				</UIBadge>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="con-carga"
+		description="La primera vez hay filas en su sitio, de la misma altura. Al actualizar se quedan las que había, y si falla lo dice y se puede reintentar."
+		title="Con carga"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => loadAgain()">Primera carga</UIButton>
+			<UIButton on:click="() => load()">Actualizar</UIButton>
+			<UIButton on:click="() => loadAgain(true)">Falla la carga</UIButton>
+		</div>
+		<UITable
+			label="Proyectos que cargan"
+			rowKey="id"
+			bind:columns="columns"
+			bind:loading="isLoading.value"
+			bind:rows="loaded.value"
+		>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				{statuses[row.status].label}
+			</snippet>
+			<snippet name="empty">
+				<UIEmpty
+					if="hasFailed.value"
+					title="No se han podido cargar los proyectos"
+				>
+					<UIButton on:click="() => load()">Reintentar</UIButton>
+				</UIEmpty>
+				<UIEmpty
+					else
+					title="Todavía no hay proyectos"
+				/>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="vacia"
+		description="No es lo mismo no tener nada todavía que no encontrar nada: cada una dice qué hacer."
+		title="Vacía"
+	>
+		<UITable
+			title="Proyectos"
+			rowKey="id"
+			bind:columns="plainColumns"
+			bind:headingLevel="3"
+			bind:rows="[]"
+		>
+			<snippet name="empty">
+				<UIEmpty title="Todavía no hay proyectos">
+					<UIButton
+						variant="inverted"
+						on:click="() => add({ title: 'Aquí se abriría el formulario' })"
+					>
+						<UIIcon name="lucide:plus" />
+						Nuevo proyecto
+					</UIButton>
+				</UIEmpty>
+			</snippet>
+		</UITable>
+		<div class="lab-form">
+			<UISearchInput
+				label="Buscar"
+				placeholder="Prueba con «Ana» o con «zzz»"
+				model="search"
+			/>
+		</div>
+		<UITable
+			label="Resultados"
+			rowKey="id"
+			bind:columns="columns"
+			bind:emptyText="`Ningún proyecto coincide con «${search.value}».`"
+			bind:rows="found.value"
+		>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				{statuses[row.status].label}
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="ordenada-en-el-servidor"
+		description="Con manual, la tabla solo dice qué orden se pide. Mientras llega, las cabeceras se pueden seguir pulsando y gana lo último."
+		title="Ordenada en el servidor"
+	>
+		<UITable
+			label="Proyectos del servidor"
+			manual
+			rowKey="id"
+			bind:columns="columns"
+			bind:loading="isSorting.value"
+			bind:rows="remoteRows.value"
+			bind:sort="remoteSort.value"
+			on:update:sort="sortInServer"
+		>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				{statuses[row.status].label}
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="elegir-filas"
+		description="Con selectable, y las elegidas en selected. Es una tarjeta: tiene su título, sus acciones y su pie. Una fila puede no dejarse elegir, como la terminada."
+		title="Elegir filas"
+	>
+		<UITable
+			title="Proyectos"
+			description="Los que puedes editar."
+			rowKey="id"
+			model:selected="chosen"
+			bind:columns="columns"
+			bind:headingLevel="3"
+			bind:rows="projects"
+			bind:selectable="({ status }) => status !== 'done'"
+		>
+			<snippet name="actions">
+				<UIButton
+					bind:disabled="chosen.value.length === 0"
+					on:click="() => add({ title: `${chosen.value.length} para archivar` })"
+				>
+					<UIIcon name="lucide:archive" />
+					Archivar
+				</UIButton>
+			</snippet>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				{statuses[row.status].label}
+			</snippet>
+			<snippet
+				name="rowEnd"
+				params="row"
+			>
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:label="`Editar ${row.name}`"
+					on:click="() => add({ title: `Editar ${row.name}` })"
+				>
+					<UIIcon name="lucide:pencil" />
+				</UIButton>
+			</snippet>
+			<snippet name="footer">
+				<p class="lab-count">{chosen.value.length} de {projects.length} elegidos</p>
+			</snippet>
+		</UITable>
+		<p>Por páginas, la casilla de la cabecera elige las de la página que se ve, y las de las otras no se pierden.</p>
+		<UITable
+			title="Facturas"
+			rowKey="number"
+			selectable
+			model:selected="chosenInvoices"
+			bind:columns="invoiceColumns"
+			bind:headingLevel="3"
+			bind:pageSize="5"
+			bind:rows="many"
+		>
+			<snippet name="actions">
+				<UIButton
+					bind:disabled="chosenInvoices.value.length === 0"
+					on:click="() => add({ title: `${chosenInvoices.value.length} para descargar` })"
+				>
+					<UIIcon name="lucide:download" />
+					Descargar
+				</UIButton>
+			</snippet>
+			<snippet name="footer">
+				<p class="lab-count">{chosenInvoices.value.length} elegidas</p>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="ordenar-las-filas-a-mano"
+		description="Con reorderable, cada fila se arrastra por su tirador. También se puede pulsar, que abre un menú, o mover con las flechas. Mientras manda una columna no se mueven, y el tirador dice por qué."
+		title="Ordenar las filas a mano"
+	>
+		<UITable
+			title="Prioridades"
+			reorderable
+			rowKey="id"
+			selectable
+			model:selected="chosenRanked"
+			model:sort="rankedSort"
+			bind:columns="columns"
+			bind:headingLevel="3"
+			bind:rows="ranked.value"
+			on:reorder="(rows) => (ranked.value = rows)"
+		>
+			<snippet name="actions">
+				<UIButton
+					bind:disabled="!rankedSort.value"
+					on:click="() => (rankedSort.value = null)"
+				>
+					Volver a mi orden
+				</UIButton>
+			</snippet>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				{statuses[row.status].label}
+			</snippet>
+		</UITable>
+		<p>Por páginas, el menú y las flechas llevan la fila también a otra página, y la tabla la sigue. Con una altura limitada, avanza sola al acercarse al borde.</p>
+		<div class="lab-grid">
+			<UITable
+				title="Por páginas"
+				reorderable
+				rowKey="number"
+				bind:columns="invoiceColumns"
+				bind:headingLevel="3"
+				bind:pageSize="5"
+				bind:rows="queue.value"
+				on:reorder="(rows) => (queue.value = rows)"
+			/>
+			<UITable
+				class="lab-limited"
+				title="Todas"
+				reorderable
+				rowKey="number"
+				bind:columns="invoiceColumns"
+				bind:headingLevel="3"
+				bind:rows="queue.value"
+				on:reorder="(rows) => (queue.value = rows)"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="muchas-filas"
+		description="Con una altura limitada se desplazan las filas, y las cabeceras y el pie se quedan."
+		title="Muchas filas"
+	>
+		<UITable
+			class="lab-limited"
+			title="Facturas"
+			rowKey="number"
+			bind:columns="invoiceColumns"
+			bind:headingLevel="3"
+			bind:rows="many"
+		>
+			<snippet name="footer">
+				<p class="lab-count">{many.length} facturas</p>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="por-paginas"
+		description="Con pageSize. Ordena todas las filas y no solo las que se ven. Los demás casos, en la página de UIPagination."
+		title="Por páginas"
+	>
+		<UITable
+			label="Facturas por páginas"
+			rowKey="number"
+			bind:columns="invoiceColumns"
+			bind:pageSize="10"
+			bind:rows="many"
+		/>
+	</UISection>
+
+	<UISection
+		id="cargar-mas"
+		description="En vez de páginas, con hasMore. Las nuevas salen debajo y no se mueve nada; al llegar a la última, el pie sigue y dice cuántas son. Si falla, el botón sigue ahí para repetirlo."
+		title="Cargar más"
+	>
+		<div class="lab-grid">
+			<UITable
+				rowKey="number"
+				title="Con el botón"
+				bind:columns="plainInvoiceColumns"
+				bind:hasMore="byHand.value.length < many.length"
+				bind:headingLevel="3"
+				bind:loadingMore="isBringing.value"
+				bind:rows="byHand.value"
+				bind:total="many.length"
+				on:more="() => bringMore(byHand, isBringing)"
+			/>
+			<UITable
+				autoMore
+				class="lab-limited"
+				rowKey="number"
+				title="Al llegar al final"
+				bind:columns="plainInvoiceColumns"
+				bind:hasMore="byItself.value.length < many.length"
+				bind:headingLevel="3"
+				bind:loadingMore="isComing.value"
+				bind:rows="byItself.value"
+				on:more="() => bringMore(byItself, isComing)"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="textos-largos"
+		description="Bajan a la línea siguiente sin estrechar las demás columnas más de su ancho."
+		title="Textos largos"
+	>
+		<UITable
+			label="Notas"
+			rowKey="id"
+			bind:columns="noteColumns"
+			bind:rows="notes"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de su variante, como cualquier tarjeta."
+		title="En cada fondo"
+	>
+		<div class="lab-grid lab-surfaces">
+			<UITable
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				rowKey="id"
+				selectable
+				bind:columns="fewColumns"
+				bind:headingLevel="3"
+				bind:rows="projects.slice(0, 3)"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+				bind:selected="['blog']"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="dentro-de-una-tarjeta-un-modal-y-un-panel-lateral"
+		description="Sin borde y transparente, queda alineada con lo que tiene alrededor."
+		title="Dentro de una tarjeta, un modal y un panel lateral"
+	>
+		<UICard
+			border="all"
+			title="Resumen"
+			bind:headingLevel="3"
+		>
+			<p>Los tres últimos proyectos con su presupuesto.</p>
+			<UITable
+				border="none"
+				label="Últimos proyectos"
+				rowKey="id"
+				variant="ghost"
+				bind:columns="fewColumns"
+				bind:rows="projects.slice(0, 3)"
+			/>
+		</UICard>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="table-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="table-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIModal
+			id="table-modal"
+			title="Facturas"
+		>
+			<UITable
+				border="none"
+				label="Facturas en un modal"
+				rowKey="number"
+				variant="ghost"
+				bind:columns="invoiceColumns"
+				bind:rows="many"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="table-drawer"
+			title="Facturas"
+		>
+			<UITable
+				border="none"
+				label="Facturas en un panel lateral"
+				rowKey="number"
+				variant="ghost"
+				bind:columns="invoiceColumns"
+				bind:rows="many.slice(0, 4)"
+			/>
+		</UIDrawer>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-count {
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		font-variant-numeric: tabular-nums;
+	}
+
+	:global(.lab-limited) {
+		max-height: 22rem;
+	}
+
+	.lab-surfaces {
+		--lab-column: 20rem;
+	}
+</style>

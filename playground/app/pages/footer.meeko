@@ -1,0 +1,149 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIFooter' }
+</script>
+
+<script lang="ts">
+	import type { UIFooterGroup, UILinkItem, UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted']
+
+	const groups: UIFooterGroup[] = [
+		{
+			items: [
+				{ label: 'Inicio', to: '/demo/site' },
+				{ label: 'Precios', to: '/demo/site/pricing' },
+			],
+			title: 'El taller',
+		},
+		{
+			items: [
+				{ label: 'Contacto', to: '/demo/site/contact' },
+				{ href: 'mailto:hola@example.com', label: 'hola@example.com' },
+			],
+			title: 'Ayuda',
+		},
+		{
+			items: [
+				{ label: 'Entrar', to: '/demo/access' },
+				{ label: 'Crear una cuenta', to: '/demo/access/register' },
+			],
+			title: 'Tu cuenta',
+		},
+	]
+
+	const links: UILinkItem[] = [
+		{ href: 'https://example.com/privacidad', label: 'Privacidad' },
+		{ href: 'https://example.com/condiciones', label: 'Condiciones' },
+	]
+
+	const longGroups: UIFooterGroup[] = [
+		{
+			items: [
+				{ label: 'Una página con un nombre que no cabe en una línea', to: '/demo/site' },
+				{ label: 'Precios', to: '/demo/site/pricing' },
+			],
+			title: 'Un título también muy largo',
+		},
+		...groups,
+		{ items: [{ href: 'https://example.com', label: 'Blog' }], title: 'Más' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="con-todo"
+		description="El nombre, una frase, las columnas de enlaces y la última línea. El enlace de la página en la que estás queda más marcado."
+		title="Con todo"
+	>
+		<div class="lab-bar">
+			<UIFooter
+				description="Muebles de madera, hechos por encargo."
+				legal="© 2026 Taller"
+				title="Taller"
+				bind:groups="groups"
+				bind:links="links"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="actions"><UIButton>Escríbenos</UIButton></snippet>
+			</UIFooter>
+		</div>
+	</UISection>
+
+	<UISection
+		id="donde-no-cabe"
+		description="Las columnas van debajo del nombre, y son las que caben."
+		title="Donde no cabe"
+	>
+		<div class="lab-bar lab-bar-phone">
+			<UIFooter
+				description="Muebles de madera, hechos por encargo."
+				label="Pie en un móvil"
+				legal="© 2026 Taller"
+				title="Taller"
+				bind:groups="groups"
+				bind:links="links"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-menos"
+		description="Cada parte está solo si la das: una línea basta para un sitio pequeño."
+		title="Con menos"
+	>
+		<div class="lab-bar">
+			<UIFooter
+				legal="© 2026 Taller"
+				bind:links="links"
+			/>
+		</div>
+		<div class="lab-bar">
+			<UIFooter legal="© 2026 Taller" />
+		</div>
+		<div class="lab-bar">
+			<UIFooter
+				label="Pie sin nombre"
+				bind:groups="groups"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		title="Con textos largos"
+	>
+		<div class="lab-bar">
+			<UIFooter
+				description="Muebles de madera, hechos por encargo en un taller pequeño, con la madera de la zona y sin prisa."
+				label="Pie con textos largos"
+				legal="© 2026 Taller de Carpintería y Ebanistería de Marta Vidal e Hijos, S. L. Todos los derechos reservados."
+				title="Taller de Carpintería y Ebanistería de Marta Vidal e Hijos"
+				bind:groups="longGroups"
+				bind:links="links"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="variantes"
+		title="Variantes"
+	>
+		<div
+			each:of="variants"
+			each:as="variant"
+			each:key="variant"
+			class="lab-bar"
+		>
+			<UIFooter
+				description="Muebles de madera, hechos por encargo."
+				legal="© 2026 Taller"
+				bind:groups="groups"
+				bind:label="`Pie con la variante ${variant}`"
+				bind:links="links"
+				bind:title="variant"
+				bind:variant="variant"
+			/>
+		</div>
+	</UISection>
+</template>

@@ -1,0 +1,205 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Prepara tu tienda' }
+</script>
+
+<script lang="ts">
+	import type { UIDescribedOption, UIDescription, UIOption, UIStep } from '@meekojs/ui/runtime'
+
+	import { clampNumber, focusField, formatNumber } from '@meekojs/ui/runtime'
+	const steps: UIStep[] = [{ label: 'Tienda' }, { label: 'Envíos' }, { label: 'Revisar' }]
+
+	const kinds: UIOption[] = [
+		{ label: 'Ropa', value: 'clothes' },
+		{ label: 'Comida', value: 'food' },
+		{ label: 'Cosas para la casa', value: 'home' },
+		{ label: 'Otra cosa', value: 'other' },
+	]
+
+	const zones: UIDescribedOption[] = [
+		{ description: 'Lo llevas tú, o alguien de confianza.', label: 'Solo en mi ciudad', value: 'city' },
+		{ description: 'Con una empresa de transporte.', label: 'A todo el país', value: 'country' },
+	]
+
+	const FORM_ID = 'setup-form'
+
+	const money = (value: number) => (value === 0 ? 'Siempre' : `Bs ${formatNumber(value)}`)
+
+	// A form for each step, so each one checks what it asks for. They are of the page: on going back, all is still written.
+	const shop = useForm({
+		focusInvalid: true,
+		initial: { kind: '', name: '' },
+		onSuccess: (_, form) => {
+			form.commit()
+			step.value = 1
+		},
+		schema: labSchema({
+			kind: labText((kind) => !kind && 'Elige qué vendes.'),
+			name: labText((name) => !name.trim() && 'Escribe el nombre.'),
+		}),
+		submit: () => undefined,
+	})
+
+	const shipping = useForm({
+		focusInvalid: true,
+		initial: { freeFrom: 200, zone: 'city' },
+		onSuccess: (_, form) => {
+			form.commit()
+			step.value = 2
+		},
+		schema: labSchema({ freeFrom: labAmount(), zone: labText((zone) => !zone && 'Elige adónde envías.') }),
+		submit: () => undefined,
+	})
+
+	const review = useForm({
+		errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.',
+		initial: { notify: true },
+		onSuccess: () => navigate('/demo/dashboard'),
+		schema: labSchema({ notify: labFlag() }),
+		// Here goes everything: `{ ...shop.values, ...shipping.values, notify }`. The server has to check it all again.
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+	})
+
+	/** Changed after it was sent, it is not done: it has to be sent again. */
+	const isDone = ({ dirty, submitted }: Pick<typeof shop, 'dirty' | 'submitted'>) => submitted.value && !dirty.value
+
+	const done = computed(() => (isDone(shop) ? (isDone(shipping) ? 2 : 1) : 0))
+
+	// In the address, so the button of the browser goes back one step and not out of here.
+	const address = useSearchParam('step', '1', { history: 'push', shallow: true })
+
+	const step = writableComputed(
+		() => clampNumber(Number(address.value) - 1 || 0, { max: done.value, min: 0 }),
+		(place) => (address.value = String(place + 1)),
+	)
+
+	const summary = computed((): UIDescription[] => [
+		{ key: 'name', label: 'Tienda', value: shop.fields.name.value },
+		{ key: 'kind', label: 'Vendes', value: kinds.find(({ value }) => value === shop.fields.kind.value)?.label },
+		{ key: 'zone', label: 'Envías', value: zones.find(({ value }) => value === shipping.fields.zone.value)?.label },
+		{ key: 'freeFrom', label: 'Envío gratis desde', value: money(shipping.fields.freeFrom.value) },
+	])
+
+	// What had the focus is gone with its step.
+	onMounted(() => {
+		let last = step.value
+		return effect(() => {
+			if (step.value === last) return
+			last = step.value
+			queueMicrotask(() => focusField(FORM_ID))
+		})
+	})
+</script>
+
+<template>
+	<UISteps
+		label="Prepara tu tienda"
+		pressable
+		model="step"
+		bind:done="done.value"
+		bind:items="steps"
+	/>
+	<UIForm
+		if="step.value === 0"
+		aria-labelledby="setup-title"
+		description="Podrás cambiarlo cuando quieras."
+		submitLabel="Continuar"
+		title="Tu tienda"
+		titleId="setup-title"
+		bind:id="FORM_ID"
+		bind:form="shop"
+		bind:headingLevel="1"
+	>
+		<UIInput
+			autocomplete="organization"
+			label="Nombre"
+			bind:field="shop.field('name')"
+		/>
+		<UISelect
+			label="Qué vendes"
+			placeholder="Elige una"
+			bind:field="shop.field('kind')"
+			bind:options="kinds"
+		/>
+	</UIForm>
+	<UIForm
+		else-if="step.value === 1"
+		aria-labelledby="setup-title"
+		description="Es lo que verá quien te compre."
+		title="Envíos"
+		titleId="setup-title"
+		bind:id="FORM_ID"
+		bind:form="shipping"
+		bind:headingLevel="1"
+	>
+		<snippet name="default">
+			<UIRadioGroup
+				label="Adónde envías"
+				bind:field="shipping.field('zone')"
+				bind:options="zones"
+			/>
+			<UISlider
+				label="Envío gratis desde"
+				bind:field="shipping.field('freeFrom')"
+				bind:format="money"
+				bind:max="1000"
+				bind:step="50"
+			/>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				type="submit"
+				variant="inverted"
+			>
+				Continuar
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				on:click="() => (step.value = 0)"
+			>
+				Atrás
+			</UIButton>
+		</snippet>
+	</UIForm>
+	<UIForm
+		else
+		aria-labelledby="setup-title"
+		description="Si algo no está bien, vuelve a su paso."
+		title="Revisa y termina"
+		titleId="setup-title"
+		bind:id="FORM_ID"
+		bind:form="review"
+		bind:headingLevel="1"
+	>
+		<snippet name="default">
+			<UIDescriptionList bind:items="summary.value" />
+			<UICheckbox
+				label="Avísame por correo de cada pedido"
+				bind:field="review.field('notify')"
+			/>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				type="submit"
+				variant="inverted"
+				bind:loading="review.pending.value"
+			>
+				Abrir la tienda
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:unavailable="review.pending.value"
+				on:click="() => (step.value = 1)"
+			>
+				Atrás
+			</UIButton>
+		</snippet>
+	</UIForm>
+	<p>
+		¿Prefieres mirar antes?
+		<MeekoLink to="/demo/dashboard">Déjalo para luego</MeekoLink>
+	</p>
+</template>

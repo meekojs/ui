@@ -1,0 +1,74 @@
+<script lang="ts">
+	// What fails the first time, and can be retried.
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const publication = signal<'failed' | 'published' | 'unpublished'>('unpublished')
+
+	const sending = signal<'first' | 'retry' | undefined>(undefined)
+
+	const publishRow = useElementRef('publishRow')
+
+	const failure = useElementRef('failure')
+
+	const publish = async () => {
+		publication.value = 'unpublished'
+		sending.value = 'first'
+		await wait(1000)
+		sending.value = undefined
+		publication.value = 'failed'
+	}
+
+	const retry = async () => {
+		sending.value = 'retry'
+		await wait(1000)
+		sending.value = undefined
+		// Only if it is still in what goes away: whoever moved on stays where they are.
+		if (failure.value?.contains(document.activeElement)) publishRow.value?.querySelector('button')?.focus()
+		publication.value = 'published'
+	}
+</script>
+
+<template>
+	<div
+		ref:publishRow
+		class="lab-row"
+	>
+		<UIButton
+			bind:loading="sending.value === 'first'"
+			bind:unavailable="sending.value === 'retry'"
+			on:click="publish"
+		>
+			<UIIcon name="lucide:upload" />
+			Publicar
+		</UIButton>
+	</div>
+	<div
+		ref:failure
+		class="lab-notices"
+	>
+		<UIAlert
+			if="publication.value === 'failed'"
+			role="alert"
+			status="danger"
+			title="No se ha podido publicar"
+			description="El servidor no ha respondido. Tus cambios siguen guardados."
+		>
+			<snippet name="actions">
+				<UIButton
+					size="sm"
+					bind:loading="sending.value === 'retry'"
+					on:click="retry"
+				>
+					Reintentar
+				</UIButton>
+			</snippet>
+		</UIAlert>
+		<div role="status">
+			<UIAlert
+				if="publication.value === 'published'"
+				status="success"
+				title="Cambios publicados"
+			/>
+		</div>
+	</div>
+</template>

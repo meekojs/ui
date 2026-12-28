@@ -1,0 +1,241 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIProse' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const config = 'tienda:\n  nombre: Casa Rojas\n  envio_gratis_desde: 250'
+
+	const isOpen = signal(false)
+
+	const isPanelOpen = signal(false)
+</script>
+
+<template>
+	<UISection
+		id="un-articulo-completo"
+		description="Va como HTML corriente, sin clases. Las tablas y el código ancho se desplazan dentro de sí."
+		title="Un artículo completo"
+	>
+		<UIProse as="article">
+			<h1>Cómo preparar un pedido</h1>
+			<!-- prettier-ignore -->
+			<p>Cada pedido pasa por <strong>tres pasos</strong> antes de salir. Si algo falla, <a href="#devoluciones">mira las devoluciones</a> o escribe al equipo: <em>contestamos el mismo día</em>.</p>
+			<h2>Antes de empezar</h2>
+			<!-- prettier-ignore -->
+			<p>Busca el pedido con <kbd>Ctrl</kbd> + <kbd>K</kbd> y comprueba que el estado sea <code>pagado</code>. Un enlace larguísimo tampoco ensancha la página: <a href="#antes">https://ejemplo.com/pedidos/2026/diciembre/casa-rojas/pedido-numero-000001042-con-todos-sus-detalles</a>.</p>
+			<ul>
+				<li>Revisa los productos.</li>
+				<li>
+					Embala según el tamaño:
+					<ul>
+						<li>Sobre acolchado para lo pequeño.</li>
+						<li>
+							Caja para lo demás.
+							<ol>
+								<li>Primero lo pesado.</li>
+								<li>Después lo frágil.</li>
+							</ol>
+						</li>
+					</ul>
+				</li>
+				<li>Pega la etiqueta.</li>
+			</ul>
+			<h3>Lista del día</h3>
+			<ul class="contains-task-list">
+				<li class="task-list-item">
+					<input
+						type="checkbox"
+						checked
+						disabled
+						aria-label="Hecho"
+					/>
+					Imprimir las etiquetas
+				</li>
+				<li class="task-list-item">
+					<input
+						type="checkbox"
+						disabled
+						aria-label="Pendiente"
+					/>
+					Llamar al transportista
+				</li>
+			</ul>
+			<blockquote>
+				<p>Un paquete bien cerrado es una devolución menos.</p>
+				<p>Marta, encargada del almacén</p>
+			</blockquote>
+			<h2 id="antes">Precios de envío</h2>
+			<table>
+				<caption>Por paquete de hasta 5 kilos</caption>
+				<thead>
+					<tr>
+						<th scope="col">Destino</th>
+						<th scope="col">Plazo</th>
+						<th scope="col">Transportista</th>
+						<th scope="col">Precio</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Santa Cruz de la Sierra</th>
+						<td>1 día</td>
+						<td>Mensajería propia</td>
+						<td>Bs 15</td>
+					</tr>
+					<tr>
+						<th scope="row">La Paz y El Alto</th>
+						<td>2 días</td>
+						<td>Transportes del Altiplano</td>
+						<td>Bs 35</td>
+					</tr>
+				</tbody>
+			</table>
+			<h2>Ajustes de la tienda</h2>
+			<!-- prettier-ignore -->
+			<p>El archivo <code>tienda.yml</code> dice desde cuánto el envío es gratis.</p>
+			<pre><code>{config}</code></pre>
+			<figure>
+				<img
+					src="/products/banco.svg"
+					alt="Banco de madera"
+					width="480"
+					height="480"
+				/>
+				<figcaption>El banco va siempre en caja, con las patas aparte.</figcaption>
+			</figure>
+			<hr />
+			<h4 id="devoluciones">Devoluciones</h4>
+			<!-- prettier-ignore -->
+			<p>Se aceptan durante 30 días <small>(las ofertas, 7)</small>.</p>
+		</UIProse>
+	</UISection>
+
+	<UISection
+		id="pequeno-para-un-chat-o-un-panel"
+		title="Pequeño, para un chat o un panel"
+	>
+		<div class="lab-bar lab-bar-phone lab-pad">
+			<UIProse size="sm">
+				<p>El pedido 1042 salió ayer. Esto es lo que falta:</p>
+				<ol>
+					<li>Confirmar la dirección.</li>
+					<!-- prettier-ignore -->
+					<li>Cobrar el resto: <strong>Bs 120</strong>.</li>
+				</ol>
+				<!-- prettier-ignore -->
+				<p>Puedes buscarlo por <code>PED-1042</code>.</p>
+			</UIProse>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-componentes-dentro"
+		description="Se ven como fuera: el texto no les cambia nada."
+		title="Con componentes dentro"
+	>
+		<UIProse>
+			<h2>Tu plan</h2>
+			<p>Este es el resumen de tu cuenta. Debajo están los ajustes para copiar.</p>
+			<UICard
+				border="all"
+				description="Se renueva el 1 de enero."
+				title="Plan Negocio"
+				bind:headingLevel="3"
+			>
+				<p>Hasta 5 usuarios y 1.000 pedidos al mes.</p>
+				<snippet name="footer">
+					<UIButton>Cambiar de plan</UIButton>
+					<UIButton
+						href="/table"
+						variant="ghost"
+					>
+						Ver las facturas
+					</UIButton>
+				</snippet>
+			</UICard>
+			<UICodeBlock
+				title="tienda.yml"
+				bind:code="config"
+			/>
+			<p>
+				Y una etiqueta:
+				<UIBadge status="success">Activo</UIBadge>
+			</p>
+		</UIProse>
+	</UISection>
+
+	<UISection
+		id="a-todo-el-ancho"
+		description="Por defecto se queda en unos 65 caracteres por línea, que se leen cómodos. Con wide ocupa lo que haya."
+		title="A todo el ancho"
+	>
+		<UIProse wide>
+			<p>Las condiciones de venta se aplican a todos los pedidos hechos en la tienda, por teléfono o por mensaje, desde que se confirman hasta que se entregan en la dirección indicada por quien compra.</p>
+		</UIProse>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIProse size="sm">
+					<!-- prettier-ignore -->
+					<p>Con un <a href="#devoluciones">enlace</a>, un <code>código</code> y una tecla <kbd>Esc</kbd>.</p>
+					<blockquote><p>Y una cita.</p></blockquote>
+				</UIProse>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal-y-en-un-panel"
+		title="En un modal y en un panel"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => (isOpen.value = true)">Abrir las condiciones</UIButton>
+			<UIButton on:click="() => (isPanelOpen.value = true)">Abrir la ayuda</UIButton>
+		</div>
+		<UIModal
+			title="Condiciones de envío"
+			model="isOpen"
+		>
+			<UIProse>
+				<p>El envío es gratis desde Bs 250. Por debajo se cobra según el destino.</p>
+				<ul>
+					<li>Entregamos de lunes a sábado.</li>
+					<li>Si no hay nadie, volvemos al día siguiente.</li>
+				</ul>
+			</UIProse>
+		</UIModal>
+		<UIDrawer
+			title="Ayuda"
+			model="isPanelOpen"
+		>
+			<UIProse size="sm">
+				<h3>Cambiar una dirección</h3>
+				<p>Se puede mientras el pedido no haya salido.</p>
+				<pre><code>PED-1042 · Av. Cristo Redentor, número 1500, piso 3, departamento B, Santa Cruz de la Sierra</code></pre>
+			</UIProse>
+		</UIDrawer>
+	</UISection>
+</template>

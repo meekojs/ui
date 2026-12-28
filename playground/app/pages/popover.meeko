@@ -1,0 +1,158 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIPopover' }
+</script>
+
+<script lang="ts">
+	const sides = ['bottom', 'top', 'left', 'right'] as const
+
+	const aligns = ['start', 'center', 'end'] as const
+
+	const places = sides.flatMap((side) => aligns.map((align) => ({ id: `${side}-${align}`, align, side })))
+
+	const rows = Array.from({ length: 24 }, (_, index) => index + 1)
+
+	const open = signal(false)
+
+	const saving = signal(false)
+
+	const save = () => {
+		saving.value = true
+		setTimeout(() => {
+			saving.value = false
+			open.value = false
+		}, 2000)
+	}
+</script>
+
+<template>
+	<UISection
+		id="junto-a-su-boton"
+		description="El botón lo abre por su id. Se cierra con Escape o pulsando fuera, y la página sigue disponible."
+		title="Junto a su botón"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="help">¿Qué es un diagnóstico?</UIButton>
+			<UIButton popovertarget="publish">Publicar</UIButton>
+			<UIButton popovertarget="list">Ver 24 diagnósticos</UIButton>
+		</div>
+		<UIPopover id="help">
+			<snippet name="default">Un aviso de algo que conviene revisar en tu proyecto.</snippet>
+		</UIPopover>
+		<UIPopover
+			id="publish"
+			title="Publicar los cambios"
+			description="Se cierra solo al terminar."
+			model="open"
+		>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					bind:loading="saving.value"
+					on:click="save"
+				>
+					Publicar
+				</UIButton>
+			</snippet>
+		</UIPopover>
+		<UIPopover
+			id="list"
+			title="Diagnósticos"
+			divide
+		>
+			<snippet name="default">
+				<p
+					each:of="rows"
+					each:as="row"
+					each:key="row"
+				>
+					Diagnóstico {row}
+				</p>
+			</snippet>
+			<snippet name="footer">24 en total</snippet>
+		</UIPopover>
+	</UISection>
+
+	<UISection
+		id="lado-y-alineacion"
+		description="Son una preferencia: donde no cabe, cambia de lado. Nunca llega al borde de la pantalla: deja 8 px."
+		title="Lado y alineación"
+	>
+		<div class="lab-grid lab-places">
+			<UIButton
+				each:of="places"
+				each:as="place"
+				each:key="place.id"
+				bind:popovertarget="place.id"
+			>
+				{place.side} {place.align}
+			</UIButton>
+		</div>
+		<UIPopover
+			each:of="places"
+			each:as="place"
+			each:key="place.id"
+			class="lab-small"
+			bind:id="place.id"
+			bind:align="place.align"
+			bind:side="place.side"
+		>
+			<snippet name="default">{place.side} {place.align}</snippet>
+		</UIPopover>
+	</UISection>
+
+	<UISection
+		id="dentro-de-un-panel"
+		description="Escape cierra primero el popover y luego el panel."
+		title="Dentro de un panel"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="panel"
+			>
+				Abrir el panel
+			</UIButton>
+		</div>
+		<UIDrawer
+			id="panel"
+			title="Filtros"
+			divide
+		>
+			<snippet name="default">
+				<div><UIButton popovertarget="nested">Más opciones</UIButton></div>
+				<UIPopover
+					id="nested"
+					variant="inverted"
+				>
+					<snippet name="default">También acepta las variantes de la tarjeta.</snippet>
+				</UIPopover>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="que-bloquea-la-pagina"
+		description="Para elegir algo o salir: la página no se desplaza ni responde hasta que se cierra. Así lo usan el menú y el select."
+		title="Que bloquea la página"
+	>
+		<div class="lab-row"><UIButton popovertarget="blocking">Abrir</UIButton></div>
+		<UIPopover
+			id="blocking"
+			blocking
+		>
+			<snippet name="default">Pulsar fuera solo me cierra.</snippet>
+		</UIPopover>
+	</UISection>
+</template>
+
+<style scoped>
+	:global(.lab-small) {
+		width: 10rem;
+	}
+
+	.lab-places {
+		--lab-column: 140px;
+	}
+</style>

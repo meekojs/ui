@@ -1,0 +1,123 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useRowFocus' }
+</script>
+
+<script lang="ts">
+	const all = ['Ana Rojas', 'Luis Medina', 'Marta Vidal', 'Pablo Soto']
+
+	const people = signal<readonly string[]>(all)
+
+	const others = signal<readonly string[]>(all)
+
+	const enter = useRowFocus()
+
+	const code = `<script lang="ts">
+	const enter = useRowFocus()
+<${'/script'}>
+
+<template>
+	<div>
+		<ul on:focusin="enter">
+			<li each:of="people.value" each:as="person" each:key="person.id">
+				{person.name}
+				<UIButton on:click="() => remove(person)">Quitar</UIButton>
+			</li>
+		</ul>
+	</div>
+</template>`
+</script>
+
+<template>
+	<UISection
+		id="quitar-varias-seguidas"
+		description="Llega a un botón con Tab y pulsa Intro varias veces: el foco pasa a la fila que ocupa su sitio, y puedes seguir. Al quitar la última se queda en la lista."
+		title="Quitar varias seguidas"
+	>
+		<div class="lab-form">
+			<ul
+				aria-label="Invitados"
+				class="lab-rows"
+				data-divide="y"
+				role="list"
+				bind:data-border="people.value.length > 0 ? 'all' : undefined"
+				on:focusin="enter"
+			>
+				<li
+					each:of="people.value"
+					each:as="person"
+					each:key="person"
+				>
+					<p>{person}</p>
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:label="`Quitar a ${person}`"
+						on:click="() => (people.value = people.value.filter((other) => other !== person))"
+					>
+						<UIIcon name="lucide:x" />
+					</UIButton>
+				</li>
+			</ul>
+			<p if="people.value.length === 0">No queda nadie.</p>
+		</div>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="people.value.length === all.length"
+				on:click="() => (people.value = all)"
+			>
+				Volver a empezar
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sin-el"
+		description="La misma lista. Al pulsar Intro la primera vez el foco se pierde: el segundo Intro no hace nada, y un lector de pantalla vuelve al principio de la página."
+		title="Sin él"
+	>
+		<ul
+			aria-label="Invitados, sin useRowFocus"
+			class="lab-rows"
+			data-divide="y"
+			role="list"
+			bind:data-border="others.value.length > 0 ? 'all' : undefined"
+		>
+			<li
+				each:of="others.value"
+				each:as="person"
+				each:key="person"
+			>
+				<p>{person}</p>
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:label="`Quitar a ${person}`"
+					on:click="() => (others.value = others.value.filter((other) => other !== person))"
+				>
+					<UIIcon name="lucide:x" />
+				</UIButton>
+			</li>
+		</ul>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="others.value.length === all.length"
+				on:click="() => (others.value = all)"
+			>
+				Volver a empezar
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Va en el focusin de la lista, cuyos hijos son las filas, y la lista en un elemento que siga ahí cuando no quede ninguna. UIItemList, UITable y UIFileInput ya lo traen."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useRowFocus"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

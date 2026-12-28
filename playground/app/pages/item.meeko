@@ -1,0 +1,685 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIItem' }
+</script>
+
+<script lang="ts">
+	import type { UIStatus, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	interface Person {
+		id: string
+		email: string
+		name: string
+		since: string
+	}
+
+	const LOADING_TIME = 2000
+
+	const team: readonly Person[] = [
+		{ id: 'ana', email: 'ana.rojas@example.com', name: 'Ana Rojas', since: '12 mar' },
+		{ id: 'luis', email: 'luis@example.com', name: 'Luis Medina', since: '3 jun' },
+		{ id: 'marta', email: 'marta.vidal@example.com', name: 'Marta Vidal', since: '20 oct' },
+	]
+
+	const people = signal(team)
+
+	const loading = signal(false)
+
+	/** The first time there is nothing yet; later, what there was stays until the new ones come. */
+	const load = async (before: readonly Person[], after: readonly Person[]) => {
+		people.value = before
+		loading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		people.value = after
+		loading.value = false
+	}
+
+	const steady = Array.from({ length: 11 }, (_, index) => ({ id: `${1039 - index}`, total: `Bs ${((index * 137) % 900) + 80}`, who: team[index % team.length]!.name }))
+
+	const history = signal(steady.slice(0, 4))
+
+	const isLoadingMore = signal(false)
+
+	const hasLoadFailed = signal(false)
+
+	/** The second time it fails, to see what happens then. */
+	let loads = 0
+
+	const loadMore = async () => {
+		hasLoadFailed.value = false
+		isLoadingMore.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME / 2))
+		loads += 1
+		if (loads === 2) hasLoadFailed.value = true
+		else history.value = steady.slice(0, history.value.length + 4)
+		isLoadingMore.value = false
+	}
+
+	const orders: { id: string; state: string; status: UIStatus; total: string; who: string }[] = [
+		{ id: '1042', state: 'Enviado', status: 'success', total: 'Bs 420', who: 'Ana Rojas' },
+		{ id: '1041', state: 'Pendiente', status: 'warning', total: 'Bs 1.250', who: 'Luis Medina' },
+		{ id: '1040', state: 'Devuelto', status: 'danger', total: 'Bs 98', who: 'Marta Vidal' },
+	]
+
+	const chosen = signal('1041')
+
+	const chosenOrder = computed(() => orders.find(({ id }) => id === chosen.value))
+
+	const lastAction = signal('')
+
+	const settings = [
+		{ id: 'mail', description: 'Un correo por cada pedido nuevo.', title: 'Avisos por correo' },
+		{ id: 'summary', description: 'Los lunes, con lo vendido en la semana.', title: 'Resumen semanal' },
+	]
+
+	const isOn = signal<Readonly<Record<string, boolean>>>({ mail: true, summary: false })
+
+	const tasks = signal([
+		{ id: 'pay', description: 'Los pedidos con dos tarjetas se devuelven dos veces.', state: 'En curso', status: 'info' as UIStatus, title: 'Corregir las devoluciones' },
+		{ id: 'search', description: 'Que encuentre sin tildes, y que diga cuántos hay.', state: 'Pendiente', status: 'warning' as UIStatus, title: 'Mejorar el buscador' },
+		{
+			id: 'import',
+			description: 'Hoy hay que subir los productos uno por uno. Con un archivo del proveedor se crean todos a la vez, y los que ya estaban solo cambian de precio y de existencias.',
+			state: 'Pendiente',
+			status: 'warning' as UIStatus,
+			title: 'Importar el catálogo',
+		},
+		{ id: 'print', description: 'Con el logotipo y sin los menús.', state: 'Hecho', status: 'success' as UIStatus, title: 'Imprimir la factura' },
+	])
+
+	const steps = signal<readonly { id: string; title: string }[]>([])
+
+	const areStepsLoading = signal(false)
+
+	const loadSteps = async () => {
+		steps.value = []
+		areStepsLoading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		steps.value = ['Datos', 'Envío', 'Pago'].map((title) => ({ id: title, title }))
+		areStepsLoading.value = false
+	}
+
+	const opened = signal('')
+
+	const longs = [
+		{
+			id: 'long',
+			description: 'Quiere cambiar la dirección de entrega antes de que salga el paquete, y pregunta si todavía está a tiempo o si tiene que esperar a recibirlo para devolverlo.',
+			name: 'María Fernanda Gutiérrez de la Quintana y Villarroel',
+		},
+		{ id: 'url', description: 'https://example.com/una-direccion-muy-larga-que-no-tiene-ningun-espacio-para-partirse', name: 'Luis Medina' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="una-fila"
+		description="Un título basta. Lo demás es opcional: la descripción, lo del principio, lo del final y los botones. Con botones o sin ellos mide lo mismo."
+		title="Una fila"
+	>
+		<div class="lab-grid">
+			<UICard border="all"><UIItem title="Ana Rojas" /></UICard>
+			<UICard border="all">
+				<UIItem
+					description="Diseño"
+					title="Ana Rojas"
+				/>
+			</UICard>
+			<UICard border="all">
+				<UIItem
+					description="Diseño"
+					title="Ana Rojas"
+				>
+					<snippet name="media">
+						<UIAvatar
+							size="lg"
+							name="Ana Rojas"
+							aria-hidden="true"
+						/>
+					</snippet>
+				</UIItem>
+			</UICard>
+			<UICard border="all">
+				<UIItem
+					description="PDF, 240 kB"
+					title="Contrato"
+				>
+					<snippet name="media"><UIIcon name="lucide:file-text" /></snippet>
+				</UIItem>
+			</UICard>
+			<UICard border="all">
+				<UIItem
+					description="Diseño"
+					title="Ana Rojas"
+				>
+					<snippet name="meta">12 mar</snippet>
+				</UIItem>
+			</UICard>
+			<UICard border="all">
+				<UIItem
+					description="Diseño"
+					title="Ana Rojas"
+				>
+					<snippet name="actions">
+						<UIButton
+							border="none"
+							label="Más acciones para Ana Rojas"
+							variant="ghost"
+						>
+							<UIIcon name="lucide:ellipsis" />
+						</UIButton>
+					</snippet>
+				</UIItem>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-lista"
+		description="UIItemList es una tarjeta con una fila por dato. Recibe las filas como UITable, y también sabe esperar y quedarse vacía sin que nada salte."
+		title="En una lista"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="loading.value"
+				on:click="() => load([], team)"
+			>
+				Cargar por primera vez
+			</UIButton>
+			<UIButton
+				bind:unavailable="loading.value"
+				on:click="() => load(people.value, team)"
+			>
+				Volver a cargar
+			</UIButton>
+			<UIButton
+				bind:unavailable="loading.value"
+				on:click="() => load([], [])"
+			>
+				Que no haya nada
+			</UIButton>
+		</div>
+		<UIItemList
+			class="lab-form"
+			rowKey="id"
+			title="Equipo"
+			bind:headingLevel="3"
+			bind:loading="loading.value"
+			bind:rows="people.value"
+		>
+			<snippet name="actions"><UIButton>Invitar</UIButton></snippet>
+			<snippet
+				name="row"
+				params="person"
+			>
+				<UIItem
+					bind:description="person.email"
+					bind:title="person.name"
+				>
+					<snippet name="media">
+						<UIAvatar
+							size="lg"
+							aria-hidden="true"
+							bind:name="person.name"
+						/>
+					</snippet>
+					<snippet name="meta">{person.since}</snippet>
+				</UIItem>
+			</snippet>
+			<snippet name="waiting">
+				<UIItem>
+					<snippet name="media">
+						<UISkeleton
+							height="2rem"
+							rounded
+							width="2rem"
+						/>
+					</snippet>
+					<snippet name="title"><UISkeleton /></snippet>
+					<snippet name="description"><UISkeleton width="12em" /></snippet>
+					<snippet name="meta"><UISkeleton width="3em" /></snippet>
+				</UIItem>
+			</snippet>
+			<snippet name="empty">
+				<UIEmpty
+					description="Invita a alguien para trabajar juntos."
+					title="Todavía estás tú solo"
+				/>
+			</snippet>
+		</UIItemList>
+	</UISection>
+
+	<UISection
+		id="cargar-mas"
+		description="Con hasMore, el pie dice cuántas hay y trae las demás. La segunda vez falla: se avisa, y el botón sigue ahí para repetirlo. Con autoMore, se piden solas al llegar al final."
+		title="Cargar más"
+	>
+		<UIItemList
+			class="lab-form"
+			rowKey="id"
+			title="Pedidos anteriores"
+			bind:hasMore="history.value.length < steady.length"
+			bind:headingLevel="3"
+			bind:loadingMore="isLoadingMore.value"
+			bind:rows="history.value"
+			bind:total="steady.length"
+			on:more="loadMore"
+		>
+			<snippet
+				name="row"
+				params="order"
+			>
+				<UIItem
+					bind:description="order.who"
+					bind:title="`Pedido ${order.id}`"
+				>
+					<snippet name="meta">{order.total}</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+		<UIAlert
+			if="hasLoadFailed.value"
+			class="lab-form"
+			status="danger"
+			title="No se han podido cargar más pedidos"
+		/>
+	</UISection>
+
+	<UISection
+		id="que-llevan-a-otra-pagina"
+		description="Se pulsa la fila entera, pero el enlace es solo el título: un lector de pantalla no lee toda la fila. Los botones del final siguen siendo suyos."
+		title="Que llevan a otra página"
+	>
+		<UIItemList
+			class="lab-form"
+			label="Pedidos"
+			rowKey="id"
+			bind:rows="orders"
+		>
+			<snippet
+				name="row"
+				params="order"
+			>
+				<UIItem
+					href="/table"
+					bind:description="order.who"
+					bind:title="`Pedido ${order.id}`"
+				>
+					<snippet name="meta">
+						<UIBadge
+							border="none"
+							variant="ghost"
+							bind:status="order.status"
+						>
+							{order.state}
+						</UIBadge>
+					</snippet>
+					<snippet name="actions">
+						<UICopyButton
+							bind:label="`Copiar el número ${order.id}`"
+							bind:value="order.id"
+						/>
+						<UIButton
+							border="none"
+							variant="ghost"
+							bind:label="`Archivar el pedido ${order.id}`"
+							on:click="() => (lastAction.value = `Archivar ${order.id}`)"
+						>
+							<UIIcon name="lucide:archive" />
+						</UIButton>
+					</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+		<p role="status">{lastAction.value ? `${lastAction.value}, sin salir de la página.` : ''}</p>
+	</UISection>
+
+	<UISection
+		id="de-la-que-se-elige-una"
+		description="Con pressable es un botón que emite click, y selected marca la que se está viendo."
+		title="De la que se elige una"
+	>
+		<UIItemList
+			class="lab-form"
+			label="Pedidos para ver"
+			rowKey="id"
+			bind:rows="orders"
+		>
+			<snippet
+				name="row"
+				params="order"
+			>
+				<UIItem
+					pressable
+					bind:description="order.who"
+					bind:selected="chosen.value === order.id"
+					bind:title="`Pedido ${order.id}`"
+					on:click="() => (chosen.value = order.id)"
+				>
+					<snippet name="meta">{order.total}</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+		<p>Estás viendo el pedido {chosen.value}, de {chosenOrder.value?.who}.</p>
+	</UISection>
+
+	<UISection
+		id="que-se-ordenan-a-mano"
+		description="Con reorderable, cada fila se arrastra por su tirador. También se puede pulsar, que abre un menú, o mover con las flechas. La fila se sigue pulsando entera."
+		title="Que se ordenan a mano"
+	>
+		<UIItemList
+			class="lab-form"
+			reorderable
+			rowKey="id"
+			title="Por hacer"
+			bind:headingLevel="3"
+			bind:rowName="({ title }) => title"
+			bind:rows="tasks.value"
+			on:reorder="(rows) => (tasks.value = rows)"
+		>
+			<snippet
+				name="row"
+				params="task"
+			>
+				<UIItem
+					pressable
+					bind:description="task.description"
+					bind:title="task.title"
+					on:click="() => (opened.value = task.title)"
+				>
+					<snippet name="meta">
+						<UIBadge
+							border="none"
+							variant="ghost"
+							bind:status="task.status"
+						>
+							{task.state}
+						</UIBadge>
+					</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+		<p role="status">{opened.value ? `Has abierto «${opened.value}».` : ''}</p>
+		<p>Mientras cargan ya está el sitio del tirador, así que nada se mueve al llegar.</p>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="areStepsLoading.value"
+				on:click="loadSteps"
+			>
+				Cargar los pasos
+			</UIButton>
+		</div>
+		<UIItemList
+			class="lab-form"
+			label="Pasos de la compra"
+			reorderable
+			rowKey="id"
+			bind:loading="areStepsLoading.value"
+			bind:rowName="({ title }) => title"
+			bind:rows="steps.value"
+			on:reorder="(rows) => (steps.value = rows)"
+		>
+			<snippet
+				name="row"
+				params="step"
+			>
+				<UIItem bind:title="step.title" />
+			</snippet>
+			<snippet name="waiting">
+				<UIItem>
+					<snippet name="title"><UISkeleton /></snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+	</UISection>
+
+	<UISection
+		id="con-controles-y-con-mas-contenido"
+		description="Los ajustes llevan su interruptor al final. Lo que va debajo del texto, como unas etiquetas, deja lo demás arriba."
+		title="Con controles y con más contenido"
+	>
+		<div class="lab-grid">
+			<UIItemList
+				rowKey="id"
+				title="Avisos"
+				bind:headingLevel="3"
+				bind:rows="settings"
+			>
+				<snippet
+					name="row"
+					params="setting"
+				>
+					<UIItem
+						bind:description="setting.description"
+						bind:title="setting.title"
+					>
+						<snippet name="actions">
+							<UICheckbox
+								hideLabel
+								type="switch"
+								bind:label="setting.title"
+								bind:modelValue="isOn.value[setting.id] ?? false"
+								on:update:modelValue="(isChosen) => (isOn.value = { ...isOn.value, [setting.id]: isChosen })"
+							/>
+						</snippet>
+					</UIItem>
+				</snippet>
+			</UIItemList>
+			<UICard border="all">
+				<UIItem
+					description="Diseño y marca"
+					title="Ana Rojas"
+				>
+					<snippet name="media">
+						<UIAvatar
+							size="lg"
+							name="Ana Rojas"
+							aria-hidden="true"
+						/>
+					</snippet>
+					<snippet name="meta">12 mar</snippet>
+					<snippet name="default">
+						<div class="lab-row">
+							<UIBadge>Logotipos</UIBadge>
+							<UIBadge>Tipografía</UIBadge>
+							<UIBadge>Ilustración</UIBadge>
+						</div>
+					</snippet>
+				</UIItem>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		description="Ocupan las líneas que necesitan. Lo del final baja cuando no cabe junto al título."
+		title="Con textos largos"
+	>
+		<UIItemList
+			class="lab-form"
+			label="Mensajes"
+			rowKey="id"
+			bind:rows="longs"
+		>
+			<snippet
+				name="row"
+				params="message"
+			>
+				<UIItem
+					bind:description="message.description"
+					bind:title="message.name"
+				>
+					<snippet name="media">
+						<UIAvatar
+							size="lg"
+							aria-hidden="true"
+							bind:name="message.name"
+						/>
+					</snippet>
+					<snippet name="meta">Hace 5 minutos</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta. Sin fondo ni borde, el texto queda en línea con el de la página."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UIItemList
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				rowKey="id"
+				bind:headingLevel="3"
+				bind:rows="orders"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<snippet
+					name="row"
+					params="order"
+				>
+					<UIItem
+						href="/table"
+						bind:description="order.who"
+						bind:selected="order.id === '1041'"
+						bind:title="`Pedido ${order.id}`"
+					>
+						<snippet name="meta">{order.total}</snippet>
+					</UIItem>
+				</snippet>
+			</UIItemList>
+		</div>
+		<UIItemList
+			border="none"
+			label="Pedidos sin tarjeta"
+			rowKey="id"
+			variant="ghost"
+			bind:rows="orders"
+		>
+			<snippet
+				name="row"
+				params="order"
+			>
+				<UIItem
+					href="/table"
+					bind:description="order.who"
+					bind:title="`Pedido ${order.id}`"
+				>
+					<snippet name="meta">{order.total}</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-un-modal-y-un-panel-lateral"
+		description="La misma lista, sin su propia tarjeta."
+		title="En un popover, un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="item-popover">Avisos</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="item-modal"
+			>
+				Equipo
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="item-drawer"
+			>
+				Pedidos
+			</UIButton>
+		</div>
+		<UIPopover id="item-popover">
+			<snippet name="default">
+				<UIItemList
+					border="none"
+					label="Últimos avisos"
+					rowKey="id"
+					variant="ghost"
+					bind:rows="orders"
+				>
+					<snippet
+						name="row"
+						params="order"
+					>
+						<UIItem
+							href="/table"
+							bind:description="order.state"
+							bind:title="`Pedido ${order.id}`"
+						/>
+					</snippet>
+				</UIItemList>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="item-modal"
+			title="Equipo"
+		>
+			<UIItemList
+				border="none"
+				label="Personas del equipo"
+				rowKey="id"
+				variant="ghost"
+				bind:rows="team"
+			>
+				<snippet
+					name="row"
+					params="person"
+				>
+					<UIItem
+						bind:description="person.email"
+						bind:title="person.name"
+					>
+						<snippet name="media">
+							<UIAvatar
+								size="lg"
+								aria-hidden="true"
+								bind:name="person.name"
+							/>
+						</snippet>
+						<snippet name="actions"><UIButton>Quitar</UIButton></snippet>
+					</UIItem>
+				</snippet>
+			</UIItemList>
+		</UIModal>
+		<UIDrawer
+			id="item-drawer"
+			title="Pedidos"
+		>
+			<UIItemList
+				label="Pedidos en el panel"
+				rowKey="id"
+				bind:rows="orders"
+			>
+				<snippet
+					name="row"
+					params="order"
+				>
+					<UIItem
+						pressable
+						bind:description="order.who"
+						bind:selected="chosen.value === order.id"
+						bind:title="`Pedido ${order.id}`"
+						on:click="() => (chosen.value = order.id)"
+					>
+						<snippet name="meta">{order.total}</snippet>
+					</UIItem>
+				</snippet>
+			</UIItemList>
+		</UIDrawer>
+	</UISection>
+</template>

@@ -1,0 +1,735 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIChart' }
+</script>
+
+<script lang="ts">
+	import type { UIChartColor, UIChartSeries, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const compact = new Intl.NumberFormat('es', { maximumFractionDigits: 1, notation: 'compact' })
+
+	const cents = new Intl.NumberFormat('es', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
+
+	const percent = new Intl.NumberFormat('es', { maximumFractionDigits: 1, style: 'percent' })
+
+	const bolivianos = (value: number) => `Bs ${cents.format(value)}`
+
+	const share = (value: number) => percent.format(value / 100)
+
+	const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+	const visits = [320, 410, 385, 460, 520, 610, 580, 640, 720, 690, 810, 940]
+
+	const year = months.map((month, index) => ({
+		expenses: 6200 + ((index * 1730) % 2900),
+		income: 8400 + index * 520 + ((index * 2310) % 2100),
+		month,
+		visits: visits[index]!,
+	}))
+
+	const visitSeries: UIChartSeries<(typeof year)[number]>[] = [{ key: 'visits', label: 'Visitas' }]
+
+	const moneySeries: UIChartSeries<(typeof year)[number]>[] = [
+		{ format: bolivianos, key: 'income', label: 'Ingresos' },
+		{ format: bolivianos, key: 'expenses', label: 'Gastos' },
+	]
+
+	const channels = months.map((month, index) => ({
+		direct: 180 + ((index * 47) % 90),
+		email: 60 + ((index * 31) % 70),
+		month,
+		other: 25 + ((index * 13) % 30),
+		partners: 45 + ((index * 23) % 50),
+		search: 240 + index * 14,
+		social: 90 + ((index * 61) % 110),
+	}))
+
+	const channelSeries: UIChartSeries<(typeof channels)[number]>[] = [
+		{ key: 'search', label: 'Buscadores' },
+		{ key: 'direct', label: 'Directo' },
+		{ key: 'social', label: 'Redes sociales' },
+		{ key: 'email', label: 'Correo' },
+		{ key: 'partners', label: 'Socios' },
+		{ key: 'other', label: 'Otros' },
+	]
+
+	/** All but the one that was hidden. Each one keeps its color. */
+	const fixedSeries = channelSeries.slice(0, 3).map((series, index) => ({ ...series, color: (index + 1) as UIChartColor }))
+
+	const isDirectShown = signal(true)
+
+	const shownSeries = computed(() => fixedSeries.filter(({ key }) => key !== 'direct' || isDirectShown.value))
+
+	const balance = months.map((month, index) => ({
+		month,
+		online: [420, 180, -240, -510, -120, 340, 610, 480, -90, 220, 530, 760][index]!,
+		stores: [260, -90, -180, 120, -300, 210, 90, -140, 330, 280, -60, 410][index]!,
+	}))
+
+	const balanceSeries: UIChartSeries<(typeof balance)[number]>[] = [
+		{ key: 'online', label: 'En línea' },
+		{ key: 'stores', label: 'Tiendas' },
+	]
+
+	const hours = Array.from({ length: 24 }, (_, hour) => ({
+		hour: `${String(hour).padStart(2, '0')}:00`,
+		// It was off for a while, answered once, and was off again.
+		main: hour >= 7 && hour <= 13 && hour !== 10 ? null : 34 + ((hour * 17) % 23),
+		spare: 12 + ((hour * 11) % 15),
+	}))
+
+	const serverSeries: UIChartSeries<(typeof hours)[number]>[] = [
+		{ key: 'main', label: 'Principal' },
+		{ key: 'spare', label: 'Respaldo' },
+	]
+
+	// Its time zone, and not that of who looks: in some, midnight is still the day before.
+	const shortDay = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+	const START = Date.UTC(2026, 0, 1)
+
+	const DAY = 86_400_000
+
+	const days = Array.from({ length: 365 }, (_, index) => ({
+		day: shortDay.format(START + index * DAY),
+		orders: Math.round(60 + index * 0.18 + 22 * Math.sin(index / 9) + ((index * 37) % 19)),
+	}))
+
+	const orderSeries: UIChartSeries<(typeof days)[number]>[] = [{ key: 'orders', label: 'Pedidos' }]
+
+	const categories = [
+		{ amount: 2840, name: 'Alquiler y servicios básicos de la oficina' },
+		{ amount: 1920, name: 'Publicidad en redes sociales' },
+		{ amount: 1130, name: 'Transporte' },
+		{ amount: 640, name: 'Programas y suscripciones' },
+		{ amount: 210, name: 'Papelería' },
+	]
+
+	const categorySeries: UIChartSeries<(typeof categories)[number]>[] = [{ format: bolivianos, key: 'amount', label: 'Gasto' }]
+
+	const teams = [
+		{ done: 34, late: 6, name: 'Diseño', open: 12 },
+		{ done: 51, late: 11, name: 'Programación', open: 24 },
+		{ done: 28, late: 2, name: 'Atención al cliente', open: 7 },
+	]
+
+	const teamSeries: UIChartSeries<(typeof teams)[number]>[] = [
+		{ key: 'done', label: 'Terminadas' },
+		{ key: 'open', label: 'Abiertas' },
+		{ key: 'late', label: 'Atrasadas' },
+	]
+
+	const differences = categories.map(({ name }, index) => ({ change: [320, -180, 90, -410, 0][index]!, name }))
+
+	const differenceSeries: UIChartSeries<(typeof differences)[number]>[] = [{ key: 'change', label: 'Frente al mes pasado' }]
+
+	const occupation = months.map((month, index) => ({ month, rate: [62.4, 58.1, 66, 71.5, 69.8, 74.2, 83.9, 88.4, 79, 72.6, 68.3, 91.2][index]! }))
+
+	const occupationSeries: UIChartSeries<(typeof occupation)[number]>[] = [{ key: 'rate', label: 'Ocupación' }]
+
+	const LOADING_TIME = 2000
+
+	const wait = () => new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+
+	const loaded = signal(year)
+
+	const isLoading = signal(false)
+
+	const hasFailed = signal(false)
+
+	const load = async ({ isFailing = false, isFirst = false } = {}) => {
+		if (isFirst) loaded.value = []
+		hasFailed.value = false
+		isLoading.value = true
+		await wait()
+		isLoading.value = false
+		hasFailed.value = isFailing
+		if (!isFailing) loaded.value = year
+	}
+
+	const periods = [
+		{ label: '7 días', value: '7' },
+		{ label: '30 días', value: '30' },
+		{ label: '1 año', value: '365' },
+	] as const
+
+	const period = signal<(typeof periods)[number]['value']>('30')
+
+	const periodDays = computed(() => days.slice(-Number(period.value)))
+
+	const types = [
+		{ title: 'Líneas', type: 'line' },
+		{ title: 'Área', type: 'area' },
+		{ title: 'Barras', type: 'bar' },
+	] as const
+</script>
+
+<template>
+	<UISection
+		id="una-serie"
+		description="Pasa el puntero, toca, o entra con Tab y usa las flechas, Inicio y Fin. Escape quita la marca. Las barras y el área parten siempre de cero; una línea, no."
+		title="Una serie"
+	>
+		<div class="lab-charts">
+			<div
+				each:of="types"
+				each:as="example"
+				each:key="example.type"
+				class="lab-chart"
+			>
+				<h3>{example.title}</h3>
+				<UIChart
+					x="month"
+					xLabel="Mes"
+					bind:label="`Visitas por mes, ${example.title}`"
+					bind:rows="year"
+					bind:series="visitSeries"
+					bind:type="example.type"
+				/>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varias-series"
+		description="Con dos o más sale la leyenda. El eje lleva un número corto, y cada serie puede tener el suyo completo para la caja."
+		title="Varias series"
+	>
+		<div class="lab-charts">
+			<div
+				each:of="types"
+				each:as="example"
+				each:key="example.type"
+				class="lab-chart"
+			>
+				<h3>{example.title}</h3>
+				<UIChart
+					x="month"
+					xLabel="Mes"
+					bind:format="compact.format"
+					bind:label="`Ingresos y gastos por mes, ${example.title}`"
+					bind:rows="year"
+					bind:series="moneySeries"
+					bind:type="example.type"
+				/>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="apiladas"
+		description="Con stacked, cada serie va sobre la anterior y lo que se compara es el total. Aquí están los seis colores que hay."
+		title="Apiladas"
+	>
+		<div class="lab-charts">
+			<UIChart
+				label="Visitas por canal, en barras"
+				stacked
+				type="bar"
+				x="month"
+				bind:rows="channels"
+				bind:series="channelSeries"
+			/>
+			<UIChart
+				label="Visitas por canal, en área"
+				stacked
+				type="area"
+				x="month"
+				bind:rows="channels"
+				bind:series="channelSeries"
+			/>
+		</div>
+		<h3>Los seis en líneas</h3>
+		<UIChart
+			label="Visitas por canal, en líneas"
+			x="month"
+			bind:rows="channels"
+			bind:series="channelSeries"
+		/>
+	</UISection>
+
+	<UISection
+		id="quitar-una-serie"
+		description="Con color en cada una, las que quedan no cambian el suyo."
+		title="Quitar una serie"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => (isDirectShown.value = !isDirectShown.value)">{isDirectShown.value ? 'Quitar «Directo»' : 'Mostrar «Directo»'}</UIButton>
+		</div>
+		<UIChart
+			label="Visitas de los canales elegidos"
+			x="month"
+			bind:rows="channels"
+			bind:series="shownSeries.value"
+		/>
+	</UISection>
+
+	<UISection
+		id="barras-horizontales"
+		description="Con horizontal, para nombres largos. La altura es la de sus filas, y las flechas son arriba y abajo."
+		title="Barras horizontales"
+	>
+		<div class="lab-charts">
+			<UIChart
+				horizontal
+				label="Gasto del mes por categoría"
+				type="bar"
+				x="name"
+				xLabel="Categoría"
+				bind:rows="categories"
+				bind:series="categorySeries"
+			/>
+			<UIChart
+				horizontal
+				label="Diferencia con el mes pasado por categoría"
+				type="bar"
+				x="name"
+				xLabel="Categoría"
+				bind:rows="differences"
+				bind:series="differenceSeries"
+			/>
+			<UIChart
+				horizontal
+				label="Tareas por equipo"
+				type="bar"
+				x="name"
+				xLabel="Equipo"
+				bind:rows="teams"
+				bind:series="teamSeries"
+			/>
+			<UIChart
+				horizontal
+				label="Tareas por equipo, apiladas"
+				stacked
+				type="bar"
+				x="name"
+				xLabel="Equipo"
+				bind:rows="teams"
+				bind:series="teamSeries"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-valores-negativos"
+		description="La línea del cero se marca más. Apiladas, las negativas bajan por su cuenta."
+		title="Con valores negativos"
+	>
+		<div class="lab-charts">
+			<UIChart
+				each:of="types"
+				each:as="example"
+				each:key="example.type"
+				x="month"
+				bind:label="`Resultado por mes, ${example.title}`"
+				bind:rows="balance"
+				bind:series="balanceSeries"
+				bind:type="example.type"
+			/>
+			<UIChart
+				label="Resultado por mes, apilado"
+				stacked
+				type="bar"
+				x="month"
+				bind:rows="balance"
+				bind:series="balanceSeries"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-datos-que-faltan"
+		description="Un null corta la línea: no es un cero. El que queda solo es un punto, y la caja dice «Sin datos»."
+		title="Con datos que faltan"
+	>
+		<div class="lab-charts">
+			<UIChart
+				each:of="types"
+				each:as="example"
+				each:key="example.type"
+				x="hour"
+				xLabel="Hora"
+				bind:format="share"
+				bind:label="`Uso del procesador por hora, ${example.title}`"
+				bind:rows="hours"
+				bind:series="serverSeries"
+				bind:type="example.type"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="un-solo-dato"
+		title="Un solo dato"
+	>
+		<div class="lab-charts">
+			<UIChart
+				each:of="types"
+				each:as="example"
+				each:key="example.type"
+				height="8rem"
+				x="month"
+				bind:label="`Visitas de enero, ${example.title}`"
+				bind:rows="year.slice(0, 1)"
+				bind:series="visitSeries"
+				bind:type="example.type"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="muchos-datos"
+		description="Un año, día a día. Solo salen las etiquetas que caben, y cambia el ancho de la ventana para verlo."
+		title="Muchos datos"
+	>
+		<div class="lab-stack">
+			<UIChart
+				each:of="types"
+				each:as="example"
+				each:key="example.type"
+				x="day"
+				xLabel="Día"
+				bind:label="`Pedidos por día, ${example.title}`"
+				bind:rows="days"
+				bind:series="orderSeries"
+				bind:type="example.type"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-etiquetas-largas"
+		description="De pie se cortan, y la caja las dice enteras. Mejor con horizontal."
+		title="Con etiquetas largas"
+	>
+		<UIChart
+			label="Gasto del mes por categoría, de pie"
+			type="bar"
+			x="name"
+			xLabel="Categoría"
+			bind:rows="categories"
+			bind:series="categorySeries"
+		/>
+	</UISection>
+
+	<UISection
+		id="formatos-y-limites"
+		description="Dinero y porcentajes. Con min y max el eje llega al menos hasta ahí, y así varias gráficas se comparan. Con height, su altura."
+		title="Formatos y límites"
+	>
+		<div class="lab-charts">
+			<UIChart
+				label="Ingresos por mes"
+				type="bar"
+				x="month"
+				bind:format="(value) => `Bs ${compact.format(value)}`"
+				bind:rows="year"
+				bind:series="moneySeries.slice(0, 1)"
+			/>
+			<UIChart
+				label="Ocupación por mes, de 0 a 100 %"
+				x="month"
+				bind:format="share"
+				bind:max="100"
+				bind:min="0"
+				bind:rows="occupation"
+				bind:series="occupationSeries"
+			/>
+			<UIChart
+				height="8rem"
+				label="Ocupación por mes, más baja"
+				type="area"
+				x="month"
+				bind:format="share"
+				bind:rows="occupation"
+				bind:series="occupationSeries"
+				bind:xFormat="({ month }) => `${month} 2026`"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-carga"
+		description="La primera vez ocupa lo mismo que cuando llegan los datos. Al actualizar se quedan los que había."
+		title="Con carga"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => load({ isFirst: true })">Primera carga</UIButton>
+			<UIButton on:click="() => load()">Actualizar</UIButton>
+			<UIButton on:click="() => load({ isFailing: true, isFirst: true })">Falla la carga</UIButton>
+		</div>
+		<UIChart
+			label="Ingresos y gastos que cargan"
+			x="month"
+			bind:format="compact.format"
+			bind:loading="isLoading.value"
+			bind:rows="loaded.value"
+			bind:series="moneySeries"
+		>
+			<snippet name="empty">
+				<UIEmpty
+					if="hasFailed.value"
+					title="No se han podido cargar los datos"
+				>
+					<UIButton on:click="() => load()">Reintentar</UIButton>
+				</UIEmpty>
+				<UIEmpty
+					else
+					title="Todavía no hay datos"
+				/>
+			</snippet>
+		</UIChart>
+		<p>Siempre cargando, de pie y en horizontal.</p>
+		<div class="lab-charts">
+			<UIChart
+				label="Visitas que cargan"
+				loading
+				x="month"
+				bind:rows="[]"
+				bind:series="visitSeries"
+			/>
+			<UIChart
+				horizontal
+				label="Gastos que cargan"
+				loading
+				type="bar"
+				x="name"
+				bind:rows="[]"
+				bind:series="categorySeries"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="vacia"
+		description="Con emptyText, o con el snippet empty si se puede hacer algo."
+		title="Vacía"
+	>
+		<div class="lab-charts">
+			<UICard
+				border="all"
+				title="Visitas"
+				bind:headingLevel="3"
+			>
+				<UIChart
+					emptyText="Todavía no hay visitas este mes."
+					label="Visitas"
+					x="month"
+					bind:rows="[]"
+					bind:series="visitSeries"
+				/>
+			</UICard>
+			<UICard
+				border="all"
+				title="Ingresos y gastos"
+				bind:headingLevel="3"
+			>
+				<UIChart
+					label="Ingresos y gastos"
+					x="month"
+					bind:rows="[]"
+					bind:series="moneySeries"
+				>
+					<snippet name="empty">
+						<UIEmpty
+							title="Todavía no hay movimientos"
+							description="Añade el primero para ver cómo van."
+						>
+							<UIButton href="/table">Ver los movimientos</UIButton>
+						</UIEmpty>
+					</snippet>
+				</UIChart>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tarjeta-con-el-periodo"
+		title="En una tarjeta, con el periodo"
+	>
+		<UICard
+			border="all"
+			title="Pedidos"
+			description="Por día, hasta el 31 de diciembre."
+			bind:headingLevel="3"
+		>
+			<snippet name="actions">
+				<UIButton
+					border="none"
+					href="/table"
+					label="Ver los pedidos"
+					variant="ghost"
+				>
+					<UIIcon name="lucide:table" />
+				</UIButton>
+			</snippet>
+			<snippet name="default">
+				<UISegmentedControl
+					hideLabel
+					label="Periodo"
+					model="period"
+					bind:options="periods"
+				/>
+				<UIChart
+					label="Pedidos por día"
+					type="area"
+					x="day"
+					xLabel="Día"
+					bind:rows="periodDays.value"
+					bind:series="orderSeries"
+				/>
+			</snippet>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="dos-en-paralelo-en-estrecho"
+		description="En el ancho de un teléfono: hay menos etiquetas y la caja no se sale."
+		title="Dos en paralelo, en estrecho"
+	>
+		<div class="lab-pair">
+			<UICard
+				border="all"
+				title="Visitas"
+				bind:headingLevel="3"
+			>
+				<UIChart
+					height="7rem"
+					label="Visitas por mes, en estrecho"
+					x="month"
+					bind:rows="year"
+					bind:series="visitSeries"
+				/>
+			</UICard>
+			<UICard
+				border="all"
+				title="Ocupación"
+				bind:headingLevel="3"
+			>
+				<UIChart
+					height="7rem"
+					label="Ocupación por mes, en estrecho"
+					type="bar"
+					x="month"
+					bind:format="share"
+					bind:rows="occupation"
+					bind:series="occupationSeries"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="dentro-de-un-modal-y-de-un-panel-lateral"
+		description="Con una marca puesta, el primer Escape la quita y el siguiente cierra."
+		title="Dentro de un modal y de un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="chart-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="chart-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIModal
+			id="chart-modal"
+			title="Ingresos y gastos"
+		>
+			<UIChart
+				label="Ingresos y gastos en un modal"
+				x="month"
+				bind:format="compact.format"
+				bind:rows="year"
+				bind:series="moneySeries"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="chart-drawer"
+			title="Gasto por categoría"
+		>
+			<UIChart
+				horizontal
+				label="Gasto por categoría en un panel lateral"
+				type="bar"
+				x="name"
+				bind:rows="categories"
+				bind:series="categorySeries"
+			/>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="No tiene fondo propio: es el de su tarjeta."
+		title="En cada fondo"
+	>
+		<div class="lab-charts">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIChart
+					height="10rem"
+					type="area"
+					x="month"
+					bind:label="`Visitas por canal: ${surface.title}`"
+					bind:rows="channels"
+					bind:series="channelSeries.slice(0, 3)"
+				/>
+				<UIChart
+					height="8rem"
+					stacked
+					type="bar"
+					x="month"
+					bind:label="`Visitas por canal, en barras: ${surface.title}`"
+					bind:rows="channels"
+					bind:series="channelSeries"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-charts {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+		gap: 2rem 1.5rem;
+	}
+
+	.lab-chart {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+
+	h3 {
+		font-weight: 500;
+	}
+
+	.lab-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		max-width: 23rem;
+	}
+</style>

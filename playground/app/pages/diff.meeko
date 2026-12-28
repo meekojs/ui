@@ -1,0 +1,172 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIDiff' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const rows = Array.from({ length: 30 }, (_, index) => `\tproducto${index + 1}: { precio: ${(index + 1) * 5}, existencias: 10 },`)
+
+	const before = ['export const catalogo = {', ...rows, '\tenvio: 15,', '}'].join('\n')
+
+	const after = ['export const catalogo = {', ...rows.map((row, index) => (index === 14 ? '\tproducto15: { precio: 90, existencias: 4 },' : row)), '\tenvio: 20,', "\tmoneda: 'BOB',", '}'].join('\n')
+
+	const terms = 'Condiciones de envío\n\nEntregamos de lunes a viernes en toda la ciudad. El envío cuesta Bs 15 y es gratis desde Bs 300.\n\nSi no hay nadie en la dirección, el paquete vuelve al almacén y hay que pagar otro envío para recibirlo.'
+
+	const newTerms = 'Condiciones de envío\n\nEntregamos de lunes a sábado en toda la ciudad. El envío cuesta Bs 15 y es gratis desde Bs 250.\n\nSi no hay nadie en la dirección, volvemos al día siguiente sin cobrar nada.\n\nLos domingos no hay entregas.'
+
+	const short = 'Hola, Ana.\nTu pedido sale hoy.'
+
+	const shortAfter = 'Hola, Ana:\nTu pedido sale mañana.'
+
+	const isOpen = signal(false)
+
+	const isPanelOpen = signal(false)
+</script>
+
+<template>
+	<UISection
+		id="unificada"
+		description="Lo quitado con −, lo añadido con + y las palabras que cambian, marcadas. Los tramos iguales largos se esconden."
+		title="Unificada"
+	>
+		<UIDiff
+			numbers
+			title="catalogo.ts"
+			bind:after="after"
+			bind:before="before"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-dos-columnas"
+		description="Donde no caben, como en un teléfono, pasa sola a unificada."
+		title="En dos columnas"
+	>
+		<UIDiff
+			numbers
+			title="catalogo.ts"
+			view="split"
+			bind:after="after"
+			bind:before="before"
+		/>
+		<div class="lab-bar lab-bar-phone lab-pad">
+			<UIDiff
+				title="En poco sitio"
+				view="split"
+				bind:after="shortAfter"
+				bind:before="short"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="textos-largos"
+		description="Con wrap las líneas bajan en lugar de desplazarse. Es lo que toca para textos que se leen."
+		title="Textos largos"
+	>
+		<UIDiff
+			label="Condiciones de envío"
+			wrap
+			bind:after="newTerms"
+			bind:before="terms"
+		/>
+		<UIDiff
+			title="Condiciones de envío"
+			view="split"
+			bind:after="newTerms"
+			bind:before="terms"
+		/>
+	</UISection>
+
+	<UISection
+		id="sin-cambios-solo-anadido-y-solo-quitado"
+		title="Sin cambios, solo añadido y solo quitado"
+	>
+		<UIDiff
+			title="Sin cambios"
+			bind:after="short"
+			bind:before="short"
+		/>
+		<UIDiff
+			emptyText="El mensaje es el mismo que el guardado."
+			label="Mensaje"
+			bind:after="short"
+			bind:before="short"
+		/>
+		<UIDiff
+			title="Solo añadido"
+			view="split"
+			before=""
+			bind:after="short"
+		/>
+		<UIDiff
+			title="Solo quitado"
+			after=""
+			bind:before="short"
+		/>
+		<UIDiff
+			title="Demasiado grande"
+			before=""
+			bind:after="'línea\n'.repeat(5001)"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UIDiff
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				bind:after="shortAfter"
+				bind:before="short"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal-y-en-un-panel"
+		title="En un modal y en un panel"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => (isOpen.value = true)">Revisar los cambios</UIButton>
+			<UIButton on:click="() => (isPanelOpen.value = true)">Ver el historial</UIButton>
+		</div>
+		<UIModal
+			title="Antes de publicar"
+			model="isOpen"
+		>
+			<UIDiff
+				label="Condiciones de envío"
+				wrap
+				bind:after="newTerms"
+				bind:before="terms"
+			/>
+		</UIModal>
+		<UIDrawer
+			title="Cambios de ayer"
+			model="isPanelOpen"
+		>
+			<UIDiff
+				numbers
+				title="catalogo.ts"
+				view="split"
+				bind:after="after"
+				bind:before="before"
+			/>
+		</UIDrawer>
+	</UISection>
+</template>

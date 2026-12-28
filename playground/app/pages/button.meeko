@@ -1,0 +1,317 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIButton' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const saving = signal(false)
+
+	const save = () => {
+		saving.value = true
+		setTimeout(() => (saving.value = false), 4000)
+	}
+</script>
+
+<template>
+	<UISection
+		id="carga"
+		title="Carga"
+	>
+		<div class="lab-row">
+			<UIButton
+				variant="inverted"
+				bind:loading="saving.value"
+				on:click="save"
+			>
+				<UIIcon name="lucide:save" />
+				Guardar
+			</UIButton>
+			<UIButton
+				label="Actualizar"
+				bind:loading="saving.value"
+				on:click="save"
+			>
+				<UIIcon name="lucide:refresh-cw" />
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-no-se-puede-deshacer"
+		description="Con danger. Relleno, para el botón que ya lo hace; sin rellenar, para el que antes pregunta. El texto también tiene que decirlo: no todo el mundo ve el rojo."
+		title="Que no se puede deshacer"
+	>
+		<div class="lab-row">
+			<UIButton
+				each:of="variants"
+				each:as="variant"
+				each:key="variant"
+				danger
+				bind:variant="variant"
+			>
+				<UIIcon name="lucide:trash-2" />
+				Eliminar
+			</UIButton>
+			<UIButton
+				danger
+				label="Eliminar"
+			>
+				<UIIcon name="lucide:trash-2" />
+			</UIButton>
+			<UIButton
+				danger
+				label="Eliminar"
+				rounded
+				variant="inverted"
+			>
+				<UIIcon name="lucide:trash-2" />
+			</UIButton>
+			<UIButton
+				danger
+				variant="inverted"
+				bind:loading="saving.value"
+				on:click="save"
+			>
+				Eliminar
+			</UIButton>
+			<UIButton
+				danger
+				disabled
+				variant="inverted"
+			>
+				Eliminar
+			</UIButton>
+			<UIButton
+				danger
+				disabled
+			>
+				Eliminar
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-icono"
+		description="Antes o después del texto. Si va solo, su etiqueta la lee un lector de pantalla y la muestra UITooltip."
+		title="Con icono"
+	>
+		<div class="lab-row">
+			<UIButton>
+				<UIIcon name="lucide:plus" />
+				Nuevo proyecto
+			</UIButton>
+			<UIButton>
+				Continuar
+				<UIIcon name="lucide:arrow-right" />
+			</UIButton>
+			<UIButton
+				each:of="variants"
+				each:as="variant"
+				each:key="variant"
+				label="Editar"
+				bind:variant="variant"
+			>
+				<UIIcon name="lucide:pencil" />
+			</UIButton>
+			<UIButton
+				label="Editar"
+				disabled
+			>
+				<UIIcon name="lucide:pencil" />
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="redondo"
+		description="Con rounded: un círculo si solo lleva un icono, y una píldora con texto. El anillo de carga y el foco siguen la misma forma."
+		title="Redondo"
+	>
+		<div class="lab-row">
+			<UIButton
+				each:of="variants"
+				each:as="variant"
+				each:key="variant"
+				label="Añadir"
+				rounded
+				bind:variant="variant"
+			>
+				<UIIcon name="lucide:plus" />
+			</UIButton>
+			<UIButton
+				border="none"
+				label="Buscar"
+				rounded
+				variant="ghost"
+			>
+				<UIIcon name="lucide:search" />
+			</UIButton>
+			<UIButton
+				size="sm"
+				label="Cerrar"
+				rounded
+			>
+				<UIIcon name="lucide:x" />
+			</UIButton>
+			<UIButton
+				label="Añadir"
+				rounded
+				disabled
+			>
+				<UIIcon name="lucide:plus" />
+			</UIButton>
+			<UIButton
+				label="Actualizar"
+				rounded
+				bind:loading="saving.value"
+				on:click="save"
+			>
+				<UIIcon name="lucide:refresh-cw" />
+			</UIButton>
+			<UIButton
+				rounded
+				variant="inverted"
+				bind:loading="saving.value"
+				on:click="save"
+			>
+				<UIIcon name="lucide:save" />
+				Guardar
+			</UIButton>
+			<UIButton rounded>
+				Filtros
+				<UIBadge>2</UIBadge>
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sin-poder-usarse"
+		description="Con disabled, Tab lo salta. Con unavailable se ve igual pero conserva el foco: es para el que deja de servir justo al pulsarlo, como la flecha de la última página."
+		title="Sin poder usarse"
+	>
+		<div class="lab-row">
+			<UIButton disabled>disabled</UIButton>
+			<UIButton unavailable>unavailable</UIButton>
+			<UIButton
+				unavailable
+				variant="inverted"
+			>
+				unavailable
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-enlace"
+		description="Con href va a otra página: se puede abrir en otra pestaña y copiar su dirección. Para hacer algo, sigue siendo un botón."
+		title="Como enlace"
+	>
+		<div class="lab-row">
+			<UIButton
+				each:of="variants"
+				each:as="variant"
+				each:key="variant"
+				bind:href="href('/card')"
+				bind:variant="variant"
+			>
+				Ver UICard
+				<UIIcon name="lucide:arrow-right" />
+			</UIButton>
+			<UIButton
+				label="Ver UICard"
+				bind:href="href('/card')"
+			>
+				<UIIcon name="lucide:arrow-right" />
+			</UIButton>
+			<UIButton
+				disabled
+				bind:href="href('/card')"
+			>
+				disabled
+			</UIButton>
+			<UIButton
+				loading
+				bind:href="href('/card')"
+			>
+				loading
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="pequeno"
+		description='Para sitios estrechos, como un aviso, con size="sm". Se dibuja menor, pero se pulsa en la misma zona que los demás.'
+		title="Pequeño"
+	>
+		<div class="lab-row">
+			<UIButton size="sm">Deshacer</UIButton>
+			<UIButton
+				size="sm"
+				variant="inverted"
+				bind:loading="saving.value"
+				on:click="save"
+			>
+				<UIIcon name="lucide:save" />
+				Guardar
+			</UIButton>
+			<UIButton
+				size="sm"
+				label="Editar"
+			>
+				<UIIcon name="lucide:pencil" />
+			</UIButton>
+			<UIButton
+				size="sm"
+				disabled
+			>
+				Deshabilitado
+			</UIButton>
+			<UIButton>Normal</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<div class="lab-row">
+					<UIButton
+						each:of="variants"
+						each:as="variant"
+						each:key="variant"
+						bind:variant="variant"
+					>
+						{variant}
+					</UIButton>
+					<UIButton border="none">sin borde</UIButton>
+					<UIButton loading>loading</UIButton>
+					<UIButton
+						variant="inverted"
+						loading
+					>
+						loading
+					</UIButton>
+					<UIButton
+						variant="inverted"
+						disabled
+					>
+						disabled
+					</UIButton>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+</template>

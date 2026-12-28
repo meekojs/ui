@@ -1,0 +1,295 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'Color de marca' }
+</script>
+
+<script lang="ts">
+	const { brand, set } = useLabBrand()
+
+	const schemes = [
+		{ name: 'En claro', opposite: 'dark', scheme: 'light' },
+		{ name: 'En oscuro', opposite: 'light', scheme: 'dark' },
+	]
+
+	const views = [
+		{ label: 'Lista', value: 'list' },
+		{ label: 'Tablero', value: 'board' },
+	]
+
+	const plans = [
+		{ description: 'Hasta 3 personas.', label: 'Básico', value: 'basic' },
+		{ description: 'Sin límite de personas.', label: 'Equipo', value: 'team' },
+	]
+
+	const notices = [
+		{ label: 'Pedidos', value: 'orders' },
+		{ label: 'Mensajes', value: 'messages' },
+	]
+
+	const stages = [{ label: 'Carrito' }, { label: 'Envío' }, { label: 'Pago' }]
+
+	const day = signal('2026-12-28')
+	const isOn = signal(true)
+	const notice = signal<readonly string[]>(['orders'])
+	const plan = signal('team')
+	const share = signal(60)
+	const view = signal('list')
+
+	const configCode = `export default defineMeekoConfig({
+	modules: ['@meekojs/ui'],
+	ui: { tokens: { primary: '#14806a' } },
+})`
+</script>
+
+<template>
+	<UISection
+		id="pruebala-en-todo-el-laboratorio"
+		description="Elige una y ve a cualquier página: se queda puesta hasta que recargues. Sin marca, lo que destaca es negro o blanco."
+		title="Pruébala en todo el laboratorio"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:aria-pressed="brand.value ? 'false' : 'true'"
+				on:click="() => set(undefined)"
+			>
+				Sin marca
+			</UIButton>
+			<UIButton
+				each:of="labBrands"
+				each:as="item"
+				each:key="item.color"
+				bind:aria-pressed="brand.value === item.color ? 'true' : 'false'"
+				on:click="() => set(item.color)"
+			>
+				<span
+					aria-hidden="true"
+					class="lab-dot"
+					bind:style="{ backgroundColor: item.color }"
+				/>
+				{item.name}
+			</UIButton>
+		</div>
+		<div class="lab-row">
+			<MeekoLink to="/demo/dashboard">Ver el panel</MeekoLink>
+			<MeekoLink to="/demo/site">Ver la web</MeekoLink>
+			<MeekoLink to="/demo/access">Ver el acceso</MeekoLink>
+		</div>
+	</UISection>
+
+	<UISection
+		id="todas-a-la-vez"
+		description="Cada una sale de un solo color. El texto que va encima y el que se lee sobre la página se calculan para que siempre se lean."
+		title="Todas a la vez"
+	>
+		<div
+			each:of="schemes"
+			each:as="item"
+			each:key="item.scheme"
+			class="ui-section brand-scheme"
+			bind:style="{ '--scheme': item.scheme, '--scheme-opposite': item.opposite, colorScheme: item.scheme }"
+		>
+			<h3>{item.name}</h3>
+			<div class="lab-grid">
+				<UICard
+					each:of="labBrands"
+					each:as="one"
+					each:key="one.color"
+					data-brand
+					border="all"
+					bind:description="one.color"
+					bind:headingLevel="4"
+					bind:style="{ '--color-primary': one.color }"
+					bind:title="one.name"
+				>
+					<div class="lab-row">
+						<UIButton variant="inverted">Guardar</UIButton>
+						<UIButton
+							loading
+							variant="inverted"
+						>
+							Guardando
+						</UIButton>
+						<UIBadge variant="inverted">Nuevo</UIBadge>
+					</div>
+					<UIProse size="sm">
+						<p>
+							Lee las
+							<a href="#condiciones">condiciones</a>
+							antes de seguir.
+						</p>
+					</UIProse>
+					<UIProgress
+						label="Subida"
+						bind:value="60"
+					/>
+					<UICheckbox
+						label="Recordarme"
+						bind:modelValue="true"
+					/>
+					<UICheckbox
+						label="Avisos"
+						type="switch"
+						bind:modelValue="true"
+					/>
+				</UICard>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="lo-que-lleva-la-marca"
+		description="La acción principal, lo que está elegido y lo que ya está hecho. Con la que elijas arriba."
+		title="Lo que lleva la marca"
+	>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				title="Botones"
+				bind:headingLevel="3"
+			>
+				<div class="lab-row">
+					<UIButton variant="inverted">Guardar</UIButton>
+					<UIButton
+						size="sm"
+						variant="inverted"
+					>
+						Añadir
+					</UIButton>
+					<UIButton
+						label="Nuevo"
+						rounded
+						variant="inverted"
+					>
+						<UIIcon name="lucide:plus" />
+					</UIButton>
+					<UIButton
+						disabled
+						variant="inverted"
+					>
+						Desactivado
+					</UIButton>
+				</div>
+			</UICard>
+			<UICard
+				border="all"
+				title="Lo elegido"
+				bind:headingLevel="3"
+			>
+				<UICheckboxGroup
+					label="Avisos"
+					model="notice"
+					bind:options="notices"
+				/>
+				<UIRadioGroup
+					label="Plan"
+					model="plan"
+					bind:options="plans"
+				/>
+				<UICheckbox
+					label="Renovar cada mes"
+					type="switch"
+					model="isOn"
+				/>
+			</UICard>
+			<UICard
+				border="all"
+				title="El día"
+				bind:headingLevel="3"
+			>
+				<UICalendar
+					label="Entrega"
+					model="day"
+				/>
+			</UICard>
+			<UICard
+				border="all"
+				title="Lo que avanza"
+				bind:headingLevel="3"
+			>
+				<UISteps
+					label="Compra"
+					orientation="vertical"
+					bind:items="stages"
+					bind:modelValue="1"
+				/>
+				<UIProgress
+					label="Subida"
+					bind:value="45"
+				/>
+				<UIProgress label="Importación" />
+				<UISlider
+					label="Reparto"
+					model="share"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="lo-que-no-la-lleva"
+		description="Si todo fuera de su color, nada destacaría. Lo que borra sigue en rojo, también con una marca roja: lo dice su texto."
+		title="Lo que no la lleva"
+	>
+		<div class="lab-row">
+			<UIButton>Cancelar</UIButton>
+			<UIButton variant="ghost">Más tarde</UIButton>
+			<UIButton
+				danger
+				variant="inverted"
+			>
+				Eliminar
+			</UIButton>
+			<UIBadge status="success">Pagado</UIBadge>
+			<UIBadge status="info">En camino</UIBadge>
+			<UISegmentedControl
+				hideLabel
+				label="Vista"
+				model="view"
+				bind:options="views"
+			/>
+		</div>
+		<div class="lab-grid">
+			<UICard
+				description="Una superficie no es una acción."
+				title="Tarjeta invertida"
+				variant="inverted"
+				bind:headingLevel="3"
+			>
+				<div class="lab-row">
+					<UIButton variant="inverted">Guardar</UIButton>
+					<UIButton>Cancelar</UIButton>
+				</div>
+				<UIProgress
+					label="Subida"
+					bind:value="45"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-pone"
+		description="Una línea en la configuración de cada web, la misma que ya tienen."
+		title="Cómo se pone"
+	>
+		<UICodeBlock
+			title="meeko.config.ts"
+			bind:code="configCode"
+		/>
+	</UISection>
+</template>
+
+<style scoped>
+	.brand-scheme {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background-color: var(--color-bg-level-0);
+		padding: 1rem;
+		color: var(--color-text);
+
+		> h3 {
+			font-weight: 600;
+		}
+	}
+</style>

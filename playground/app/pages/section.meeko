@@ -1,0 +1,118 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISection' }
+</script>
+
+<script lang="ts">
+	const invoices = [
+		{ date: '1 de diciembre de 2026', isPaid: true, number: '2026-0412' },
+		{ date: '1 de noviembre de 2026', isPaid: false, number: '2026-0388' },
+	]
+
+	const code = `<UISection
+	id="facturas"
+	description="Las del último año."
+	title="Facturas"
+>
+	<snippet name="actions">
+		<UIButton>Descargar todas</UIButton>
+	</snippet>
+	<UITable … />
+</UISection>
+
+<!-- Desde la misma página, y desde otra. -->
+<a href="#facturas">Ver las facturas</a>
+<a href="/account#facturas">Ver las facturas</a>`
+</script>
+
+<template>
+	<UISection
+		id="con-enlace"
+		description="Pasa el ratón por el título: el icono copia la dirección de esta parte. Con Ctrl la abre en otra pestaña, y sin JavaScript es un enlace normal."
+		title="Con su propio enlace"
+	>
+		<div class="lab-row">
+			<a href="#acciones">Con acciones</a>
+			<a href="#dentro">Una dentro de otra</a>
+			<a href="#codigo">Cómo se escribe</a>
+		</div>
+	</UISection>
+
+	<UISection
+		id="acciones"
+		description="Lo que se puede hacer con lo que hay debajo. En el móvil, si no caben, van bajo el título."
+		title="Con acciones"
+	>
+		<snippet name="actions">
+			<UIButton>Descargar todas</UIButton>
+			<UIButton variant="inverted">Nueva factura</UIButton>
+		</snippet>
+		<UIItemList
+			label="Facturas"
+			rowKey="number"
+			bind:rows="invoices"
+		>
+			<snippet
+				name="row"
+				params="invoice"
+			>
+				<UIItem
+					bind:description="invoice.date"
+					bind:title="`Factura ${invoice.number}`"
+				>
+					<snippet name="actions">
+						<UIBadge bind:status="invoice.isPaid ? 'success' : 'warning'">{invoice.isPaid ? 'Pagada' : 'Pendiente'}</UIBadge>
+					</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+	</UISection>
+
+	<UISection
+		id="dentro"
+		description="La de dentro lleva un nivel más de título, y por eso se ve más pequeña."
+		title="Una dentro de otra"
+	>
+		<UISection
+			id="correo"
+			description="Un resumen cada lunes, y lo urgente al momento."
+			title="Por correo"
+			bind:headingLevel="3"
+		>
+			<UICheckbox
+				label="Pedidos nuevos"
+				bind:modelValue="true"
+			/>
+		</UISection>
+		<UISection
+			id="telefono"
+			description="Solo lo urgente."
+			title="En el teléfono"
+			bind:headingLevel="3"
+		>
+			<UICheckbox label="Pagos rechazados" />
+		</UISection>
+	</UISection>
+
+	<UISection
+		id="largo"
+		title="Un título muy largo, que en una pantalla estrecha ocupa más de una línea y lleva el icono justo después de su última palabra"
+	/>
+
+	<UISection
+		description="No se puede enlazar, así que tampoco sale el icono."
+		title="Sin id"
+	/>
+
+	<UISection
+		id="codigo"
+		description="El id es lo que va tras la almohadilla. Que sea corto y no cambie: si lo cambias, los enlaces ya compartidos dejan de llegar."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			title="app/pages/account.meeko"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

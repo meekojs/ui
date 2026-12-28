@@ -1,0 +1,336 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISplitView' }
+</script>
+
+<script lang="ts">
+	import type { UIPane, UITableColumn } from '@meekojs/ui/runtime'
+	interface Note {
+		id: string
+		body: string
+		from: string
+		subject: string
+	}
+
+	const notes: readonly Note[] = [
+		{ id: 'order', body: '¿Podéis tener la mesa de roble para el viernes? Vienen mis padres y quiero estrenarla.', from: 'Ana Rojas', subject: 'Fecha de entrega' },
+		{ id: 'quote', body: 'Me interesa la estantería, pero en 2,40 m de ancho. ¿Cuánto cambia el precio?', from: 'Luis Medina', subject: 'Presupuesto de estantería' },
+		{ id: 'thanks', body: 'Llegó perfecto. La silla encaja con las otras como si fuera de la misma tanda.', from: 'Marta Vidal', subject: 'Gracias' },
+		{
+			id: 'long',
+			body: 'Os escribo largo porque son varias cosas a la vez y prefiero dejarlas apuntadas en un solo sitio. '.repeat(12),
+			from: 'María de los Ángeles Fernández de la Reguera y Villanueva',
+			subject: 'Cambios en el encargo del mueble del recibidor, con los cajones, los tiradores y el color del barniz',
+		},
+		...Array.from({ length: 8 }, (_, place) => ({ id: `old-${place}`, body: 'Ya está resuelto.', from: 'Carlos Ruiz', subject: `Encargo ${1030 - place}` })),
+	]
+
+	const LOADING_TIME = 1200
+
+	const chosen = signal('')
+
+	const note = computed(() => notes.find(({ id }) => id === chosen.value))
+
+	const pane = signal<UIPane>('start')
+
+	const phonePane = signal<UIPane>('start')
+
+	const isLoading = signal(false)
+
+	const size = signal(35)
+
+	const nestedPane = signal<UIPane>('start')
+
+	const savedPane = signal<UIPane>('start')
+
+	const fixedPane = signal<UIPane>('start')
+
+	const open = async (id: string) => {
+		chosen.value = id
+		pane.value = 'end'
+		isLoading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		isLoading.value = false
+	}
+
+	const orders = [
+		{ id: '1042', total: 'Bs 420', who: 'Ana Rojas' },
+		{ id: '1041', total: 'Bs 1.250', who: 'Luis Medina' },
+		{ id: '1040', total: 'Bs 98', who: 'Marta Vidal' },
+		{ id: '1039', total: 'Bs 2.300', who: 'Carlos Ruiz' },
+		{ id: '1038', total: 'Bs 760', who: 'Ana Rojas' },
+		{ id: '1037', total: 'Bs 310', who: 'Luis Medina' },
+	]
+
+	const columns: UITableColumn<(typeof orders)[number]>[] = [
+		{ key: 'id', label: 'Pedido' },
+		{ key: 'who', label: 'Cliente' },
+		{ key: 'total', label: 'Total', numeric: true },
+	]
+
+	const terms = 'El encargo se confirma con la mitad del precio. La otra mitad se paga al recogerlo o al recibirlo en casa. '.repeat(10)
+</script>
+
+<template>
+	<UISection
+		id="lista-y-detalle"
+		description="Arrastra la línea, o llega con Tab y usa las flechas (con Mayús van más rápido), Inicio y Fin. Con doble clic vuelve a como estaba. Sin sitio para los dos se ve uno, con un botón para volver."
+		title="Lista y detalle"
+	>
+		<UICard
+			border="all"
+			class="ui-card-rows"
+			variant="page"
+		>
+			<UISplitView
+				height="28rem"
+				label="Ancho de la lista de mensajes"
+				model:pane="pane"
+				model:size="size"
+				bind:max="60"
+				bind:min="25"
+			>
+				<snippet name="start">
+					<UIItemList
+						border="none"
+						label="Mensajes"
+						rowKey="id"
+						variant="page"
+						bind:rows="notes"
+					>
+						<snippet
+							name="row"
+							params="row"
+						>
+							<UIItem
+								pressable
+								bind:description="row.subject"
+								bind:selected="row.id === chosen.value"
+								bind:title="row.from"
+								on:click="() => open(row.id)"
+							/>
+						</snippet>
+					</UIItemList>
+				</snippet>
+				<snippet name="end">
+					<div class="lab-stack lab-pad">
+						<div class="ui-split-back">
+							<UIButton on:click="() => (pane.value = 'start')">
+								<UIIcon name="lucide:arrow-left" />
+								Volver a los mensajes
+							</UIButton>
+						</div>
+						<div
+							if="isLoading.value"
+							class="lab-list"
+							aria-busy="true"
+						>
+							<UISkeleton width="60%" />
+							<UISkeleton />
+							<UISkeleton width="80%" />
+						</div>
+						<div
+							else-if="note.value"
+							class="lab-list"
+						>
+							<h3 class="lab-strong">{note.value.subject}</h3>
+							<p>{note.value.from}</p>
+							<p>{note.value.body}</p>
+						</div>
+						<UIEmpty
+							else
+							description="Elige uno de la lista para leerlo aquí."
+							title="Ningún mensaje abierto"
+						/>
+					</div>
+				</snippet>
+			</UISplitView>
+		</UICard>
+		<p>El primero ocupa {Math.round(size.value)} %, entre 25 % y 60 %.</p>
+	</UISection>
+
+	<UISection
+		id="en-un-movil"
+		description="Lo decide su propio ancho, no el de la pantalla. Aquí qué panel se ve lo cambian estos botones."
+		title="En un móvil"
+	>
+		<UICard
+			border="all"
+			class="ui-card-rows lab-bar-phone"
+		>
+			<UISplitView
+				height="14rem"
+				model:pane="phonePane"
+			>
+				<snippet name="start">
+					<div class="lab-stack lab-pad">
+						<p>La lista.</p>
+						<div><UIButton on:click="() => (phonePane.value = 'end')">Abrir el detalle</UIButton></div>
+					</div>
+				</snippet>
+				<snippet name="end">
+					<div class="lab-stack lab-pad">
+						<p>El detalle.</p>
+						<div class="ui-split-back">
+							<UIButton on:click="() => (phonePane.value = 'start')">
+								Volver a la lista
+							</UIButton>
+						</div>
+					</div>
+				</snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="uno-sobre-otro"
+		description='Con orientation="vertical". Cada panel se desplaza por su cuenta.'
+		title="Uno sobre otro"
+	>
+		<UICard
+			border="all"
+			class="ui-card-rows"
+		>
+			<UISplitView
+				label="Alto de las condiciones"
+				orientation="vertical"
+			>
+				<snippet name="start">
+					<p class="lab-pad">{terms}</p>
+				</snippet>
+				<snippet name="end"><p class="lab-pad">Notas internas: revisar las condiciones antes de enero.</p></snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="uno-dentro-de-otro"
+		description="Con tablas dentro. Cada barra mueve solo lo suyo."
+		title="Uno dentro de otro"
+	>
+		<UICard
+			border="all"
+			class="ui-card-rows"
+		>
+			<UISplitView
+				height="30rem"
+				label="Ancho de las notas"
+				model:pane="nestedPane"
+				bind:size="30"
+			>
+				<snippet name="start">
+					<div class="lab-stack lab-pad">
+						<div class="ui-split-back">
+							<UIButton on:click="() => (nestedPane.value = 'end')">
+								Ver los pedidos
+							</UIButton>
+						</div>
+						<p>{terms}</p>
+					</div>
+				</snippet>
+				<snippet name="end">
+					<UISplitView
+						label="Alto de la tabla"
+						orientation="vertical"
+					>
+						<snippet name="start">
+							<div class="lab-stack lab-pad">
+								<div class="ui-split-back">
+									<UIButton on:click="() => (nestedPane.value = 'start')">
+										Volver a las notas
+									</UIButton>
+								</div>
+								<UITable
+									label="Pedidos"
+									rowKey="id"
+									bind:columns="columns"
+									bind:rows="orders"
+								/>
+							</div>
+						</snippet>
+						<snippet name="end"><p class="lab-pad">Elige un pedido para ver sus notas.</p></snippet>
+					</UISplitView>
+				</snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="recordado"
+		description="Muévelo y recarga la página: sale ya como lo dejaste. Cada uno lleva su storageKey."
+		title="Recordado"
+	>
+		<UICard
+			border="all"
+			class="ui-card-rows"
+		>
+			<UISplitView
+				height="12rem"
+				storageKey="lab"
+				model:pane="savedPane"
+			>
+				<snippet name="start">
+					<div class="lab-stack lab-pad">
+						<p>Carpetas</p>
+						<div class="ui-split-back">
+							<UIButton on:click="() => (savedPane.value = 'end')">
+								Ver los archivos
+							</UIButton>
+						</div>
+					</div>
+				</snippet>
+				<snippet name="end">
+					<div class="lab-stack lab-pad">
+						<p>Archivos</p>
+						<div class="ui-split-back">
+							<UIButton on:click="() => (savedPane.value = 'start')">
+								Volver a las carpetas
+							</UIButton>
+						</div>
+					</div>
+				</snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="fijo"
+		description="Con fixed, una línea que no se mueve."
+		title="Fijo"
+	>
+		<UICard
+			border="all"
+			class="ui-card-rows"
+			title="Resumen del día"
+			bind:headingLevel="3"
+		>
+			<UISplitView
+				fixed
+				height="12rem"
+				model:pane="fixedPane"
+			>
+				<snippet name="start">
+					<div class="lab-stack lab-pad">
+						<p>Tres encargos por entregar.</p>
+						<div class="ui-split-back">
+							<UIButton on:click="() => (fixedPane.value = 'end')">
+								Ver los cobros
+							</UIButton>
+						</div>
+					</div>
+				</snippet>
+				<snippet name="end">
+					<div class="lab-stack lab-pad">
+						<p>Dos cobros pendientes.</p>
+						<div class="ui-split-back">
+							<UIButton on:click="() => (fixedPane.value = 'start')">
+								Volver a los encargos
+							</UIButton>
+						</div>
+					</div>
+				</snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+</template>

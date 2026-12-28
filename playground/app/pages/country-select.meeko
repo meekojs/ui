@@ -1,0 +1,183 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICountrySelect' }
+</script>
+
+<script lang="ts">
+	import type { CountryCode, UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const andean: CountryCode[] = ['BO', 'CL', 'CO', 'EC', 'PE']
+
+	const country = signal<CountryCode>('MX')
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { country: '', name: '' },
+		schema: labSchema({
+			country: labText((value) => !value && 'Elige un país.'),
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+	}
+
+	const pageForm = useForm(formOptions)
+
+	const modalForm = useForm(formOptions)
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Los 249 países y territorios. Se encuentran sin tildes, por su código o por otros nombres: prueba «usa», «holanda» o «inglaterra»."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UICountrySelect
+				label="País"
+				model="country"
+				bind:description="`Se guarda como ${country.value}`"
+			/>
+			<UICountrySelect
+				label="Sin elegir"
+				placeholder="Elige un país"
+				required
+			/>
+			<UICountrySelect
+				label="Solo algunos"
+				modelValue="BO"
+				bind:only="andean"
+			/>
+			<UICountrySelect
+				clearable
+				description="Con clearable, para lo que no es obligatorio."
+				label="Que se puede quitar"
+				modelValue="PE"
+				placeholder="Cualquiera"
+			/>
+			<UICountrySelect
+				label="Varios"
+				multiple
+				bind:modelValue="['AR', 'MX', 'PE']"
+			/>
+			<UICountrySelect
+				label="Nombre largo"
+				modelValue="GS"
+			/>
+			<UICountrySelect
+				error="Todavía no enviamos ahí."
+				label="Con error"
+				modelValue="JP"
+			/>
+			<UICountrySelect
+				disabled
+				label="Deshabilitado"
+				modelValue="ES"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles-en-un-popover-y-en-un-modal"
+		description="La lista se abre encima, y Escape cierra solo la lista."
+		title="Junto a otros controles, en un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UICountrySelect
+				hideLabel
+				label="País"
+				modelValue="PE"
+				bind:only="andean"
+			/>
+			<UIButton popovertarget="filters">
+				<UIIcon name="lucide:list-filter" />
+				Filtros
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="office"
+			>
+				Nueva oficina
+			</UIButton>
+		</div>
+		<UIPopover
+			id="filters"
+			title="Filtros"
+		>
+			<UICountrySelect
+				label="País"
+				modelValue="AR"
+			/>
+		</UIPopover>
+		<UIModal
+			id="office"
+			title="Nueva oficina"
+			submitLabel="Crear"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UICountrySelect
+				label="País"
+				placeholder="Elige un país"
+				required
+				bind:field="modalForm.field('country')"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			submitLabel="Crear"
+			title="Nueva oficina"
+			bind:form="pageForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UICountrySelect
+				description="Decide los impuestos y la moneda."
+				label="País"
+				placeholder="Elige un país"
+				required
+				bind:field="pageForm.field('country')"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UICountrySelect
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					modelValue="JP"
+					bind:label="variant"
+					bind:only="[...andean, 'JP']"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

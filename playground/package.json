@@ -2,7 +2,16 @@
 	"name": "@meekojs/ui-playground",
 	"private": true,
 	"type": "module",
+	"scripts": {
+		"build": "meeko build .",
+		"check": "meeko check .",
+		"dev": "meeko dev .",
+		"start": "bun .meeko/output/bun/index.js"
+	},
 	"dependencies": {
+		"@iconify-json/lucide": "1.2.169",
+		"@meekojs/icon": "^2.9.0",
+		"@meekojs/meeko": "^2.14.0",
 		"@meekojs/ui": "workspace:*"
 	}
 }

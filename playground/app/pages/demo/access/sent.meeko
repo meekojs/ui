@@ -1,0 +1,42 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Mira tu correo' }
+</script>
+
+<script lang="ts">
+	const email = useState('access-email', () => '')
+
+	const { add } = useToast()
+</script>
+
+<template>
+	<!-- It says the same with any address, so nobody can find out who has an account. -->
+	<UICard
+		border="all"
+		title="Mira tu correo"
+		bind:description="`Si ${email.value || 'ese correo'} tiene una cuenta, en unos minutos llega un enlace para poner otra contraseña. Vale durante una hora.`"
+		bind:headingLevel="1"
+	>
+		<snippet name="footer">
+			<!-- Take it out: it is only here because the example does not send any message. -->
+			<UIButton
+				variant="inverted"
+				bind:href="href('/demo/access/reset')"
+			>
+				Abrir el enlace
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				on:click="() => add({ status: 'success', title: 'Te hemos enviado otro enlace' })"
+			>
+				Enviar otro
+			</UIButton>
+		</snippet>
+	</UICard>
+	<p>
+		¿No es tu correo?
+		<MeekoLink to="/demo/access/forgot">Cámbialo</MeekoLink>
+	</p>
+</template>

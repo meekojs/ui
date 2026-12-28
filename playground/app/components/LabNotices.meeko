@@ -1,0 +1,63 @@
+<script lang="ts">
+	import type { UIStatus } from '@meekojs/ui/runtime'
+	// Notices that close, and the button that brings them back.
+	interface Notice {
+		id: string
+		action?: string
+		description?: string
+		status: UIStatus
+		title: string
+	}
+
+	const notices: Notice[] = [
+		{ id: 'title', status: 'info', title: 'Ahora puedes exportar a PDF' },
+		{ id: 'action', action: 'Deshacer', status: 'success', title: 'Proyecto archivado' },
+		{
+			id: 'description',
+			action: 'Ver la factura',
+			description: 'La factura de diciembre está lista para descargar.',
+			status: 'neutral',
+			title: 'Factura disponible',
+		},
+	]
+
+	const { add } = useToast()
+
+	const shown = signal<readonly Notice[]>(notices)
+
+	const restore = useElementRef('restore')
+
+	// Its X had the focus, and goes away with it.
+	const close = (id: string) => {
+		shown.value = shown.value.filter((notice) => notice.id !== id)
+		restore.value?.querySelector('button')?.focus()
+	}
+</script>
+
+<template>
+	<div
+		ref:restore
+		class="lab-row"
+	>
+		<UIButton
+			bind:unavailable="shown.value.length === notices.length"
+			on:click="() => (shown.value = notices)"
+		>
+			<UIIcon name="lucide:rotate-ccw" />
+			Mostrar de nuevo
+		</UIButton>
+	</div>
+	<div class="lab-notices">
+		<UIAlert
+			each:of="shown.value"
+			each:as="notice"
+			each:key="notice.id"
+			closable
+			bind:action="notice.action ? { label: notice.action, run: () => add({ title: notice.title }) } : undefined"
+			bind:description="notice.description"
+			bind:status="notice.status"
+			bind:title="notice.title"
+			on:close="() => close(notice.id)"
+		/>
+	</div>
+</template>

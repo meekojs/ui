@@ -1,0 +1,368 @@
+<script server lang="ts">
+	// Not `prerender`, like the others: the links have to work without JavaScript, each one with its page.
+	export const route = definePage({ render: 'ssr' })
+
+	export const head = { title: 'UIPagination' }
+</script>
+
+<script lang="ts">
+	import type { UITableColumn, UITableSort, UIVariant } from '@meekojs/ui/runtime'
+
+	import { matchesText, sortRows } from '@meekojs/ui/runtime'
+	interface Invoice {
+		amount: number
+		client: string
+		number: string
+	}
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const totals = [
+		{ note: 'Cabe todo: no hay a dónde ir, y solo queda cuántos son.', total: 7 },
+		{ note: 'Pocas páginas: están todas.', total: 48 },
+		{ note: 'Muchas: los extremos y lo que hay alrededor.', total: 48_213 },
+	]
+
+	const clients = ['Ana Ruiz', 'Bruno Díaz', 'Carla Peña', 'Darío Sanz', 'Elena Gil']
+
+	const invoices: Invoice[] = Array.from({ length: 97 }, (_, index) => ({
+		amount: ((index * 37) % 90) * 10 + 40,
+		client: clients[(index * 3) % clients.length] ?? '',
+		number: `F-${index + 1}`,
+	}))
+
+	const money = new Intl.NumberFormat('es', { currency: 'EUR', maximumFractionDigits: 0, style: 'currency' })
+
+	const columns: UITableColumn<Invoice>[] = [
+		{ key: 'number', label: 'Factura', sortable: true, width: '7rem' },
+		{ key: 'client', label: 'Cliente', sortable: true, width: '9rem' },
+		{ format: (amount) => money.format(amount), key: 'amount', label: 'Importe', numeric: true, sortable: true, width: '7rem' },
+	]
+
+	const page = signal(1)
+
+	const location = useRoute()
+
+	const linkedPage = computed(() => Number(location.search.value.page ?? 1))
+
+	// To its section, or each link would go to the top of the laboratory.
+	const pageHref = (target: number) => `${href('/pagination', { search: { page: target } })}#links`
+
+	const left = signal(24)
+
+	const leftPage = signal(5)
+
+	// What a server would do. The first page comes with the HTML, or the table would grow once loaded.
+	const remotePage = signal(1)
+
+	const remoteSort = signal<null | UITableSort<Invoice>>(null)
+
+	const remoteRows = signal<Invoice[]>(invoices.slice(0, 5))
+
+	const remoteTotal = signal(invoices.length)
+
+	const isLoading = signal(false)
+
+	let lastRequest = 0
+
+	const load = async (target: number, sort: null | UITableSort<Invoice>, delay = 1000) => {
+		const request = ++lastRequest
+		isLoading.value = true
+		await new Promise((resolve) => setTimeout(resolve, delay))
+		// Another page was asked meanwhile: this one is no longer wanted.
+		if (request !== lastRequest) return
+		const rows = sort ? sortRows(invoices, (row) => row[sort.key], sort.direction) : invoices
+		remoteRows.value = rows.slice((target - 1) * 5, target * 5)
+		remoteTotal.value = rows.length
+		isLoading.value = false
+	}
+
+	const loadAgain = () => {
+		remotePage.value = 1
+		remoteRows.value = []
+		remoteTotal.value = 0
+		return load(1, remoteSort.value, 2000)
+	}
+
+	onMounted(() => {
+		let isFirst = true
+		return effect(() => {
+			const [target, sort] = [remotePage.value, remoteSort.value]
+			if (!isFirst) void load(target, sort)
+			isFirst = false
+		})
+	})
+
+	const search = signal('')
+
+	const found = computed(() => invoices.filter(({ client, number }) => matchesText(`${number} ${client}`, search.value)))
+
+	const foundPage = signal(1)
+
+	const sizes = [5, 10, 25].map((size) => ({ label: `${size} por página`, value: String(size) }))
+
+	const size = signal('5')
+
+	// The first one that was seen is still there.
+	const resize = (next: string) => {
+		foundPage.value = Math.floor(((foundPage.value - 1) * Number(size.value)) / Number(next)) + 1
+		size.value = next
+	}
+</script>
+
+<template>
+	<UISection
+		id="basica"
+		description="Qué parte se ve y cómo ir al resto. Los botones no cambian de sitio al avanzar, y en los extremos la flecha no pierde el foco."
+		title="Básica"
+	>
+		<UIPagination
+			label="Páginas de facturas"
+			model="page"
+			bind:total="97"
+		/>
+		<div class="lab-row">
+			<UIButton on:click="() => (page.value = 6)">Ir a la 6</UIButton>
+			<p>Elegida: {page.value}</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="segun-cuantas-haya"
+		description="Un hueco nunca esconde una sola página: en ese caso sale su número."
+		title="Según cuántas haya"
+	>
+		<UICard
+			each:of="totals"
+			each:as="item"
+			each:key="item.total"
+			border="all"
+		>
+			<p>{item.note}</p>
+			<UIPagination
+				bind:label="`Páginas de ${item.total}`"
+				bind:modelValue="item.total > 100 ? 2410 : 1"
+				bind:total="item.total"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="links"
+		description="Cada página tiene su dirección: se comparte, se abre en otra pestaña y funciona sin JavaScript. Es lo mejor para una lista pública, como un blog."
+		title="Con enlaces"
+	>
+		<UIPagination
+			label="Páginas del blog"
+			bind:modelValue="linkedPage.value"
+			bind:pageHref="pageHref"
+			bind:total="97"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		description="UITable la pone con pageSize. Ordena todas las filas y no solo las que se ven, y con otro orden vuelve a la primera página."
+		title="En una tabla"
+	>
+		<UITable
+			title="Facturas"
+			rowKey="number"
+			bind:columns="columns"
+			bind:headingLevel="3"
+			bind:pageSize="5"
+			bind:rows="invoices"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla-desde-el-servidor"
+		description="Con manual, la tabla solo dice qué página se pide. Mientras llega se puede seguir pasando, y gana la última."
+		title="En una tabla, desde el servidor"
+	>
+		<div class="lab-row">
+			<UIButton on:click="loadAgain">Primera carga</UIButton>
+		</div>
+		<UITable
+			label="Facturas del servidor"
+			manual
+			rowKey="number"
+			model:page="remotePage"
+			model:sort="remoteSort"
+			bind:columns="columns"
+			bind:loading="isLoading.value"
+			bind:pageSize="5"
+			bind:rows="remoteRows.value"
+			bind:total="remoteTotal.value"
+		/>
+	</UISection>
+
+	<UISection
+		id="con-buscador-y-tamano"
+		description="Al buscar se vuelve a la primera página. Al cambiar el tamaño se sigue viendo la primera fila que había."
+		title="Con buscador y tamaño"
+	>
+		<div class="lab-row">
+			<UISearchInput
+				label="Buscar"
+				placeholder="Un cliente o un número"
+				bind:modelValue="search.value"
+				on:update:modelValue="(text) => {
+					search.value = text
+					foundPage.value = 1
+				}"
+			/>
+			<UISelect
+				label="Filas"
+				bind:modelValue="size.value"
+				bind:options="sizes"
+				on:update:modelValue="resize"
+			/>
+		</div>
+		<UITable
+			label="Facturas encontradas"
+			rowKey="number"
+			model:page="foundPage"
+			bind:columns="columns"
+			bind:emptyText="`Ninguna factura coincide con «${search.value}».`"
+			bind:pageSize="Number(size.value)"
+			bind:rows="found.value"
+		/>
+	</UISection>
+
+	<UISection
+		id="si-la-lista-se-acorta"
+		description="La página en la que estabas ya no existe: pasa a la última que hay."
+		title="Si la lista se acorta"
+	>
+		<UIPagination
+			label="Páginas de lo que queda"
+			model="leftPage"
+			bind:pageSize="5"
+			bind:total="left.value"
+		/>
+		<div class="lab-row">
+			<UIButton
+				bind:disabled="left.value === 0"
+				on:click="() => (left.value -= 4)"
+			>
+				Quitar 4
+			</UIButton>
+			<UIButton on:click="() => (left.value = 24)">Volver a empezar</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta en la que está. Se mide a sí misma y no a la pantalla: donde no caben los números, quedan las flechas."
+		title="En cada fondo"
+	>
+		<div class="lab-surfaces">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIPagination
+					bind:label="surface.title"
+					bind:modelValue="5"
+					bind:total="97"
+				/>
+			</UICard>
+		</div>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIPagination
+					bind:label="`${surface.title}, estrecha`"
+					bind:modelValue="5"
+					bind:total="97"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-un-modal-y-un-panel-lateral"
+		description="En el modal, al pasar de página la tabla vuelve a su primera fila."
+		title="En un popover, un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="pages-popover">Popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="pages-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="pages-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIPopover
+			id="pages-popover"
+			title="Avisos"
+		>
+			<snippet name="default">
+				<UIPagination
+					label="Páginas de avisos"
+					bind:total="34"
+				/>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="pages-modal"
+			title="Facturas"
+		>
+			<UITable
+				border="none"
+				label="Facturas en un modal"
+				rowKey="number"
+				variant="ghost"
+				bind:columns="columns"
+				bind:pageSize="25"
+				bind:rows="invoices"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="pages-drawer"
+			title="Facturas"
+		>
+			<UITable
+				border="none"
+				label="Facturas en un panel lateral"
+				rowKey="number"
+				variant="ghost"
+				bind:columns="columns"
+				bind:pageSize="5"
+				bind:rows="invoices"
+			/>
+		</UIDrawer>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-surfaces {
+		display: grid;
+		gap: 1rem;
+	}
+</style>

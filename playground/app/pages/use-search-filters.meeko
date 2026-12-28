@@ -1,0 +1,98 @@
+<script server lang="ts">
+	// Not prerendered: what it shows depends on its address.
+	export const head = { title: 'useSearchFilters' }
+
+	export const orders = sampleOrders.map(({ id, client, state }) => ({ id, client: client.name, state }))
+</script>
+
+<script lang="ts">
+	import type { UITableColumn } from '@meekojs/ui/runtime'
+
+	import { matchesText } from '@meekojs/ui/runtime'
+	const route = useRoute()
+
+	const columns: UITableColumn<(typeof orders)[number]>[] = [
+		{ key: 'id', label: 'Pedido', width: '5rem' },
+		{ key: 'client', label: 'Cliente', width: '8.5rem' },
+		{ format: (state) => orderStates[state].label, key: 'state', label: 'Estado', width: '7rem' },
+	]
+
+	const states = [{ label: 'Todos los estados', value: '' }, ...Object.entries(orderStates).map(([value, { label }]) => ({ label, value }))]
+
+	const { clear, filters, isFiltered, page } = useSearchFilters('state', 'text')
+
+	const shown = computed(() => orders.filter(({ id, client, state }) => matchesText(`${id} ${client}`, filters.text.value) && (!filters.state.value || state === filters.state.value)))
+
+	const code = `const { clear, filters, isFiltered, page } = useSearchFilters('state', 'text')
+
+const shown = computed(() => orders.filter((order) => matchesText(order.client, filters.text.value)))
+
+<UISearchInput label="Buscar" model="filters.text" />
+<UISelect label="Estado" model="filters.state" bind:options="states" />
+<UIButton bind:unavailable="!isFiltered.value" on:click="clear">Quitar los filtros</UIButton>
+<UITable model:page="page" bind:rows="shown.value" … />`
+</script>
+
+<template>
+	<UISection
+		id="una-lista-con-filtros"
+		description="Busca, elige un estado y pasa de página: todo va en la dirección. Recarga o copia el enlace y sigue igual. Con otro filtro vuelves a la primera página."
+		title="Una lista con filtros"
+	>
+		<div class="lab-grid">
+			<UISearchInput
+				hideLabel
+				label="Buscar un pedido"
+				placeholder="Número o cliente"
+				model="filters.text"
+			/>
+			<UISelect
+				hideLabel
+				label="Estado"
+				model="filters.state"
+				bind:options="states"
+			/>
+			<div>
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:unavailable="!isFiltered.value"
+					on:click="clear"
+				>
+					Quitar los filtros
+				</UIButton>
+			</div>
+		</div>
+		<p class="address">
+			La dirección:
+			<code>{route.url.value}</code>
+		</p>
+		<UITable
+			emptyText="Ningún pedido coincide."
+			label="Pedidos"
+			rowKey="id"
+			model:page="page"
+			bind:columns="columns"
+			bind:pageSize="5"
+			bind:rows="shown.value"
+		/>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Le dices los nombres y te da una señal para cada uno, que va directa al model del control. Lo que está vacío no se escribe en la dirección."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useSearchFilters"
+			bind:code="code"
+		/>
+		<p>Es para una lista que ya está entera en la página, como la de aquí. Si la filtra el servidor, cada cambio tiene que pedirla otra vez.</p>
+	</UISection>
+</template>
+
+<style scoped>
+	.address {
+		overflow-wrap: anywhere;
+	}
+</style>

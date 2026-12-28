@@ -1,0 +1,204 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIDrawer' }
+</script>
+
+<script lang="ts">
+	const loadSummary = async () => {
+		await new Promise((resolve) => setTimeout(resolve, 1500))
+		return { open: 12, total: 128 }
+	}
+
+	const rows = Array.from({ length: 24 }, (_, index) => index + 1)
+
+	const sizes = [
+		{ label: 'Pequeño', text: 'Para un menú o unos pocos filtros.', value: 'sm' },
+		{ label: 'Normal', text: 'El que sale sin decir nada: el detalle de un pedido.', value: 'md' },
+		{ label: 'Grande', text: 'Para una tabla, o un formulario largo.', value: 'lg' },
+	] as const
+
+	const open = signal(false)
+
+	const saving = signal(false)
+
+	const save = () => {
+		saving.value = true
+		setTimeout(() => {
+			saving.value = false
+			open.value = false
+		}, 2000)
+	}
+</script>
+
+<template>
+	<UISection
+		id="a-la-derecha"
+		description="Para el detalle de algo o unos filtros, sin perder de vista la página."
+		title="A la derecha"
+	>
+		<div class="lab-row"><UIButton on:click="() => (open.value = true)">Editar los filtros</UIButton></div>
+		<UIDrawer
+			title="Filtros"
+			description="Se aplican al guardar."
+			divide
+			model="open"
+			bind:busy="saving.value"
+		>
+			<snippet name="default">
+				<UICard
+					title="Tarjeta anidada"
+					description="Conserva su radio aunque el panel no tenga."
+					border="all"
+					bind:headingLevel="3"
+				/>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					bind:loading="saving.value"
+					on:click="save"
+				>
+					Guardar
+				</UIButton>
+				<UIButton on:click="() => (open.value = false)">Cancelar</UIButton>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="a-la-izquierda-del-color-de-la-pagina"
+		description="Para un menú en el móvil. El contenido largo se desplaza; la cabecera y el pie se quedan."
+		title="A la izquierda, del color de la página"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="menu"
+			>
+				<UIIcon name="lucide:menu" />
+				Abrir el menú
+			</UIButton>
+		</div>
+		<UIDrawer
+			id="menu"
+			size="sm"
+			title="Diagnósticos"
+			divide
+			side="left"
+			variant="page"
+		>
+			<snippet name="default">
+				<nav
+					class="lab-nav"
+					aria-label="Diagnósticos"
+				>
+					<a
+						each:of="rows"
+						each:as="row"
+						each:key="row"
+						href="#"
+					>
+						Diagnóstico {row}
+					</a>
+				</nav>
+			</snippet>
+			<snippet name="footer">24 en total</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="tamanos"
+		description="Pequeño para un menú, normal para el detalle de algo y grande para una tabla o dos columnas. En un móvil siempre queda un poco de página a la vista."
+		title="Tamaños"
+	>
+		<div class="lab-row">
+			<UIButton
+				each:of="sizes"
+				each:as="size"
+				each:key="size.value"
+				command="show-modal"
+				bind:commandfor="`drawer-${size.value}`"
+			>
+				{size.label}
+			</UIButton>
+		</div>
+		<UIDrawer
+			each:of="sizes"
+			each:as="size"
+			each:key="size.value"
+			bind:id="`drawer-${size.value}`"
+			bind:size="size.value"
+			bind:title="size.label"
+		>
+			<snippet name="default">
+				<p>{size.text}</p>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="con-datos-que-tardan"
+		description="El círculo sale en el centro, y se abre en el panel cuando ya los tiene."
+		title="Con datos que tardan"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="summary"
+			>
+				Ver el resumen
+			</UIButton>
+		</div>
+		<UIDrawer
+			id="summary"
+			title="Resumen del mes"
+			divide
+			bind:load="loadSummary"
+		>
+			<snippet
+				name="default"
+				params="summary"
+			>
+				<p>{summary.total} diagnósticos, {summary.open} sin contactar.</p>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="con-un-modal-encima"
+		description="Escape cierra primero el modal y luego el panel."
+		title="Con un modal encima"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="project"
+			>
+				Ver el proyecto
+			</UIButton>
+		</div>
+		<UIDrawer
+			id="project"
+			title="Tienda"
+			divide
+		>
+			<snippet name="default">
+				<p>12 diagnósticos sin contactar.</p>
+				<UIModal
+					id="archive-project"
+					title="¿Archivar el proyecto?"
+					description="Al cerrarlo, vuelves al panel."
+				/>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					command="show-modal"
+					commandfor="archive-project"
+				>
+					Archivar…
+				</UIButton>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+</template>

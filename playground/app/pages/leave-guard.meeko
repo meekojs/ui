@@ -1,0 +1,48 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UILeaveGuard' }
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { name: 'Tienda web' },
+		onSuccess: (_, saved) => {
+			saved.commit()
+			add({ status: 'success', title: 'Proyecto guardado' })
+		},
+		schema: labSchema({ name: labText((name) => !name.trim() && 'Escribe un nombre.') }),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 800)),
+	})
+</script>
+
+<template>
+	<UISection
+		id="con-un-formulario"
+		description="Cambia el nombre y ve a otra página del menú, o vuelve atrás. Si lo guardas o lo dejas como estaba, no pregunta."
+		title="Con un formulario"
+	>
+		<div class="lab-form">
+			<UIForm
+				title="Proyecto"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UIInput
+					label="Nombre"
+					bind:field="form.field('name')"
+				/>
+			</UIForm>
+			<UILeaveGuard bind:active="form.dirty.value" />
+		</div>
+	</UISection>
+
+	<UISection
+		id="al-cerrar-la-pestana"
+		description="Ahí pregunta el navegador, con sus palabras. Un modal o un panel con formulario ya lo traen: no necesitan esta pieza."
+		title="Al cerrar la pestaña"
+	/>
+</template>

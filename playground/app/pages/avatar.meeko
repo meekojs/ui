@@ -1,0 +1,364 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIAvatar' }
+</script>
+
+<script lang="ts">
+	import type { UITableColumn, UIVariant } from '@meekojs/ui/runtime'
+	interface Person {
+		name: string
+		src?: string
+	}
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const sizes = ['sm', 'md', 'lg'] as const
+
+	const names = ['Marta', 'Lucía Paredes', 'María del Carmen Rojas', 'Óscar Íñiguez', 'Maximiliano Fernández de la Fuente']
+
+	/** One name for each of the six colors. */
+	const colors = ['Bruno Vidal', 'Ana Torres', 'Elena Ríos', 'Carla Núñez', 'Inés Campos', 'Rosa Medina']
+
+	const photos: Person[] = [
+		{ name: 'Lucía Paredes', src: '/avatars/hills.svg' },
+		{ name: 'Bruno Vidal', src: '/avatars/rings.svg' },
+		{ name: 'Carla Núñez', src: '/avatars/blocks.svg' },
+	]
+
+	const team: Person[] = [{ name: 'Lucía Paredes', src: '/avatars/hills.svg' }, { name: 'Ana Torres' }, { name: 'Bruno Vidal', src: '/avatars/rings.svg' }, { name: 'Inés Campos' }]
+
+	const missing = '/avatars/missing.svg'
+
+	const changing = signal(missing)
+
+	const members = team.map(({ name }) => ({ label: name, value: name }))
+
+	const member = signal('Lucía Paredes')
+
+	const srcOf = (name: string) => team.find((person) => person.name === name)?.src
+
+	const tasks = [
+		{ id: 'menu', name: 'Menú del móvil', owner: 'Lucía Paredes' },
+		{ id: 'checkout', name: 'Pago con tarjeta', owner: 'Ana Torres' },
+		{ id: 'search', name: 'Buscador', owner: 'Bruno Vidal' },
+	]
+
+	const columns: UITableColumn<(typeof tasks)[number]>[] = [
+		{ key: 'name', label: 'Tarea', width: '10rem' },
+		{ key: 'owner', label: 'Responsable', sortable: true, width: '12rem' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="iniciales"
+		description="La primera letra del nombre y la de la última palabra. Con una sola palabra, una letra."
+		title="Iniciales"
+	>
+		<div class="lab-row">
+			<UIAvatar
+				each:of="names"
+				each:as="name"
+				each:key="name"
+				bind:data-tooltip="name"
+				bind:name="name"
+			/>
+		</div>
+		<p>El color sale del nombre: cada persona tiene siempre el mismo, de seis.</p>
+		<div class="lab-row">
+			<UIAvatar
+				each:of="colors"
+				each:as="name"
+				each:key="name"
+				bind:data-tooltip="name"
+				bind:name="name"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-foto"
+		description="La foto tapa las iniciales al cargar, sin mover nada."
+		title="Con foto"
+	>
+		<div class="lab-row">
+			<UIAvatar
+				each:of="photos"
+				each:as="person"
+				each:key="person.name"
+				bind:data-tooltip="person.name"
+				bind:name="person.name"
+				bind:src="person.src"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="si-la-foto-falla"
+		description="Quedan las iniciales. Si la dirección cambia, se vuelve a intentar."
+		title="Si la foto falla"
+	>
+		<div class="lab-row">
+			<UIAvatar
+				name="Nora Silva"
+				src="/avatars/missing.svg"
+			/>
+			<UIAvatar
+				name="Pablo Luna"
+				size="lg"
+				bind:src="changing.value"
+			/>
+			<UIButton on:click="() => (changing.value = changing.value === missing ? '/avatars/rings.svg' : missing)">Cambiar la foto</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="tamanos"
+		description="20, 24 y 32 px. El mediano es el normal."
+		title="Tamaños"
+	>
+		<div
+			each:of="sizes"
+			each:as="size"
+			each:key="size"
+			class="lab-row"
+		>
+			<UIAvatar
+				name="María del Carmen Rojas"
+				bind:size="size"
+			/>
+			<UIAvatar
+				name="Marta"
+				bind:size="size"
+			/>
+			<UIAvatar
+				name="Lucía Paredes"
+				src="/avatars/hills.svg"
+				bind:size="size"
+			/>
+			<span>{size}</span>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-grupo"
+		description="Con la clase avatar-group se solapan, separados por un aro del color del fondo. Los que no caben se cuentan al final."
+		title="En grupo"
+	>
+		<div class="lab-row">
+			<div
+				each:of="sizes"
+				each:as="size"
+				each:key="size"
+				class="ui-avatar-group"
+				role="group"
+				aria-label="Equipo"
+			>
+				<UIAvatar
+					each:of="team"
+					each:as="person"
+					each:key="person.name"
+					bind:data-tooltip="person.name"
+					bind:name="person.name"
+					bind:size="size"
+					bind:src="person.src"
+				/>
+				<span
+					class="ui-avatar"
+					role="img"
+					aria-label="3 personas más"
+					data-border="all"
+					data-rounded
+					data-variant="default"
+					bind:data-size="size"
+				>
+					+3
+				</span>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-su-nombre-al-lado"
+		description='Con aria-hidden="true", un lector de pantalla no dice el nombre dos veces.'
+		title="Con su nombre al lado"
+	>
+		<div class="lab-grid">
+			<div
+				each:of="team"
+				each:as="person"
+				each:key="person.name"
+				class="lab-row"
+			>
+				<UIAvatar
+					aria-hidden="true"
+					bind:name="person.name"
+					bind:src="person.src"
+				/>
+				<span>{person.name}</span>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		description="En un botón, en un menú, en una lista o al lado de un estado."
+		title="Junto a otros controles"
+	>
+		<div class="lab-row">
+			<UIButton
+				aria-haspopup="menu"
+				popovertarget="avatar-menu"
+			>
+				<UIAvatar
+					aria-hidden="true"
+					name="Ana Torres"
+					size="sm"
+				/>
+				Ana Torres
+				<UIIcon name="lucide:chevron-down" />
+			</UIButton>
+			<UIButton
+				label="Tu cuenta"
+				rounded
+			>
+				<UIAvatar
+					aria-hidden="true"
+					name="Lucía Paredes"
+					src="/avatars/hills.svg"
+				/>
+			</UIButton>
+			<UIAvatar
+				aria-hidden="true"
+				name="Bruno Vidal"
+				src="/avatars/rings.svg"
+			/>
+			<span>Bruno Vidal</span>
+			<UIBadge status="warning">En revisión</UIBadge>
+		</div>
+		<UIMenu
+			id="avatar-menu"
+			label="Asignar a"
+		>
+			<UIMenuItem
+				each:of="team"
+				each:as="person"
+				each:key="person.name"
+			>
+				<UIAvatar
+					aria-hidden="true"
+					size="sm"
+					bind:name="person.name"
+					bind:src="person.src"
+				/>
+				{person.name}
+			</UIMenuItem>
+		</UIMenu>
+		<div class="lab-form">
+			<UISelect
+				label="Responsable"
+				model="member"
+				bind:options="members"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIAvatar
+						aria-hidden="true"
+						size="sm"
+						bind:name="option.label"
+						bind:src="srcOf(option.value)"
+					/>
+					{option.label}
+				</snippet>
+			</UISelect>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		title="En una tabla"
+	>
+		<UITable
+			label="Tareas"
+			rowKey="id"
+			bind:columns="columns"
+			bind:rows="tasks"
+		>
+			<snippet
+				name="cell-owner"
+				params="row"
+			>
+				<div class="lab-row">
+					<UIAvatar
+						aria-hidden="true"
+						size="sm"
+						bind:name="row.owner"
+						bind:src="srcOf(row.owner)"
+					/>
+					{row.owner}
+				</div>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<div class="lab-row">
+					<UIAvatar
+						each:of="colors"
+						each:as="name"
+						each:key="name"
+						bind:name="name"
+					/>
+				</div>
+				<div class="lab-row">
+					<div
+						class="ui-avatar-group"
+						role="group"
+						aria-label="Equipo"
+					>
+						<UIAvatar
+							each:of="team"
+							each:as="person"
+							each:key="person.name"
+							size="lg"
+							bind:name="person.name"
+							bind:src="person.src"
+						/>
+						<span
+							class="ui-avatar"
+							role="img"
+							aria-label="3 personas más"
+							data-border="all"
+							data-rounded
+							data-size="lg"
+							data-variant="default"
+						>
+							+3
+						</span>
+					</div>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+</template>

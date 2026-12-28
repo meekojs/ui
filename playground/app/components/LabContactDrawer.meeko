@@ -1,0 +1,70 @@
+<script lang="ts">
+	// An example of what `useModal` opens: it waits for its own data, opens another one over it, and answers whether it was
+	// removed.
+	const { contact, onSaved } = defineProps<{ contact: LabContact; onSaved: (contact: LabContact) => void }>()
+
+	const modal = useModalInstance<boolean>()
+
+	const { open } = useModal()
+
+	const confirm = useConfirm()
+
+	/** What it was opened with does not change, and it can be edited from here. */
+	const current = signal(untrack(() => contact))
+
+	// Here goes what asks the server for it.
+	const load = async () => {
+		await new Promise((resolve) => setTimeout(resolve, 1200))
+		return [
+			{ key: 'orders', label: 'Pedidos', value: '12' },
+			{ key: 'last', label: 'El último', value: '18 dic 2026' },
+			{ key: 'city', label: 'Ciudad', value: 'La Paz' },
+		]
+	}
+
+	const edit = async () => {
+		const saved = await open<LabContact>('LabContactModal', { contact: current.value })
+		if (!saved) return
+		current.value = saved
+		onSaved(saved)
+	}
+
+	const remove = async () => {
+		const isSure = await confirm({ confirmLabel: 'Eliminar', danger: true, description: 'No se puede deshacer.', title: `¿Eliminar a ${current.value.name}?` })
+		if (isSure) modal.close(true)
+	}
+</script>
+
+<template>
+	<UIDrawer
+		bind:description="current.value.email"
+		bind:load="load"
+		bind:title="current.value.name"
+	>
+		<snippet
+			name="default"
+			params="details"
+		>
+			<UIDescriptionList bind:items="details" />
+			<p>
+				Si vas a
+				<MeekoLink to="/use-confirm">otra página</MeekoLink>
+				se cierra solo.
+			</p>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				variant="inverted"
+				on:click="edit"
+			>
+				Editar
+			</UIButton>
+			<UIButton
+				danger
+				on:click="remove"
+			>
+				Eliminar
+			</UIButton>
+		</snippet>
+	</UIDrawer>
+</template>

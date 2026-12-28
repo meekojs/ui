@@ -1,0 +1,91 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Entrar' }
+</script>
+
+<script lang="ts">
+	// It goes with the visitor to the other screens, so it is written once. It is never in the address of the page.
+	const email = useState('access-email', () => '')
+
+	const isShown = signal(false)
+
+	const form = useForm({
+		errorMessage: () => 'El correo o la contraseña no coinciden.',
+		focusInvalid: true,
+		initial: { email: email.value, password: '' },
+		schema: labSchema({
+			email: labText((written) => !written.includes('@') && 'Escribe tu correo.'),
+			password: labText((password) => !password && 'Escribe tu contraseña.'),
+		}),
+		submit: async () => {
+			// Hidden again, so it is not left in sight while it waits.
+			isShown.value = false
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+			throw new Error('It is an example')
+		},
+	})
+</script>
+
+<template>
+	<UIForm
+		description="Para ver tus pedidos y pagarlos."
+		title="Entra en tu cuenta"
+		bind:form="form"
+		bind:headingLevel="1"
+	>
+		<snippet name="default">
+			<UIInput
+				autocomplete="username"
+				label="Correo"
+				type="email"
+				bind:field="form.field('email')"
+			/>
+			<UIInput
+				autocomplete="current-password"
+				label="Contraseña"
+				bind:field="form.field('password')"
+				bind:type="isShown.value ? 'text' : 'password'"
+			>
+				<snippet name="action">
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:label="isShown.value ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+						on:click="() => (isShown.value = !isShown.value)"
+					>
+						<UIIcon
+							if="isShown.value"
+							name="lucide:eye-off"
+						/>
+						<UIIcon
+							else
+							name="lucide:eye"
+						/>
+					</UIButton>
+				</snippet>
+			</UIInput>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				type="submit"
+				variant="inverted"
+				bind:loading="form.pending.value"
+			>
+				Entrar
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:href="href('/demo/access/forgot')"
+				on:click="() => (email.value = form.field('email').value.value)"
+			>
+				He olvidado la contraseña
+			</UIButton>
+		</snippet>
+	</UIForm>
+	<p>
+		¿Todavía no tienes cuenta?
+		<MeekoLink to="/demo/access/register">Crea una</MeekoLink>
+	</p>
+</template>

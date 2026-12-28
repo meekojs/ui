@@ -1,0 +1,64 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Poner otra contraseña' }
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	const isShown = signal(false)
+
+	// It goes to sign in, and not straight inside: the new password has to work before anything else.
+	const form = useForm({
+		errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { password: '' },
+		onSuccess: () => {
+			add({ status: 'success', title: 'Contraseña cambiada. Ya puedes entrar con ella.' })
+			return navigate('/demo/access')
+		},
+		schema: labSchema({ password: labText((password) => password.length < 12 && 'Usa 12 caracteres o más.') }),
+		submit: async () => {
+			// Hidden again, so it is not left in sight while it waits.
+			isShown.value = false
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+		},
+	})
+</script>
+
+<template>
+	<UIForm
+		description="Después entras con ella."
+		submitLabel="Guardar la contraseña"
+		title="Pon otra contraseña"
+		bind:form="form"
+		bind:headingLevel="1"
+	>
+		<UIInput
+			autocomplete="new-password"
+			description="Doce caracteres o más."
+			label="Contraseña nueva"
+			bind:field="form.field('password')"
+			bind:type="isShown.value ? 'text' : 'password'"
+		>
+			<snippet name="action">
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:label="isShown.value ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+					on:click="() => (isShown.value = !isShown.value)"
+				>
+					<UIIcon
+						if="isShown.value"
+						name="lucide:eye-off"
+					/>
+					<UIIcon
+						else
+						name="lucide:eye"
+					/>
+				</UIButton>
+			</snippet>
+		</UIInput>
+	</UIForm>
+</template>

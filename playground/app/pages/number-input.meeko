@@ -1,0 +1,236 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UINumberInput' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { formatNumber } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const seats = signal<null | number>(3)
+
+	const PRICE = 12.5
+
+	const { add } = useToast()
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { budget: null as null | number, name: '', people: 1 as null | number },
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Presupuesto enviado' })
+			current.reset()
+		},
+		schema: labSchema({
+			budget: labNumber((budget) => (budget === null ? 'Escribe un importe.' : budget < 100 && 'El mínimo es 100,00 €.')),
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+			people: labNumber((people) => (people === null || people < 1 || people > 20) && 'De 1 a 20 personas.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+	})
+</script>
+
+<template>
+	<UISection
+		id="cantidad"
+		description="Se escribe, o se cambia con las flechas del teclado y los botones. Si los mantienes pulsados, siguen solos. RePág y AvPág van de diez en diez."
+		title="Cantidad"
+	>
+		<div class="lab-form">
+			<UINumberInput
+				label="Usuarios"
+				model="seats"
+				bind:max="50"
+				bind:min="1"
+				bind:description="`${formatNumber((seats.value ?? 0) * PRICE, 2)} € al mes. Hasta 50.`"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="unidades-y-decimales"
+		description="Vale escribir 1234,5 o 1.234,50 €: al salir queda igual que los demás."
+		title="Unidades y decimales"
+	>
+		<div class="lab-grid">
+			<UINumberInput
+				label="Precio"
+				unit="€"
+				bind:decimals="2"
+				bind:min="0"
+				bind:modelValue="1234.5"
+			/>
+			<UINumberInput
+				label="Peso"
+				unit="kg"
+				bind:min="0"
+				bind:modelValue="72.5"
+				bind:step="0.5"
+			/>
+			<UINumberInput
+				label="Descuento"
+				unit="%"
+				bind:max="100"
+				bind:min="0"
+				bind:modelValue="15"
+				bind:step="5"
+			/>
+			<UINumberInput
+				label="Temperatura"
+				description="Admite negativos."
+				unit="°C"
+				bind:min="-30"
+				bind:modelValue="-4"
+			/>
+			<UINumberInput
+				label="Duración"
+				unit="minutos"
+				bind:min="0"
+				bind:modelValue="90"
+				bind:step="15"
+			/>
+			<UINumberInput
+				label="Seguidores"
+				bind:modelValue="1234567"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		description="Fuera de los límites no cambia lo que escribiste: lo dice."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UINumberInput
+				label="Vacío"
+				placeholder="0"
+				required
+			/>
+			<UINumberInput
+				label="Por encima del máximo"
+				bind:max="10"
+				bind:modelValue="25"
+			/>
+			<UINumberInput
+				label="Con error"
+				error="No quedan tantas unidades."
+				bind:modelValue="8"
+			/>
+			<UINumberInput
+				label="En el mínimo"
+				bind:min="1"
+				bind:modelValue="1"
+			/>
+			<UINumberInput
+				label="Solo lectura"
+				readonly
+				unit="€"
+				bind:modelValue="250"
+			/>
+			<UINumberInput
+				label="Deshabilitado"
+				disabled
+				unit="€"
+				bind:modelValue="250"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<div class="lab-form">
+			<UIForm
+				submitLabel="Enviar"
+				title="Pedir presupuesto"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UIInput
+					label="Proyecto"
+					required
+					bind:field="form.field('name')"
+				/>
+				<UINumberInput
+					label="Personas"
+					required
+					bind:field="form.field('people')"
+					bind:max="20"
+					bind:min="1"
+				/>
+				<UINumberInput
+					label="Importe"
+					required
+					unit="€"
+					bind:decimals="2"
+					bind:field="form.field('budget')"
+					bind:min="100"
+					bind:step="50"
+				/>
+			</UIForm>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		title="Junto a otros controles"
+	>
+		<div class="lab-row">
+			<UINumberInput
+				hideLabel
+				label="Cantidad"
+				bind:min="1"
+				bind:modelValue="1"
+			/>
+			<UIButton variant="inverted">Añadir al carrito</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="number-modal"
+			>
+				En un modal
+			</UIButton>
+		</div>
+		<UIModal
+			id="number-modal"
+			title="Cambiar el límite"
+		>
+			<UINumberInput
+				label="Gasto mensual"
+				unit="€"
+				bind:min="0"
+				bind:modelValue="500"
+				bind:step="50"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UINumberInput
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					unit="€"
+					bind:label="variant"
+					bind:modelValue="120"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

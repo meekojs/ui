@@ -1,0 +1,216 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UILocaleSwitcher' }
+</script>
+
+<script lang="ts">
+	import type { UILocale, UINavItem, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const two: readonly UILocale[] = [
+		{ code: 'es', label: 'Español' },
+		{ code: 'en', label: 'English' },
+	]
+
+	const many: readonly UILocale[] = [
+		{ code: 'es', label: 'Español' },
+		{ code: 'en', label: 'English' },
+		{ code: 'pt-BR', label: 'Português (Brasil)' },
+		{ code: 'fr', label: 'Français' },
+		{ code: 'de', label: 'Deutsch' },
+		{ code: 'ar', label: 'العربية' },
+		{ code: 'ja', label: '日本語' },
+	]
+
+	const linked = (locales: readonly UILocale[]) => locales.map((locale) => ({ ...locale, href: `/locale-switcher#${locale.code}` }))
+
+	const twoLinks = linked(two)
+
+	const manyLinks = linked(many)
+
+	const chosen = signal('es')
+
+	const last = signal('')
+
+	const links: UINavItem[] = [
+		{ label: 'UINavbar', to: '/navbar' },
+		{ label: 'UIFooter', to: '/footer' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="dos-idiomas"
+		description="Van uno al lado del otro. Sin href, son opciones que cambian el valor; con href, son enlaces y funcionan sin JavaScript."
+		title="Dos idiomas"
+	>
+		<div class="lab-row">
+			<UILocaleSwitcher
+				model="chosen"
+				bind:locales="two"
+				on:change="(code) => (last.value = code)"
+			/>
+			<UILocaleSwitcher
+				current="es"
+				bind:locales="twoLinks"
+			/>
+		</div>
+		<p role="status">{last.value ? `Elegido: ${last.value}` : 'Todavía no has elegido.'}</p>
+	</UISection>
+
+	<UISection
+		id="muchos-idiomas"
+		description="Un botón con el actual abre la lista, cada uno escrito en su idioma."
+		title="Muchos idiomas"
+	>
+		<div class="lab-row">
+			<UILocaleSwitcher
+				model="chosen"
+				bind:locales="many"
+			/>
+			<UILocaleSwitcher
+				current="pt-BR"
+				bind:locales="manyLinks"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="compacto"
+		description="Solo el código, donde no caben los nombres. Un lector de pantalla sigue diciendo el nombre."
+		title="Compacto"
+	>
+		<div class="lab-row">
+			<UILocaleSwitcher
+				compact
+				model="chosen"
+				bind:locales="two"
+			/>
+			<UILocaleSwitcher
+				compact
+				current="es"
+				bind:locales="twoLinks"
+			/>
+			<UILocaleSwitcher
+				compact
+				model="chosen"
+				bind:locales="many"
+			/>
+		</div>
+		<p>Con un solo idioma no hay nada que elegir, y no se muestra nada.</p>
+		<UILocaleSwitcher
+			current="es"
+			bind:locales="two.slice(0, 1)"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-una-barra"
+		title="En una barra"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				title="Taller"
+				bind:items="links"
+			>
+				<snippet name="actions">
+					<UILocaleSwitcher
+						compact
+						align="end"
+						border="none"
+						variant="ghost"
+						model="chosen"
+						bind:locales="many"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+		<div class="lab-bar lab-bar-phone">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UILocaleSwitcher
+						compact
+						current="es"
+						bind:locales="twoLinks"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-pie-de-pagina"
+		title="En un pie de página"
+	>
+		<div class="lab-bar">
+			<UIFooter
+				description="Muebles de madera, hechos por encargo."
+				legal="© 2026 Taller"
+				title="Taller"
+			>
+				<snippet name="actions">
+					<UILocaleSwitcher
+						current="es"
+						bind:locales="manyLinks"
+					/>
+				</snippet>
+			</UIFooter>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-la-tarjeta-de-la-cuenta"
+		description="Junto a lo demás que se cambia una vez, en la tarjeta que abre la foto."
+		title="En la tarjeta de la cuenta"
+	>
+		<div>
+			<UIButton popovertarget="locale-account">Tu cuenta</UIButton>
+			<UIPopover id="locale-account">
+				<UIItem
+					description="ana@example.com"
+					title="Ana Ruiz"
+				/>
+				<UILocaleSwitcher
+					model="chosen"
+					bind:locales="two"
+				/>
+			</UIPopover>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<div class="lab-row">
+					<UILocaleSwitcher
+						compact
+						model="chosen"
+						bind:locales="two"
+					/>
+					<UILocaleSwitcher
+						model="chosen"
+						bind:locales="many"
+						bind:variant="surface.variant"
+					/>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+</template>

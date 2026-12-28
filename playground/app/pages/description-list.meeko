@@ -1,0 +1,263 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIDescriptionList' }
+</script>
+
+<script lang="ts">
+	import type { UIDescription, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const LOADING_TIME = 2000
+
+	const order: UIDescription<'client' | 'date' | 'id' | 'note' | 'state'>[] = [
+		{ copyable: true, key: 'id', label: 'Pedido', value: '1042' },
+		{ key: 'client', label: 'Cliente', value: 'Ana Rojas' },
+		{ key: 'date', label: 'Fecha', value: '27 de diciembre de 2026' },
+		{ key: 'state', label: 'Estado', value: 'Enviado' },
+		{ key: 'note', label: 'Nota' },
+	]
+
+	const short: UIDescription[] = [
+		{ key: 'client', label: 'Cliente', value: 'Ana Rojas' },
+		{ key: 'date', label: 'Fecha', value: '27 dic 2026' },
+		{ key: 'total', label: 'Total', value: 'Bs 420' },
+	]
+
+	const product: UIDescription[] = [
+		{ key: 'weight', label: 'Peso', value: '1,2 kg' },
+		{ key: 'size', label: 'Medidas', value: '30 × 20 × 12 cm' },
+		{ key: 'material', label: 'Material', value: 'Algodón' },
+		{ copyable: true, key: 'code', label: 'Referencia', value: 'CAM-0042' },
+		{ description: 'Sin contar los apartados.', key: 'stock', label: 'Existencias', value: 128 },
+		{ key: 'supplier', label: 'Proveedor' },
+	]
+
+	const bill: UIDescription<'discount' | 'shipping' | 'subtotal' | 'total'>[] = [
+		{ key: 'subtotal', label: 'Subtotal', value: 'Bs 1.250,00' },
+		{ key: 'discount', label: 'Descuento', value: '−Bs 125,00' },
+		{ description: 'Llega en dos días.', key: 'shipping', label: 'Envío', value: 'Bs 20,00' },
+		{ key: 'total', label: 'Total', value: 'Bs 1.145,00' },
+	]
+
+	const longs: UIDescription[] = [
+		{ key: 'address', label: 'Dirección de entrega', value: 'Avenida San Martín, entre la calle 7 y la 8, edificio Los Tajibos, piso 4, departamento 4B' },
+		{ copyable: true, key: 'url', label: 'Seguimiento', value: 'https://example.com/una-direccion-muy-larga-que-no-tiene-ningun-espacio-para-partirse' },
+		{ key: 'terms', label: 'Condiciones especiales de la devolución', value: '30 días' },
+	]
+
+	const isLoading = signal(false)
+
+	const shown = computed(() => (isLoading.value ? order.map((item) => (item.key === 'id' ? item : { ...item, value: undefined })) : order))
+
+	const load = async () => {
+		isLoading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		isLoading.value = false
+	}
+</script>
+
+<template>
+	<UISection
+		id="nombre-y-valor"
+		description="El nombre más largo dice dónde empiezan todos los valores. Un valor puede ser más que un texto, puede copiarse, y si no hay ninguno lo dice una raya."
+		title="Nombre y valor"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="isLoading.value"
+				on:click="load"
+			>
+				Volver a cargar
+			</UIButton>
+		</div>
+		<UICard
+			border="all"
+			class="lab-form"
+			title="Detalles del pedido"
+			bind:headingLevel="3"
+		>
+			<UIDescriptionList
+				bind:items="shown.value"
+				bind:loading="isLoading.value"
+			>
+				<snippet name="value-state"><UIBadge status="success">Enviado</UIBadge></snippet>
+			</UIDescriptionList>
+		</UICard>
+		<p>Al cargar, los nombres y lo que ya se sabe, como el número del pedido, están desde el principio.</p>
+	</UISection>
+
+	<UISection
+		id="con-lineas"
+		description="Para cuando son muchos, o el valor queda lejos del nombre."
+		title="Con líneas"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+			title="Detalles del pedido"
+			bind:headingLevel="3"
+		>
+			<UIDescriptionList
+				divide
+				bind:items="order"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-columnas"
+		description="El nombre va encima, y hay las columnas que caben, hasta las que pidas. Depende del sitio que tenga, y no de la pantalla."
+		title="En columnas"
+	>
+		<UICard
+			border="all"
+			title="Hasta tres"
+			bind:headingLevel="3"
+		>
+			<UIDescriptionList
+				bind:columns="3"
+				bind:items="product"
+			/>
+		</UICard>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				title="Una"
+				bind:headingLevel="3"
+			>
+				<UIDescriptionList
+					bind:columns="1"
+					bind:items="short"
+				/>
+			</UICard>
+			<UICard
+				border="all"
+				title="Hasta cuatro, donde caben menos"
+				bind:headingLevel="3"
+			>
+				<UIDescriptionList
+					bind:columns="4"
+					bind:items="product"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="una-cuenta"
+		description="Con numeric los valores van al final, con sus cifras una sobre otra."
+		title="Una cuenta"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+			title="Resumen"
+			bind:headingLevel="3"
+		>
+			<UIDescriptionList
+				divide
+				numeric
+				bind:items="bill"
+			>
+				<snippet
+					name="value-total"
+					params="item"
+				>
+					<strong class="lab-strong">{item.value}</strong>
+				</snippet>
+			</UIDescriptionList>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		description="Los nombres toman como mucho el 40 % del ancho, y los dos ocupan las líneas que necesiten."
+		title="Con textos largos"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIDescriptionList
+				divide
+				bind:items="longs"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="No tiene fondo propio: toma los colores de donde esté."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIDescriptionList
+					divide
+					bind:items="short"
+				/>
+			</UICard>
+		</div>
+		<UIDescriptionList
+			divide
+			bind:items="short"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-un-modal-y-un-panel-lateral"
+		description="Los detalles de algo, sin salir de donde estás."
+		title="En un popover, un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="details-popover">Resumen</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="details-modal"
+			>
+				Ver el pedido
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="details-drawer"
+			>
+				Ver el producto
+			</UIButton>
+		</div>
+		<UIPopover id="details-popover">
+			<snippet name="default"><UIDescriptionList bind:items="short" /></snippet>
+		</UIPopover>
+		<UIModal
+			id="details-modal"
+			title="Pedido 1042"
+		>
+			<UIDescriptionList
+				divide
+				bind:items="order"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="details-drawer"
+			title="Camiseta de algodón"
+		>
+			<UIDescriptionList
+				bind:columns="2"
+				bind:items="product"
+			/>
+		</UIDrawer>
+	</UISection>
+</template>

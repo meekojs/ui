@@ -1,0 +1,182 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICalendar' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { addDays, formatDate, getToday, startOfWeek } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const day = signal('2026-12-24')
+
+	const range = signal('2026-12-14/2026-12-24')
+
+	const trip = signal('2026-12-24/2027-01-07')
+
+	// The page is made once, and today is that of whoever sees it.
+	const today = signal(getToday())
+
+	onMounted(() => {
+		today.value = getToday()
+	})
+
+	const isWeekend = (date: string) => startOfWeek(date) <= addDays(date, -5)
+</script>
+
+<template>
+	<UISection
+		id="un-dia-y-un-rango"
+		description="Siempre tiene seis semanas, así que no cambia de alto al pasar de mes. En un rango, el primer clic marca un lado y el segundo el otro."
+		title="Un día y un rango"
+	>
+		<div class="lab-grid lab-months">
+			<UICard border="all">
+				<UICalendar
+					label="Entrega"
+					model="day"
+				/>
+				<p role="status">Elegido: {formatDate(day.value)}</p>
+			</UICard>
+			<UICard border="all">
+				<UICalendar
+					label="Vacaciones"
+					mode="range"
+					model="range"
+				/>
+				<p role="status">Elegido: {formatDate(range.value, 'range')}</p>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="dos-meses"
+		description="Para un rango que pasa de un mes a otro, como un viaje. Donde no caben los dos, se ve uno solo."
+		title="Dos meses"
+	>
+		<UICard border="all">
+			<UICalendar
+				label="Viaje"
+				mode="range"
+				model="trip"
+				bind:months="2"
+			/>
+			<p role="status">Elegido: {formatDate(trip.value, 'range')}</p>
+		</UICard>
+		<div class="lab-grid lab-months">
+			<UICard border="all">
+				<UICalendar
+					label="Viaje, sin sitio para dos"
+					mode="range"
+					modelValue="2026-12-24/2027-01-07"
+					bind:months="2"
+				/>
+			</UICard>
+		</div>
+		<UICard border="all">
+			<UICalendar
+				label="Un día, con límites"
+				max="2027-01-20"
+				min="2026-12-10"
+				modelValue="2027-01-05"
+				bind:months="2"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="sin-elegir-y-con-limites"
+		description="Lo que no se puede elegir sale tachado. El teclado pasa por encima, pero no lo elige."
+		title="Sin elegir y con límites"
+	>
+		<div class="lab-grid lab-months">
+			<UICard border="all">
+				<UICalendar label="Sin elegir" />
+			</UICard>
+			<UICard border="all">
+				<UICalendar
+					label="Del 10 al 28 de diciembre"
+					max="2026-12-28"
+					min="2026-12-10"
+					modelValue="2026-12-15"
+				/>
+			</UICard>
+			<UICard border="all">
+				<UICalendar
+					label="Sin fines de semana"
+					modelValue="2026-12-15"
+					bind:isUnavailable="isWeekend"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="hoy"
+		description="Un borde fino y el número en negrita. Se distingue del elegido, que va relleno, y del foco, que lleva un borde más grueso."
+		title="Hoy"
+	>
+		<div class="lab-grid lab-months">
+			<UICard border="all">
+				<UICalendar label="Hoy, sin elegir" />
+			</UICard>
+			<UICard border="all">
+				<UICalendar
+					label="Hoy, elegido"
+					bind:modelValue="today.value"
+				/>
+			</UICard>
+			<UICard border="all">
+				<UICalendar
+					label="Hoy, dentro de un rango"
+					mode="range"
+					bind:modelValue="`${addDays(today.value, -2)}/${addDays(today.value, 2)}`"
+				/>
+			</UICard>
+			<UICard border="all">
+				<UICalendar
+					label="Hoy, sin poder elegirse"
+					bind:max="addDays(today.value, -1)"
+					bind:modelValue="addDays(today.value, -1)"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="teclado"
+		description="Flechas: un día o una semana. Inicio y Fin: la semana. RePág y AvPág: un mes, y con Mayús un año. Intro o espacio: elegir."
+		title="Teclado"
+	/>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid lab-months">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UICalendar
+					mode="range"
+					modelValue="2026-12-09/2026-12-23"
+					bind:label="surface"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	/* Room for the seven days at their size. */
+	.lab-months {
+		--lab-column: 18rem;
+	}
+</style>

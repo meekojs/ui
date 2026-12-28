@@ -1,0 +1,261 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UINavbar' }
+</script>
+
+<script lang="ts">
+	import type { UINavGroup, UINavItem, UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted']
+
+	const links: UINavItem[] = [
+		{ label: 'Inicio', to: '/' },
+		{ label: 'Navbar', to: '/navbar' },
+		{ label: 'Botones', to: '/button' },
+	]
+
+	const items = [
+		...links,
+		{
+			items: [
+				{ label: 'Texto', to: '/input' },
+				{ label: 'Teléfono', to: '/phone-input' },
+				{ label: 'Países', to: '/country-select' },
+			],
+			title: 'Formularios',
+		},
+	] satisfies (UINavGroup | UINavItem)[]
+
+	const here = [
+		{ label: 'Inicio', to: '/' },
+		{
+			items: [
+				{ label: 'Navbar', to: '/navbar' },
+				{ label: 'Sidebar', to: '/sidebar' },
+				{ label: 'Pestañas', to: '/tabs' },
+			],
+			title: 'Navegación',
+		},
+	] satisfies (UINavGroup | UINavItem)[]
+</script>
+
+<template>
+	<UISection
+		id="al-lado-de-una-sidebar"
+		description="Es la de arriba de esta página, con sidebar. Como los enlaces ya están al lado, en su lugar va la ruta. Mide lo mismo que la cabecera del menú, así que su línea es una sola, y no repite el nombre. Donde no cabe el menú, pone ella el nombre y el botón que lo abre. Con collapsible lleva también el botón que lo pliega: está en la página de UISidebar."
+		title="Al lado de una sidebar"
+	/>
+
+	<UISection
+		id="enlaces-un-menu-y-acciones"
+		description="La página en la que estás queda marcada, y al cambiar de página la marca se desliza. Se queda arriba al desplazarte: prueba dentro del recuadro."
+		title="Enlaces, un menú y acciones"
+	>
+		<div
+			class="lab-bar lab-bar-tall"
+			data-scroll
+			tabindex="0"
+		>
+			<UINavbar
+				title="Meeko"
+				bind:items="items"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="actions">
+					<UIButton
+						border="none"
+						variant="ghost"
+					>
+						Entrar
+					</UIButton>
+					<UIButton variant="inverted">Crear cuenta</UIButton>
+				</snippet>
+			</UINavbar>
+			<div class="lab-bar-content">
+				<p
+					each:of="[1, 2, 3, 4, 5, 6, 7, 8]"
+					each:as="line"
+					each:key="line"
+				>
+					Contenido de la página, línea {line}.
+				</p>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="donde-no-cabe"
+		description="Mira su propio ancho, no el de la pantalla. Los enlaces pasan a un cajón, y los menús son ahí grupos con su título."
+		title="Donde no cabe"
+	>
+		<div class="lab-bar lab-bar-phone">
+			<UINavbar
+				title="Meeko"
+				bind:items="items"
+			>
+				<snippet name="actions">
+					<UIButton
+						border="none"
+						label="Buscar"
+						variant="ghost"
+					>
+						<UIIcon name="lucide:search" />
+					</UIButton>
+					<UIButton variant="inverted">Entrar</UIButton>
+				</snippet>
+				<snippet name="footer">Versión 2.12</snippet>
+			</UINavbar>
+		</div>
+		<div class="lab-bar lab-bar-phone">
+			<UINavbar
+				title="Un nombre muy largo que no cabe en la barra"
+				bind:items="items"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="actions"><UIButton variant="inverted">Entrar</UIButton></snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="dentro-de-una-aplicacion"
+		description="Con un buscador y el menú de la persona. Si la página está dentro de un menú, se marca el menú."
+		title="Dentro de una aplicación"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				title="Taller"
+				bind:items="here"
+			>
+				<snippet name="actions">
+					<UISearchInput
+						hideLabel
+						label="Buscar"
+						placeholder="Buscar…"
+					/>
+					<UIButton
+						aria-haspopup="menu"
+						border="none"
+						label="Tu cuenta"
+						popovertarget="navbar-account"
+						rounded
+						variant="ghost"
+					>
+						<UIAvatar
+							aria-hidden="true"
+							name="Ana Ruiz"
+							size="sm"
+						/>
+					</UIButton>
+					<UIMenu
+						id="navbar-account"
+						align="end"
+						label="Tu cuenta"
+					>
+						<UIMenuItem to="/avatar">Perfil</UIMenuItem>
+						<UIMenuItem>Cerrar sesión</UIMenuItem>
+					</UIMenu>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-otra-cosa-en-lugar-de-los-enlaces"
+		description="Lo que pongas dentro ocupa su sitio, como la ruta, y los enlaces quedan en el cajón."
+		title="Con otra cosa en lugar de los enlaces"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				title="Meeko"
+				bind:items="items"
+			>
+				<snippet name="default"><UIBreadcrumb bind:items="[{ href: '/', label: 'Proyectos' }, { label: 'Tienda' }]" /></snippet>
+				<snippet name="actions"><UIButton variant="inverted">Compartir</UIButton></snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="siempre-recogida-y-sin-enlaces"
+		title="Siempre recogida, y sin enlaces"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				compact
+				title="Con compact"
+				bind:items="items"
+			/>
+		</div>
+		<div class="lab-bar">
+			<UINavbar title="Solo el nombre">
+				<snippet name="actions"><UIButton>Salir</UIButton></snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="alineada-con-la-pagina"
+		description='La línea va de lado a lado. Con width="page", el nombre empieza donde el texto de la página, y las acciones acaban donde ella.'
+		title="Alineada con la página"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				title="Meeko"
+				width="page"
+				bind:items="links"
+			>
+				<snippet name="actions"><UIButton variant="inverted">Entrar</UIButton></snippet>
+			</UINavbar>
+			<UIPage as="div">
+				<UICard
+					border="all"
+					description="El nombre y el botón de arriba están en su misma línea."
+					title="Una UIPage debajo"
+				/>
+			</UIPage>
+		</div>
+	</UISection>
+
+	<UISection
+		id="variantes"
+		title="Variantes"
+	>
+		<div
+			each:of="variants"
+			each:as="variant"
+			each:key="variant"
+			class="lab-bar"
+		>
+			<UINavbar
+				bind:items="items"
+				bind:title="variant"
+				bind:variant="variant"
+			>
+				<snippet name="actions">
+					<UIButton
+						border="none"
+						variant="ghost"
+					>
+						Entrar
+					</UIButton>
+					<UIButton variant="inverted">Crear cuenta</UIButton>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-bar-tall {
+		height: 16rem;
+		overflow: auto;
+	}
+
+	.lab-bar-content {
+		display: grid;
+		gap: 1.5rem;
+		padding: 1.25rem;
+		color: var(--color-text-muted);
+	}
+</style>

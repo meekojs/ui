@@ -1,0 +1,192 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISearchInput' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { matchesText } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const people = ['Ana Ruiz', 'Luis Mora', 'Marta Gil', 'Óscar Peña', 'Sofía Vega']
+
+	const search = signal('')
+
+	/** What was already looked for: the list waits for it, as with a server. */
+	const applied = signal('')
+
+	const found = computed(() => people.filter((name) => matchesText(name, applied.value)))
+
+	const isSearching = computed(() => search.value !== applied.value)
+
+	effect(() => {
+		const text = search.value
+		if (text === untrack(() => applied.value)) return
+		const timer = setTimeout(() => (applied.value = text), 700)
+		return () => clearTimeout(timer)
+	})
+
+	const isLoading = signal(true)
+</script>
+
+<template>
+	<UISection
+		id="con-una-lista"
+		description="Mientras busca, el anillo ocupa el sitio de la lupa. La X y Escape lo vacían, y el foco se queda en el campo."
+		title="Con una lista"
+	>
+		<div class="lab-form">
+			<UISearchInput
+				hideLabel
+				label="Buscar personas"
+				placeholder="Buscar…"
+				model="search"
+				bind:loading="isSearching.value"
+			/>
+		</div>
+		<UITable
+			label="Personas"
+			rowKey="name"
+			bind:columns="[{ key: 'name', label: 'Nombre' }]"
+			bind:rows="found.value.map((name) => ({ name }))"
+		>
+			<snippet name="empty">
+				<UIEmpty
+					title="Sin resultados"
+					bind:description="`Nadie coincide con «${applied.value}».`"
+				/>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="estados"
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UISearchInput
+				label="Vacío"
+				placeholder="Buscar…"
+			/>
+			<UISearchInput
+				label="Con texto"
+				modelValue="diagnósticos"
+			/>
+			<UISearchInput
+				label="Buscando"
+				modelValue="diagnósticos"
+				bind:loading="isLoading.value"
+			/>
+			<UISearchInput
+				label="Con ayuda"
+				description="Por nombre, correo o teléfono."
+				placeholder="Buscar…"
+			/>
+			<UISearchInput
+				label="Con error"
+				error="Escribe al menos tres letras."
+				modelValue="di"
+			/>
+			<UISearchInput
+				label="Solo lectura"
+				modelValue="diagnósticos"
+				readonly
+			/>
+			<UISearchInput
+				label="Deshabilitado"
+				modelValue="diagnósticos"
+				disabled
+			/>
+			<UISearchInput
+				label="Texto largo"
+				modelValue="facturas pendientes de cobro del último trimestre con más de treinta días de retraso"
+			/>
+		</div>
+		<UICheckbox
+			label="Buscando"
+			type="switch"
+			model="isLoading"
+		/>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		title="Junto a otros controles"
+	>
+		<div class="lab-row">
+			<UISearchInput
+				hideLabel
+				label="Buscar facturas"
+				placeholder="Buscar facturas…"
+			/>
+			<UIButton>
+				<UIIcon name="lucide:list-filter" />
+				Filtrar
+			</UIButton>
+			<UIButton variant="inverted">Nueva factura</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-un-modal"
+		description="Con texto, Escape primero lo borra; sin texto, cierra."
+		title="En un popover y un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="search-popover">Popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="search-modal"
+			>
+				Modal
+			</UIButton>
+		</div>
+		<UIPopover
+			id="search-popover"
+			title="Añadir personas"
+		>
+			<UISearchInput
+				hideLabel
+				label="Buscar personas"
+				placeholder="Nombre o correo"
+			/>
+		</UIPopover>
+		<UIModal
+			id="search-modal"
+			title="Añadir personas"
+		>
+			<UISearchInput
+				hideLabel
+				label="Buscar personas"
+				placeholder="Nombre o correo"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UISearchInput
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					bind:label="variant"
+					bind:modelValue="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

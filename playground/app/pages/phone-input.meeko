@@ -1,0 +1,219 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIPhoneInput' }
+</script>
+
+<script lang="ts">
+	import type { CountryCode, UIVariant } from '@meekojs/ui/runtime'
+
+	import { isPhone } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const andean: CountryCode[] = ['BO', 'CL', 'CO', 'EC', 'PE']
+
+	const phone = signal('+59171234567')
+
+	const { add } = useToast()
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { name: '', phone: '' },
+		schema: labSchema({
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+			phone: labPhone((value) => (value ? !isPhone(value) && 'Escribe el número completo, con su país.' : 'Escribe un teléfono.')),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+	}
+
+	const pageForm = useForm({
+		...formOptions,
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Contacto guardado' })
+			current.reset()
+		},
+	})
+
+	const modalForm = useForm(formOptions)
+</script>
+
+<template>
+	<UISection
+		id="un-numero-con-su-pais"
+		description="Se escribe con espacios, guiones o el 0 de delante, y al salir queda igual que los demás. Si pegas uno con su prefijo, como +52 55 1234 5678, el país cambia solo."
+		title="Un número con su país"
+	>
+		<div class="lab-form">
+			<UIPhoneInput
+				country="BO"
+				label="Teléfono"
+				model="phone"
+				bind:description="phone.value ? `Se guarda como ${phone.value}` : 'Sin número no se guarda nada.'"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="paises"
+		description="En la lista también se busca por el prefijo. Entre los que comparten uno, como +1 o +7, manda el que eliges; si no, lo dice el propio número."
+		title="Países"
+	>
+		<div class="lab-grid">
+			<UIPhoneInput label="Sin país de entrada" />
+			<UIPhoneInput
+				country="PE"
+				label="Solo algunos"
+				bind:only="andean"
+			/>
+			<UIPhoneInput
+				label="República Dominicana"
+				modelValue="+18095550123"
+			/>
+			<UIPhoneInput
+				label="Canadá"
+				modelValue="+14165550123"
+			/>
+			<UIPhoneInput
+				label="Italia, con su 0"
+				modelValue="+390612345678"
+			/>
+			<UIPhoneInput
+				label="China"
+				modelValue="+8613800138000"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		description="Mientras escribes no se queja. Al salir, dice si faltan cifras."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UIPhoneInput
+				country="ES"
+				description="Solo para avisarte de tu pedido."
+				label="Vacío"
+				placeholder="612 345 678"
+				required
+			/>
+			<UIPhoneInput
+				label="A medias"
+				modelValue="+59171"
+			/>
+			<UIPhoneInput
+				error="Ese teléfono ya está en otra cuenta."
+				label="Con error"
+				modelValue="+34612345678"
+			/>
+			<UIPhoneInput
+				label="Solo lectura"
+				modelValue="+34612345678"
+				readonly
+			/>
+			<UIPhoneInput
+				disabled
+				label="Deshabilitado"
+				modelValue="+34612345678"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			submitLabel="Guardar"
+			title="Nuevo contacto"
+			bind:form="pageForm"
+		>
+			<UIInput
+				autocomplete="name"
+				label="Nombre"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UIPhoneInput
+				country="BO"
+				label="Teléfono"
+				required
+				bind:field="pageForm.field('phone')"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles-en-un-popover-y-en-un-modal"
+		title="Junto a otros controles, en un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UIPhoneInput
+				country="BO"
+				hideLabel
+				label="Teléfono"
+			/>
+			<UIButton variant="inverted">Enviar código</UIButton>
+			<UIButton popovertarget="phone-popover">En un popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="phone-modal"
+			>
+				En un modal
+			</UIButton>
+		</div>
+		<UIPopover
+			id="phone-popover"
+			title="Cambiar el teléfono"
+		>
+			<UIPhoneInput
+				label="Teléfono"
+				modelValue="+59171234567"
+			/>
+		</UIPopover>
+		<UIModal
+			id="phone-modal"
+			submitLabel="Guardar"
+			title="Nuevo contacto"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UIPhoneInput
+				country="MX"
+				label="Teléfono"
+				required
+				bind:field="modalForm.field('phone')"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIPhoneInput
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					modelValue="+81312345678"
+					bind:label="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

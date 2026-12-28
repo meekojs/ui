@@ -1,11 +1,19 @@
 import { defineMeekoConfig } from '@meekojs/meeko/framework'
 
-// Local app to try the components one by one: it is not published nor deployed. In `meeko dev` the module of
-// @meekojs/ui compiles the components from ../src, so editing one updates the page without restarting.
+// Local app to try the pieces: it is not published nor deployed. In `meeko dev` the module of @meekojs/ui compiles them
+// from ../src, so editing one updates the page without restarting. Its pages come from the lab: see `scripts/from-lab.ts`.
 export default defineMeekoConfig({
-	modules: ['@meekojs/ui'],
+	document: {
+		head: {
+			// The page takes the whole screen, and what is at its edges leaves room for the notch. With the keyboard open the page is shorter, so the footer of a dialog stays over it.
+			meta: [{ content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content', name: 'viewport' }],
+		},
+		lang: 'es',
+	},
+	modules: ['@meekojs/icon', '@meekojs/ui'],
+	// Those of the links of a sidebar, which are in their data and not in a template.
+	icon: { include: ['lucide:layout-dashboard', 'lucide:package', 'lucide:shopping-cart', 'lucide:store', 'lucide:tag', 'lucide:user', 'lucide:users'], size: '16px' },
+	imports: { serverDirs: [] },
+	server: { adapter: 'bun', port: 4180, secureDefaults: true },
 	theme: true,
-	// Demos are components of the app so that `meeko check` type-checks them.
-	components: { dirs: [{ path: 'app/demos', prefix: 'Demo' }] },
-	server: { adapter: 'node', port: 4180 },
 })

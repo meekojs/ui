@@ -1,0 +1,108 @@
+<script lang="ts">
+	import { formatNumber } from '@meekojs/ui/runtime'
+	// To add a product or, with one, to change it: the same form for the two pages that do it.
+	const { leaving = false, product } = defineProps<{
+		/** The page is closing on purpose, such as after deleting it: what was written does not matter any more. */
+		leaving?: boolean
+		product?: Product
+	}>()
+
+	const emit = defineEmits<{ saved: [product: Product] }>()
+
+	const MAX_PHOTOS = 5
+
+	const MAX_PHOTO_SIZE = 5_000_000
+
+	const MAX_PRICE = 1_000_000
+
+	const MAX_STOCK = 99_999
+
+	const valuesOf = ({ about = '', name = '', photos = [], price, stock }: Partial<Product> = {}) => ({
+		about,
+		name,
+		// Those it has and the new ones, together: their order is that of its page.
+		photos: photos as readonly (File | ProductPhoto)[],
+		price: price ?? null,
+		// A new one starts empty too: it says what that means under the field.
+		stock: stock ?? null,
+	})
+
+	const form = useForm({
+		errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: untrack(() => valuesOf(product)),
+		onSuccess: (saved: Product, sent) => {
+			// The new photos are now some more of those it has.
+			sent.load(valuesOf(saved))
+			emit('saved', saved)
+		},
+		schema: labSchema({
+			about: labText(() => false),
+			name: labText((name) => !name.trim() && 'Escribe el nombre.'),
+			photos: labFiles((photos) => photos.length > MAX_PHOTOS && `Hasta ${MAX_PHOTOS}.`, isProductPhoto),
+			price: labNumber((price) => (price === null ? 'Escribe el precio.' : (price <= 0 || price > MAX_PRICE) && `Más de 0, y hasta ${formatNumber(MAX_PRICE)}.`)),
+			stock: labNumber((stock) => stock !== null && (stock < 0 || stock > MAX_STOCK || !Number.isInteger(stock)) && `Un número entero, hasta ${formatNumber(MAX_STOCK)}.`),
+		}),
+		// Here goes what sends it. The server looks at the new photos again and says where it leaves each one. Of the others, it
+		// only takes those this product already had.
+		submit: async ({ photos, price, ...values }) => {
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+			const saved = photos.map((photo) => (photo instanceof File ? { name: photo.name, size: photo.size, type: photo.type, url: URL.createObjectURL(photo) } : photo))
+			return { ...values, id: product?.id ?? crypto.randomUUID(), photos: saved, price: price ?? 0 }
+		},
+	})
+</script>
+
+<template>
+	<UIForm
+		bind:form="form"
+		bind:submitLabel="product ? 'Guardar' : 'Crear el producto'"
+	>
+		<UIInput
+			autocomplete="off"
+			label="Nombre"
+			bind:field="form.field('name')"
+		/>
+		<UITextarea
+			description="Opcional."
+			label="Descripción"
+			bind:field="form.field('about')"
+		/>
+		<div class="numbers">
+			<UINumberInput
+				label="Precio"
+				unit="Bs"
+				bind:field="form.field('price')"
+				bind:min="0"
+				bind:step="10"
+			/>
+			<UINumberInput
+				description="Vacío si se hace por encargo."
+				label="Existencias"
+				bind:field="form.field('stock')"
+				bind:min="0"
+			/>
+		</div>
+		<UIFileInput
+			accept="image/avif,image/jpeg,image/png,image/webp"
+			first="Portada"
+			label="Fotos"
+			multiple
+			reorderable
+			bind:description="`Hasta ${MAX_PHOTOS}, de 5 MB cada una. La portada es la del catálogo.`"
+			bind:field="form.field('photos')"
+			bind:max="MAX_PHOTOS"
+			bind:maxSize="MAX_PHOTO_SIZE"
+		/>
+	</UIForm>
+	<UILeaveGuard bind:active="form.dirty.value && !leaving" />
+</template>
+
+<style scoped>
+	.numbers {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		align-items: start;
+		gap: 1rem;
+	}
+</style>

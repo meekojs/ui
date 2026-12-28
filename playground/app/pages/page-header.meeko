@@ -1,0 +1,174 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIPageHeader' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const path = [{ href: '/', label: 'Proyectos' }, { href: '/page-header', label: 'Tienda' }, { label: 'Pedidos' }]
+
+	const periods = [
+		{ label: '7 días', value: '7' },
+		{ label: '30 días', value: '30' },
+	] as const
+
+	const isRefreshing = signal(false)
+
+	const refresh = async () => {
+		isRefreshing.value = true
+		await new Promise((resolve) => setTimeout(resolve, 1500))
+		isRefreshing.value = false
+	}
+</script>
+
+<template>
+	<UISection
+		id="de-una-pagina"
+		description="Es el único h1. Los de estos ejemplos son h3 con el tamaño de una página, porque esta ya tiene el suyo arriba."
+		title="De una página"
+	>
+		<div class="lab-stack">
+			<UIPageHeader
+				size="page"
+				title="Pedidos"
+				bind:headingLevel="3"
+			/>
+			<UIPageHeader
+				description="Todo lo que se ha vendido, con su estado y su factura."
+				size="page"
+				title="Pedidos"
+				bind:headingLevel="3"
+			/>
+			<UIPageHeader
+				description="Todo lo que se ha vendido, con su estado y su factura."
+				size="page"
+				title="Pedidos"
+				bind:headingLevel="3"
+			>
+				<snippet name="actions">
+					<UIButton
+						label="Actualizar"
+						bind:loading="isRefreshing.value"
+						on:click="refresh"
+					>
+						<UIIcon name="lucide:refresh-cw" />
+					</UIButton>
+					<UIButton>Exportar</UIButton>
+					<UIButton variant="inverted">
+						<UIIcon name="lucide:plus" />
+						Nuevo pedido
+					</UIButton>
+				</snippet>
+			</UIPageHeader>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-la-ruta"
+		description="Va encima, y lleva de vuelta a donde estabas."
+		title="Con la ruta"
+	>
+		<UIPageHeader
+			description="Todo lo que se ha vendido en la tienda."
+			size="page"
+			title="Pedidos"
+			bind:headingLevel="3"
+		>
+			<snippet name="breadcrumb">
+				<UIBreadcrumb
+					label="Ruta de ejemplo"
+					bind:items="path"
+				/>
+			</snippet>
+			<snippet name="actions">
+				<UISegmentedControl
+					label="Periodo"
+					hideLabel
+					modelValue="30"
+					bind:options="periods"
+				/>
+			</snippet>
+		</UIPageHeader>
+	</UISection>
+
+	<UISection
+		id="de-una-seccion"
+		description="Con un headingLevel de 2 o más es más pequeño. Si lo que titula tiene borde, el título va en la UICard."
+		title="De una sección"
+	>
+		<UIPageHeader
+			description="Los que todavía no se han enviado."
+			title="Pendientes"
+			bind:headingLevel="3"
+		>
+			<snippet name="actions">
+				<UIButton>Marcar como enviados</UIButton>
+			</snippet>
+		</UIPageHeader>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		description="El título ocupa las líneas que necesite, y las acciones siguen junto a la primera. Cuando no caben, bajan."
+		title="Con textos largos"
+	>
+		<div class="lab-stack">
+			<UIPageHeader
+				description="La descripción no se estira a todo lo ancho, porque una línea muy larga cuesta de leer: al terminarla hay que buscar dónde empieza la siguiente. Por eso para en unos sesenta y cinco caracteres."
+				size="page"
+				title="Informe trimestral de ventas de la tienda de Santa Cruz y de sus sucursales"
+				bind:headingLevel="3"
+			>
+				<snippet name="actions">
+					<UIButton>Compartir</UIButton>
+					<UIButton variant="inverted">Descargar</UIButton>
+				</snippet>
+			</UIPageHeader>
+			<div class="lab-bar lab-bar-phone lab-pad">
+				<UIPageHeader
+					description="Todo lo que se ha vendido, con su estado."
+					size="page"
+					title="Pedidos"
+					bind:headingLevel="3"
+				>
+					<snippet name="actions">
+						<UIButton>Exportar</UIButton>
+						<UIButton variant="inverted">Nuevo pedido</UIButton>
+					</snippet>
+				</UIPageHeader>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta en la que está."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:variant="surface.variant"
+			>
+				<UIPageHeader
+					description="Con su descripción y una acción."
+					bind:headingLevel="3"
+					bind:title="surface.title"
+				>
+					<snippet name="actions"><UIButton>Editar</UIButton></snippet>
+				</UIPageHeader>
+			</UICard>
+		</div>
+	</UISection>
+</template>

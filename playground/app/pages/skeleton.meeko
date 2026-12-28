@@ -1,0 +1,313 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISkeleton' }
+</script>
+
+<script lang="ts">
+	import type { UITableColumn, UIVariant } from '@meekojs/ui/runtime'
+	const LOADING_TIME = 2000
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Invertida', variant: 'inverted' },
+		{ title: 'Sin fondo', variant: 'ghost' },
+	]
+
+	const people = [
+		{ email: 'ana.rojas@example.com', name: 'Ana Rojas' },
+		{ email: 'luis@example.com', name: 'Luis Medina' },
+		{ email: 'marta.vidal@example.com', name: 'Marta Vidal' },
+	]
+
+	const invoices = [
+		{ id: 'F-101', client: 'Panadería Sol', total: '$1.250' },
+		{ id: 'F-102', client: 'Taller Norte', total: '$980' },
+		{ id: 'F-103', client: 'Librería Faro', total: '$2.400' },
+	]
+
+	const invoiceColumns: UITableColumn<(typeof invoices)[number]>[] = [
+		{ key: 'id', label: 'Factura', width: '30%' },
+		{ key: 'client', label: 'Cliente', width: '45%' },
+		{ key: 'total', label: 'Total', numeric: true },
+	]
+
+	const loading = signal(false)
+
+	const reload = async () => {
+		loading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		loading.value = false
+	}
+</script>
+
+<template>
+	<UISection
+		id="un-texto"
+		description="Va dentro del elemento que tendrá el texto, así que mide lo mismo que su línea. Con width se acerca a lo que va a salir."
+		title="Un texto"
+	>
+		<div class="lab-lines">
+			<h3><UISkeleton width="12em" /></h3>
+			<p><UISkeleton width="18em" /></p>
+			<small><UISkeleton /></small>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varias-lineas"
+		description="Con lines es un párrafo, y la última línea queda más corta."
+		title="Varias líneas"
+	>
+		<div class="lab-form">
+			<p><UISkeleton bind:lines="3" /></p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="lo-que-no-es-texto"
+		description="Con width y height: la foto de una persona, una etiqueta, un botón y una imagen. Con rounded, redondo."
+		title="Lo que no es texto"
+	>
+		<div class="lab-row">
+			<UISkeleton
+				height="2rem"
+				width="2rem"
+				rounded
+			/>
+			<UISkeleton
+				height="1.5rem"
+				width="5.5rem"
+				rounded
+			/>
+			<UISkeleton
+				height="var(--size-control)"
+				width="6.5rem"
+			/>
+		</div>
+		<div class="lab-form">
+			<UISkeleton
+				class="lab-image"
+				height="auto"
+				width="100%"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="nada-se-mueve-al-llegar"
+		description="Lo que ya se sabe, como los títulos y los botones, sale desde el principio. Solo se espera lo que falta."
+		title="Nada se mueve al llegar"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:loading="loading.value"
+				on:click="reload"
+			>
+				<UIIcon name="lucide:refresh-cw" />
+				Volver a cargar
+			</UIButton>
+			<!-- Once for all of them. -->
+			<span
+				class="ui-visually-hidden"
+				role="status"
+			>
+				{loading.value ? 'Cargando…' : ''}
+			</span>
+		</div>
+		<div class="lab-grid lab-loads">
+			<UICard
+				border="all"
+				title="Proyecto"
+				bind:headingLevel="3"
+			>
+				<snippet name="default">
+					<p>
+						<UISkeleton
+							if="loading.value"
+							bind:lines="2"
+						/>
+						<template else>Una tienda para vender por internet los panes de cada día y recogerlos en el local.</template>
+					</p>
+					<div class="lab-row">
+						<UISkeleton
+							if="loading.value"
+							height="1.5rem"
+							width="6.2rem"
+							rounded
+						/>
+						<UIBadge
+							else
+							status="warning"
+						>
+							En revisión
+						</UIBadge>
+					</div>
+				</snippet>
+				<snippet name="footer">
+					<UIButton bind:disabled="loading.value">Abrir</UIButton>
+				</snippet>
+			</UICard>
+			<UICard
+				border="all"
+				title="Equipo"
+				bind:headingLevel="3"
+			>
+				<div
+					each:of="people"
+					each:as="person"
+					each:key="person.email"
+					class="lab-person"
+				>
+					<template if="loading.value">
+						<UISkeleton
+							height="2rem"
+							width="2rem"
+							rounded
+						/>
+						<div>
+							<p><UISkeleton width="6em" /></p>
+							<small><UISkeleton width="11em" /></small>
+						</div>
+					</template>
+					<template else>
+						<UIAvatar
+							aria-hidden="true"
+							size="lg"
+							bind:name="person.name"
+						/>
+						<div>
+							<p>{person.name}</p>
+							<small>{person.email}</small>
+						</div>
+					</template>
+				</div>
+			</UICard>
+		</div>
+		<p>UITable ya lo trae: con loading y sin filas, las pinta en su sitio. Con width en sus columnas, tampoco se mueven ellas.</p>
+		<UITable
+			label="Facturas"
+			rowKey="id"
+			bind:loadingRows="3"
+			bind:columns="invoiceColumns"
+			bind:loading="loading.value"
+			bind:rows="loading.value ? [] : invoices"
+		/>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<p><UISkeleton bind:lines="2" /></p>
+				<div class="lab-row">
+					<UISkeleton
+						height="var(--size-control)"
+						width="6.5rem"
+					/>
+					<UISkeleton
+						height="var(--size-control)"
+						width="var(--size-control)"
+						rounded
+					/>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario-un-popover-un-modal-y-un-panel-lateral"
+		description="En un formulario, las etiquetas son las de verdad y solo se espera lo que va dentro de cada campo."
+		title="En un formulario, un popover, un modal y un panel lateral"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+			title="Perfil"
+			bind:headingLevel="3"
+		>
+			<UIField
+				each:of="['Nombre', 'Correo']"
+				each:as="label"
+				each:key="label"
+				group
+				bind:label="label"
+			>
+				<UISkeleton
+					height="var(--size-control)"
+					width="100%"
+				/>
+			</UIField>
+		</UICard>
+		<div class="lab-row">
+			<UIButton popovertarget="skeleton-popover">Popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="skeleton-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="skeleton-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIPopover
+			id="skeleton-popover"
+			title="Resumen"
+		>
+			<p><UISkeleton bind:lines="2" /></p>
+		</UIPopover>
+		<UIModal
+			id="skeleton-modal"
+			title="Resumen"
+		>
+			<p><UISkeleton bind:lines="3" /></p>
+		</UIModal>
+		<UIDrawer
+			id="skeleton-drawer"
+			title="Resumen"
+		>
+			<p><UISkeleton bind:lines="4" /></p>
+		</UIDrawer>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-lines h3 {
+		font-weight: 600;
+		font-size: 1.25rem;
+	}
+
+	.lab-loads {
+		--lab-column: 18rem;
+	}
+
+	.lab-person {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	small {
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+	}
+
+	:global(.lab-image) {
+		aspect-ratio: 16 / 9;
+	}
+</style>

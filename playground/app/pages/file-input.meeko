@@ -1,0 +1,470 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIFileInput' }
+</script>
+
+<script lang="ts">
+	import type { UIFile, UIFileState, UIVariant } from '@meekojs/ui/runtime'
+
+	import { fileKey } from '@meekojs/ui/runtime'
+	const MEGABYTE = 1_000_000
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const variants: UIVariant[] = ['default', 'page', 'ghost']
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const uploads = signal<readonly File[]>([])
+
+	const states = signal<Record<string, UIFileState>>({})
+
+	const stateOf = (file: File) => states.value[fileKey(file)]
+
+	const update = (file: File, state: UIFileState) => {
+		states.value = { ...states.value, [fileKey(file)]: state }
+	}
+
+	const isListed = (file: File) => uploads.value.includes(file)
+
+	const send = async (file: File, fails = false) => {
+		update(file, { progress: null })
+		await wait(800)
+		for (let progress = 0; progress < 100 && isListed(file); progress += 10) {
+			update(file, { progress })
+			await wait(200)
+			if (fails && progress >= 50) return update(file, { error: 'Se ha cortado la conexión.' })
+		}
+		if (isListed(file)) update(file, { isSent: true })
+	}
+
+	const isSending = computed(() => uploads.value.some((file) => stateOf(file)?.progress !== undefined))
+
+	const failed = computed(() => uploads.value.filter((file) => stateOf(file)?.error))
+
+	/** The last one fails the first time, so there is something to try again. */
+	const sendAll = () => {
+		const waiting = uploads.value.filter((file) => !stateOf(file))
+		waiting.forEach((file, place) => void send(file, place === waiting.length - 1))
+	}
+
+	const forget = (file: File) => {
+		const { [fileKey(file)]: _, ...others } = states.value
+		states.value = others
+	}
+
+	const attached = signal<readonly UIFile[]>([
+		{ name: 'retrato.svg', size: 1240, type: 'image/svg+xml', url: '/avatars/hills.svg' },
+		{ name: 'condiciones-generales.pdf', size: 482_000, type: 'application/pdf', url: '/card' },
+	])
+
+	const samples: { file: UIFile; state?: UIFileState }[] = [
+		{ file: { name: 'presupuesto.xlsx', size: 88_400 } },
+		{ file: { name: 'fotos.zip', size: 48 * MEGABYTE }, state: { progress: null } },
+		{ file: { name: 'catalogo.pdf', size: 12 * MEGABYTE }, state: { progress: 45 } },
+		{ file: { name: 'contrato.pdf', size: 2_400_000 }, state: { isSent: true } },
+		{ file: { name: 'video.mp4', size: 91 * MEGABYTE }, state: { error: 'Se ha cortado la conexión.' } },
+		{
+			file: { name: 'acta-de-la-reunion-extraordinaria-de-la-asociacion-de-vecinos-2026.pdf', size: 340_000 },
+			state: { error: 'El servidor no admite archivos con contraseña. Quítasela y vuelve a subirlo.' },
+		},
+	]
+
+	const sampleFiles = samples.map(({ file }) => file)
+
+	const sampleStateOf = (file: UIFile) => samples.find((sample) => sample.file.name === file.name)?.state
+
+	const PHOTOS: UIFile[] = ['silla', 'mesa', 'estanteria', 'comoda'].map((name) => ({ name: `${name}.svg`, size: 1200, type: 'image/svg+xml', url: `/products/${name}.svg` }))
+
+	const gallery = signal<readonly UIFile[]>(PHOTOS)
+
+	const chapters = signal<readonly UIFile[]>([
+		{ name: 'introduccion.pdf', size: 120_000 },
+		{ name: 'capitulo-uno-con-un-nombre-muy-largo-que-no-cabe-en-una-linea.pdf', size: 860_000 },
+		{ name: 'capitulo-dos.pdf', size: 640_000 },
+		{ name: 'anexos.pdf', size: 2_100_000 },
+	])
+
+	const single = signal<readonly UIFile[]>(PHOTOS.slice(0, 1))
+
+	const sorted = signal<readonly UIFile[]>(sampleFiles)
+
+	const pages = signal<readonly UIFile[]>(Array.from({ length: 24 }, (_, index) => ({ name: `pagina-${index + 1}.png`, size: 48_000 + index * 1000 })))
+
+	const { add } = useToast()
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { files: [] as readonly File[], title: '' },
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Solicitud enviada' })
+			current.reset()
+		},
+		schema: labSchema({
+			files: labFiles((files) => files.length === 0 && 'Añade al menos un documento.'),
+			title: labText((title) => !title.trim() && 'Escribe un asunto.'),
+		}),
+		submit: () => wait(1500),
+	})
+</script>
+
+<template>
+	<UISection
+		id="un-archivo"
+		description="Se elige o se arrastra a la zona. Al elegir otro, ocupa su lugar."
+		title="Un archivo"
+	>
+		<div class="lab-form">
+			<UIFileInput
+				accept="image/*"
+				description="Una imagen de hasta 5 MB."
+				label="Foto de perfil"
+				bind:maxSize="5 * MEGABYTE"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varios"
+		description="Lo que se elige se suma a lo que había. Lo que no cabe o no se admite se queda fuera, y dice por qué."
+		title="Varios"
+	>
+		<div class="lab-form">
+			<UIFileInput
+				accept="image/*,.pdf"
+				description="Hasta 3 archivos, PDF o imágenes, de 2 MB como mucho."
+				label="Documentos"
+				multiple
+				bind:max="3"
+				bind:maxSize="2 * MEGABYTE"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-su-avance"
+		description="Elige un par y súbelos: el último falla la primera vez. Cada fila mide lo mismo mientras sube, falla o termina."
+		title="Con su avance"
+	>
+		<div class="lab-form">
+			<UICard
+				border="all"
+				title="Subir a la carpeta"
+				bind:headingLevel="3"
+			>
+				<UIFileInput
+					label="Archivos"
+					multiple
+					model="uploads"
+					bind:stateOf="stateOf"
+					on:remove="forget"
+					on:retry="(file) => void send(file)"
+				/>
+				<UIAlert
+					if="failed.value.length > 0"
+					role="alert"
+					status="danger"
+					bind:action="{ label: 'Reintentar', run: () => failed.value.forEach((file) => void send(file)) }"
+					bind:title="failed.value.length === 1 ? 'Un archivo no se ha subido' : `${failed.value.length} archivos no se han subido`"
+				/>
+				<snippet name="footer">
+					<UIButton
+						variant="inverted"
+						bind:loading="isSending.value"
+						bind:unavailable="!uploads.value.some((file) => !stateOf(file))"
+						on:click="sendAll"
+					>
+						Subir
+					</UIButton>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="todos-los-estados-de-la-lista"
+		description="Sin enviar, preparando, subiendo, subido y con error. UIFileList también vale sola."
+		title="Todos los estados de la lista"
+	>
+		<div class="lab-form">
+			<UIFileList
+				label="Estados"
+				removable
+				bind:files="sampleFiles"
+				bind:stateOf="sampleStateOf"
+				on:remove="(file) => add({ title: `Aquí se quitaría ${file.name}` })"
+				on:retry="(file) => add({ title: `Aquí se reintentaría ${file.name}` })"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="los-que-ya-estan-subidos"
+		description="Con una dirección, el nombre es un enlace. Se pueden quitar, o solo ver."
+		title="Los que ya están subidos"
+	>
+		<div class="lab-grid">
+			<UIFileList
+				if="attached.value.length > 0"
+				label="Adjuntos"
+				removable
+				bind:files="attached.value"
+				on:remove="(file) => (attached.value = attached.value.filter((other) => other !== file))"
+			/>
+			<UIFileList
+				label="Solo para ver"
+				bind:files="sampleFiles.slice(0, 2)"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="ordenar"
+		description="Se arrastran por el tirador. Al pulsarlo sale un menú que hace lo mismo, y con el foco en él también valen las flechas. Escape deja el que se arrastra donde estaba."
+		title="Ordenar"
+	>
+		<div class="lab-form">
+			<UIFileInput
+				accept="image/*"
+				description="Las nuevas se mezclan con las que ya están subidas."
+				first="Portada"
+				label="Fotos"
+				multiple
+				reorderable
+				bind:max="6"
+				bind:modelValue="gallery.value"
+				on:update:modelValue="(files) => (gallery.value = files)"
+			/>
+		</div>
+		<div class="lab-grid">
+			<UIFileList
+				label="Capítulos"
+				removable
+				reorderable
+				bind:files="chapters.value"
+				on:remove="(file) => (chapters.value = chapters.value.filter((other) => other !== file))"
+				on:reorder="(files) => (chapters.value = files)"
+			/>
+			<UIFileList
+				label="Con una sola no hay nada que ordenar"
+				reorderable
+				bind:files="single.value"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="ordenar-filas-de-distinta-altura"
+		title="Ordenar filas de distinta altura"
+	>
+		<div class="lab-form">
+			<UICard
+				border="all"
+				title="Mientras suben"
+				bind:headingLevel="3"
+			>
+				<UIFileList
+					first="Principal"
+					label="Subidas"
+					removable
+					reorderable
+					bind:files="sorted.value"
+					bind:stateOf="sampleStateOf"
+					on:remove="(file) => (sorted.value = sorted.value.filter((other) => other !== file))"
+					on:reorder="(files) => (sorted.value = files)"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-campos"
+		description="Con compact mide lo mismo que un UIInput."
+		title="Junto a otros campos"
+	>
+		<div class="lab-grid">
+			<UIInput
+				label="Nombre"
+				placeholder="Contrato de Ana"
+			/>
+			<UIFileInput
+				compact
+				label="Contrato"
+			/>
+			<UIFileInput
+				compact
+				hideLabel
+				label="Sin etiqueta a la vista"
+				multiple
+			/>
+			<UIFileInput
+				border="none"
+				compact
+				hideLabel
+				label="Sin línea"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="obligatorio-con-error-y-desactivado"
+		title="Obligatorio, con error y desactivado"
+	>
+		<div class="lab-grid">
+			<UIFileInput
+				label="Factura"
+				required
+			/>
+			<UIFileInput
+				error="La factura no se puede leer. Sube otra."
+				label="Factura"
+			/>
+			<UIFileInput
+				description="Primero elige un cliente."
+				disabled
+				label="Factura"
+			/>
+		</div>
+		<div class="lab-grid">
+			<UIFileInput
+				compact
+				required
+				label="Recibo"
+			/>
+			<UIFileInput
+				compact
+				error="Falta el recibo."
+				label="Recibo"
+			/>
+			<UIFileInput
+				compact
+				disabled
+				label="Recibo"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Envíalo vacío para ver el error. Al guardar se bloquea, y después queda vacío."
+		title="En un formulario"
+	>
+		<div class="lab-form">
+			<UIForm
+				submitLabel="Enviar"
+				title="Nueva solicitud"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UIInput
+					label="Asunto"
+					required
+					bind:field="form.field('title')"
+				/>
+				<UIFileInput
+					accept=".pdf,image/*"
+					description="PDF o imágenes."
+					label="Documentos"
+					multiple
+					required
+					bind:field="form.field('files')"
+				/>
+			</UIForm>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIFileInput
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					compact
+					bind:label="variant"
+					bind:variant="variant"
+				/>
+				<UIFileList
+					label="Archivos"
+					removable
+					bind:files="sampleFiles.slice(2, 5)"
+					bind:stateOf="sampleStateOf"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal-y-un-panel-lateral"
+		title="En un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="file-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="file-drawer"
+			>
+				Panel lateral
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="file-long"
+			>
+				Muchos para ordenar
+			</UIButton>
+		</div>
+		<UIModal
+			id="file-long"
+			description="Cerca de un borde, la lista avanza sola."
+			title="Ordenar las páginas"
+		>
+			<UIFileList
+				label="Páginas"
+				reorderable
+				bind:files="pages.value"
+				on:reorder="(files) => (pages.value = files)"
+			/>
+		</UIModal>
+		<UIModal
+			id="file-modal"
+			title="Importar clientes"
+		>
+			<UIFileInput
+				accept=".csv"
+				description="Un CSV con el nombre y el correo."
+				label="Archivo"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="file-drawer"
+			title="Adjuntos"
+		>
+			<UIFileInput
+				label="Añadir"
+				multiple
+			/>
+		</UIDrawer>
+	</UISection>
+</template>

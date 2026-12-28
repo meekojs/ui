@@ -1,0 +1,337 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIBreadcrumb' }
+</script>
+
+<script lang="ts">
+	import type { UIBreadcrumbItem, UIVariant } from '@meekojs/ui/runtime'
+	interface Trail {
+		items: UIBreadcrumbItem[]
+		label: string
+	}
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	// The addresses are pages of the laboratory, to see that they are followed without loading the whole page again.
+	const task: UIBreadcrumbItem[] = [{ href: '/', label: 'Inicio' }, { href: '/table', label: 'Proyectos' }, { label: 'Tienda web' }]
+
+	const deep: UIBreadcrumbItem[] = [
+		{ href: '/', label: 'Inicio' },
+		{ href: '/table', label: 'Proyectos' },
+		{ href: '/card', label: 'Tienda web' },
+		{ href: '/tabs', label: 'Pedidos' },
+		{ href: '/menu', label: 'Devoluciones' },
+		{ label: 'Devolución 1024' },
+	]
+
+	const levels: Trail[] = [
+		{ items: [{ label: 'Inicio' }], label: 'Un nivel' },
+		{
+			items: [
+				{ href: '/', label: 'Inicio' },
+				{ href: '/table', label: 'Proyectos' },
+			],
+			label: 'Dos niveles',
+		},
+		{ items: task, label: 'Tres niveles' },
+		{ items: [...deep.slice(0, 3), { label: 'Pedidos' }], label: 'Cuatro niveles' },
+		{ items: deep, label: 'Seis niveles' },
+	]
+
+	const unlinked: UIBreadcrumbItem[] = [{ href: '/', label: 'Inicio' }, { label: 'Archivados' }, { label: 'Campaña de verano' }]
+
+	const long: Trail[] = [
+		{
+			items: [{ href: '/', label: 'Inicio' }, { label: 'Rediseño completo de la tienda en línea para la temporada de primavera' }],
+			label: 'El actual es largo',
+		},
+		{
+			items: [{ href: '/', label: 'Asociación de vecinos del barrio antiguo' }, { href: '/table', label: 'Actas de las reuniones extraordinarias' }, { label: 'Abril' }],
+			label: 'Los anteriores son largos',
+		},
+		{
+			items: [{ href: '/', label: 'Asociación de vecinos del barrio antiguo' }, { href: '/table', label: 'Actas de las reuniones extraordinarias' }, { label: 'Presupuesto para arreglar la fachada y el tejado del local social' }],
+			label: 'Todos son largos',
+		},
+	]
+</script>
+
+<template>
+	<UISection
+		id="segun-los-niveles"
+		description="La página actual es texto, aunque tenga dirección, y las anteriores son enlaces. Con más de cuatro, las de en medio van siempre al botón de los puntos."
+		title="Según los niveles"
+	>
+		<UIBreadcrumb
+			each:of="levels"
+			each:as="trail"
+			each:key="trail.label"
+			bind:items="trail.items"
+			bind:label="trail.label"
+		/>
+		<p>El texto queda alineado con este párrafo: lo que sobresale es el fondo al pasar el ratón.</p>
+	</UISection>
+
+	<UISection
+		id="un-nivel-sin-direccion"
+		description="Se ve atenuado y no se pulsa. En el menú de los puntos sale deshabilitado."
+		title="Un nivel sin dirección"
+	>
+		<UIBreadcrumb
+			label="Ruta con un nivel sin dirección"
+			bind:items="unlinked"
+		/>
+		<UIBreadcrumb
+			label="Ruta larga sin direcciones intermedias"
+			bind:items="[...unlinked.slice(0, 2), { label: '2025' }, { label: 'Carteles' }, { label: 'Borrador' }]"
+		/>
+	</UISection>
+
+	<UISection
+		id="con-icono-en-el-primero"
+		title="Con icono en el primero"
+	>
+		<UIBreadcrumb
+			label="Ruta con icono"
+			bind:items="task"
+		>
+			<snippet name="icon"><UIIcon name="lucide:house" /></snippet>
+		</UIBreadcrumb>
+		<UIBreadcrumb
+			label="Ruta de un nivel con icono"
+			bind:items="[{ label: 'Inicio' }]"
+		>
+			<snippet name="icon"><UIIcon name="lucide:house" /></snippet>
+		</UIBreadcrumb>
+	</UISection>
+
+	<UISection
+		id="nombres-largos"
+		description="Se cortan primero los anteriores, y el actual el último. Al pasar el ratón se lee entero."
+		title="Nombres largos"
+	>
+		<UIBreadcrumb
+			each:of="long"
+			each:as="trail"
+			each:key="trail.label"
+			bind:items="trail.items"
+			bind:label="trail.label"
+		/>
+	</UISection>
+
+	<UISection
+		id="ancho-y-estrecho"
+		description="Se mide a sí mismo y no a la pantalla. Sin sitio, los niveles de en medio pasan al menú: quedan el primero y el actual."
+		title="Ancho y estrecho"
+	>
+		<div class="lab-compare">
+			<UICard
+				each:of="['Ancho', 'Estrecho']"
+				each:as="width"
+				each:key="width"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="width"
+			>
+				<UIBreadcrumb
+					bind:items="task"
+					bind:label="`Tres niveles, ${width.toLowerCase()}`"
+				/>
+				<UIBreadcrumb
+					bind:items="deep.slice(0, 4)"
+					bind:label="`Cuatro niveles, ${width.toLowerCase()}`"
+				/>
+				<UIBreadcrumb
+					bind:items="deep"
+					bind:label="`Seis niveles, ${width.toLowerCase()}`"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-la-cabecera-de-una-tarjeta"
+		description="Ocupa el sitio del título sin hacerla más alta. Si no queda sitio, las acciones bajan de línea."
+		title="En la cabecera de una tarjeta"
+	>
+		<UICard border="all">
+			<snippet name="header">
+				<UIBreadcrumb
+					label="Ruta del pedido"
+					bind:items="task"
+				/>
+			</snippet>
+			<snippet name="actions">
+				<UIBadge status="info">En curso</UIBadge>
+				<UISpinner
+					label="Guardando…"
+					size="sm"
+				/>
+				<UIButton
+					border="none"
+					label="Añadir a favoritos"
+					variant="ghost"
+				>
+					<UIIcon name="lucide:star" />
+				</UIButton>
+			</snippet>
+			<p>La web nueva de la tienda, que sale en marzo.</p>
+		</UICard>
+		<UICard border="all">
+			<snippet name="header">
+				<UIBreadcrumb
+					label="Ruta de la devolución"
+					bind:items="deep"
+				/>
+			</snippet>
+			<snippet name="actions">
+				<UIButton>Compartir</UIButton>
+			</snippet>
+			<p>Pendiente de recoger el paquete.</p>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-la-cabecera-de-la-pagina"
+		description="En una fila toma lo que queda, y el resto va al final."
+		title="En la cabecera de la página"
+	>
+		<div
+			class="lab-row lab-header"
+			data-border="bottom"
+		>
+			<UIBreadcrumb
+				label="Ruta de la página"
+				bind:items="task"
+			/>
+			<UIBadge status="success">Publicada</UIBadge>
+			<UISpinner
+				label="Guardando…"
+				size="sm"
+			/>
+			<UIButton
+				border="none"
+				label="Más acciones"
+				variant="ghost"
+			>
+				<UIIcon name="lucide:ellipsis" />
+			</UIButton>
+			<UIButton>
+				<UIIcon name="lucide:share-2" />
+				Compartir
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-surfaces">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIBreadcrumb
+					bind:items="task"
+					bind:label="surface.title"
+				>
+					<snippet name="icon"><UIIcon name="lucide:house" /></snippet>
+				</UIBreadcrumb>
+			</UICard>
+		</div>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIBreadcrumb
+					bind:items="deep"
+					bind:label="`${surface.title}, estrecha`"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal-y-un-panel-lateral"
+		title="En un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="breadcrumb-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="breadcrumb-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIModal
+			id="breadcrumb-modal"
+			title="Mover a otra carpeta"
+		>
+			<UIBreadcrumb
+				label="Carpeta actual"
+				bind:items="deep"
+			/>
+			<p>Elige dónde guardar la devolución.</p>
+		</UIModal>
+		<UIDrawer
+			id="breadcrumb-drawer"
+			title="Devolución 1024"
+		>
+			<UIBreadcrumb
+				label="Ruta en el panel"
+				bind:items="deep"
+			/>
+			<p>Pendiente de recoger el paquete.</p>
+		</UIDrawer>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-compare {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: start;
+		gap: 1rem;
+
+		> :global(.ui-card) {
+			flex: 1 1 34rem;
+		}
+
+		> :global(.ui-card:last-child) {
+			flex: 0 1 16rem;
+		}
+	}
+
+	.lab-surfaces {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.lab-header {
+		padding-block-end: 0.5rem;
+	}
+</style>
