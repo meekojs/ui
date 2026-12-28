@@ -1,13 +1,15 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.1.1 — 2026-12-28
+
+Corrige dos fallos de la 5: actualiza cuanto antes si tu web tiene modales, un menú de teléfono o campos de importes.
 
 - **Abrir un modal o el menú del móvil antes de que cargue el JavaScript ya no deja la página sin responder:** la hidratación fallaba entera ([meekojs/meeko#1153](https://github.com/meekojs/meeko/issues/1153)).
-- **`UIEmpty` ya no separa sus partes en una caja alta:** el icono, el texto y las acciones quedan juntos, en el centro ([meekojs/meeko#1013](https://github.com/meekojs/meeko/issues/1013)).
-- **Un título sin espacios ya no se sale de `UIEmpty`,** como el nombre de un archivo en un teléfono ([meekojs/meeko#1069](https://github.com/meekojs/meeko/issues/1069)).
+- **`UINumberInput` ya no redondea lo que se escribe a los decimales de `step`:** en un campo sin `decimals`, 9,99 se guardaba como 10 sin avisar. `step` es solo cuánto suman las flechas. Para lo que se cuenta entero, `decimals` a `0` ([meekojs/meeko#1150](https://github.com/meekojs/meeko/issues/1150)).
 - **`UINavTabs` marca la pestaña del filtro abierto** y no la de «Todos», cuando las dos son la misma página con y sin `?estado=…` ([meekojs/meeko#1137](https://github.com/meekojs/meeko/issues/1137)).
 - **`UIButton` respeta `aria-label`,** para un botón con texto cuyo nombre necesita más: «Editar Casa matriz». Antes se perdía sin avisar ([meekojs/meeko#736](https://github.com/meekojs/meeko/issues/736)).
-- **`UINumberInput` ya no redondea lo que se escribe a los decimales de `step`:** en un campo sin `decimals`, 9,99 se guardaba como 10 sin avisar. `step` es solo cuánto suman las flechas. Para lo que se cuenta entero, `decimals` a `0` ([meekojs/meeko#1150](https://github.com/meekojs/meeko/issues/1150)).
+- **`UIEmpty` ya no separa sus partes en una caja alta:** el icono, el texto y las acciones quedan juntos, en el centro ([meekojs/meeko#1013](https://github.com/meekojs/meeko/issues/1013)).
+- **Un título sin espacios ya no se sale de `UIEmpty`,** como el nombre de un archivo en un teléfono ([meekojs/meeko#1069](https://github.com/meekojs/meeko/issues/1069)).
 
 ## 5.1.0 — 2026-12-28
 
