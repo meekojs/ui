@@ -157,7 +157,7 @@ describe('what opens', () => {
 		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached', timeout: 5000 })
 	})
 
-	test('a select, which stays open if it was opened before the page had its JavaScript', async () => {
+	test('a page that is painted before it has its JavaScript, and a select that is opened then and stays open', async () => {
 		const page = await context.newPage()
 		let load
 		const isLoaded = new Promise((done) => (load = done))
@@ -167,6 +167,13 @@ describe('what opens', () => {
 		})
 		await page.goto(`${origin}/select`, { waitUntil: 'commit' })
 		const select = page.locator('main [role="combobox"]').first()
+		await select.waitFor()
+		// With `position-try-fallbacks` or `anchor-size()` in a closed popover, WebKit paints nothing until it has all the
+		// JavaScript. And with `waitForFunction`, it says that it is painted when it is not.
+		const isPainted = () => page.evaluate(() => globalThis.performance.getEntriesByName('first-contentful-paint').length > 0)
+		const limit = Date.now() + 5000
+		while (!(await isPainted()) && Date.now() < limit) await page.waitForTimeout(100)
+		assert.ok(await isPainted(), 'the text of the server is in sight')
 		const old = await select.innerText()
 
 		await select.click()
