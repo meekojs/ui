@@ -1,0 +1,26 @@
+/* In the center, as tall as its content. */
+@layer ui.components {
+	.ui-modal {
+		--_from: 0 0.5rem;
+
+		margin: auto;
+		/* The same on both sides, so it stays in the center. */
+		max-width: calc(100% - 2 * max(1rem, var(--inset-left), var(--inset-right)));
+		max-height: calc(100svh - 2 * max(1rem, var(--inset-top), var(--inset-bottom)));
+	}
+
+	/* The class that adjusts the card. A class of the page goes to the card too, and wins over this one. */
+	.ui-modal-card {
+		width: 28rem;
+		max-width: 100%;
+
+		/* A question: smaller than the one it can be over. */
+		&[data-size='sm'] {
+			width: 20rem;
+		}
+
+		&[data-size='lg'] {
+			width: 40rem;
+		}
+	}
+}

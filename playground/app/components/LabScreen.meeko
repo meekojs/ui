@@ -1,0 +1,37 @@
+<script lang="ts">
+	// A screen to copy: how it looks, and the file that it is.
+	const { code, file, src, title } = defineProps<{
+		code: string
+		file: string
+		src: string
+		title: string
+	}>()
+
+	const views = [
+		{ label: 'Vista', value: 'preview' },
+		{ label: 'Código', value: 'code' },
+	] as const
+</script>
+
+<template>
+	<UITabs
+		bind:label="title"
+		bind:options="views"
+	>
+		<snippet
+			name="panel"
+			params="view"
+		>
+			<LabDemo
+				if="view.value === 'preview'"
+				bind:src="src"
+				bind:title="`Ejemplo: ${title}`"
+			/>
+			<UICodeBlock
+				else
+				bind:code="code"
+				bind:title="file"
+			/>
+		</snippet>
+	</UITabs>
+</template>

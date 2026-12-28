@@ -1,0 +1,552 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIBadge' }
+</script>
+
+<script lang="ts">
+	import type { UIStatus, UITableColumn, UIVariant } from '@meekojs/ui/runtime'
+	type Stage = 'draft' | 'failed' | 'published' | 'publishing'
+
+	type State = 'blocked' | 'done' | 'progress' | 'review' | 'todo'
+
+	interface Task {
+		id: string
+		name: string
+		state: State
+	}
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const states: Record<State, { label: string; status: UIStatus }> = {
+		blocked: { label: 'Bloqueada', status: 'danger' },
+		done: { label: 'Terminada', status: 'success' },
+		progress: { label: 'En curso', status: 'info' },
+		review: { label: 'En revisión', status: 'warning' },
+		todo: { label: 'Pendiente', status: 'neutral' },
+	}
+
+	const stateNames: State[] = ['todo', 'progress', 'review', 'done', 'blocked']
+
+	const options = stateNames.map((value) => ({ label: states[value].label, value }))
+
+	const state = signal<State>('review')
+
+	const tasks: Task[] = [
+		{ id: 'menu', name: 'Menú del móvil', state: 'done' },
+		{ id: 'checkout', name: 'Pago con tarjeta', state: 'review' },
+		{ id: 'search', name: 'Buscador', state: 'progress' },
+		{ id: 'invoices', name: 'Facturas en PDF', state: 'blocked' },
+		{ id: 'help', name: 'Página de ayuda', state: 'todo' },
+	]
+
+	const columns: UITableColumn<Task>[] = [
+		{ key: 'name', label: 'Tarea', sortable: true, width: '10rem' },
+		{ key: 'state', label: 'Estado', sortable: (row) => stateNames.indexOf(row.state), width: '9rem' },
+	]
+
+	const payments = [
+		{ id: 'F-1', state: 'Esperando la respuesta del proveedor de pagos' },
+		{ id: 'F-2', state: 'En revisión' },
+	]
+
+	const paymentColumns: UITableColumn<(typeof payments)[number]>[] = [
+		{ key: 'id', label: 'Factura', width: '7rem' },
+		{ key: 'state', label: 'Estado', width: '9rem' },
+	]
+
+	const trays = [
+		{ label: 'Recibidos', value: 'received' },
+		{ label: 'Pendientes', value: 'pending' },
+		{ label: 'Archivados', value: 'archived' },
+	] as const
+
+	const counts = { archived: 0, pending: 3, received: 128 }
+
+	const stage = signal<Stage>('draft')
+
+	const publish = async (result: Stage) => {
+		stage.value = 'publishing'
+		await new Promise((resolve) => setTimeout(resolve, 2000))
+		stage.value = result
+	}
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="El color va en el punto y el texto dice lo mismo: así se entiende sin distinguir los colores. Sin estado no hay punto, para una categoría."
+		title="Estados"
+	>
+		<div class="lab-row">
+			<UIBadge
+				each:of="stateNames"
+				each:as="name"
+				each:key="name"
+				bind:status="states[name].status"
+			>
+				{states[name].label}
+			</UIBadge>
+			<UIBadge>Diseño</UIBadge>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-icono"
+		description="Ocupa el lugar del punto y toma su color. Lo que está en marcha lleva el anillo de carga."
+		title="Con icono"
+	>
+		<div class="lab-row">
+			<UIBadge status="neutral">
+				<UIIcon name="lucide:circle-dashed" />
+				Pendiente
+			</UIBadge>
+			<UIBadge status="info">
+				<UIIcon name="lucide:info" />
+				Versión nueva
+			</UIBadge>
+			<UIBadge status="warning">
+				<UIIcon name="lucide:clock" />
+				Caduca hoy
+			</UIBadge>
+			<UIBadge status="success">
+				<UIIcon name="lucide:circle-check" />
+				Pagada
+			</UIBadge>
+			<UIBadge status="danger">
+				<UIIcon name="lucide:circle-alert" />
+				Vencida
+			</UIBadge>
+			<UIBadge>
+				<UISpinner
+					aria-hidden="true"
+					size="sm"
+				/>
+				Publicando
+			</UIBadge>
+		</div>
+		<p>Los cuadrados quedan a la misma distancia del borde. Si va solo, su nombre lo lee un lector de pantalla.</p>
+		<div class="lab-row">
+			<UIBadge>
+				<UIIcon name="lucide:calendar" />
+				12 de enero
+			</UIBadge>
+			<UIBadge status="info">
+				<UIIcon name="lucide:mail" />
+				Enviado
+			</UIBadge>
+			<UIBadge status="success">
+				<UIIcon name="lucide:square-check" />
+				Aprobado
+			</UIBadge>
+			<UIBadge>
+				<UIIcon name="lucide:file-text" />
+				Contrato
+			</UIBadge>
+			<UIBadge variant="inverted">
+				<UIIcon name="lucide:square" />
+				Cuadrado
+			</UIBadge>
+			<UIBadge>
+				Ver la guía
+				<UIIcon name="lucide:external-link" />
+			</UIBadge>
+			<UIBadge
+				aria-label="Privado"
+				role="img"
+			>
+				<UIIcon name="lucide:lock" />
+			</UIBadge>
+			<UIBadge
+				aria-label="Aprobado"
+				role="img"
+				status="success"
+			>
+				<UIIcon name="lucide:circle-check" />
+			</UIBadge>
+		</div>
+	</UISection>
+
+	<UISection
+		id="contadores"
+		description="Con una cifra es un círculo, y no cambia de ancho al pasar de 3 a 4. Invertido, para lo que pide atención."
+		title="Contadores"
+	>
+		<div class="lab-row">
+			<UIBadge>3</UIBadge>
+			<UIBadge>12</UIBadge>
+			<UIBadge>99+</UIBadge>
+			<UIBadge variant="inverted">3</UIBadge>
+			<UIBadge variant="inverted">12</UIBadge>
+			<UIBadge variant="inverted">99+</UIBadge>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		description="En un botón, en unas pestañas o al lado de un título. No se pulsa: para eso está UIButton, también en pequeño."
+		title="Junto a otros controles"
+	>
+		<div class="lab-row">
+			<UIButton>
+				<UIIcon name="lucide:list-filter" />
+				Filtros
+				<UIBadge variant="inverted">2</UIBadge>
+			</UIButton>
+			<UIButton variant="inverted">
+				Avisos
+				<UIBadge>3</UIBadge>
+			</UIButton>
+			<UIButton variant="ghost">
+				Comentarios
+				<UIBadge>12</UIBadge>
+			</UIButton>
+			<UIButton size="sm">Pequeño</UIButton>
+			<UIBadge status="warning">En revisión</UIBadge>
+		</div>
+		<UITabs
+			label="Bandeja"
+			bind:options="trays"
+		>
+			<snippet
+				name="tab"
+				params="option"
+			>
+				{option.label}
+				<UIBadge if="counts[option.value]">{counts[option.value]}</UIBadge>
+			</snippet>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>{counts[option.value] || 'Sin'} mensajes.</p>
+			</snippet>
+		</UITabs>
+		<UICard
+			border="all"
+			description="La web nueva, que sale en marzo."
+			title="Rediseño de la tienda"
+			bind:headingLevel="3"
+		>
+			<snippet name="actions">
+				<UIBadge status="info">En curso</UIBadge>
+			</snippet>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		description="Las filas miden lo mismo que sin ella. La segunda, sin línea ni fondo, para cuando hay muchas seguidas."
+		title="En una tabla"
+	>
+		<div class="lab-grid lab-tables">
+			<UITable
+				label="Tareas"
+				rowKey="id"
+				bind:columns="columns"
+				bind:rows="tasks"
+			>
+				<snippet
+					name="cell-state"
+					params="row"
+				>
+					<UIBadge bind:status="states[row.state].status">{states[row.state].label}</UIBadge>
+				</snippet>
+			</UITable>
+			<UITable
+				label="Tareas, sin línea"
+				rowKey="id"
+				bind:columns="columns"
+				bind:rows="tasks"
+			>
+				<snippet
+					name="cell-state"
+					params="row"
+				>
+					<UIBadge
+						border="none"
+						variant="ghost"
+						bind:status="states[row.state].status"
+					>
+						{states[row.state].label}
+					</UIBadge>
+				</snippet>
+			</UITable>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Una lista puede enseñar cada opción con su estado, también la elegida."
+		title="En un formulario"
+	>
+		<div class="lab-form">
+			<UISelect
+				label="Estado"
+				model="state"
+				bind:options="options"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIBadge
+						border="none"
+						variant="ghost"
+						bind:status="states[option.value].status"
+					>
+						{option.label}
+					</UIBadge>
+				</snippet>
+			</UISelect>
+		</div>
+	</UISection>
+
+	<UISection
+		id="si-cambia-sola"
+		description='Con role="status", un lector de pantalla dice el estado nuevo sin tener que buscarlo.'
+		title="Si cambia sola"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="stage.value === 'publishing'"
+				on:click="() => publish('published')"
+			>
+				Publicar
+			</UIButton>
+			<UIButton
+				bind:unavailable="stage.value === 'publishing'"
+				on:click="() => publish('failed')"
+			>
+				Publicar con error
+			</UIButton>
+			<div role="status">
+				<UIBadge
+					if="stage.value === 'draft'"
+					status="neutral"
+				>
+					Borrador
+				</UIBadge>
+				<UIBadge else-if="stage.value === 'publishing'">
+					<UISpinner
+						aria-hidden="true"
+						size="sm"
+					/>
+					Publicando
+				</UIBadge>
+				<UIBadge
+					else-if="stage.value === 'published'"
+					status="success"
+				>
+					Publicado
+				</UIBadge>
+				<UIBadge
+					else
+					status="danger"
+				>
+					No se ha publicado
+				</UIBadge>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="textos-largos"
+		description="Baja de línea y no se corta: con el dedo no habría cómo leer el resto. Aun así, mejor dos o tres palabras."
+		title="Textos largos"
+	>
+		<UICard
+			border="all"
+			class="lab-narrow"
+		>
+			<div>
+				<UIBadge status="warning">Esperando la respuesta del proveedor de pagos</UIBadge>
+			</div>
+		</UICard>
+		<p>Con truncate queda en una línea, y UITooltip enseña el resto al pasar el ratón. Es para donde todas tienen que medir lo mismo, como una tabla.</p>
+		<div class="lab-row">
+			<UICard
+				border="all"
+				class="lab-narrow"
+			>
+				<div class="lab-row">
+					<UIBadge
+						status="warning"
+						truncate
+					>
+						Esperando la respuesta del proveedor de pagos
+					</UIBadge>
+					<UIBadge
+						status="danger"
+						truncate
+					>
+						<UIIcon name="lucide:circle-alert" />
+						Rechazada por el proveedor de pagos
+					</UIBadge>
+					<UIBadge
+						status="success"
+						truncate
+					>
+						<UIIcon name="lucide:circle-check" />
+						Pagada
+					</UIBadge>
+					<UIBadge
+						status="info"
+						truncate
+					>
+						En curso
+					</UIBadge>
+				</div>
+			</UICard>
+		</div>
+		<UITable
+			label="Pagos"
+			rowKey="id"
+			bind:columns="paymentColumns"
+			bind:rows="payments"
+		>
+			<snippet
+				name="cell-state"
+				params="row"
+			>
+				<UIBadge
+					status="warning"
+					truncate
+				>
+					{row.state}
+				</UIBadge>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<div class="lab-row">
+					<UIBadge
+						each:of="variants"
+						each:as="variant"
+						each:key="variant"
+						bind:variant="variant"
+					>
+						{variant}
+					</UIBadge>
+				</div>
+				<div
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					class="lab-row"
+				>
+					<UIBadge
+						each:of="['neutral', 'info', 'success', 'warning', 'danger'] as const"
+						each:as="status"
+						each:key="status"
+						bind:status="status"
+						bind:variant="variant"
+					>
+						{status}
+					</UIBadge>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-menu-un-popover-un-modal-y-un-panel-lateral"
+		title="En un menú, un popover, un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton
+				aria-haspopup="menu"
+				popovertarget="badge-menu"
+			>
+				Menú
+				<UIIcon name="lucide:chevron-down" />
+			</UIButton>
+			<UIButton popovertarget="badge-popover">Popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="badge-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="badge-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIMenu
+			id="badge-menu"
+			label="Bandejas"
+		>
+			<UIMenuItem
+				each:of="trays"
+				each:as="tray"
+				each:key="tray.value"
+			>
+				{tray.label}
+				<UIBadge
+					if="counts[tray.value]"
+					class="ui-button-end"
+				>
+					{counts[tray.value]}
+				</UIBadge>
+			</UIMenuItem>
+		</UIMenu>
+		<UIPopover
+			id="badge-popover"
+			title="Pago con tarjeta"
+		>
+			<div><UIBadge status="warning">En revisión</UIBadge></div>
+		</UIPopover>
+		<UIModal
+			id="badge-modal"
+			title="Pago con tarjeta"
+		>
+			<div class="lab-row">
+				<UIBadge status="warning">En revisión</UIBadge>
+				<UIBadge>Web</UIBadge>
+			</div>
+		</UIModal>
+		<UIDrawer
+			id="badge-drawer"
+			title="Pago con tarjeta"
+		>
+			<div class="lab-row">
+				<UIBadge status="warning">En revisión</UIBadge>
+				<UIBadge>Web</UIBadge>
+			</div>
+		</UIDrawer>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-tables {
+		--lab-column: 20rem;
+	}
+
+	:global(.lab-narrow) {
+		max-width: 16rem;
+	}
+</style>

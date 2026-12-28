@@ -1,0 +1,35 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Tienda' }
+</script>
+
+<script lang="ts">
+	const form = useForm({
+		focusInvalid: true,
+		initial: { about: '', name: 'Taller' },
+		onSuccess: (_, saved) => saved.commit(),
+		schema: labSchema({ about: labText(() => false), name: labText((name) => !name.trim() && 'Escribe el nombre.') }),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+	})
+</script>
+
+<template>
+	<UIPage width="narrow">
+		<UIPageHeader
+			description="Lo que ve quien te compra."
+			title="Tienda"
+		/>
+		<UIForm bind:form="form">
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="form.field('name')"
+			/>
+			<UITextarea
+				label="Qué hacéis"
+				bind:field="form.field('about')"
+			/>
+		</UIForm>
+	</UIPage>
+</template>

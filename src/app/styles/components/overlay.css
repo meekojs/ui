@@ -1,0 +1,100 @@
+/*
+ * What everything over the page shares, dialogs and popovers: the browser paints nothing, the card does, and it comes in
+ * and goes out. Each one says in `--_from` where it comes from.
+ */
+@layer ui.components {
+	.ui-overlay {
+		/* Given here, and not as a fallback, so that one inside another does not inherit them. */
+		--_duration: 150ms;
+		--_from: none;
+
+		/* Also while it goes out, or the card would lose the width that it takes from here. */
+		flex-direction: column;
+		border: 0;
+		background: none;
+		padding: 0;
+		overflow: visible;
+
+		&:is([open], :popover-open) {
+			display: flex;
+		}
+
+		/* `display` and `overlay` wait, or it would vanish before the end of its way out. */
+		&,
+		&::backdrop {
+			opacity: 0;
+			transition:
+				opacity var(--_duration),
+				translate var(--_duration) ease-out,
+				display var(--_duration) allow-discrete,
+				overlay var(--_duration) allow-discrete;
+		}
+
+		&:is([open], :popover-open),
+		&:is([open], :popover-open)::backdrop {
+			opacity: 1;
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			translate: var(--_from);
+
+			&:is([open], :popover-open) {
+				translate: none;
+
+				@starting-style {
+					translate: var(--_from);
+				}
+			}
+		}
+
+		/*
+		 * A dialog goes out before it closes: closed, a browser without `overlay` (Safari, Firefox) takes it away at once. When
+		 * it closes there is nothing left to see, so it does not wait again.
+		 */
+		&[data-leaving] {
+			&,
+			&::backdrop {
+				opacity: 0;
+			}
+
+			&:not([open]) {
+				transition: none;
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				translate: var(--_from);
+			}
+		}
+	}
+
+	/*
+	 * What takes the page: the wheel stops here instead of moving what is behind. The page keeps its scrollbar, so nothing
+	 * in it changes its place, as it would by hiding its overflow. It only works in what can scroll, hence the `overflow`.
+	 * A browser without it lets the page scroll behind, but does not move it either.
+	 */
+	.ui-dialog,
+	.ui-dialog::backdrop,
+	.ui-popover-blocker {
+		overflow: hidden;
+		overscroll-behavior: contain;
+	}
+
+	/*
+	 * What scrolls inside, when it gets to its end, does not go on with the page. In what really scrolls, which can be the
+	 * card, its body or something in it: Safari ignores it in the rest.
+	 */
+	.ui-overlay :is([data-scroll], [data-scroll] > .ui-card-body) {
+		overscroll-behavior: contain;
+	}
+
+	/* With a finger there is no scrollbar to lose, so here the page can stop for real. */
+	@media (pointer: coarse) {
+		:root:has(.ui-dialog[open], :popover-open > .ui-popover-blocker) {
+			overflow: hidden;
+		}
+	}
+}

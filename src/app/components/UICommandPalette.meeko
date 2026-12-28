@@ -1,0 +1,123 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+	import { navigate } from '@meekojs/meeko/framework'
+
+	import type { UICommand, UIDescribedOption } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UISearchList from './internal/UISearchList.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIModal from './UIModal.meeko'
+	// All that can be done or where to go, found by its name: a button and the dialog that it opens, also with Ctrl K.
+	const { messages } = useUIMessages()
+
+	const {
+		commands,
+		label,
+		shortcut = true,
+		trigger = true,
+	} = defineProps<{
+		commands: readonly UICommand[]
+		/** What its button says, and what a screen reader calls it. */
+		label?: string
+		/** Ctrl K, or ⌘ K, opens it from anywhere in the page. With several in a page, only one can have it. */
+		shortcut?: boolean
+		/** Without its own button it is opened with `model`, from any other place. */
+		trigger?: boolean
+	}>()
+
+	const open = defineModel<boolean>({ default: false })
+
+	const snippets = defineSnippets<{
+		/** A command, when it is more than its name and its help. */
+		option?: [command: UIDescribedOption]
+	}>()
+
+	const id = useId()
+
+	const openings = signal(0)
+
+	effect(() => {
+		if (open.value) untrack(() => (openings.value += 1))
+	})
+
+	const options = computed(() => commands.map((command, index) => ({ ...command, value: String(index) })))
+
+	const choose = (value: string) => {
+		const command = commands[Number(value)]
+		open.value = false
+		if (command?.to) void navigate({ to: command.to })
+		else command?.run?.()
+	}
+
+	const isApple = signal(false)
+
+	onMounted(() => {
+		isApple.value = /Mac|iPhone|iPad/.test(navigator.userAgent)
+		const keydown = (event: KeyboardEvent) => {
+			if (!shortcut || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key?.toLowerCase() !== 'k') return
+			event.preventDefault()
+			// Over another dialog it would leave behind what was being done there.
+			if (open.value || !document.querySelector('dialog[open]')) open.value = !open.value
+		}
+		document.addEventListener('keydown', keydown)
+		return () => document.removeEventListener('keydown', keydown)
+	})
+</script>
+
+<template>
+	<UIButton
+		if="trigger"
+		aria-haspopup="dialog"
+		class="ui-command-trigger"
+		command="show-modal"
+		variant="ghost"
+		bind:aria-keyshortcuts="shortcut ? 'Control+K Meta+K' : undefined"
+		bind:commandfor="id"
+	>
+		<Icon name="lucide:search" />
+		<span class="ui-command-trigger-label">{label ?? messages.commandPalette.label}</span>
+		<kbd
+			if="shortcut"
+			aria-hidden="true"
+			class="ui-command-key"
+		>
+			{isApple.value ? '⌘' : 'Ctrl'} K
+		</kbd>
+	</UIButton>
+	<UIModal
+		class="ui-command-card"
+		model="open"
+		bind:id="id"
+		bind:title="label ?? messages.commandPalette.label"
+	>
+		<UISearchList
+			bind:label="label ?? messages.commandPalette.label"
+			bind:openings="openings.value"
+			bind:options="options.value"
+			on:choose="choose"
+		>
+			<snippet
+				name="option"
+				params="command"
+			>
+				<render
+					if="snippets.option"
+					snippet="snippets.option"
+					args="command"
+				/>
+				<template else>
+					<span class="ui-command-name">{command.label}</span>
+					<span
+						if="command.description"
+						class="ui-command-description"
+						data-truncate
+					>
+						{command.description}
+					</span>
+				</template>
+			</snippet>
+		</UISearchList>
+	</UIModal>
+</template>

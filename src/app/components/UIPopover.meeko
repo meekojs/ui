@@ -1,0 +1,158 @@
+<script lang="ts">
+	import { effect } from '@meekojs/meeko'
+
+	import type { UIPopoverAlign, UIPopoverSide } from '../types/ui'
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { usePopoverPlace } from '../composables/usePopoverPlace'
+	import { useTouchLock } from '../composables/useTouchLock'
+	import * as UICard from './UICard.meeko'
+	// Every prop that is not of the popover goes to its card. It has no close button: pressing outside or Escape closes it.
+	const {
+		id,
+		align = 'start',
+		blocking = false,
+		border = 'all',
+		class: ownClass,
+		description,
+		side = 'bottom',
+		title,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'descriptionId' | 'scroll' | 'titleId'> & {
+			/** The button that opens it says it in `popovertarget`, and is the one it stays next to. */
+			id: string
+			/** The edge of the button it lines up with. */
+			align?: UIPopoverAlign
+			/** The page behind neither scrolls nor takes clicks until it closes: for a menu, where you choose or leave. */
+			blocking?: boolean
+			/** The side of the button it is on, if it fits. */
+			side?: UIPopoverSide
+		}
+	>()
+
+	/** Just before it opens, still out of sight. */
+	const emit = defineEmits<{ opening: [] }>()
+
+	/** To close it from code. To open it, the button is enough. */
+	const open = defineModel<boolean>({ default: false })
+
+	const snippets = defineSnippets<{ default?: []; footer?: [] }>()
+
+	const popover = useElementRef('popover')
+
+	useTouchLock(popover, () => blocking)
+
+	const alignClasses = { center: 'ui-popover-center', end: 'ui-popover-end', start: 'ui-popover-start' }
+
+	const sideClasses = { bottom: 'ui-popover-bottom', left: 'ui-popover-left', right: 'ui-popover-right', top: 'ui-popover-top' }
+
+	const findButton = () => document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(id)}"]:not(.ui-popover-blocker)`)
+
+	// In a field it is next to the whole box, and not to the button, which can be only at its end.
+	const findAnchor = () => popover.value?.closest('.ui-input-box')?.querySelector(':scope > .ui-input') ?? findButton()
+
+	usePopoverPlace(popover, findAnchor, () => ({ align, side }))
+
+	/** What the browser is doing, until `toggle` says that it is done: `:popover-open` still says what it was. */
+	let isShowing: boolean | undefined
+
+	let isFirst = true
+
+	effect(() => {
+		const element = popover.value
+		if (!element) return
+		const isShown = isShowing ?? element.matches(':popover-open')
+		const isEarly = isFirst && isShown
+		isFirst = false
+		if (isShown === open.value) return
+		// Its button opened it before the JavaScript loaded.
+		if (isEarly) {
+			emit('opening')
+			open.value = true
+			return
+		}
+		if (!open.value) return element.hidePopover()
+		// Opened from code there is no button to be next to, unless it is said.
+		const source = findButton()
+		element.showPopover(source ? { source } : undefined)
+	})
+
+	// The place is chosen on opening, and kept. In a dialog that is still coming in, the button is not in its place yet: it
+	// would follow it, and stay where it only fitted on the way.
+	const beforeToggle = async (event: ToggleEvent) => {
+		const isOpening = event.newState === 'open'
+		const dialog = popover.value?.closest('dialog')
+		const moves = isOpening ? (dialog?.getAnimations() ?? []) : []
+		if (moves.length === 0) {
+			// Now, and not in `toggle`, which comes later: what is chosen in between would find it closed, and leave it open.
+			isShowing = isOpening
+			if (isOpening) emit('opening')
+			open.value = isOpening
+			return
+		}
+		event.preventDefault()
+		open.value = false
+		await Promise.allSettled(moves.map(({ finished }) => finished))
+		if (dialog?.open) open.value = true
+	}
+
+	const toggle = (event: ToggleEvent) => {
+		isShowing = undefined
+		open.value = event.newState === 'open'
+		// The browser gives the focus back to the button, but not in a popover inside another one: there it is lost.
+		if (open.value || !popover.value?.parentElement?.closest(':popover-open')) return
+		const focused = document.activeElement
+		if (focused === document.body || popover.value.contains(focused)) findButton()?.focus({ preventScroll: true })
+	}
+</script>
+
+<template>
+	<div
+		ref:popover
+		popover="auto"
+		bind:id="id"
+		bind:class="['ui-overlay ui-popover', sideClasses[side], alignClasses[align]]"
+		bind:role="title ? 'dialog' : undefined"
+		bind:aria-describedby="description ? `${id}-description` : undefined"
+		bind:aria-labelledby="title ? `${id}-title` : undefined"
+		on:beforetoggle="beforeToggle"
+		on:toggle="toggle"
+	>
+		<!-- A native button that closes it, so it works before the JavaScript loads. Escape does the same for the keyboard,
+		     so it is hidden from a screen reader and does not take the focus. -->
+		<button
+			if="blocking"
+			class="ui-popover-blocker"
+			aria-hidden="true"
+			popovertargetaction="hide"
+			tabindex="-1"
+			type="button"
+			bind:popovertarget="id"
+			on:mousedown="(event) => event.preventDefault()"
+		/>
+		<UICard
+			scroll
+			bind:border="border"
+			bind:class="`ui-popover-card ${ownClass ?? ''}`"
+			bind:description="description"
+			bind:descriptionId="`${id}-description`"
+			bind:title="title"
+			bind:titleId="`${id}-title`"
+			bind="rest"
+		>
+			<snippet
+				if="snippets.default"
+				name="default"
+			>
+				<render snippet="snippets.default" />
+			</snippet>
+			<snippet
+				if="snippets.footer"
+				name="footer"
+			>
+				<render snippet="snippets.footer" />
+			</snippet>
+		</UICard>
+	</div>
+</template>

@@ -1,0 +1,89 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import type { UIControlAttributes, UIDataBorder, UIVariant } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import * as UICharacterCount from './internal/UICharacterCount.meeko'
+	import * as UIField from './UIField.meeko'
+	// It grows with what you write, only with CSS. Any attribute of <textarea> works as is: `maxlength`, `placeholder`…
+	const {
+		id,
+		border = 'all',
+		class: ownClass,
+		counter,
+		description,
+		error,
+		field,
+		hideLabel,
+		label,
+		maxRows = 12,
+		name,
+		rows = 3,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'textarea'>, 'rows' | 'style' | 'value' | keyof UIControlAttributes | keyof UIFieldProps> &
+			Omit<UIFieldProps, 'field' | 'group'> & {
+				border?: UIDataBorder
+				/** How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it. */
+				counter?: number
+				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+				field?: FormField<string>
+				/** The lines it grows up to; from there on it scrolls. The same as `rows`, it does not grow. */
+				maxRows?: number
+				/** The lines it has when it is empty. */
+				rows?: number
+				variant?: UIVariant
+			}
+	>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const value = useFieldValue(() => field, model)
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			if="counter"
+			name="aside"
+		>
+			<UICharacterCount
+				bind:length="value.value.length"
+				bind:limit="counter"
+			/>
+		</snippet>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<textarea
+				class="ui-input ui-textarea"
+				data-scroll
+				model="value"
+				bind:data-border="border"
+				bind:data-variant="variant"
+				bind:rows="rows"
+				bind:style="{ '--max-rows': String(maxRows), '--rows': String(rows) }"
+				bind="{ ...rest, ...control }"
+			/>
+		</snippet>
+	</UIField>
+</template>

@@ -1,0 +1,36 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	// A long text written as plain HTML: an article, some terms, what an assistant answers. It takes no string of HTML: who
+	// has one paints it with `html` in a <div> inside, once it is sanitized. What has a class, such as another component, is
+	// left as it is.
+	const {
+		as = 'div',
+		class: ownClass,
+		size = 'md',
+		wide = false,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'class'> & {
+			as?: 'article' | 'div' | 'section'
+			class?: string
+			/** `sm` for a chat or a panel. */
+			size?: 'md' | 'sm'
+			/** All the width there is, and not only what is comfortable to read. */
+			wide?: boolean
+		}
+	>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<component
+		is="as"
+		bind:class="['ui-prose', ownClass]"
+		bind:data-size="size"
+		bind:data-wide="wide ? '' : undefined"
+		bind="rest"
+	>
+		<render snippet="snippets.default" />
+	</component>
+</template>

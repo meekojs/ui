@@ -1,0 +1,191 @@
+/*
+ * The rhythm of a long text. Only what reset.css takes off and base.css does not give. Everything inside `:where()`, so
+ * who uses it wins with any selector.
+ */
+@layer ui.components {
+	.ui-prose {
+		min-width: 0;
+		max-width: 65ch;
+		font-size: 1rem;
+		line-height: 1.65;
+		/* Its blocks bring their own space, also inside what keeps its line breaks, such as a message. */
+		white-space: normal;
+		overflow-wrap: break-word;
+
+		&[data-size='sm'] {
+			font-size: var(--text-md);
+			line-height: 1.55;
+		}
+
+		&[data-wide] {
+			max-width: none;
+		}
+	}
+
+	/* Between its blocks, components too. */
+	:where(.ui-prose, .ui-prose :is(article, blockquote, div, li, section):not([class])) > :where(* + *) {
+		margin-block-start: 1em;
+	}
+
+	/* A component inside is read as outside, not with the size of the text. */
+	:where(.ui-prose, .ui-prose :is(article, blockquote, div, li, section):not([class])) > :where([class]:not(.contains-task-list, .footnotes, .shiki, .task-list-item, [class*='language-'])) {
+		font-size: var(--text-lg);
+		line-height: 1.5;
+	}
+
+	/* It stops at what has a class of its own: a component looks inside a text as anywhere. These are the ones of Markdown. */
+	@scope (.ui-prose) to (:scope [class]:not(.contains-task-list, .footnotes, .shiki, .task-list-item, [class*='language-'])) {
+		:where(h1, h2, h3, h4) {
+			scroll-margin-block-start: var(--size-bar);
+			font-weight: 600;
+			letter-spacing: -0.015em;
+		}
+
+		:where(h1) {
+			font-size: 1.75em;
+		}
+
+		:where(h2) {
+			font-size: 1.375em;
+		}
+
+		:where(h3) {
+			font-size: 1.15em;
+		}
+
+		:where(* + :is(h1, h2)) {
+			margin-block-start: 1.75em;
+		}
+
+		:where(* + :is(h3, h4)) {
+			margin-block-start: 1.5em;
+		}
+
+		:where(h1, h2, h3, h4) + :where(*) {
+			margin-block-start: 0.6em;
+		}
+
+		:where(strong, b, th, dt) {
+			font-weight: 600;
+		}
+
+		:where(small) {
+			font-size: 0.875em;
+		}
+
+		:where(sub, sup) {
+			font-size: 0.75em;
+		}
+
+		:where(a) {
+			color: var(--color-primary-text, inherit);
+			overflow-wrap: anywhere;
+		}
+
+		:where(ul, ol) {
+			padding-inline-start: 1.5em;
+		}
+
+		:where(li + li, li > :is(ul, ol)) {
+			margin-block-start: 0.35em;
+		}
+
+		:where(li)::marker {
+			color: var(--color-text-muted);
+		}
+
+		:where(li:has(> input[type='checkbox'], > p:first-child > input[type='checkbox'])) {
+			list-style: none;
+		}
+
+		/* In the place of the dot. It only says if it is done, so it is not dimmed. */
+		:where(li > input[type='checkbox'], li > p > input[type='checkbox']) {
+			vertical-align: -0.1em;
+			opacity: 1;
+			cursor: default;
+			margin-inline: -1.5em 0.5em;
+			width: 1em;
+			accent-color: var(--color-primary-text, var(--color-text));
+		}
+
+		:where(dd) {
+			padding-inline-start: 1.5em;
+		}
+
+		:where(blockquote) {
+			border-inline-start: 2px solid var(--color-border-strong);
+			padding-inline-start: 1em;
+			color: var(--color-text-muted);
+		}
+
+		:where(hr) {
+			margin-block: 2em;
+			border: 0;
+			border-block-start: 1px solid var(--color-border);
+		}
+
+		:where(code, kbd, pre) {
+			font-family: var(--font-mono);
+		}
+
+		:where(code, kbd) {
+			font-size: 0.875em;
+		}
+
+		:where(:not(pre) > code) {
+			border-radius: var(--radius-md);
+			background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+			padding: 0.15em 0.35em;
+		}
+
+		:where(kbd) {
+			border: 1px solid var(--color-border-strong);
+			border-radius: var(--radius-md);
+			border-block-end-width: 2px;
+			padding: 0.05em 0.4em;
+		}
+
+		:where(pre) {
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-lg);
+			background-color: var(--color-bg-level-1);
+			padding: 1rem;
+			overflow: auto;
+			line-height: 1.5;
+			tab-size: 2;
+		}
+
+		:where(pre > code) {
+			font-size: 0.875em;
+		}
+
+		/* It scrolls on its own: a wide one does not widen the page. */
+		:where(table) {
+			display: block;
+			border-collapse: collapse;
+			width: fit-content;
+			max-width: 100%;
+			overflow-x: auto;
+			font-size: 0.9em;
+			font-variant-numeric: tabular-nums;
+		}
+
+		:where(th, td) {
+			vertical-align: top;
+			border-block-end: 1px solid var(--color-border);
+			padding: 0.5em 0.75em;
+			text-align: start;
+		}
+
+		:where(img) {
+			border-radius: var(--radius-lg);
+		}
+
+		:where(figcaption, caption) {
+			margin-block-start: 0.5em;
+			color: var(--color-text-muted);
+			font-size: var(--text-md);
+			text-align: start;
+		}
+	}
+}

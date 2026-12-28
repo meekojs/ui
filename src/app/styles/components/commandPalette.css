@@ -1,0 +1,72 @@
+/* A modal with a search and its list, and the button that opens it. */
+@layer ui.components {
+	/* As wide as what is searched, so it is seen as a place to write. */
+	.ui-command-trigger {
+		justify-content: start;
+		min-width: 13rem;
+		font-weight: 400;
+	}
+
+	.ui-command-trigger-label,
+	.ui-command-key {
+		color: var(--color-text-muted);
+	}
+
+	.ui-command-key {
+		margin-inline-start: auto;
+		/* The same for ⌘, which is only known once the page has JavaScript. */
+		min-width: 2.5rem;
+		font-size: 0.75rem;
+		font-family: inherit;
+		text-align: end;
+	}
+
+	/* In a narrow bar only its icon is left, and its name is for a screen reader. */
+	@container navbar (width < 44rem) {
+		.ui-command-trigger {
+			justify-content: center;
+			padding: 0;
+			min-width: var(--size-control);
+			--border-color: transparent;
+		}
+
+		.ui-command-trigger-label {
+			position: absolute;
+			clip-path: inset(50%);
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+		}
+
+		.ui-command-key {
+			display: none;
+		}
+	}
+
+	/* Near the top and not in the center: the keyboard of a phone takes the other half. */
+	.ui-modal:has(> .ui-command-card) {
+		margin-block-start: max(1rem, 12svh, var(--inset-top));
+	}
+
+	.ui-command-card {
+		--card-padding: 0.25rem;
+		--size-floating: min(26rem, 60svh);
+
+		width: 36rem;
+
+		/* Its title is only its name: the search already says what it is. */
+		> .ui-card-header {
+			display: none;
+		}
+	}
+
+	.ui-command-name {
+		flex-shrink: 0;
+	}
+
+	.ui-command-description {
+		flex: 1;
+		min-width: 0;
+		color: var(--color-text-muted);
+	}
+}

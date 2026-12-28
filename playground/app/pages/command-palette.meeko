@@ -1,0 +1,128 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICommandPalette' }
+</script>
+
+<script lang="ts">
+	import type { UICommand } from '@meekojs/ui/runtime'
+	const { resolved, set } = useTheme()
+
+	const { add } = useToast()
+
+	const copyLink = async () => {
+		await navigator.clipboard.writeText(location.href)
+		add({ status: 'success', title: 'Enlace copiado' })
+	}
+
+	const pages: UICommand[] = [
+		{ description: 'La base de todo.', label: 'Tarjetas', to: '/card' },
+		{ description: 'Las acciones.', label: 'Botones', to: '/button' },
+		{ description: 'Filas y columnas.', label: 'Tablas', to: '/table' },
+	]
+
+	const actions: UICommand[] = [
+		{ group: 'Acciones', keywords: 'oscuro claro', label: 'Cambiar de tema', run: () => set(resolved.value === 'dark' ? 'light' : 'dark') },
+		{ group: 'Acciones', label: 'Copiar el enlace', run: () => void copyLink() },
+		{ disabled: true, group: 'Acciones', label: 'Archivar el proyecto', run: () => {} },
+		...pages.map((page) => ({ ...page, group: 'Páginas' })),
+	]
+
+	const many: UICommand[] = Array.from({ length: 60 }, (_, index) => ({
+		description: index % 3 === 0 ? 'Con una explicación bastante más larga que el resto, que se corta si no cabe en su línea' : 'Sin asignar',
+		group: ['Esta semana', 'La próxima', 'Más adelante'][Math.floor(index / 20)] ?? '',
+		label: `Tarea ${index + 1}`,
+		run: () => add({ title: `Abierta la tarea ${index + 1}` }),
+	}))
+
+	const isOpen = signal(false)
+</script>
+
+<template>
+	<UISection
+		id="la-de-esta-pagina"
+		description="Está arriba, en la barra: busca un componente por su nombre o por lo que hace. Se abre desde cualquier sitio con Ctrl K, o ⌘ K en un Mac, y Entrar va al que mejor encaja."
+		title="La de esta página"
+	/>
+
+	<UISection
+		id="paginas-y-acciones"
+		description="Cada una va a una página o hace algo. Se encuentran también por otras palabras: prueba «oscuro»."
+		title="Páginas y acciones"
+	>
+		<div class="lab-row">
+			<UICommandPalette
+				label="Buscar o hacer algo"
+				bind:commands="actions"
+				bind:shortcut="false"
+			/>
+			<UICommandPalette
+				label="Ir a…"
+				bind:commands="pages"
+				bind:shortcut="false"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="muchas-y-textos-largos"
+		description="La lista se desplaza sola, y no cambia de tamaño mientras escribes."
+		title="Muchas, y textos largos"
+	>
+		<div class="lab-row">
+			<UICommandPalette
+				label="Buscar una tarea"
+				bind:commands="many"
+				bind:shortcut="false"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="vacia-y-desde-otro-boton"
+		title="Vacía, y desde otro botón"
+	>
+		<div class="lab-row">
+			<UICommandPalette
+				label="Sin nada que buscar"
+				bind:commands="[]"
+				bind:shortcut="false"
+			/>
+			<UIButton on:click="() => (isOpen.value = true)">Otro botón</UIButton>
+			<UICommandPalette
+				label="Buscar"
+				model="isOpen"
+				bind:commands="actions"
+				bind:shortcut="false"
+				bind:trigger="false"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-barra"
+		description="Donde no hay sitio, queda solo el icono."
+		title="En una barra"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UICommandPalette
+						bind:commands="actions"
+						bind:shortcut="false"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+		<div class="lab-bar lab-bar-phone">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UICommandPalette
+						bind:commands="actions"
+						bind:shortcut="false"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+</template>

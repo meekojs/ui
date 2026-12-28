@@ -1,0 +1,166 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { StaticRouteId } from '@meekojs/meeko/framework'
+
+	import { useId } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UIFooterGroup, UILinkItem, UIVariant } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { addressOf } from '../utils/links'
+	import * as UIBrand from './internal/UIBrand.meeko'
+	// What ends a site: its name, where to go from here, and what the law asks for. Each part is only there if it is given.
+	const { messages } = useUIMessages()
+
+	const {
+		class: ownClass,
+		description,
+		groups = [],
+		home = '/',
+		label,
+		legal,
+		links = [],
+		title,
+		variant = 'page',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'footer'>, 'class' | 'title'> & {
+			class?: string
+			/** What the site is, in a sentence. */
+			description?: string
+			/** Links with a title, in as many columns as fit. */
+			groups?: readonly UIFooterGroup[]
+			/** Where its name goes. */
+			home?: StaticRouteId
+			/** The name of its groups of links for a screen reader. */
+			label?: string
+			/** Whose the site is, in the last line. */
+			legal?: string
+			/** Those of the last line, such as the privacy policy. */
+			links?: readonly UILinkItem[]
+			title?: string
+			variant?: UIVariant
+		}
+	>()
+
+	const snippets = defineSnippets<{
+		/** Under the description: how to get in touch, or the theme. */
+		actions?: []
+		/** The logo, before the name. */
+		icon?: []
+	}>()
+
+	const id = useId()
+
+	const route = useRoute()
+
+	const currentOf = (item: UILinkItem) => (item.to && route.isActive(item.to)) || undefined
+</script>
+
+<template>
+	<footer
+		data-border="top"
+		bind:class="['ui-footer', ownClass]"
+		bind:data-variant="variant"
+		bind="rest"
+	>
+		<div
+			if="title || description || snippets.actions || groups.length > 0"
+			class="ui-footer-main"
+		>
+			<div
+				if="title || description || snippets.actions"
+				class="ui-footer-about"
+			>
+				<UIBrand
+					if="title"
+					bind:home="home"
+					bind:title="title"
+				>
+					<snippet
+						if="snippets.icon"
+						name="icon"
+					>
+						<render snippet="snippets.icon" />
+					</snippet>
+				</UIBrand>
+				<p
+					if="description"
+					class="ui-footer-description"
+				>
+					{description}
+				</p>
+				<div
+					if="snippets.actions"
+					class="ui-footer-actions"
+				>
+					<render snippet="snippets.actions" />
+				</div>
+			</div>
+			<nav
+				if="groups.length > 0"
+				class="ui-footer-groups"
+				bind:aria-label="label ?? messages.footer.label"
+			>
+				<div
+					each:of="groups"
+					each:as="group"
+					each:index="index"
+					each:key="index"
+					class="ui-nav-group"
+				>
+					<p
+						class="ui-nav-title"
+						bind:id="`${id}-${index}`"
+					>
+						{group.title}
+					</p>
+					<ul
+						role="list"
+						bind:aria-labelledby="`${id}-${index}`"
+					>
+						<li
+							each:of="group.items"
+							each:as="item"
+							each:key="item.label"
+						>
+							<a
+								class="ui-footer-link"
+								bind:aria-current="currentOf(item)"
+								bind:href="addressOf(item)"
+							>
+								{item.label}
+							</a>
+						</li>
+					</ul>
+				</div>
+			</nav>
+		</div>
+		<div
+			if="legal || links.length > 0"
+			class="ui-footer-end"
+		>
+			<p if="legal">{legal}</p>
+			<ul
+				if="links.length > 0"
+				class="ui-footer-links"
+				role="list"
+			>
+				<li
+					each:of="links"
+					each:as="item"
+					each:key="item.label"
+				>
+					<a
+						class="ui-footer-link"
+						bind:aria-current="currentOf(item)"
+						bind:href="addressOf(item)"
+					>
+						{item.label}
+					</a>
+				</li>
+			</ul>
+		</div>
+	</footer>
+</template>

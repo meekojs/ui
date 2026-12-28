@@ -1,0 +1,212 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISteps' }
+</script>
+
+<script lang="ts">
+	import type { UIStep, UIVariant } from '@meekojs/ui/runtime'
+	const setup: UIStep[] = [{ label: 'Tienda' }, { label: 'Envíos' }, { label: 'Revisar' }]
+
+	const checkout: UIStep[] = [
+		{ description: 'Dónde lo llevamos', label: 'Dirección' },
+		{ description: 'Cuándo llega', label: 'Entrega' },
+		{ description: 'Cómo lo pagas', label: 'Pago' },
+		{ description: 'Antes de comprar', label: 'Resumen' },
+	]
+
+	const order: UIStep[] = [
+		{ description: '12 de mayo, 9:41', label: 'Pedido recibido' },
+		{ description: '12 de mayo, 16:05', label: 'Preparado' },
+		{ description: 'Llega entre el 14 y el 15 de mayo.', label: 'De camino' },
+		{ label: 'Entregado' },
+	]
+
+	const release: UIStep[] = [{ label: 'Compilar' }, { label: 'Probar' }, { label: 'Publicar' }]
+
+	const failed: UIStep[] = [{ label: 'Compilar' }, { description: 'Han fallado 2 de 50 pruebas.', label: 'Probar' }, { label: 'Publicar' }]
+
+	const long: UIStep[] = [{ label: 'Datos de la empresa y de quien la representa' }, { label: 'Documentos que hay que adjuntar' }, { label: 'Firma' }]
+
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const places = [0, 1, 2, 3]
+
+	const step = signal(0)
+
+	const reached = signal(0)
+
+	const go = (place: number) => {
+		step.value = place
+		reached.value = Math.max(reached.value, place)
+	}
+</script>
+
+<template>
+	<UISection
+		id="por-cual-va"
+		description="Del primero al último, y con todo hecho. Lo que falta tiene el círculo vacío, y cada uno lo dice también a un lector de pantalla."
+		title="Por cuál va"
+	>
+		<UISteps
+			each:of="places"
+			each:as="place"
+			each:key="place"
+			bind:items="setup"
+			bind:label="`Ejemplo ${place + 1}`"
+			bind:modelValue="place"
+		/>
+	</UISection>
+
+	<UISection
+		id="con-una-descripcion"
+		title="Con una descripción"
+	>
+		<UISteps
+			label="Compra"
+			bind:items="checkout"
+			bind:modelValue="1"
+		/>
+	</UISection>
+
+	<UISection
+		id="volver-a-uno-hecho"
+		description="Con pressable se pulsan los que ya se hicieron. done recuerda hasta dónde se llegó, así que al volver atrás los siguientes se quedan hechos."
+		title="Volver a uno hecho"
+	>
+		<UICard border="all">
+			<snippet name="default">
+				<UISteps
+					label="Alta"
+					pressable
+					model="step"
+					bind:done="reached.value"
+					bind:items="setup"
+				/>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					bind:unavailable="step.value === 0"
+					on:click="() => go(step.value - 1)"
+				>
+					Atrás
+				</UIButton>
+				<UIButton
+					variant="inverted"
+					bind:unavailable="step.value === setup.length"
+					on:click="() => go(step.value + 1)"
+				>
+					{step.value >= setup.length - 1 ? 'Terminar' : 'Continuar'}
+				</UIButton>
+			</snippet>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="uno-debajo-de-otro"
+		description="Para seguir algo que ya está en marcha, o cuando cada uno lleva algo más."
+		title="Uno debajo de otro"
+	>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				title="Pedido 1042"
+				bind:headingLevel="3"
+			>
+				<UISteps
+					label="Estado del pedido"
+					orientation="vertical"
+					bind:items="order"
+					bind:modelValue="2"
+				/>
+			</UICard>
+			<UICard
+				border="all"
+				title="Con contenido"
+				bind:headingLevel="3"
+			>
+				<UISteps
+					label="Conectar el dominio"
+					orientation="vertical"
+					bind:items="[{ label: 'Copia el registro' }, { label: 'Pégalo en tu proveedor' }, { label: 'Compruébalo' }]"
+					bind:modelValue="0"
+				>
+					<snippet
+						name="content"
+						params="_item, place"
+					>
+						<div
+							if="place === 0"
+							class="lab-row"
+						>
+							<code>meeko-verify=7f3a</code>
+							<UICopyButton value="meeko-verify=7f3a" />
+						</div>
+					</snippet>
+				</UISteps>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-marcha-y-con-error"
+		description="El anillo va por fuera del círculo: al empezar y al acabar no se mueve nada."
+		title="En marcha y con error"
+	>
+		<UISteps
+			label="Publicación en marcha"
+			loading
+			bind:items="release"
+			bind:modelValue="1"
+		/>
+		<UISteps
+			label="Publicación con error"
+			status="danger"
+			bind:items="failed"
+			bind:modelValue="1"
+		/>
+	</UISection>
+
+	<UISection
+		id="donde-no-caben"
+		description="Solo se ve el nombre del actual. Los demás siguen ahí para un lector de pantalla, y se pueden pulsar igual."
+		title="Donde no caben"
+	>
+		<div class="lab-bar-phone">
+			<UISteps
+				label="Compra en poco sitio"
+				pressable
+				bind:items="checkout"
+				bind:modelValue="2"
+			/>
+		</div>
+		<UISteps
+			label="Nombres largos"
+			bind:items="long"
+			bind:modelValue="1"
+		/>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UISteps
+					orientation="vertical"
+					bind:items="setup"
+					bind:label="`Sobre ${surface}`"
+					bind:modelValue="1"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

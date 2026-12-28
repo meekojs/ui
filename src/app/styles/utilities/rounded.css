@@ -1,0 +1,6 @@
+/* A circle, or with a text a pill: of the component, its focus and its ring of loading. */
+@layer ui.utilities {
+	:where([data-rounded]) {
+		--_radius: var(--radius-full);
+	}
+}

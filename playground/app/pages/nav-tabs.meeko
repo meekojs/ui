@@ -1,0 +1,126 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UINavTabs' }
+
+	export const files = await Promise.all(['app/pages/demo/dashboard/account/+layout.meeko'].map(readLabFile))
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const items = [
+		{ label: 'Páginas', to: '/nav-tabs' },
+		{ label: 'Partes', to: '/tabs' },
+		{ label: 'Ruta', to: '/breadcrumb' },
+	] as const
+
+	const many = [
+		{ label: 'Pestañas', to: '/nav-tabs' },
+		{ label: 'Ruta', to: '/breadcrumb' },
+		{ label: 'Paginación', to: '/pagination' },
+		{ label: 'Barra de arriba', to: '/navbar' },
+		{ label: 'Menú lateral', to: '/sidebar' },
+		{ label: 'Pie de página', to: '/footer' },
+		{ label: 'En esta página', to: '/table-of-contents' },
+	] as const
+
+	const counts: Readonly<Record<string, number>> = { Partes: 3, Ruta: 12 }
+
+	const code = `const { id } = useRoute().params.value
+
+const tabs = [
+	{ href: href('/clients/[id]', { params: { id } }), label: 'Datos' },
+	{ href: href('/clients/[id]/orders', { params: { id } }), label: 'Pedidos' },
+]`
+</script>
+
+<template>
+	<UISection
+		id="en-unos-ajustes"
+		description="Cada una tiene su dirección: se puede enviar, abrir en otra pestaña y volver atrás. Solo se carga la que se ve, y el título y las pestañas no se mueven. Escribe algo en Perfil y cambia de pestaña: pregunta antes de perderlo."
+		title="En unos ajustes"
+	>
+		<LabDemo
+			src="/demo/dashboard/account"
+			title="Tu cuenta, con tres pestañas"
+		/>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Van en el +layout.meeko de su carpeta. Una página que está debajo de una pestaña, como la de un pedido, la deja marcada."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			each:of="files"
+			each:as="file"
+			each:key="file.file"
+			bind:code="file.code"
+			bind:title="file.file"
+		/>
+		<UICodeBlock
+			title="En una ruta con parámetros"
+			bind:code="code"
+		/>
+	</UISection>
+
+	<UISection
+		id="con-iconos-y-contadores"
+		description="Con el snippet tab. Estas llevan a otras páginas del laboratorio."
+		title="Con iconos y contadores"
+	>
+		<UINavTabs
+			label="Pestañas con contadores"
+			bind:items="items"
+		>
+			<snippet
+				name="tab"
+				params="item"
+			>
+				<UIIcon bind:name="item.label === 'Ruta' ? 'lucide:chevron-right' : 'lucide:file'" />
+				{item.label}
+				<UIBadge if="counts[item.label]">{counts[item.label]}</UIBadge>
+			</snippet>
+		</UINavTabs>
+	</UISection>
+
+	<UISection
+		id="muchas"
+		description="Las que no caben bajan a la línea siguiente, como en UITabs."
+		title="Muchas"
+	>
+		<UINavTabs
+			class="lab-form"
+			label="Muchas pestañas"
+			bind:items="many"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UINavTabs
+					bind:items="items"
+					bind:label="surface.title"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

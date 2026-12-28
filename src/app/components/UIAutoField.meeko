@@ -1,0 +1,117 @@
+<script lang="ts">
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { untrack } from '@meekojs/meeko'
+
+	import type { UIOption } from '../types/ui'
+	import type { __MeekoPropsOnly as UICheckboxProps } from './UICheckbox.meeko'
+	import type { __MeekoPropsOnly as UIComboboxProps } from './UICombobox.meeko'
+	import type { __MeekoPropsOnly as UIDateInputProps } from './UIDateInput.meeko'
+	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
+	import type { __MeekoPropsOnly as UINumberInputProps } from './UINumberInput.meeko'
+	import type { __MeekoPropsOnly as UIPhoneInputProps } from './UIPhoneInput.meeko'
+	import type { __MeekoPropsOnly as UISelectProps } from './UISelect.meeko'
+	import type { __MeekoPropsOnly as UITextareaProps } from './UITextarea.meeko'
+	import type { __MeekoPropsOnly as UITimeInputProps } from './UITimeInput.meeko'
+
+	import { controlOf } from '../utils/autoField'
+	import * as UICheckbox from './UICheckbox.meeko'
+	import * as UICombobox from './UICombobox.meeko'
+	import * as UIDateInput from './UIDateInput.meeko'
+	import * as UIInput from './UIInput.meeko'
+	import * as UINumberInput from './UINumberInput.meeko'
+	import * as UIPhoneInput from './UIPhoneInput.meeko'
+	import * as UISelect from './UISelect.meeko'
+	import * as UITextarea from './UITextarea.meeko'
+	import * as UITimeInput from './UITimeInput.meeko'
+	// The control of a field of `useForm`, by `control` or by the value the field starts with. It only chooses: each control
+	// brings its label, its help and its error. It is chosen once, so what is written never changes it. Without JavaScript,
+	// after a failed send, a value comes back as it was written: give `control` to numbers and checkboxes of such a form.
+	/** What a control takes from who uses `UIAutoField`: its props, without those that it sets itself. */
+	type UIAutoFieldRest<Props> = Props extends unknown ? Omit<Props, 'field' | 'label' | 'multiple' | 'type'> : never
+
+	/** A control, the value of the fields it is for, and its own props. */
+	type UIAutoFieldOf<Control, Value, Props> = UIAutoFieldRest<Props> & {
+		control: Control
+		/** A field of `useForm`: it brings the value, the name and the error. */
+		field: FormField<Value>
+		label: string
+	}
+
+	/** The same, for the control that a value already says: `control` is not needed. */
+	type UIAutoFieldDefault<Control, Value, Props> = Omit<UIAutoFieldOf<Control, Value, Props>, 'control'> & { control?: Control }
+
+	/**
+	 * The props of `UIAutoField`, by its `control`. Without it, the value that the field starts with says which one: a
+	 * boolean, a checkbox; a number or `null`, UINumberInput; a list, a UISelect of several; any other, UIInput.
+	 */
+	type Props = UIAutoFieldDefault<'checkbox', boolean, UICheckboxProps> | (UIAutoFieldDefault<'input', string, UIInputProps> & { type?: UIInputProps['type'] }) | UIAutoFieldDefault<'number', null | number, UINumberInputProps> | UIAutoFieldDefault<'select', readonly string[], UISelectProps<string, true>> | UIAutoFieldOf<'combobox', readonly string[] | string, UIComboboxProps<string, boolean>> | UIAutoFieldOf<'date', string, UIDateInputProps> | UIAutoFieldOf<'phone', string, UIPhoneInputProps> | UIAutoFieldOf<'select', string, UISelectProps<string, false>> | UIAutoFieldOf<'switch', boolean, UICheckboxProps> | UIAutoFieldOf<'textarea', string, UITextareaProps> | UIAutoFieldOf<'time', string, UITimeInputProps>
+
+	const { control, field, label, ...rest } = defineProps<Props>()
+
+	const initial = untrack(() => field.value.value)
+
+	const chosen = untrack(() => control ?? controlOf(initial))
+
+	const several = Array.isArray(initial)
+</script>
+
+<template>
+	<UIInput
+		if="chosen === 'input'"
+		bind:field="field as FormField<string>"
+		bind:label="label"
+		bind="rest as object"
+	/>
+	<UITextarea
+		else-if="chosen === 'textarea'"
+		bind:field="field as FormField<string>"
+		bind:label="label"
+		bind="rest as object"
+	/>
+	<UINumberInput
+		else-if="chosen === 'number'"
+		bind:field="field as FormField<null | number>"
+		bind:label="label"
+		bind="rest as object"
+	/>
+	<UICheckbox
+		else-if="chosen === 'checkbox' || chosen === 'switch'"
+		bind:field="field as FormField<boolean>"
+		bind:label="label"
+		bind:type="chosen"
+		bind="rest as object"
+	/>
+	<UISelect
+		else-if="chosen === 'select'"
+		bind:field="field as FormField<readonly string[] | string>"
+		bind:label="label"
+		bind:multiple="several"
+		bind="rest as { options: readonly UIOption[] }"
+	/>
+	<UICombobox
+		else-if="chosen === 'combobox'"
+		bind:field="field as FormField<readonly string[] | string>"
+		bind:label="label"
+		bind:multiple="several"
+		bind="rest as { options: readonly UIOption[] }"
+	/>
+	<UIDateInput
+		else-if="chosen === 'date'"
+		bind:field="field as FormField<string>"
+		bind:label="label"
+		bind="rest as object"
+	/>
+	<UITimeInput
+		else-if="chosen === 'time'"
+		bind:field="field as FormField<string>"
+		bind:label="label"
+		bind="rest as object"
+	/>
+	<UIPhoneInput
+		else
+		bind:field="field as FormField<string>"
+		bind:label="label"
+		bind="rest as object"
+	/>
+</template>

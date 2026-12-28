@@ -1,0 +1,91 @@
+/* The end of a site. Its content lines up with that of the page. */
+@layer ui.components {
+	.ui-footer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		padding: 1.5rem max(var(--page-gutter), var(--inset-right)) calc(1.5rem + var(--inset-bottom)) max(var(--page-gutter), var(--inset-left));
+		font-size: var(--text-md);
+
+		&:has(> .ui-footer-main) {
+			padding-block-start: 2.5rem;
+		}
+	}
+
+	.ui-footer-main {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2.5rem;
+	}
+
+	.ui-footer-about {
+		display: grid;
+		flex: 1 1 16rem;
+		align-content: start;
+		justify-items: start;
+		gap: 0.75rem;
+		min-width: 0;
+
+		/* As a title: its line is that of the titles beside it. */
+		> .ui-brand {
+			max-width: 100%;
+			min-height: 0;
+		}
+	}
+
+	.ui-footer-description {
+		max-width: 20rem;
+		color: var(--color-text-muted);
+		text-wrap: pretty;
+	}
+
+	.ui-footer-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.ui-footer-groups {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+		flex: 2 1 20rem;
+		gap: 2rem 1.5rem;
+		min-width: 0;
+
+		> .ui-nav-group {
+			align-content: start;
+		}
+	}
+
+	/* Only a text, and still easy to press: those of a list touch each other. */
+	.ui-footer-link {
+		display: flex;
+		align-items: center;
+		min-height: calc(var(--size-control) - 0.25rem);
+		color: var(--color-text-muted);
+		text-decoration: none;
+
+		&:is(:hover, [aria-current]) {
+			color: inherit;
+		}
+	}
+
+	.ui-footer-end {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.25rem 1.5rem;
+		color: var(--color-text-muted);
+	}
+
+	.ui-footer-links {
+		display: flex;
+		column-gap: 1.25rem;
+		flex-wrap: wrap;
+
+		.ui-footer-link:is(:hover, [aria-current]) {
+			color: var(--color-text);
+		}
+	}
+}

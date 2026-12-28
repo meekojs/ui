@@ -1,0 +1,378 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICheckbox' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const on = signal(true)
+
+	const onWithError = signal(true)
+
+	const onDisabled = signal(true)
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	/** Some that can be chosen one by one, and the one that stands for all of them. */
+	const choice = (labels: string[]) => {
+		const items = labels.map((label, index) => ({ isChosen: signal(index === 0), label }))
+		return {
+			isEvery: writableComputed(
+				() => items.every(({ isChosen }) => isChosen.value),
+				(next) => {
+					for (const { isChosen } of items) isChosen.value = next
+				},
+			),
+			isSome: computed(() => items.some(({ isChosen }) => isChosen.value)),
+			items,
+		}
+	}
+
+	const areas = choice(['Ventas', 'Compras', 'Almacén'])
+
+	const projects = choice(['Tienda', 'Panel de control', 'Aplicación móvil'])
+
+	const states = choice(['En curso', 'En revisión', 'Terminado'])
+
+	const options = {
+		focusInvalid: true,
+		initial: { news: false, terms: false },
+		schema: labSchema({ news: labFlag(), terms: labFlag((isAccepted) => !isAccepted && 'Acepta las condiciones para continuar.') }),
+	}
+
+	const wait = () => new Promise((resolve) => setTimeout(resolve, 1500))
+
+	const pageForm = useForm({ ...options, submit: wait })
+
+	const modalForm = useForm({ ...options, submit: wait })
+</script>
+
+<template>
+	<UISection
+		id="casilla"
+		description="Para lo que se envía después, con un botón. Se marca pulsando también en su etiqueta."
+		title="Casilla"
+	>
+		<div class="lab-grid">
+			<UICheckbox label="Sin marcar" />
+			<UICheckbox
+				label="Marcada"
+				model="on"
+			/>
+			<UICheckbox
+				label="A medias"
+				indeterminate
+			/>
+			<UICheckbox
+				label="Sin marcar, deshabilitada"
+				disabled
+			/>
+			<UICheckbox
+				label="Marcada, deshabilitada"
+				disabled
+				model="onDisabled"
+			/>
+			<UICheckbox
+				label="A medias, deshabilitada"
+				disabled
+				indeterminate
+			/>
+			<UICheckbox
+				label="Obligatoria"
+				required
+			/>
+			<UICheckbox
+				label="Con ayuda"
+				description="La ayuda queda bajo la etiqueta."
+			/>
+			<UICheckbox
+				label="Con error"
+				error="Marca esta casilla."
+			/>
+			<UICheckbox
+				label="Marcada, con error"
+				error="Ya no está disponible."
+				model="onWithError"
+			/>
+			<UICheckbox
+				label="Una etiqueta larga, que ocupa más de una línea: la casilla sigue junto a la primera"
+				description="Y la ayuda, que también puede ser larga, se alinea con el texto y no con la casilla."
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="interruptor"
+		description="Para lo que se aplica al momento, sin guardar. Va al final de la línea, así varios quedan en columna."
+		title="Interruptor"
+	>
+		<div class="lab-form">
+			<UICheckbox
+				label="Apagado"
+				type="switch"
+			/>
+			<UICheckbox
+				label="Encendido"
+				type="switch"
+				model="on"
+			/>
+			<UICheckbox
+				label="Obligatorio"
+				required
+				type="switch"
+			/>
+			<UICheckbox
+				label="Apagado, deshabilitado"
+				disabled
+				type="switch"
+			/>
+			<UICheckbox
+				label="Encendido, deshabilitado"
+				disabled
+				type="switch"
+				model="onDisabled"
+			/>
+			<UICheckbox
+				label="Con ayuda"
+				description="La ayuda queda bajo la etiqueta."
+				type="switch"
+			/>
+			<UICheckbox
+				label="Con error"
+				error="Actívalo para continuar."
+				type="switch"
+			/>
+			<UICheckbox
+				label="Encendido, con error"
+				error="Ya no está disponible."
+				type="switch"
+				model="onWithError"
+			/>
+			<UICheckbox
+				label="Una etiqueta larga, que ocupa más de una línea: el interruptor sigue junto a la primera"
+				type="switch"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toman los colores de la tarjeta en la que están."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<div>
+					<UICheckbox label="Sin marcar" />
+					<UICheckbox
+						label="Marcada"
+						model="on"
+					/>
+					<UICheckbox
+						label="A medias"
+						indeterminate
+					/>
+					<UICheckbox
+						label="Deshabilitada"
+						disabled
+						model="onDisabled"
+					/>
+					<UICheckbox
+						label="Con error"
+						error="Marca esta casilla."
+					/>
+					<UICheckbox
+						label="Apagado"
+						type="switch"
+					/>
+					<UICheckbox
+						label="Encendido"
+						type="switch"
+						model="on"
+					/>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varias-a-la-vez"
+		description="La primera las cambia todas, y queda a medias cuando no coinciden."
+		title="Varias a la vez"
+	>
+		<div
+			aria-label="Áreas"
+			role="group"
+		>
+			<UICheckbox
+				label="Todas las áreas"
+				model="areas.isEvery"
+				bind:indeterminate="areas.isSome.value"
+			/>
+			<UICheckbox
+				each:of="areas.items"
+				each:as="area"
+				each:key="area.label"
+				model="area.isChosen"
+				bind:label="area.label"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		description="Sin etiqueta a la vista: solo la lee un lector de pantalla."
+		title="En una tabla"
+	>
+		<UITable
+			class="lab-form"
+			label="Proyectos"
+			rowKey="label"
+			bind:columns="[{ key: 'label', label: 'Proyecto' }]"
+			bind:rows="projects.items"
+		>
+			<snippet name="headerStart">
+				<UICheckbox
+					hideLabel
+					label="Elegir todos los proyectos"
+					model="projects.isEvery"
+					bind:indeterminate="projects.isSome.value"
+				/>
+			</snippet>
+			<snippet
+				name="rowStart"
+				params="project"
+			>
+				<UICheckbox
+					hideLabel
+					model="project.isChosen"
+					bind:label="`Elegir ${project.label}`"
+				/>
+			</snippet>
+			<snippet
+				name="rowEnd"
+				params="project"
+			>
+				<UICheckbox
+					hideLabel
+					type="switch"
+					bind:label="`${project.label} visible`"
+				/>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		description="Miden lo mismo de alto, así que quedan en la misma línea."
+		title="Junto a otros controles"
+	>
+		<div class="lab-row">
+			<UISearchInput
+				hideLabel
+				label="Buscar"
+				placeholder="Buscar…"
+			/>
+			<UICheckbox label="Solo los míos" />
+			<UICheckbox
+				label="Archivados"
+				type="switch"
+			/>
+			<UIButton>Buscar</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-en-un-modal"
+		description="Los filtros se aplican al momento; el modal espera a que lo guardes."
+		title="En un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="filters">
+				<UIIcon name="lucide:list-filter" />
+				Filtrar
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="notices"
+			>
+				Crear la cuenta
+			</UIButton>
+		</div>
+		<UIPopover
+			id="filters"
+			title="Estado"
+		>
+			<snippet name="default">
+				<div>
+					<UICheckbox
+						each:of="states.items"
+						each:as="state"
+						each:key="state.label"
+						model="state.isChosen"
+						bind:label="state.label"
+					/>
+				</div>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="notices"
+			title="Crear la cuenta"
+			submitLabel="Crear"
+			bind:form="modalForm"
+		>
+			<UICheckbox
+				label="Acepto las condiciones"
+				required
+				bind:field="modalForm.field('terms')"
+			/>
+			<UICheckbox
+				label="Recibir novedades"
+				description="Una vez al mes, como mucho."
+				type="switch"
+				bind:field="modalForm.field('news')"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Con useForm, el campo trae su valor, su nombre y su error. Mientras guarda, se bloquean."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Crear la cuenta"
+			submitLabel="Crear"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UICheckbox
+				label="Acepto las condiciones"
+				required
+				bind:field="pageForm.field('terms')"
+			/>
+			<UICheckbox
+				label="Recibir novedades"
+				description="Una vez al mes, como mucho."
+				type="switch"
+				bind:field="pageForm.field('news')"
+			/>
+		</UIForm>
+		<p role="status">{pageForm.submitted.value ? 'Cuenta creada.' : ''}</p>
+	</UISection>
+</template>

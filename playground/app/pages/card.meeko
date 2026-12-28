@@ -1,0 +1,349 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICard' }
+</script>
+
+<script lang="ts">
+	import type { UIDataBorder, UIVariant } from '@meekojs/ui/runtime'
+	const borders: UIDataBorder[] = ['none', 'all', 'top', 'right', 'bottom', 'left', 'x', 'y']
+
+	const variants: UIVariant[] = ['default', 'page', 'ghost', 'inverted']
+
+	const rows = Array.from({ length: 12 }, (_, index) => index + 1)
+
+	const isLocked = signal(true)
+</script>
+
+<template>
+	<UISection
+		id="partes"
+		title="Partes"
+	>
+		<div class="lab-grid">
+			<UICard
+				title="Diagnósticos, 30 días"
+				description="Resumen del último mes."
+				bind:headingLevel="3"
+			>
+				<p>128 recibidos, 12 más que el mes anterior.</p>
+				<snippet name="footer">0 sin contactar · 128 en total</snippet>
+			</UICard>
+			<UICard
+				title="Solo título"
+				bind:headingLevel="3"
+			/>
+			<UICard>Solo contenido, sin cabecera ni pie.</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="acciones-cabecera-propia-y-otra-dentro"
+		title="Acciones, cabecera propia y otra dentro"
+	>
+		<div class="lab-grid">
+			<UICard
+				title="Con acciones"
+				description="No hacen más alta la cabecera."
+				border="all"
+				bind:headingLevel="3"
+			>
+				<snippet name="actions">
+					<UIButton
+						label="Editar"
+						border="none"
+						variant="ghost"
+					>
+						<UIIcon name="lucide:pencil" />
+					</UIButton>
+				</snippet>
+				<p>Contenido de la tarjeta.</p>
+			</UICard>
+			<UICard
+				title="Solo título"
+				border="all"
+				divide
+				bind:headingLevel="3"
+			>
+				<snippet name="actions">
+					<UIButton>Archivar</UIButton>
+				</snippet>
+				<p>El botón guarda el mismo espacio por todos los lados.</p>
+			</UICard>
+			<UICard
+				border="all"
+				divide
+			>
+				<snippet name="header">
+					<UIIcon name="lucide:folder" />
+					<h3>Cabecera propia</h3>
+				</snippet>
+				<p>En lugar del título y la descripción.</p>
+			</UICard>
+			<UICard
+				title="Con otra dentro"
+				border="all"
+				bind:headingLevel="3"
+			>
+				<snippet name="default">
+					<UICard
+						title="Transparente"
+						description="Variante ghost."
+						border="all"
+						variant="ghost"
+						bind:headingLevel="4"
+					/>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="una-dentro-de-otra"
+		description="La de dentro toma el color de la página, así se distinguen aunque no tengan línea. Una tercera vuelve a destacar."
+		title="Una dentro de otra"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="outer"
+				each:key="outer"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="outer"
+				bind:variant="outer"
+			>
+				<snippet name="default">
+					<UICard
+						each:of="variants"
+						each:as="inner"
+						each:key="inner"
+						class="lab-inner"
+						description="Con su texto de ayuda."
+						bind:border="inner === 'ghost' ? 'all' : 'none'"
+						bind:headingLevel="4"
+						bind:title="inner"
+						bind:variant="inner"
+					/>
+				</snippet>
+			</UICard>
+		</div>
+		<div class="lab-grid">
+			<UICard
+				title="Tres niveles, con línea"
+				description="Página, tarjeta, la de dentro y la tercera."
+				border="all"
+				bind:headingLevel="3"
+			>
+				<snippet name="default">
+					<UICard
+						title="Dentro"
+						border="all"
+						bind:headingLevel="4"
+					>
+						<snippet name="default">
+							<UICard
+								title="Más adentro"
+								description="Con un botón y un campo encima."
+								border="all"
+								bind:headingLevel="5"
+							>
+								<UIInput label="Nombre" />
+								<UIButton>Guardar</UIButton>
+							</UICard>
+						</snippet>
+					</UICard>
+				</snippet>
+			</UICard>
+			<UICard
+				title="Con lo de cada día"
+				border="all"
+				divide
+				bind:headingLevel="3"
+			>
+				<snippet name="default">
+					<UIAlert
+						title="Falta un dato"
+						status="warning"
+					/>
+					<UICard
+						title="Resumen"
+						border="all"
+						divide
+						bind:headingLevel="4"
+					>
+						<UIInput
+							label="Cliente"
+							placeholder="Nombre y apellido"
+						/>
+						<snippet name="footer"><UIButton variant="inverted">Guardar</UIButton></snippet>
+					</UICard>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-desplazamiento-y-bloqueada"
+		title="Con desplazamiento y bloqueada"
+	>
+		<div class="lab-grid">
+			<UICard
+				class="lab-short"
+				title="Se desplaza el contenido"
+				border="all"
+				divide
+				scroll
+				bind:headingLevel="3"
+			>
+				<p
+					each:of="rows"
+					each:as="row"
+					each:key="row"
+				>
+					Diagnóstico {row}
+				</p>
+				<snippet name="footer">12 en total</snippet>
+			</UICard>
+			<UICard
+				title="Bloqueada"
+				description="Se ve, pero no se puede usar. Así se queda un formulario mientras guarda."
+				border="all"
+				bind:headingLevel="3"
+				bind:locked="isLocked.value"
+			>
+				<UIInput
+					label="Nombre"
+					modelValue="Tienda"
+				/>
+				<snippet name="footer">
+					<UIButton on:click="() => (isLocked.value = !isLocked.value)">{isLocked.value ? 'Desbloquear' : 'Bloquear'}</UIButton>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="borde-y-separador"
+		title="Borde y separador"
+	>
+		<div class="lab-grid">
+			<UICard
+				title="Con borde"
+				description="Las partes comparten el espacio."
+				border="all"
+				bind:headingLevel="3"
+			>
+				<p>Contenido de la tarjeta.</p>
+				<snippet name="footer">Actualizado hoy</snippet>
+			</UICard>
+			<UICard
+				title="Con borde y separador"
+				description="Cada parte queda en su franja."
+				border="all"
+				divide
+				bind:headingLevel="3"
+			>
+				<p>Contenido de la tarjeta.</p>
+				<snippet name="footer">Actualizado hoy</snippet>
+			</UICard>
+			<UICard
+				title="Solo separador"
+				description="Sin contorno."
+				divide
+				bind:headingLevel="3"
+			>
+				<p>Contenido de la tarjeta.</p>
+				<snippet name="footer">Actualizado hoy</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="del-color-de-la-pagina"
+		title="Del color de la página"
+	>
+		<div class="lab-grid">
+			<UICard
+				title="Con borde"
+				description="Solo la línea la separa de la página."
+				border="all"
+				divide
+				variant="page"
+				bind:headingLevel="3"
+			>
+				<p>Contenido de la tarjeta.</p>
+				<snippet name="footer">Actualizado hoy</snippet>
+			</UICard>
+			<UICard
+				title="Normal"
+				description="Para comparar: destaca del fondo."
+				border="all"
+				divide
+				bind:headingLevel="3"
+			>
+				<p>Contenido de la tarjeta.</p>
+				<snippet name="footer">Actualizado hoy</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="invertida"
+		title="Invertida"
+	>
+		<div class="lab-grid">
+			<UICard
+				title="Invertida"
+				description="Usa los colores del tema contrario."
+				variant="inverted"
+				border="all"
+				divide
+				bind:headingLevel="3"
+			>
+				<p>Para destacar una sola tarjeta de la pantalla.</p>
+				<snippet name="footer">Actualizado hoy</snippet>
+			</UICard>
+			<UICard
+				title="Un título muy largo que ocupa varias líneas para ver cómo se reparte el espacio"
+				description="unaPalabraLarguísimaSinEspaciosQueNoCabeEnElAnchoDeLaTarjetaYTieneQueRomperse"
+				border="all"
+				divide
+				bind:headingLevel="3"
+			>
+				<p>Texto corto.</p>
+				<snippet name="footer">El pie queda abajo aunque la vecina sea más alta</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="lados-del-borde"
+		title="Lados del borde"
+	>
+		<div class="lab-grid lab-borders">
+			<UICard
+				each:of="borders"
+				each:as="border"
+				each:key="border"
+				bind:border="border"
+			>
+				<code>{border}</code>
+			</UICard>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	:global(.lab-inner) {
+		--card-padding: 0.875rem;
+	}
+
+	:global(.lab-short) {
+		max-height: 16rem;
+	}
+
+	.lab-borders {
+		--lab-column: 120px;
+	}
+</style>

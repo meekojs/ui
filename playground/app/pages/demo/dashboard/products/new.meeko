@@ -1,0 +1,23 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Nuevo producto' }
+
+	export const layoutProps = { title: 'Nuevo producto' }
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	const finish = ({ name }: Product) => {
+		add({ status: 'success', title: `Producto creado: ${name}` })
+		return navigate('/demo/dashboard/products')
+	}
+</script>
+
+<template>
+	<UIPage width="narrow">
+		<UIPageHeader title="Nuevo producto" />
+		<ProductForm on:saved="finish" />
+	</UIPage>
+</template>

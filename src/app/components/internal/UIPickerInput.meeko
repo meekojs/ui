@@ -1,0 +1,137 @@
+<script lang="ts">
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed, effect, signal, useId } from '@meekojs/meeko'
+
+	import type { WrittenFormat } from '../../composables/useWrittenValue'
+	import type { __MeekoPropsOnly as UIInputProps } from '../UIInput.meeko'
+
+	import { useFieldValue } from '../../composables/useFieldValue'
+	import { useKeydown } from '../../composables/useKeydown'
+	import { useWrittenValue } from '../../composables/useWrittenValue'
+	import * as UIButton from '../UIButton.meeko'
+	import * as UIInput from '../UIInput.meeko'
+	import * as UIPopover from '../UIPopover.meeko'
+	// What UIDateInput and UITimeInput share: a UIInput where it is written, with a button that opens where to choose it.
+	const { check, field, format, label, mask, openLabel, panelLabel, parse, ...rest } = defineProps<
+		Omit<UIInputProps, 'counter' | 'field' | 'formField' | 'inputmode' | 'type'> &
+			WrittenFormat<string> & {
+				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+				field?: FormField<string> | undefined
+				/** The name of the button. */
+				openLabel: string
+				/** That of what it opens. */
+				panelLabel: string
+			}
+	>()
+
+	/** What it opened is already in its place. */
+	const emit = defineEmits<{ opened: [panel: HTMLElement] }>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const snippets = defineSnippets<{
+		/** That of the button. */
+		icon: []
+		/** Where to choose it. It is new each time it opens, so it starts at the value. */
+		panel: [panel: { close: () => void }]
+	}>()
+
+	const value = useFieldValue(() => field, model)
+
+	const { finish, problem, text } = useWrittenValue(value, {
+		check: (date) => check(date),
+		format: (date) => format(date),
+		mask: (written) => mask?.(written) ?? written,
+		parse: (written) => parse(written),
+	})
+
+	const id = useId()
+
+	const open = signal(false)
+
+	const isShown = signal(false)
+
+	const start = () => {
+		isShown.value = false
+		isShown.value = true
+	}
+
+	effect(() => {
+		const panel = open.value && document.getElementById(`${id}-panel`)
+		if (panel) emit('opened', panel)
+	})
+
+	/** Once chosen, what was half written no longer counts. */
+	const close = () => {
+		finish()
+		open.value = false
+	}
+
+	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
+
+	const keydown = useKeydown([
+		// Not with `open`: its content would come after the browser looked for where to put the focus.
+		{ handler: () => document.getElementById(`${id}-popover`)?.showPopover(), keys: ['ArrowDown'] },
+		{ handler: finish, keys: ['Enter'], preventDefault: false },
+	])
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIInput
+		ref:root
+		inputmode="numeric"
+		model="text"
+		bind:autocomplete="rest.autocomplete ?? 'off'"
+		bind:error="rest.error ?? field?.error.value ?? problem.value"
+		bind:label="label"
+		bind:formField="field"
+		bind="rest"
+		on:keydown="keydown"
+		on:leave="finish"
+	>
+		<snippet
+			if="!isLocked.value"
+			name="action"
+		>
+			<UIButton
+				aria-haspopup="dialog"
+				border="none"
+				variant="ghost"
+				bind:label="openLabel"
+				bind:popovertarget="`${id}-popover`"
+			>
+				<render snippet="snippets.icon" />
+			</UIButton>
+		</snippet>
+		<snippet
+			if="!isLocked.value"
+			name="popover"
+		>
+			<UIPopover
+				blocking
+				class="ui-menu-card ui-picker-card"
+				model="open"
+				bind:id="`${id}-popover`"
+				on:opening="start"
+			>
+				<div
+					if="isShown.value"
+					class="ui-picker-panel"
+					role="dialog"
+					bind:id="`${id}-panel`"
+					bind:aria-label="panelLabel"
+				>
+					<render
+						snippet="snippets.panel"
+						args="{ close }"
+					/>
+				</div>
+			</UIPopover>
+		</snippet>
+	</UIInput>
+</template>

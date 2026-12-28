@@ -1,0 +1,263 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIRadioGroup' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const priorities = [
+		{ label: 'Alta', value: 'high' },
+		{ label: 'Media', value: 'medium' },
+		{ label: 'Baja', value: 'low' },
+	] as const
+
+	const states = [
+		{ label: 'En curso', value: 'doing' },
+		{ disabled: true, label: 'En revisión', value: 'review' },
+		{ label: 'Terminado', value: 'done' },
+	] as const
+
+	const plans = [
+		{ description: 'Un proyecto y una persona.', label: 'Gratis', value: 'free' },
+		{ description: 'Hasta veinte personas y todos los proyectos que quieras.', label: 'Equipo', value: 'team' },
+		{ description: 'Habla con nosotros para contratarlo.', disabled: true, label: 'Empresa', value: 'company' },
+	] as const
+
+	const longOptions = [
+		{ label: 'Avisarme solo cuando alguien me mencione o me asigne algo', value: 'mentions' },
+		{
+			description: 'Puede ser mucho en un proyecto con muchas personas, y siempre se puede cambiar después.',
+			label: 'Avisarme de todo lo que pase en los proyectos en los que participo',
+			value: 'all',
+		},
+	]
+
+	const views = [
+		{ label: 'Lista', value: 'list' },
+		{ label: 'Tablero', value: 'board' },
+		{ label: 'Calendario', value: 'calendar' },
+	] as const
+
+	const view = signal<(typeof views)[number]['value']>('list')
+
+	const viewLabel = computed(() => views.find(({ value }) => value === view.value)?.label)
+
+	const wait = () => new Promise((resolve) => setTimeout(resolve, 1500))
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { name: '', plan: '' },
+		schema: labSchema({
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+			plan: labText((plan) => !plan && 'Elige un plan.'),
+		}),
+		submit: wait,
+	}
+
+	const pageForm = useForm(formOptions)
+
+	const modalForm = useForm(formOptions)
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Para elegir una entre pocas, con todas a la vista. Con más de cinco o seis, mejor UISelect."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UIRadioGroup
+				label="Sin elegir"
+				bind:options="priorities"
+			/>
+			<UIRadioGroup
+				label="Elegida"
+				modelValue="medium"
+				bind:options="priorities"
+			/>
+			<UIRadioGroup
+				label="Obligatorio, con ayuda"
+				description="Se puede cambiar después."
+				required
+				bind:options="priorities"
+			/>
+			<UIRadioGroup
+				label="Con error"
+				error="Elige una prioridad."
+				bind:options="priorities"
+			/>
+			<UIRadioGroup
+				label="Elegida, con error"
+				error="Ya no está disponible."
+				modelValue="low"
+				bind:options="priorities"
+			/>
+			<UIRadioGroup
+				label="Con una opción deshabilitada"
+				modelValue="doing"
+				bind:options="states"
+			/>
+			<UIRadioGroup
+				label="Deshabilitado"
+				disabled
+				modelValue="high"
+				bind:options="priorities"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-ayuda-en-cada-opcion"
+		description="Va bajo su etiqueta, y un lector de pantalla la lee con ella."
+		title="Con ayuda en cada opción"
+	>
+		<div class="lab-grid">
+			<UIRadioGroup
+				label="Plan"
+				modelValue="team"
+				bind:options="plans"
+			/>
+			<UIRadioGroup
+				label="Textos largos"
+				modelValue="mentions"
+				bind:options="longOptions"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-linea"
+		description="Para pocas y cortas. Si no caben, bajan a la siguiente."
+		title="En una línea"
+	>
+		<div class="lab-grid">
+			<UIRadioGroup
+				label="Vista"
+				row
+				model="view"
+				bind:options="views"
+			/>
+			<UIRadioGroup
+				label="Vista, sin título"
+				hideLabel
+				row
+				model="view"
+				bind:options="views"
+			/>
+		</div>
+		<p>Has elegido: {viewLabel.value}. Los dos grupos comparten el valor.</p>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toman los colores de la tarjeta en la que están."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIRadioGroup
+					label="Estado"
+					modelValue="doing"
+					bind:options="states"
+				/>
+				<UIRadioGroup
+					label="Prioridad"
+					error="Ya no está disponible."
+					modelValue="high"
+					row
+					bind:options="priorities"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-en-un-modal"
+		description="La vista cambia al momento; el modal espera a que lo guardes."
+		title="En un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="view">
+				<UIIcon name="lucide:list-filter" />
+				Vista
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="project"
+			>
+				Nuevo proyecto
+			</UIButton>
+		</div>
+		<UIPopover id="view">
+			<snippet name="default">
+				<UIRadioGroup
+					label="Vista"
+					model="view"
+					bind:options="views"
+				/>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="project"
+			title="Nuevo proyecto"
+			submitLabel="Crear"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UIRadioGroup
+				label="Plan"
+				required
+				bind:field="modalForm.field('plan')"
+				bind:options="plans"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Con useForm, el campo trae su valor, su nombre y su error. Mientras guarda, se bloquea."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nuevo proyecto"
+			submitLabel="Crear"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UIRadioGroup
+				label="Plan"
+				description="Se puede cambiar después."
+				required
+				bind:field="pageForm.field('plan')"
+				bind:options="plans"
+			/>
+		</UIForm>
+		<p role="status">{pageForm.submitted.value ? 'Proyecto creado.' : ''}</p>
+	</UISection>
+</template>

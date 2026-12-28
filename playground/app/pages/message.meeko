@@ -1,0 +1,481 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIMessage' }
+</script>
+
+<script lang="ts">
+	import type { UIFile, UIMessageStatus, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const SENDING_TIME = 1500
+
+	// With its zone, so the server and the browser read the same moment.
+	const TIME = '2026-12-28T14:50:00Z'
+
+	const attempts = signal<UIMessageStatus>('failed')
+
+	const sendAgain = async () => {
+		attempts.value = 'sending'
+		await new Promise((resolve) => setTimeout(resolve, SENDING_TIME))
+		attempts.value = 'sent'
+	}
+
+	const states: { status: UIMessageStatus; text: string }[] = [
+		{ status: 'sending', text: 'Te lo envío ahora.' },
+		{ status: 'sent', text: 'Llega el jueves por la tarde.' },
+		{ status: 'read', text: 'El total son Bs 420.' },
+		{ status: 'failed', text: 'Gracias por tu pedido.' },
+	]
+
+	const action = signal('')
+
+	const photos: readonly UIFile[] = [
+		{ name: 'silla.svg', size: 1200, type: 'image/svg+xml', url: '/products/silla.svg' },
+		{ name: 'presupuesto-de-la-mesa-de-comedor-con-seis-sillas.pdf', size: 482_000, type: 'application/pdf', url: '/card' },
+	]
+
+	const answer = 'La mesa de roble mide 180 × 90 cm y caben seis personas.\n\nPara ocho, te recomiendo la de 220 cm, que cuesta Bs 350 más.'
+
+	const LONG = 'Hola, quería preguntar si todavía puedo cambiar la dirección de entrega antes de que salga el paquete, porque el jueves no voy a estar en casa y preferiría que lo dejen en la oficina, que está abierta de ocho a seis. Si ya salió, no pasa nada: lo recojo yo en la tienda.'
+
+	const URL_TEXT = 'https://example.com/pedidos/1042/seguimiento-del-envio-sin-ningun-espacio-para-partirse-en-dos-lineas'
+</script>
+
+<template>
+	<UISection
+		id="de-quien-es"
+		description="Los tuyos van a la derecha, con fondo. Los de la otra persona, a la izquierda, con su línea, y con su nombre y su foto."
+		title="De quién es"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:time="TIME"
+			>
+				<snippet name="avatar">
+					<UIAvatar
+						aria-hidden="true"
+						name="Ana Rojas"
+						size="lg"
+					/>
+				</snippet>
+				<snippet name="default">¿Llega hoy el pedido?</snippet>
+			</UIMessage>
+			<UIMessage
+				own
+				status="read"
+				bind:time="TIME"
+			>
+				Sí, antes de las seis.
+			</UIMessage>
+			<UIMessage author="Ana Rojas">Sin foto ni hora también se entiende.</UIMessage>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="seguidos-del-mismo-autor"
+		description="Con continued no se repiten el nombre ni la foto, y las burbujas quedan una bajo otra. UIMessageList lo calcula solo."
+		title="Seguidos del mismo autor"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:time="TIME"
+			>
+				<snippet name="avatar">
+					<UIAvatar
+						aria-hidden="true"
+						name="Ana Rojas"
+						size="lg"
+					/>
+				</snippet>
+				<snippet name="default">Buenas tardes.</snippet>
+			</UIMessage>
+			<UIMessage
+				author="Ana Rojas"
+				continued
+				bind:time="TIME"
+			>
+				<snippet name="avatar">
+					<UIAvatar
+						aria-hidden="true"
+						name="Ana Rojas"
+						size="lg"
+					/>
+				</snippet>
+				<snippet name="default">Quería saber si tienen la silla en color nogal.</snippet>
+			</UIMessage>
+			<UIMessage
+				own
+				status="read"
+				bind:time="TIME"
+			>
+				Sí, nos quedan cuatro.
+			</UIMessage>
+			<UIMessage
+				continued
+				own
+				status="read"
+				bind:time="TIME"
+			>
+				¿Cuántas quieres?
+			</UIMessage>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="como-va-el-envio"
+		description="Enviando, enviado, leído y sin enviar. De un estado a otro nada se mueve. Si hay quien escuche retry, el que falló se puede reintentar."
+		title="Cómo va el envío"
+	>
+		<div class="lab-grid">
+			<UICard border="all">
+				<UIMessage
+					each:of="states"
+					each:as="state"
+					each:key="state.status"
+					own
+					bind:status="state.status"
+					bind:time="TIME"
+				>
+					{state.text}
+				</UIMessage>
+			</UICard>
+			<UICard border="all">
+				<p class="ui-field-message">Pruébalo: este falló, y al reintentar llega.</p>
+				<UIMessage
+					own
+					bind:status="attempts.value"
+					bind:time="TIME"
+					on:retry="sendAgain"
+				>
+					¿Te lo dejo en la puerta?
+				</UIMessage>
+				<div class="lab-row">
+					<UIButton
+						size="sm"
+						on:click="() => (attempts.value = 'failed')"
+					>
+						Que vuelva a fallar
+					</UIButton>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-acciones"
+		description="Se ven al pasar el puntero o al llegar con el teclado, y siempre en una pantalla táctil. Su sitio está siempre, así que nada se mueve."
+		title="Con acciones"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:time="TIME"
+			>
+				<snippet name="default">La dirección es calle Sucre 245, piso 3.</snippet>
+				<snippet name="actions">
+					<UICopyButton
+						size="sm"
+						label="Copiar el mensaje de Ana"
+						value="La dirección es calle Sucre 245, piso 3."
+					/>
+					<UIButton
+						border="none"
+						size="sm"
+						label="Responder"
+						variant="ghost"
+						on:click="() => (action.value = 'Responder a Ana')"
+					>
+						<UIIcon name="lucide:reply" />
+					</UIButton>
+				</snippet>
+			</UIMessage>
+			<UIMessage
+				own
+				status="read"
+				bind:time="TIME"
+			>
+				<snippet name="default">Apuntada, gracias.</snippet>
+				<snippet name="actions">
+					<UICopyButton
+						size="sm"
+						label="Copiar tu mensaje"
+						value="Apuntada, gracias."
+					/>
+				</snippet>
+			</UIMessage>
+		</UICard>
+		<p role="status">{action.value}</p>
+	</UISection>
+
+	<UISection
+		id="con-adjuntos"
+		description="Van sobre el texto, con UIFileList. Un mensaje con solo archivos no tiene burbuja."
+		title="Con adjuntos"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:time="TIME"
+			>
+				<snippet name="attachments">
+					<UIFileList
+						label="Archivos de Ana"
+						bind:files="photos"
+					/>
+				</snippet>
+				<snippet name="default">Te paso la foto y el presupuesto.</snippet>
+			</UIMessage>
+			<UIMessage
+				own
+				status="sent"
+				bind:time="TIME"
+			>
+				<snippet name="attachments">
+					<UIFileList
+						label="Tus archivos"
+						bind:files="photos.slice(0, 1)"
+					/>
+				</snippet>
+			</UIMessage>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="de-un-asistente"
+		description="Con plain la respuesta no tiene burbuja y ocupa todo el ancho. Lo que preguntas sigue a la derecha. Con formato, dentro de un UIProse."
+		title="De un asistente"
+	>
+		<UICard border="all">
+			<UIMessage own>¿Cuántas personas caben en la mesa de roble?</UIMessage>
+			<UIMessage
+				author="Asistente"
+				plain
+			>
+				<snippet name="default">{answer}</snippet>
+				<snippet name="actions">
+					<UICopyButton
+						size="sm"
+						label="Copiar la respuesta"
+						bind:value="answer"
+					/>
+					<UIButton
+						border="none"
+						size="sm"
+						label="Volver a responder"
+						variant="ghost"
+					>
+						<UIIcon name="lucide:rotate-cw" />
+					</UIButton>
+				</snippet>
+			</UIMessage>
+			<UIMessage own>¿Y cómo la cuido?</UIMessage>
+			<UIMessage
+				author="Asistente"
+				plain
+			>
+				<UIProse size="sm">
+					<p>
+						El roble aguanta bien, pero
+						<strong>no le gusta el agua parada:</strong>
+					</p>
+					<ul>
+						<li>Límpiala con un paño húmedo y sécala enseguida.</li>
+						<li>Usa posavasos y salvamanteles.</li>
+						<li>Dale aceite para madera dos veces al año.</li>
+					</ul>
+					<p>Una mancha reciente sale con jabón neutro.</p>
+				</UIProse>
+			</UIMessage>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="escribiendo"
+		description="Con typing hay tres puntos en el lugar del texto, y mide lo mismo que un mensaje de una línea. Sin animación si pides menos movimiento."
+		title="Escribiendo"
+	>
+		<div class="lab-grid">
+			<UICard border="all">
+				<UIMessage
+					author="Ana Rojas"
+					typing
+				>
+					<snippet name="avatar">
+						<UIAvatar
+							aria-hidden="true"
+							name="Ana Rojas"
+							size="lg"
+						/>
+					</snippet>
+				</UIMessage>
+			</UICard>
+			<UICard border="all">
+				<UIMessage
+					author="Asistente"
+					plain
+					typing
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		description="Ocupan las líneas que necesitan, respetan los saltos de línea y parten las palabras que no caben."
+		title="Con textos largos"
+	>
+		<div class="lab-bar lab-bar-phone">
+			<UICard>
+				<UIMessage
+					author="María Fernanda Gutiérrez de la Quintana y Villarroel"
+					bind:time="TIME"
+				>
+					<snippet name="avatar">
+						<UIAvatar
+							aria-hidden="true"
+							name="María Fernanda Gutiérrez"
+							size="lg"
+						/>
+					</snippet>
+					<snippet name="default">{LONG}</snippet>
+				</UIMessage>
+				<UIMessage
+					own
+					status="failed"
+					bind:time="TIME"
+					on:retry="() => (action.value = 'Reintentar')"
+				>
+					{URL_TEXT}
+				</UIMessage>
+				<UIMessage
+					own
+					status="read"
+					bind:time="TIME"
+				>
+					{answer}
+				</UIMessage>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de lo que tiene debajo."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIMessage
+					author="Ana Rojas"
+					bind:time="TIME"
+				>
+					¿Llega hoy?
+				</UIMessage>
+				<UIMessage
+					own
+					status="read"
+					bind:time="TIME"
+				>
+					Sí, antes de las seis.
+				</UIMessage>
+				<UIMessage
+					own
+					status="failed"
+					bind:time="TIME"
+					on:retry="() => (action.value = 'Reintentar')"
+				>
+					Gracias.
+				</UIMessage>
+				<UIMessage
+					author="Ana Rojas"
+					typing
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal-y-en-un-panel-lateral"
+		description="Igual que en la página."
+		title="En un modal y en un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="message-modal"
+			>
+				Ver en un modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="message-drawer"
+			>
+				Ver en un panel
+			</UIButton>
+		</div>
+		<UIModal
+			id="message-modal"
+			title="Último mensaje"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:time="TIME"
+			>
+				<snippet name="default">{LONG}</snippet>
+				<snippet name="actions">
+					<UICopyButton
+						size="sm"
+						label="Copiar el mensaje"
+						bind:value="LONG"
+					/>
+				</snippet>
+			</UIMessage>
+		</UIModal>
+		<UIDrawer
+			id="message-drawer"
+			title="Ana Rojas"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:time="TIME"
+			>
+				¿Llega hoy el pedido?
+			</UIMessage>
+			<UIMessage
+				own
+				status="sent"
+				bind:time="TIME"
+			>
+				Sí, antes de las seis.
+			</UIMessage>
+		</UIDrawer>
+	</UISection>
+</template>

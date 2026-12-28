@@ -1,0 +1,107 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+
+	import type { UIFormErrorsState } from '../types/ui'
+	import type { __MeekoPropsOnly as UIAlertProps } from './UIAlert.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { focusField } from '../utils/focusField'
+	import * as UIAlert from './UIAlert.meeko'
+	// All that is wrong in a form that does not fit in the screen, over its fields: each one is a link to its own. The focus
+	// comes here after sending it, so the form goes without `focusInvalid`. What is wrong with the form as a whole is not
+	// here: UIForm says it next to its button.
+	const { messages, plural } = useUIMessages()
+
+	const { form, ...rest } = defineProps<
+		Omit<UIAlertProps, 'action' | 'closable' | 'description' | 'id' | 'status' | 'title'> & {
+			form: UIFormErrorsState
+		}
+	>()
+
+	/** Those of the last time it was sent. A corrected one stays, crossed out: without it, the field where it is being written would move. */
+	const found = signal(untrack(() => (form.submitCount.value > 0 ? Object.entries(form.errors.value) : [])))
+
+	const errors = computed(() =>
+		found.value.map(([path, message]) => {
+			const current = form.errors.value[path]
+			return { id: form.field(path).id, isCorrected: !current, message: current ?? message }
+		}),
+	)
+
+	const title = computed(() => {
+		const left = errors.value.filter(({ isCorrected }) => !isCorrected).length
+		return left === 0 ? messages.formErrors.done : plural(messages.formErrors.left, left)
+	})
+
+	const id = useId()
+
+	/** As they are seen: the schema has its own order. */
+	const byPlace = ([a]: [path: string, message: unknown], [b]: [path: string, message: unknown]) => {
+		const [first, second] = [a, b].map((path) => document.getElementById(form.field(path).id))
+		if (!first || !second) return 0
+		return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+	}
+
+	let answered = untrack(() => form.submitCount.value)
+
+	const answer = () => {
+		if (form.pending.value || form.submitCount.value === answered) return
+		answered = form.submitCount.value
+		found.value = Object.entries(form.errors.value).sort(byPlace)
+		document.getElementById(id)?.focus()
+	}
+
+	// The errors come right after the count, and say nothing if they are the same as the last time: it lets the form finish.
+	onMounted(() => {
+		effect(() => {
+			if (form.submitCount.value === 0) {
+				answered = 0
+				found.value = []
+			} else if (!form.pending.value) {
+				queueMicrotask(answer)
+			}
+		})
+	})
+
+	const goTo = (event: MouseEvent, field: string) => {
+		event.preventDefault()
+		focusField(field)
+	}
+</script>
+
+<template>
+	<UIAlert
+		if="errors.value.length > 0"
+		role="group"
+		tabindex="-1"
+		bind:id="id"
+		bind:aria-label="title.value"
+		bind:status="errors.value.every(({ isCorrected }) => isCorrected) ? 'success' : 'danger'"
+		bind:title="title.value"
+		bind="rest"
+	>
+		<ul>
+			<li
+				each:of="errors.value"
+				each:as="item"
+				each:key="item.id"
+			>
+				<!-- Without JavaScript it goes to the field all the same. -->
+				<a
+					class="ui-form-errors-link"
+					bind:data-corrected="item.isCorrected ? '' : undefined"
+					bind:href="`#${item.id}`"
+					on:click="(event) => goTo(event, item.id)"
+				>
+					<span
+						if="item.isCorrected"
+						class="ui-visually-hidden"
+					>
+						{messages.formErrors.corrected}
+					</span>
+					{item.message}
+				</a>
+			</li>
+		</ul>
+	</UIAlert>
+</template>

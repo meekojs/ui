@@ -1,0 +1,55 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	// What there is when there is nothing: why, and what to do about it. It has no surface: it goes in a card, in a table or
+	// in the page. Who shows it knows if it has to be read out, with a `role="status"` around that was already there.
+	const {
+		class: ownClass,
+		description,
+		title,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'class' | 'title'> & {
+			class?: string
+			description?: string | undefined
+			title?: string | undefined
+		}
+	>()
+
+	const snippets = defineSnippets<{
+		/** Its buttons, if there is something to do about it. */
+		default?: []
+		icon?: []
+	}>()
+</script>
+
+<template>
+	<div
+		bind:class="['ui-empty', ownClass]"
+		bind="rest"
+	>
+		<span
+			if="snippets.icon"
+			class="ui-empty-icon"
+		>
+			<render snippet="snippets.icon" />
+		</span>
+		<div
+			if="title || description"
+			class="ui-empty-text"
+		>
+			<p
+				if="title"
+				class="ui-empty-title"
+			>
+				{title}
+			</p>
+			<p if="description">{description}</p>
+		</div>
+		<div
+			if="snippets.default"
+			class="ui-empty-actions"
+		>
+			<render snippet="snippets.default" />
+		</div>
+	</div>
+</template>

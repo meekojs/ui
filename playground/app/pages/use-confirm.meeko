@@ -1,0 +1,182 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useConfirm' }
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	const confirm = useConfirm()
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const answer = signal('Todavía no has respondido.')
+
+	const publish = async () => {
+		const isSure = await confirm({ confirmLabel: 'Publicar', description: 'Lo verá todo el mundo.', title: '¿Publicar el artículo?' })
+		answer.value = isSure ? 'Has dicho que sí.' : 'Has dicho que no.'
+	}
+
+	const clients = signal(['Ana Rojas', 'Luis Medina', 'Marta Vidal'])
+
+	const remove = async (name: string) => {
+		const isRemoved = await confirm({
+			confirmLabel: 'Eliminar',
+			danger: true,
+			description: 'Sus pedidos se conservan. No se puede deshacer.',
+			run: () => wait(1200),
+			title: `¿Eliminar a ${name}?`,
+		})
+		if (!isRemoved) return
+		clients.value = clients.value.filter((client) => client !== name)
+		add({ status: 'success', title: `${name} eliminado` })
+	}
+
+	let tries = 0
+
+	/** The first time it fails. */
+	const send = async () => {
+		tries = 0
+		const isSent = await confirm({
+			confirmLabel: 'Enviar',
+			description: 'Se enviará a 240 personas.',
+			errorText: 'No se ha podido enviar. No le ha llegado a nadie.',
+			run: async () => {
+				await wait(800)
+				if (++tries === 1) throw new Error('The first one fails, to see how it looks')
+			},
+			title: '¿Enviar el boletín?',
+		})
+		if (isSent) add({ status: 'success', title: 'Boletín enviado' })
+	}
+
+	const askTwice = async () => {
+		const answers = await Promise.all([
+			confirm({ confirmLabel: 'Guardar', title: '¿Guardar una copia?' }),
+			confirm({ confirmLabel: 'Avisar', title: '¿Avisar al equipo?' }),
+		])
+		answer.value = `Copia: ${answers[0] ? 'sí' : 'no'}. Avisar: ${answers[1] ? 'sí' : 'no'}.`
+	}
+
+	const code = `const confirm = useConfirm()
+
+const remove = async (client: Client) => {
+	const isRemoved = await confirm({
+		confirmLabel: 'Eliminar',
+		danger: true,
+		description: 'No se puede deshacer.',
+		// Opcional: lo hace sin cerrar la pregunta y, si falla, deja reintentar.
+		run: () => api.clients.remove(client.id),
+		title: \`¿Eliminar a \${client.name}?\`,
+	})
+	if (isRemoved) reload()
+}`
+
+	const askLong = () =>
+		confirm({
+			cancelLabel: 'Conservar el proyecto y seguir editando',
+			confirmLabel: 'Eliminar el proyecto y todo lo que tiene',
+			danger: true,
+			description: 'Se borran sus 128 tareas, sus archivos y sus comentarios. Quien tenga el enlace dejará de verlo, y las facturas que ya se enviaron no cambian.',
+			title: '¿Eliminar «Rediseño de la tienda y del panel de administración»?',
+		})
+</script>
+
+<template>
+	<UISection
+		id="una-pregunta"
+		description="Se pide desde el código y se espera la respuesta: useConfirm() devuelve sí o no. Cerrarla de cualquier manera es que no."
+		title="Una pregunta"
+	>
+		<div class="lab-row"><UIButton on:click="publish">Publicar</UIButton></div>
+		<p role="status">{answer.value}</p>
+	</UISection>
+
+	<UISection
+		id="que-no-se-puede-deshacer"
+		description="Con danger el botón es rojo, y el foco empieza en Cancelar: pulsar Intro sin leer no borra nada. Con run lo hace sin cerrarse, y mientras tanto no se puede salir."
+		title="Que no se puede deshacer"
+	>
+		<UIItemList
+			class="lab-form"
+			emptyText="No queda ninguno. Recarga la página para verlos otra vez."
+			label="Clientes"
+			rowKey="name"
+			bind:rows="clients.value.map((name) => ({ name }))"
+		>
+			<snippet
+				name="row"
+				params="client"
+			>
+				<UIItem bind:title="client.name">
+					<snippet name="actions">
+						<UIButton
+							border="none"
+							danger
+							variant="ghost"
+							bind:label="`Eliminar a ${client.name}`"
+							on:click="() => remove(client.name)"
+						>
+							<UIIcon name="lucide:trash-2" />
+						</UIButton>
+					</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
+		<p>Si se puede deshacer, es mejor hacerlo y ofrecerlo en un aviso, como en useToast.</p>
+	</UISection>
+
+	<UISection
+		id="si-falla"
+		description="Lo dice ahí mismo, y se puede volver a intentar. Aquí falla la primera vez."
+		title="Si falla"
+	>
+		<div class="lab-row"><UIButton on:click="send">Enviar el boletín</UIButton></div>
+	</UISection>
+
+	<UISection
+		id="dos-seguidas-textos-largos-y-desde-un-modal"
+		description="Una pregunta nueva sale encima de la anterior o de un modal, y al cerrarla vuelves a lo de abajo. Si cambias de página se cierra, como un no. Para ir a otra página al terminar, hazlo después de la respuesta y no dentro de run."
+		title="Dos seguidas, textos largos y desde un modal"
+	>
+		<div class="lab-row">
+			<UIButton on:click="askTwice">Preguntar dos cosas</UIButton>
+			<UIButton on:click="askLong">Textos largos</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="confirm-modal"
+			>
+				Desde un modal
+			</UIButton>
+		</div>
+		<UIModal
+			id="confirm-modal"
+			title="Clientes"
+		>
+			<snippet name="default">
+				<p>Quedan {clients.value.length}.</p>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					danger
+					bind:disabled="clients.value.length === 0"
+					on:click="() => clients.value[0] && remove(clients.value[0])"
+				>
+					Eliminar el primero
+				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="La pregunta sale en UIApp, que va una sola vez, en app.meeko."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useConfirm"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

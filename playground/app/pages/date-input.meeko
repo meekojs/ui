@@ -1,0 +1,335 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIDateInput' }
+</script>
+
+<script lang="ts">
+	import type { UIDateShortcut, UIVariant } from '@meekojs/ui/runtime'
+
+	import { addDays, addMonths, isDateValue, startOfWeek } from '@meekojs/ui/runtime'
+	const dateShortcuts = useDateShortcuts()
+
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const delivery = signal('2026-12-27')
+
+	const holidays = signal('2026-12-24/2027-01-07')
+
+	const meeting = signal('2026-12-28T09:30')
+
+	const isWeekend = (date: string) => startOfWeek(date) <= addDays(date, -5)
+
+	const { add } = useToast()
+
+	const period = signal('')
+
+	const days: UIDateShortcut[] = [
+		{ label: 'Hoy', value: (today) => today },
+		{ label: 'Mañana', value: (today) => addDays(today, 1) },
+		{ label: 'En una semana', value: (today) => addDays(today, 7) },
+		{ label: 'En un mes', value: (today) => addMonths(today, 1) },
+	]
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { dates: '', title: '', visit: '' },
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Viaje guardado' })
+			current.reset()
+		},
+		schema: labSchema({
+			dates: labText((dates) => !isDateValue(dates, 'range') && 'Elige el día de ida y el de vuelta.'),
+			title: labText((title) => !title.trim() && 'Escribe un destino.'),
+			visit: labText((visit) => visit !== '' && !isDateValue(visit, 'datetime') && 'Escribe una fecha y una hora como 27/12/2026 09:30.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+		validateOn: 'blur',
+	})
+</script>
+
+<template>
+	<UISection
+		id="un-dia-un-rango-o-un-dia-con-su-hora"
+		description="Escribe solo los números, que las barras salen solas, o elige en el calendario. También vale 5-3-26 o 5/3, que es de este año."
+		title="Un día, un rango o un día con su hora"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				label="Entrega"
+				model="delivery"
+				bind:description="`Se guarda como ${delivery.value || 'vacío'}`"
+			/>
+			<UIDateInput
+				label="Vacaciones"
+				mode="range"
+				model="holidays"
+				bind:description="`Se guarda como ${holidays.value || 'vacío'}`"
+			/>
+			<UIDateInput
+				label="Reunión"
+				mode="datetime"
+				model="meeting"
+				bind:description="`Se guarda como ${meeting.value || 'vacío'}`"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-dos-meses"
+		description="Para un rango es más cómodo: se ven la ida y la vuelta. En un móvil sale uno solo."
+		title="Con dos meses"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				label="Ida y vuelta"
+				mode="range"
+				modelValue="2026-12-24/2027-01-07"
+				bind:months="2"
+			/>
+			<UIDateInput
+				label="Sin elegir"
+				mode="range"
+				bind:months="2"
+			/>
+			<UIDateInput
+				label="Un solo día"
+				bind:months="2"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-atajos"
+		description="Lo que más se elige, por su nombre. Se cuentan desde hoy, y queda marcado el que coincide. En un móvil van bajo el calendario."
+		title="Con atajos"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				label="Periodo"
+				mode="range"
+				model="period"
+				bind:description="`Se guarda como ${period.value || 'vacío'}`"
+				bind:shortcuts="dateShortcuts"
+			/>
+			<UIDateInput
+				label="Periodo, con dos meses"
+				mode="range"
+				bind:months="2"
+				bind:shortcuts="dateShortcuts"
+			/>
+			<UIDateInput
+				label="Desde el 10 de diciembre"
+				description="Los atajos se recortan a los límites."
+				min="2026-12-10"
+				mode="range"
+				bind:shortcuts="dateShortcuts"
+			/>
+			<UIDateInput
+				label="Recordatorio"
+				description="De un solo día, con atajos propios."
+				bind:shortcuts="days"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-se-puede-quitar"
+		description="Con clearable, para una fecha que no es obligatoria."
+		title="Que se puede quitar"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				clearable
+				label="Vence el"
+				modelValue="2026-12-31"
+			/>
+			<UIDateInput
+				clearable
+				label="Entre dos días"
+				mode="range"
+				modelValue="2026-12-01/2026-12-27"
+			/>
+			<UIDateInput
+				clearable
+				label="Aviso"
+				mode="datetime"
+				modelValue="2026-12-28T09:30"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-limites"
+		title="Con límites"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				label="Del 10 al 28 de diciembre"
+				max="2026-12-28"
+				min="2026-12-10"
+			/>
+			<UIDateInput
+				label="Cita"
+				description="De lunes a viernes."
+				bind:isUnavailable="isWeekend"
+			/>
+			<UIDateInput
+				label="Fecha de nacimiento"
+				autocomplete="bday"
+				max="2026-12-27"
+				modelValue="1995-03-05"
+			/>
+			<UIDateInput
+				label="Cada cuarto de hora"
+				mode="datetime"
+				bind:step="15"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		description="Lo que no es una fecha se queda como lo escribiste, y dice cómo escribirla."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				label="Vacío"
+				required
+			/>
+			<UIDateInput
+				label="No existe"
+				modelValue="31/02/2026"
+			/>
+			<UIDateInput
+				label="Fuera de los límites"
+				min="2026-12-10"
+				modelValue="2026-12-01"
+			/>
+			<UIDateInput
+				label="Con error"
+				error="Ese día no hay reparto."
+				modelValue="2026-12-25"
+			/>
+			<UIDateInput
+				label="Solo lectura"
+				modelValue="2026-12-27"
+				readonly
+			/>
+			<UIDateInput
+				label="Deshabilitado"
+				disabled
+				modelValue="2026-12-27"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Valida al salir del campo, y no al pasar del texto a su calendario."
+		title="En un formulario"
+	>
+		<div class="lab-form">
+			<UIForm
+				submitLabel="Guardar"
+				title="Nuevo viaje"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UIInput
+					label="Destino"
+					required
+					bind:field="form.field('title')"
+				/>
+				<UIDateInput
+					label="Ida y vuelta"
+					mode="range"
+					required
+					bind:field="form.field('dates')"
+				/>
+				<UIDateInput
+					label="Visita guiada"
+					description="Opcional."
+					mode="datetime"
+					bind:field="form.field('visit')"
+				/>
+			</UIForm>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles-en-un-modal-y-en-un-panel-lateral"
+		title="Junto a otros controles, en un modal y en un panel lateral"
+	>
+		<div class="lab-row">
+			<UISearchInput
+				hideLabel
+				label="Buscar"
+				placeholder="Buscar…"
+			/>
+			<UIDateInput
+				hideLabel
+				label="Desde y hasta"
+				mode="range"
+			/>
+			<UIButton
+				command="show-modal"
+				commandfor="date-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="date-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIModal
+			id="date-modal"
+			title="Mover la reunión"
+		>
+			<UIDateInput
+				label="Nueva fecha"
+				mode="datetime"
+				modelValue="2026-12-28T09:30"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="date-drawer"
+			title="Filtros"
+		>
+			<UIDateInput
+				label="Creado"
+				mode="range"
+				bind:shortcuts="dateShortcuts"
+			/>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIDateInput
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					modelValue="2026-12-27"
+					bind:label="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

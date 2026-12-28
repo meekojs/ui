@@ -1,0 +1,415 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIComposer' }
+</script>
+
+<script lang="ts">
+	import type { UIComposerMessage, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const MEGABYTE = 1_000_000
+
+	const SENDING_TIME = 1500
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const sent = signal('')
+
+	const describe = ({ files, text }: UIComposerMessage) => {
+		const attached = files.map((file) => file.name).join(', ')
+		return `Enviado: ${[text && `«${text}»`, attached].filter(Boolean).join(' con ')}`
+	}
+
+	const send = (message: UIComposerMessage, accept: () => void) => {
+		sent.value = describe(message)
+		accept()
+	}
+
+	const isSending = signal(false)
+
+	const isFailing = signal(false)
+
+	const failure = signal('')
+
+	/** It only takes it once the server answers. When it fails, what was written is still there. */
+	const sendSlowly = async (message: UIComposerMessage, accept: () => void) => {
+		isSending.value = true
+		await wait(SENDING_TIME)
+		isSending.value = false
+		send(message, accept)
+	}
+
+	// Without calling `accept`, everything stays in the box.
+	const fail = async () => {
+		isFailing.value = true
+		failure.value = ''
+		await wait(SENDING_TIME)
+		isFailing.value = false
+		failure.value = 'No se ha podido enviar. Vuelve a intentarlo.'
+	}
+
+	const isBusy = signal(true)
+
+	const model = signal('claro')
+
+	const project = signal('Tienda')
+
+	const isDictating = signal(false)
+
+	const draft = signal('Hola, Ana:\n\nTe confirmo la entrega el jueves por la tarde.\nSi no vas a estar, dime a quién se la dejamos.\n\nUn saludo.')
+
+	const LONG_DRAFT = Array.from({ length: 20 }, (_, place) => `Línea ${place + 1} de un texto muy largo que se sigue escribiendo`).join('\n')
+
+	const long = signal(LONG_DRAFT)
+
+	const withFiles = signal<readonly File[]>([])
+
+	const assistantFiles = signal<readonly File[]>([])
+
+	onMounted(() => {
+		assistantFiles.value = [new File(['x'.repeat(8200)], 'CHANGELOG.md', { type: 'text/markdown' }), new File(['x'.repeat(48_000)], 'pedidos-de-diciembre.xlsx')]
+		withFiles.value = [new File(['x'.repeat(2400)], 'presupuesto-de-la-mesa-de-comedor-con-seis-sillas.pdf', { type: 'application/pdf' }), new File(['x'], 'medidas.txt', { type: 'text/plain' })]
+	})
+</script>
+
+<template>
+	<UISection
+		id="escribir-y-enviar"
+		description="Intro envía y Mayús + Intro baja de línea. En una pantalla táctil, Intro baja de línea y se envía con el botón. Crece con lo que escribes."
+		title="Escribir y enviar"
+	>
+		<div class="lab-form">
+			<UIComposer on:send="send" />
+		</div>
+		<p role="status">{sent.value}</p>
+	</UISection>
+
+	<UISection
+		id="con-archivos"
+		description="Con attach se eligen con el botón, se pegan o se sueltan encima. Aquí solo imágenes y PDF, cuatro como mucho y de hasta 5 MB cada uno."
+		title="Con archivos"
+	>
+		<div class="lab-form">
+			<UIComposer
+				accept="image/*,.pdf"
+				attach
+				label="Mensaje con archivos"
+				placeholder="Escribe, pega una foto o suelta un archivo"
+				bind:maxFiles="4"
+				bind:maxSize="5 * MEGABYTE"
+				on:send="send"
+			/>
+		</div>
+		<p>Con archivos ya elegidos, encima del texto:</p>
+		<div class="lab-form">
+			<UIComposer
+				attach
+				label="Mensaje con archivos elegidos"
+				model:files="withFiles"
+				on:send="send"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="completo"
+		description="Los archivos arriba, en fichas, el texto en medio y los botones abajo. Lo que no es del mensaje, como el proyecto o quién responde, va fuera de la caja, con footer y footerEnd."
+		title="Completo"
+	>
+		<UIComposer
+			attach
+			label="Mensaje al asistente"
+			placeholder="Pide un cambio o haz una pregunta"
+			model:files="assistantFiles"
+			on:send="send"
+		>
+			<snippet name="actionsEnd">
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:aria-pressed="isDictating.value ? 'true' : 'false'"
+					bind:label="isDictating.value ? 'Dejar de dictar' : 'Dictar'"
+					on:click="() => (isDictating.value = !isDictating.value)"
+				>
+					<UIIcon name="lucide:mic" />
+				</UIButton>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					border="none"
+					popovertarget="composer-project"
+					size="sm"
+					variant="ghost"
+				>
+					<UIIcon name="lucide:folder" />
+					{project.value}
+				</UIButton>
+				<UIButton
+					border="none"
+					size="sm"
+					variant="ghost"
+					bind:href="href('/file-input')"
+				>
+					<UIIcon name="lucide:git-branch" />
+					feat/pedidos
+				</UIButton>
+			</snippet>
+			<snippet name="footerEnd">
+				<UIButton
+					border="none"
+					popovertarget="composer-model"
+					size="sm"
+					variant="ghost"
+				>
+					Modelo {model.value}
+					<UIIcon name="lucide:chevron-down" />
+				</UIButton>
+			</snippet>
+		</UIComposer>
+		<UIMenu
+			id="composer-project"
+			label="Proyecto"
+		>
+			<UIMenuItem on:click="() => (project.value = 'Tienda')">Tienda</UIMenuItem>
+			<UIMenuItem on:click="() => (project.value = 'Taller')">Taller</UIMenuItem>
+		</UIMenu>
+	</UISection>
+
+	<UISection
+		id="con-sus-botones"
+		description="Las acciones van a la izquierda con actions, o junto al envío con actionsEnd. El envío, siempre a la derecha."
+		title="Con sus botones"
+	>
+		<div class="lab-form">
+			<UIComposer
+				attach
+				label="Mensaje con acciones"
+				on:send="send"
+			>
+				<snippet name="actions">
+					<UIButton
+						border="none"
+						label="Usar una plantilla"
+						variant="ghost"
+					>
+						<UIIcon name="lucide:file-text" />
+					</UIButton>
+					<UIButton
+						border="none"
+						popovertarget="composer-model"
+						variant="ghost"
+					>
+						Modelo {model.value}
+						<UIIcon name="lucide:chevron-down" />
+					</UIButton>
+				</snippet>
+			</UIComposer>
+		</div>
+		<UIMenu
+			id="composer-model"
+			label="Modelo"
+		>
+			<UIMenuItem on:click="() => (model.value = 'rápido')">Rápido</UIMenuItem>
+			<UIMenuItem on:click="() => (model.value = 'claro')">Claro</UIMenuItem>
+		</UIMenu>
+	</UISection>
+
+	<UISection
+		id="mientras-llega-la-respuesta"
+		description="Con busy, enviar pasa a parar y emite stop. Se puede seguir escribiendo, y no se envía nada hasta que termine."
+		title="Mientras llega la respuesta"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="isBusy.value"
+				on:click="() => (isBusy.value = true)"
+			>
+				Volver a responder
+			</UIButton>
+		</div>
+		<div class="lab-form">
+			<UIComposer
+				label="Pregunta al asistente"
+				placeholder="Pregunta algo"
+				bind:busy="isBusy.value"
+				on:send="send"
+				on:stop="() => (isBusy.value = false)"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="mientras-se-envia-y-cuando-falla"
+		description="Con pending el botón gira y el texto no se puede cambiar. Solo se vacía si quien lo recibe lo acepta."
+		title="Mientras se envía y cuando falla"
+	>
+		<div class="lab-grid">
+			<UIComposer
+				attach
+				label="Mensaje que tarda"
+				placeholder="Este llega"
+				bind:pending="isSending.value"
+				on:send="sendSlowly"
+			/>
+			<div>
+				<UIComposer
+					attach
+					label="Mensaje que falla"
+					placeholder="Este falla y no se pierde"
+					bind:pending="isFailing.value"
+					on:send="fail"
+				/>
+				<p
+					class="ui-field-message ui-field-error"
+					role="status"
+				>
+					{failure.value}
+				</p>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-no-se-puede-escribir"
+		description="Con disabled, y el motivo a la vista."
+		title="Que no se puede escribir"
+	>
+		<div class="lab-grid">
+			<UIComposer
+				attach
+				disabled
+				disabledReason="Han pasado 24 horas: envía una plantilla."
+				label="Mensaje fuera de plazo"
+			>
+				<snippet name="actions">
+					<UIButton
+						border="none"
+						label="Usar una plantilla"
+						variant="ghost"
+					>
+						<UIIcon name="lucide:file-text" />
+					</UIButton>
+				</snippet>
+			</UIComposer>
+			<UIComposer
+				disabled
+				label="Mensaje desactivado"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		description="Crece hasta maxRows líneas y desde ahí se desplaza. El borrador se puede guardar fuera con model."
+		title="Con textos largos"
+	>
+		<div class="lab-grid">
+			<UIComposer
+				label="Borrador"
+				model="draft"
+				on:send="send"
+			/>
+			<UIComposer
+				label="Texto muy largo"
+				model="long"
+				bind:maxRows="5"
+				on:send="send"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIComposer
+					attach
+					bind:label="`Mensaje: ${surface.title}`"
+					on:send="send"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-telefono-un-modal-y-un-panel-lateral"
+		description="A 375 px el motivo y los botones caben sin desbordar."
+		title="En un teléfono, un modal y un panel lateral"
+	>
+		<div class="lab-bar lab-bar-phone lab-pad">
+			<UIComposer
+				attach
+				disabled
+				disabledReason="WhatsApp solo deja responder durante las 24 horas siguientes al último mensaje de esta persona."
+				label="Mensaje en el teléfono"
+			/>
+		</div>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="composer-modal"
+			>
+				Ver en un modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="composer-drawer"
+			>
+				Ver en un panel
+			</UIButton>
+		</div>
+		<UIModal
+			id="composer-modal"
+			title="Mensaje rápido"
+		>
+			<UIComposer
+				attach
+				label="Mensaje en el modal"
+				on:send="send"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="composer-drawer"
+			title="Ana Rojas"
+		>
+			<snippet name="footer">
+				<UIComposer
+					attach
+					label="Mensaje en el panel"
+					on:send="send"
+				/>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="sin-javascript"
+		description="Es un formulario: con action y method se envía con su botón."
+		title="Sin JavaScript"
+	>
+		<div class="lab-form">
+			<UIComposer
+				action="/composer"
+				label="Mensaje sin JavaScript"
+				method="get"
+			/>
+		</div>
+	</UISection>
+</template>

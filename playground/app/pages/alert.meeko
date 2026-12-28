@@ -1,0 +1,346 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIAlert' }
+</script>
+
+<script lang="ts">
+	import type { UIDataBorder, UIStatus, UIVariant } from '@meekojs/ui/runtime'
+	const states: { description: string; status: UIStatus; title: string }[] = [
+		{ description: 'Aún no se ha enviado a nadie.', status: 'neutral', title: 'Es un borrador' },
+		{ description: 'Recarga la página para usarla.', status: 'info', title: 'Hay una versión nueva' },
+		{ description: 'Lo verá todo el equipo en unos minutos.', status: 'success', title: 'Cambios publicados' },
+		{ description: 'Renueva el plan antes del viernes para no perder nada.', status: 'warning', title: 'El plan caduca en 3 días' },
+		{ description: 'Revisa la tarjeta e inténtalo otra vez.', status: 'danger', title: 'El pago se ha rechazado' },
+	]
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const borders: UIDataBorder[] = ['none', 'left', 'bottom', 'y']
+
+	const { add } = useToast()
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { areas: [], name: '', notify: false, plan: '' },
+		onSuccess: (_, { fields }) => add({ status: 'success', title: `${fields.name.value} creado` }),
+		schema: projectSchema,
+		submit: () => wait(1000),
+	})
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Se queda en la página. El color va solo en el icono y el texto dice lo mismo: así se entiende sin distinguir los colores. Sin estado no hay icono."
+		title="Estados"
+	>
+		<div class="lab-notices">
+			<UIAlert
+				each:of="states"
+				each:as="state"
+				each:key="state.status"
+				bind:description="state.description"
+				bind:status="state.status"
+				bind:title="state.title"
+			/>
+			<UIAlert
+				title="Sin estado"
+				description="Una nota sin icono, para cuando el color no aporta nada."
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="partes-y-textos-largos"
+		description="El icono se queda en la primera línea, también cuando el texto ocupa varias."
+		title="Partes y textos largos"
+	>
+		<div class="lab-notices">
+			<UIAlert
+				status="info"
+				title="Solo título"
+			/>
+			<UIAlert
+				status="info"
+				description="Solo descripción, para cuando el título repetiría lo mismo."
+			/>
+			<UIAlert description="Solo descripción y sin estado." />
+			<UIAlert
+				status="warning"
+				title="La copia de seguridad de esta noche no ha podido incluir los archivos que se subieron mientras se hacía"
+			/>
+			<UIAlert
+				status="warning"
+				title="Descripción larga"
+				description="El servidor no ha respondido a tiempo y dos de los doce archivos no se han llegado a analizar. Los otros diez están guardados, así que no tienes que volver a subirlos. Puedes ver cuáles faltan en https://ejemplo.com/proyectos/tienda-de-ceramica/analisis/2026-12-27/archivos-pendientes"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-una-accion"
+		description="Junto a un título solo, y debajo cuando hay más texto. Con botones propios van siempre debajo."
+		title="Con una acción"
+	>
+		<div class="lab-notices">
+			<UIAlert
+				status="info"
+				title="Hay una versión nueva"
+				bind:action="{ label: 'Recargar', run: () => add({ title: 'Recargando…' }) }"
+			/>
+			<UIAlert
+				status="danger"
+				title="No se ha podido guardar"
+				description="Se ha perdido la conexión."
+				bind:action="{ label: 'Reintentar', run: () => add({ title: 'Reintentando…' }) }"
+			/>
+			<UIAlert
+				status="warning"
+				title="Tienes cambios sin publicar"
+				description="Solo los ves tú."
+			>
+				<snippet name="actions">
+					<UIButton
+						size="sm"
+						variant="inverted"
+						on:click="() => add({ status: 'success', title: 'Cambios publicados' })"
+					>
+						Publicar
+					</UIButton>
+					<UIButton
+						size="sm"
+						border="none"
+						variant="ghost"
+						on:click="() => add({ title: 'Cambios descartados' })"
+					>
+						Descartar
+					</UIButton>
+				</snippet>
+			</UIAlert>
+			<UIAlert
+				status="neutral"
+				title="La guía explica cómo importar tus clientes"
+			>
+				<snippet name="actions">
+					<UIButton
+						size="sm"
+						href="/card"
+					>
+						<UIIcon name="lucide:book-open" />
+						Abrir la guía
+					</UIButton>
+				</snippet>
+			</UIAlert>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-cerrar"
+		description="Emite close y quien lo muestra lo quita. Al cerrarlo, el foco pasa al botón que los vuelve a mostrar."
+		title="Con cerrar"
+	>
+		<LabNotices />
+	</UISection>
+
+	<UISection
+		id="con-una-lista-de-errores"
+		description="Lo que va dentro sale debajo del título y la descripción."
+		title="Con una lista de errores"
+	>
+		<div class="lab-notices">
+			<UIAlert
+				status="danger"
+				title="No se ha podido importar clientes.csv"
+			>
+				<ul>
+					<li>Fila 3: falta el correo.</li>
+					<li>Fila 8: la fecha 31/02 no existe.</li>
+					<li>Fila 12: el importe tiene que ser un número, y pone «ciento veinte euros con cincuenta céntimos».</li>
+				</ul>
+			</UIAlert>
+			<UIAlert
+				status="warning"
+				title="Faltan datos para facturar"
+				description="Complétalos antes de fin de mes:"
+				bind:action="{ label: 'Completar', run: () => add({ title: 'Abriendo tus datos…' }) }"
+			>
+				<ul>
+					<li>Número de identificación fiscal.</li>
+					<li>Dirección.</li>
+				</ul>
+			</UIAlert>
+		</div>
+	</UISection>
+
+	<UISection
+		id="cuando-algo-falla"
+		description='Lo que aparece después de cargar la página hay que anunciarlo: role="alert" para un error, que interrumpe, y role="status" para lo que puede esperar, dentro de un sitio que ya estaba. Lo que venía con la página no lleva ninguno.'
+		title="Cuando algo falla"
+	>
+		<LabPublish />
+	</UISection>
+
+	<UISection
+		id="bordes"
+		title="Bordes"
+	>
+		<div class="lab-notices">
+			<UIAlert
+				each:of="borders"
+				each:as="border"
+				each:key="border"
+				status="info"
+				bind:border="border"
+				bind:title="`Borde: ${border}`"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIAlert
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					status="warning"
+					description="Con su descripción."
+					bind:title="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="dentro-de-una-tarjeta-y-de-un-formulario"
+		title="Dentro de una tarjeta y de un formulario"
+	>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				title="Dominio"
+				bind:headingLevel="3"
+			>
+				<UIAlert
+					status="warning"
+					title="El certificado caduca mañana"
+					bind:action="{ label: 'Renovar', run: () => add({ status: 'success', title: 'Certificado renovado' }) }"
+				/>
+				<p>tienda.ejemplo.com</p>
+			</UICard>
+			<UIForm
+				border="all"
+				title="Nuevo proyecto"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UIAlert
+					status="info"
+					description="El plan Gratis permite un solo proyecto."
+				/>
+				<UIInput
+					label="Nombre"
+					required
+					bind:field="form.field('name')"
+				/>
+				<UISelect
+					label="Plan"
+					placeholder="Elige un plan"
+					required
+					bind:field="form.field('plan')"
+					bind:options="projectPlans"
+				/>
+			</UIForm>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal-un-panel-lateral-y-un-popover"
+		title="En un modal, un panel lateral y un popover"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="alert-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="alert-drawer"
+			>
+				Panel lateral
+			</UIButton>
+			<UIButton popovertarget="alert-popover">Popover</UIButton>
+		</div>
+		<UIModal
+			id="alert-modal"
+			title="Compartir"
+		>
+			<UIAlert
+				status="warning"
+				title="El enlace es público"
+				description="Cualquiera que lo tenga podrá verlo."
+			/>
+			<UIInput
+				label="Enlace"
+				readonly
+				modelValue="https://ejemplo.com/proyectos/tienda"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="alert-drawer"
+			title="Copias de seguridad"
+		>
+			<UIAlert
+				status="danger"
+				title="La última copia ha fallado"
+				bind:action="{ label: 'Repetir', run: () => add({ title: 'Copiando…' }) }"
+			/>
+		</UIDrawer>
+		<UIPopover
+			id="alert-popover"
+			title="Sincronización"
+		>
+			<UIAlert
+				status="success"
+				title="Todo al día"
+				description="Hace 2 minutos."
+			/>
+		</UIPopover>
+	</UISection>
+
+	<UISection
+		id="el-mismo-aviso-flotando"
+		description="useToast enseña un UIAlert en una esquina, con su sombra y su tiempo."
+		title="El mismo aviso, flotando"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => add({ description: 'Lo verá todo el equipo en unos minutos.', status: 'success', title: 'Cambios publicados' })">
+				Enseñar un aviso flotante
+			</UIButton>
+		</div>
+	</UISection>
+</template>

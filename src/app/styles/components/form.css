@@ -1,0 +1,21 @@
+/* A form is a card: this is only what the card does not have. */
+@layer ui.components {
+	/* On its own, without a surface: its fields line up with what is around. Its border is there, transparent. */
+	form.ui-card:where([data-variant='ghost'][data-border='none']) {
+		--card-padding: 0px;
+
+		gap: 1.25rem;
+		margin-inline: calc(-1 * var(--_border-width));
+	}
+
+	/* A line of its own over the buttons. */
+	.ui-form-error {
+		flex: 1 0 100%;
+	}
+
+	/* It stays in its place, and it is no longer to be done. */
+	.ui-form-errors-link[data-corrected] {
+		color: var(--color-text-muted);
+		text-decoration: line-through;
+	}
+}

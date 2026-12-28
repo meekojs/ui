@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { UIFonts, UIOptions } from '../app/types/config'
+import type { UIFonts, UIOptions } from './options'
 
 import { sourceDir } from './paths'
 
@@ -32,12 +32,8 @@ interface FontPackage {
 	readonly main: string | undefined
 }
 
-/** The variable that each role of `ui.fonts` sets, and the older token that sets it too. */
-export const fontRoles = {
-	sans: { variable: '--ui-font-sans', token: 'font' },
-	mono: { variable: '--ui-font-mono', token: 'fontMono' },
-	display: { variable: '--ui-font-display', token: undefined },
-} as const satisfies Record<keyof UIFonts, { readonly variable: string; readonly token: 'font' | 'fontMono' | undefined }>
+/** The variable that each role of `ui.fonts` sets. */
+const fontVariables = { mono: '--font-mono', sans: '--font-sans' } as const satisfies Record<keyof UIFonts, string>
 
 /** A path of its own: a module's public file that collides with an app's `public/` breaks `meeko build`. */
 const publicFolder = '_meeko-ui/fonts'
@@ -53,19 +49,12 @@ const geistFiles = [
 	'geist-sans-vietnamese-wght-8fa40e5d.woff2',
 	'geist-sans-latin-ext-wght-824f485b.woff2',
 	'geist-sans-latin-wght-19f9c925.woff2',
-	'geist-mono-variable-5d93ee62.woff2',
-	'geist-mono-cyrillic-ext-wght-cd880099.woff2',
-	'geist-mono-cyrillic-wght-4866787f.woff2',
-	'geist-mono-symbols2-wght-5bb66d83.woff2',
-	'geist-mono-vietnamese-wght-d39b6088.woff2',
-	'geist-mono-latin-ext-wght-1a189eb9.woff2',
-	'geist-mono-latin-wght-684ad5b5.woff2',
 ]
 const geistMain = `${publicFolder}/geist-sans-latin-wght-19f9c925.woff2`
-/** `Geist` or `Geist Variable` in a `font-family`, but not `Geist Mono`. */
+/** `Geist` or `Geist Variable` in a `font-family`, but not `Geist Mono`, which the package does not serve. */
 const namesGeist = /\bGeist\b(?! Mono)/
 
-/** The sheets of a package that UI declares: a static font has one per weight, and these are `--ui-font-weight-*`. */
+/** The sheets of a package that UI declares: a static font has one per weight, and the pieces use these. */
 const variableSheets = ['index.css', 'wght-italic.css']
 const staticSheets = ['400.css', '500.css', '600.css', '700.css', '400-italic.css']
 
@@ -98,6 +87,8 @@ function fontPackage(name: string, role: string, rootDir: string): FontPackage {
 		.join('\n')
 		// The .woff that follows the .woff2 of a static font is for browsers that UI does not support.
 		.replace(/,\s*url\([^)]*\.woff\)\s*format\([^)]*\)/g, '')
+		// As Geist: a text already painted never changes its font.
+		.replaceAll('font-display: swap', 'font-display: optional')
 		.replace(/url\(["']?\.\/files\/([^"')/]+\.woff2)["']?\)/g, (_, file: string) => {
 			names.add(file)
 			return `url('/${publicPath(file)}')`
@@ -129,7 +120,7 @@ export function resolveFonts({ fonts = {}, tokens }: UIOptions, rootDir: string)
 	const files = [...geist, ...[...packages.values()].flatMap((font) => font.files)].map((font) => ({ ...font, preload: font.path === preloaded }))
 	if (!roles.length) return { css: '', files }
 
-	const variables = roles.map(([role, name]) => `  ${fontRoles[role].variable}: ${packages.get(name)!.family};`)
+	const variables = roles.map(([role, name]) => `\t${fontVariables[role]}: ${packages.get(name)!.family};`)
 	const faces = [...packages.values()].map(({ css }) => css)
-	return { css: `\n${faces.join('\n')}\n:root, [data-theme] {\n${variables.join('\n')}\n}\n`, files }
+	return { css: `\n${faces.join('\n')}\n:root {\n${variables.join('\n')}\n}\n`, files }
 }

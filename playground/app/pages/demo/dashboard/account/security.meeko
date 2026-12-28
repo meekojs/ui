@@ -1,0 +1,129 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Seguridad' }
+
+	export const account = { email: 'ana@example.com' }
+
+	export const sessions = [
+		{ id: '1', isThis: true, place: 'Santa Cruz, ahora', title: 'Chrome en Windows' },
+		{ id: '2', isThis: false, place: 'Santa Cruz, ayer', title: 'Safari en un iPhone' },
+		{ id: '3', isThis: false, place: 'La Paz, hace 12 días', title: 'Firefox en un Mac' },
+	]
+</script>
+
+<script lang="ts">
+	const { add } = useToast()
+
+	/** In its place goes what saves each thing. */
+	const save = () => new Promise((resolve) => setTimeout(resolve, 1000))
+
+	const isShown = signal(false)
+
+	const password = useForm({
+		errorMessage: () => 'No se ha podido cambiar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { current: '', next: '' },
+		onSuccess: (_, saved) => {
+			saved.reset()
+			add({ status: 'success', title: 'Contraseña cambiada' })
+		},
+		schema: labSchema({
+			current: labText((current) => !current && 'Escribe la que tienes ahora.'),
+			next: labText((next) => next.length < 12 && 'Usa 12 caracteres o más.'),
+		}),
+		submit: () => {
+			isShown.value = false
+			return save()
+		},
+	})
+
+	const open = signal(sessions)
+
+	const isAlone = computed(() => open.value.length === 1)
+
+	const closeOthers = () => {
+		open.value = open.value.filter(({ isThis }) => isThis)
+		add({ status: 'success', title: 'Las demás sesiones están cerradas' })
+	}
+</script>
+
+<template>
+	<UIForm
+		submitLabel="Cambiar la contraseña"
+		title="Contraseña"
+		bind:form="password"
+	>
+		<!-- For the password manager: it says whose the new one is. -->
+		<input
+			autocomplete="username"
+			hidden
+			readonly
+			type="text"
+			bind:value="account.email"
+		/>
+		<UIInput
+			autocomplete="current-password"
+			label="Contraseña actual"
+			type="password"
+			bind:field="password.field('current')"
+		/>
+		<UIInput
+			autocomplete="new-password"
+			description="Doce caracteres o más."
+			label="Contraseña nueva"
+			bind:field="password.field('next')"
+			bind:type="isShown.value ? 'text' : 'password'"
+		>
+			<snippet name="action">
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:label="isShown.value ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+					on:click="() => (isShown.value = !isShown.value)"
+				>
+					<UIIcon
+						if="isShown.value"
+						name="lucide:eye-off"
+					/>
+					<UIIcon
+						else
+						name="lucide:eye"
+					/>
+				</UIButton>
+			</snippet>
+		</UIInput>
+	</UIForm>
+	<UIItemList
+		description="Si no reconoces alguna, ciérralas y cambia la contraseña."
+		rowKey="id"
+		title="Sesiones abiertas"
+		bind:rows="open.value"
+	>
+		<snippet name="actions">
+			<UIButton
+				bind:unavailable="isAlone.value"
+				on:click="closeOthers"
+			>
+				Cerrar las demás
+			</UIButton>
+		</snippet>
+		<snippet
+			name="row"
+			params="session"
+		>
+			<UIItem
+				bind:description="session.place"
+				bind:title="session.title"
+			>
+				<snippet
+					if="session.isThis"
+					name="meta"
+				>
+					<UIBadge>Esta sesión</UIBadge>
+				</snippet>
+			</UIItem>
+		</snippet>
+	</UIItemList>
+	<UILeaveGuard bind:active="password.dirty.value" />
+</template>

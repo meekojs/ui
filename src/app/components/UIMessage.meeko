@@ -1,0 +1,195 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { UIMessageStatus } from '../types/chat'
+
+	import { useLocalZone } from '../composables/useLocalZone'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { chatTime } from '../utils/chat'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// What somebody said: yours at the right with a background, and theirs at the left. What it says is text or a snippet,
+	// never HTML. Any attribute of <article> works as is.
+	const { locale, messages } = useUIMessages()
+
+	const {
+		author,
+		class: ownClass,
+		continued = false,
+		own = false,
+		plain = false,
+		status,
+		time,
+		timeZone,
+		typing = false,
+		...rest
+	} = defineProps<
+		{
+			/** Who says it. It is seen over theirs; yours, «Tú» without it, is only heard. */
+			author?: string | undefined
+			class?: string
+			/** It follows one of the same author: the name and the picture are not repeated. */
+			continued?: boolean
+			own?: boolean | undefined
+			/** Without a bubble and as wide as the conversation, as the answers of an assistant. */
+			plain?: boolean | undefined
+			/** How one of yours is doing. */
+			status?: UIMessageStatus | undefined
+			/** When it was said: an ISO date or milliseconds. */
+			time?: number | string | undefined
+			/** Where its hour is read. Without it, where the browser is. */
+			timeZone?: string | undefined
+			/** It is still being written: three dots in the place of what it will say. */
+			typing?: boolean | undefined
+		} & Omit<ElementAttributes<'article'>, 'class'>
+	>()
+
+	/** Only with `status="failed"`, and only if somebody listens, there is a button to try again. */
+	const emit = defineEmits<{ retry: [] }>()
+
+	const snippets = defineSnippets<{
+		/** Its buttons, such as copying it: with `size="sm"`. */
+		actions?: []
+		/** Over the text, such as a UIFileList. */
+		attachments?: []
+		/** The picture of who says it, such as a UIAvatar. */
+		avatar?: []
+		default?: []
+	}>()
+
+	const nameId = useId()
+
+	const name = computed(() => author ?? (own ? messages.message.own : undefined))
+
+	const localZone = useLocalZone()
+
+	const clock = computed(() => (time === undefined ? '' : chatTime(time, timeZone ?? localZone.value, locale)))
+
+	const root = useElementRef('root')
+
+	// The button goes away once it is being sent again: the focus stays in its message.
+	const retry = () => {
+		emit('retry')
+		// Only from then on: a message is not something to stop at.
+		root.value?.setAttribute('tabindex', '-1')
+		root.value?.focus({ preventScroll: true })
+	}
+</script>
+
+<template>
+	<article
+		ref:root
+		bind:class="['ui-message', own && 'ui-message-own', plain && 'ui-message-plain', continued && 'ui-message-continued', status === 'failed' && 'ui-message-failed', ownClass]"
+		bind:aria-labelledby="name.value === undefined ? undefined : nameId"
+		bind:data-own="own ? '' : undefined"
+		bind:data-typing="typing ? '' : undefined"
+		bind="rest"
+	>
+		<div
+			if="snippets.avatar"
+			class="ui-message-avatar"
+		>
+			<render snippet="snippets.avatar" />
+		</div>
+		<div class="ui-message-main">
+			<p
+				if="name.value !== undefined"
+				data-announce
+				bind:class="own || continued ? 'ui-visually-hidden' : 'ui-message-author'"
+				bind:id="nameId"
+			>
+				{name.value}
+			</p>
+			<div
+				class="ui-message-body"
+				data-anchor
+				data-announce
+			>
+				<render
+					if="snippets.attachments"
+					snippet="snippets.attachments"
+				/>
+				<div
+					if="snippets.default || typing"
+					class="ui-message-bubble"
+					bind:data-border="plain ? undefined : 'all'"
+				>
+					<template if="typing">
+						<span
+							aria-hidden="true"
+							class="ui-message-typing"
+						>
+							<span />
+							<span />
+							<span />
+						</span>
+						<span class="ui-visually-hidden">{messages.message.writing}</span>
+					</template>
+					<render
+						else
+						snippet="snippets.default"
+					/>
+				</div>
+			</div>
+			<div
+				if="time !== undefined || status || snippets.actions || typing"
+				class="ui-message-foot"
+			>
+				<time
+					if="clock.value && !typing"
+					bind:datetime="new Date(time ?? 0).toISOString()"
+				>
+					{clock.value}
+				</time>
+				<span
+					if="status"
+					class="ui-message-status"
+					bind:data-status="status === 'failed' ? 'danger' : status === 'read' ? 'info' : undefined"
+				>
+					<Icon
+						if="status === 'sending'"
+						name="lucide:clock"
+					/>
+					<Icon
+						else-if="status === 'sent'"
+						name="lucide:check"
+					/>
+					<Icon
+						else-if="status === 'read'"
+						name="lucide:check-check"
+					/>
+					<Icon
+						else
+						name="lucide:circle-alert"
+					/>
+					<span bind:class="status === 'failed' ? undefined : 'ui-visually-hidden'">{messages.message.status[status ?? 'sent']}</span>
+				</span>
+				<UIButton
+					if="status === 'failed' && emit.hasListener('retry')"
+					border="none"
+					size="sm"
+					variant="ghost"
+					on:click="retry"
+				>
+					{messages.common.retry}
+				</UIButton>
+				<div
+					if="snippets.actions && !typing"
+					class="ui-message-actions"
+				>
+					<render snippet="snippets.actions" />
+				</div>
+			</div>
+		</div>
+		<!-- It is always there: a screen reader only says what comes into a place that already was. -->
+		<span
+			if="own"
+			class="ui-visually-hidden"
+			role="status"
+		>
+			{status === 'failed' ? messages.message.failed : ''}
+		</span>
+	</article>
+</template>

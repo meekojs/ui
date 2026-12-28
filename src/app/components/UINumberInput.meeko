@@ -1,0 +1,153 @@
+<script lang="ts">
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useHold } from '../composables/useHold'
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { useWrittenValue } from '../composables/useWrittenValue'
+	import { decimalsOf, parseNumber, stepNumber, thousandsMarkOf } from '../utils/number'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIInput from './UIInput.meeko'
+	// A UIInput whose value is a number, or `null` when it is empty. It is written with a comma or with a point, and shown as
+	// in the language of the page. The wheel does not change it: it would do it without wanting, while the page scrolls.
+	const { fill, locale, messages, number } = useUIMessages()
+
+	const {
+		decimals,
+		error,
+		field,
+		label,
+		max,
+		min,
+		name,
+		step = 1,
+		unit,
+		...rest
+	} = defineProps<
+		{
+			/** The ones it always shows, as in a price. By default, up to those of its step. */
+			decimals?: number
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: FormField<null | number>
+			max?: number
+			/** With a negative one, a phone opens the whole keyboard: the numeric one does not have the sign. */
+			min?: number
+			/** How much each press adds. */
+			step?: number
+			/** What it counts, such as `€` or `kg`. */
+			unit?: string
+		} & Omit<UIInputProps, 'clearable' | 'clearLabel' | 'counter' | 'field' | 'formField' | 'inputmode' | 'max' | 'min' | 'modelValue' | 'step' | 'style' | 'type'>
+	>()
+
+	const model = defineModel<null | number>({ default: null })
+
+	const value = useFieldValue(() => field, model)
+
+	const shownDecimals = computed(() => decimals ?? decimalsOf(step))
+
+	const format = (value: null | number) => (value === null ? '' : number(value, shownDecimals.value, decimals ?? 0))
+
+	const withUnit = (value: number) => [format(value), unit].filter(Boolean).join(' ')
+
+	const { finish, problem, text } = useWrittenValue(value, {
+		check: (written) => {
+			if (written === null) return
+			if (min !== undefined && written < min) return fill(messages.numberInput.min, { value: withUnit(min) })
+			if (max !== undefined && written > max) return fill(messages.numberInput.max, { value: withUnit(max) })
+			return
+		},
+		format,
+		parse: (written) => parseNumber(written, shownDecimals.value, locale),
+	})
+
+	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
+
+	const add = (steps: number) => {
+		if (isLocked.value) return
+		finish()
+		value.value = stepNumber(value.value, steps, { max, min, step })
+	}
+
+	const keydown = useKeydown([
+		{ handler: () => add(1), keys: ['ArrowUp'] },
+		{ handler: () => add(-1), keys: ['ArrowDown'] },
+		{ handler: () => add(10), keys: ['PageUp'] },
+		{ handler: () => add(-10), keys: ['PageDown'] },
+		{ handler: finish, keys: ['Enter'], preventDefault: false },
+		// A letter cannot be part of it. What is pasted can have anything around, and is cleaned on leaving.
+		{ handler: () => undefined, keys: ({ key }) => key.length === 1 && !(shownDecimals.value > 0 ? /[\d.,-]/ : /[\d-]/).test(key) && key !== thousandsMarkOf(locale) },
+	])
+
+	const { isClick, press } = useHold((button) => add(Number(button.value)))
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIInput
+		ref:root
+		role="spinbutton"
+		model="text"
+		bind:autocomplete="rest.autocomplete ?? 'off'"
+		bind:aria-valuemax="max"
+		bind:aria-valuemin="min"
+		bind:aria-valuenow="value.value ?? undefined"
+		bind:aria-valuetext="value.value === null ? undefined : withUnit(value.value)"
+		bind:error="error ?? field?.error.value ?? problem.value"
+		bind:inputmode="(min ?? 0) < 0 ? 'text' : shownDecimals.value > 0 ? 'decimal' : 'numeric'"
+		bind:label="label"
+		bind:formField="field"
+		bind:name="name"
+		bind:style="unit ? { '--_unit': `calc(${unit.length}ch + 0.75rem)` } : undefined"
+		bind="rest"
+		on:keydown="keydown"
+		on:leave="finish"
+	>
+		<snippet name="action">
+			<span
+				if="unit"
+				aria-hidden="true"
+				class="ui-number-unit"
+			>
+				{unit}
+			</span>
+			<!-- The keyboard has the arrows, so they are not a stop of Tab. -->
+			<span
+				if="!isLocked.value"
+				class="ui-number-steps"
+				on:pointerdown="press"
+			>
+				<UIButton
+					border="none"
+					tabindex="-1"
+					value="-1"
+					variant="ghost"
+					bind:label="messages.numberInput.subtract"
+					bind:disabled="value.value !== null && min !== undefined && value.value <= min"
+					on:click="() => isClick() && add(-1)"
+				>
+					<Icon name="lucide:minus" />
+				</UIButton>
+				<UIButton
+					border="none"
+					tabindex="-1"
+					value="1"
+					variant="ghost"
+					bind:label="messages.numberInput.add"
+					bind:disabled="value.value !== null && max !== undefined && value.value >= max"
+					on:click="() => isClick() && add(1)"
+				>
+					<Icon name="lucide:plus" />
+				</UIButton>
+			</span>
+		</snippet>
+	</UIInput>
+</template>

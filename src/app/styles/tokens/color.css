@@ -1,0 +1,80 @@
+/* A cold neutral scale: the text is never pure black or white, and a line is a veil over whatever it crosses. */
+@layer ui.tokens {
+	:root {
+		color-scheme: light dark;
+
+		/* Backgrounds: 0 is the page, 1 is what sits on it. Opaque, because a card can also be a modal. */
+		--color-bg-level-0: light-dark(#ffffff, #08090a);
+		--color-bg-level-1: light-dark(#fafafa, #141516);
+
+		--color-border: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.07));
+
+		/* Around what is empty until you fill it: only its line says that it is there. */
+		--color-border-strong: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.22));
+
+		/* A shape without a text: the place of what is to come, or of what is not full yet. */
+		--color-fill: color-mix(in srgb, var(--color-text) 12%, transparent);
+
+		--color-scrollbar: color-mix(in srgb, var(--color-text) 25%, transparent);
+
+		--color-text: light-dark(#282a30, #f7f8f8);
+		--color-text-muted: light-dark(#666570, #8f949d);
+
+		/* How something is. They can be read as text on both backgrounds, also with the pointer over them. */
+		--color-danger: light-dark(#c4292f, #ff7b72);
+		--color-info: light-dark(#4a55c9, #8b95f5);
+		--color-success: light-dark(#187239, #4cb782);
+		--color-warning: light-dark(#a84d08, #f0b429);
+
+		/* A button that is filled with it, in both schemes: white is read on it. */
+		--color-danger-fill: #c4292f;
+
+		/*
+		 * The series of a chart, in this order: next to each other or not, they are told apart also by who does not see all the
+		 * colors, and from the page and a card. None of them is that of a status, which says how something is.
+		 */
+		--color-series-1: light-dark(#4a55c9, #8182fe);
+		--color-series-2: light-dark(#1195b4, #26abd1);
+		--color-series-3: light-dark(#d9508f, #e14a99);
+		--color-series-4: light-dark(#8f8a24, #9a8936);
+		--color-series-5: light-dark(#a06cf0, #8a40c6);
+		--color-series-6: light-dark(#7c3268, #974d6c);
+
+		/* What stays behind a modal. In dark it has to be strong: the modal has the color of the cards under it. */
+		--color-backdrop: light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.65));
+
+		/* What floats without a backdrop has the color of what is under it: the shadow tells them apart. */
+		--shadow-floating: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 8px 24px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5));
+
+		/* For who asks the system for more contrast: a line is then as clear as an icon has to be. */
+		@media (prefers-contrast: more) {
+			--color-border: light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.3));
+			--color-border-strong: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
+			--color-scrollbar: color-mix(in srgb, var(--color-text) 70%, transparent);
+			--color-text-muted: var(--color-text);
+		}
+	}
+
+	/*
+	 * The brand of the web is one color, `--color-primary`, the same in both schemes. Without it nothing below has a value,
+	 * and who uses it stays black or white. The rest comes from it, so any color can be a brand. With `data-brand`, a part
+	 * of the page has its own.
+	 */
+	:root,
+	[data-brand] {
+		/* White over it while it can be read, and otherwise black. The `y` of xyz is the luminance, with which the contrast is measured. */
+		--color-on-primary: color(from var(--color-primary) xyz-d65 calc(0.9505 * clamp(0, (0.18 - y) * 1e5, 1)) clamp(0, (0.18 - y) * 1e5, 1) calc(1.0891 * clamp(0, (0.18 - y) * 1e5, 1)));
+
+		/* As a text or a thin shape on the page: darker or lighter, only as much as it takes to be read. */
+		--color-primary-text: light-dark(color(from var(--color-primary) xyz-d65 calc(x * min(1, 0.16 / y)) calc(y * min(1, 0.16 / y)) calc(z * min(1, 0.16 / y))), oklch(from var(--color-primary) max(l, 0.68) c h));
+
+		/* Filled in with it on something dark, one that is almost black would not be seen. */
+		--_primary-lighter: oklch(from var(--color-primary) max(l, 0.45) c h);
+
+		/* The same in both schemes: around an inverted button it is on the page. */
+		--_loading: oklch(from var(--color-primary) clamp(0.55, l, 0.62) c h);
+
+		/* The stops of a conic gradient, with a tail so it is seen to turn. */
+		--gradient-loading: transparent 15%, var(--_loading, #6366f1);
+	}
+}

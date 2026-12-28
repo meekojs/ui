@@ -1,0 +1,21 @@
+/* In the place of what is still to come. Its size is that of its component. */
+@layer ui.components {
+	.ui-skeleton {
+		--_radius: var(--radius-md);
+
+		display: inline-block;
+		flex-shrink: 0;
+		vertical-align: middle;
+		animation: ui-loading-pulse 2s ease-in-out infinite;
+		border-radius: var(--_radius);
+		background-color: var(--color-fill);
+		max-width: 100%;
+	}
+
+	/* With its margin it is exactly one line of the text around it, however close its lines are. */
+	.ui-skeleton-text {
+		vertical-align: top;
+		margin-block: calc((1lh - 1em) / 2);
+		height: 1em;
+	}
+}

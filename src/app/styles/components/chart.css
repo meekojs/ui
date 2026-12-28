@@ -1,0 +1,440 @@
+/* A chart without a surface: it is on that of its card. The colors of its series are in the tokens. */
+@layer ui.components {
+	.ui-chart {
+		/* Its own ones, for the ring of loading: it has no line, and those of its card are inherited. */
+		--_border-width: 0px;
+		--_radius: var(--radius-md);
+
+		/* Under the plot, for the labels: a line and the space over it. */
+		--_axis: 1.625rem;
+		/* Half a line over the plot: that of the first label at its side. */
+		--_top: 0.5rem;
+		--_thick: 24px;
+
+		display: grid;
+		/* What only a screen reader gets stays here, or the page would be as long as the table. */
+		position: relative;
+		grid-template-columns: minmax(0, 1fr);
+		/* Beside a taller one, it is not stretched. */
+		align-content: start;
+		gap: 0.75rem;
+		min-width: 0;
+		color: var(--color-text-muted);
+		font-size: 0.75rem;
+		line-height: 1rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* The high contrast of the system would take away what tells them apart. */
+	.ui-chart [data-series] {
+		--_series: var(--color-text-muted);
+
+		forced-color-adjust: none;
+
+		&[data-series='1'] {
+			--_series: var(--color-series-1);
+		}
+
+		&[data-series='2'] {
+			--_series: var(--color-series-2);
+			--_dash: 8 5;
+		}
+
+		&[data-series='3'] {
+			--_series: var(--color-series-3);
+			--_dash: 1 5;
+		}
+
+		&[data-series='4'] {
+			--_series: var(--color-series-4);
+			--_dash: 9 5 1 5;
+		}
+
+		&[data-series='5'] {
+			--_series: var(--color-series-5);
+			--_dash: 4 4;
+		}
+
+		&[data-series='6'] {
+			--_series: var(--color-series-6);
+			--_dash: 12 4 1 4 1 4;
+		}
+	}
+
+	.ui-chart-legend {
+		display: flex;
+		column-gap: 1rem;
+		row-gap: 0.25rem;
+		flex-wrap: wrap;
+
+		> li {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	/* A bit of its line, or a square of its bar. */
+	.ui-chart-key {
+		flex-shrink: 0;
+		width: 1rem;
+		height: 0.5rem;
+
+		[data-type='bar'] & {
+			border-radius: 2px;
+			background-color: var(--_series);
+			width: 0.5rem;
+
+			> path {
+				display: none;
+			}
+		}
+	}
+
+	.ui-chart :is(.ui-chart-key, .ui-chart-strokes) path {
+		/* As thick wherever the SVG stretches to. */
+		vector-effect: non-scaling-stroke;
+		fill: none;
+		stroke: var(--_series);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2px;
+
+		/* For who cannot count on the colors, each line has also its own dashes. */
+		@media (prefers-contrast: more), (forced-colors: active) {
+			stroke-dasharray: var(--_dash, none);
+		}
+
+		&.ui-chart-area {
+			fill: var(--_series);
+			fill-opacity: 0.12;
+			stroke: none;
+		}
+
+		&.ui-chart-dots {
+			stroke-dasharray: none;
+			stroke-width: 6px;
+		}
+	}
+
+	/* As tall with the data, without them and while they come. */
+	.ui-chart-view {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-height: calc(var(--_top) + var(--_height) + var(--_axis));
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		> [role='status'] {
+			align-self: center;
+		}
+	}
+
+	.ui-chart-frame {
+		display: grid;
+		grid-template-rows: var(--_height) var(--_axis);
+		grid-template-columns: fit-content(40%) minmax(0, 1fr);
+		column-gap: 0.75rem;
+		border-radius: var(--_radius);
+		/* What is over the plot is not over the rest of the page. */
+		isolation: isolate;
+		padding-block-start: var(--_top);
+	}
+
+	/* All in the same cell: the longest one says how wide it is, and each one goes down to its place. */
+	.ui-chart-side {
+		display: grid;
+		grid-template-rows: 100%;
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
+
+		> span {
+			position: relative;
+			grid-area: 1 / 1;
+			align-self: start;
+			translate: 0 -50%;
+			inset-block-start: var(--_at);
+			text-align: end;
+		}
+
+		[data-horizontal] & > span {
+			text-align: start;
+		}
+	}
+
+	.ui-chart-bottom {
+		position: relative;
+		grid-column: 2;
+		container-type: inline-size;
+
+		/*
+		 * In its point, but always inside. Without the width that it needs to stay apart from the others, the subtraction is
+		 * negative and its own is zero: there are as many as fit without measuring any.
+		 */
+		> span {
+			position: absolute;
+			translate: -50%;
+			inset-block-end: 0;
+			inset-inline-start: clamp(var(--_half), var(--_at), 100% - var(--_half));
+			max-width: clamp(0px, (100cqi - var(--_needs)) * 9999, min(10em, 100%));
+		}
+	}
+
+	.ui-chart-plot {
+		position: relative;
+		grid-row: 1;
+		grid-column: 2;
+		/* Its box can go over the labels under it. */
+		z-index: 1;
+		/* A finger goes along it to the side, and still scrolls the page up and down. */
+		touch-action: pan-y;
+
+		> * {
+			position: absolute;
+			pointer-events: none;
+		}
+	}
+
+	.ui-chart-rule {
+		inset-block-start: var(--_at);
+		inset-inline: 0;
+		border-block-start: 1px solid var(--color-border);
+
+		&[data-zero] {
+			border-color: var(--color-border-strong);
+		}
+
+		[data-horizontal] & {
+			inset-block: 0;
+			inset-inline: var(--_at) auto;
+			border-inline-start: 1px solid var(--color-border);
+			border-block-start-width: 0;
+
+			&[data-zero] {
+				border-color: var(--color-border-strong);
+			}
+		}
+	}
+
+	/* A line in its point, or the whole band of a bar. */
+	.ui-chart-cursor {
+		translate: -50%;
+		inset-block: 0;
+		inset-inline-start: var(--_at);
+		background-color: var(--color-border-strong);
+		width: max(1px, var(--_band));
+
+		[data-type='bar'] & {
+			border-radius: var(--radius-md);
+			background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+			min-width: 2px;
+		}
+
+		[data-horizontal] & {
+			translate: 0 -50%;
+			inset-block: var(--_at) auto;
+			inset-inline: 0;
+			width: auto;
+			height: var(--_band);
+		}
+
+		@media (forced-colors: active) {
+			outline: 1px solid CanvasText;
+		}
+	}
+
+	.ui-chart-strokes {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.ui-chart-bars {
+		display: grid;
+		grid-template-rows: 100%;
+		grid-auto-columns: minmax(0, 1fr);
+		grid-auto-flow: column;
+		inset: 0;
+
+		/* With hundreds of them, the space between two is also smaller. */
+		> div {
+			display: grid;
+			grid-template-rows: 100%;
+			grid-template-columns: repeat(var(--_count), minmax(0, var(--_thick)));
+			justify-content: center;
+			gap: min(2px, 5%);
+			padding-inline: 10%;
+			min-width: 0;
+		}
+
+		span {
+			--_round: 3px;
+
+			position: relative;
+			grid-area: 1 / var(--_order);
+			inset-block-start: var(--_start);
+			background-color: var(--_series);
+			height: var(--_size);
+			min-height: 1px;
+
+			&[data-end] {
+				border-start-start-radius: var(--_round);
+				border-start-end-radius: var(--_round);
+			}
+
+			&[data-end][data-negative] {
+				border-radius: 0 0 var(--_round) var(--_round);
+			}
+
+			/* What is under it is seen in between. */
+			&[data-over] {
+				height: calc(var(--_size) - 2px);
+			}
+
+			&[data-over][data-negative] {
+				margin-block-start: 2px;
+			}
+		}
+	}
+
+	.ui-chart[data-horizontal] {
+		--_thick: 1rem;
+
+		.ui-chart-bars {
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr);
+			grid-auto-rows: minmax(0, 1fr);
+			grid-auto-flow: row;
+
+			> div {
+				grid-template-rows: repeat(var(--_count), minmax(0, var(--_thick)));
+				grid-template-columns: 100%;
+				align-content: center;
+				justify-content: stretch;
+				gap: 2px;
+				padding-inline: 0;
+			}
+
+			span {
+				grid-area: var(--_order) / 1;
+				inset-block-start: auto;
+				inset-inline-start: var(--_start);
+				width: var(--_size);
+				min-width: 1px;
+				height: auto;
+
+				&[data-end] {
+					border-radius: 0 var(--_round) var(--_round) 0;
+				}
+
+				&[data-end][data-negative] {
+					border-radius: var(--_round) 0 0 var(--_round);
+				}
+
+				&[data-over] {
+					margin-inline-start: 2px;
+					width: calc(var(--_size) - 2px);
+					height: auto;
+				}
+
+				&[data-over][data-negative] {
+					margin-inline-start: 0;
+					margin-block-start: 0;
+				}
+			}
+		}
+	}
+
+	/* One yes and one no, so those that are beside each other are not told apart only by their color. */
+	.ui-chart :is(.ui-chart-bars span, .ui-chart-key):is([data-series='2'], [data-series='4'], [data-series='6']) {
+		@media (prefers-contrast: more), (forced-colors: active) {
+			[data-type='bar'] & {
+				background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--_surface, var(--color-bg-level-0)) 3px 5px);
+			}
+		}
+	}
+
+	.ui-chart-dot {
+		translate: -50% -50%;
+		inset-block-start: var(--_y);
+		inset-inline-start: var(--_at);
+		box-shadow: 0 0 0 2px var(--_surface, var(--color-bg-level-0));
+		border-radius: 50%;
+		background-color: var(--_series);
+		width: 8px;
+		height: 8px;
+	}
+
+	/*
+	 * As wide as the plot, with the box after the point: what is before it gives way when there is no room, so the box never
+	 * gets out. In the second half it is the other way around.
+	 */
+	.ui-chart-tip {
+		display: flex;
+		position: absolute;
+		align-items: start;
+		z-index: 1;
+		inset: 0;
+
+		&::before {
+			flex: 0 1 calc(var(--_after) + var(--_band) / 2 + 0.75rem);
+			content: '';
+		}
+
+		&[data-late] {
+			flex-direction: row-reverse;
+		}
+
+		[data-horizontal] & {
+			flex-direction: column;
+			align-items: end;
+
+			&::before {
+				flex-basis: calc(var(--_after) + var(--_band) / 2 + 0.25rem);
+			}
+
+			&[data-late] {
+				flex-direction: column-reverse;
+			}
+		}
+	}
+
+	/* The class that adjusts the card. */
+	.ui-chart-tip > .ui-chart-card {
+		--card-padding: 0.5rem 0.625rem;
+
+		flex-shrink: 0;
+		max-width: min(16rem, 100%);
+		max-height: none;
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	.ui-chart-values {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		column-gap: 0.5rem;
+		row-gap: 0.25rem;
+		align-items: center;
+		color: var(--color-text-muted);
+
+		> p {
+			grid-column: 1 / -1;
+		}
+
+		> div {
+			display: contents;
+		}
+
+		strong {
+			color: var(--color-text);
+			font-weight: 500;
+			text-align: end;
+		}
+	}
+}

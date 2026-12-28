@@ -1,0 +1,81 @@
+/* It takes the height that its owner has, and only the messages scroll. What is over them does not take room. */
+@layer ui.components {
+	.ui-message-list {
+		display: flex;
+		position: relative;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 12rem;
+	}
+
+	/* Upside down, with a single child: its end is where the scroll begins. See `useStickToEnd`. */
+	.ui-message-list-box {
+		display: flex;
+		flex: 1;
+		flex-direction: column-reverse;
+		border-radius: inherit;
+		min-height: 0;
+		overflow-anchor: none;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	.ui-message-list-content {
+		display: flex;
+		flex-shrink: 0;
+		flex-direction: column;
+		gap: 0.75rem;
+		/* In a card, its texts line up with those of its header. */
+		padding: 1rem var(--_padding, 1rem);
+	}
+
+	.ui-message-list-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+
+		/* Those of one author are closer than those of two. */
+		> [data-continued] {
+			margin-block-start: -0.5rem;
+		}
+	}
+
+	.ui-message-list-day {
+		margin-block-end: 0.75rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		text-align: center;
+	}
+
+	.ui-message-list-older {
+		display: flex;
+		justify-content: center;
+	}
+
+	/* In the middle of the box, over it. */
+	.ui-message-list-state {
+		display: grid;
+		position: absolute;
+		align-content: center;
+		inset: 0;
+		pointer-events: none;
+
+		> * {
+			pointer-events: auto;
+		}
+	}
+
+	.ui-message-list-end {
+		position: absolute;
+		margin-inline: auto;
+		inset-block-end: 0.5rem;
+		inset-inline: 0;
+		box-shadow: var(--shadow-floating);
+		width: fit-content;
+	}
+}

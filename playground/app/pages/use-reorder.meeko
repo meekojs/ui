@@ -1,0 +1,62 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useReorder' }
+</script>
+
+<script lang="ts">
+	const code = `<script lang="ts">
+	const list = useElementRef('list')
+
+	const { keydown, move, news, press } = useReorder(() => list.value, {
+		items: () => songs.value,
+		nameOf: (song) => song.name,
+		onReorder: (next) => (songs.value = next),
+	})
+<${'/script'}>
+
+<template>
+	<ol ref:list on:keydown="keydown" on:pointerdown="press">
+		<li each:of="songs.value" each:as="song" each:index="place" each:key="song.id">
+			<UIReorderGrip
+				bind:count="songs.value.length"
+				bind:name="song.name"
+				bind:place="place"
+				on:move="(to) => move(place, to)"
+			/>
+			{song.name}
+		</li>
+	</ol>
+	<!-- Lo que oye quien usa un lector de pantalla. -->
+	<p class="ui-visually-hidden" role="status">{news.value}</p>
+</template>`
+</script>
+
+<template>
+	<UISection
+		id="en-una-lista-tuya"
+		description="Se arrastra por el tirador, se mueve con las flechas o con el menú que abre al pulsarlo. Un botón tuyo también puede moverla."
+		title="En una lista tuya"
+	>
+		<LabSongs />
+	</UISection>
+
+	<UISection
+		id="con-solo-una-parte-a-la-vista"
+		description="Con before sabe cuántas hay antes de las que se ven. Si una se mueve a otra página con el menú o las flechas, se va con ella."
+		title="Con solo una parte a la vista"
+	>
+		<LabCountries />
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="UIItemList, UITable y UIFileInput ya lo traen con reorderable. Esto es para una lista que no es ninguna de ellas."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useReorder"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

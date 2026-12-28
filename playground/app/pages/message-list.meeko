@@ -1,0 +1,570 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIMessageList' }
+</script>
+
+<script lang="ts">
+	import type { UIComposerMessage, UIFile, UIMessageStatus, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	interface Line {
+		id: string
+		at: number
+		files?: UIFile[]
+		from: 'ana' | 'me'
+		status?: UIMessageStatus
+		text: string
+		typing?: boolean
+	}
+
+	const MINUTE = 60_000
+
+	const HOUR = 60 * MINUTE
+
+	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
+	// The messages are told from the moment the page is made, which travels with it.
+	const start = useState('message-list-start', () => Date.now())
+
+	const line = (id: string, ago: number, from: Line['from'], text: string, more: Partial<Line> = {}): Line => ({ id, at: start.value - ago, from, text, ...(from === 'me' ? { status: 'read' } : {}), ...more })
+
+	const history: Line[] = [
+		line('1', 26 * HOUR, 'ana', 'Buenas tardes. ¿Tienen la mesa de comedor de roble?'),
+		line('2', 26 * HOUR - MINUTE, 'ana', 'La que caben seis personas.'),
+		line('3', 25 * HOUR, 'me', 'Hola, Ana. Sí, la tenemos en 180 y en 220 cm.'),
+		line('4', 25 * HOUR - MINUTE, 'me', 'La de 180 cuesta Bs 2.400 y la de 220, Bs 2.750.'),
+		line('5', 24 * HOUR, 'ana', '¿Me pasas una foto?'),
+		line('6', 23 * HOUR, 'me', 'Claro.', { files: [{ name: 'mesa.svg', size: 1200, type: 'image/svg+xml', url: '/products/mesa.svg' }] }),
+		line('7', 50 * MINUTE, 'ana', 'Me quedo con la de 180.\n¿La pueden traer el jueves?'),
+		line('8', 48 * MINUTE, 'me', 'El jueves por la tarde, sin problema.'),
+		line('9', 47 * MINUTE, 'me', 'El envío dentro de la ciudad no se cobra.'),
+		line('10', 3 * MINUTE, 'ana', 'Perfecto. ¿Puedo pagar al recibirla?'),
+	]
+
+	const lines = signal<Line[]>(history)
+
+	const OLDER_TEXTS = ['¿Siguen abiertos los sábados?', 'Sí, de nueve a una.', 'Gracias, paso entonces.', 'Te esperamos.', '¿Hacen muebles a medida?', 'Sí. Cuéntanos las medidas y te damos un precio.']
+
+	const PAGES = 3
+
+	const pages = signal(PAGES)
+
+	const loadingMore = signal(false)
+
+	const loadOlder = async () => {
+		loadingMore.value = true
+		await wait(1200)
+		const page = PAGES - pages.value + 1
+		const older = OLDER_TEXTS.map((text, place) => line(`older-${page}-${place}`, page * 48 * HOUR - place * 2 * MINUTE, place % 2 === 0 ? 'ana' : 'me', text))
+		lines.value = [...older, ...lines.value]
+		pages.value -= 1
+		loadingMore.value = false
+	}
+
+	const atEnd = signal(true)
+
+	let count = 0
+
+	const nextId = () => `new-${++count}`
+
+	const change = (id: string, next: Partial<Line>) => {
+		lines.value = lines.value.map((other) => (other.id === id ? { ...other, ...next } : other))
+	}
+
+	const failsNext = signal(false)
+
+	const REPLIES = ['Perfecto, gracias. Entonces quedamos así.', 'Una pregunta más: ¿la mesa viene armada o hay que armarla en casa? Vivo en un tercer piso sin ascensor.', 'Genial.']
+
+	let replies = 0
+
+	/** Ana writes a word at a time, as an answer that comes in pieces. */
+	const reply = async () => {
+		const id = nextId()
+		await wait(600)
+		lines.value = [...lines.value, { id, at: Date.now(), from: 'ana', text: '', typing: true }]
+		await wait(1500)
+		const words = REPLIES[replies++ % REPLIES.length]!.split(' ')
+		for (let length = 1; length <= words.length; length++) {
+			change(id, { text: words.slice(0, length).join(' '), typing: false })
+			await wait(120)
+		}
+	}
+
+	const deliver = async (id: string) => {
+		change(id, { status: 'sending' })
+		await wait(900)
+		if (failsNext.value) {
+			failsNext.value = false
+			change(id, { status: 'failed' })
+			return
+		}
+		change(id, { status: 'sent' })
+		await wait(700)
+		change(id, { status: 'read' })
+		await reply()
+	}
+
+	const send = ({ files, text }: UIComposerMessage, accept: () => void) => {
+		const id = nextId()
+		lines.value = [...lines.value, { id, at: Date.now(), from: 'me', status: 'sending', text, ...(files.length > 0 ? { files: [...files] } : {}) }]
+		// It is in the conversation, where it can be sent again if it fails: the box can be emptied.
+		accept()
+		atEnd.value = true
+		void deliver(id)
+	}
+
+	const arrive = () => {
+		lines.value = [...lines.value, { id: nextId(), at: Date.now(), from: 'ana', text: REPLIES[replies++ % REPLIES.length]! }]
+	}
+
+	const reset = () => {
+		lines.value = history
+		pages.value = PAGES
+	}
+
+	// An assistant: its answers have no bubble, and while one comes the button stops it.
+	interface Turn {
+		id: string
+		role: 'assistant' | 'user'
+		text: string
+		typing?: boolean
+	}
+
+	const ANSWER = 'Para una mesa de 180 cm te recomiendo seis sillas: tres por cada lado.\n\nSi quieres sentar a alguien en las cabeceras, deja al menos 75 cm libres detrás de cada silla para poder levantarse sin chocar con la pared.'
+
+	const EXAMPLES = ['¿Cuántas sillas entran en mi mesa?', '¿Cómo cuido la madera de roble?']
+
+	const turns = signal<Turn[]>([])
+
+	const isAnswering = signal(false)
+
+	let answering = 0
+
+	const answerTo = async () => {
+		const turn = ++answering
+		const id = `answer-${turn}`
+		isAnswering.value = true
+		turns.value = [...turns.value, { id, role: 'assistant', text: '', typing: true }]
+		await wait(1200)
+		const words = ANSWER.split(' ')
+		for (let length = 1; length <= words.length && answering === turn; length++) {
+			turns.value = turns.value.map((other) => (other.id === id ? { ...other, text: words.slice(0, length).join(' '), typing: false } : other))
+			await wait(90)
+		}
+		if (answering === turn) isAnswering.value = false
+	}
+
+	const ask = (text: string) => {
+		turns.value = [...turns.value, { id: `question-${answering}`, role: 'user', text }]
+		void answerTo()
+	}
+
+	const stopAnswer = () => {
+		answering += 1
+		isAnswering.value = false
+		turns.value = turns.value.map((turn) => (turn.typing ? { ...turn, text: 'Respuesta detenida.', typing: false } : turn))
+	}
+
+	const assistantAtEnd = signal(true)
+
+	const askAssistant = ({ text }: UIComposerMessage, accept: () => void) => {
+		accept()
+		ask(text)
+		assistantAtEnd.value = true
+	}
+
+	// What there is while it waits, and when there is nothing.
+	const loading = signal(false)
+
+	const waiting = signal<Line[]>([])
+
+	const load = async (after: Line[]) => {
+		waiting.value = []
+		loading.value = true
+		await wait(2000)
+		waiting.value = after
+		loading.value = false
+	}
+
+	const short = history.slice(-4)
+
+	const none: Line[] = []
+</script>
+
+<template>
+	<UISection
+		id="una-conversacion"
+		description="Empieza al final. Escribe, y Ana contesta poco a poco. Sube a leer y pulsa «Que llegue un mensaje»: no te mueve, y abajo dice cuántos hay nuevos. Arriba del todo llegan los anteriores sin que se mueva lo que lees."
+		title="Una conversación"
+	>
+		<div class="lab-row">
+			<UIButton on:click="arrive">Que llegue un mensaje</UIButton>
+			<UIButton
+				bind:unavailable="loadingMore.value || pages.value === 0"
+				on:click="loadOlder"
+			>
+				Cargar anteriores
+			</UIButton>
+			<UIButton on:click="reset">Empezar de nuevo</UIButton>
+			<UICheckbox
+				label="El próximo envío falla"
+				type="switch"
+				model="failsNext"
+			/>
+		</div>
+		<UICard
+			border="all"
+			class="ui-card-rows"
+			description="Pedido 1042"
+			divide
+			scroll
+			style="height: 36rem"
+			title="Ana Rojas"
+			bind:headingLevel="3"
+		>
+			<snippet name="default">
+				<UIMessageList
+					label="Conversación con Ana Rojas"
+					rowKey="id"
+					model:atEnd="atEnd"
+					bind:hasMore="pages.value > 0"
+					bind:loadingMore="loadingMore.value"
+					bind:rowAuthor="({ from }) => from"
+					bind:rows="lines.value"
+					bind:rowTime="({ at }) => at"
+					on:more="loadOlder"
+				>
+					<snippet
+						name="row"
+						params="message, continued"
+					>
+						<UIMessage
+							bind:author="message.from === 'me' ? undefined : 'Ana Rojas'"
+							bind:continued="continued"
+							bind:own="message.from === 'me'"
+							bind:status="message.status"
+							bind:time="message.at"
+							bind:typing="message.typing"
+							on:retry="() => deliver(message.id)"
+						>
+							<snippet
+								if="message.from === 'ana'"
+								name="avatar"
+							>
+								<UIAvatar
+									aria-hidden="true"
+									name="Ana Rojas"
+									size="lg"
+								/>
+							</snippet>
+							<snippet
+								if="message.files"
+								name="attachments"
+							>
+								<UIFileList
+									label="Archivos del mensaje"
+									bind:files="message.files ?? []"
+								/>
+							</snippet>
+							<snippet name="default">{message.text}</snippet>
+							<snippet
+								if="message.text !== ''"
+								name="actions"
+							>
+								<UICopyButton
+									size="sm"
+									label="Copiar el mensaje"
+									bind:value="message.text"
+								/>
+							</snippet>
+						</UIMessage>
+					</snippet>
+				</UIMessageList>
+			</snippet>
+			<snippet name="footer">
+				<UIComposer
+					attach
+					label="Mensaje para Ana"
+					bind:maxFiles="4"
+					on:send="send"
+				/>
+			</snippet>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="con-un-asistente-en-un-telefono"
+		description="Las respuestas no tienen burbuja. Mientras llega una, el botón de enviar la detiene. Aquí a 375 px."
+		title="Con un asistente, en un teléfono"
+	>
+		<div class="lab-bar lab-bar-phone">
+			<UICard
+				class="ui-card-rows"
+				divide
+				scroll
+				style="height: 36rem"
+			>
+				<snippet name="default">
+					<UIMessageList
+						label="Conversación con el asistente"
+						rowKey="id"
+						model:atEnd="assistantAtEnd"
+						bind:rowAuthor="({ role }) => role"
+						bind:rows="turns.value"
+					>
+						<snippet
+							name="row"
+							params="turn, continued"
+						>
+							<UIMessage
+								bind:author="turn.role === 'user' ? undefined : 'Asistente'"
+								bind:continued="continued"
+								bind:own="turn.role === 'user'"
+								bind:plain="turn.role === 'assistant'"
+								bind:typing="turn.typing"
+							>
+								<snippet name="default">{turn.text}</snippet>
+								<snippet
+									if="turn.role === 'assistant' && !turn.typing"
+									name="actions"
+								>
+									<UICopyButton
+										size="sm"
+										label="Copiar la respuesta"
+										bind:value="turn.text"
+									/>
+								</snippet>
+							</UIMessage>
+						</snippet>
+						<snippet name="empty">
+							<UIEmpty
+								description="Por ejemplo:"
+								title="¿Qué quieres saber?"
+							>
+								<UIButton
+									each:of="EXAMPLES"
+									each:as="example"
+									each:key="example"
+									class="ui-button-option"
+									on:click="() => ask(example)"
+								>
+									{example}
+								</UIButton>
+							</UIEmpty>
+						</snippet>
+					</UIMessageList>
+				</snippet>
+				<snippet name="footer">
+					<UIComposer
+						label="Tu pregunta"
+						placeholder="Pregunta algo sobre tus muebles"
+						sendLabel="Preguntar"
+						bind:busy="isAnswering.value"
+						on:send="askAssistant"
+						on:stop="stopAnswer"
+					/>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-panel-lateral"
+		description="La misma conversación de arriba. El panel le da la altura."
+		title="En un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="chat-drawer"
+			>
+				Abrir la conversación
+			</UIButton>
+		</div>
+		<UIDrawer
+			class="ui-card-rows"
+			id="chat-drawer"
+			title="Ana Rojas"
+		>
+			<snippet name="default">
+				<UIMessageList
+					label="Conversación con Ana Rojas en el panel"
+					rowKey="id"
+					bind:rowAuthor="({ from }) => from"
+					bind:rows="lines.value"
+					bind:rowTime="({ at }) => at"
+				>
+					<snippet
+						name="row"
+						params="message, continued"
+					>
+						<UIMessage
+							bind:author="message.from === 'me' ? undefined : 'Ana Rojas'"
+							bind:continued="continued"
+							bind:own="message.from === 'me'"
+							bind:status="message.status"
+							bind:time="message.at"
+							bind:typing="message.typing"
+							on:retry="() => deliver(message.id)"
+						>
+							{message.text}
+						</UIMessage>
+					</snippet>
+				</UIMessageList>
+			</snippet>
+			<snippet name="footer">
+				<UIComposer
+					label="Mensaje para Ana desde el panel"
+					on:send="send"
+				/>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="cargando-y-vacia"
+		description="Ocupa la misma altura esperando, sin mensajes y con ellos."
+		title="Cargando y vacía"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="loading.value"
+				on:click="() => load(short)"
+			>
+				Cargar la conversación
+			</UIButton>
+			<UIButton
+				bind:unavailable="loading.value"
+				on:click="() => load([])"
+			>
+				Que no haya nada
+			</UIButton>
+		</div>
+		<div class="lab-grid">
+			<UICard
+				class="ui-card-rows"
+				divide
+				scroll
+				style="height: 24rem"
+				title="Se prueba con los botones"
+				bind:headingLevel="3"
+			>
+				<UIMessageList
+					label="Conversación que se carga"
+					rowKey="id"
+					bind:loading="loading.value"
+					bind:rows="waiting.value"
+					bind:rowTime="({ at }) => at"
+				>
+					<snippet
+						name="row"
+						params="message"
+					>
+						<UIMessage
+							bind:own="message.from === 'me'"
+							bind:status="message.status"
+							bind:time="message.at"
+						>
+							{message.text}
+						</UIMessage>
+					</snippet>
+				</UIMessageList>
+			</UICard>
+			<UICard
+				class="ui-card-rows"
+				divide
+				scroll
+				style="height: 24rem"
+				title="Esperando"
+				bind:headingLevel="3"
+			>
+				<UIMessageList
+					label="Conversación que espera"
+					loading
+					rowKey="id"
+					bind:rows="none"
+				>
+					<snippet
+						name="row"
+						params="message"
+					>
+						<UIMessage>{message.text}</UIMessage>
+					</snippet>
+				</UIMessageList>
+			</UICard>
+			<UICard
+				class="ui-card-rows"
+				divide
+				scroll
+				style="height: 24rem"
+				title="Sin mensajes"
+				bind:headingLevel="3"
+			>
+				<UIMessageList
+					emptyText="Escribe el primer mensaje."
+					label="Conversación sin mensajes"
+					rowKey="id"
+					bind:rows="none"
+				>
+					<snippet
+						name="row"
+						params="message"
+					>
+						<UIMessage>{message.text}</UIMessage>
+					</snippet>
+				</UIMessageList>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				class="ui-card-rows"
+				divide
+				scroll
+				style="height: 22rem"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIMessageList
+					rowKey="id"
+					bind:label="`Conversación: ${surface.title}`"
+					bind:rowAuthor="({ from }) => from"
+					bind:rows="history.slice(-5)"
+					bind:rowTime="({ at }) => at"
+				>
+					<snippet
+						name="row"
+						params="message, continued"
+					>
+						<UIMessage
+							bind:author="message.from === 'me' ? undefined : 'Ana Rojas'"
+							bind:continued="continued"
+							bind:own="message.from === 'me'"
+							bind:status="message.status"
+							bind:time="message.at"
+						>
+							{message.text}
+						</UIMessage>
+					</snippet>
+				</UIMessageList>
+			</UICard>
+		</div>
+	</UISection>
+</template>

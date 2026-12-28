@@ -1,0 +1,106 @@
+/* What UICodeBlock and UIDiff share: the letter of code, its lines, their numbers and how they scroll. */
+@layer ui.components {
+	.ui-code {
+		--_gutter: 0px;
+
+		/* Positioned: what only a screen reader gets scrolls with it, and does not lengthen the page. */
+		position: relative;
+		border-radius: inherit;
+		padding-block: var(--_padding);
+		min-width: 0;
+		/* Its owner sets another with `--code-height`. */
+		max-height: var(--code-height, 32rem);
+		overflow: auto;
+		font-size: var(--text-md);
+		line-height: 1.5;
+		font-family: var(--font-mono);
+		tab-size: 2;
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+
+		&[data-numbers] {
+			--_gutter: calc((var(--_digits) + 2) * 1ch);
+		}
+
+		/* Colored by who uses it, without lines of its own. */
+		&:not(:has(.ui-code-line)) {
+			padding-inline: var(--_padding);
+		}
+	}
+
+	/* As wide as the longest line, so the background of each one reaches the end. */
+	.ui-code-lines {
+		display: block;
+		width: max-content;
+		min-width: 100%;
+		font-family: inherit;
+	}
+
+	.ui-code-line {
+		display: block;
+		position: relative;
+		counter-increment: code-line;
+		padding-inline: calc(var(--_padding) + var(--_gutter) + var(--_sign, 0px)) var(--_padding);
+		min-height: 1lh;
+		color: inherit;
+	}
+
+	.ui-code-text {
+		white-space: pre;
+	}
+
+	.ui-code[data-wrap] {
+		overflow-wrap: anywhere;
+
+		/* Only in a <pre> is every space of the code: in others, those of the template would show. */
+		&:where(pre) {
+			white-space: pre-wrap;
+		}
+
+		.ui-code-lines {
+			width: auto;
+		}
+
+		.ui-code-text {
+			white-space: pre-wrap;
+		}
+	}
+
+	/* Generated, with an empty alternative: they are neither copied nor read. */
+	.ui-code[data-numbers] .ui-code-line::before {
+		position: absolute;
+		inset-inline-start: var(--_padding);
+		width: calc(var(--_digits) * 1ch);
+		content: counter(code-line) / '';
+		color: var(--color-text-muted);
+		user-select: none;
+		text-align: end;
+	}
+
+	/* The line at its side is painted in the background, so it takes no room. */
+	mark.ui-code-line {
+		background: linear-gradient(var(--color-info) 0 0) left / 2px 100% no-repeat color-mix(in srgb, var(--color-info) 14%, transparent);
+	}
+
+	.ui-code-block > .ui-card-body {
+		position: relative;
+
+		/* Without a header, the button has its own column: it is over no line, however far it scrolls. */
+		&:has(> .ui-code-copy) {
+			padding-inline-end: calc(var(--size-control) + 0.5rem);
+
+			@media (scripting: none) {
+				padding-inline-end: 0;
+			}
+		}
+
+		/* Level with the first line. */
+		> .ui-code-copy {
+			position: absolute;
+			inset-block-start: calc(var(--_padding) + (var(--text-md) * 1.5 - var(--size-control)) / 2);
+			inset-inline-end: 0.5rem;
+		}
+	}
+}

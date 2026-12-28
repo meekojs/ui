@@ -1,0 +1,161 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISpinner' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const sizes = ['sm', 'md', 'lg'] as const
+
+	const variants: UIVariant[] = ['default', 'inverted']
+
+	const LOADING_TIME = 2000
+
+	const sales = [45, 60, 38, 72, 90, 100, 55].map((total, day) => ({ day, total }))
+
+	const loading = signal(false)
+
+	const reload = async () => {
+		loading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		loading.value = false
+	}
+</script>
+
+<template>
+	<UISection
+		id="tamanos"
+		description="El mismo anillo que un botón ocupado, para cuando no hay botón. El pequeño mide lo mismo que un icono, para ir junto a un texto."
+		title="Tamaños"
+	>
+		<div class="lab-row">
+			<UISpinner
+				each:of="sizes"
+				each:as="size"
+				each:key="size"
+				bind:size="size"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tarjeta-redonda"
+		description="Para que se note sobre la página. Es la que se abre en un modal cuando llegan sus datos."
+		title="En una tarjeta redonda"
+	>
+		<div class="lab-row">
+			<UICard
+				each:of="variants"
+				each:as="variant"
+				each:key="variant"
+				class="ui-spinner-card"
+				border="all"
+				bind:variant="variant"
+			>
+				<UISpinner />
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="al-cambiarlo-por-el-contenido"
+		description="Nada se mueve si el sitio ya mide lo que va a medir. Pulsa el botón y míralo."
+		title="Al cambiarlo por el contenido"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:loading="loading.value"
+				on:click="reload"
+			>
+				<UIIcon name="lucide:refresh-cw" />
+				Cargar los tres
+			</UIButton>
+			<span
+				class="ui-visually-hidden"
+				role="status"
+			>
+				{loading.value ? 'Cargando…' : ''}
+			</span>
+		</div>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				description="El pequeño mide lo mismo que él."
+				title="En lugar de un icono"
+				bind:headingLevel="3"
+			>
+				<div class="lab-row">
+					<UIBadge if="loading.value">
+						<UISpinner
+							aria-hidden="true"
+							size="sm"
+						/>
+						Copia
+					</UIBadge>
+					<UIBadge
+						else
+						status="success"
+					>
+						<UIIcon name="lucide:circle-check" />
+						Copia
+					</UIBadge>
+				</div>
+			</UICard>
+			<UICard
+				border="all"
+				description="En el centro de un sitio con su alto."
+				title="En lugar de un gráfico"
+				bind:headingLevel="3"
+			>
+				<div class="lab-chart">
+					<UISpinner
+						if="loading.value"
+						aria-hidden="true"
+					/>
+					<svg
+						else
+						role="img"
+						aria-label="Ventas de la semana, de lunes a domingo"
+						preserveAspectRatio="none"
+						viewBox="0 0 7 100"
+					>
+						<rect
+							each:of="sales"
+							each:as="sale"
+							each:key="sale.day"
+							width="0.7"
+							bind:height="sale.total"
+							bind:x="sale.day"
+							bind:y="100 - sale.total"
+						/>
+					</svg>
+				</div>
+			</UICard>
+			<UICard
+				border="all"
+				description="Se queda lo que había, con el anillo alrededor."
+				title="Al actualizar"
+				bind:aria-busy="loading.value ? 'true' : undefined"
+				bind:headingLevel="3"
+			>
+				<p>128 pedidos esta semana, 12 más que la anterior.</p>
+			</UICard>
+		</div>
+		<p>Si lo que llega son textos o filas, usa UISkeleton, que ocupa su sitio. Un anillo suelto en su lugar sí que daría un salto.</p>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-chart {
+		display: grid;
+		place-items: center;
+		height: 7rem;
+
+		> svg {
+			fill: var(--color-text-muted);
+			width: 100%;
+			height: 100%;
+		}
+	}
+</style>

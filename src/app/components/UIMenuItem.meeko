@@ -1,0 +1,45 @@
+<script lang="ts">
+	import type { StaticRouteId } from '@meekojs/meeko/framework'
+
+	import type { __MeekoPropsOnly as UIButtonProps } from './UIButton.meeko'
+
+	import * as UIButton from './UIButton.meeko'
+	// An option of UIMenu: a button or, with `to`, a link. The menu closes when it is chosen.
+	const { disabled, to, ...rest } = defineProps<Omit<UIButtonProps, 'border' | 'class' | 'label' | 'loading' | 'rounded' | 'variant'> & { to?: StaticRouteId }>()
+
+	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+
+	const follow = (event: MouseEvent) => {
+		if (disabled) event.preventDefault()
+		else emit('click', event)
+	}
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<MeekoLink
+		if="to"
+		class="ui-button ui-button-row ui-button-option"
+		data-border="none"
+		data-variant="ghost"
+		role="menuitem"
+		bind:aria-disabled="disabled ? 'true' : undefined"
+		bind:to="to"
+		on:click="follow"
+	>
+		<render snippet="snippets.default" />
+	</MeekoLink>
+	<UIButton
+		else
+		class="ui-button-row ui-button-option"
+		border="none"
+		role="menuitem"
+		variant="ghost"
+		bind:disabled="disabled"
+		bind="rest"
+		on:click="(event) => emit('click', event)"
+	>
+		<snippet name="default"><render snippet="snippets.default" /></snippet>
+	</UIButton>
+</template>

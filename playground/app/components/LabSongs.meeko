@@ -1,0 +1,58 @@
+<script lang="ts">
+	// A list ordered by hand with useReorder. Its page cannot have it: a `ref:` does not go inside another component.
+	const songs = signal<string[]>(['La primera luz', 'Calle sin nombre', 'Un domingo largo', 'Mar de fondo'])
+
+	const list = useElementRef('list')
+
+	const order = useReorder(() => list.value, {
+		first: () => 'Abre el disco',
+		items: () => songs.value,
+		nameOf: (song) => song,
+		onReorder: (next) => (songs.value = next),
+	})
+</script>
+
+<template>
+	<ol
+		ref:list
+		aria-label="Canciones"
+		class="lab-rows"
+		data-border="all"
+		data-divide="y"
+		role="list"
+		on:keydown="order.keydown"
+		on:pointerdown="order.press"
+	>
+		<li
+			each:of="songs.value"
+			each:as="song"
+			each:index="place"
+			each:key="song"
+		>
+			<UIReorderGrip
+				first="Abre el disco"
+				bind:count="songs.value.length"
+				bind:name="song"
+				bind:place="place"
+				on:move="(to) => order.move(place, to)"
+			/>
+			<p>{place + 1}. {song}</p>
+			<UIBadge if="place === 0">Abre el disco</UIBadge>
+			<UIButton
+				else
+				border="none"
+				variant="ghost"
+				bind:label="`Poner ${song} la primera`"
+				on:click="() => order.move(place, 0)"
+			>
+				<UIIcon name="lucide:arrow-up-to-line" />
+			</UIButton>
+		</li>
+	</ol>
+	<p
+		class="ui-visually-hidden"
+		role="status"
+	>
+		{order.news.value}
+	</p>
+</template>

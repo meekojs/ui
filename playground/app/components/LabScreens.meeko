@@ -1,0 +1,41 @@
+<script lang="ts">
+	// A group of screens to copy: what they share, such as their layout, with what there is to know before, and each one with its code.
+	const { files, screens } = defineProps<{
+		files: readonly { code: string; file: string }[]
+		screens: readonly { code: string; description: string; file: string; src: string; title: string }[]
+	}>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<UISection
+		id="como-se-usan"
+		title="Cómo se usan"
+	>
+		<render snippet="snippets.default" />
+		<UICodeBlock
+			each:of="files"
+			each:as="file"
+			each:key="file.file"
+			bind:code="file.code"
+			bind:title="file.file"
+		/>
+	</UISection>
+
+	<UISection
+		each:of="screens"
+		each:as="screen"
+		each:key="screen.src"
+		bind:id="screen.src.slice('/demo/'.length).replaceAll('/', '-')"
+		bind:description="screen.description"
+		bind:title="screen.title"
+	>
+		<LabScreen
+			bind:code="screen.code"
+			bind:file="screen.file"
+			bind:src="screen.src"
+			bind:title="screen.title"
+		/>
+	</UISection>
+</template>

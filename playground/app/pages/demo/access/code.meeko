@@ -1,0 +1,64 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Confirma tu correo' }
+</script>
+
+<script lang="ts">
+	import { parseCode } from '@meekojs/ui/runtime'
+	const RIGHT_CODE = '123456'
+
+	const email = useState('access-email', () => '')
+
+	const { add } = useToast()
+
+	const form = useForm({
+		errorMessage: () => 'No se ha podido comprobar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { code: '' },
+		onSuccess: () => navigate('/demo/access/setup'),
+		schema: labSchema({ code: labText((code) => parseCode(code).length < 6 && 'Escribe las seis cifras.') }),
+		submit: async ({ code }) => {
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+			if (code !== RIGHT_CODE) throw new ClientError('WRONG_CODE', 400, undefined, [{ message: 'Ese código no es. Míralo otra vez, o pide otro.', path: 'code' }])
+		},
+	})
+</script>
+
+<template>
+	<UIForm
+		title="Confirma tu correo"
+		bind:description="`Hemos enviado seis cifras a ${email.value || 'tu correo'}. En este ejemplo son ${RIGHT_CODE}.`"
+		bind:form="form"
+		bind:headingLevel="1"
+	>
+		<snippet name="default">
+			<UIInputOTP
+				autoSubmit
+				label="Código"
+				bind:field="form.field('code')"
+				bind:groupSize="3"
+			/>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				type="submit"
+				variant="inverted"
+				bind:loading="form.pending.value"
+			>
+				Continuar
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				on:click="() => add({ status: 'success', title: 'Te hemos enviado otro código' })"
+			>
+				Enviar otro código
+			</UIButton>
+		</snippet>
+	</UIForm>
+	<p>
+		¿No es tu correo?
+		<MeekoLink to="/demo/access/register">Cámbialo</MeekoLink>
+	</p>
+</template>

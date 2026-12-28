@@ -1,0 +1,55 @@
+/* Registered as an angle, or the browser could not animate it. */
+@property --_loading-angle {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+@keyframes ui-loading-turn {
+	to {
+		--_loading-angle: 360deg;
+	}
+}
+
+@keyframes ui-loading-pulse {
+	50% {
+		opacity: 0.4;
+	}
+}
+
+/* A ring that turns around what is busy. It is outside of the border, so nothing changes its size. */
+@layer ui.utilities {
+	:where([aria-busy='true'], .ui-spinner) {
+		--_ring: var(--ring-width, 2px);
+
+		position: relative;
+		cursor: progress;
+
+		&::before {
+			position: absolute;
+
+			/* Everything but the content box: only the ring is left. */
+			mask:
+				linear-gradient(#000 0 0) content-box exclude,
+				linear-gradient(#000 0 0);
+			animation: ui-loading-turn 1.6s linear infinite;
+			inset: calc(-1 * (var(--_ring) + var(--_border-width, 0px)));
+			border-radius: calc(var(--_radius, 0px) + var(--_ring));
+			background: conic-gradient(from var(--_loading-angle), var(--gradient-loading));
+			padding: var(--_ring);
+			pointer-events: none;
+			content: '';
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: ui-loading-pulse 2s ease-in-out infinite;
+			}
+		}
+	}
+
+	/* What scrolls would cut it: there it is inside. */
+	:where([data-scroll][aria-busy='true'], [data-scroll] > .ui-card-body > [aria-busy='true']:only-child)::before {
+		z-index: 2;
+		inset: 0;
+		border-radius: inherit;
+	}
+}

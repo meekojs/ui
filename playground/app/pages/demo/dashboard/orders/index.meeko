@@ -1,0 +1,141 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Pedidos' }
+
+	export const orders = sampleOrders.map(({ id, client, date, lines, state }) => ({ id, client: client.name, date, state, total: orderTotal({ lines }) }))
+</script>
+
+<script lang="ts">
+	import type { UITableColumn } from '@meekojs/ui/runtime'
+
+	import { daysOf, formatDate, isDateValue, matchesText } from '@meekojs/ui/runtime'
+	const dateShortcuts = useDateShortcuts()
+
+	const columns: UITableColumn<(typeof orders)[number]>[] = [
+		{ key: 'id', label: 'Pedido', sortable: true, width: '7rem' },
+		{ key: 'client', label: 'Cliente', sortable: true, width: '10rem' },
+		{ format: (date) => formatDate(date), key: 'date', label: 'Fecha', sortable: true, width: '8rem' },
+		{ key: 'state', label: 'Estado', width: '9rem' },
+		{ format: (total) => formatMoney(total), key: 'total', label: 'Total', numeric: true, sortable: true, width: '8rem' },
+	]
+
+	const states = [{ label: 'Todos los estados', value: '' }, ...Object.entries(orderStates).map(([value, { label }]) => ({ label, value }))]
+
+	const { clear, filters, isFiltered, page } = useSearchFilters('dates', 'state', 'text')
+
+	const shown = computed(() => {
+		const [dates, state, text] = [filters.dates.value, filters.state.value, filters.text.value]
+		// Half written, it does not leave anything out yet.
+		const [from = '', to = '9999'] = isDateValue(dates, 'range') ? daysOf(dates) : []
+		return orders.filter((order) => matchesText(`${order.id} ${order.client}`, text) && (!state || order.state === state) && from <= order.date && order.date <= to)
+	})
+</script>
+
+<template>
+	<UIPage width="full">
+		<UIPageHeader title="Pedidos">
+			<snippet name="actions">
+				<UIButton
+					variant="inverted"
+					bind:href="href('/demo/dashboard/orders/new')"
+				>
+					Nuevo pedido
+				</UIButton>
+			</snippet>
+		</UIPageHeader>
+		<div class="orders">
+			<div class="filters">
+				<UISearchInput
+					hideLabel
+					label="Buscar un pedido"
+					placeholder="Número o cliente"
+					model="filters.text"
+				/>
+				<UISelect
+					hideLabel
+					label="Estado"
+					model="filters.state"
+					bind:options="states"
+				/>
+				<UIDateInput
+					hideLabel
+					label="Fechas"
+					mode="range"
+					model="filters.dates"
+					bind:shortcuts="dateShortcuts"
+				/>
+				<!-- It is always there, so nothing moves and it does not take the focus with it. -->
+				<div>
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:unavailable="!isFiltered.value"
+						on:click="clear"
+					>
+						Quitar los filtros
+					</UIButton>
+				</div>
+			</div>
+			<UITable
+				label="Pedidos"
+				rowKey="id"
+				model:page="page"
+				bind:columns="columns"
+				bind:pageSize="10"
+				bind:rows="shown.value"
+			>
+				<snippet
+					name="cell-id"
+					params="order"
+				>
+					<a bind:href="href('/demo/dashboard/orders/[id]', { params: { id: order.id } })">{order.id}</a>
+				</snippet>
+				<snippet
+					name="cell-state"
+					params="order"
+				>
+					<UIBadge
+						truncate
+						bind:status="orderStates[order.state].status"
+					>
+						{orderStates[order.state].label}
+					</UIBadge>
+				</snippet>
+				<snippet name="empty">
+					<UIEmpty
+						if="orders.length > 0"
+						description="Prueba con otras palabras o fechas, o quita los filtros."
+						title="Ningún pedido coincide"
+					/>
+					<UIEmpty
+						else
+						description="Aparecerán aquí en cuanto entre el primero."
+						title="Todavía no hay pedidos"
+					/>
+				</snippet>
+			</UITable>
+		</div>
+	</UIPage>
+</template>
+
+<style scoped>
+	.orders,
+	.filters {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+	}
+
+	.filters {
+		gap: 0.5rem;
+
+		@media (width >= 40rem) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		@media (width >= 75rem) {
+			grid-template-columns: minmax(0, 1fr) 12rem 17rem auto;
+		}
+	}
+</style>

@@ -1,0 +1,266 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIModal' }
+</script>
+
+<script lang="ts">
+	const loadSummary = async () => {
+		await new Promise((resolve) => setTimeout(resolve, 1500))
+		return { open: 12, total: 128 }
+	}
+
+	const rows = Array.from({ length: 24 }, (_, index) => index + 1)
+
+	const sizes = [
+		{ label: 'Pequeño', text: 'Para una pregunta, o para lo que se abre encima de otro.', value: 'sm' },
+		{ label: 'Normal', text: 'El que sale sin decir nada: un formulario de una columna.', value: 'md' },
+		{ label: 'Grande', text: 'Para una tabla, una vista previa o dos columnas de datos.', value: 'lg' },
+	] as const
+
+	const open = signal(false)
+
+	const saving = signal(false)
+
+	const isProjectOpen = signal(false)
+
+	const isAsking = signal(false)
+
+	const save = () => {
+		saving.value = true
+		setTimeout(() => {
+			saving.value = false
+			open.value = false
+		}, 2000)
+	}
+</script>
+
+<template>
+	<UISection
+		id="sin-codigo"
+		description="Un botón lo abre por su id y otro lo cierra. Funciona incluso antes de que cargue el JavaScript."
+		title="Sin código"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="archive"
+			>
+				Archivar
+			</UIButton>
+		</div>
+		<UIModal
+			id="archive"
+			title="¿Archivar el diagnóstico?"
+			description="Deja de salir en la lista, pero no se borra."
+		>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					command="close"
+					commandfor="archive"
+				>
+					Archivar
+				</UIButton>
+				<UIButton
+					command="close"
+					commandfor="archive"
+				>
+					Cancelar
+				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="con-una-senal-y-ocupado"
+		description="Se cierra solo al terminar de guardar. Mientras tanto, con busy, no lo cierran ni Escape, ni la equis, ni pulsar fuera."
+		title="Con una señal, y ocupado"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => (open.value = true)">Publicar</UIButton>
+		</div>
+		<UIModal
+			title="Publicar los cambios"
+			description="Tardará un par de segundos."
+			model="open"
+			bind:busy="saving.value"
+		>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					bind:loading="saving.value"
+					on:click="save"
+				>
+					Publicar
+				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="tamanos"
+		description="Pequeño para una pregunta, normal para un formulario y grande para una tabla o dos columnas. En un móvil los tres ocupan el ancho que hay."
+		title="Tamaños"
+	>
+		<div class="lab-row">
+			<UIButton
+				each:of="sizes"
+				each:as="size"
+				each:key="size.value"
+				command="show-modal"
+				bind:commandfor="`modal-${size.value}`"
+			>
+				{size.label}
+			</UIButton>
+		</div>
+		<UIModal
+			each:of="sizes"
+			each:as="size"
+			each:key="size.value"
+			bind:id="`modal-${size.value}`"
+			bind:size="size.value"
+			bind:title="size.label"
+		>
+			<snippet name="default">
+				<p>{size.text}</p>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="con-datos-que-tardan"
+		description="La página se bloquea al pulsar, y el círculo de carga se abre en el modal cuando ya los tiene."
+		title="Con datos que tardan"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="summary"
+			>
+				Ver el resumen
+			</UIButton>
+		</div>
+		<UIModal
+			id="summary"
+			title="Resumen del mes"
+			bind:load="loadSummary"
+		>
+			<snippet
+				name="default"
+				params="summary"
+			>
+				<p>{summary.total} diagnósticos, {summary.open} sin contactar.</p>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="con-las-props-de-la-tarjeta"
+		description="El contenido largo se desplaza; la cabecera y el pie se quedan."
+		title="Con las props de la tarjeta"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="long"
+			>
+				Ver 24 diagnósticos
+			</UIButton>
+		</div>
+		<UIModal
+			id="long"
+			size="lg"
+			title="Diagnósticos"
+			divide
+		>
+			<snippet name="default">
+				<p
+					each:of="rows"
+					each:as="row"
+					each:key="row"
+				>
+					Diagnóstico {row}
+				</p>
+			</snippet>
+			<snippet name="footer">24 en total</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="uno-sobre-otro-y-con-otra-variante"
+		description="Escape cierra primero el de arriba."
+		title="Uno sobre otro, y con otra variante"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="first"
+			>
+				Abrir el primero
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="inverted"
+			>
+				Abrir el invertido
+			</UIButton>
+			<UIButton on:click="() => (isProjectOpen.value = true)">Abrir el que cierra los dos</UIButton>
+		</div>
+		<UIModal
+			id="first"
+			title="El primero"
+		>
+			<snippet name="default">
+				<p>Sigue abierto debajo.</p>
+				<UIModal
+					id="second"
+					size="sm"
+					title="El segundo"
+					description="Al cerrarlo, vuelves al primero."
+				/>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					command="show-modal"
+					commandfor="second"
+				>
+					Abrir el segundo
+				</UIButton>
+			</snippet>
+		</UIModal>
+		<UIModal
+			title="Tienda"
+			description="Archivarla cierra los dos a la vez."
+			model="isProjectOpen"
+		>
+			<snippet name="default">
+				<p>12 diagnósticos sin contactar.</p>
+				<UIModal
+					size="sm"
+					title="¿Archivar el proyecto?"
+					model="isAsking"
+				>
+					<snippet name="footer">
+						<UIButton
+							variant="inverted"
+							on:click="() => (isProjectOpen.value = false)"
+						>
+							Archivar
+						</UIButton>
+						<UIButton on:click="() => (isAsking.value = false)">Cancelar</UIButton>
+					</snippet>
+				</UIModal>
+			</snippet>
+			<snippet name="footer">
+				<UIButton on:click="() => (isAsking.value = true)">Archivar…</UIButton>
+			</snippet>
+		</UIModal>
+		<UIModal
+			id="inverted"
+			title="Invertido"
+			description="Acepta las variantes de la tarjeta."
+			variant="inverted"
+		/>
+	</UISection>
+</template>

@@ -1,0 +1,162 @@
+<script lang="ts">
+	import { onMounted, signal } from '@meekojs/meeko'
+
+	import { useKeydown } from '../../composables/useKeydown'
+	import { usePopoverPlace } from '../../composables/usePopoverPlace'
+	import * as UICard from '../UICard.meeko'
+	// One for the whole page, in UIApp: it takes the name that each button with only an icon already has, and what
+	// others say in `data-tooltip`, or cannot show whole. A finger has nothing to point with: on a phone, an icon has to be clear by itself.
+
+	/** What has something to say. The box of a select can also have a name, but it already shows a text. */
+	const TARGET = '[data-tooltip], [data-truncate], .ui-button[aria-label]:not([role="combobox"])'
+
+	/** The pointer has to stop on the button: crossing a toolbar shows nothing. */
+	const SHOW_DELAY = 500
+
+	/** Going from one button to the next one does not wait again, not even over the space between them. */
+	const WARM_TIME = 300
+
+	/** How far from the text the pointer still keeps it open: the space that there is to the button. */
+	const REACH = 8
+
+	const tooltip = useElementRef('tooltip')
+
+	const text = signal('')
+
+	/** Over it, or beside what is in a column, where it would cover the one above. */
+	const side = signal<'right' | 'top'>('top')
+
+	/** The one it is next to, while it is open. */
+	let shown: HTMLElement | undefined
+
+	usePopoverPlace(
+		tooltip,
+		() => shown,
+		() => ({ align: 'center', side: side.value }),
+	)
+
+	let hovered: HTMLElement | undefined
+
+	/** Opened with the keyboard, it stays until the focus leaves, wherever the pointer is. */
+	let isFocused = false
+
+	let pressedKey = ''
+
+	let hiddenAt = -Infinity
+
+	let timer: ReturnType<typeof setTimeout> | undefined
+
+	/** A text in one line that fits has nothing else to show. */
+	const isWhole = ({ clientWidth, dataset, scrollWidth }: HTMLElement) => dataset.truncate !== undefined && scrollWidth <= clientWidth
+
+	const targetOf = (event: Event) => {
+		const target = event.target instanceof Element ? event.target.closest<HTMLElement>(TARGET) : undefined
+		return target && !isWhole(target) ? target : undefined
+	}
+
+	const hide = () => {
+		clearTimeout(timer)
+		if (!shown) return
+		tooltip.value?.hidePopover()
+		shown = undefined
+		hiddenAt = performance.now()
+	}
+
+	const show = (target: HTMLElement, fromFocus: boolean) => {
+		hide()
+		// While it waited, the button may have gone.
+		if (!target.checkVisibility()) return
+		text.value = target.dataset.tooltip ?? target.ariaLabel ?? target.textContent.trim()
+		side.value = target.dataset.tooltipSide === 'right' ? 'right' : 'top'
+		tooltip.value?.showPopover({ source: target })
+		shown = target
+		isFocused = fromFocus
+	}
+
+	// By its place and not by its events: over an open modal, what is outside of it does not get the pointer.
+	const isOverText = ({ clientX, clientY }: PointerEvent) => {
+		const box = tooltip.value?.getBoundingClientRect()
+		if (!box) return false
+		return clientX >= box.left - REACH && clientX <= box.right + REACH && clientY >= box.top - REACH && clientY <= box.bottom + REACH
+	}
+
+	const hideIfLeft = (event: PointerEvent) => {
+		if (shown && !isFocused && hovered !== shown && !isOverText(event)) hide()
+	}
+
+	// It also runs with the pointer still, when the page scrolls or a menu closes under it: it can hide, but not show.
+	const enter = (event: PointerEvent) => {
+		if (targetOf(event) === hovered) return
+		hovered = undefined
+		clearTimeout(timer)
+		hideIfLeft(event)
+	}
+
+	const move = (event: PointerEvent) => {
+		const target = event.pointerType === 'touch' ? undefined : targetOf(event)
+		if (target && target !== hovered && target !== shown) {
+			if (shown || performance.now() - hiddenAt < WARM_TIME) show(target, false)
+			else timer = setTimeout(() => show(target, false), SHOW_DELAY)
+		}
+		hovered = target
+		hideIfLeft(event)
+	}
+
+	const leavePage = (event: PointerEvent) => {
+		if (event.relatedTarget) return
+		hovered = undefined
+		if (!isFocused) hide()
+		clearTimeout(timer)
+	}
+
+	// Only with Tab: a dialog that opens or closes also moves the focus, and nobody asked for the name of that button.
+	const focus = (event: FocusEvent) => {
+		const target = targetOf(event)
+		if (pressedKey === 'Tab' && target?.matches(':focus-visible, label:has(> :focus-visible)')) show(target, true)
+	}
+
+	const blur = (event: FocusEvent) => {
+		if (shown?.contains(event.target as Node)) hide()
+	}
+
+	// Escape closes the text first, and with the next one the dialog where it is.
+	const closeWithKey = useKeydown([{ handler: hide, keys: (event) => event.key === 'Escape' && shown !== undefined }])
+
+	const press = (event: KeyboardEvent) => {
+		pressedKey = event.key
+		closeWithKey(event)
+	}
+
+	onMounted(() => {
+		const controller = new AbortController()
+		const options = { capture: true, signal: controller.signal }
+		document.addEventListener('pointerover', enter, options)
+		document.addEventListener('pointermove', move, options)
+		document.addEventListener('pointerout', leavePage, options)
+		document.addEventListener('pointerdown', hide, options)
+		document.addEventListener('click', hide, options)
+		document.addEventListener('focusin', focus, options)
+		document.addEventListener('focusout', blur, options)
+		document.addEventListener('keydown', press, options)
+		return () => {
+			controller.abort()
+			clearTimeout(timer)
+		}
+	})
+</script>
+
+<template>
+	<div
+		ref:tooltip
+		popover="manual"
+		role="tooltip"
+		bind:class="['ui-overlay ui-popover ui-popover-center', side.value === 'right' ? 'ui-popover-right' : 'ui-popover-top']"
+	>
+		<UICard
+			border="all"
+			class="ui-popover-card ui-tooltip-card"
+		>
+			<snippet name="default">{text.value}</snippet>
+		</UICard>
+	</div>
+</template>

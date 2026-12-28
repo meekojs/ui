@@ -1,0 +1,110 @@
+<script lang="ts">
+	import { onCleanup, signal } from '@meekojs/meeko'
+
+	import type { __MeekoPropsOnly as UIButtonProps } from './UIButton.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// It copies a text and says it in its own icon, so nothing moves. Without a text it is only the icon, with its name in
+	// the tooltip. The browser only lets a page copy over HTTPS or in localhost.
+	const { messages } = useUIMessages()
+
+	const {
+		border,
+		class: ownClass,
+		href,
+		label,
+		value,
+		variant,
+		...rest
+	} = defineProps<
+		Omit<UIButtonProps, 'class' | 'download' | 'href' | 'label' | 'loading' | 'rel' | 'target' | 'type' | 'value'> & {
+			class?: string
+			/** Where it goes when it is a link too, which copies its own address: it can be opened in another tab, and works without JavaScript. */
+			href?: string
+			/** Its name when it only shows the icon. With several in sight, say what each one copies. */
+			label?: string
+			/** What it copies, or how to get it when it is pressed. */
+			value: (() => string) | string
+		}
+	>()
+
+	const emit = defineEmits<{ copy: [value: string] }>()
+
+	const snippets = defineSnippets<{
+		/** Its text. */
+		default?: []
+		/** In place of that of copying. */
+		icon?: []
+	}>()
+
+	/** How long the result is in sight. */
+	const RESULT_TIME = 2000
+
+	const result = signal<'danger' | 'success' | undefined>(undefined)
+
+	let timer: ReturnType<typeof setTimeout> | undefined
+
+	const copy = async (event: MouseEvent) => {
+		if (href !== undefined) {
+			// With a key it is a link as any other.
+			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+			event.preventDefault()
+		}
+		const copied = typeof value === 'function' ? value() : value
+		clearTimeout(timer)
+		try {
+			await navigator.clipboard.writeText(copied)
+			result.value = 'success'
+			emit('copy', copied)
+		} catch {
+			result.value = 'danger'
+		}
+		clearTimeout(timer)
+		timer = setTimeout(() => (result.value = undefined), RESULT_TIME)
+	}
+
+	onCleanup(() => clearTimeout(timer))
+</script>
+
+<template>
+	<UIButton
+		bind:class="['ui-copy-button', ownClass].filter(Boolean).join(' ')"
+		bind:border="border ?? (snippets.default ? 'all' : 'none')"
+		bind:data-status="result.value"
+		bind:href="href"
+		bind:label="snippets.default ? undefined : (label ?? messages.copyButton.label)"
+		bind:variant="variant ?? (snippets.default ? 'default' : 'ghost')"
+		bind="rest"
+		on:click="copy"
+	>
+		<Icon
+			if="result.value === 'success'"
+			name="lucide:check"
+		/>
+		<Icon
+			else-if="result.value === 'danger'"
+			name="lucide:circle-alert"
+		/>
+		<render
+			else-if="snippets.icon"
+			snippet="snippets.icon"
+		/>
+		<Icon
+			else
+			name="lucide:copy"
+		/>
+		<render
+			if="snippets.default"
+			snippet="snippets.default"
+		/>
+	</UIButton>
+	<!-- Beside it: what is inside a button is only its name. -->
+	<span
+		class="ui-visually-hidden"
+		role="status"
+	>
+		{result.value === 'success' ? messages.copyButton.copied : result.value === 'danger' ? messages.copyButton.failed : ''}
+	</span>
+</template>

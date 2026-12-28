@@ -1,0 +1,214 @@
+<script
+	lang="ts"
+	generic="T extends UIFile = File"
+>
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed, effect, onMounted, signal } from '@meekojs/meeko'
+
+	import type { UIControlAttributes, UIDataBorder, UIFile, UIFileState, UIVariant } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { dragsFiles, useKeepPageOnDrop } from '../composables/useFileDrop'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { addFiles } from '../utils/files'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIField from './UIField.meeko'
+	import * as UIFileList from './UIFileList.meeko'
+	// The input of the browser, as big as the place where files are dropped: choosing, dropping, the keyboard and sending the
+	// form without JavaScript are its own. Any attribute of <input> works as is: `capture`, `required`…
+	const texts = useUIMessages()
+
+	const { fill, messages } = texts
+
+	const {
+		id,
+		accept,
+		border = 'all',
+		class: ownClass,
+		compact = false,
+		description,
+		error,
+		field,
+		first,
+		hideLabel,
+		label,
+		max,
+		maxSize,
+		multiple = false,
+		name,
+		reorderable = false,
+		stateOf,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'input'>, 'accept' | 'checked' | 'max' | 'multiple' | 'type' | 'value' | keyof UIControlAttributes | keyof UIFieldProps> &
+			Omit<UIFieldProps, 'field' | 'group'> & {
+				/**
+				 * Types and extensions: `image/*,.pdf`. It also looks at what is dropped, but the server has to check it again. Better
+				 * an extension than a type: each system has its own, such as Windows for a `.csv`.
+				 */
+				accept?: string
+				border?: UIDataBorder
+				/** As tall as any other field. */
+				compact?: boolean
+				/**
+				 * A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. Among them there can be
+				 * some that are already in the server, with their `url`.
+				 */
+				field?: FormField<readonly (File | T)[]>
+				/** With `reorderable`, what the first one is, such as `Portada`. */
+				first?: string
+				/** With `multiple`, how many at most. */
+				max?: number
+				/** In bytes, of each one. */
+				maxSize?: number
+				/** Several files: what is chosen is added to what there was. Without it, it takes its place. */
+				multiple?: boolean
+				/** With `multiple`, their order matters, and can be changed. */
+				reorderable?: boolean
+				/** How each file is on its way to the server. */
+				stateOf?: (file: File | T) => UIFileState | undefined
+				variant?: UIVariant
+			}
+	>()
+
+	const emit = defineEmits<{
+		/** It is no longer in the value, taken away or changed for another: the time to stop sending it. */
+		remove: [file: File | T]
+		retry: [file: File | T]
+	}>()
+
+	const model = defineModel<readonly (File | T)[]>({ default: [] })
+
+	const value = useFieldValue(() => field, model)
+
+	const root = useElementRef('root')
+
+	const input = () => root.value?.find() as HTMLInputElement | null | undefined
+
+	const focus = () => root.value?.focus()
+
+	/** What was left out the last time, and why. It goes away once something changes. */
+	const rejection = signal<undefined | { files: readonly (File | T)[]; message: string }>(undefined)
+
+	const rejected = computed(() => (rejection.value?.files === value.value ? rejection.value.message : undefined))
+
+	/** Only for a screen reader: the list is out of the field. */
+	const news = signal('')
+
+	/** What the browser would send is what is new in the list, also after taking one away or emptying the form. */
+	const sync = () => {
+		const element = input()
+		if (!element) return
+		const transfer = new DataTransfer()
+		for (const file of value.value) if (file instanceof File) transfer.items.add(file)
+		element.files = transfer.files
+	}
+
+	const choose = () => {
+		const chosen = [...(input()?.files ?? [])]
+		// Some browsers empty it when nobody chooses anything.
+		if (chosen.length > 0) {
+			const rules = { accept, max: multiple ? max : 1, maxSize }
+			const { files, message } = addFiles(multiple ? value.value : [], chosen, rules, texts)
+			const before = value.value
+			if (files.length > 0) value.value = files
+			for (const file of before) if (!value.value.includes(file)) emit('remove', file)
+			rejection.value = message ? { files: value.value, message } : undefined
+			news.value = [message, value.value.map((file) => file.name).join(', ')].filter(Boolean).join(' ')
+		}
+		sync()
+	}
+
+	const remove = (file: File | T) => {
+		value.value = value.value.filter((other) => other !== file)
+		news.value = fill(messages.fileInput.removed, { name: file.name })
+		emit('remove', file)
+		// With more, the list keeps the focus.
+		if (value.value.length === 0) focus()
+	}
+
+	const isDragged = signal(false)
+
+	useKeepPageOnDrop()
+
+	onMounted(() => {
+		// Chosen before the JavaScript was there.
+		if (input()?.files?.length && !value.value.some((file) => file instanceof File)) choose()
+	})
+
+	onMounted(() => effect(sync))
+
+	defineExpose({ focus })
+</script>
+
+<template>
+	<div bind:class="['ui-file-input', ownClass]">
+		<UIField
+			ref:root
+			bind:id="id"
+			bind:description="description"
+			bind:error="error ?? rejected.value"
+			bind:field="field"
+			bind:hideLabel="hideLabel"
+			bind:label="label"
+			bind:name="name"
+		>
+			<snippet
+				name="default"
+				params="control"
+			>
+				<div class="ui-input-box">
+					<input
+						type="file"
+						bind:class="['ui-input', 'ui-file-zone', compact && 'ui-file-zone-compact']"
+						bind:accept="accept"
+						bind:data-border="border"
+						bind:data-dragged="isDragged.value ? '' : undefined"
+						bind:data-variant="variant"
+						bind:multiple="multiple"
+						bind="{ ...rest, ...control }"
+						on:change="choose"
+						on:dragenter="(event) => (isDragged.value = dragsFiles(event))"
+						on:dragleave="() => (isDragged.value = false)"
+						on:drop="() => (isDragged.value = false)"
+					/>
+					<!-- The browser already says it to a screen reader, with its own words. -->
+					<div
+						aria-hidden="true"
+						class="ui-file-prompt"
+					>
+						<Icon name="lucide:upload" />
+						<span>
+							<span class="ui-file-prompt-action">
+								{multiple ? messages.fileInput.chooseSeveral : value.value.length > 0 ? messages.fileInput.change : messages.fileInput.choose}
+							</span>
+							<span class="ui-file-prompt-drop">{multiple ? messages.fileInput.dropSeveral : messages.fileInput.drop}</span>
+						</span>
+					</div>
+				</div>
+			</snippet>
+		</UIField>
+		<p
+			class="ui-visually-hidden"
+			role="status"
+		>
+			{news.value}
+		</p>
+		<UIFileList
+			if="value.value.length > 0"
+			bind:removable="!rest.disabled"
+			bind:files="value.value"
+			bind:first="first"
+			bind:label="fill(messages.fileInput.list, { label })"
+			bind:reorderable="reorderable"
+			bind:stateOf="stateOf"
+			on:remove="remove"
+			on:retry="(file) => emit('retry', file)"
+			on:reorder="(files) => (value.value = files)"
+		/>
+	</div>
+</template>

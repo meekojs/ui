@@ -1,0 +1,53 @@
+/* Of whoever sets them. Inherited, the line of a field would also be that of what it has inside. */
+@property --border-color {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --border-style {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --border-width {
+	syntax: '*';
+	inherits: false;
+}
+
+@layer ui.utilities {
+	:where([data-border]) {
+		--_border-width: var(--border-width, 1px);
+		--_border-style: var(--border-style, solid);
+		--_border-color: var(--border-color, var(--color-border));
+
+		border: var(--_border-width) var(--_border-style) transparent;
+
+		&:where([data-border=''], [data-border='all']) {
+			border-color: var(--_border-color);
+		}
+
+		&:where([data-border='top']) {
+			border-color: var(--_border-color) transparent transparent transparent;
+		}
+
+		&:where([data-border='right']) {
+			border-color: transparent var(--_border-color) transparent transparent;
+		}
+
+		&:where([data-border='bottom']) {
+			border-color: transparent transparent var(--_border-color) transparent;
+		}
+
+		&:where([data-border='left']) {
+			border-color: transparent transparent transparent var(--_border-color);
+		}
+
+		&:where([data-border='x']) {
+			border-color: transparent var(--_border-color);
+		}
+
+		&:where([data-border='y']) {
+			border-color: var(--_border-color) transparent;
+		}
+	}
+}

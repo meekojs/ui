@@ -1,0 +1,360 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue, M extends boolean = false"
+>
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed, signal, writableComputed } from '@meekojs/meeko'
+
+	import type { UIChoice, UIDataBorder, UIOption, UIOptionValue, UIVariant } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { choicesOf, emptyValueOf, textOfValue, toggleItem, valueOfText } from '../utils/choices'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UISelectList from './internal/UISelectList.meeko'
+	import * as UIBadge from './UIBadge.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIField from './UIField.meeko'
+	import * as UIPopover from './UIPopover.meeko'
+	// A box like that of UIInput that opens a list: a popover with the keyboard of a menu.
+	const { messages, plural } = useUIMessages()
+
+	const {
+		id,
+		border = 'all',
+		class: ownClass,
+		clearable = false,
+		description,
+		disabled,
+		error,
+		field,
+		hideLabel,
+		label,
+		multiple,
+		name,
+		options,
+		placeholder = '',
+		required,
+		variant = 'default',
+	} = defineProps<
+		Omit<UIFieldProps, 'field' | 'group'> & {
+			border?: UIDataBorder
+			/** With something chosen, a button takes it away, as Delete does. */
+			clearable?: boolean
+			disabled?: boolean
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: FormField<UIChoice<T, M>>
+			/** Several options: its value is a list, and the popover stays open while they are chosen. */
+			multiple?: M
+			options: readonly UIOption<T>[]
+			/** What it says until something is chosen, while its value is `''`, `null` or an empty list. */
+			placeholder?: string
+			/** It only says so: the one that checks it is the schema of the form. */
+			required?: boolean
+			variant?: UIVariant
+		}
+	>()
+
+	/** Just before the list opens. */
+	const emit = defineEmits<{ opening: [] }>()
+
+	const model = defineModel<UIChoice<T, M>>({ default: '' as UIChoice<T, M> })
+
+	const snippets = defineSnippets<{
+		/** What the box says of the chosen one, when it is not the same as in the list. Of several, it says their labels. */
+		chosen?: [option: UIOption<T>]
+		icon?: []
+		/** What opens, in place of the list: UICombobox adds a search. `id` is that of its root, and `pinned` those that go first. */
+		list?: [list: { id: string; choose: (value: T) => void; pinned: readonly T[] }]
+		/** An option, in the list and in the box, when it is more than its label. */
+		option?: [option: UIOption<T>]
+	}>()
+
+	const value = useFieldValue(() => field, model)
+
+	const values = computed(() => choicesOf<T>(value.value, multiple))
+
+	/** In the order of the list, and not in that they were chosen: each one stays in its place. */
+	const allChosen = computed(() => options.filter((option) => values.value.includes(option.value)))
+
+	/** The only one. */
+	const chosen = computed(() => (allChosen.value.length === 1 ? allChosen.value[0] : undefined))
+
+	/** The two that a <select> can have. */
+	const native = {
+		many: writableComputed(
+			() => values.value.map(textOfValue),
+			(next) => (value.value = next.map((text) => valueOfText(options, text)) as unknown as UIChoice<T, M>),
+		),
+		one: writableComputed(
+			() => textOfValue(values.value[0] ?? null),
+			(next) => (value.value = valueOfText(options, next) as UIChoice<T, M>),
+		),
+	}
+
+	const countText = computed(() => {
+		const { length } = allChosen.value
+		return length === 0 ? messages.select.none : plural(messages.select.chosen, length)
+	})
+
+	/** What cannot be chosen cannot be taken away either. */
+	const canClear = computed(() => allChosen.value.some((option) => !option.disabled))
+
+	const clear = () => {
+		const kept = allChosen.value.filter((option) => option.disabled).map((option) => option.value)
+		value.value = (multiple ? kept : emptyValueOf(options)) as UIChoice<T, M>
+	}
+
+	const hasClear = computed(() => clearable && canClear.value && !disabled)
+
+	const open = signal(false)
+
+	/** Those chosen when it was opened, and not those of now: what goes first stays still while others are chosen. */
+	const pinned = signal<readonly T[]>([])
+
+	const opening = () => {
+		pinned.value = values.value
+		emit('opening')
+	}
+
+	const choose = (next: T) => {
+		if (multiple) {
+			value.value = toggleItem(values.value, next) as UIChoice<T, M>
+			return
+		}
+		// First it closes, with the size it has: the mark of the chosen one changes places.
+		open.value = false
+		value.value = next as UIChoice<T, M>
+	}
+
+	const isClear = ({ target }: Event) => (target as Element).matches('.ui-select-clear')
+
+	const focusIn = (event: Event, selector: string) => (event.currentTarget as Element).querySelector<HTMLElement>(selector)?.focus({ focusVisible: true })
+
+	const root = useElementRef('root')
+
+	const focus = () => root.value?.focus()
+
+	/** From the box. */
+	const empty = () => {
+		// Before: the button goes away with what is chosen, and the focus would go with it.
+		focus()
+		clear()
+	}
+
+	const keydown = useKeydown([
+		{ handler: empty, keys: ({ key }) => (key === 'Delete' || key === 'Backspace') && hasClear.value && !open.value },
+		{ handler: () => (open.value = true), keys: ['ArrowDown', 'ArrowUp'] },
+		// From the list to what clears it, and back.
+		{ handler: (event) => focusIn(event, '.ui-select-clear'), keys: (event) => event.key === 'Tab' && !event.shiftKey && open.value && canClear.value && Boolean(multiple) && !isClear(event) },
+		{ handler: (event) => focusIn(event, '.ui-popover [autofocus]'), keys: (event) => event.key === 'Tab' && event.shiftKey && isClear(event) },
+		// The focus goes back to the box, and Tab moves on from there.
+		{ handler: () => (open.value = false), keys: ['Tab'], preventDefault: false },
+	])
+
+	defineExpose({ focus })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				class="ui-input-box"
+				on:keydown="keydown"
+			>
+				<span
+					if="snippets.icon"
+					class="ui-input-icon"
+				>
+					<render snippet="snippets.icon" />
+				</span>
+				<UIButton
+					class="ui-button-row ui-button-option ui-input"
+					role="combobox"
+					bind:id="control.id"
+					bind:aria-controls="`${control.id}-options`"
+					bind:aria-describedby="control['aria-describedby']"
+					bind:aria-expanded="open.value ? 'true' : 'false'"
+					bind:aria-haspopup="snippets.list ? 'dialog' : 'listbox'"
+					bind:aria-invalid="control['aria-invalid']"
+					bind:aria-required="required ? 'true' : undefined"
+					bind:data-placeholder="allChosen.value.length > 0 ? undefined : ''"
+					bind:border="border"
+					bind:disabled="disabled"
+					bind:label="control['aria-label']"
+					bind:popovertarget="`${control.id}-list`"
+					bind:variant="variant"
+				>
+					<snippet name="default">
+						<render
+							if="snippets.chosen && chosen.value"
+							snippet="snippets.chosen"
+							args="chosen.value"
+						/>
+						<render
+							else-if="snippets.option && chosen.value"
+							snippet="snippets.option"
+							args="chosen.value"
+						/>
+						<template else-if="multiple && allChosen.value.length > 0">
+							<!-- In one line: with more, the box would grow and move what is under it. -->
+							<span data-truncate>{allChosen.value.map((option) => option.label).join(', ')}</span>
+							<UIBadge
+								if="allChosen.value.length > 1"
+								aria-hidden="true"
+								class="ui-select-count"
+							>
+								{allChosen.value.length}
+							</UIBadge>
+						</template>
+						<template else>{chosen.value?.label ?? placeholder}</template>
+						<Icon
+							class="ui-button-end"
+							name="lucide:chevrons-up-down"
+						/>
+					</snippet>
+				</UIButton>
+				<span
+					if="hasClear.value"
+					class="ui-input-action"
+				>
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:label="multiple ? messages.select.clearAll : messages.select.clear"
+						on:click="empty"
+					>
+						<Icon name="lucide:x" />
+					</UIButton>
+				</span>
+				<UIPopover
+					class="ui-menu-card ui-select-card"
+					blocking
+					model="open"
+					bind:divide="Boolean(multiple)"
+					bind:id="`${control.id}-list`"
+					on:opening="opening"
+				>
+					<snippet name="default">
+						<render
+							if="snippets.list"
+							snippet="snippets.list"
+							args="{ id: `${control.id}-options`, choose, pinned: pinned.value }"
+						/>
+						<UISelectList
+							else
+							bind:id="`${control.id}-options`"
+							bind:label="label"
+							bind:multiple="Boolean(multiple)"
+							bind:options="options"
+							bind:pinned="multiple ? pinned.value : undefined"
+							bind:value="values.value"
+							on:choose="choose"
+						>
+							<snippet
+								if="snippets.option"
+								name="option"
+								params="option"
+							>
+								<render
+									snippet="snippets.option"
+									args="option"
+								/>
+							</snippet>
+						</UISelectList>
+					</snippet>
+					<!-- It is always there, so the list does not move with the first one. -->
+					<snippet
+						if="multiple"
+						name="footer"
+					>
+						<p
+							class="ui-select-status"
+							role="status"
+						>
+							{countText.value}
+						</p>
+						<UIButton
+							border="none"
+							class="ui-select-clear"
+							size="sm"
+							variant="ghost"
+							bind:unavailable="!canClear.value"
+							on:click="clear"
+						>
+							{messages.select.clearAll}
+						</UIButton>
+					</snippet>
+				</UIPopover>
+				<!-- What a form without JavaScript sends. It is only in sight there, in place of the box. -->
+				<select
+					if="control.name && multiple"
+					class="ui-input ui-select-native"
+					multiple
+					model="native.many"
+					bind:aria-describedby="control['aria-describedby']"
+					bind:aria-invalid="control['aria-invalid']"
+					bind:aria-label="label"
+					bind:data-border="border"
+					bind:data-variant="variant"
+					bind:disabled="disabled"
+					bind:name="`${control.name}[]`"
+				>
+					<option
+						each:of="options"
+						each:as="option"
+						each:key="textOfValue(option.value)"
+						bind:disabled="option.disabled"
+						bind:value="textOfValue(option.value)"
+					>
+						{option.label}
+					</option>
+				</select>
+				<select
+					else-if="control.name"
+					class="ui-input ui-select-native"
+					model="native.one"
+					bind:aria-describedby="control['aria-describedby']"
+					bind:aria-invalid="control['aria-invalid']"
+					bind:aria-label="label"
+					bind:data-border="border"
+					bind:data-variant="variant"
+					bind:disabled="disabled"
+					bind:name="control.name"
+				>
+					<option
+						if="clearable || !chosen.value"
+						value=""
+					>
+						{placeholder}
+					</option>
+					<option
+						each:of="options"
+						each:as="option"
+						each:key="textOfValue(option.value)"
+						bind:disabled="option.disabled"
+						bind:value="textOfValue(option.value)"
+					>
+						{option.label}
+					</option>
+				</select>
+			</div>
+		</snippet>
+	</UIField>
+</template>

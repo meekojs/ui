@@ -1,0 +1,93 @@
+/* Only the shape: the surface is of its variant, the line of its border and the color of its status. */
+@layer ui.components {
+	.ui-badge {
+		--_size: 1.5rem;
+		--_gap: 0.375rem;
+
+		display: inline-flex;
+		justify-content: center;
+		/* All that it has is as tall as a line: with several, the dot or the icon is beside the first one. */
+		align-items: start;
+		vertical-align: middle;
+		gap: var(--_gap);
+		/* Round, also when a long text takes more lines: cut, there would be no way to read it. */
+		border-radius: calc(var(--_size) / 2);
+		padding: 3px 0.4375rem;
+		/* A single digit is a circle. */
+		min-width: var(--_size);
+		max-width: 100%;
+		min-height: var(--_size);
+		font-weight: 400;
+		font-size: var(--text-md);
+		/* Less than the space around, or several lines would look squeezed in. */
+		line-height: 1rem;
+		font-variant-numeric: tabular-nums;
+
+		/* Its icon says more than a dot. Without its weight, or what comes after could not move it. */
+		&:where([data-status]:not(:has(> svg)))::before {
+			flex-shrink: 0;
+			/* With 1px at each side the text is where it is beside an icon: from one to the other, it does not move. */
+			margin: 0.25rem 1px 0;
+			border-radius: 50%;
+			background-color: var(--_status);
+			width: 0.5rem;
+			height: 0.5rem;
+			content: '';
+		}
+
+		/* The same space at its side as above it. An icon already has some air of its own. */
+		> svg {
+			flex-shrink: 0;
+			--_air: 3px;
+
+			margin-inline: calc(-1 * var(--_air));
+		}
+
+		> .ui-spinner[data-size] {
+			--_air: 1px;
+
+			margin-inline: calc(-1 * var(--_air));
+			margin-block: 2px;
+		}
+
+		/* Only a block can cut its text, so the parts are placed as text. */
+		&[data-truncate] {
+			display: inline-block;
+
+			&::before {
+				display: inline-block;
+				vertical-align: top;
+				margin-inline-end: calc(var(--_gap) + 1px);
+			}
+
+			> :is(svg, .ui-spinner) {
+				display: inline-block;
+				vertical-align: top;
+				margin-inline-end: calc(var(--_gap) - var(--_air));
+			}
+		}
+
+		/* Beside a text: it is a little taller than its line, which stays as it is. */
+		:is(.ui-item-meta, .ui-description-value, .ui-stat-value) > & {
+			margin-block: -2px;
+		}
+
+		/* Only an icon: a circle. */
+		&:where([aria-label]) {
+			padding-inline: 0;
+		}
+
+		/* Without a surface or a line there is no space to leave around: it lines up with what is above. */
+		&:where([data-variant='ghost'][data-border='none']) {
+			padding-inline: 0;
+
+			> svg {
+				margin-inline-start: -1px;
+			}
+
+			&::before {
+				margin-inline-start: 0;
+			}
+		}
+	}
+}

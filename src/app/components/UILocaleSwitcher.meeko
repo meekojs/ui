@@ -1,0 +1,183 @@
+<script lang="ts">
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { UILocale } from '../types/panes'
+	import type { UIDataBorder, UIPopoverAlign, UIVariant } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UILocaleName from './internal/UILocaleName.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIMenu from './UIMenu.meeko'
+	import * as UIMenuItem from './UIMenuItem.meeko'
+	import * as UISegmentedControl from './UISegmentedControl.meeko'
+	// Choosing a language: two are side by side, more are in a menu. Each one is named in its own language, and never with
+	// a flag: a language is not a country. With `href` they are links, so it works without JavaScript and crawlers follow
+	// them; without it, they change `model`.
+	const { messages } = useUIMessages()
+
+	const {
+		align,
+		border = 'all',
+		class: ownClass,
+		compact = false,
+		current,
+		label,
+		locales,
+		variant = 'default',
+	} = defineProps<{
+		/** That of its menu. */
+		align?: UIPopoverAlign | undefined
+		/** That of the button of its menu. */
+		border?: UIDataBorder
+		class?: string
+		/** Only the codes, where the names do not fit. A screen reader still says the names. */
+		compact?: boolean
+		/** The code of the one of this page, when it is not in `model`. */
+		current?: string | undefined
+		/** What a screen reader calls it. */
+		label?: string
+		locales: readonly UILocale[]
+		/** That of the button of its menu. */
+		variant?: UIVariant
+	}>()
+
+	const emit = defineEmits<{ change: [code: string] }>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const id = useId()
+
+	/** Without any, the first one: a page is always in a language. */
+	const chosen = computed(() => current ?? (model.value || (locales[0]?.code ?? '')))
+
+	const locale = computed(() => locales.find(({ code }) => code === chosen.value))
+
+	const isLinked = computed(() => locales.every(({ href }) => href !== undefined))
+
+	const options = computed(() => locales.map(({ code, label: name }) => ({ label: name, value: code })))
+
+	const choose = (code: string | undefined) => {
+		if (code === undefined || code === chosen.value) return
+		model.value = code
+		emit('change', code)
+	}
+</script>
+
+<template>
+	<template if="locales.length === 2">
+		<nav
+			if="isLinked.value"
+			data-border="all"
+			data-marker
+			bind:aria-label="label ?? messages.localeSwitcher.label"
+			bind:class="['ui-segmented', ownClass]"
+		>
+			<a
+				each:of="locales"
+				each:as="item"
+				each:key="item.code"
+				class="ui-button"
+				data-variant="ghost"
+				bind:aria-current="item.code === chosen.value ? 'true' : undefined"
+				bind:href="item.href"
+				bind:hreflang="item.code"
+			>
+				<UILocaleName
+					bind:code="item.code"
+					bind:compact="compact"
+					bind:name="item.label"
+				/>
+			</a>
+		</nav>
+		<UISegmentedControl
+			else
+			hideLabel
+			bind:class="ownClass"
+			bind:label="label ?? messages.localeSwitcher.label"
+			bind:modelValue="chosen.value"
+			bind:options="options.value"
+			on:update:modelValue="choose"
+		>
+			<snippet
+				name="option"
+				params="option"
+			>
+				<UILocaleName
+					bind:code="option.value"
+					bind:compact="compact"
+					bind:name="option.label"
+				/>
+			</snippet>
+		</UISegmentedControl>
+	</template>
+	<template else-if="locales.length > 2">
+		<UIButton
+			aria-haspopup="menu"
+			bind:border="border"
+			bind:class="ownClass"
+			bind:popovertarget="id"
+			bind:variant="variant"
+		>
+			<Icon name="lucide:languages" />
+			<span class="ui-visually-hidden">{label ?? messages.localeSwitcher.label}:</span>
+			<UILocaleName
+				bind:code="chosen.value"
+				bind:compact="compact"
+				bind:name="locale.value?.label ?? ''"
+			/>
+			<Icon
+				class="ui-button-end"
+				name="lucide:chevron-down"
+				size="14px"
+			/>
+		</UIButton>
+		<UIMenu
+			bind:align="align"
+			bind:id="id"
+			bind:label="label ?? messages.localeSwitcher.label"
+		>
+			<template
+				each:of="locales"
+				each:as="item"
+				each:key="item.code"
+			>
+				<a
+					if="item.href !== undefined"
+					class="ui-button ui-button-row ui-button-option"
+					data-border="none"
+					data-variant="ghost"
+					role="menuitem"
+					bind:aria-current="item.code === chosen.value ? 'true' : undefined"
+					bind:href="item.href"
+					bind:hreflang="item.code"
+				>
+					<UILocaleName
+						bind:code="item.code"
+						bind:name="item.label"
+					/>
+					<Icon
+						if="item.code === chosen.value"
+						class="ui-button-end"
+						name="lucide:check"
+					/>
+				</a>
+				<UIMenuItem
+					else
+					bind:aria-current="item.code === chosen.value ? 'true' : undefined"
+					on:click="() => choose(item.code)"
+				>
+					<UILocaleName
+						bind:code="item.code"
+						bind:name="item.label"
+					/>
+					<Icon
+						if="item.code === chosen.value"
+						class="ui-button-end"
+						name="lucide:check"
+					/>
+				</UIMenuItem>
+			</template>
+		</UIMenu>
+	</template>
+</template>

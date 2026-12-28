@@ -1,0 +1,57 @@
+/* A small chart among text. Its color is that of its status. */
+@layer ui.components {
+	.ui-sparkline {
+		display: inline-grid;
+		grid-template-rows: 100%;
+		grid-template-columns: 100%;
+		vertical-align: top;
+		/* The room of its dot, that is on its edge. */
+		padding: 3px;
+		max-width: 100%;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		> svg {
+			width: 100%;
+			height: 100%;
+			overflow: visible;
+		}
+
+		path {
+			vector-effect: non-scaling-stroke;
+			fill: none;
+			stroke: currentcolor;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-width: 1.5px;
+		}
+
+		.ui-sparkline-dots {
+			stroke-width: 3px;
+		}
+
+		&[data-type='bar'] path {
+			fill: currentcolor;
+			stroke: none;
+		}
+
+		/* They go with the last one, which is the one that matters. */
+		.ui-sparkline-rest {
+			opacity: 0.4;
+		}
+	}
+
+	.ui-sparkline-last {
+		position: relative;
+		translate: -50% -50%;
+		inset-block-start: var(--_y);
+		inset-inline-start: var(--_x);
+		border-radius: 50%;
+		background-color: var(--_status);
+		width: 5px;
+		height: 5px;
+		forced-color-adjust: none;
+	}
+}

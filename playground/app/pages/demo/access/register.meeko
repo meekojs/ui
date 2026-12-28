@@ -1,0 +1,81 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Crear una cuenta' }
+</script>
+
+<script lang="ts">
+	// It goes with the visitor to the other screens, so it is written once. It is never in the address of the page.
+	const email = useState('access-email', () => '')
+
+	const isShown = signal(false)
+
+	const form = useForm({
+		errorMessage: () => 'No se ha podido crear. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { email: email.value, name: '', password: '' },
+		onSuccess: () => navigate('/demo/access/code'),
+		schema: labSchema({
+			email: labText((written) => !written.includes('@') && 'Escribe tu correo.'),
+			name: labText((name) => !name.trim() && 'Escribe tu nombre.'),
+			password: labText((password) => password.length < 12 && 'Usa 12 caracteres o más.'),
+		}),
+		submit: async (values) => {
+			// Hidden again, so it is not left in sight while it waits.
+			isShown.value = false
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+			email.value = values.email
+		},
+	})
+</script>
+
+<template>
+	<UIForm
+		description="Tarda un minuto."
+		submitLabel="Crear la cuenta"
+		title="Crea tu cuenta"
+		bind:form="form"
+		bind:headingLevel="1"
+	>
+		<UIInput
+			autocomplete="name"
+			label="Nombre"
+			bind:field="form.field('name')"
+		/>
+		<UIInput
+			autocomplete="username"
+			label="Correo"
+			type="email"
+			bind:field="form.field('email')"
+		/>
+		<UIInput
+			autocomplete="new-password"
+			description="Doce caracteres o más."
+			label="Contraseña"
+			bind:field="form.field('password')"
+			bind:type="isShown.value ? 'text' : 'password'"
+		>
+			<snippet name="action">
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:label="isShown.value ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+					on:click="() => (isShown.value = !isShown.value)"
+				>
+					<UIIcon
+						if="isShown.value"
+						name="lucide:eye-off"
+					/>
+					<UIIcon
+						else
+						name="lucide:eye"
+					/>
+				</UIButton>
+			</snippet>
+		</UIInput>
+	</UIForm>
+	<p>
+		¿Ya tienes cuenta?
+		<MeekoLink to="/demo/access">Entra</MeekoLink>
+	</p>
+</template>

@@ -1,0 +1,242 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIFormErrors' }
+</script>
+
+<script lang="ts">
+	import type { UIFormErrorsState, UIVariant } from '@meekojs/ui/runtime'
+
+	import { isPhone } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const kinds = [
+		{ label: 'Una mesa', value: 'table' },
+		{ label: 'Una estantería', value: 'shelf' },
+		{ label: 'Otra cosa', value: 'other' },
+	]
+
+	const woods = [
+		{ label: 'Roble', value: 'oak' },
+		{ label: 'Haya', value: 'beech' },
+		{ label: 'Pino', value: 'pine' },
+	]
+
+	const deliveries = [
+		{ label: 'En casa', value: 'home' },
+		{ label: 'En el taller', value: 'workshop' },
+	]
+
+	const { add } = useToast()
+
+	const orderForm = useForm({
+		initial: {
+			acceptsTerms: false,
+			address: '',
+			budget: null as null | number,
+			delivery: '',
+			email: '',
+			kind: '',
+			name: '',
+			phone: '',
+			woods: [] as readonly string[],
+		},
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Encargo enviado' })
+			current.reset()
+		},
+		schema: labSchema({
+			acceptsTerms: labFlag((accepts) => !accepts && 'Acepta las condiciones.'),
+			address: labText((address) => !address.trim() && 'Escribe la dirección.'),
+			budget: labNumber((budget) => (budget === null || budget < 100) && 'Escribe un presupuesto de 100 € o más.'),
+			delivery: labText((delivery) => !delivery && 'Elige dónde lo recoges.'),
+			email: labText((email) => !email.includes('@') && 'Escribe tu correo.'),
+			kind: labText((kind) => !kind && 'Elige qué quieres encargar.'),
+			name: labText((name) => !name.trim() && 'Escribe tu nombre.'),
+			phone: labPhone((phone) => !isPhone(phone) && 'Escribe tu teléfono con su país.'),
+			woods: labList((chosen) => chosen.length === 0 && 'Elige al menos una madera.'),
+		}),
+		submit: async (order) => {
+			await new Promise((resolve) => setTimeout(resolve, 1200))
+			if (order.email.startsWith('web@')) throw new ClientError('EMAIL_TAKEN', 409, undefined, [{ message: 'Ese correo ya tiene una cuenta. Entra con ella.', path: 'email' }])
+		},
+	})
+
+	const serverForm = useForm({ action: '/api/projects', errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.', initial: { areas: [], name: '', notify: false, plan: '' }, schema: projectSchema })
+
+	const drawerForm = useForm({
+		initial: { areas: [], name: '', notify: false, plan: '' },
+		schema: projectSchema,
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+	})
+
+	/** As a form that was already sent, to see how it looks. */
+	const example: UIFormErrorsState = {
+		errors: signal<Record<string, string | undefined>>({ email: 'Escribe tu correo.', name: 'Escribe tu nombre.' }),
+		field: (path) => ({ id: `example-${path}` }),
+		pending: signal(false),
+		submitCount: signal(1),
+	}
+</script>
+
+<template>
+	<UISection
+		id="en-un-formulario-largo"
+		description="Pulsa Enviar sin rellenar nada: el foco va al resumen, y cada línea lleva a su campo. Lo que corriges se tacha en su sitio, para que nada se mueva mientras escribes. En uno corto no hace falta: basta el error de cada campo."
+		title="En un formulario largo"
+	>
+		<UIForm
+			class="lab-form"
+			description="Con un correo que empiece por «web@», el error lo da el servidor."
+			submitLabel="Enviar"
+			title="Nuevo encargo"
+			bind:form="orderForm"
+			bind:headingLevel="3"
+		>
+			<UIFormErrors bind:form="orderForm" />
+			<UIInput
+				autocomplete="name"
+				label="Nombre"
+				required
+				bind:field="orderForm.field('name')"
+			/>
+			<UIInput
+				autocomplete="email"
+				label="Correo"
+				required
+				type="email"
+				bind:field="orderForm.field('email')"
+			/>
+			<UIPhoneInput
+				country="ES"
+				label="Teléfono"
+				required
+				bind:field="orderForm.field('phone')"
+			/>
+			<UISelect
+				label="Qué quieres"
+				placeholder="Elige una opción"
+				required
+				bind:field="orderForm.field('kind')"
+				bind:options="kinds"
+			/>
+			<UICheckboxGroup
+				label="Maderas"
+				required
+				bind:field="orderForm.field('woods')"
+				bind:options="woods"
+			/>
+			<UINumberInput
+				label="Presupuesto"
+				required
+				unit="€"
+				bind:field="orderForm.field('budget')"
+			/>
+			<UIRadioGroup
+				label="Entrega"
+				required
+				bind:field="orderForm.field('delivery')"
+				bind:options="deliveries"
+			/>
+			<UITextarea
+				label="Dirección"
+				required
+				bind:field="orderForm.field('address')"
+			/>
+			<UICheckbox
+				label="Acepto las condiciones"
+				required
+				bind:field="orderForm.field('acceptsTerms')"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="con-un-servidor-real"
+		description="También sin JavaScript: los enlaces del resumen llevan a cada campo. «Web» ya existe, y con «Error» falla el servidor: eso no es de ningún campo, y sale junto al botón."
+		title="Con un servidor real"
+	>
+		<UIForm
+			class="lab-form"
+			submitLabel="Crear"
+			title="Nuevo proyecto"
+			bind:form="serverForm"
+			bind:headingLevel="3"
+		>
+			<UIFormErrors bind:form="serverForm" />
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="serverForm.field('name')"
+			/>
+			<UISelect
+				label="Plan"
+				placeholder="Elige un plan"
+				required
+				bind:field="serverForm.field('plan')"
+				bind:options="projectPlans"
+			/>
+		</UIForm>
+		<p role="status">{serverForm.submitted.value ? 'Proyecto creado.' : ''}</p>
+	</UISection>
+
+	<UISection
+		id="en-un-drawer"
+		title="En un drawer"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="errors-drawer"
+			>
+				Nuevo proyecto
+			</UIButton>
+		</div>
+		<UIDrawer
+			id="errors-drawer"
+			divide
+			submitLabel="Crear"
+			title="Nuevo proyecto"
+			bind:form="drawerForm"
+		>
+			<UIFormErrors bind:form="drawerForm" />
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="drawerForm.field('name')"
+			/>
+			<UISelect
+				label="Plan"
+				placeholder="Elige un plan"
+				required
+				bind:field="drawerForm.field('plan')"
+				bind:options="projectPlans"
+			/>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		description="Son las de UIAlert, que es lo que lleva por dentro."
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIFormErrors
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					bind:form="example"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

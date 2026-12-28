@@ -1,0 +1,38 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import type { CountryCode } from '../utils/countries'
+	// The flag of a country, round. It comes from public/flags, which `bun run flags` writes.
+	const {
+		class: ownClass,
+		country,
+		label,
+		loading = 'eager',
+		size = 'md',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'img'>, 'alt' | 'class' | 'height' | 'loading' | 'src' | 'width'> & {
+			class?: string
+			country: CountryCode
+			/** Its name, when there is no text beside it that says it. */
+			label?: string
+			/** `lazy` in a long list. In sight from the start it would blink each time that the page loads. */
+			loading?: 'eager' | 'lazy'
+			size?: 'lg' | 'md' | 'sm'
+		}
+	>()
+</script>
+
+<template>
+	<img
+		decoding="sync"
+		height="18"
+		width="18"
+		bind:class="['ui-flag', ownClass]"
+		bind:alt="label ?? ''"
+		bind:data-size="size"
+		bind:loading="loading"
+		bind:src="`/_meeko-ui/flags/${country.toLowerCase()}.svg`"
+		bind="rest"
+	/>
+</template>

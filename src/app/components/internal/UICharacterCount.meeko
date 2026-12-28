@@ -1,0 +1,59 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, untrack } from '@meekojs/meeko'
+
+	import { useUIMessages } from '../../composables/useUIMessages'
+	// How many characters a field has of those that fit, at the end of the line of its label. It is not cut: it says how many
+	// are left over.
+	const { messages, number, plural } = useUIMessages()
+
+	const { length, limit } = defineProps<{
+		length: number
+		limit: number
+	}>()
+
+	/** How long after the last letter a screen reader says it. */
+	const NEWS_DELAY = 1000
+
+	/** With fewer left than this part of the limit, a screen reader says how many. */
+	const NEAR = 0.1
+
+	const text = computed(() => `${number(length)}/${number(limit)}`)
+
+	const news = signal('')
+
+	/** Nothing until the end is near, or it would talk all the time. */
+	const describe = () => {
+		const left = limit - length
+		if (left < 0) return plural(messages.characterCount.over, -left)
+		return left > limit * NEAR ? '' : plural(messages.characterCount.left, left)
+	}
+
+	onMounted(() => {
+		let timer: ReturnType<typeof setTimeout> | undefined
+		const first = untrack(() => length)
+		effect(() => {
+			const next = describe()
+			clearTimeout(timer)
+			// What it already had is not news.
+			if (length !== first || untrack(() => news.value)) timer = setTimeout(() => (news.value = next), NEWS_DELAY)
+		})
+		return () => clearTimeout(timer)
+	})
+</script>
+
+<template>
+	<span
+		aria-hidden="true"
+		class="ui-field-value"
+		bind:data-over="length > limit ? '' : undefined"
+		bind:data-widest="`${number(limit)}/${number(limit)}`"
+	>
+		{text.value}
+	</span>
+	<span
+		class="ui-visually-hidden"
+		role="status"
+	>
+		{news.value}
+	</span>
+</template>

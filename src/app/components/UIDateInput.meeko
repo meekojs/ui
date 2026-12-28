@@ -1,0 +1,192 @@
+<script lang="ts">
+	import { computed, signal, useId, writableComputed } from '@meekojs/meeko'
+
+	import type { WrittenFormat } from '../composables/useWrittenValue'
+	import type { UIDateShortcut } from '../types/ui'
+	import type { DateMode } from '../utils/date'
+	import type { __MeekoPropsOnly as UIPickerInputProps } from './internal/UIPickerInput.meeko'
+	import type { __MeekoPropsOnly as UICalendarProps } from './UICalendar.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { addDays, clipRange, dateOrderOf, daysOf, formatDate, getToday, isDateValue, maskDate, parseDate } from '../utils/date'
+	import { showTime } from '../utils/showTime'
+	import { listTimes } from '../utils/time'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIPickerInput from './internal/UIPickerInput.meeko'
+	import * as UISelectList from './internal/UISelectList.meeko'
+	import * as UICalendar from './UICalendar.meeko'
+	// A day, a range or a day with its hour, that is written in any way or chosen in a calendar. Its value is a text:
+	// `2026-12-27`, `2026-12-01/2026-12-27` or `2026-12-27T09:30`. What nobody understands stays as it was written, so the
+	// schema of the form has to check it, with `isDateValue`.
+	const { fill, locale, messages } = useUIMessages()
+
+	const {
+		isUnavailable,
+		label,
+		max,
+		min,
+		mode = 'date',
+		months = 1,
+		shortcuts = [],
+		step = 30,
+		...rest
+	} = defineProps<
+		Omit<UIPickerInputProps, 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
+			/** The days that cannot be chosen, besides those out of `min` and `max`. */
+			isUnavailable?: (day: string) => boolean
+			/** `2026-12-31`: the last day. */
+			max?: string
+			min?: string
+			mode?: DateMode
+			/** Two are easier for a range. With an hour there is only one: the list is beside it. */
+			months?: UICalendarProps['months']
+			/** What is chosen by its name, beside the calendar, such as those of `useDateShortcuts`. Of a range that is partly out of `min` and `max`, it takes what is left. */
+			shortcuts?: readonly UIDateShortcut[]
+			/** With the hour, the minutes between those of the list. */
+			step?: number
+		}
+	>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const value = useFieldValue(() => rest.field, model)
+
+	const EXAMPLES = { date: '2026-12-27', datetime: '2026-12-27T09:30', range: '2026-12-01/2026-12-27' }
+
+	/** As the language writes it: `dd/mm/aaaa`. */
+	const placeholder = computed(() => {
+		const { order, separator } = dateOrderOf(locale)
+		const day = order.map((part) => messages.dateInput[part]).join(separator)
+		return { date: day, datetime: `${day} hh:mm`, range: `${day} – ${day}` }[mode]
+	})
+
+	const check = (date: string) => {
+		if (date === '') return
+		if (!isDateValue(date, mode)) return fill(messages.dateInput.examples[mode], { example: formatDate(EXAMPLES[mode], mode, locale) })
+		const days = daysOf(date)
+		if (min !== undefined && (days[0] ?? min) < min) return fill(messages.dateInput.min, { date: formatDate(min, 'date', locale) })
+		if (max !== undefined && (days.at(-1) ?? max) > max) return fill(messages.dateInput.max, { date: formatDate(max, 'date', locale) })
+		return isUnavailable && days.some(isUnavailable) ? messages.dateInput.unavailable : undefined
+	}
+
+	/** Also of a day that was written without its hour yet. */
+	const day = computed(() => daysOf(value.value)[0] ?? daysOf(parseDate(value.value, 'date', undefined, locale))[0])
+
+	/** Today, or the first one that can be chosen from there. */
+	const firstDay = () => {
+		const today = getToday()
+		const from = min !== undefined && today < min ? min : max !== undefined && today > max ? max : today
+		return Array.from({ length: 366 }, (_, count) => addDays(from, count)).find((next) => check(`${next}T${FIRST_TIME}`) === undefined) ?? from
+	}
+
+	/** With a day and without an hour yet. */
+	const FIRST_TIME = '09:00'
+
+	const time = computed(() => (isDateValue(value.value, 'datetime') ? value.value.slice(11) : ''))
+
+	const times = computed(() => (mode === 'datetime' ? listTimes(step).map((option) => ({ label: option, value: option })) : []))
+
+	/** Without the hour, which the calendar does not know about. */
+	const days = writableComputed(
+		() => (mode === 'datetime' ? (day.value ?? '') : value.value),
+		(next) => (value.value = mode === 'datetime' ? `${next}T${time.value || FIRST_TIME}` : next),
+	)
+
+	const today = signal(getToday())
+
+	const named = computed(() =>
+		shortcuts.map(({ label: name, value: valueOf }) => {
+			const date = mode === 'range' ? clipRange(valueOf(today.value), min, max) : valueOf(today.value)
+			return { date, disabled: date === '' || check(date) !== undefined, label: name, value: name }
+		}),
+	)
+
+	/** Two of them can give the same days: only the first one is marked. */
+	const chosenName = computed(() => named.value.find(({ date }) => date === value.value)?.value ?? '')
+
+	const prepare = (panel: HTMLElement) => {
+		// The page may have been made another day.
+		today.value = getToday()
+		if (mode === 'datetime') showTime(panel)
+	}
+
+	const chooseTime = (next: string, close: () => void) => {
+		const chosen = day.value ?? firstDay()
+		close()
+		value.value = `${chosen}T${next}`
+	}
+
+	const chooseNamed = (name: string, close: () => void) => {
+		const date = named.value.find((shortcut) => shortcut.value === name)?.date
+		close()
+		if (date) value.value = date
+	}
+
+	const id = useId()
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIPickerInput
+		ref:root
+		model="model"
+		bind:openLabel="messages.dateInput.open"
+		bind:check="check"
+		bind:format="(date) => formatDate(date, mode, locale)"
+		bind:label="label"
+		bind:mask="(text) => maskDate(text, mode, locale)"
+		bind:panelLabel="fill(messages.dateInput.choose, { label })"
+		bind:parse="(text) => parseDate(text, mode, undefined, locale)"
+		bind:placeholder="rest.placeholder ?? placeholder.value"
+		bind="rest"
+		on:opened="prepare"
+	>
+		<snippet name="icon"><Icon name="lucide:calendar" /></snippet>
+		<snippet
+			name="panel"
+			params="panel"
+		>
+			<UICalendar
+				autofocus
+				model="days"
+				bind:isUnavailable="isUnavailable"
+				bind:label="label"
+				bind:max="max"
+				bind:min="min"
+				bind:mode="mode === 'range' ? 'range' : 'date'"
+				bind:months="mode === 'datetime' ? 1 : months"
+				on:choose="() => mode !== 'datetime' && panel.close()"
+			/>
+			<div
+				if="mode === 'datetime'"
+				class="ui-picker-aside"
+				data-scroll
+			>
+				<UISelectList
+					bind:label="messages.dateInput.time"
+					bind:id="`${id}-times`"
+					bind:options="times.value"
+					bind:value="time.value"
+					on:choose="(next) => chooseTime(next, panel.close)"
+				/>
+			</div>
+			<div
+				if="named.value.length > 0"
+				class="ui-picker-aside ui-picker-shortcuts"
+				data-scroll
+			>
+				<UISelectList
+					bind:label="messages.dateInput.shortcuts"
+					bind:id="`${id}-shortcuts`"
+					bind:options="named.value"
+					bind:value="chosenName.value"
+					on:choose="(name) => chooseNamed(name, panel.close)"
+				/>
+			</div>
+		</snippet>
+	</UIPickerInput>
+</template>

@@ -1,0 +1,120 @@
+/* Where a date or an hour is chosen: a calendar, a list, or one beside the other. */
+@layer ui.components {
+	/* Beside the whole box and not beside its button, which is only at its end. */
+	.ui-input-box:has(> .ui-popover .ui-picker-card) {
+		anchor-scope: --picker;
+
+		> .ui-input {
+			anchor-name: --picker;
+		}
+
+		> .ui-popover {
+			position-anchor: --picker;
+			min-width: 0;
+			max-width: none;
+		}
+	}
+
+	.ui-picker-card {
+		min-width: 0;
+		max-width: calc(100vw - 1rem);
+	}
+
+	.ui-picker-panel {
+		display: flex;
+
+		&:has(> .ui-picker-shortcuts) {
+			--_beside: 10rem;
+		}
+
+		> .ui-calendar {
+			flex: 0 1 auto;
+			padding: 0.25rem;
+			width: calc(var(--_month) + 0.5rem);
+			max-width: none;
+
+			&[data-months='2'] {
+				flex: none;
+				width: min(var(--_month) * 2 + var(--_gap) + 0.5rem, 100vw - 2rem - var(--_beside, 0rem));
+			}
+		}
+
+		> .ui-menu {
+			flex: 1;
+			min-width: 9rem;
+		}
+	}
+
+	/* The hours or the shortcuts. As tall as the calendar, which is the one that says how much: there are many more hours. */
+	.ui-picker-aside {
+		position: relative;
+		border-inline-start: 1px solid var(--color-border);
+		width: var(--_aside, 7.5rem);
+		overflow-y: auto;
+
+		> .ui-menu {
+			position: absolute;
+			inset-inline: 0.25rem 0;
+		}
+	}
+
+	.ui-picker-shortcuts {
+		--_aside: 10rem;
+
+		/* The first one, at the height of the title of the calendar. */
+		padding-block-start: 0.25rem;
+	}
+
+	/* On a phone a calendar does not fit above or below its box: it goes at the bottom, as wide as the screen, near the thumb. */
+	@media (width < 40rem) {
+		.ui-input-box > .ui-popover:has(.ui-picker-panel > .ui-calendar) {
+			position-area: none;
+			position-try-fallbacks: none;
+			margin: auto var(--_edge) max(0.5rem, var(--inset-bottom));
+			inset: 0;
+			/* Not `100vw`, which counts the scrollbar too. */
+			width: auto;
+			height: fit-content;
+		}
+
+		.ui-picker-card:has(.ui-calendar) {
+			width: 100%;
+			max-height: calc(100svh - 1rem);
+		}
+
+		.ui-picker-panel > .ui-calendar,
+		.ui-picker-panel > .ui-calendar[data-months='2'] {
+			flex: 0 1 auto;
+			margin-inline: auto;
+			width: calc(var(--_month) + 0.5rem);
+			min-width: 0;
+		}
+
+		.ui-picker-aside {
+			--_aside: 7rem;
+
+			/* The hour and its mark, in one line. */
+			.ui-button-option {
+				padding-inline: 0.5rem;
+			}
+		}
+
+		/* Under the calendar, two in a line: beside it there would be no room for the days. */
+		.ui-picker-panel:has(> .ui-picker-shortcuts) {
+			flex-wrap: wrap;
+		}
+
+		.ui-picker-shortcuts {
+			margin-block-start: 0.25rem;
+			border-inline-start: 0;
+			border-block-start: 1px solid var(--color-border);
+			padding-block-start: 0.25rem;
+			width: 100%;
+
+			> .ui-menu {
+				position: static;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+	}
+}

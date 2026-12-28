@@ -1,0 +1,401 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISegmentedControl' }
+</script>
+
+<script lang="ts">
+	import type { UIOption, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const periods = [
+		{ label: '7 días', value: '7' },
+		{ label: '30 días', value: '30' },
+		{ label: '90 días', value: '90' },
+	] as const
+
+	const states = [
+		{ label: 'En curso', value: 'doing' },
+		{ disabled: true, label: 'En revisión', value: 'review' },
+		{ label: 'Terminado', value: 'done' },
+	] as const
+
+	const currencies = [
+		{ label: 'Bs', value: 'BOB' },
+		{ label: 'USD', value: 'USD' },
+	] as const
+
+	const perPage = signal(25)
+
+	const manyStates = ['Todas', 'Sin empezar', 'En curso', 'En revisión', 'Terminadas', 'Canceladas', 'Archivadas'].map((label) => ({ label, value: label }))
+
+	type View = 'board' | 'calendar' | 'list'
+
+	const views = [
+		{ label: 'Lista', value: 'list' },
+		{ label: 'Tablero', value: 'board' },
+		{ label: 'Calendario', value: 'calendar' },
+	] satisfies UIOption<View>[]
+
+	const view = signal<View>('list')
+
+	const counts: Record<View, number> = { board: 4, calendar: 0, list: 12 }
+
+	const tasks = [
+		{ id: 1, name: 'Fotos de los productos', state: 'open' },
+		{ id: 2, name: 'Página de inicio', state: 'open' },
+		{ id: 3, name: 'Pasarela de pago', state: 'closed' },
+		{ id: 4, name: 'Textos legales', state: 'open' },
+	]
+
+	const filters = [
+		{ label: 'Todas', value: 'all' },
+		{ label: 'Abiertas', value: 'open' },
+		{ label: 'Cerradas', value: 'closed' },
+	]
+
+	const filter = signal('all')
+
+	const shownTasks = computed(() => tasks.filter(({ state }) => filter.value === 'all' || state === filter.value))
+
+	const wait = () => new Promise((resolve) => setTimeout(resolve, 1500))
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { currency: 'BOB', name: '', payer: '' },
+		schema: labSchema({
+			currency: labText((currency) => !currencies.some(({ value }) => value === currency) && 'Elige una moneda.'),
+			name: labText((name) => !name.trim() && 'Escribe en qué se gastó.'),
+			payer: labText((payer) => !payer && 'Elige quién lo pagó.'),
+		}),
+		submit: wait,
+	}
+
+	const payers = [
+		{ label: 'Ana', value: 'ana' },
+		{ label: 'Luis', value: 'luis' },
+		{ label: 'A medias', value: 'both' },
+	]
+
+	const pageForm = useForm(formOptions)
+
+	const modalForm = useForm(formOptions)
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Para elegir una entre dos y cinco opciones de una o dos palabras. Con textos más largos, mejor UIRadioGroup, y con más, UISelect."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UISegmentedControl
+				label="Elegida"
+				modelValue="30"
+				bind:options="periods"
+			/>
+			<UISegmentedControl
+				label="Sin elegir"
+				bind:options="periods"
+			/>
+			<UISegmentedControl
+				label="Obligatorio, con ayuda"
+				description="Se puede cambiar después."
+				modelValue="7"
+				required
+				bind:options="periods"
+			/>
+			<UISegmentedControl
+				label="Con error"
+				error="Elige un periodo."
+				bind:options="periods"
+			/>
+			<UISegmentedControl
+				label="Con una opción deshabilitada"
+				modelValue="doing"
+				bind:options="states"
+			/>
+			<UISegmentedControl
+				label="Deshabilitado"
+				disabled
+				modelValue="30"
+				bind:options="periods"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		description="Mide lo mismo que un botón o un campo. Sin la etiqueta a la vista, un lector de pantalla la sigue leyendo."
+		title="Junto a otros controles"
+	>
+		<div class="lab-row">
+			<UISegmentedControl
+				label="Periodo"
+				hideLabel
+				modelValue="30"
+				bind:options="periods"
+			/>
+			<UISearchInput
+				label="Buscar"
+				hideLabel
+				placeholder="Buscar"
+			/>
+			<UIButton>Exportar</UIButton>
+			<UIButton label="Más opciones"><UIIcon name="lucide:ellipsis" /></UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-iconos-y-contadores"
+		description="Cada opción puede mostrar algo más que su texto. Solo con iconos, el nombre sale al pasar por encima; en el móvil no se ve, así que tienen que entenderse solos."
+		title="Con iconos y contadores"
+	>
+		<div class="lab-row">
+			<UISegmentedControl
+				label="Vista con iconos"
+				hideLabel
+				model="view"
+				bind:options="views"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIIcon bind:name="option.value === 'list' ? 'lucide:list' : option.value === 'board' ? 'lucide:layout-grid' : 'lucide:calendar'" />
+					{option.label}
+				</snippet>
+			</UISegmentedControl>
+			<UISegmentedControl
+				label="Vista con contadores"
+				hideLabel
+				model="view"
+				bind:options="views"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					{option.label}
+					<UIBadge if="counts[option.value]">{counts[option.value]}</UIBadge>
+				</snippet>
+			</UISegmentedControl>
+			<UISegmentedControl
+				label="Vista solo con iconos"
+				hideLabel
+				onlyIcons
+				model="view"
+				bind:options="views"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIIcon bind:name="option.value === 'list' ? 'lucide:list' : option.value === 'board' ? 'lucide:layout-grid' : 'lucide:calendar'" />
+				</snippet>
+			</UISegmentedControl>
+		</div>
+		<p>Has elegido: {views.find(({ value }) => value === view.value)?.label}. Los tres comparten el valor.</p>
+	</UISection>
+
+	<UISection
+		id="con-numeros"
+		description="El valor es un número, sin pasarlo a texto."
+		title="Con números"
+	>
+		<UISegmentedControl
+			label="Filas por página"
+			model="perPage"
+			bind:description="`Se guarda como ${JSON.stringify(perPage.value)}`"
+			bind:options="[10, 25, 50].map((value) => ({ label: String(value), value }))"
+		/>
+	</UISection>
+
+	<UISection
+		id="muchas-opciones"
+		description="Las que no caben bajan a la línea siguiente, así están siempre todas a la vista."
+		title="Muchas opciones"
+	>
+		<UISegmentedControl
+			label="Estado"
+			modelValue="En curso"
+			bind:options="manyStates"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-una-tarjeta"
+		description="Filtra lo que tiene debajo. Si cada opción fuera una parte distinta de la página, serían UITabs."
+		title="En una tarjeta"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+			title="Tareas"
+			bind:headingLevel="3"
+		>
+			<snippet name="actions">
+				<UISegmentedControl
+					label="Qué tareas se ven"
+					hideLabel
+					model="filter"
+					bind:options="filters"
+				/>
+			</snippet>
+			<snippet name="default">
+				<ul
+					class="lab-list"
+					role="list"
+				>
+					<li
+						each:of="shownTasks.value"
+						each:as="task"
+						each:key="task.id"
+					>
+						{task.name}
+					</li>
+				</ul>
+			</snippet>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toma los colores de la tarjeta en la que está."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UISegmentedControl
+					label="Periodo"
+					modelValue="30"
+					bind:options="periods"
+				/>
+				<UISegmentedControl
+					label="Moneda"
+					error="Ya no está disponible."
+					modelValue="USD"
+					bind:options="currencies"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-un-modal-y-un-panel-lateral"
+		description="Mide lo que miden sus opciones, también donde sobra sitio."
+		title="En un popover, un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="view-popover">
+				<UIIcon name="lucide:list-filter" />
+				Vista
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="expense-modal"
+			>
+				Nuevo gasto
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="view-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIPopover id="view-popover">
+			<snippet name="default">
+				<UISegmentedControl
+					label="Vista en un popover"
+					model="view"
+					bind:options="views"
+				/>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="expense-modal"
+			title="Nuevo gasto"
+			submitLabel="Guardar"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="En qué"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UISegmentedControl
+				label="Moneda"
+				bind:field="modalForm.field('currency')"
+				bind:options="currencies"
+			/>
+			<UISegmentedControl
+				label="¿Quién lo pagó?"
+				required
+				bind:field="modalForm.field('payer')"
+				bind:options="payers"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="view-drawer"
+			title="Vista"
+		>
+			<UISegmentedControl
+				label="Vista en un panel lateral"
+				model="view"
+				bind:options="views"
+			/>
+			<UISegmentedControl
+				label="Periodo"
+				modelValue="30"
+				bind:options="periods"
+			/>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Con useForm, el campo trae su valor, su nombre y su error. Mientras guarda, se bloquea."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nuevo gasto"
+			submitLabel="Guardar"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="En qué"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UISegmentedControl
+				label="Moneda"
+				bind:field="pageForm.field('currency')"
+				bind:options="currencies"
+			/>
+			<UISegmentedControl
+				label="¿Quién lo pagó?"
+				description="Se puede cambiar después."
+				required
+				bind:field="pageForm.field('payer')"
+				bind:options="payers"
+			/>
+		</UIForm>
+		<p role="status">{pageForm.submitted.value ? 'Gasto guardado.' : ''}</p>
+	</UISection>
+</template>

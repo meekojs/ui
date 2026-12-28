@@ -1,0 +1,100 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'Acceso' }
+
+	export const screens = await readLabScreens([
+		{
+			description: 'Lo más corto que puede ser: dos campos y un botón. El correo que escribes pasa a las otras pantallas sin salir en la dirección.',
+			file: 'app/pages/demo/access/index.meeko',
+			src: '/demo/access',
+			title: 'Entrar',
+		},
+		{
+			description: 'La contraseña se pide una sola vez, porque se puede ver. Al enviarla se vuelve a ocultar.',
+			file: 'app/pages/demo/access/register.meeko',
+			src: '/demo/access/register',
+			title: 'Crear una cuenta',
+		},
+		{
+			description: 'Se envía solo con la última cifra. Con 123456 sigue a preparar la tienda, y con cualquier otro dice que no es.',
+			file: 'app/pages/demo/access/code.meeko',
+			src: '/demo/access/code',
+			title: 'Confirmar el correo',
+		},
+		{
+			description: 'Un formulario por paso, y solo se pasa con el anterior bien. El botón de atrás del navegador vuelve al paso de antes, y lo escrito sigue ahí.',
+			file: 'app/pages/demo/access/setup.meeko',
+			src: '/demo/access/setup',
+			title: 'Preparar la tienda, por pasos',
+		},
+		{
+			description: 'Contesta lo mismo tenga cuenta o no, para no decir quién la tiene.',
+			file: 'app/pages/demo/access/forgot.meeko',
+			src: '/demo/access/forgot',
+			title: 'Recuperar la contraseña',
+		},
+		{
+			description: 'Dice a qué correo va, por si está mal escrito.',
+			file: 'app/pages/demo/access/sent.meeko',
+			src: '/demo/access/sent',
+			title: 'Enlace enviado',
+		},
+		{
+			description: 'Adonde lleva el enlace del mensaje. Al guardarla, vuelve a la pantalla de entrar.',
+			file: 'app/pages/demo/access/reset.meeko',
+			src: '/demo/access/reset',
+			title: 'Poner otra contraseña',
+		},
+		{
+			description: 'Dice por qué no sirve, y lleva a pedir otro.',
+			file: 'app/pages/demo/access/expired.meeko',
+			src: '/demo/access/expired',
+			title: 'Enlace caducado',
+		},
+	])
+
+	export const files = await Promise.all(['app/app.meeko', 'app/layouts/access.meeko'].map(readLabFile))
+
+	export const aside = await readLabFile('app/layouts/accessAside.meeko')
+</script>
+
+<template>
+	<LabScreens
+		bind:files="files"
+		bind:screens="screens"
+	>
+		<p>Son páginas, no componentes: copia el layout y las que necesites, y cámbialas a tu gusto. Tú pones lo que hace submit.</p>
+		<p>
+			<code>labSchema</code>
+			y
+			<code>labText</code>
+			son de este laboratorio: ahí va tu esquema. Al terminar los pasos se entra en el panel, en /dashboard.
+		</p>
+	</LabScreens>
+
+	<UISection
+		id="con-la-otra-mitad"
+		description="La misma página de entrar con otro layout. La frase solo sale en una pantalla ancha: ábrelo en otra pestaña si aquí no cabe."
+		title="Con la otra mitad"
+	>
+		<LabScreen
+			src="/demo/access-aside"
+			title="Entrar con la otra mitad"
+			bind:code="aside.code"
+			bind:file="aside.file"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-un-movil"
+		description="Todo empieza más arriba, para que quepa con el teclado abierto."
+		title="En un móvil"
+	>
+		<LabDemo
+			phone
+			src="/demo/access"
+			title="Ejemplo de entrar en un móvil"
+		/>
+	</UISection>
+</template>

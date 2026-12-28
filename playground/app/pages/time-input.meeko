@@ -1,0 +1,197 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITimeInput' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { isTime } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const time = signal('09:30')
+
+	const { add } = useToast()
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { from: '09:00', to: '' },
+		onSuccess: () => add({ status: 'success', title: 'Horario guardado' }),
+		schema: labSchema({
+			from: labText((from) => !isTime(from) && 'Escribe una hora como 09:30.'),
+			to: labText((to) => !isTime(to) && 'Escribe una hora como 09:30.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+		validateOn: 'blur',
+	})
+</script>
+
+<template>
+	<UISection
+		id="una-hora"
+		description="Escribe 930 y queda 09:30. También vale 9.30, 9h30 o 9:30 pm. La flecha hacia abajo abre la lista."
+		title="Una hora"
+	>
+		<div class="lab-form">
+			<UITimeInput
+				label="Hora de inicio"
+				model="time"
+				bind:description="`Se guarda como ${time.value || 'vacío'}`"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-limites-y-otros-saltos"
+		description="La lista es un atajo: cualquier otra hora se puede escribir."
+		title="Con límites y otros saltos"
+	>
+		<div class="lab-grid">
+			<UITimeInput
+				label="En horario de oficina"
+				max="18:00"
+				min="09:00"
+			/>
+			<UITimeInput
+				label="Cada cuarto de hora"
+				bind:step="15"
+			/>
+			<UITimeInput
+				label="Cada hora"
+				bind:step="60"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-se-puede-quitar"
+		description="Con clearable, para una hora que no es obligatoria."
+		title="Que se puede quitar"
+	>
+		<div class="lab-grid">
+			<UITimeInput
+				clearable
+				label="Recordármelo a las"
+				modelValue="09:30"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UITimeInput
+				label="Vacío"
+				required
+			/>
+			<UITimeInput
+				label="No existe"
+				modelValue="25:00"
+			/>
+			<UITimeInput
+				label="Fuera de los límites"
+				max="18:00"
+				modelValue="21:00"
+			/>
+			<UITimeInput
+				label="Con error"
+				error="A esa hora ya hay otra cita."
+				modelValue="10:00"
+			/>
+			<UITimeInput
+				label="Solo lectura"
+				modelValue="10:00"
+				readonly
+			/>
+			<UITimeInput
+				label="Deshabilitado"
+				disabled
+				modelValue="10:00"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<div class="lab-form">
+			<UIForm
+				submitLabel="Guardar"
+				title="Horario"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UITimeInput
+					label="Abre"
+					required
+					bind:field="form.field('from')"
+				/>
+				<UITimeInput
+					label="Cierra"
+					required
+					bind:field="form.field('to')"
+				/>
+			</UIForm>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-una-fecha-y-en-un-modal"
+		title="Junto a una fecha y en un modal"
+	>
+		<div class="lab-row">
+			<UIDateInput
+				hideLabel
+				label="Día"
+			/>
+			<UITimeInput
+				hideLabel
+				label="Hora"
+			/>
+			<UIButton
+				command="show-modal"
+				commandfor="time-modal"
+			>
+				Modal
+			</UIButton>
+		</div>
+		<UIModal
+			id="time-modal"
+			title="Programar el envío"
+		>
+			<UITimeInput
+				label="Hora"
+				modelValue="17:00"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UITimeInput
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					modelValue="09:30"
+					bind:label="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

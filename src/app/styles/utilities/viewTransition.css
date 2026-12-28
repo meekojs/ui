@@ -1,0 +1,51 @@
+/* What moves when the page changes at once. Each change says its type, and whoever starts it already respects who asked for less motion. */
+@layer ui.utilities {
+	/* The other theme opens from the button that changes it. */
+	html:active-view-transition-type(theme) {
+		/* All of it is painted in its new color from the start. */
+		[data-variant] {
+			transition: none;
+		}
+
+		&::view-transition-old(root) {
+			mix-blend-mode: normal;
+			animation: none;
+		}
+
+		&::view-transition-new(root) {
+			mix-blend-mode: normal;
+			animation: ui-theme-open 450ms cubic-bezier(0.4, 0, 0.2, 1);
+		}
+	}
+
+	/* The rows go to their new place, and nothing else moves. */
+	html:active-view-transition-type(sort) {
+		[data-sorting] > .ui-table > tbody > tr {
+			view-transition-name: match-element;
+			view-transition-class: row;
+		}
+
+		&::view-transition-group(.ui-row) {
+			animation-duration: 250ms;
+			animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+		}
+
+		&::view-transition-old(root) {
+			display: none;
+		}
+
+		&::view-transition-new(root) {
+			animation: none;
+		}
+	}
+}
+
+@keyframes ui-theme-open {
+	from {
+		clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
+	}
+
+	to {
+		clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%));
+	}
+}

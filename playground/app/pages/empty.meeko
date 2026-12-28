@@ -1,0 +1,255 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIEmpty' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { matchesText } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const people = ['Ana Ruiz', 'Luis Mora', 'Marta Gil']
+
+	const search = signal('zzz')
+
+	const found = computed(() => people.filter((name) => matchesText(name, search.value)))
+
+	const phase = signal<'empty' | 'failed' | 'loading'>('loading')
+
+	const load = async (next: 'empty' | 'failed') => {
+		phase.value = 'loading'
+		await new Promise((resolve) => setTimeout(resolve, 1200))
+		phase.value = next
+	}
+
+	onMounted(() => void load('empty'))
+
+	const { add } = useToast()
+</script>
+
+<template>
+	<UISection
+		id="todavia-no-hay-nada"
+		description="Dice qué falta, para qué sirve y cómo empezar. Una sola acción principal."
+		title="Todavía no hay nada"
+	>
+		<UICard border="all">
+			<UIEmpty
+				description="Un proyecto junta las tareas, los archivos y las personas de un trabajo."
+				title="Todavía no hay proyectos"
+			>
+				<snippet name="icon"><UIIcon name="lucide:folder" /></snippet>
+				<UIButton
+					variant="inverted"
+					on:click="() => add({ title: 'Aquí se abriría el formulario' })"
+				>
+					<UIIcon name="lucide:plus" />
+					Nuevo proyecto
+				</UIButton>
+				<UIButton>Importar</UIButton>
+			</UIEmpty>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="sus-partes"
+		description="Todas son opcionales: lo pequeño lleva solo una línea."
+		title="Sus partes"
+	>
+		<div class="lab-grid">
+			<UICard border="all"><UIEmpty description="Sin comentarios." /></UICard>
+			<UICard border="all"><UIEmpty title="Sin avisos" /></UICard>
+			<UICard border="all">
+				<UIEmpty
+					description="Aquí saldrá lo que te asignen."
+					title="Nada pendiente"
+				/>
+			</UICard>
+			<UICard border="all">
+				<UIEmpty title="Sin archivos">
+					<snippet name="icon"><UIIcon name="lucide:file-text" /></snippet>
+				</UIEmpty>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="nada-coincide"
+		description="No es lo mismo que no tener nada: repite lo que se buscó y deja quitarlo."
+		title="Nada coincide"
+	>
+		<UICard border="all">
+			<div class="lab-form">
+				<UISearchInput
+					label="Buscar personas"
+					model="search"
+				/>
+			</div>
+			<!-- Always there, so a screen reader says what comes into it. -->
+			<div role="status">
+				<UIEmpty
+					if="found.value.length === 0"
+					title="Sin resultados"
+					bind:description="`Nadie coincide con «${search.value}».`"
+				>
+					<snippet name="icon"><UIIcon name="lucide:search" /></snippet>
+					<UIButton on:click="() => (search.value = '')">Quitar la búsqueda</UIButton>
+				</UIEmpty>
+			</div>
+			<ul
+				if="found.value.length > 0"
+				role="list"
+			>
+				<li
+					each:of="found.value"
+					each:as="name"
+					each:key="name"
+				>
+					{name}
+				</li>
+			</ul>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="tras-una-carga"
+		description="UITable lo usa por dentro: al terminar de cargar mantiene el alto, y nada salta."
+		title="Tras una carga"
+	>
+		<div class="lab-row">
+			<UIButton
+				bind:unavailable="phase.value === 'loading'"
+				on:click="() => load('empty')"
+			>
+				Carga y no hay nada
+			</UIButton>
+			<UIButton
+				bind:unavailable="phase.value === 'loading'"
+				on:click="() => load('failed')"
+			>
+				Falla la carga
+			</UIButton>
+		</div>
+		<UITable
+			label="Facturas"
+			rowKey="number"
+			bind:columns="[
+				{ key: 'number', label: 'Número' },
+				{ key: 'date', label: 'Fecha' },
+			]"
+			bind:loading="phase.value === 'loading'"
+			bind:rows="[] as { date: string; number: string }[]"
+		>
+			<snippet name="empty">
+				<UIEmpty
+					if="phase.value === 'failed'"
+					description="Se ha perdido la conexión."
+					title="No se han podido cargar las facturas"
+				>
+					<UIButton on:click="() => load('empty')">Reintentar</UIButton>
+				</UIEmpty>
+				<UIEmpty
+					else
+					description="Salen aquí al confirmar el primer pago."
+					title="Todavía no hay facturas"
+				/>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="textos-largos"
+		title="Textos largos"
+	>
+		<UICard border="all">
+			<UIEmpty
+				description="Los informes se preparan cada noche con los datos del día anterior. Si acabas de crear la cuenta, el primero estará listo mañana por la mañana y te avisaremos por correo."
+				title="El primer informe de esta tienda todavía se está preparando"
+			>
+				<snippet name="icon"><UIIcon name="lucide:chart-column" /></snippet>
+				<UIButton>Ver un informe de ejemplo</UIButton>
+				<UIButton
+					variant="ghost"
+					border="none"
+				>
+					Cambiar la hora del aviso
+				</UIButton>
+			</UIEmpty>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:variant="surface.variant"
+			>
+				<UIEmpty
+					description="Lo que guardes sale aquí."
+					bind:title="surface.title"
+				>
+					<snippet name="icon"><UIIcon name="lucide:bookmark" /></snippet>
+					<UIButton>Explorar</UIButton>
+				</UIEmpty>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-la-pagina-un-popover-y-un-modal"
+		description="No tiene fondo ni borde: sin tarjeta queda sobre la página."
+		title="En la página, un popover y un modal"
+	>
+		<UIEmpty
+			description="Vuelve más tarde o mira lo archivado."
+			title="No queda nada por revisar"
+		>
+			<snippet name="icon"><UIIcon name="lucide:circle-check" /></snippet>
+		</UIEmpty>
+		<div class="lab-row">
+			<UIButton popovertarget="empty-popover">
+				<UIIcon name="lucide:bell" />
+				Avisos
+			</UIButton>
+			<UIPopover
+				id="empty-popover"
+				title="Avisos"
+			>
+				<UIEmpty
+					description="Te avisamos aquí de lo que cambie."
+					title="Estás al día"
+				/>
+			</UIPopover>
+			<UIButton
+				command="show-modal"
+				commandfor="empty-modal"
+			>
+				Modal
+			</UIButton>
+		</div>
+		<UIModal
+			id="empty-modal"
+			title="Elegir plantilla"
+		>
+			<UIEmpty
+				description="Guarda un proyecto como plantilla para empezar desde él."
+				title="Todavía no hay plantillas"
+			>
+				<snippet name="icon"><UIIcon name="lucide:layout-template" /></snippet>
+			</UIEmpty>
+		</UIModal>
+	</UISection>
+</template>

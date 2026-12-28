@@ -1,0 +1,129 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIFlag' }
+</script>
+
+<script lang="ts">
+	import type { CountryCode, UIVariant } from '@meekojs/ui/runtime'
+
+	import { countryCodes, countryName } from '@meekojs/ui/runtime'
+	const some: CountryCode[] = ['BO', 'MX', 'ES', 'JP']
+
+	const sizes = ['sm', 'md', 'lg'] as const
+
+	const surfaces: UIVariant[] = ['default', 'page', 'ghost', 'inverted']
+</script>
+
+<template>
+	<UISection
+		id="tamanos"
+		description="Pequeña, la de siempre y grande. Sola, su nombre va en label; junto a un texto que ya lo dice, no hace falta."
+		title="Tamaños"
+	>
+		<div
+			each:of="sizes"
+			each:as="size"
+			each:key="size"
+			class="lab-row"
+		>
+			<UIFlag
+				each:of="some"
+				each:as="code"
+				each:key="code"
+				bind:country="code"
+				bind:label="countryName(code)"
+				bind:size="size"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros"
+		title="Junto a otros"
+	>
+		<div class="lab-row">
+			<UIBadge>
+				<UIFlag
+					country="BO"
+					size="sm"
+				/>
+				Bolivia
+			</UIBadge>
+			<UIButton>
+				<UIFlag country="ES" />
+				Español
+			</UIButton>
+			<UIButton label="Español">
+				<UIFlag country="ES" />
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Una línea fina marca el borde de las que son casi blancas, como la de Japón."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<div class="lab-row">
+					<UIFlag
+						each:of="some"
+						each:as="code"
+						each:key="code"
+						size="lg"
+						bind:country="code"
+						bind:label="countryName(code)"
+					/>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="todas"
+		description="Cada una es un archivo, y el navegador solo pide las que se van viendo."
+		title="Todas"
+	>
+		<ul
+			class="lab-flags"
+			role="list"
+		>
+			<li
+				each:of="countryCodes"
+				each:as="code"
+				each:key="code"
+			>
+				<UIFlag
+					loading="lazy"
+					bind:country="code"
+				/>
+				{countryName(code)}
+			</li>
+		</ul>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-flags {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+		gap: 0.5rem 1rem;
+		font-size: var(--text-md);
+
+		> li {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			min-width: 0;
+		}
+	}
+</style>

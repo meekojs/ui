@@ -1,0 +1,105 @@
+/*
+ * Only what opens and closes. The header is a button, its colors are of its variant, the surface is of a card and the lines
+ * between the items are of the divide.
+ */
+@layer ui.components {
+	.ui-accordion-item {
+		/*
+		 * From its sides to its text. Alone it has no surface: it is wider than what is around, so its text lines up with it.
+		 */
+		--_inline: 0.75rem;
+
+		margin-inline: calc(-1 * var(--_inline));
+
+		/* A browser without it opens and closes at once, and so does one that cannot animate to `auto`. */
+		&::details-content {
+			block-size: 0;
+			/* The text does not move while it grows: it is uncovered. */
+			overflow: clip;
+		}
+
+		&[open]::details-content {
+			block-size: auto;
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			&::details-content {
+				transition:
+					block-size 200ms ease-out,
+					content-visibility 200ms allow-discrete;
+				interpolate-size: allow-keywords;
+			}
+		}
+	}
+
+	.ui-accordion-item > .ui-accordion-summary {
+		padding: 0.625rem var(--_inline);
+		/* With the line under it, as tall as a row of UITable. */
+		min-height: calc(var(--size-control) + 0.75rem);
+
+		&:not([aria-disabled='true']) {
+			cursor: pointer;
+		}
+
+		/* The triangle of Safari. */
+		&::-webkit-details-marker {
+			display: none;
+		}
+
+		/* Without it, nothing stops the click on one that is disabled. */
+		@media (scripting: none) {
+			&[aria-disabled='true'] {
+				pointer-events: none;
+			}
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			> .ui-button-end {
+				transition: rotate 200ms ease-out;
+			}
+		}
+	}
+
+	.ui-accordion-item[open] > .ui-accordion-summary > .ui-button-end {
+		rotate: 180deg;
+	}
+
+	.ui-accordion-title {
+		flex: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.ui-accordion-content {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		/* Above, room for the ring of a field that comes first: what goes out of the content is clipped. */
+		padding: 0.25rem var(--_inline) 1rem;
+		font-size: var(--text-md);
+	}
+
+	/* The class that adjusts the card, together with `card-rows`: the text of its items is in line with its title. */
+	.ui-accordion-card > .ui-card-body {
+		> .ui-accordion > .ui-accordion-item {
+			--_inline: var(--_padding);
+
+			margin-inline: 0;
+
+			> .ui-accordion-summary {
+				border-radius: 0;
+			}
+		}
+
+		/* Round in the corners of the card, or its background and its ring would go over the border. */
+		&:first-child > .ui-accordion > .ui-accordion-item:first-child > .ui-accordion-summary {
+			border-start-start-radius: var(--_corner);
+			border-start-end-radius: var(--_corner);
+		}
+
+		&:last-child > .ui-accordion > .ui-accordion-item:last-child:not([open]) > .ui-accordion-summary {
+			border-end-start-radius: var(--_corner);
+			border-end-end-radius: var(--_corner);
+		}
+	}
+}

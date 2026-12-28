@@ -1,0 +1,77 @@
+/*
+ * A bar above the page. What decides whether the links fit is its own width and not that of the screen, so it is also
+ * right beside a sidebar.
+ */
+@layer ui.components {
+	.ui-navbar {
+		--_side: 0.5rem;
+
+		display: flex;
+		position: sticky;
+		top: 0;
+		align-items: center;
+		gap: 0.25rem;
+		z-index: 1;
+		container: navbar / inline-size;
+		padding: var(--inset-top) max(var(--_side), var(--inset-right)) 0 max(var(--_side), var(--inset-left));
+		height: calc(var(--size-bar) + var(--inset-top));
+
+		/* Without the button of the menu before it. */
+		> .ui-brand:first-child {
+			margin-inline-start: 0.75rem;
+		}
+	}
+
+	/* Its name and its last button line up with the text of the page, which is under them: they have 0.75rem of their own. */
+	.ui-navbar[data-width='page'] {
+		--_side: calc(var(--page-gutter) - 0.75rem);
+
+		> .ui-navbar-actions {
+			margin-inline-end: 0.75rem;
+		}
+	}
+
+	.ui-navbar-links {
+		display: none;
+		flex-grow: 1;
+		margin-inline-start: 0.75rem;
+		min-width: 0;
+	}
+
+	.ui-navbar-items {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	.ui-navbar-actions {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 0.5rem;
+		margin-inline-start: auto;
+		padding-inline-start: 0.25rem;
+	}
+
+	@container navbar (width >= 44rem) {
+		.ui-navbar-links {
+			display: block;
+		}
+
+		.ui-navbar:not([data-compact]) > .ui-navbar-toggle {
+			display: none;
+
+			+ .ui-brand {
+				margin-inline-start: 0.75rem;
+			}
+		}
+
+		.ui-navbar-actions {
+			margin-inline-end: 0.75rem;
+		}
+	}
+
+	/* What a link or a form goes back to does not end up under the bar. */
+	:root:has(.ui-navbar) {
+		scroll-padding-block-start: calc(var(--size-bar) + 1rem + var(--inset-top));
+	}
+}

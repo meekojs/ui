@@ -1,0 +1,45 @@
+/* Only where its parts are: each tab is a button, or a link in UINavTabs. */
+@layer ui.components {
+	/* What does not fit goes to the next line: with a scroll, there would be tabs that nobody sees. */
+	.ui-tabs-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+
+		&[role='tablist'] {
+			margin-block-end: 1rem;
+		}
+	}
+
+	/* It takes the focus, so that a long one can be scrolled with the keyboard. */
+	.ui-tabs-panel {
+		transition: opacity 150ms;
+		outline-offset: 4px;
+		border-radius: var(--radius-md);
+
+		&[hidden] {
+			opacity: 0;
+		}
+	}
+
+	/* Without JavaScript nothing changes the tab: all the panels are there, each one with its name. */
+	@media (scripting: none) {
+		.ui-tabs-list[role='tablist'] {
+			display: none;
+		}
+
+		.ui-tabs-panel {
+			display: block;
+			content-visibility: visible;
+			opacity: 1;
+			margin-block-end: 1.5rem;
+
+			&::before {
+				display: block;
+				margin-block-end: 0.5rem;
+				content: attr(aria-label);
+				font-weight: 500;
+			}
+		}
+	}
+}

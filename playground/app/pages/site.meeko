@@ -1,0 +1,50 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'Web' }
+
+	export const files = await Promise.all(['app/app.meeko', 'app/layouts/site.meeko'].map(readLabFile))
+
+	export const screens = await readLabScreens([
+		{
+			description: 'Qué es, qué hacer y lo que más se pregunta. El nombre, los títulos y el pie empiezan en la misma línea, también en una pantalla muy ancha.',
+			file: 'app/pages/demo/site/index.meeko',
+			src: '/demo/site',
+			title: 'Inicio',
+		},
+		{
+			description: 'Una página estrecha, con width="narrow" en su UIPage. La barra y el pie no cambian.',
+			file: 'app/pages/demo/site/pricing.meeko',
+			src: '/demo/site/pricing',
+			title: 'Precios',
+		},
+		{
+			description: 'Con poco contenido, el pie se queda abajo del todo y no a media pantalla.',
+			file: 'app/pages/demo/site/contact.meeko',
+			src: '/demo/site/contact',
+			title: 'Contacto',
+		},
+	])
+</script>
+
+<template>
+	<LabScreens
+		bind:files="files"
+		bind:screens="screens"
+	>
+		<p>Copia el layout y las páginas que necesites, y cámbialas a tu gusto. Se llama default porque es el de todas las páginas que no pide otro.</p>
+		<p>Entrar y Crear una cuenta están en Acceso. Si no las copias, cambia esos enlaces.</p>
+	</LabScreens>
+
+	<UISection
+		id="en-un-movil"
+		description="Los enlaces pasan a un cajón, y las columnas del pie van de dos en dos."
+		title="En un móvil"
+	>
+		<LabDemo
+			phone
+			src="/demo/site"
+			title="Ejemplo de una web en un móvil"
+		/>
+	</UISection>
+</template>

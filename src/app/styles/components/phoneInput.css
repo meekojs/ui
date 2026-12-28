@@ -1,0 +1,26 @@
+/* The box of the country and that of the number, side by side: both are those of any other field. */
+@layer ui.components {
+	.ui-phone {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+
+		/* Always as wide, whatever its calling code: the number does not move. */
+		> .ui-field {
+			flex: 0 0 calc(4ch + 5rem);
+			font-size: var(--text-input);
+			font-variant-numeric: tabular-nums;
+		}
+
+		/* In a very narrow place it goes under the country: beside it, it would be cut. */
+		> .ui-input {
+			flex: 1 1 5.5rem;
+		}
+
+		@media (scripting: none) {
+			> :not(.ui-select-native) {
+				display: none;
+			}
+		}
+	}
+}

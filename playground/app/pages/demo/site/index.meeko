@@ -1,0 +1,53 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Taller' }
+</script>
+
+<script lang="ts">
+	const services = [
+		{ text: 'Mesas, estanterías y armarios a la medida del sitio donde van.', title: 'A medida' },
+		{ text: 'Una silla que cojea o una mesa rayada vuelven a servir muchos años.', title: 'Reparación' },
+		{ text: 'Dos sábados al mes, para hacer tu primer mueble y llevártelo.', title: 'Cursos' },
+	]
+</script>
+
+<template>
+	<UIPage>
+		<UIPageHeader
+			description="Dinos qué necesitas y dónde va. En dos días tienes el dibujo y el precio."
+			title="Muebles de madera, hechos para tu casa"
+		>
+			<snippet name="actions">
+				<UIButton
+					variant="inverted"
+					bind:href="href('/demo/site/contact')"
+				>
+					Pedir un mueble
+				</UIButton>
+			</snippet>
+		</UIPageHeader>
+		<div class="services">
+			<UICard
+				each:of="services"
+				each:as="service"
+				each:key="service.title"
+				border="all"
+				bind:description="service.text"
+				bind:title="service.title"
+			/>
+		</div>
+		<UIAccordion title="Lo que más nos preguntan">
+			<UIAccordionItem title="¿Cuánto tarda?">Entre tres y cinco semanas, según la madera.</UIAccordionItem>
+			<UIAccordionItem title="¿Lo lleváis a casa?">Sí, y lo dejamos montado.</UIAccordionItem>
+		</UIAccordion>
+	</UIPage>
+</template>
+
+<style scoped>
+	.services {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 1rem;
+	}
+</style>

@@ -1,0 +1,127 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITableOfContents' }
+</script>
+
+<script lang="ts">
+	import type { UITableOfContentsItem } from '@meekojs/ui/runtime'
+	const article: UITableOfContentsItem[] = [
+		{ id: 'que-incluye', label: 'Qué incluye' },
+		{ id: 'el-envio', label: 'El envío' },
+		{ id: 'fuera-de-la-ciudad', label: 'Fuera de la ciudad', level: 3 },
+		{ id: 'las-devoluciones', label: 'Las devoluciones' },
+	]
+
+	const pageCode = `<UIPage toc>
+	<UIPageHeader title="Ajustes" />
+	<UISection id="perfil" title="Perfil">…</UISection>
+	<UISection id="facturas" title="Facturas">…</UISection>
+</UIPage>`
+
+	const articleCode = `<UITableOfContents
+	label="En este artículo"
+	bind:items="[
+		{ id: 'que-incluye', label: 'Qué incluye' },
+		{ id: 'el-envio', label: 'El envío' },
+		{ id: 'fuera-de-la-ciudad', label: 'Fuera de la ciudad', level: 3 },
+	]"
+/>`
+
+	const isShown = signal(false)
+</script>
+
+<template>
+	<UISection
+		id="en-una-pagina"
+		description="Con toc en UIPage. Cada UISection con id se apunta sola, así que no hay ninguna lista que mantener. Está a la derecha en una pantalla de 1280 px o más; en una menor desaparece."
+		title="En una página"
+	>
+		<UICodeBlock
+			title="app/pages/settings.meeko"
+			bind:code="pageCode"
+		/>
+	</UISection>
+
+	<UISection
+		id="cual-se-marca"
+		description="La que estás leyendo. Si pulsas una que está al final y no llega arriba, se marca igual hasta que muevas la página."
+		title="Cuál se marca"
+	>
+		<div class="lab-row">
+			<a href="#corta">Ir a la última, que es corta</a>
+		</div>
+	</UISection>
+
+	<UISection
+		id="una-que-aparece"
+		description="Una parte que sale después entra en su sitio de la lista, y no al final."
+		title="Una que aparece"
+	>
+		<UICheckbox
+			label="Mostrar los avanzados"
+			type="switch"
+			model="isShown"
+		/>
+		<UISection
+			if="isShown.value"
+			id="avanzados"
+			description="Mira el índice: está debajo de «Una que aparece»."
+			title="Ajustes avanzados"
+			bind:headingLevel="3"
+		>
+			<UICheckbox label="Guardar cada cambio al momento" />
+		</UISection>
+	</UISection>
+
+	<UISection
+		id="en-un-articulo"
+		description="Por su cuenta, con items. Es para un texto cuyos títulos vienen de otra parte, como un Markdown."
+		title="En un artículo"
+	>
+		<div class="lab-article">
+			<UIProse>
+				<h3 id="que-incluye">Qué incluye</h3>
+				<p>La mesa, las seis sillas y el montaje. Todo sale del taller ya barnizado.</p>
+				<h3 id="el-envio">El envío</h3>
+				<p>Dentro de la ciudad no se cobra, y llega entre las 14:00 y las 18:00.</p>
+				<h4 id="fuera-de-la-ciudad">Fuera de la ciudad</h4>
+				<p>Se manda con una empresa de transporte, y se paga al recibirlo.</p>
+				<h3 id="las-devoluciones">Las devoluciones</h3>
+				<p>Hay treinta días para devolverla. Pasamos a recogerla sin coste.</p>
+			</UIProse>
+			<UITableOfContents
+				label="En este artículo"
+				bind:items="article"
+			/>
+		</div>
+		<UICodeBlock
+			title="app/pages/article.meeko"
+			bind:code="articleCode"
+		/>
+	</UISection>
+
+	<UISection
+		id="corta"
+		description="No llega arriba del todo, y aun así se marca al pulsarla."
+		title="La última, corta"
+	/>
+</template>
+
+<style scoped>
+	.lab-article {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: start;
+		gap: 2rem;
+
+		> :global(.ui-prose) {
+			flex: 1 1 18rem;
+			min-width: 0;
+		}
+
+		> :global(.ui-toc) {
+			width: 12rem;
+		}
+	}
+</style>

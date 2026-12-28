@@ -1,0 +1,123 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIHeadingLevel } from '../types/ui'
+	// Someone or something, in a row: a person, an order, a setting. Alone in a card, or many in a UIItemList. For data in
+	// columns there is UITable.
+	const {
+		class: ownClass,
+		description,
+		headingLevel,
+		href,
+		pressable = false,
+		selected,
+		title,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'class' | 'title'> & {
+			class?: string
+			description?: string | undefined
+			/** Its title is then a heading, to go from one to another with a screen reader. */
+			headingLevel?: UIHeadingLevel
+			/** It goes somewhere, and the whole row is pressed. What it has in `actions` is still pressed by itself. */
+			href?: string | undefined
+			/** It does something in this page, such as opening its details: it emits `click`. */
+			pressable?: boolean
+			/** It is the one that is being seen, among others. */
+			selected?: boolean | undefined
+			title?: string | undefined
+		}
+	>()
+
+	const emit = defineEmits<{ click: [] }>()
+
+	const snippets = defineSnippets<{
+		/** Its buttons, at the end. */
+		actions?: []
+		/** Under the text, such as some UIBadge. */
+		default?: []
+		/** In place of `description`, when it is more than a text. */
+		description?: []
+		/** At the start: a UIAvatar, a UIIcon or an <img>. */
+		media?: []
+		/** Beside the title, such as a date or how it is. */
+		meta?: []
+		/** In place of `title`, when it is more than a text. */
+		title?: []
+	}>()
+
+	const isPressable = computed(() => href !== undefined || pressable)
+</script>
+
+<template>
+	<div
+		data-variant="ghost"
+		bind:class="['ui-item', ownClass]"
+		bind:data-pressable="isPressable.value ? '' : undefined"
+		bind:data-selected="selected ? '' : undefined"
+		bind="rest"
+	>
+		<div
+			if="snippets.media"
+			class="ui-item-media"
+		>
+			<div class="ui-item-picture">
+				<render snippet="snippets.media" />
+			</div>
+		</div>
+		<div class="ui-item-text">
+			<div class="ui-item-head">
+				<component
+					is="headingLevel ? (`h${headingLevel}` as const) : 'p'"
+					class="ui-item-title"
+				>
+					<component
+						is="href !== undefined ? 'a' : pressable ? 'button' : 'span'"
+						bind:href="href"
+						bind:type="href === undefined && pressable ? 'button' : undefined"
+						bind:aria-current="href !== undefined && selected ? 'true' : undefined"
+						bind:aria-pressed="href === undefined && pressable && selected !== undefined ? (selected ? 'true' : 'false') : undefined"
+						bind:data-stretched="isPressable.value ? '' : undefined"
+						on:click="() => emit('click')"
+					>
+						<render
+							if="snippets.title"
+							snippet="snippets.title"
+						/>
+						<template else>{title}</template>
+					</component>
+				</component>
+				<div
+					if="snippets.meta"
+					class="ui-item-meta"
+				>
+					<render snippet="snippets.meta" />
+				</div>
+			</div>
+			<div
+				if="snippets.description || description"
+				class="ui-item-description"
+			>
+				<render
+					if="snippets.description"
+					snippet="snippets.description"
+				/>
+				<template else>{description}</template>
+			</div>
+			<div
+				if="snippets.default"
+				class="ui-item-content"
+			>
+				<render snippet="snippets.default" />
+			</div>
+		</div>
+		<div
+			if="snippets.actions"
+			class="ui-item-actions"
+		>
+			<render snippet="snippets.actions" />
+		</div>
+	</div>
+</template>

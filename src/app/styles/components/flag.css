@@ -1,0 +1,24 @@
+/* Its size is there before it comes, so nothing moves. */
+@layer ui.components {
+	.ui-flag {
+		--_size: 1.125rem;
+
+		display: inline-block;
+		flex-shrink: 0;
+		vertical-align: middle;
+		/* Without it, a white flag would have no edge on a white card. */
+		outline: 1px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+		outline-offset: -1px;
+		border-radius: 50%;
+		width: var(--_size);
+		height: var(--_size);
+
+		&[data-size='sm'] {
+			--_size: 0.875rem;
+		}
+
+		&[data-size='lg'] {
+			--_size: 1.5rem;
+		}
+	}
+}

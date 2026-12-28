@@ -1,0 +1,13 @@
+/* The first thing that Tab reaches. Out of sight until then: a pointer does not need it. */
+@layer ui.components {
+	.ui-skip-link {
+		position: fixed;
+		top: calc(0.75rem + var(--inset-top));
+		left: calc(0.75rem + var(--inset-left));
+		z-index: 2;
+
+		&:not(:focus) {
+			translate: 0 -10rem;
+		}
+	}
+}

@@ -1,0 +1,200 @@
+// The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
+// `firefox` changes the engine.
+/* global document */
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { globSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { after, before, describe, test } from 'node:test'
+import { chromium, firefox, webkit } from 'playwright-core'
+
+const engine = process.env.MEEKO_BROWSER || 'chromium'
+const PAGES_AT_ONCE = 8
+
+/**
+ * What a browser says that is not of the package: the empty icon that Meeko writes in each page, which its own policy
+ * blocks (https://github.com/meekojs/meeko/issues/983), a key of the viewport that Safari does not know, a header that is
+ * repeated for old browsers, and that Firefox was asked for a size while the page was still arriving.
+ */
+const KNOWN = /FaviconLoader|'data:,'|"interactive-widget" not recognized|Ignoring ‘x-frame-options’|Layout was forced before the page was fully loaded/
+
+/** Each page, with an example of those that have a parameter. */
+const examples = { '/demo/dashboard/clients/[id]': '1', '/demo/dashboard/orders/[id]': '1036', '/demo/dashboard/products/[id]': 'chair' }
+const routes = globSync('**/*.meeko', { cwd: 'playground/app/pages' })
+	.map((file) => `/${file.replaceAll('\\', '/').replace(/\.meeko$/, '')}`)
+	.filter((route) => !/\/\+(?:error|layout)$/.test(route))
+	.map((route) => route.replace(/\/index$/, '') || '/')
+	.map((route) => (examples[route] ? route.replace('[id]', examples[route]) : route))
+
+/** Those of the sheets, without their prefix: in the page, each one has to have it. */
+const bareClasses = globSync('src/app/styles/{components,utilities}/*.css')
+	.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/\.ui-([\w-]+)/g)].map(([, name]) => name))
+	.filter((name, place, all) => all.indexOf(name) === place)
+
+let server, browser, origin
+
+const freePort = () =>
+	new Promise((done) => {
+		const listener = createServer().listen(0, () => {
+			const { port } = listener.address()
+			listener.close(() => done(port))
+		})
+	})
+
+before(async () => {
+	const port = await freePort()
+	origin = `http://localhost:${port}`
+	server = spawn('bun', ['.meeko/output/bun/index.js'], { cwd: 'playground', env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] })
+	await new Promise((ready, fail) => {
+		server.stdout.once('data', ready)
+		server.once('exit', () => fail(new Error('The playground did not start: build it first')))
+	})
+	const executablePath = process.env.MEEKO_CHROME_PATH
+	browser = engine === 'chromium' ? await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' }) : await { firefox, webkit }[engine].launch()
+})
+
+after(async () => {
+	await browser?.close()
+	server?.kill()
+})
+
+/** A page that keeps what goes wrong in it. */
+async function open(context, route) {
+	const page = await context.newPage()
+	const problems = []
+	page.on('pageerror', (error) => problems.push(String(error)))
+	page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !KNOWN.test(message.text()) && problems.push(message.text()))
+	page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
+	// With the machine busy, WebKit sometimes leaves a page without even asking for it, and the server answers meanwhile:
+	// only then it is asked again. A page that arrived and does not finish is still a failure.
+	await page.goto(origin + route, { timeout: 15_000 }).catch((error) => {
+		if (page.url() !== 'about:blank') throw error
+		return page.goto(origin + route)
+	})
+	// A key that is pressed before the page has its JavaScript is lost.
+	await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+	return { page, problems }
+}
+
+for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
+	test(`every page loads on a ${device} without an error, without going out of the screen and with its classes`, { timeout: 180_000 }, async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const found = []
+		const queue = [...routes]
+		await Promise.all(
+			Array.from({ length: PAGES_AT_ONCE }, async () => {
+				for (let route = queue.shift(); route; route = queue.shift()) {
+					const { page, problems } = await open(context, route)
+					await page.waitForTimeout(150)
+					const [overflow, bare] = await page.evaluate((names) => {
+						const known = new Set(names)
+						const { clientWidth, scrollWidth } = document.documentElement
+						const classes = new Set([...document.querySelectorAll('[class]')].flatMap((element) => [...element.classList]))
+						return [scrollWidth - clientWidth, [...classes].filter((name) => known.has(name))]
+					}, bareClasses)
+					if (overflow > 0) problems.push(`${overflow}px wider than the screen`)
+					if (bare.length) problems.push(`without prefix: ${bare.join(', ')}`)
+					found.push(...problems.map((problem) => `${route}: ${problem}`))
+					await page.close()
+				}
+			}),
+		)
+		await context.close()
+
+		assert.ok(routes.length > 100)
+		// The example of an image that does not load.
+		assert.deepEqual(
+			found.filter((problem) => !/missing\.svg|^\/avatar: Failed to load resource/.test(problem)),
+			[],
+		)
+	})
+}
+
+describe('what opens', () => {
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })))
+	after(() => context.close())
+
+	test('a modal of the app, by its name from the code, that Escape closes', async () => {
+		const { page, problems } = await open(context, '/use-modal')
+		const opener = page.locator('main .ui-section button').first()
+
+		await opener.click()
+		// Until its code arrives there is another one, with a spinner.
+		await page.getByRole('dialog', { name: 'Nuevo contacto' }).waitFor()
+		await page.keyboard.press('Escape')
+		await page.locator('dialog[open]').waitFor({ state: 'detached' })
+
+		assert.ok(await opener.evaluate((button) => button === document.activeElement), 'the focus goes back to its button')
+		assert.deepEqual(problems, [])
+	})
+
+	test('a select, which is chosen with the keyboard', async () => {
+		const { page, problems } = await open(context, '/select')
+		const select = page.locator('main [role="combobox"]').first()
+		const old = await select.innerText()
+
+		await select.focus()
+		await page.keyboard.press('Enter')
+		await page.locator('[role="listbox"]:visible').waitFor()
+		await page.keyboard.press('ArrowDown')
+		await page.keyboard.press('Enter')
+		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached' })
+
+		assert.notEqual(await select.innerText(), old)
+		assert.deepEqual(problems, [])
+	})
+
+	test('a select, where what is chosen before the browser says that it is open closes it too', async () => {
+		const { page } = await open(context, '/select')
+		const select = page.locator('main [role="combobox"]').first()
+
+		await select.evaluate((button) => {
+			button.click()
+			document.getElementById(button.getAttribute('aria-controls')).querySelector('[role="option"]:not([aria-selected="true"])').click()
+		})
+
+		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached', timeout: 5000 })
+	})
+
+	test('a page that is painted before it has its JavaScript, and a select that is opened then and stays open', async () => {
+		const page = await context.newPage()
+		let load
+		const isLoaded = new Promise((done) => (load = done))
+		await page.route(/\.js$/, async (request) => {
+			await isLoaded
+			await request.continue()
+		})
+		await page.goto(`${origin}/select`, { waitUntil: 'commit' })
+		const select = page.locator('main [role="combobox"]').first()
+		await select.waitFor()
+		// With `position-try-fallbacks` or `anchor-size()` in a closed popover, WebKit paints nothing until it has all the
+		// JavaScript. And with `waitForFunction`, it says that it is painted when it is not.
+		const isPainted = () => page.evaluate(() => globalThis.performance.getEntriesByName('first-contentful-paint').length > 0)
+		const limit = Date.now() + 5000
+		while (!(await isPainted()) && Date.now() < limit) await page.waitForTimeout(100)
+		assert.ok(await isPainted(), 'the text of the server is in sight')
+		const old = await select.innerText()
+
+		await select.click()
+		await page.locator('[role="listbox"]:visible').waitFor()
+		load()
+		await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+		await page.locator('main [role="combobox"][aria-expanded="true"]').waitFor()
+		await page.locator('[role="option"][aria-selected="false"]:visible').first().click()
+		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached' })
+
+		assert.notEqual(await select.innerText(), old)
+	})
+
+	test('the search of pages, with Ctrl K, which goes to one', async () => {
+		const { page, problems } = await open(context, '/button')
+
+		await page.keyboard.press('Control+k')
+		await page.locator('dialog[open] input').fill('tabs')
+		await page.keyboard.press('Enter')
+		await page.waitForURL(/tabs$/)
+
+		assert.deepEqual(problems, [])
+	})
+})

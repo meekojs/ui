@@ -1,0 +1,21 @@
+@layer ui.tokens {
+	:root {
+		--font-sans: 'Geist Variable', system-ui, sans-serif;
+		--font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+		--text-md: 0.875rem;
+		--text-lg: 0.9375rem;
+		/* The title of a page, and those of its parts. */
+		--text-page: 2rem;
+		--text-section: 1.25rem;
+		/* A figure on its own. */
+		--text-figure: 1.5rem;
+
+		/* What you type in: Safari on iOS zooms the page into a field with a smaller text. */
+		--text-input: var(--text-md);
+
+		@media (pointer: coarse) {
+			--text-input: max(16px, 1rem);
+		}
+	}
+}

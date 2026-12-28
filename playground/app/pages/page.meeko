@@ -1,0 +1,184 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIPage' }
+</script>
+
+<script lang="ts">
+	import type { UITableColumn } from '@meekojs/ui/runtime'
+	interface Order {
+		id: string
+		client: string
+		state: string
+		total: number
+	}
+
+	const orders: Order[] = [
+		{ id: '1042', client: 'Ana Rojas', state: 'Enviado', total: 320 },
+		{ id: '1041', client: 'Luis Vega', state: 'Pendiente', total: 95 },
+		{ id: '1040', client: 'Marta Gil', state: 'Enviado', total: 780 },
+	]
+
+	const columns: UITableColumn<Order>[] = [
+		{ key: 'id', label: 'Pedido', width: '6rem' },
+		{ key: 'client', label: 'Cliente', width: '10rem' },
+		{ key: 'state', label: 'Estado', width: '8rem' },
+		{ format: (total) => `${total} Bs`, key: 'total', label: 'Total', numeric: true, width: '7rem' },
+	]
+
+	const isLoading = signal(false)
+
+	const load = async () => {
+		isLoading.value = true
+		await new Promise((resolve) => setTimeout(resolve, 2000))
+		isLoading.value = false
+	}
+
+	const profileForm = useForm({
+		focusInvalid: true,
+		initial: { bio: '', name: '' },
+		schema: labSchema({ bio: labText(() => false), name: labText((name) => !name.trim() && 'Escribe tu nombre.') }),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+	})
+</script>
+
+<template>
+	<UISection
+		id="con-su-titulo-y-su-contenido"
+		description="Pone los márgenes y el espacio entre las partes, también en el móvil y junto al notch. Esta página ya es una; los ejemplos van en un marco."
+		title="Con su título y su contenido"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				label="Navegación de la tienda"
+				title="Tienda"
+			/>
+			<UIPage as="div">
+				<UIPageHeader
+					description="Todo lo que se ha vendido, con su estado."
+					size="page"
+					title="Pedidos"
+					bind:headingLevel="3"
+				>
+					<snippet name="actions">
+						<UIButton
+							bind:loading="isLoading.value"
+							on:click="load"
+						>
+							Volver a cargar
+						</UIButton>
+						<UIButton variant="inverted">Nuevo pedido</UIButton>
+					</snippet>
+				</UIPageHeader>
+				<UITable
+					label="Pedidos"
+					rowKey="id"
+					bind:columns="columns"
+					bind:loading="isLoading.value"
+					bind:rows="orders"
+				/>
+			</UIPage>
+		</div>
+		<p>El título y los botones no dependen de los datos, así que siguen ahí mientras carga y nada se mueve.</p>
+	</UISection>
+
+	<UISection
+		id="estrecha"
+		description='Con width="narrow", para lo que se lee o se rellena de arriba abajo.'
+		title="Estrecha"
+	>
+		<div class="lab-bar">
+			<UIPage
+				as="div"
+				width="narrow"
+			>
+				<UIPageHeader
+					description="Lo que ven los demás de ti."
+					size="page"
+					title="Perfil"
+					bind:headingLevel="3"
+				/>
+				<UIForm
+					submitLabel="Guardar"
+					bind:form="profileForm"
+				>
+					<UIInput
+						label="Nombre"
+						required
+						bind:field="profileForm.field('name')"
+					/>
+					<UITextarea
+						label="Sobre ti"
+						bind:field="profileForm.field('bio')"
+					/>
+				</UIForm>
+			</UIPage>
+		</div>
+	</UISection>
+
+	<UISection
+		id="a-todo-lo-ancho"
+		description='Con width="full", para una tabla ancha o un tablero. En una pantalla grande, la normal para en 72rem y esta no.'
+		title="A todo lo ancho"
+	>
+		<div class="lab-bar">
+			<UIPage
+				as="div"
+				width="full"
+			>
+				<UIPageHeader
+					size="page"
+					title="Tablero"
+					bind:headingLevel="3"
+				/>
+				<div class="lab-grid">
+					<UICard
+						each:of="['Pendientes', 'En camino', 'Entregados', 'Devueltos']"
+						each:as="title"
+						each:key="title"
+						border="all"
+						description="Sin pedidos."
+						bind:headingLevel="4"
+						bind:title="title"
+					/>
+				</div>
+			</UIPage>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-indice"
+		description="Con toc, sus partes salen a la derecha en una pantalla de 1280 px o más, y se marca por cuál vas. Esta página lo lleva."
+		title="Con índice"
+	>
+		<div class="lab-row">
+			<MeekoLink to="/table-of-contents">Ver UITableOfContents</MeekoLink>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sin-nada-todavia"
+		description="El título dice dónde estás, y el vacío qué hacer."
+		title="Sin nada todavía"
+	>
+		<div class="lab-bar">
+			<UIPage as="div">
+				<UIPageHeader
+					size="page"
+					title="Pedidos"
+					bind:headingLevel="3"
+				/>
+				<UIEmpty
+					description="Aparecerán aquí en cuanto alguien compre."
+					title="Todavía no hay pedidos"
+				/>
+			</UIPage>
+		</div>
+	</UISection>
+
+	<UISection
+		id="saltar-al-contenido"
+		description="Recarga la página y pulsa Tab: lo primero que sale es un enlace que se salta el menú. Lo pone UIApp, y lleva a la UIPage."
+		title="Saltar al contenido"
+	/>
+</template>

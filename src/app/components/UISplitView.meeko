@@ -1,0 +1,213 @@
+<script lang="ts">
+	import { batch, computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+	import { useHead, useStorage } from '@meekojs/meeko/framework'
+
+	import type { UIPane } from '../types/panes'
+
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { clampNumber } from '../utils/number'
+	import { draggedSize, splitVariable, storedSizeScript } from '../utils/splitView'
+	// Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by
+	// side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class
+	// `split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the
+	// width, and the limits hold however narrow it gets.
+	const { messages } = useUIMessages()
+
+	const {
+		class: ownClass,
+		fixed = false,
+		height,
+		label,
+		max = 80,
+		min = 20,
+		orientation = 'horizontal',
+		storageKey,
+	} = defineProps<{
+		class?: string
+		/** A line that cannot be moved. */
+		fixed?: boolean
+		/** Any length of CSS; `100%` fills its owner. By default, 24rem, or all of the pane it is in. */
+		height?: string
+		/** What a screen reader calls the bar. */
+		label?: string
+		/** The most and the least that the first pane takes, in percent. */
+		max?: number
+		min?: number
+		/** `horizontal` is one beside the other; `vertical`, one over the other. */
+		orientation?: 'horizontal' | 'vertical'
+		/** It remembers its size with this name, one for each place. */
+		storageKey?: string
+	}>()
+
+	/** What the first pane takes, in percent. */
+	const size = defineModel<number>('size', { default: 50 })
+
+	/** The one that is seen when there is only room for one. */
+	const pane = defineModel<UIPane>('pane', { default: 'start' })
+
+	const snippets = defineSnippets<{ end: []; start: [] }>()
+
+	/** How much each arrow moves it, and with Shift. */
+	const STEP = 2
+	const BIG_STEP = 10
+
+	/** What a double click goes back to. */
+	const initial = untrack(() => size.value)
+
+	const id = useId()
+
+	const key = untrack(() => storageKey && `split:${storageKey}`)
+
+	const variable = untrack(() => storageKey && splitVariable(storageKey))
+
+	// Without a `storageKey` nothing is ever written.
+	const saved = useStorage<number | undefined>(key ?? `split:${id}`, undefined)
+
+	const script = key && variable ? storedSizeScript(key, variable) : undefined
+
+	useHead(() => ({ script: script && key ? [{ children: script, key }] : [] }))
+
+	const limits = () => ({ max, min })
+
+	const shown = computed(() => clampNumber(size.value, limits()))
+
+	const isReady = signal(false)
+
+	const isResizing = signal(false)
+
+	const style = computed(() => ({
+		'--_max': `${max}%`,
+		'--_min': `${min}%`,
+		// Until the remembered one is read, it is the one that the script of the head set.
+		'--_size': variable && !isReady.value ? `var(${variable}, ${size.value}%)` : `${size.value}%`,
+		height,
+	}))
+
+	const keep = () => {
+		if (key) saved.value = shown.value
+	}
+
+	const change = (next: number) => {
+		size.value = clampNumber(next, limits())
+		keep()
+	}
+
+	const reset = () => {
+		if (fixed) return
+		size.value = initial
+		saved.value = undefined
+	}
+
+	const isVertical = () => orientation === 'vertical'
+
+	/** Which way the first pane grows on the screen. */
+	const wayOf = (element: Element) => (!isVertical() && getComputedStyle(element).direction === 'rtl' ? -1 : 1)
+
+	let drag: undefined | { origin: number; pointer: number; size: number; total: number; way: number }
+
+	const at = (event: PointerEvent) => (isVertical() ? event.clientY : event.clientX)
+
+	const press = (event: PointerEvent) => {
+		const bar = event.currentTarget as HTMLElement
+		const box = bar.parentElement?.getBoundingClientRect()
+		if (fixed || !box || event.button !== 0 || !event.isPrimary) return
+		// Or the drag would select the text.
+		event.preventDefault()
+		bar.focus({ focusVisible: false, preventScroll: true })
+		bar.setPointerCapture(event.pointerId)
+		drag = { origin: at(event), pointer: event.pointerId, size: shown.value, total: isVertical() ? box.height : box.width, way: wayOf(bar) }
+		isResizing.value = true
+	}
+
+	const move = (event: PointerEvent) => {
+		if (drag?.pointer !== event.pointerId) return
+		size.value = draggedSize(drag.size, (at(event) - drag.origin) * drag.way, drag.total, limits())
+	}
+
+	const finish = () => {
+		if (!drag) return
+		if (shown.value !== drag.size) keep()
+		drag = undefined
+		isResizing.value = false
+	}
+
+	const cancel = () => {
+		if (!drag) return
+		size.value = drag.size
+		drag = undefined
+		isResizing.value = false
+	}
+
+	const step = (direction: -1 | 1) => (event: KeyboardEvent) => change(shown.value + direction * wayOf(event.currentTarget as Element) * (event.shiftKey ? BIG_STEP : STEP))
+
+	const keydown = useKeydown([
+		{ handler: step(-1), keys: (event) => event.key === (isVertical() ? 'ArrowUp' : 'ArrowLeft') },
+		{ handler: step(1), keys: (event) => event.key === (isVertical() ? 'ArrowDown' : 'ArrowRight') },
+		{ handler: () => change(min), keys: ['Home'] },
+		{ handler: () => change(max), keys: ['End'] },
+		{ handler: cancel, keys: (event) => event.key === 'Escape' && drag !== undefined },
+	])
+
+	/** With one pane in sight, the focus goes with it: on the one that left it would be lost. */
+	const follow = (next: UIPane) => {
+		const hidden = document.getElementById(`${id}-${next === 'start' ? 'end' : 'start'}`)
+		const target = document.getElementById(`${id}-${next}`)
+		if (!target || !hidden?.contains(document.activeElement) || getComputedStyle(hidden).visibility !== 'hidden') return
+		// Only for this moment: with it, Tab would skip a pane that only scrolls.
+		target.tabIndex = -1
+		target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
+		target.focus({ preventScroll: true })
+	}
+
+	onMounted(() => {
+		const stored = saved.value
+		batch(() => {
+			if (key && typeof stored === 'number') size.value = clampNumber(stored, limits())
+			isReady.value = true
+		})
+		effect(() => follow(pane.value))
+	})
+</script>
+
+<template>
+	<div
+		bind:class="['ui-split', ownClass]"
+		bind:data-orientation="orientation"
+		bind:data-pane="pane.value"
+		bind:data-resizing="isResizing.value ? '' : undefined"
+		bind:style="style.value"
+	>
+		<div class="ui-split-panes">
+			<div
+				class="ui-split-pane ui-split-start"
+				bind:id="`${id}-start`"
+			>
+				<render snippet="snippets.start" />
+			</div>
+			<div
+				class="ui-split-bar"
+				bind:aria-controls="fixed ? undefined : `${id}-start`"
+				bind:aria-hidden="fixed ? 'true' : undefined"
+				bind:aria-label="fixed ? undefined : (label ?? messages.splitView.label)"
+				bind:aria-orientation="fixed ? undefined : orientation === 'vertical' ? 'horizontal' : 'vertical'"
+				bind:aria-valuemax="fixed ? undefined : String(max)"
+				bind:aria-valuemin="fixed ? undefined : String(min)"
+				bind:aria-valuenow="fixed ? undefined : String(Math.round(shown.value))"
+				bind:role="fixed ? undefined : 'separator'"
+				bind:tabindex="isReady.value && !fixed ? '0' : undefined"
+				on:dblclick="reset"
+				on:keydown="keydown"
+				on:lostpointercapture="finish"
+				on:pointerdown="press"
+				on:pointermove="move"
+			/>
+			<div
+				class="ui-split-pane ui-split-end"
+				bind:id="`${id}-end`"
+			>
+				<render snippet="snippets.end" />
+			</div>
+		</div>
+	</div>
+</template>

@@ -1,0 +1,240 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISparkline' }
+</script>
+
+<script lang="ts">
+	import type { UIStatus, UITableColumn, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const types = ['line', 'bar'] as const
+
+	const week = [12, 18, 15, 22, 19, 27, 31]
+
+	const statuses: { label: string; status: UIStatus }[] = [
+		{ label: 'Sin color', status: 'neutral' },
+		{ label: 'Información', status: 'info' },
+		{ label: 'Bien', status: 'success' },
+		{ label: 'Atención', status: 'warning' },
+		{ label: 'Mal', status: 'danger' },
+	]
+
+	const cases: { label: string; values: (null | number)[] }[] = [
+		{ label: 'Con negativos', values: [8, 3, -4, -9, -2, 5, 7] },
+		{ label: 'Con datos que faltan', values: [8, 12, null, 9, null, 14, 11, 16] },
+		{ label: 'El último falta', values: [8, 12, 10, 15, null, null] },
+		{ label: 'Todo igual', values: [6, 6, 6, 6, 6] },
+		{ label: 'Todo cero', values: [0, 0, 0, 0] },
+		{ label: 'Un solo dato', values: [14] },
+		{ label: 'Muchos datos', values: Array.from({ length: 90 }, (_, index) => 30 + 12 * Math.sin(index / 7) + ((index * 7) % 11)) },
+		{ label: 'Sin datos', values: [] },
+	]
+
+	const products = [
+		{ id: 'coffee', name: 'Café de altura en grano, un kilo', sold: 318, status: 'success', week: [28, 34, 31, 42, 47, 61, 75] },
+		{ id: 'tea', name: 'Té de manzanilla', sold: 164, status: 'danger', week: [36, 33, 29, 24, 19, 14, 9] },
+		{ id: 'sugar', name: 'Azúcar', sold: 140, status: 'neutral', week: [20, 21, 19, 20, 20, 21, 19] },
+	] satisfies { id: string; name: string; sold: number; status: UIStatus; week: number[] }[]
+
+	const columns: UITableColumn<(typeof products)[number]>[] = [
+		{ key: 'name', label: 'Producto' },
+		{ key: 'week', label: 'Esta semana', width: '7.5rem' },
+		{ key: 'sold', label: 'Vendidos', numeric: true },
+	]
+
+	/** A picture has to say it with words. */
+	const summary = (name: string, values: readonly number[]) => `${name}: de ${values[0]} a ${values.at(-1)} en la semana`
+</script>
+
+<template>
+	<UISection
+		id="dentro-de-un-texto"
+		description="Mide lo mismo que su línea, así que no la mueve. El último dato va marcado."
+		title="Dentro de un texto"
+	>
+		<p class="lab-text">
+			Las ventas
+			<UISparkline
+				label="Ventas: de 12 a 31 en la semana"
+				bind:values="week"
+			/>
+			suben, y los pedidos
+			<UISparkline
+				label="Pedidos: de 12 a 31 en la semana"
+				type="bar"
+				bind:values="week"
+			/>
+			también.
+		</p>
+	</UISection>
+
+	<UISection
+		id="con-su-estado"
+		description="Con status, los colores de siempre. Ponle al lado una palabra o una cifra: el color solo no lo dice."
+		title="Con su estado"
+	>
+		<div class="lab-grid lab-small">
+			<div
+				each:of="statuses"
+				each:as="example"
+				each:key="example.status"
+				class="lab-case"
+			>
+				<span>{example.label}</span>
+				<UISparkline
+					each:of="types"
+					each:as="type"
+					each:key="type"
+					bind:label="summary(example.label, week)"
+					bind:status="example.status"
+					bind:type="type"
+					bind:values="week"
+				/>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-cualquier-dato"
+		description="Las barras parten de cero. Lo que falta corta la línea, y sin datos el hueco mide lo mismo."
+		title="Con cualquier dato"
+	>
+		<div class="lab-grid lab-small">
+			<div
+				each:of="cases"
+				each:as="example"
+				each:key="example.label"
+				class="lab-case"
+			>
+				<span>{example.label}</span>
+				<UISparkline
+					each:of="types"
+					each:as="type"
+					each:key="type"
+					bind:label="example.label"
+					bind:type="type"
+					bind:values="example.values"
+				/>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="otros-tamanos"
+		description="Con width y height."
+		title="Otros tamaños"
+	>
+		<div class="lab-form lab-case">
+			<UISparkline
+				height="3rem"
+				label="Ventas, más grande"
+				width="100%"
+				bind:values="week"
+			/>
+			<UISparkline
+				height="3rem"
+				label="Pedidos, más grande"
+				type="bar"
+				width="10rem"
+				bind:values="week"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		title="En una tabla"
+	>
+		<UITable
+			label="Productos"
+			rowKey="id"
+			bind:columns="columns"
+			bind:rows="products"
+		>
+			<snippet
+				name="cell-week"
+				params="product"
+			>
+				<UISparkline
+					bind:label="summary(product.name, product.week)"
+					bind:status="product.status"
+					bind:values="product.week"
+				/>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="en-un-uistat"
+		description="Con trend. Su color es el del cambio."
+		title="En un UIStat"
+	>
+		<div class="lab-grid">
+			<UIStat
+				description="frente a la semana pasada"
+				label="Ventas"
+				bind:previous="121"
+				bind:trend="week"
+				bind:value="144"
+			/>
+			<UIStat
+				description="frente a la semana pasada"
+				label="Visitas"
+				bind:previous="430"
+				bind:trend="products[1]!.week"
+				bind:value="412"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<div class="lab-row">
+					<UISparkline
+						each:of="statuses"
+						each:as="example"
+						each:key="example.status"
+						bind:label="summary(example.label, week)"
+						bind:status="example.status"
+						bind:values="week"
+					/>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	.ui-section > .lab-text {
+		color: inherit;
+	}
+
+	.lab-small {
+		--lab-column: 10rem;
+	}
+
+	.lab-case {
+		display: grid;
+		justify-items: start;
+		gap: 0.5rem;
+		font-size: var(--text-md);
+	}
+</style>

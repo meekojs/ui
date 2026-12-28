@@ -1,0 +1,256 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIInput' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const types = [
+		{ label: 'Texto', type: 'text', value: 'Tienda' },
+		{ label: 'Correo', type: 'email', value: 'hola@ejemplo.com' },
+		{ label: 'Contraseña', type: 'password', value: 'ejemplo' },
+		{ label: 'Teléfono', type: 'tel', value: '600 000 000' },
+		{ label: 'Dirección web', type: 'url', value: 'https://ejemplo.com' },
+	] as const
+
+	const isVisible = signal(false)
+
+	const seoTitle = signal('Plantas de interior con envío en el día | Tienda de ejemplo en tu ciudad')
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { email: '', name: '' },
+		schema: labSchema({
+			email: labText((email) => !/^\S+@\S+\.\S+$/.test(email) && 'Escribe un correo como nombre@dominio.com.'),
+			name: labText((name) => !name.trim() && 'Escribe tu nombre.'),
+		}),
+		submit: () => undefined,
+		validateOn: 'blur',
+	})
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="El error ocupa el sitio de la ayuda. En solo lectura, la línea es más suave."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UIInput
+				label="Proyecto"
+				description="Se ve en la dirección de la página."
+				placeholder="mi-proyecto"
+				required
+			/>
+			<UIInput
+				label="Con error"
+				description="Se ve en la dirección de la página."
+				error="Ya existe un proyecto con este nombre."
+				modelValue="mi proyecto"
+			/>
+			<UIInput
+				label="Solo lectura"
+				modelValue="No se puede cambiar"
+				readonly
+			/>
+			<UIInput
+				label="Deshabilitado"
+				modelValue="No disponible"
+				disabled
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="tipos"
+		description="En el móvil, cada uno abre su teclado. Para una fecha, una hora, un número o una búsqueda hay otro componente."
+		title="Tipos"
+	>
+		<div class="lab-grid">
+			<UIInput
+				each:of="types"
+				each:as="item"
+				each:key="item.type"
+				bind:label="item.label"
+				bind:modelValue="item.value"
+				bind:type="item.type"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="icono-y-accion"
+		description="La etiqueta no se ve, pero un lector de pantalla la lee."
+		title="Icono y acción"
+	>
+		<div class="lab-grid">
+			<UIInput
+				label="Usuario"
+				autocomplete="username"
+				hideLabel
+				placeholder="Usuario"
+			>
+				<snippet name="icon"><UIIcon name="lucide:user" /></snippet>
+			</UIInput>
+			<UIInput
+				label="Contraseña nueva"
+				autocomplete="new-password"
+				hideLabel
+				placeholder="Contraseña nueva"
+				bind:type="isVisible.value ? 'text' : 'password'"
+			>
+				<snippet name="action">
+					<UIButton
+						label="Mostrar la contraseña"
+						border="none"
+						variant="ghost"
+						bind:aria-pressed="isVisible.value ? 'true' : 'false'"
+						on:click="() => (isVisible.value = !isVisible.value)"
+					>
+						<UIIcon
+							if="isVisible.value"
+							name="lucide:eye-off"
+						/>
+						<UIIcon
+							else
+							name="lucide:eye"
+						/>
+					</UIButton>
+				</snippet>
+			</UIInput>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-se-vacia"
+		description="Con clearable. El botón solo está cuando hay algo escrito, y el cursor se queda en el campo."
+		title="Que se vacía"
+	>
+		<div class="lab-grid">
+			<UIInput
+				clearable
+				label="Etiqueta"
+				modelValue="Clientes de diciembre"
+			/>
+			<UIInput
+				clearable
+				label="Dirección web"
+				modelValue="https://ejemplo.com/una-direccion-muy-larga-que-no-cabe-en-la-caja"
+				type="url"
+			>
+				<snippet name="icon"><UIIcon name="lucide:link" /></snippet>
+			</UIInput>
+			<UIInput
+				clearable
+				label="Clave de la API"
+				modelValue="clave-de-ejemplo"
+				bind:type="isVisible.value ? 'text' : 'password'"
+			>
+				<snippet name="action">
+					<UIButton
+						border="none"
+						label="Mostrar la clave"
+						variant="ghost"
+						bind:aria-pressed="isVisible.value ? 'true' : 'false'"
+						on:click="() => (isVisible.value = !isVisible.value)"
+					>
+						<UIIcon bind:name="isVisible.value ? 'lucide:eye-off' : 'lucide:eye'" />
+					</UIButton>
+				</snippet>
+			</UIInput>
+			<UIInput
+				clearable
+				description="Sin botón: no se puede cambiar."
+				label="Solo lectura"
+				modelValue="Factura 2026-0412"
+				readonly
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-contador"
+		description="Con counter. Deja pasarse, para que lo que pegues no se corte sin avisar: lo dice en rojo, y el formulario no deja guardar. Para que no deje escribir más, añade maxlength."
+		title="Con contador"
+	>
+		<div class="lab-grid">
+			<UIInput
+				label="Título para buscadores"
+				model="seoTitle"
+				bind:counter="60"
+				bind:error="seoTitle.value.length > 60 ? 'Que no pase de 60 caracteres.' : undefined"
+			/>
+			<UIInput
+				description="Este no deja escribir más."
+				label="Código de la oferta"
+				modelValue="NAVIDAD"
+				bind:counter="12"
+				bind:maxlength="12"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<!-- prettier-ignore -->
+		<p>Con <code>useForm</code>, el campo trae su valor, su nombre y su error. Valida al salir de cada uno.</p>
+		<UIForm
+			class="lab-form"
+			bind:form="form"
+		>
+			<UIInput
+				label="Nombre"
+				autocomplete="name"
+				required
+				bind:field="form.field('name')"
+			/>
+			<UIInput
+				label="Correo"
+				autocomplete="email"
+				description="Solo para avisarte de los cambios."
+				required
+				type="email"
+				bind:field="form.field('email')"
+			/>
+			<snippet name="footer">
+				<UIButton
+					type="submit"
+					variant="inverted"
+				>
+					Guardar
+				</UIButton>
+				<p role="status">{form.submitted.value ? 'Guardado.' : ''}</p>
+			</snippet>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIInput
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					bind:label="variant"
+					bind:placeholder="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

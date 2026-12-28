@@ -1,0 +1,203 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed, onMounted, signal } from '@meekojs/meeko'
+
+	import type { UIControlAttributes, UIDataBorder, UIVariant } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useKeydown } from '../composables/useKeydown'
+	import { parseCode } from '../utils/code'
+	import * as UIField from './UIField.meeko'
+	// A code that was sent to somebody, in boxes. It is a single input over them, and the boxes only draw what it has:
+	// pasting it, the code that a phone reads from the message and a screen reader work as in any other field.
+	const {
+		id,
+		autoSubmit,
+		border = 'all',
+		class: ownClass,
+		description,
+		error,
+		field,
+		groupSize,
+		hideLabel,
+		label,
+		length = 6,
+		letters = false,
+		name,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'input'>, 'checked' | 'inputmode' | 'maxlength' | 'type' | 'value' | keyof UIControlAttributes | keyof UIFieldProps> &
+			Omit<UIFieldProps, 'field' | 'group'> & {
+				/** It sends its form with the last character, as Enter would. Only if there is nothing else to fill in. */
+				autoSubmit?: boolean
+				border?: UIDataBorder
+				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+				field?: FormField<string>
+				/** A space after each so many, as it comes in the message: 123 456. */
+				groupSize?: number
+				length?: number
+				/** With letters too, always as capitals. */
+				letters?: boolean
+				variant?: UIVariant
+			}
+	>()
+
+	const emit = defineEmits<{ complete: [code: string] }>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const value = useFieldValue(() => field, model)
+
+	const boxes = computed(() => Array.from({ length }, (_, index) => index))
+
+	const parse = (text: string) => parseCode(text, { length, letters })
+
+	const root = useElementRef('root')
+
+	const find = () => root.value?.find() as HTMLInputElement | null | undefined
+
+	/** What is selected in the input, that the boxes draw. */
+	const selection = signal<readonly [start: number, end: number]>([0, 0])
+
+	const isActive = (box: number) => {
+		const [first, end] = selection.value
+		return box === first || (box > first && box < end)
+	}
+
+	/** Goes to a box. One that has something is selected, so writing replaces it; the ones after the first empty one are not reached. */
+	const goTo = (index: number) => {
+		const input = find()
+		if (!input) return
+		const start = Math.max(0, Math.min(index, input.value.length, length - 1))
+		input.setSelectionRange(start, Math.min(start + 1, input.value.length))
+		selection.value = [start, input.selectionEnd ?? start]
+	}
+
+	/** However it changed: by a finger, by a key of the system or by the browser. The cursor is never between two boxes. */
+	const follow = () => {
+		const input = find()
+		if (!input || document.activeElement !== input) return
+		const { selectionEnd, selectionStart } = input
+		if (selectionStart === selectionEnd) goTo(selectionStart ?? 0)
+		else selection.value = [selectionStart ?? 0, selectionEnd ?? 0]
+	}
+
+	const commit = (input: HTMLInputElement, code: string, next: number) => {
+		const isCompleted = code !== value.value && code.length === length
+		input.value = code
+		value.value = code
+		goTo(next)
+		if (!isCompleted) return
+		emit('complete', code)
+		if (autoSubmit) input.form?.requestSubmit(input.form.querySelector<HTMLButtonElement>('button[type="submit"]:enabled'))
+	}
+
+	const write = (event: InputEvent) => {
+		const input = event.currentTarget as HTMLInputElement
+		const code = parse(input.value)
+		const next = parse(input.value.slice(0, input.selectionStart ?? undefined)).length
+		// Deleting goes backwards also in the middle, where the ones after it take its place.
+		const isBack = event.inputType === 'deleteContentBackward' && next < code.length
+		commit(input, code, isBack ? next - 1 : next)
+	}
+
+	/** A whole code takes the place of all that there was, wherever the cursor is. */
+	const paste = (event: ClipboardEvent) => {
+		const input = event.currentTarget as HTMLInputElement
+		const code = parse(event.clipboardData?.getData('text') ?? '')
+		if (code.length < length || input.readOnly) return
+		event.preventDefault()
+		commit(input, code, length)
+	}
+
+	/** To write the rest or, with a whole code, such as one that was wrong, to write another one. */
+	const start = (event: FocusEvent) => {
+		const input = event.currentTarget as HTMLInputElement
+		if (input.value.length < length) goTo(input.value.length)
+		else input.select()
+	}
+
+	/** The text of the input is not where the boxes draw it. It waits for the browser to put its cursor, and is there before it is seen. */
+	const point = ({ clientX, currentTarget }: MouseEvent) => {
+		const list = (currentTarget as Element).nextElementSibling
+		const index = [...(list?.children ?? [])].findIndex((box) => clientX <= box.getBoundingClientRect().right)
+		requestAnimationFrame(() => goTo(index < 0 ? length : index))
+	}
+
+	const keydown = useKeydown([
+		{ handler: () => goTo(selection.value[0] - 1), keys: ['ArrowLeft'] },
+		{ handler: () => goTo(selection.value[1]), keys: ['ArrowRight'] },
+		{ handler: () => goTo(0), keys: ['ArrowUp', 'Home'] },
+		{ handler: () => goTo(length), keys: ['ArrowDown', 'End'] },
+		{ handler: () => undefined, keys: ({ key }) => key.length === 1 && !parse(key) },
+	])
+
+	onMounted(() => {
+		const input = find()
+		// It was written before the JavaScript was there.
+		if (input && input.value !== value.value) value.value = parse(input.value)
+		document.addEventListener('selectionchange', follow)
+		return () => document.removeEventListener('selectionchange', follow)
+	})
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div class="ui-otp">
+				<input
+					autocomplete="one-time-code"
+					class="ui-input ui-otp-input"
+					spellcheck="false"
+					type="text"
+					bind:autocapitalize="letters ? 'characters' : 'off'"
+					bind:inputmode="letters ? 'text' : 'numeric'"
+					bind:value="value.value"
+					bind="{ ...rest, ...control }"
+					on:click="point"
+					on:focus="start"
+					on:input="write"
+					on:keydown="keydown"
+					on:mousedown="point"
+					on:paste="paste"
+				/>
+				<div
+					aria-hidden="true"
+					class="ui-otp-boxes"
+				>
+					<span
+						each:of="boxes.value"
+						each:as="box"
+						each:key="box"
+						class="ui-input ui-otp-box"
+						bind:data-active="isActive(box) ? '' : undefined"
+						bind:data-border="border"
+						bind:data-group="groupSize && box > 0 && box % groupSize === 0 ? '' : undefined"
+						bind:data-variant="variant"
+					>
+						{value.value[box] ?? ''}
+					</span>
+				</div>
+			</div>
+		</snippet>
+	</UIField>
+</template>

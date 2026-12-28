@@ -1,0 +1,8 @@
+/* A text in one line, cut where it does not fit. UITooltip shows all of it, but only to a pointer: on a phone there is no way to read the rest. */
+@layer ui.utilities {
+	:where([data-truncate]) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}

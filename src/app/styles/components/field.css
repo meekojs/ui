@@ -1,0 +1,114 @@
+/* What goes around a control, whatever it is: its label, and the help or the error under it. */
+@layer ui.components {
+	.ui-field {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		/* Beside a taller one, it does not share out the height that is left. */
+		align-content: start;
+		gap: 0.375rem;
+		min-width: 0;
+	}
+
+	.ui-field-label {
+		justify-self: start;
+		font-weight: 500;
+		font-size: var(--text-md);
+
+		/* The control already tells a screen reader that it is required. A group of checkboxes has no attribute for it. */
+		.ui-field:has(:required, [aria-required='true'], [data-required]) > &::after {
+			content: ' *' / '';
+			color: var(--color-text-muted);
+		}
+	}
+
+	/* What goes at the end of the line of the label. The rest is still as wide as the field. */
+	.ui-field:has(> .ui-field-aside) {
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 0.75rem;
+
+		> * {
+			grid-column: 1 / -1;
+		}
+
+		> .ui-field-label {
+			grid-area: 1 / 1;
+			overflow-wrap: anywhere;
+		}
+
+		> .ui-field-aside {
+			grid-area: 1 / 2;
+		}
+	}
+
+	/* Without a label over it, the control is beside that: a line, as any other text of a table. */
+	.ui-field-inline {
+		display: flex;
+		column-gap: 0.75rem;
+		flex-flow: row-reverse wrap;
+		align-items: center;
+
+		> :not(.ui-field-aside, .ui-field-message) {
+			flex: 1;
+			min-width: 0;
+		}
+
+		> .ui-field-message {
+			flex: 1 0 100%;
+		}
+	}
+
+	/* What a control is at, as a text. */
+	.ui-field-value {
+		display: block;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+		white-space: nowrap;
+
+		/* There are more than fit. */
+		&[data-over] {
+			color: var(--color-danger);
+		}
+
+		/* A line also while it is empty: what is under it stays where it is when the first value comes. */
+		&::before {
+			content: '\200b';
+		}
+
+		&::after {
+			display: block;
+			visibility: hidden;
+			height: 0;
+			overflow: hidden;
+			content: attr(data-widest);
+		}
+	}
+
+	.ui-field-message {
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		text-wrap: pretty;
+	}
+
+	.ui-field-error {
+		color: var(--color-danger);
+
+		/* It makes its room little by little, so what is under it does not jump. Only what a form says: the rest was already there. */
+		@media (prefers-reduced-motion: no-preference) {
+			form & {
+				interpolate-size: allow-keywords;
+				transition:
+					opacity 200ms,
+					block-size 200ms ease-out,
+					margin 200ms ease-out;
+
+				@starting-style {
+					opacity: 0;
+					margin-block-start: -0.375rem;
+					block-size: 0;
+				}
+			}
+		}
+	}
+}

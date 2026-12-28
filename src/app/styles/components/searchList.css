@@ -1,0 +1,93 @@
+/* The search stays over the list, which scrolls alone. Everything else is of the select, the input and the menu. */
+@layer ui.components {
+	.ui-search-list {
+		display: grid;
+		grid-template-rows: auto auto minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
+		/* That of its card, without its padding and its line: also on a phone on its side, where the whole card would scroll. */
+		max-height: calc(var(--size-floating) - var(--_footer, 0px) - 0.5rem - 2px);
+
+		/* It always has the focus: what matters is the active option. */
+		.ui-input {
+			outline: none;
+		}
+
+		> hr {
+			margin: 0.25rem -0.25rem;
+		}
+
+		> .ui-menu {
+			grid-area: 3 / 1;
+			overflow: auto;
+
+			/* What was already chosen: a line, and the whole list. */
+			> [data-pinned]:not(:last-child) {
+				border-block-end: 1px solid var(--color-border);
+				padding-block-end: 0.25rem;
+
+				+ .ui-menu {
+					margin-block-start: 0.25rem;
+				}
+			}
+		}
+	}
+
+	/* In the place of the list, which keeps its size. */
+	.ui-search-list-note {
+		display: grid;
+		grid-area: 3 / 1;
+		align-content: start;
+		justify-items: start;
+		pointer-events: none;
+	}
+
+	.ui-search-list-status {
+		padding: 0.5rem 0.75rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+	}
+
+	.ui-search-list-retry {
+		margin-inline-start: 0.75rem;
+		pointer-events: auto;
+	}
+
+	/* One line for each option that may come, as tall as it. */
+	.ui-search-list-skeleton {
+		justify-self: stretch;
+
+		> p {
+			display: flex;
+			align-items: center;
+			padding-inline: 0.75rem;
+			height: var(--size-control);
+		}
+	}
+
+	/* What the server gives has a size of its own, or the card would change with each answer and move. */
+	.ui-search-list[data-remote] {
+		grid-template-rows: auto auto minmax(0, 1fr) auto;
+		/* Its texts do not make it wider. */
+		contain: inline-size;
+		min-width: min(18rem, 100vw - 2rem);
+		height: 18rem;
+
+		/* Dimmed once it takes a while, so a quick answer does not blink. */
+		> .ui-menu[data-stale] {
+			opacity: var(--opacity-disabled);
+			transition: opacity 100ms 150ms;
+
+			> * {
+				--opacity-disabled: 1;
+			}
+		}
+	}
+
+	.ui-search-list-more {
+		grid-area: 4 / 1;
+		margin-inline: -0.25rem;
+		padding: 0.5rem 1rem 0.25rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+	}
+}

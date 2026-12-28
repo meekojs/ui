@@ -1,0 +1,132 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'Panel' }
+
+	export const files = await Promise.all(['app/app.meeko', 'app/layouts/dashboard.meeko', 'app/pages/demo/dashboard/account/+layout.meeko', 'app/components/ClientModal.meeko', 'app/components/ProductForm.meeko', 'app/components/ProductGrid.meeko', 'app/components/ProductLine.meeko', 'app/components/SaleLines.meeko', 'app/components/SaleTotal.meeko', 'app/components/ChargeModal.meeko', 'shared/utils/clients.ts', 'shared/utils/orders.ts', 'shared/utils/products.ts', 'shared/utils/sales.ts'].map(readLabFile))
+
+	export const screens = await readLabScreens([
+		{
+			description: 'Las cifras del mes y lo último que ha llegado. Es de verdad: cambia de página en el menú y verás que lo demás no se mueve.',
+			file: 'app/pages/demo/dashboard/index.meeko',
+			src: '/demo/dashboard',
+			title: 'Resumen',
+		},
+		{
+			description: 'Para vender en el mostrador: toca un producto y se suma a la venta. Al cobrar en efectivo dice el cambio. La venta a medias sigue ahí al recargar.',
+			file: 'app/pages/demo/dashboard/pos.meeko',
+			src: '/demo/dashboard/pos',
+			title: 'Punto de venta',
+		},
+		{
+			description: 'Lo que buscas, el estado, las fechas y la página van en la dirección: siguen ahí al recargar, en un enlace que mandas y al volver de un pedido.',
+			file: 'app/pages/demo/dashboard/orders/index.meeko',
+			src: '/demo/dashboard/orders',
+			title: 'Lista con filtros',
+		},
+		{
+			description: 'Lo principal arriba, y una sola acción a la vista: la que toca según su estado. Se puede deshacer, y lo que no tiene vuelta atrás pregunta antes.',
+			file: 'app/pages/demo/dashboard/orders/[id].meeko',
+			src: '/demo/dashboard/orders/1042',
+			title: 'Detalle',
+		},
+		{
+			description: 'Al elegir productos sale una línea por cada uno, con el total debajo. La dirección viene con el cliente, y uno nuevo se añade sin salir de aquí.',
+			file: 'app/pages/demo/dashboard/orders/new.meeko',
+			src: '/demo/dashboard/orders/new',
+			title: 'Nuevo pedido',
+		},
+		{
+			description: 'Lo que ha comprado cada uno, para ordenarlos por ello. La búsqueda y la página siguen ahí al volver de una ficha.',
+			file: 'app/pages/demo/dashboard/clients/index.meeko',
+			src: '/demo/dashboard/clients',
+			title: 'Clientes',
+		},
+		{
+			description: 'Sus datos, con el botón de editar al lado, y todos sus pedidos. Nuevo pedido se abre con el cliente ya elegido.',
+			file: 'app/pages/demo/dashboard/clients/[id].meeko',
+			src: '/demo/dashboard/clients/1',
+			title: 'Ficha de un cliente',
+		},
+		{
+			description: 'Con su foto, su precio y cuántos quedan. Filtra por agotados o por los que quedan pocos para saber qué reponer.',
+			file: 'app/pages/demo/dashboard/products/index.meeko',
+			src: '/demo/dashboard/products',
+			title: 'Catálogo de productos',
+		},
+		{
+			description: 'Se editan los datos y se ordenan las fotos en la misma página: la primera es la portada. Eliminar va aparte, abajo, y pregunta antes.',
+			file: 'app/pages/demo/dashboard/products/[id].meeko',
+			src: '/demo/dashboard/products/table',
+			title: 'Editar un producto',
+		},
+		{
+			description: 'El mismo formulario, vacío.',
+			file: 'app/pages/demo/dashboard/products/new.meeko',
+			src: '/demo/dashboard/products/new',
+			title: 'Nuevo producto',
+		},
+		{
+			description: 'Lo que sale si el pedido no existe o la página falla, sin perder el menú.',
+			file: 'app/pages/demo/dashboard/+error.meeko',
+			src: '/demo/dashboard/orders/1',
+			title: 'No existe',
+		},
+		{
+			description: 'En tres pestañas, que son páginas. Si cambias de una a otra con algo escrito, pregunta antes.',
+			file: 'app/pages/demo/dashboard/account/index.meeko',
+			src: '/demo/dashboard/account',
+			title: 'Ajustes de cuenta: perfil',
+		},
+		{
+			description: 'La contraseña y dónde está abierta la cuenta.',
+			file: 'app/pages/demo/dashboard/account/security.meeko',
+			src: '/demo/dashboard/account/security',
+			title: 'Ajustes de cuenta: seguridad',
+		},
+		{
+			description: 'Cada uno se guarda al pulsarlo, sin botón.',
+			file: 'app/pages/demo/dashboard/account/notices.meeko',
+			src: '/demo/dashboard/account/notices',
+			title: 'Ajustes de cuenta: avisos',
+		},
+		{
+			description: 'Un formulario se lee mejor estrecho, con width="narrow".',
+			file: 'app/pages/demo/dashboard/settings.meeko',
+			src: '/demo/dashboard/settings',
+			title: 'Ajustes de la tienda',
+		},
+	])
+</script>
+
+<template>
+	<LabScreens
+		bind:files="files"
+		bind:screens="screens"
+	>
+		<p>Copia el layout y las páginas que necesites, y cámbialas a tu gusto. El color del menú y el de la barra son su variant.</p>
+		<p>
+			El icono de cada enlace va en su dato, y por eso su nombre también va en la lista
+			<code>icon.include</code>
+			de meeko.config.ts. Sin él, no se ve.
+		</p>
+		<p>Cerrar sesión lleva a la pantalla de entrar, que está en Acceso. Si no la copias, cambia ese enlace.</p>
+		<p>
+			En los formularios, lo que empieza por
+			<code>lab</code>
+			es de este laboratorio: ahí va tu esquema. Los datos de clients.ts, orders.ts y products.ts son de prueba: en su lugar va tu consulta, en el servidor.
+		</p>
+	</LabScreens>
+
+	<UISection
+		id="en-un-movil"
+		description="El menú pasa a un cajón, y la barra pone el nombre en lugar de la ruta."
+		title="En un móvil"
+	>
+		<LabDemo
+			phone
+			src="/demo/dashboard"
+			title="Ejemplo de un panel en un móvil"
+		/>
+	</UISection>
+</template>

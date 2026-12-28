@@ -1,0 +1,83 @@
+<script lang="ts">
+	import { computed } from '@meekojs/meeko'
+
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { splitLines } from '../utils/diff'
+	import * as UICard from './UICard.meeko'
+	import * as UICopyButton from './UICopyButton.meeko'
+	// Code to read and copy. It does not color the syntax: who has it already colored, by Shiki for example, gives it in the
+	// snippet, with a `code-line` element per line for the numbers. `code` is still what gets copied.
+	const { fill, messages } = useUIMessages()
+
+	const {
+		border = 'all',
+		class: ownClass,
+		code,
+		headingLevel = 3,
+		highlight = [],
+		label,
+		numbers = false,
+		title,
+		wrap = false,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'locked' | 'scroll' | 'titleId'> & {
+			class?: string
+			code: string
+			/** The lines that are marked, from 1. */
+			highlight?: readonly number[]
+			/** Its name when it has no title. */
+			label?: string
+			/** Line numbers, which are neither copied nor read. */
+			numbers?: boolean
+			/** Long lines go on below instead of scrolling. */
+			wrap?: boolean
+		}
+	>()
+
+	const snippets = defineSnippets<{ default?: [] }>()
+
+	const lines = computed(() => splitLines(code))
+
+	const copyLabel = computed(() => (title || label ? fill(messages.codeBlock.copyOf, { name: (title || label)! }) : messages.codeBlock.copy))
+</script>
+
+<template>
+	<UICard
+		divide
+		bind:class="['ui-card-rows ui-code-block', ownClass].filter(Boolean).join(' ')"
+		bind:border="border"
+		bind:headingLevel="headingLevel"
+		bind:title="title"
+		bind="rest"
+	>
+		<snippet
+			if="title"
+			name="actions"
+		>
+			<UICopyButton
+				bind:label="copyLabel.value"
+				bind:value="code"
+			/>
+		</snippet>
+		<snippet name="default">
+			<UICopyButton
+				if="!title"
+				class="ui-code-copy"
+				bind:label="copyLabel.value"
+				bind:value="code"
+			/>
+			<pre
+				class="ui-code"
+				role="group"
+				tabindex="0"
+				bind:aria-label="title ? fill(messages.codeBlock.labelOf, { name: title }) : (label ?? messages.codeBlock.label)"
+				bind:data-numbers="numbers ? '' : undefined"
+				bind:data-wrap="wrap ? '' : undefined"
+				bind:style="{ '--_digits': String(lines.value.length).length }"
+			><code class="ui-code-lines"><render if="snippets.default" snippet="snippets.default" /><template else><component each:of="lines.value" each:as="line" each:index="place" is="highlight.includes(place + 1) ? 'mark' : 'span'" class="ui-code-line">{line + '\n'}</component></template></code></pre>
+		</snippet>
+	</UICard>
+</template>

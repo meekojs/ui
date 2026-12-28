@@ -1,0 +1,130 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISidebar' }
+</script>
+
+<script lang="ts">
+	import type { UINavGroup } from '@meekojs/ui/runtime'
+	const variants = ['default', 'inverted'] as const
+
+	const here = [{ href: '/', label: 'Meeko' }, { label: 'Este ejemplo' }]
+
+	const groups: UINavGroup[] = [
+		{
+			items: [
+				{ icon: 'lucide:layout-dashboard', label: 'Panel', to: '/dashboard' },
+				{ icon: 'lucide:store', label: 'Este ejemplo', to: '/sidebar' },
+			],
+		},
+		{ items: [{ icon: 'lucide:user', label: 'Acceso', to: '/access' }], title: 'Cuenta' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="la-del-laboratorio"
+		description="Es el menú de esta página, del mismo color que el fondo. En una pantalla estrecha pasa a ser una barra con un botón que abre lo mismo en un panel."
+		title="La del laboratorio"
+	/>
+
+	<UISection
+		id="solo-iconos"
+		description="Con collapsible, el botón de abajo deja solo los iconos, y se recuerda. Al pasar por uno o llegar con el teclado, sale su nombre."
+		title="Solo iconos"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				collapsible
+				title="Meeko"
+				bind:groups="groups"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="footer"><UITheme /></snippet>
+			</UISidebar>
+			<p class="lab-frame-content">Contenido de la página.</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-el-boton-en-la-barra"
+		description="Con un UINavbar al lado, el botón va en él, junto a la ruta. Donde no cabe el menú, en su sitio sale el que lo abre. En una página solo hay un menú: aquí se pliega a la vez que el de arriba."
+		title="Con el botón en la barra"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				collapsible
+				title="Meeko"
+				bind:bar="false"
+				bind:groups="groups"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+			</UISidebar>
+			<div class="lab-frame-page">
+				<UINavbar
+					collapsible
+					compact
+					sidebar
+					title="Meeko"
+					bind:items="groups"
+				>
+					<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+					<snippet name="default"><UIBreadcrumb bind:items="here" /></snippet>
+					<snippet name="actions">
+						<UITheme />
+					</snippet>
+				</UINavbar>
+				<p class="lab-frame-content">Contenido de la página.</p>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		each:of="variants"
+		each:as="variant"
+		each:key="variant"
+		description="Con líneas entre sus partes. Si no cabe, se desplaza el centro."
+		bind:id="`variante-${variant}`"
+		bind:title="`Variante ${variant}`"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				title="Meeko"
+				bind:groups="labGroups"
+				bind:variant="variant"
+			>
+				<snippet name="footer">Versión 2.11</snippet>
+			</UISidebar>
+			<p class="lab-frame-content">Contenido de la página.</p>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-frame {
+		display: flex;
+		flex-wrap: wrap;
+		align-content: start;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		height: 24rem;
+		overflow: hidden;
+	}
+
+	:global(.lab-frame-sidebar) {
+		height: 100%;
+	}
+
+	.lab-frame-page {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.lab-frame-content {
+		flex: 1 1 10rem;
+		padding: 1.25rem;
+	}
+</style>

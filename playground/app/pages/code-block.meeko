@@ -1,0 +1,189 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICodeBlock' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const short = 'bun add @meekojs/meeko'
+
+	const config = `export default {
+	store: 'Casa Rojas',
+	currency: 'BOB',
+	shipping: {
+		freeFrom: 250,
+		cities: ['Santa Cruz', 'La Paz', 'Cochabamba'],
+	},
+}
+`
+
+	const long = Array.from({ length: 120 }, (_, index) => `2026-12-28 09:${String(index % 60).padStart(2, '0')}  pedido ${1000 + index}  enviado`).join('\n')
+
+	const wide = `curl -X POST https://ejemplo.com/api/pedidos -H "Content-Type: application/json" -d '{"cliente":"Ana Rojas","productos":[{"codigo":"LAM-01","cantidad":2},{"codigo":"SIL-07","cantidad":4}]}'
+
+echo "Listo"`
+
+	const isOpen = signal(false)
+
+	const isPanelOpen = signal(false)
+</script>
+
+<template>
+	<UISection
+		id="uicodeblock"
+		description="Con el nombre del archivo, o sin cabecera y con el botón de copiar en su esquina, sin tapar nada."
+		title="UICodeBlock"
+	>
+		<UICodeBlock
+			title="tienda.config.ts"
+			bind:code="config"
+		/>
+		<UICodeBlock
+			label="Instalación"
+			bind:code="short"
+		/>
+	</UISection>
+
+	<UISection
+		id="con-numeros-y-lineas-marcadas"
+		description="Los números no se copian ni se leen."
+		title="Con números y líneas marcadas"
+	>
+		<UICodeBlock
+			numbers
+			title="tienda.config.ts"
+			bind:code="config"
+			bind:highlight="[4, 5]"
+		/>
+		<UICodeBlock
+			label="Ajustes, sin cabecera"
+			numbers
+			bind:code="config"
+			bind:highlight="[2]"
+		/>
+	</UISection>
+
+	<UISection
+		id="largo"
+		description="A partir de cierta altura se desplaza por dentro, también con el teclado."
+		title="Largo"
+	>
+		<UICodeBlock
+			numbers
+			title="pedidos.log"
+			bind:code="long"
+		/>
+		<UICodeBlock
+			class="lab-code-low"
+			label="Registro"
+			bind:code="long"
+		/>
+	</UISection>
+
+	<UISection
+		id="lineas-larguisimas"
+		description="Se desplazan hacia el lado. Con wrap bajan a la línea siguiente."
+		title="Líneas larguísimas"
+	>
+		<UICodeBlock
+			numbers
+			title="crear-pedido.sh"
+			bind:code="wide"
+			bind:highlight="[1]"
+		/>
+		<UICodeBlock
+			numbers
+			title="crear-pedido.sh, con wrap"
+			wrap
+			bind:code="wide"
+			bind:highlight="[1]"
+		/>
+		<div class="lab-bar lab-bar-phone lab-pad">
+			<UICodeBlock
+				title="un-nombre-de-archivo-muy-largo-que-no-cabe-en-un-teléfono.config.ts"
+				bind:code="wide"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="ya-coloreado"
+		description="No colorea por su cuenta: quien ya tenga el código coloreado lo pone dentro. Se sigue copiando code."
+		title="Ya coloreado"
+	>
+		<UICodeBlock
+			title="saludo.ts"
+			bind:code="`const saludo = 'hola'`"
+		>
+			<span class="lab-strong">const</span>
+			saludo = 'hola'
+		</UICodeBlock>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICodeBlock
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				numbers
+				bind:code="short"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+				bind:highlight="[1]"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tarjeta-un-modal-y-un-panel"
+		title="En una tarjeta, un modal y un panel"
+	>
+		<UICard
+			border="all"
+			description="Ejecuta esto en la carpeta del proyecto."
+			title="Instalar"
+			bind:headingLevel="3"
+		>
+			<UICodeBlock
+				label="Instalación"
+				bind:code="short"
+				bind:headingLevel="4"
+			/>
+		</UICard>
+		<div class="lab-row">
+			<UIButton on:click="() => (isOpen.value = true)">Ver la clave</UIButton>
+			<UIButton on:click="() => (isPanelOpen.value = true)">Ver el registro</UIButton>
+		</div>
+		<UIModal
+			title="Conectar la tienda"
+			model="isOpen"
+		>
+			<UICodeBlock
+				title="crear-pedido.sh"
+				bind:code="wide"
+			/>
+		</UIModal>
+		<UIDrawer
+			title="Registro de hoy"
+			model="isPanelOpen"
+		>
+			<UICodeBlock
+				numbers
+				title="pedidos.log"
+				bind:code="long"
+			/>
+		</UIDrawer>
+	</UISection>
+</template>

@@ -1,0 +1,44 @@
+<script lang="ts">
+	import { untrack, useId } from '@meekojs/meeko'
+
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { provideAccordionName } from '../composables/useAccordionName'
+	import * as UICard from './UICard.meeko'
+	// Sections that open and close, one under another, in a card. Its content is UIAccordionItem.
+	const {
+		border = 'all',
+		class: ownClass,
+		multiple = false,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'divide' | 'locked' | 'scroll'> & {
+			/** Several can be open at once. Without it, opening one closes the other. */
+			multiple?: boolean
+		}
+	>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+
+	const id = useId()
+
+	provideAccordionName(untrack(() => multiple) ? undefined : id)
+</script>
+
+<template>
+	<UICard
+		divide
+		bind:border="border"
+		bind:class="['ui-accordion-card ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		bind="rest"
+	>
+		<snippet name="default">
+			<div
+				class="ui-accordion"
+				data-divide="y"
+			>
+				<render snippet="snippets.default" />
+			</div>
+		</snippet>
+	</UICard>
+</template>

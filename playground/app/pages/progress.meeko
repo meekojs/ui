@@ -1,0 +1,337 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIProgress' }
+</script>
+
+<script lang="ts">
+	import type { UIStatus, UITableColumn, UIVariant } from '@meekojs/ui/runtime'
+	type Phase = 'done' | 'failed' | 'idle' | 'preparing' | 'uploading'
+
+	interface Upload {
+		/** At which value the connection is lost, only the first time. */
+		failsAt: null | number
+		file: string
+		phase: Phase
+		title: string
+		/** `null` while it is not known. */
+		value: null | number
+	}
+
+	interface Row {
+		name: string
+		sent: null | number
+	}
+
+	const phases: Record<Phase, { action: string; description: string; status: UIStatus | undefined }> = {
+		done: { action: 'Subir otra vez', description: 'Subida terminada.', status: 'success' },
+		failed: { action: 'Reintentar', description: 'Se ha cortado la conexión.', status: 'danger' },
+		idle: { action: 'Subir', description: 'Listo para subir.', status: undefined },
+		preparing: { action: 'Subiendo…', description: 'Preparando la subida…', status: undefined },
+		uploading: { action: 'Subiendo…', description: 'No cierres la página.', status: undefined },
+	}
+
+	const uploads = signal<Upload[]>([
+		{ failsAt: null, file: 'catalogo.pdf', phase: 'idle', title: 'Termina bien', value: 0 },
+		{ failsAt: 60, file: 'fotos.zip', phase: 'idle', title: 'Se corta a medias', value: 0 },
+	])
+
+	const update = (file: string, changes: Partial<Upload>) => {
+		uploads.value = uploads.value.map((upload) => (upload.file === file ? { ...upload, ...changes } : upload))
+	}
+
+	const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time))
+
+	const send = async ({ failsAt, file }: Upload) => {
+		update(file, { phase: 'preparing', value: null })
+		await wait(1500)
+		for (let value = 0; value < 100; value += 10) {
+			update(file, { phase: 'uploading', value })
+			await wait(300)
+			if (failsAt !== null && value >= failsAt) return update(file, { failsAt: null, phase: 'failed' })
+		}
+		update(file, { phase: 'done', value: 100 })
+	}
+
+	const steps = (value: number, max: number) => `${value} de ${max}`
+
+	const megabytes = (value: number, max: number) => `${value} de ${max} MB`
+
+	const step = signal(3)
+
+	const values = [0, 9, 45, 100]
+
+	const states: { description: string; label: string; status?: UIStatus; value: number }[] = [
+		{ description: 'Sin estado: el color del texto.', label: 'Informe mensual', value: 40 },
+		{ description: 'En la cola.', label: 'Copia de seguridad', status: 'neutral', value: 0 },
+		{ description: 'En curso.', label: 'Importación de contactos', status: 'info', value: 55 },
+		{ description: 'Terminada.', label: 'Envío del boletín', status: 'success', value: 100 },
+		{ description: 'Queda poco espacio.', label: 'Almacenamiento', status: 'warning', value: 86 },
+		{ description: 'Falta la columna del correo.', label: 'Importación de pedidos', status: 'danger', value: 30 },
+	]
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const rows: Row[] = [
+		{ name: 'catalogo.pdf', sent: 100 },
+		{ name: 'fotos.zip', sent: 45 },
+		{ name: 'video.mp4', sent: null },
+	]
+
+	const columns: UITableColumn<Row>[] = [
+		{ key: 'name', label: 'Archivo', width: '9rem' },
+		{ key: 'sent', label: 'Enviado', width: '12rem' },
+	]
+</script>
+
+<template>
+	<UISection
+		id="cuanto-lleva"
+		description="La cifra va a la derecha y guarda el sitio de la más larga: la etiqueta no se mueve."
+		title="Cuánto lleva"
+	>
+		<div class="lab-form lab-grid">
+			<UIProgress
+				each:of="values"
+				each:as="value"
+				each:key="value"
+				label="Subida de fotos"
+				bind:value="value"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sin-saber-cuanto-falta"
+		description="Sin value se mueve un tramo. Al llegar el primer valor no cambia de alto ni de sitio."
+		title="Sin saber cuánto falta"
+	>
+		<div class="lab-form">
+			<UIProgress
+				description="Buscando archivos…"
+				label="Importación"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="una-subida"
+		description="Empieza sin valor, avanza y termina. Un lector de pantalla solo dice cómo acaba, no cada paso."
+		title="Una subida"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="uploads.value"
+				each:as="upload"
+				each:key="upload.file"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="upload.title"
+			>
+				<UIProgress
+					bind:description="phases[upload.phase].description"
+					bind:label="upload.file"
+					bind:status="phases[upload.phase].status"
+					bind:value="upload.value ?? undefined"
+				/>
+				<span
+					class="ui-visually-hidden"
+					role="status"
+				>
+					{upload.phase === 'done' || upload.phase === 'failed' ? `${upload.file}: ${phases[upload.phase].description}` : ''}
+				</span>
+				<snippet name="footer">
+					<UIButton
+						bind:unavailable="upload.phase === 'preparing' || upload.phase === 'uploading'"
+						on:click="() => send(upload)"
+					>
+						{phases[upload.phase].action}
+					</UIButton>
+				</snippet>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="por-pasos-y-por-tamano"
+		description="Con format se cambia lo que dice a la derecha."
+		title="Por pasos y por tamaño"
+	>
+		<div class="lab-form lab-grid">
+			<UIProgress
+				label="Configuración de la tienda"
+				bind:format="steps"
+				bind:max="5"
+				bind:value="step.value"
+			/>
+			<UIProgress
+				label="Descarga del vídeo"
+				bind:format="megabytes"
+				bind:max="48"
+				bind:value="12"
+			/>
+			<div class="lab-row">
+				<UIButton on:click="() => (step.value = (step.value + 1) % 6)">Siguiente paso</UIButton>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		description="El color acompaña, y el texto de debajo dice lo mismo."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UIProgress
+				each:of="states"
+				each:as="state"
+				each:key="state.label"
+				bind:description="state.description"
+				bind:label="state.label"
+				bind:status="state.status"
+				bind:value="state.value"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sin-etiqueta-visible"
+		description="Solo la lee un lector de pantalla: para donde ya se ve de qué es."
+		title="Sin etiqueta visible"
+	>
+		<div class="lab-form lab-grid">
+			<UIProgress
+				hideLabel
+				label="Subida de fotos"
+				bind:value="45"
+			/>
+			<UIProgress
+				hideLabel
+				label="Importación"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="etiqueta-larga"
+		description="Baja de línea, y se parte igual con 9 % que con 100 %."
+		title="Etiqueta larga"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="[9, 100]"
+				each:as="value"
+				each:key="value"
+				border="all"
+			>
+				<UIProgress
+					label="Importación de los pedidos antiguos de la tienda de Valencia"
+					bind:value="value"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIProgress
+					label="Sin estado"
+					bind:value="45"
+				/>
+				<UIProgress
+					label="Terminada"
+					status="success"
+					bind:value="100"
+				/>
+				<UIProgress
+					label="Con error"
+					status="danger"
+					bind:value="30"
+				/>
+				<UIProgress label="Sin valor" />
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-tabla"
+		description="La fila ya dice de qué es, así que la etiqueta no se ve."
+		title="En una tabla"
+	>
+		<UITable
+			label="Archivos"
+			rowKey="name"
+			bind:columns="columns"
+			bind:rows="rows"
+		>
+			<snippet
+				name="cell-sent"
+				params="row"
+			>
+				<UIProgress
+					hideLabel
+					bind:label="`Subida de ${row.name}`"
+					bind:value="row.sent ?? undefined"
+				/>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-un-modal"
+		title="En un popover y un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="progress-popover">
+				<UIIcon name="lucide:hard-drive" />
+				Espacio
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="progress-modal"
+			>
+				Modal
+			</UIButton>
+		</div>
+		<UIPopover
+			id="progress-popover"
+			title="Almacenamiento"
+		>
+			<UIProgress
+				label="Usado"
+				status="warning"
+				bind:format="megabytes"
+				bind:max="500"
+				bind:value="430"
+			/>
+		</UIPopover>
+		<UIModal
+			id="progress-modal"
+			title="Exportando los pedidos"
+		>
+			<UIProgress
+				description="Puede tardar unos minutos."
+				label="Pedidos"
+				bind:value="45"
+			/>
+			<UIProgress label="Facturas" />
+		</UIModal>
+	</UISection>
+</template>

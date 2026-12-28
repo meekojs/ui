@@ -1,0 +1,32 @@
+<script lang="ts">
+	import type { UIMessagesConfig } from '@meekojs/ui/runtime'
+
+	import { uiMessagesKey } from '@meekojs/ui/runtime'
+	// A part of the page as if it were a page in another language. In an app it is all of it, with `i18n` and `ui.messages`.
+	const { config } = defineProps<{ config: UIMessagesConfig & { locale: string } }>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+
+	provide(
+		uiMessagesKey,
+		untrack(() => config),
+	)
+</script>
+
+<template>
+	<div
+		class="lab-stack-close"
+		bind:lang="config.locale"
+	>
+		<render snippet="snippets.default" />
+	</div>
+</template>
+
+<style scoped>
+	.lab-stack-close {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 1.5rem;
+	}
+</style>

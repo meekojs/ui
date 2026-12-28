@@ -1,0 +1,267 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITextarea' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const longText = Array.from({ length: 16 }, (_, index) => `Línea ${index + 1} de un texto largo.`).join('\n')
+
+	const SUMMARY_LIMIT = 160
+
+	const summaryForm = useForm({
+		focusInvalid: true,
+		initial: { summary: 'Una tienda de plantas con envío en el día. Cada una llega con una nota de cómo cuidarla, y si no aguanta el viaje mandamos otra sin preguntar nada.' },
+		schema: labSchema({ summary: labText((summary) => summary.length > SUMMARY_LIMIT && `Que no pase de ${SUMMARY_LIMIT} caracteres.`) }),
+		submit: () => undefined,
+	})
+
+	const comments = signal([{ id: 1, text: 'La portada carga mucho más rápido.' }])
+
+	const commentForm = useForm({
+		initial: { comment: '' },
+		schema: labSchema({ comment: labText((comment) => !comment.trim() && 'Escribe un comentario.') }),
+		submit: ({ comment }) => {
+			comments.value = [...comments.value, { id: comments.value.length + 1, text: comment.trim() }]
+			commentForm.reset()
+		},
+	})
+
+	const wait = () => new Promise((resolve) => setTimeout(resolve, 1500))
+
+	const reportOptions = {
+		focusInvalid: true,
+		initial: { detail: '', title: '' },
+		schema: labSchema({
+			detail: labText((detail) => detail.trim().length < 20 && 'Cuéntalo con al menos 20 letras.'),
+			title: labText((title) => !title.trim() && 'Escribe un título.'),
+		}),
+	}
+
+	const pageForm = useForm({ ...reportOptions, submit: wait })
+
+	const modalForm = useForm({ ...reportOptions, submit: wait })
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Los mismos que UIInput: comparten la caja, la etiqueta, la ayuda y el error."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UITextarea label="Vacío" />
+			<UITextarea
+				label="Con texto"
+				modelValue="Una tienda de plantas con envío en el día."
+			/>
+			<UITextarea
+				label="Obligatorio, con ayuda"
+				description="Se ve en la portada del proyecto."
+				placeholder="Qué hace y para quién es"
+				required
+			/>
+			<UITextarea
+				label="Con error"
+				description="Se ve en la portada del proyecto."
+				error="Cuéntalo con al menos 20 letras."
+				modelValue="Una tienda."
+			/>
+			<UITextarea
+				label="Solo lectura"
+				modelValue="No se puede cambiar, pero sí seleccionar y copiar."
+				readonly
+			/>
+			<UITextarea
+				label="Deshabilitado"
+				disabled
+				modelValue="No disponible."
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="tamanos"
+		description="Empieza con las líneas que le des y crece al escribir. Al llegar a su máximo, se desplaza por dentro."
+		title="Tamaños"
+	>
+		<div class="lab-grid">
+			<UITextarea
+				label="Una línea"
+				description="Mide lo mismo que un campo, hasta que hace falta más."
+				placeholder="Escribe varias líneas…"
+				bind:rows="1"
+			/>
+			<UIInput
+				label="Un campo, para comparar"
+				placeholder="Solo una línea"
+			/>
+			<UITextarea
+				label="Tres líneas"
+				description="De serie."
+				placeholder="Escribe varias líneas…"
+			/>
+			<UITextarea
+				label="Seis líneas"
+				placeholder="Escribe varias líneas…"
+				bind:rows="6"
+			/>
+			<UITextarea
+				label="Hasta seis líneas"
+				description="Con más texto del que cabe."
+				bind:maxRows="6"
+				bind:modelValue="longText"
+			/>
+			<UITextarea
+				label="Siempre cuatro"
+				description="No crece: el mínimo y el máximo son iguales."
+				bind:maxRows="4"
+				bind:modelValue="longText"
+				bind:rows="4"
+			/>
+			<UITextarea
+				label="Una palabra que no cabe"
+				modelValue="https://ejemplo.com/una-direccion-muy-larga-que-no-tiene-espacios-y-que-ocupa-mas-que-la-caja"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-un-limite"
+		description="Con counter dice cuánto llevas. Deja pasarse, para que lo que pegues no se corte: el formulario lo avisa al enviar."
+		title="Con un límite"
+	>
+		<UIForm
+			class="lab-form"
+			submitLabel="Guardar"
+			bind:form="summaryForm"
+		>
+			<UITextarea
+				description="Se ve en la portada del proyecto."
+				label="Resumen"
+				bind:counter="SUMMARY_LIMIT"
+				bind:field="summaryForm.field('summary')"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="un-comentario"
+		description="Sin etiqueta a la vista: el botón ya dice qué es. Al enviarlo, vuelve a su tamaño."
+		title="Un comentario"
+	>
+		<ul
+			class="lab-comments"
+			role="list"
+		>
+			<li
+				each:of="comments.value"
+				each:as="comment"
+				each:key="comment.id"
+			>
+				{comment.text}
+			</li>
+		</ul>
+		<UIForm
+			class="lab-form"
+			submitLabel="Comentar"
+			bind:form="commentForm"
+		>
+			<UITextarea
+				label="Comentario"
+				hideLabel
+				placeholder="Escribe un comentario…"
+				bind:field="commentForm.field('comment')"
+				bind:rows="1"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="en-un-modal"
+		description="El modal crece con el texto hasta doce líneas; desde ahí se desplaza el campo, y el botón sigue a la vista."
+		title="En un modal"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="report"
+			>
+				Contar un problema
+			</UIButton>
+		</div>
+		<UIModal
+			id="report"
+			title="Contar un problema"
+			submitLabel="Enviar"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Título"
+				required
+				bind:field="modalForm.field('title')"
+			/>
+			<UITextarea
+				label="Qué pasó"
+				required
+				bind:field="modalForm.field('detail')"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Con useForm, el campo trae su valor, su nombre y su error. Mientras guarda, se bloquea."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Contar un problema"
+			submitLabel="Enviar"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="Título"
+				required
+				bind:field="pageForm.field('title')"
+			/>
+			<UITextarea
+				label="Qué pasó"
+				description="Qué hacías y qué esperabas que pasara."
+				required
+				bind:field="pageForm.field('detail')"
+			/>
+		</UIForm>
+		<p role="status">{pageForm.submitted.value ? 'Enviado.' : ''}</p>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UITextarea
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					bind:label="variant"
+					bind:placeholder="variant"
+					bind:rows="2"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

@@ -1,0 +1,155 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useKeydown' }
+</script>
+
+<script lang="ts">
+	import { clampNumber } from '@meekojs/ui/runtime'
+	const tags = signal<readonly string[]>(['Urgente', 'Cliente nuevo'])
+
+	const text = signal('')
+
+	const addTag = () => {
+		const tag = text.value.trim()
+		if (tag && !tags.value.includes(tag)) tags.value = [...tags.value, tag]
+		text.value = ''
+	}
+
+	const removeTag = (tag: string) => (tags.value = tags.value.filter((other) => other !== tag))
+
+	const enter = useRowFocus()
+
+	const writeTag = useKeydown([
+		{ handler: addTag, keys: ['Enter', ','] },
+		{ handler: () => (tags.value = tags.value.slice(0, -1)), keys: ({ key }) => key === 'Backspace' && text.value === '' },
+	])
+
+	const PHOTOS = 12
+
+	const photo = signal(1)
+
+	const show = (place: number) => (photo.value = clampNumber(place, { max: PHOTOS, min: 1 }))
+
+	const browse = useKeydown([
+		{ handler: () => show(photo.value - 1), keys: ['ArrowLeft'] },
+		{ handler: () => show(photo.value + 1), keys: ['ArrowRight'] },
+		{ handler: () => show(1), keys: ['Home'] },
+		{ handler: () => show(PHOTOS), keys: ['End'] },
+	])
+
+	const last = signal('')
+
+	const nameOf = (key: string) => (key === ' ' ? 'Espacio' : key)
+
+	const watch = useKeydown([{ handler: ({ key }) => (last.value = nameOf(key)), keys: () => true, preventDefault: false }])
+
+	const code = `const writeTag = useKeydown([
+	{ keys: ['Enter', ','], handler: addTag },
+	// Con una función, cuando depende de algo más que de la tecla.
+	{ keys: ({ key }) => key === 'Backspace' && text.value === '', handler: removeLast },
+	// El navegador también hace lo suyo.
+	{ keys: ['Tab'], handler: addTag, preventDefault: false },
+])
+
+<UIInput label="Etiqueta" model="text" on:keydown="writeTag" />`
+</script>
+
+<template>
+	<UISection
+		id="en-un-campo"
+		description="Intro o una coma añaden la etiqueta. Con el campo vacío, Retroceso quita la última."
+		title="En un campo"
+	>
+		<div class="lab-form lab-tags">
+			<UIInput
+				label="Etiqueta"
+				model="text"
+				on:keydown="writeTag"
+			/>
+			<ul
+				aria-label="Etiquetas"
+				class="lab-row"
+				role="list"
+				on:focusin="enter"
+			>
+				<li
+					each:of="tags.value"
+					each:as="tag"
+					each:key="tag"
+				>
+					<UIButton
+						rounded
+						bind:aria-label="`Quitar ${tag}`"
+						on:click="() => removeTag(tag)"
+					>
+						{tag}
+						<UIIcon name="lucide:x" />
+					</UIButton>
+				</li>
+			</ul>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-grupo-de-botones"
+		description="Con el foco en cualquiera de los dos, las flechas pasan de foto, e Inicio y Fin van a la primera y a la última."
+		title="En un grupo de botones"
+	>
+		<div
+			aria-label="Fotos"
+			class="lab-row"
+			role="group"
+			on:keydown="browse"
+		>
+			<UIButton
+				label="Anterior"
+				bind:unavailable="photo.value === 1"
+				on:click="() => show(photo.value - 1)"
+			>
+				<UIIcon name="lucide:chevron-left" />
+			</UIButton>
+			<UIButton
+				label="Siguiente"
+				bind:unavailable="photo.value === PHOTOS"
+				on:click="() => show(photo.value + 1)"
+			>
+				<UIIcon name="lucide:chevron-right" />
+			</UIButton>
+			<p role="status">Foto {photo.value} de {PHOTOS}</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-deja-pasar"
+		description="Los atajos del navegador, como Ctrl C, un acento a medio escribir y lo que ya usó algo de dentro. Pruébalo aquí: con preventDefault en false, la tecla además se escribe."
+		title="Qué deja pasar"
+	>
+		<div class="lab-form">
+			<UIInput
+				label="Pulsa teclas"
+				bind:description="last.value ? `La última: ${last.value}` : 'Todavía ninguna.'"
+				on:keydown="watch"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Una lista de teclas y lo que hace cada una: gana la primera que coincide. Se pone en el on:keydown de un elemento o de un control."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useKeydown"
+			bind:code="code"
+		/>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-tags {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+</style>

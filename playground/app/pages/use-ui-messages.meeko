@@ -1,0 +1,78 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useUIMessages' }
+</script>
+
+<script lang="ts">
+	const portuguese = {
+		locale: 'pt',
+		messages: {
+			pt: {
+				common: { close: 'Fechar', loading: 'Carregando…' },
+				composer: { attach: 'Anexar arquivos', placeholder: 'Escreva uma mensagem', send: 'Enviar' },
+				dateInput: { open: 'Escolher no calendário' },
+				fileInput: { chooseSeveral: 'Escolha arquivos', dropSeveral: 'ou solte-os aqui' },
+				loadMore: { more: 'Carregar mais', part: '{count} de {total}' },
+				select: { chosen: { one: '{count} escolhido', other: '{count} escolhidos' } },
+			},
+		},
+	} as const
+
+	const config = `export default defineMeekoConfig({
+	i18n: { catalogs: { en: './i18n/en.json', es: './i18n/es.json', pt: './i18n/pt.json' }, defaultLocale: 'es' },
+	modules: ['@meekojs/meeko/i18n/module', '@meekojs/ui'],
+	ui: {
+		messages: {
+			// Uno de los que ya vienen, dicho a tu manera.
+			es: { form: { submit: 'Guardar cambios' } },
+			// Otro idioma: lo que falte se lee en español, o en el de \`locale\`.
+			pt: { loadMore: { more: 'Carregar mais' }, select: { chosen: { one: '{count} escolhido', other: '{count} escolhidos' } } },
+		},
+	},
+})`
+
+	const own = `const { locale, messages, number, plural } = useUIMessages()
+
+messages.common.close // «Cerrar» o «Close»
+number(1234.5, 2) // «1234,50» o «1,234.50»
+plural(messages.select.chosen, 2) // «2 elegidos» o «2 chosen»`
+</script>
+
+<template>
+	<UISection
+		id="en-espanol-y-en-ingles"
+		description="Las mismas piezas en una página de cada idioma. Cambian los textos, pero también los números, el orden de las fechas, el día en que empieza la semana y el nombre de los países."
+		title="En español y en inglés"
+	>
+		<div class="lab-grid">
+			<LabLocale bind:config="{ locale: 'es' }"><LabTexts /></LabLocale>
+			<LabLocale bind:config="{ locale: 'en' }"><LabTexts /></LabLocale>
+		</div>
+	</UISection>
+
+	<UISection
+		id="otro-idioma"
+		description="Los textos de otro idioma los pone la aplicación. Aquí solo están algunos: los demás salen en español hasta que los añadas, y los países en inglés. Los números y las fechas ya son los suyos."
+		title="Otro idioma"
+	>
+		<div class="lab-form">
+			<LabLocale bind:config="portuguese"><LabTexts /></LabLocale>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Como hasta ahora: el idioma es el de i18n, y ui.messages cambia un texto o añade un idioma. Una prop o un snippet siempre ganan."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			title="meeko.config.ts"
+			bind:code="config"
+		/>
+		<UICodeBlock
+			title="Una pieza tuya"
+			bind:code="own"
+		/>
+	</UISection>
+</template>

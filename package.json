@@ -1,6 +1,6 @@
 {
 	"name": "@meekojs/ui",
-	"version": "4.0.1",
+	"version": "5.0.0",
 	"description": "Typed UI components and themes for Meeko.",
 	"keywords": [
 		"meeko",
@@ -23,27 +23,20 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"style": "./src/app/styles/tailwind.css",
 			"default": "./dist/index.js"
 		},
 		"./runtime": {
 			"types": "./dist/runtime.d.ts",
 			"default": "./dist/runtime.js"
 		},
-		"./hues": "./src/app/styles/hues.css",
-		"./tailwind.css": "./src/app/styles/tailwind.css",
-		"./tailwind-hues.css": "./src/app/styles/tailwind-hues.css",
-		"./styles/code.css": "./src/app/styles/code.css",
-		"./styles/fonts.css": "./src/app/styles/fonts.css",
 		"./styles/layers.css": "./src/app/styles/layers.css",
-		"./styles/prose.css": "./src/app/styles/prose.css",
 		"./api.json": "./api.json",
 		"./package.json": "./package.json"
 	},
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist/",
-		"src/app/components/**/*.css",
+		"src/app/flags/",
 		"src/app/styles/",
 		"api.json",
 		"since.json",
@@ -59,24 +52,24 @@
 		"playground"
 	],
 	"scripts": {
-		"build": "bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
-		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
-		"dev": "bun run build && meeko dev playground",
+		"build": "bun scripts/declare-components.mjs && bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
+		"check": "bun scripts/declare-components.mjs && bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
+		"dev": "bun run build && bun run --cwd playground dev",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
+		"from-lab": "bun scripts/from-lab.ts ../design && bun run generate && eslint --fix src/app playground tests && prettier --log-level warn --write src/app playground tests",
 		"generate": "bun scripts/generate/index.ts",
 		"generate:check": "bun scripts/generate/index.ts --check",
 		"lint": "eslint .",
-		"new": "bun scripts/new-component.ts",
 		"prepack": "bun run build",
-		"playground:build": "bun run build && meeko build playground",
-		"playground:check": "bun run build && meeko check playground",
+		"playground:build": "bun run build && bun run --cwd playground build",
+		"playground:check": "bun run build && bun run --cwd playground check",
 		"test": "bun run build && bun run test:unit",
-		"test:e2e": "bun run build && node scripts/browser-tests.mjs 1/1",
+		"test:e2e": "bun run playground:build && bun test --timeout 180000 ./tests/pages.e2e.mjs",
 		"test:unit": "bun test --parallel --timeout 120000"
 	},
 	"dependencies": {
-		"@meekojs/icon": "^2.7.1"
+		"@meekojs/icon": "^2.9.0"
 	},
 	"devDependencies": {
 		"@fontsource-variable/open-sans": "^5.3.1",
@@ -84,36 +77,22 @@
 		"@iconify-json/lucide": "1.2.169",
 		"@meekojs/eslint-plugin": "^2.0.1",
 		"@meekojs/i18n": "^2.7.1",
-		"@meekojs/meeko": "^2.12.1",
+		"@meekojs/meeko": "^2.14.0",
 		"@meekojs/prettier-plugin": "^1.16.0",
-		"@radix-ui/colors": "3.0.0",
-		"@tailwindcss/vite": "4.3.5",
 		"@types/node": "^24.19.2",
 		"@typescript/typescript6": "6.0.2",
 		"esbuild": "0.28.2",
 		"eslint": "10.15.0",
-		"happy-dom": "^21.0.4",
 		"jiti": "2.7.0",
 		"playwright-core": "1.65.1",
 		"prettier": "^3.10.1",
 		"prettier-plugin-css-order": "2.2.0",
 		"prettier-plugin-packagejson": "3.1.0",
-		"tailwindcss": "4.3.5",
 		"typescript": "7.0.2",
 		"vite": "8.3.8"
 	},
 	"peerDependencies": {
-		"@meekojs/meeko": ">=2.1 <3",
-		"@tailwindcss/vite": "^4.3.5",
-		"tailwindcss": "^4.3.5"
-	},
-	"peerDependenciesMeta": {
-		"@tailwindcss/vite": {
-			"optional": true
-		},
-		"tailwindcss": {
-			"optional": true
-		}
+		"@meekojs/meeko": ">=2.14 <3"
 	},
 	"packageManager": "bun@1.5.0",
 	"engines": {

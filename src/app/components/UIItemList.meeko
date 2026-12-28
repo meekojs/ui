@@ -1,0 +1,244 @@
+<script
+	lang="ts"
+	generic="T extends object"
+>
+	import { computed, effect, signal, untrack, useId } from '@meekojs/meeko'
+
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useReorder } from '../composables/useReorder'
+	import { useRowFocus } from '../composables/useRowFocus'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as UILoadMore from './internal/UILoadMore.meeko'
+	import * as UIMoreMark from './internal/UIMoreMark.meeko'
+	import * as UICard from './UICard.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	import * as UIItem from './UIItem.meeko'
+	import * as UIReorderGrip from './UIReorderGrip.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+	// A card with a UIItem for each row. It waits and says that there is nothing as UITable does, and is given its rows the
+	// same way.
+	const { messages } = useUIMessages()
+
+	const {
+		autoMore = false,
+		border = 'all',
+		class: ownClass,
+		emptyText,
+		hasMore = false,
+		label,
+		loading = false,
+		loadingMore = false,
+		loadingRows = 3,
+		reorderable = false,
+		rowKey,
+		rowName,
+		rows,
+		title,
+		total,
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'as' | 'divide' | 'locked' | 'scroll'> & {
+			/** They are also asked for on coming to the last row, without pressing. */
+			autoMore?: boolean
+			/** What it says without rows. With something to do about it, use the `empty` snippet. */
+			emptyText?: string
+			/** There are more rows than those given: a button in the footer emits `more`, and whoever has them adds them to `rows`. */
+			hasMore?: boolean
+			/** Its name for a screen reader, when there is no `title`. */
+			label?: string
+			/** Without rows, there are others in their place; with them, they stay until the new ones come. */
+			loading?: boolean
+			/** They are on their way. The ones there are can still be used. */
+			loadingMore?: boolean
+			/** How many are in their place: about as many as will come, so nothing moves. */
+			loadingRows?: number
+			/** The rows can be dragged, or moved with a menu and with the arrows. It emits `reorder`: whoever gives them keeps the new order. */
+			reorderable?: boolean
+			/** The property that tells a row from the others. */
+			rowKey: Extract<keyof T, string>
+			/** With `reorderable`, which row it is, for a screen reader. */
+			rowName?: (row: T) => string
+			rows: readonly T[]
+			/** With `hasMore`, how many rows there are in all, if it is known. */
+			total?: number
+		}
+	>()
+
+	const emit = defineEmits<{ more: []; reorder: [rows: T[]] }>()
+
+	const snippets = defineSnippets<{
+		actions?: []
+		/** Without rows, in place of `emptyText`: a UIEmpty that says why, and what to do about it. */
+		empty?: []
+		footer?: []
+		header?: []
+		/** The UIItem of a row. */
+		row: [row: T]
+		/** The one that waits, when it is not two lines of text: a UIItem with a UISkeleton in each of its parts. */
+		waiting?: []
+	}>()
+
+	/** The rows are still to come for the first time. */
+	const isWaiting = computed(() => loading && rows.length === 0)
+
+	/** Without rows after all, it stays as tall as it was while it waited. */
+	const hasWaited = signal(false)
+
+	effect(() => {
+		if (isWaiting.value) hasWaited.value = true
+	})
+
+	const nameOf = (row: T) => rowName?.(row) ?? String(row[rowKey])
+
+	const listId = useId()
+
+	const order = useReorder(() => document.getElementById(listId), {
+		items: () => rows,
+		nameOf,
+		onReorder: (next) => emit('reorder', next),
+	})
+
+	const enter = useRowFocus()
+
+	/** Its footer stays once they are all there. */
+	const isByParts = signal(untrack(() => hasMore))
+
+	effect(() => {
+		if (hasMore) isByParts.value = true
+	})
+</script>
+
+<template>
+	<UICard
+		divide
+		bind:class="['item-card ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		bind:aria-busy="loading && !isWaiting.value ? 'true' : undefined"
+		bind:border="border"
+		bind:title="title"
+		bind="rest"
+	>
+		<snippet
+			if="snippets.header"
+			name="header"
+		>
+			<render snippet="snippets.header" />
+		</snippet>
+		<snippet
+			if="snippets.actions"
+			name="actions"
+		>
+			<render snippet="snippets.actions" />
+		</snippet>
+		<snippet name="default">
+			<ul
+				if="isWaiting.value"
+				aria-hidden="true"
+				class="ui-item-list"
+				data-divide="y"
+				role="list"
+				bind:data-reorderable="reorderable ? '' : undefined"
+			>
+				<li
+					each:of="Array.from({ length: loadingRows }, (_, place) => place)"
+					each:as="place"
+					each:key="place"
+				>
+					<render
+						if="snippets.waiting"
+						snippet="snippets.waiting"
+					/>
+					<UIItem else>
+						<snippet name="title"><UISkeleton /></snippet>
+						<snippet name="description"><UISkeleton width="12em" /></snippet>
+					</UIItem>
+				</li>
+			</ul>
+			<ul
+				else-if="rows.length > 0"
+				class="ui-item-list"
+				data-divide="y"
+				role="list"
+				bind:id="listId"
+				bind:aria-label="label ?? title"
+				bind:data-reorderable="reorderable ? '' : undefined"
+				on:focusin="enter"
+				on:keydown="(event) => reorderable && order.keydown(event)"
+				on:pointerdown="(event) => reorderable && order.press(event)"
+			>
+				<li
+					each:of="rows"
+					each:as="row"
+					each:index="place"
+					each:key="String(row[rowKey])"
+				>
+					<UIReorderGrip
+						if="reorderable"
+						bind:count="rows.length"
+						bind:name="nameOf(row)"
+						bind:place="place"
+						bind:unavailable="loading"
+						on:move="(to) => order.move(place, to)"
+					/>
+					<render
+						snippet="snippets.row"
+						args="row"
+					/>
+				</li>
+			</ul>
+			<UIMoreMark
+				if="autoMore && hasMore && rows.length > 0"
+				bind:count="rows.length"
+				bind:loading="loading || loadingMore"
+				on:more="() => emit('more')"
+			/>
+			<p
+				if="reorderable"
+				class="ui-visually-hidden"
+				role="status"
+			>
+				{order.news.value}
+			</p>
+			<!-- It is always there: a screen reader only says what comes into a place that already was. -->
+			<div role="status">
+				<span
+					if="loading"
+					class="ui-visually-hidden"
+				>
+					{messages.common.loading}
+				</span>
+				<div
+					else-if="rows.length === 0"
+					class="ui-item-empty"
+					bind:style="hasWaited.value ? { '--item-rows': String(loadingRows) } : undefined"
+				>
+					<render
+						if="snippets.empty"
+						snippet="snippets.empty"
+					/>
+					<UIEmpty
+						else
+						bind:description="emptyText ?? messages.common.empty"
+					/>
+				</div>
+			</div>
+		</snippet>
+		<snippet
+			if="snippets.footer || isByParts.value"
+			name="footer"
+		>
+			<render
+				if="snippets.footer"
+				snippet="snippets.footer"
+			/>
+			<UILoadMore
+				if="isByParts.value"
+				bind:count="rows.length"
+				bind:hasMore="hasMore"
+				bind:loading="loadingMore"
+				bind:total="total"
+				on:more="() => emit('more')"
+			/>
+		</snippet>
+	</UICard>
+</template>

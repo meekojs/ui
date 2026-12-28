@@ -1,0 +1,65 @@
+/* Only the shape: the colors and the states are of its variant, and the line is of its border. */
+@layer ui.components {
+	.ui-button {
+		display: inline-flex;
+		flex-shrink: 0;
+		justify-content: center;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: var(--size-control);
+		font-weight: 500;
+		line-height: 1;
+		text-decoration: none;
+		white-space: nowrap;
+
+		/* UIButton only has a label when it shows an icon alone: a square. An option has its own padding. */
+		&:where([aria-label]) {
+			padding: 0;
+		}
+	}
+
+	/* Drawn smaller, but as big to press as any other. A class of who uses it still wins. */
+	.ui-button:where([data-size='sm']) {
+		position: relative;
+		min-width: var(--size-control-small);
+		height: var(--size-control-small);
+
+		&:not([aria-label]) {
+			padding-inline: 0.625rem;
+		}
+
+		&::after {
+			position: absolute;
+			/* From the border, which is inside its size. */
+			inset: calc((var(--size-control-small) - var(--size-control)) / 2 - 1px);
+			content: '';
+		}
+	}
+
+	/* One of a list, as wide as it: a link of a sidebar, an option of a menu. */
+	.ui-button-row {
+		display: flex;
+		justify-content: start;
+	}
+
+	/* What shows an option, in its list or chosen. A long text takes more lines: cut, there would be no way to read it. */
+	.ui-button-option {
+		padding: 0.25rem 0.75rem;
+		height: auto;
+		min-height: var(--size-control);
+		line-height: 1.4;
+		text-align: start;
+		white-space: normal;
+
+		/* Inside it: in a list there is no room outside before the next one. */
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	/* The icon at its end, which says what it opens or that it is the chosen one. */
+	.ui-button-end {
+		margin-inline: auto -0.25rem;
+		color: var(--color-text-muted);
+	}
+}

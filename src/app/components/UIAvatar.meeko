@@ -1,0 +1,59 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { onMounted, signal } from '@meekojs/meeko'
+
+	import { avatarInitials, avatarTone } from '../utils/avatar'
+	// A person: their initials and, over them, their photo. Where the name is written beside it, pass `aria-hidden="true"`.
+	const {
+		class: ownClass,
+		name,
+		size = 'md',
+		src,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'span'>, 'aria-label' | 'class' | 'role'> & {
+			class?: string
+			/** Whose it is: what a screen reader says, and where its initials and its color come from. */
+			name: string
+			size?: 'lg' | 'md' | 'sm'
+			/** Their photo. Without one, or if it fails, the initials are seen. */
+			src?: string | undefined
+		}
+	>()
+
+	// Which one failed, and not whether one did: another `src` is tried again.
+	const failed = signal('')
+
+	const photo = useElementRef('photo')
+
+	// It may have failed before the hydration, with nobody listening yet.
+	onMounted(() => {
+		const image = photo.value
+		if (image?.complete && image.naturalWidth === 0) failed.value = image.getAttribute('src') ?? ''
+	})
+</script>
+
+<template>
+	<span
+		role="img"
+		data-rounded
+		bind:class="['ui-avatar', ownClass]"
+		bind:aria-label="name"
+		bind:data-size="size"
+		bind:data-tone="avatarTone(name)"
+		bind="rest"
+	>
+		<span aria-hidden="true">{avatarInitials(name)}</span>
+		<img
+			ref:photo
+			if="src && src !== failed.value"
+			alt=""
+			loading="lazy"
+			decoding="async"
+			bind:src="src"
+			on:error="(event) => (failed.value = event.currentTarget.getAttribute('src') ?? '')"
+			on:load="() => (failed.value = '')"
+		/>
+	</span>
+</template>

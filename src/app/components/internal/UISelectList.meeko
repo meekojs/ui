@@ -1,0 +1,103 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIOption, UIOptionValue } from '../../types/ui'
+
+	import { useKeydown } from '../../composables/useKeydown'
+	import { useListKeys } from '../../composables/useListKeys'
+	import { splitChosen, textOfValue } from '../../utils/choices'
+	import * as UISelectOption from './UISelectOption.meeko'
+	// The options of UISelect, inside its popover.
+	const props = defineProps<{
+		id: string
+		label: string
+		multiple?: boolean
+		options: readonly UIOption<T>[]
+		/** Those that go first, apart from the others: what was chosen on opening. It does not change while it is open, or they would move under the pointer. */
+		pinned?: readonly T[]
+		value: readonly T[] | T
+	}>()
+
+	const emit = defineEmits<{ choose: [value: T] }>()
+
+	const parts = computed(() => splitChosen(props.options, props.pinned ?? []))
+
+	const ordered = computed(() => [...parts.value.chosen, ...parts.value.others])
+
+	/** With something over it, a line goes before it. */
+	const firstOther = computed(() => (parts.value.chosen.length > 0 ? parts.value.others[0] : undefined))
+
+	const isChosen = (option: UIOption<T>) => [props.value].flat().includes(option.value)
+
+	const snippets = defineSnippets<{ option?: [option: UIOption<T>] }>()
+
+	const list = useElementRef('list')
+
+	const { enter, listKeys, optionOf } = useListKeys(list, '[role="option"]:enabled')
+
+	const focus = () => enter(list.value?.querySelector<HTMLElement>('[aria-selected="true"]:enabled') ?? undefined)
+
+	const keydown = useKeydown(listKeys)
+
+	/** The only one where Tab stops, for a list beside something else: the chosen one, or the first. */
+	const stop = computed(() => {
+		const enabled = ordered.value.filter((option) => !option.disabled)
+		return enabled.find(isChosen) ?? enabled[0]
+	})
+
+	// The pointer moves the focus, so there is only one option marked.
+	const point = (event: PointerEvent) => {
+		if (event.pointerType === 'mouse') optionOf(event)?.focus({ focusVisible: false, preventScroll: true })
+	}
+</script>
+
+<template>
+	<!-- eslint-disable meeko/no-autofocus -- it is not for loading the page: it tells the browser where the focus goes when the popover opens -->
+	<div
+		ref:list
+		class="ui-menu"
+		autofocus
+		role="listbox"
+		tabindex="-1"
+		bind:id="props.id"
+		bind:aria-label="props.label"
+		bind:aria-multiselectable="props.multiple ? 'true' : undefined"
+		on:focus="focus"
+		on:keydown="keydown"
+		on:pointermove="point"
+	>
+		<template
+			each:of="ordered.value"
+			each:as="option"
+			each:key="textOfValue(option.value)"
+		>
+			<hr
+				if="option === firstOther.value"
+				aria-hidden="true"
+				data-border="top"
+			/>
+			<UISelectOption
+				bind:multiple="props.multiple"
+				bind:option="option"
+				bind:selected="isChosen(option)"
+				bind:tabindex="option === stop.value ? '0' : '-1'"
+				on:choose="() => emit('choose', option.value)"
+			>
+				<snippet
+					if="snippets.option"
+					name="option"
+					params="shown"
+				>
+					<render
+						snippet="snippets.option"
+						args="shown"
+					/>
+				</snippet>
+			</UISelectOption>
+		</template>
+	</div>
+	<!-- eslint-enable meeko/no-autofocus -->
+</template>

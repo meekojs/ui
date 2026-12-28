@@ -1,0 +1,24 @@
+/* Of UIRadioGroup and UICheckboxGroup. Only how their options are placed: each one is a field with a choice. */
+@layer ui.components {
+	.ui-choice-group {
+		display: grid;
+
+		/* The one in bold is the title of the group. */
+		.ui-field-label {
+			font-weight: 400;
+		}
+	}
+
+	/* It does nothing by itself. */
+	@media (scripting: none) {
+		.ui-choice-all {
+			display: none;
+		}
+	}
+
+	.ui-choice-group-row {
+		display: flex;
+		column-gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+}

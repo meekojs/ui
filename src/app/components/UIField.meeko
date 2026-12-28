@@ -1,0 +1,96 @@
+<script lang="ts">
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { UIControlAttributes } from '../types/ui'
+
+	import { useFieldLeave } from '../composables/useFieldLeave'
+	// What every control shares: its label, one line under it, and the attributes that tie them to it.
+	const props = defineProps<{
+		id?: string
+		class?: string
+		/** The help under the control. */
+		description?: string
+		/** What is wrong; it takes the place of the help, so nothing moves. */
+		error?: string
+		/** A field of `useForm`: it brings the name and the error, and is checked when the focus goes out of all that is here. */
+		field?: Pick<FormField<unknown>, 'blur' | 'error' | 'id' | 'name'>
+		/** Its control is several ones, each with its own label: this one is their title. */
+		group?: boolean
+		/** Only a screen reader gets the label: for a search, where the icon already says it. */
+		hideLabel?: boolean
+		label: string
+		name?: string
+	}>()
+
+	const snippets = defineSnippets<{
+		/** At the end of the line of the label, such as the value of a slider. */
+		aside?: []
+		default: [control: UIControlAttributes]
+	}>()
+
+	// Not that of the field: with it, the form would check the field when the focus goes from one part of its control to another.
+	const ownId = useId()
+
+	const leave = useFieldLeave(() => props.field)
+
+	const error = computed(() => props.error ?? props.field?.error.value)
+
+	const control = computed((): UIControlAttributes => {
+		const id = props.id ?? ownId
+		return {
+			id,
+			'aria-describedby': error.value || props.description ? `${id}-message` : undefined,
+			'aria-invalid': error.value ? 'true' : undefined,
+			'aria-label': props.hideLabel ? props.label : undefined,
+			'aria-labelledby': props.group && !props.hideLabel ? `${id}-label` : undefined,
+			name: props.name ?? props.field?.name,
+		}
+	})
+
+	const find = () => document.getElementById(control.value.id)
+
+	defineExpose({ find, focus: () => find()?.focus() })
+</script>
+
+<template>
+	<!-- The `id` of the field is here, for UIFormErrors to come to it: that of the control is another one. -->
+	<div
+		bind:id="props.field?.id"
+		bind:class="['ui-field', snippets.aside && props.hideLabel && 'ui-field-inline', props.class]"
+		on:focusout="leave"
+	>
+		<span
+			if="props.group && !props.hideLabel"
+			class="ui-field-label"
+			bind:id="control.value['aria-labelledby']"
+		>
+			{props.label}
+		</span>
+		<label
+			else-if="!props.hideLabel"
+			class="ui-field-label"
+			bind:for="control.value.id"
+		>
+			{props.label}
+		</label>
+		<div
+			if="snippets.aside"
+			class="ui-field-aside"
+		>
+			<render snippet="snippets.aside" />
+		</div>
+		<render
+			snippet="snippets.default"
+			args="control.value"
+		/>
+		<p
+			if="error.value || props.description"
+			bind:id="control.value['aria-describedby']"
+			bind:class="['ui-field-message', error.value && 'ui-field-error']"
+		>
+			{error.value || props.description}
+		</p>
+	</div>
+</template>

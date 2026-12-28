@@ -1,0 +1,130 @@
+/* What UIModal and UIDrawer add to the overlay: they darken the page. Each one says its place and its limits. */
+@keyframes ui-dialog-enter {
+	from {
+		translate: var(--_enter-from, none);
+		opacity: 0;
+	}
+}
+
+@keyframes ui-dialog-open-round {
+	from {
+		border-radius: 1.5rem;
+	}
+}
+
+/* Hidden, and not only transparent, or it could be pressed before it is seen. */
+@keyframes ui-dialog-show-cancel {
+	from {
+		visibility: hidden;
+		opacity: 0;
+	}
+}
+
+@keyframes ui-dialog-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@layer ui.components {
+	/* What waits is in the center of the screen, and stays there: moved, the dialog would become what it is placed in. */
+	.ui-dialog:has(> .ui-dialog-wait) {
+		--_from: none;
+	}
+
+	.ui-dialog {
+		/* Given here, so that one inside another does not inherit it. */
+		--_waited: 0ms;
+
+		&::backdrop {
+			background-color: var(--color-backdrop);
+		}
+	}
+
+	/* The page is already dark: two backdrops that cross would make it lighter for a moment. */
+	.ui-dialog:has(+ .ui-dialog[data-follows]),
+	.ui-dialog[data-follows]:not([data-leaving]) {
+		&::backdrop {
+			transition: none;
+		}
+	}
+
+	/*
+	 * The page darkens at once, and this only comes out if the wait is long enough to notice it. In the center of the screen
+	 * in every dialog. What was already waited, for its code, counts.
+	 */
+	.ui-dialog-wait {
+		position: fixed;
+		animation: ui-dialog-enter var(--_duration) calc(300ms - var(--_waited)) backwards;
+		margin: auto;
+		inset: 0;
+		width: fit-content;
+		max-width: min(20rem, 100% - 2rem);
+		height: fit-content;
+
+		&:focus {
+			outline: none;
+		}
+	}
+
+	/*
+	 * Pressing outside does not stop the wait, and a phone has no Escape: if it is too long, this is the way out. Out of the
+	 * flow, so the circle stays in the center.
+	 */
+	.ui-dialog-wait-cancel {
+		position: absolute;
+		top: calc(100% + 1rem);
+		left: 50%;
+		transform: translateX(-50%);
+		animation: ui-dialog-show-cancel var(--_duration) calc(5s - var(--_waited)) backwards;
+	}
+
+	/* The dialog was already open, with nothing in it: what comes in is the card. */
+	.ui-dialog-enter {
+		animation: ui-dialog-enter var(--_duration) ease-out;
+
+		@media (prefers-reduced-motion: no-preference) {
+			--_enter-from: var(--_from);
+		}
+	}
+
+	/* What waits grows into the card: the round card opens, and the card is behind it at its real size, not stretched. */
+	.ui-dialog[data-growing] > :is(.ui-card, .ui-dialog-wait) {
+		view-transition-name: dialog-content;
+	}
+
+	::view-transition-group(dialog-content) {
+		animation-duration: 250ms;
+		animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	/* It ends without corners, as the card has its own. */
+	::view-transition-image-pair(dialog-content) {
+		animation: ui-dialog-open-round 250ms cubic-bezier(0.2, 0, 0, 1);
+		overflow: clip;
+	}
+
+	::view-transition-old(dialog-content),
+	::view-transition-new(dialog-content) {
+		animation: none;
+		width: 100%;
+		height: 100%;
+		object-fit: none;
+	}
+
+	::view-transition-old(dialog-content) {
+		z-index: 1;
+		animation: ui-dialog-fade-out 120ms both;
+	}
+
+	/* The page is the same before and after. */
+	:root:has(.ui-dialog[data-growing]) {
+		&::view-transition-old(root) {
+			display: none;
+		}
+
+		&::view-transition-new(root) {
+			animation: none;
+		}
+	}
+}

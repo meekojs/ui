@@ -1,0 +1,251 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIField' }
+</script>
+
+<script lang="ts">
+	import { formatNumber } from '@meekojs/ui/runtime'
+	const { add } = useToast()
+
+	const PRICE = 50
+
+	const from = signal('09:00')
+
+	const until = signal('14:00')
+
+	const hoursError = computed(() => (from.value && until.value && until.value <= from.value ? 'Tiene que cerrar después de abrir.' : undefined))
+
+	const discount = signal<null | number>(10)
+
+	const discountUnit = signal<'amount' | 'percent'>('percent')
+
+	const discountUnits = [
+		{ label: '%', value: 'percent' },
+		{ label: '€', value: 'amount' },
+	] as const
+
+	const total = computed(() => Math.max(PRICE - (discountUnit.value === 'percent' ? (PRICE * (discount.value ?? 0)) / 100 : (discount.value ?? 0)), 0))
+
+	const days = signal<readonly string[]>(['mon', 'wed', 'fri'])
+
+	const noDays = signal<readonly string[]>([])
+
+	const tagColors = labBrands.slice(0, 6)
+
+	const tagColor = signal('#3d63dd')
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { days: [] as readonly string[], street: '' },
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Reparto guardado' })
+			current.reset()
+		},
+		schema: labSchema({
+			days: labList((chosen) => chosen.length === 0 && 'Elige al menos un día.'),
+			street: labText((street) => !street.trim() && 'Escribe la dirección.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1000)),
+	})
+
+	const code = `<UIField
+	group
+	label="Horario de atención"
+	bind:error="hoursError.value"
+>
+	<!-- control trae el id y lo que une la etiqueta y el error. -->
+	<snippet name="default" params="control">
+		<div
+			role="group"
+			bind:id="control.id"
+			bind:aria-describedby="control['aria-describedby']"
+			bind:aria-labelledby="control['aria-labelledby']"
+		>
+			<UITimeInput hideLabel label="Abre" model="from" />
+			<UITimeInput hideLabel label="Cierra" model="until" />
+		</div>
+	</snippet>
+</UIField>`
+</script>
+
+<template>
+	<UISection
+		id="varios-controles-un-solo-campo"
+		description="UIInput, UISelect y los demás ya lo llevan dentro. Úsalo para un control tuyo, hecho con otros: una etiqueta, una ayuda y un error para todos."
+		title="Varios controles, un solo campo"
+	>
+		<div class="lab-grid lab-fields">
+			<UIField
+				group
+				description="De lunes a viernes."
+				label="Horario de atención"
+				bind:error="hoursError.value"
+			>
+				<snippet
+					name="default"
+					params="control"
+				>
+					<div
+						class="lab-pair"
+						role="group"
+						bind:id="control.id"
+						bind:aria-describedby="control['aria-describedby']"
+						bind:aria-labelledby="control['aria-labelledby']"
+					>
+						<UITimeInput
+							hideLabel
+							label="Abre"
+							model="from"
+						/>
+						<UITimeInput
+							hideLabel
+							label="Cierra"
+							model="until"
+						/>
+					</div>
+				</snippet>
+			</UIField>
+			<UIField
+				group
+				label="Descuento"
+				bind:description="`De ${formatNumber(PRICE, 2)} € a ${formatNumber(total.value, 2)} €.`"
+			>
+				<snippet
+					name="default"
+					params="control"
+				>
+					<div
+						class="lab-pair"
+						role="group"
+						bind:id="control.id"
+						bind:aria-describedby="control['aria-describedby']"
+						bind:aria-labelledby="control['aria-labelledby']"
+					>
+						<UINumberInput
+							hideLabel
+							label="Cuánto"
+							model="discount"
+							bind:max="discountUnit.value === 'percent' ? 100 : PRICE"
+							bind:min="0"
+						/>
+						<UISegmentedControl
+							hideLabel
+							label="En qué"
+							model="discountUnit"
+							bind:options="discountUnits"
+						/>
+					</div>
+				</snippet>
+			</UIField>
+			<UIField
+				group
+				label="Color de la etiqueta"
+			>
+				<snippet name="aside">
+					<span class="ui-field-value">{tagColors.find((item) => item.color === tagColor.value)?.name}</span>
+				</snippet>
+				<snippet
+					name="default"
+					params="control"
+				>
+					<div
+						class="lab-row"
+						role="group"
+						bind:id="control.id"
+						bind:aria-labelledby="control['aria-labelledby']"
+					>
+						<UIButton
+							each:of="tagColors"
+							each:as="item"
+							each:key="item.color"
+							bind:aria-pressed="item.color === tagColor.value ? 'true' : 'false'"
+							bind:label="item.name"
+							on:click="() => (tagColor.value = item.color)"
+						>
+							<span
+								class="lab-dot"
+								bind:style="{ backgroundColor: item.color }"
+							/>
+						</UIButton>
+					</div>
+				</snippet>
+			</UIField>
+		</div>
+	</UISection>
+
+	<UISection
+		id="la-ayuda-el-error-y-lo-que-va-a-la-derecha"
+		description="El error ocupa el sitio de la ayuda, así que nada se mueve. Junto a la etiqueta cabe un dato corto. Con hideLabel solo la oye un lector de pantalla."
+		title="La ayuda, el error y lo que va a la derecha"
+	>
+		<div class="lab-grid lab-fields">
+			<LabDays
+				description="El domingo cuesta un 20 % más."
+				label="Días de reparto"
+				model="days"
+			/>
+			<LabDays
+				description="Puedes cambiarlos cuando quieras."
+				label="Días de recogida"
+				model="noDays"
+				bind:error="noDays.value.length > 0 ? undefined : 'Elige al menos un día.'"
+			/>
+			<LabDays
+				hideLabel
+				label="Días de vacaciones"
+				bind:modelValue="['sat', 'sun']"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Con field, el error es el del formulario y se comprueba al salir de todo el control, no de cada botón. Envíalo vacío para verlo."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			submitLabel="Guardar"
+			title="Reparto a domicilio"
+			bind:form="form"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				autocomplete="street-address"
+				label="Dirección"
+				required
+				bind:field="form.field('street')"
+			/>
+			<LabDays
+				label="Días de reparto"
+				bind:field="form.field('days')"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description='Con group, la etiqueta es el título del grupo y cada control lleva la suya. Con uno solo, quita group y pasa todo control al tuyo con bind="control".'
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			title="app/pages/shop.meeko"
+			bind:code="code"
+		/>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-fields {
+		--lab-column: 18rem;
+
+		gap: 1.5rem 2rem;
+	}
+
+	.lab-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+</style>

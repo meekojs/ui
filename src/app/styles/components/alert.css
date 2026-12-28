@@ -1,0 +1,47 @@
+/* A card with its icon at the start and its buttons at the end: only how they fit. */
+@layer ui.components {
+	.ui-alert {
+		--card-padding: 0.75rem;
+
+		> .ui-card-header {
+			gap: 0.75rem;
+			padding-inline: 1rem;
+			/* A line of text is as tall as the button beside it, so all the notices are the same with or without one. */
+			padding-block: calc(var(--_padding) + (var(--size-control-small) - var(--text-lg) * var(--_title-line)) / 2);
+
+			/* The buttons have their own air. */
+			&:has(> .ui-card-actions) {
+				padding-inline-end: var(--_padding);
+			}
+
+			/* Its space is already in that of the notice. */
+			> .ui-card-actions {
+				margin-block: calc((var(--text-lg) * var(--_title-line) - var(--size-control)) / 2);
+			}
+		}
+	}
+
+	/* Centered on the first line: a title and a description have the same height of line. */
+	.ui-alert-icon {
+		flex-shrink: 0;
+		align-self: start;
+		margin-block-start: calc((var(--text-lg) * var(--_title-line) - 1em) / 2);
+		color: var(--_status);
+	}
+
+	.ui-alert-content {
+		font-size: var(--text-md);
+
+		:is(ul, ol) {
+			padding-inline-start: 1.25rem;
+		}
+	}
+
+	/* Under the text. */
+	.ui-alert-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block-start: 0.5rem;
+	}
+}

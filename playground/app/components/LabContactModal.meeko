@@ -1,0 +1,57 @@
+<script lang="ts">
+	// An example of what `useModal` opens: a form that answers with what it saved.
+	const { contact, taken = [] } = defineProps<{ contact?: LabContact; taken?: readonly string[] }>()
+
+	const modal = useModalInstance<LabContact>()
+
+	const form = useForm({
+		errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: untrack(() => ({ email: contact?.email ?? '', name: contact?.name ?? '' })),
+		onSuccess: (saved: LabContact) => modal.close(saved),
+		schema: labSchema({
+			email: labText((email) => (email.includes('@') ? taken.includes(email) && 'Ya hay alguien con ese correo.' : 'Escribe su correo.')),
+			name: labText((name) => !name.trim() && 'Escribe su nombre.'),
+		}),
+		submit: async (values) => {
+			await new Promise((resolve) => setTimeout(resolve, 800))
+			return { ...values, id: contact?.id ?? crypto.randomUUID() }
+		},
+	})
+</script>
+
+<template>
+	<UIModal
+		bind:form="form"
+		bind:title="contact ? `Editar a ${contact.name}` : 'Nuevo contacto'"
+	>
+		<snippet name="default">
+			<UIInput
+				autocomplete="off"
+				label="Nombre"
+				bind:field="form.field('name')"
+			/>
+			<UIInput
+				autocomplete="off"
+				label="Correo"
+				type="email"
+				bind:field="form.field('email')"
+			/>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				type="submit"
+				variant="inverted"
+				bind:loading="form.pending.value"
+			>
+				{contact ? 'Guardar' : 'Añadir'}
+			</UIButton>
+			<UIButton
+				bind:unavailable="form.pending.value"
+				on:click="modal.dismiss"
+			>
+				Cancelar
+			</UIButton>
+		</snippet>
+	</UIModal>
+</template>

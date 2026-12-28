@@ -1,0 +1,154 @@
+/*
+ * One <input type="range">, or two over each other. The line is painted once, on what they are in: of the inputs, only the
+ * circle that is moved is seen.
+ */
+@layer ui.components {
+	.ui-slider {
+		--_thumb: 1rem;
+		--_color: var(--color-primary-text, var(--color-text));
+		/* The middle of a circle does not get to the edges. */
+		--_first: calc(var(--_thumb) / 2);
+		--_way: calc(100% - var(--_thumb));
+
+		display: grid;
+		position: relative;
+		align-items: center;
+		height: var(--size-control);
+
+		@media (pointer: coarse) {
+			--_thumb: 1.5rem;
+		}
+
+		&:has([aria-invalid='true']) {
+			--_color: var(--color-danger);
+		}
+
+		/* All of it at once: the line would be seen through the circle. */
+		&:has(:disabled) {
+			opacity: var(--opacity-disabled);
+		}
+
+		&::before,
+		&::after {
+			position: absolute;
+			inset-inline: 0;
+			border-radius: var(--radius-full);
+			background-color: var(--color-fill);
+			height: 4px;
+			content: '';
+		}
+
+		&::after {
+			inset-inline-end: calc((1 - var(--_to)) * var(--_way) + var(--_first));
+			background-color: var(--_color);
+		}
+
+		&[data-range]::after {
+			inset-inline-start: calc(var(--_from) * var(--_way) + var(--_first));
+		}
+
+		> input {
+			position: relative;
+			grid-area: 1 / 1;
+			appearance: none;
+			opacity: 1;
+			z-index: 1;
+			margin: 0;
+			outline: none;
+			background: none;
+			width: 100%;
+			height: 100%;
+			/* A finger that goes up or down scrolls the page. */
+			touch-action: pan-y;
+
+			&:enabled {
+				cursor: pointer;
+			}
+
+			&::-webkit-slider-thumb {
+				appearance: none;
+				box-sizing: border-box;
+				border: 2px solid var(--_color);
+				border-radius: 50%;
+				background-color: var(--color-bg-level-0);
+				width: var(--_thumb);
+				height: var(--_thumb);
+			}
+
+			/* Apart: a browser drops the whole rule if it does not know one of its selectors. */
+			&::-moz-range-thumb {
+				box-sizing: border-box;
+				border: 2px solid var(--_color);
+				border-radius: 50%;
+				background-color: var(--color-bg-level-0);
+				width: var(--_thumb);
+				height: var(--_thumb);
+			}
+
+			&:focus-visible::-webkit-slider-thumb {
+				outline: 2px solid var(--color-text);
+				outline-offset: 2px;
+			}
+
+			&:focus-visible::-moz-range-thumb {
+				outline: 2px solid var(--color-text);
+				outline-offset: 2px;
+			}
+
+			@media (hover: hover) {
+				&:enabled:hover::-webkit-slider-thumb {
+					box-shadow: 0 0 0 4px var(--color-fill);
+				}
+
+				&:enabled:hover::-moz-range-thumb {
+					box-shadow: 0 0 0 4px var(--color-fill);
+				}
+			}
+		}
+
+		/*
+		 * Each one only gets what is pressed up to the middle of the two: the nearest one comes, and with both in the same place
+		 * each has its half. What is already being dragged goes on when it leaves its part.
+		 */
+		&[data-range] {
+			--_middle: calc((var(--_from) + var(--_to)) / 2 * var(--_way) + var(--_first));
+
+			> :first-child {
+				clip-path: inset(0 calc(100% - var(--_middle)) 0 -0.5rem);
+			}
+
+			> :last-child {
+				clip-path: inset(0 -0.5rem 0 var(--_middle));
+			}
+		}
+
+		/* Nothing would move the line: they are those of the browser, one under the other. */
+		@media (scripting: none) {
+			height: auto;
+
+			&::before,
+			&::after {
+				content: none;
+			}
+
+			> input {
+				grid-area: auto;
+				appearance: auto;
+				clip-path: none;
+				height: var(--size-control);
+			}
+		}
+
+		/* The high contrast of the system takes the backgrounds away. */
+		@media (forced-colors: active) {
+			&::before {
+				outline: 1px solid;
+			}
+
+			&::after {
+				background-color: CanvasText;
+				forced-color-adjust: none;
+			}
+		}
+	}
+}

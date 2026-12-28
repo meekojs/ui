@@ -1,0 +1,322 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIAccordion' }
+</script>
+
+<script lang="ts">
+	import type { UIStatus, UIVariant } from '@meekojs/ui/runtime'
+	const questions = [
+		{ id: 'shipping', answer: 'Entre dos y cuatro días hábiles. Te avisamos por correo cuando sale del almacén.', title: '¿Cuánto tarda el envío?' },
+		{ id: 'returns', answer: 'Sí, durante los 30 días desde que llega. Si está sin usar, te devolvemos todo el importe.', title: '¿Puedo devolver un pedido?' },
+		{ id: 'invoice', answer: 'En tu cuenta, en Pedidos. Está disponible desde que se confirma el pago.', title: '¿Dónde descargo la factura?' },
+	]
+
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const steps: { id: string; badge: string; status: UIStatus; text: string; title: string }[] = [
+		{ id: 'address', badge: 'Completo', status: 'success', text: 'Calle Mayor 12, 3.º B, Valencia.', title: 'Dirección de envío' },
+		{ id: 'payment', badge: 'Pendiente', status: 'warning', text: 'Elige una tarjeta antes de confirmar el pedido.', title: 'Pago' },
+		{ id: 'alerts', badge: 'Sin activar', status: 'neutral', text: 'Te avisamos cuando el pedido salga del almacén.', title: 'Avisos' },
+	]
+
+	const coupon = signal('')
+
+	const applied = signal('')
+</script>
+
+<template>
+	<UISection
+		id="preguntas-frecuentes"
+		description="Una abierta cada vez: abrir otra cierra la anterior. Son elementos del navegador, así que funcionan sin JavaScript, con el teclado, y la búsqueda de la página encuentra lo que está cerrado."
+		title="Preguntas frecuentes"
+	>
+		<UIAccordion>
+			<UIAccordionItem
+				each:of="questions"
+				each:as="question"
+				each:key="question.id"
+				bind:title="question.title"
+			>
+				<p>{question.answer}</p>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="varias-a-la-vez"
+		description="Con multiple, cada una se abre y se cierra por su cuenta."
+		title="Varias a la vez"
+	>
+		<UIAccordion multiple>
+			<UIAccordionItem
+				each:of="questions"
+				each:as="question"
+				each:key="question.id"
+				bind:title="question.title"
+			>
+				<p>{question.answer}</p>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="abierta-al-empezar-y-desactivada"
+		description="La desactivada no se abre, y la búsqueda de la página no la encuentra por dentro."
+		title="Abierta al empezar y desactivada"
+	>
+		<UIAccordion>
+			<UIAccordionItem
+				open
+				title="Plan actual"
+			>
+				<p>Plan Equipo, 5 personas. Se renueva el 3 de marzo.</p>
+			</UIAccordionItem>
+			<UIAccordionItem title="Métodos de pago">
+				<p>Visa terminada en 4242.</p>
+			</UIAccordionItem>
+			<UIAccordionItem
+				disabled
+				title="Facturación a empresa (solo en el plan Negocio)"
+			>
+				<p>Datos fiscales de la empresa.</p>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="con-icono-y-estado-en-la-cabecera"
+		description="Al final de la cabecera va lo que se lee sin abrirla, como un UIBadge. Toda la cabecera se pulsa, así que ahí no va ningún botón."
+		title="Con icono y estado en la cabecera"
+	>
+		<UIAccordion>
+			<UIAccordionItem
+				each:of="steps"
+				each:as="step"
+				each:key="step.id"
+				bind:title="step.title"
+			>
+				<snippet name="icon">
+					<!-- Written in the template: only those are in the app. -->
+					<UIIcon
+						if="step.id === 'address'"
+						name="lucide:map-pin"
+					/>
+					<UIIcon
+						else-if="step.id === 'payment'"
+						name="lucide:credit-card"
+					/>
+					<UIIcon
+						else
+						name="lucide:bell"
+					/>
+				</snippet>
+				<snippet name="end">
+					<UIBadge bind:status="step.status">{step.badge}</UIBadge>
+				</snippet>
+				<p>{step.text}</p>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="titulos-largos"
+		description="Bajan de línea y no se cortan."
+		title="Títulos largos"
+	>
+		<UIAccordion class="lab-form">
+			<UIAccordionItem title="¿Qué pasa si el paquete llega cuando no hay nadie en casa y el repartidor no puede dejarlo en la portería?">
+				<p>Lo intenta de nuevo al día siguiente. Después queda en el punto de recogida durante una semana.</p>
+			</UIAccordionItem>
+			<UIAccordionItem title="Condiciones de devolución para productos personalizados o hechos por encargo">
+				<snippet name="icon">
+					<UIIcon name="lucide:file-text" />
+				</snippet>
+				<snippet name="end">
+					<UIBadge status="info">Nuevo</UIBadge>
+				</snippet>
+				<p>No se pueden devolver, salvo que lleguen con un defecto.</p>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="con-cualquier-contenido"
+		title="Con cualquier contenido"
+	>
+		<UIAccordion
+			title="Tu pedido"
+			bind:headingLevel="3"
+		>
+			<UIAccordionItem
+				open
+				title="Detalles de la entrega"
+			>
+				<p>Sale del almacén de Zaragoza y lo reparte la mensajería urgente.</p>
+				<ul>
+					<li>Paquete de 2,3 kg.</li>
+					<li>Entrega de lunes a viernes, de 9 a 18 h.</li>
+					<li>Hay que firmar al recibirlo.</li>
+				</ul>
+				<p>Si no vas a estar, cambia la dirección antes de que salga.</p>
+			</UIAccordionItem>
+			<UIAccordionItem title="¿Tienes un cupón?">
+				<UIInput
+					label="Cupón"
+					placeholder="VERANO10"
+					model="coupon"
+				/>
+				<div class="lab-row">
+					<UIButton on:click="() => (applied.value = coupon.value)">Aplicar cupón</UIButton>
+					<span role="status">{applied.value ? `Cupón ${applied.value} aplicado.` : ''}</span>
+				</div>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="uno-solo"
+		description="Sin UIAccordion no tiene tarjeta ni líneas, y su texto queda alineado con el de alrededor."
+		title="Uno solo"
+	>
+		<UIAccordionItem title="Ver las condiciones de la oferta">
+			<p>Válida hasta el 31 de enero, una vez por cliente y sin sumarse a otras.</p>
+		</UIAccordionItem>
+	</UISection>
+
+	<UISection
+		id="sin-borde-ni-fondo"
+		description="Con las propiedades de la tarjeta, para lo que ya está sobre una superficie."
+		title="Sin borde ni fondo"
+	>
+		<UIAccordion
+			border="none"
+			title="Ayuda"
+			variant="ghost"
+			bind:headingLevel="3"
+		>
+			<UIAccordionItem
+				each:of="questions"
+				each:as="question"
+				each:key="question.id"
+				bind:title="question.title"
+			>
+				<p>{question.answer}</p>
+			</UIAccordionItem>
+		</UIAccordion>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UIAccordion
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIAccordionItem
+					each:of="questions"
+					each:as="question"
+					each:key="question.id"
+					bind:title="question.title"
+				>
+					<p>{question.answer}</p>
+				</UIAccordionItem>
+			</UIAccordion>
+		</div>
+	</UISection>
+
+	<UISection
+		id="dentro-de-una-tarjeta-un-modal-y-un-panel-lateral"
+		description="Sin borde ni fondo, para no poner una tarjeta dentro de otra."
+		title="Dentro de una tarjeta, un modal y un panel lateral"
+	>
+		<UICard
+			border="all"
+			description="Lo que más nos preguntan antes de comprar."
+			title="Antes de pagar"
+			bind:headingLevel="3"
+		>
+			<UIAccordion
+				border="none"
+				variant="ghost"
+			>
+				<UIAccordionItem
+					each:of="questions"
+					each:as="question"
+					each:key="question.id"
+					bind:title="question.title"
+				>
+					<p>{question.answer}</p>
+				</UIAccordionItem>
+			</UIAccordion>
+		</UICard>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="accordion-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="accordion-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIModal
+			id="accordion-modal"
+			title="Ayuda con tu pedido"
+		>
+			<UIAccordion
+				border="none"
+				variant="ghost"
+			>
+				<UIAccordionItem
+					each:of="questions"
+					each:as="question"
+					each:key="question.id"
+					bind:title="question.title"
+				>
+					<p>{question.answer}</p>
+				</UIAccordionItem>
+			</UIAccordion>
+		</UIModal>
+		<UIDrawer
+			id="accordion-drawer"
+			title="Ayuda con tu pedido"
+		>
+			<UIAccordion
+				border="none"
+				variant="ghost"
+			>
+				<UIAccordionItem
+					each:of="questions"
+					each:as="question"
+					each:key="question.id"
+					bind:title="question.title"
+				>
+					<p>{question.answer}</p>
+				</UIAccordionItem>
+			</UIAccordion>
+		</UIDrawer>
+	</UISection>
+</template>
+
+<style scoped>
+	/* Opening one does not make its neighbors taller. */
+	.lab-grid {
+		align-items: start;
+	}
+</style>

@@ -1,0 +1,94 @@
+/* The colors of anything with a surface, chosen with `variant`. A component never paints its own. */
+@layer ui.utilities {
+	/* On top of the page: a card, a modal, a button. */
+	:where([data-variant]) {
+		--_background: var(--color-bg-level-1);
+
+		background-color: var(--_background);
+		color: var(--color-text);
+	}
+
+	/*
+	 * A card inside another one, whatever is between them, has the color of the page: with the same one, only a line would tell
+	 * them apart. The one inside that stands out again. What floats starts over: it is not really in the card.
+	 */
+	:where(.ui-card[data-variant='default']) {
+		--_background: var(--_inner-card, var(--color-bg-level-1));
+	}
+
+	:where(.ui-card:is([data-variant='default'], [data-variant='inverted'])) > * {
+		--_inner-card: var(--color-bg-level-0);
+	}
+
+	:where(.ui-card[data-variant='page'], .ui-card .ui-card[data-variant='default']) > *,
+	.ui-overlay,
+	.ui-toasts {
+		--_inner-card: initial;
+	}
+
+	:where(.ui-overlay > .ui-card:is([data-variant='default'], [data-variant='inverted'])) > * {
+		--_inner-card: var(--color-bg-level-0);
+	}
+
+	/* Part of the page: a sidebar, a header. Opaque, so it can still cover what scrolls. */
+	:where([data-variant='page']) {
+		--_background: var(--color-bg-level-0);
+	}
+
+	/* What it is on shows through: an icon button, a link of a menu. */
+	:where([data-variant='ghost']) {
+		--_background: transparent;
+	}
+
+	/* What is behind the text, for what has to cover it: without a surface of its own, it is that of whatever it is in. */
+	:where([data-variant]:not([data-variant='ghost'])) {
+		--_surface: var(--_background);
+	}
+
+	/*
+	 * The color tokens use light-dark(), which resolves where it is read: the opposite scheme inverts them all. What is
+	 * marked is also inverted.
+	 */
+	:where([data-variant='inverted'], [data-variant]:is(:checked, :indeterminate)) {
+		/* The line of the focus is outside, on what is not inverted. */
+		outline-color: var(--color-bg-level-0);
+		color-scheme: var(--scheme-opposite);
+	}
+
+	/* Inside another inverted surface it turns back, or it would not stand out from it. */
+	:where([data-variant='inverted'] :is([data-variant='inverted'], [data-variant]:is(:checked, :indeterminate))) {
+		color-scheme: var(--scheme);
+	}
+
+	/* One of several: those that are not the chosen one are dimmer, and not only without a background. */
+	:where([data-variant]:is([role='tab'][aria-selected='false'], label:not(:has(> :checked)), [aria-sort='none'] > *, .ui-pagination-page > :not([aria-current]), .ui-segmented > a:not([aria-current])):not(:hover:not(:disabled))) {
+		color: var(--color-text-muted);
+	}
+
+	/* The states come from the variant itself, so every variant has them, in a button and in a link. */
+	:where([data-variant]:is(a, button:enabled, label:has(> :enabled), summary, [data-pressable], :is([type='checkbox'], [type='file']):enabled):not([aria-disabled='true'])) {
+		transition: background-color 120ms;
+
+		/*
+		 * In a menu or a select the pointer moves the focus, so there is only one option marked: by the pointer or by the
+		 * keyboard. With a search the focus stays in it, and `data-active` is the mark. The one that opened a submenu stays
+		 * marked too.
+		 */
+		&:where([aria-current='page'], [aria-current='true'], [aria-pressed='true'], [data-selected], [role='tab'][aria-selected='true'], label:has(> :checked), :is([role='menuitem'], [role='option']):is(:focus, [data-active], :has(+ :popover-open))) {
+			background-color: color-mix(in srgb, var(--_over, var(--color-text)) 8%, var(--_background));
+		}
+
+		/* At once, or a quick touch would end before it shows. It goes little by little. A row is not pressed by its own buttons. */
+		&:where(:active:not(:has(:is(.ui-item-content, .ui-item-actions):active))) {
+			transition-duration: 0s;
+			background-color: color-mix(in srgb, var(--_over, var(--color-text)) 14%, var(--_background));
+		}
+
+		/* Among the segments of a box, with the same background there would seem to be two chosen: there only the text changes. */
+		@media (hover: hover) {
+			&:where(:hover:not(:active, label, [role='menuitem'], [role='option'])) {
+				background-color: color-mix(in srgb, var(--_over, var(--color-text)) 8%, var(--_background));
+			}
+		}
+	}
+}

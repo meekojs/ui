@@ -1,0 +1,120 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import type { FormField } from '@meekojs/meeko/framework'
+
+	import type { UIChosen, UIDescribedOption, UIOptionValue } from '../types/ui'
+	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
+
+	import { useRadioGroup } from '../composables/useRadioGroup'
+	import { textOfValue } from '../utils/choices'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIField from './UIField.meeko'
+	// All its options in sight, to choose one. They are those of the browser, with its keyboard: Tab goes in and out, and
+	// the arrows choose.
+	const {
+		id,
+		class: ownClass,
+		description,
+		disabled,
+		error,
+		field,
+		hideLabel,
+		label,
+		name,
+		options,
+		required,
+		row,
+	} = defineProps<
+		Omit<UIFieldProps, 'field' | 'group'> & {
+			disabled?: boolean
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: FormField<UIChosen<T>>
+			options: readonly UIDescribedOption<T>[]
+			/** It only says so: the one that checks it is the schema of the form. */
+			required?: boolean
+			/** One beside the other, for a few short ones. */
+			row?: boolean
+		}
+	>()
+
+	const model = defineModel<UIChosen<T>>({ default: '' as UIChosen<T> })
+
+	const root = useElementRef('root')
+
+	const { focus, keepValue, text } = useRadioGroup(root, {
+		field: () => field,
+		model,
+		options: () => options,
+	})
+
+	defineExpose({ focus })
+</script>
+
+<template>
+	<UIField
+		ref:root
+		group
+		bind:id="id"
+		bind:class="ownClass"
+		bind:description="description"
+		bind:error="error"
+		bind:field="field"
+		bind:hideLabel="hideLabel"
+		bind:label="label"
+		bind:name="name"
+	>
+		<snippet
+			name="default"
+			params="control"
+		>
+			<div
+				role="radiogroup"
+				bind:id="control.id"
+				bind:class="['ui-choice-group', row && 'ui-choice-group-row']"
+				bind:aria-describedby="control['aria-describedby']"
+				bind:aria-invalid="control['aria-invalid']"
+				bind:aria-label="control['aria-label']"
+				bind:aria-labelledby="control['aria-labelledby']"
+				bind:aria-required="required ? 'true' : undefined"
+				on:change="keepValue"
+			>
+				<UIField
+					each:of="options"
+					each:as="option"
+					each:index="index"
+					each:key="textOfValue(option.value)"
+					bind:id="`${control.id}-${index}`"
+					bind:description="option.description"
+					bind:label="option.label"
+				>
+					<snippet
+						name="default"
+						params="item"
+					>
+						<span class="ui-choice">
+							<input
+								type="radio"
+								model="text"
+								bind:id="item.id"
+								bind:aria-describedby="item['aria-describedby']"
+								bind:disabled="disabled || option.disabled"
+								bind:name="control.name ?? control.id"
+								bind:value="textOfValue(option.value)"
+							/>
+							<Icon
+								class="ui-choice-icon"
+								name="lucide:circle"
+							/>
+							<Icon
+								class="ui-choice-icon ui-choice-on ui-choice-dot"
+								name="lucide:circle"
+							/>
+						</span>
+					</snippet>
+				</UIField>
+			</div>
+		</snippet>
+	</UIField>
+</template>

@@ -1,0 +1,143 @@
+<script lang="ts">
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIAction, UIStatus } from '../types/ui'
+	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UICard from './UICard.meeko'
+	// A notice that stays where it is: a card with the icon of how something is, and what can be done about it. UIToast
+	// shows them floating. Only who shows it knows if it has to be read out: `role="alert"` or `role="status"` when it
+	// comes out later, and none if it was already in the page.
+	const { messages } = useUIMessages()
+
+	const {
+		action,
+		border = 'all',
+		class: ownClass,
+		closable = false,
+		description,
+		status,
+		title,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<UICardProps, 'action' | 'as' | 'class' | 'description' | 'descriptionId' | 'divide' | 'headingLevel' | 'locked' | 'scroll' | 'title' | 'titleId'> & {
+			/** A short one goes beside a title that is alone. For other buttons, or more than one, the `actions` snippet. */
+			action?: UIAction | undefined
+			class?: string
+			/** An X that emits `close`. Who shows it takes it away, and moves the focus that was in it. */
+			closable?: boolean
+			description?: string | undefined
+			/** An icon with its color. The text has to say it too: not everybody sees them. Without it there is no icon. */
+			status?: UIStatus | undefined
+			title?: string | undefined
+		}
+	>()
+
+	const emit = defineEmits<{ close: [] }>()
+
+	const snippets = defineSnippets<{ actions?: []; default?: [] }>()
+
+	/** Beside a text of several lines, or beside several buttons, it would leave it too narrow. */
+	const isActionBeside = computed(() => !description && !snippets.default && !snippets.actions)
+</script>
+
+<template>
+	<UICard
+		bind:border="border"
+		bind:class="`ui-alert ${ownClass ?? ''}`"
+		bind:data-status="status"
+		bind:variant="variant"
+		bind="rest"
+	>
+		<snippet name="header">
+			<Icon
+				if="status === 'success'"
+				class="ui-alert-icon"
+				name="lucide:circle-check"
+			/>
+			<Icon
+				else-if="status === 'danger'"
+				class="ui-alert-icon"
+				name="lucide:circle-alert"
+			/>
+			<Icon
+				else-if="status === 'warning'"
+				class="ui-alert-icon"
+				name="lucide:triangle-alert"
+			/>
+			<Icon
+				else-if="status === 'info'"
+				class="ui-alert-icon"
+				name="lucide:info"
+			/>
+			<Icon
+				else-if="status === 'neutral'"
+				class="ui-alert-icon"
+				name="lucide:circle-dashed"
+			/>
+			<div class="ui-card-heading">
+				<p
+					if="title"
+					class="ui-card-title"
+				>
+					{title}
+				</p>
+				<p
+					if="description"
+					class="ui-card-description"
+				>
+					{description}
+				</p>
+				<div
+					if="snippets.default"
+					class="ui-alert-content"
+				>
+					<render snippet="snippets.default" />
+				</div>
+				<div
+					if="snippets.actions || (action && !isActionBeside.value)"
+					class="ui-alert-actions"
+				>
+					<UIButton
+						if="action && !isActionBeside.value"
+						size="sm"
+						on:click="() => action?.run()"
+					>
+						{action.label}
+					</UIButton>
+					<render
+						if="snippets.actions"
+						snippet="snippets.actions"
+					/>
+				</div>
+			</div>
+		</snippet>
+		<!-- Without buttons there is no place for them: it would take room beside the text. -->
+		<snippet
+			if="closable || (action && isActionBeside.value)"
+			name="actions"
+		>
+			<UIButton
+				if="action && isActionBeside.value"
+				size="sm"
+				on:click="() => action?.run()"
+			>
+				{action.label}
+			</UIButton>
+			<UIButton
+				if="closable"
+				class="ui-card-close"
+				border="none"
+				variant="ghost"
+				bind:label="messages.common.close"
+				on:click="() => emit('close')"
+			>
+				<Icon name="lucide:x" />
+			</UIButton>
+		</snippet>
+	</UICard>
+</template>

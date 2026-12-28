@@ -1,0 +1,237 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISlider' }
+</script>
+
+<script lang="ts">
+	import type { UIRange, UIVariant } from '@meekojs/ui/runtime'
+
+	import { formatNumber, formatPercent } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const euros = (value: number) => `${formatNumber(value)} €`
+
+	const percent = (value: number) => formatPercent(value, 100)
+
+	const hours = (value: number) => `${String(value).padStart(2, '0')}:00`
+
+	const people = signal(5)
+
+	const PRICE = 12
+
+	const products = [
+		{ name: 'Taza', price: 14 },
+		{ name: 'Libreta', price: 9 },
+		{ name: 'Camiseta', price: 25 },
+		{ name: 'Mochila', price: 68 },
+		{ name: 'Lámpara', price: 85 },
+	]
+
+	const prices = signal<UIRange>([10, 70])
+
+	const found = computed(() => products.filter(({ price }) => price >= prices.value[0] && price <= prices.value[1]))
+
+	const { add } = useToast()
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { budget: [500, 1500] as UIRange, discount: 0 },
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Oferta guardada' })
+			current.reset()
+		},
+		schema: labSchema({
+			budget: labRange(([from, to]) => to - from < 500 && 'Deja al menos 500 € entre los dos.'),
+			discount: labAmount((discount) => !discount && 'Elige un descuento.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+	})
+</script>
+
+<template>
+	<UISection
+		id="un-valor"
+		description="Se arrastra, se pulsa en la línea o se mueve con las flechas. RePág y AvPág dan pasos más grandes; Inicio y Fin van a los extremos."
+		title="Un valor"
+	>
+		<div class="lab-form">
+			<UISlider
+				label="Personas"
+				model="people"
+				bind:description="`${formatNumber(people.value * PRICE)} € al mes.`"
+				bind:max="50"
+				bind:min="1"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="un-rango"
+		description="Al pulsar en la línea va el más cercano. Uno no pasa al otro: se para donde está."
+		title="Un rango"
+	>
+		<div class="lab-form">
+			<UISlider
+				label="Precio"
+				range
+				model="prices"
+				bind:description="found.value.map(({ name }) => name).join(', ') || 'Nada con ese precio.'"
+				bind:format="euros"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="pasos-y-unidades"
+		description="format dice el valor, también a un lector de pantalla."
+		title="Pasos y unidades"
+	>
+		<div class="lab-grid">
+			<UISlider
+				label="Volumen"
+				bind:format="percent"
+				bind:modelValue="60"
+			/>
+			<UISlider
+				label="Nota"
+				bind:max="10"
+				bind:modelValue="7.5"
+				bind:step="0.5"
+			/>
+			<UISlider
+				label="Temperatura"
+				bind:format="(value) => `${value} °C`"
+				bind:max="30"
+				bind:min="-10"
+				bind:modelValue="-4"
+			/>
+			<UISlider
+				label="Horario"
+				range
+				bind:format="hours"
+				bind:max="24"
+				bind:modelValue="[9, 18]"
+			/>
+			<UISlider
+				label="Distancia"
+				bind:format="(value) => (value === 50 ? 'Sin límite' : `${value} km`)"
+				bind:max="50"
+				bind:modelValue="50"
+				bind:step="5"
+			/>
+			<UISlider
+				label="Los dos en el mismo sitio"
+				range
+				bind:modelValue="[40, 40]"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UISlider
+				label="En el mínimo"
+				bind:modelValue="0"
+			/>
+			<UISlider
+				label="En el máximo"
+				bind:modelValue="100"
+			/>
+			<UISlider
+				description="Se cambia en los ajustes."
+				label="Con ayuda"
+				bind:modelValue="30"
+			/>
+			<UISlider
+				error="Es más de lo que permite tu plan."
+				label="Con error"
+				bind:modelValue="90"
+			/>
+			<UISlider
+				disabled
+				label="Deshabilitado"
+				bind:modelValue="45"
+			/>
+			<UISlider
+				disabled
+				label="Rango deshabilitado"
+				range
+				bind:modelValue="[25, 75]"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-una-linea"
+		description="Con hideLabel, el valor va al lado y guarda el sitio del más largo: la línea no cambia al mover."
+		title="En una línea"
+	>
+		<div class="lab-form">
+			<UISlider
+				hideLabel
+				label="Zoom"
+				bind:format="percent"
+				bind:modelValue="80"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<div class="lab-form">
+			<UIForm
+				title="Nueva oferta"
+				bind:form="form"
+				bind:headingLevel="3"
+			>
+				<UISlider
+					label="Descuento"
+					bind:field="form.field('discount')"
+					bind:format="percent"
+					bind:max="50"
+					bind:step="5"
+				/>
+				<UISlider
+					label="Presupuesto"
+					range
+					bind:field="form.field('budget')"
+					bind:format="euros"
+					bind:max="3000"
+					bind:step="100"
+				/>
+			</UIForm>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UISlider
+					label="Volumen"
+					bind:modelValue="60"
+				/>
+				<UISlider
+					label="Precio"
+					range
+					bind:modelValue="[20, 80]"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

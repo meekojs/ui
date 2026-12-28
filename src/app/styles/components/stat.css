@@ -1,0 +1,44 @@
+/* A card with a single figure. */
+@layer ui.components {
+	.ui-stat {
+		/* On its own, without a surface: it lines up with what is around. Its border is there, transparent. */
+		&:where([data-variant='ghost'][data-border='none']) {
+			--card-padding: 0px;
+
+			margin-inline: calc(-1 * var(--_border-width));
+		}
+	}
+
+	.ui-stat-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.25rem;
+		font-size: var(--text-md);
+	}
+
+	.ui-stat-label,
+	.ui-stat-description {
+		color: var(--color-text-muted);
+	}
+
+	/* The change goes beside the figure: under it, the card would be taller or not with its digits. */
+	.ui-stat-value {
+		display: flex;
+		column-gap: 0.625rem;
+		flex-wrap: wrap;
+		align-items: center;
+		font-weight: 600;
+		font-size: var(--text-figure);
+		line-height: 1.3;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.02em;
+
+		> .ui-badge {
+			letter-spacing: normal;
+		}
+	}
+
+	.ui-stat-description {
+		text-wrap: pretty;
+	}
+}

@@ -1,0 +1,55 @@
+<script lang="ts">
+	import { signal, useId } from '@meekojs/meeko'
+
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIMenuList from './internal/UIMenuList.meeko'
+	import * as UIMenuItem from './UIMenuItem.meeko'
+	import * as UIPopover from './UIPopover.meeko'
+	// An option of UIMenu that opens another menu at its side. One level is enough: a second one is hard to use.
+	const props = defineProps<{
+		disabled?: boolean
+		/** The text of the option, and what a screen reader calls its menu. */
+		label: string
+	}>()
+
+	const snippets = defineSnippets<{ default: []; icon?: [] }>()
+
+	const id = useId()
+
+	const open = signal(false)
+</script>
+
+<template>
+	<UIMenuItem
+		aria-haspopup="menu"
+		bind:disabled="props.disabled"
+		bind:popovertarget="id"
+	>
+		<snippet name="default">
+			<render
+				if="snippets.icon"
+				snippet="snippets.icon"
+			/>
+			{props.label}
+			<Icon
+				class="ui-button-end"
+				name="lucide:chevron-right"
+			/>
+		</snippet>
+	</UIMenuItem>
+	<UIPopover
+		class="ui-menu-card"
+		side="right"
+		model="open"
+		bind:id="id"
+	>
+		<snippet name="default">
+			<UIMenuList
+				bind:label="props.label"
+				on:back="() => (open.value = false)"
+			>
+				<snippet name="default"><render snippet="snippets.default" /></snippet>
+			</UIMenuList>
+		</snippet>
+	</UIPopover>
+</template>

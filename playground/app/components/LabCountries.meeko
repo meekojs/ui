@@ -1,0 +1,66 @@
+<script lang="ts">
+	// The same as LabSongs, with only a part of the list in sight.
+	const PAGE_SIZE = 4
+
+	const countries = signal<string[]>(['Bolivia', 'Chile', 'Perú', 'Argentina', 'Uruguay', 'Paraguay', 'Brasil', 'Ecuador', 'Colombia', 'México'])
+
+	const page = signal(1)
+
+	const skipped = computed(() => (page.value - 1) * PAGE_SIZE)
+
+	const shown = computed(() => countries.value.slice(skipped.value, skipped.value + PAGE_SIZE))
+
+	const pageList = useElementRef('pageList')
+
+	const pageOrder = useReorder(() => pageList.value, {
+		before: () => skipped.value,
+		items: () => countries.value,
+		nameOf: (country) => country,
+		onReorder: (next, to) =>
+			batch(() => {
+				countries.value = next
+				page.value = Math.floor(to / PAGE_SIZE) + 1
+			}),
+	})
+</script>
+
+<template>
+	<ol
+		ref:pageList
+		aria-label="Países"
+		class="lab-rows"
+		data-border="all"
+		data-divide="y"
+		role="list"
+		on:keydown="pageOrder.keydown"
+		on:pointerdown="pageOrder.press"
+	>
+		<li
+			each:of="shown.value"
+			each:as="country"
+			each:index="place"
+			each:key="country"
+		>
+			<UIReorderGrip
+				bind:count="countries.value.length"
+				bind:name="country"
+				bind:place="skipped.value + place"
+				on:move="(to) => pageOrder.move(skipped.value + place, to)"
+			/>
+			<p>{skipped.value + place + 1}. {country}</p>
+		</li>
+	</ol>
+	<p
+		class="ui-visually-hidden"
+		role="status"
+	>
+		{pageOrder.news.value}
+	</p>
+	<UIPagination
+		class="lab-form"
+		label="Páginas de países"
+		model="page"
+		bind:pageSize="PAGE_SIZE"
+		bind:total="countries.value.length"
+	/>
+</template>

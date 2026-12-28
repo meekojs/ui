@@ -1,0 +1,45 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Avisos' }
+</script>
+
+<script lang="ts">
+	const notices = [
+		{ id: 'orders', description: 'En cuanto entra uno.', title: 'Pedidos nuevos' },
+		{ id: 'summary', description: 'Los lunes, con lo vendido en la semana.', title: 'Resumen semanal' },
+		{ id: 'news', description: 'Una vez al mes, como mucho.', title: 'Novedades' },
+	]
+
+	// Each one is saved when it is pressed, so there is no button. In its place go those of the server.
+	const isOn = useState<Readonly<Record<string, boolean>>>('notices', () => ({ news: false, orders: true, summary: true }))
+</script>
+
+<template>
+	<UIItemList
+		description="Por correo. Se guardan al momento."
+		rowKey="id"
+		title="Avisos"
+		bind:rows="notices"
+	>
+		<snippet
+			name="row"
+			params="notice"
+		>
+			<UIItem
+				bind:description="notice.description"
+				bind:title="notice.title"
+			>
+				<snippet name="actions">
+					<UICheckbox
+						hideLabel
+						type="switch"
+						bind:label="notice.title"
+						bind:modelValue="isOn.value[notice.id] ?? false"
+						on:update:modelValue="(isChosen) => (isOn.value = { ...isOn.value, [notice.id]: isChosen })"
+					/>
+				</snippet>
+			</UIItem>
+		</snippet>
+	</UIItemList>
+</template>

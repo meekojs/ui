@@ -1,0 +1,227 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITooltip' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const search = signal('Diagnóstico')
+
+	const isSaving = signal(false)
+
+	const save = () => {
+		isSaving.value = true
+		setTimeout(() => (isSaving.value = false), 4000)
+	}
+</script>
+
+<template>
+	<UISection
+		id="botones-de-icono"
+		description="Sale el nombre que ya tienen, sin escribir nada más: al parar el ratón, o al momento con Tab. De un botón al siguiente ya no espera. Se quita con Escape o al pulsar."
+		title="Botones de icono"
+	>
+		<div class="lab-row">
+			<UIButton label="Editar"><UIIcon name="lucide:pencil" /></UIButton>
+			<UIButton label="Duplicar"><UIIcon name="lucide:copy" /></UIButton>
+			<UIButton label="Compartir"><UIIcon name="lucide:share-2" /></UIButton>
+			<UIButton label="Archivar"><UIIcon name="lucide:archive" /></UIButton>
+			<UIButton
+				label="Guardar"
+				bind:loading="isSaving.value"
+				on:click="save"
+			>
+				<UIIcon name="lucide:save" />
+			</UIButton>
+			<UIButton
+				label="Actualizar"
+				disabled
+			>
+				<UIIcon name="lucide:refresh-cw" />
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-otro-texto"
+		description="Para explicar qué hace un botón. Que no sea lo único que lo dice: en un móvil no se ve."
+		title="Con otro texto"
+	>
+		<div class="lab-row">
+			<UIButton tooltip="Lo verá todo el equipo">Publicar</UIButton>
+			<UIButton
+				label="Archivar"
+				tooltip="Archivar sin borrar nada"
+			>
+				<UIIcon name="lucide:archive" />
+			</UIButton>
+			<UIButton tooltip="Vuelve a leer todos los archivos del proyecto y tarda unos minutos si hay muchos diagnósticos abiertos">
+				<UIIcon name="lucide:refresh-cw" />
+				Analizar de nuevo
+			</UIButton>
+			<MeekoLink
+				class="ui-button"
+				data-border="all"
+				data-variant="ghost"
+				data-tooltip="También sirve en un enlace"
+				to="/button"
+			>
+				Ver UIButton
+			</MeekoLink>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-los-bordes"
+		description="Sale encima y centrado; donde no cabe, se mueve o pasa debajo."
+		title="En los bordes"
+	>
+		<div class="lab-row lab-ends">
+			<UIButton
+				label="Volver a la lista de proyectos"
+				variant="ghost"
+			>
+				<UIIcon name="lucide:arrow-left" />
+			</UIButton>
+			<UIButton
+				label="Ir al proyecto siguiente"
+				variant="ghost"
+			>
+				<UIIcon name="lucide:arrow-right" />
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-lo-que-flota"
+		description="En un modal o un panel, el primer Escape quita el texto y el segundo cierra. Al abrir y al volver no sale solo."
+		title="Junto a lo que flota"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="share"
+				label="Compartir en un modal"
+			>
+				<UIIcon name="lucide:share-2" />
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="settings"
+				label="Ajustes en un panel"
+			>
+				<UIIcon name="lucide:settings" />
+			</UIButton>
+			<UIButton
+				label="Ayuda en un popover"
+				popovertarget="help"
+			>
+				<UIIcon name="lucide:info" />
+			</UIButton>
+			<UIButton
+				aria-haspopup="menu"
+				label="Más acciones en un menú"
+				popovertarget="more"
+			>
+				<UIIcon name="lucide:ellipsis" />
+			</UIButton>
+		</div>
+		<UIModal
+			id="share"
+			title="Compartir"
+			description="Quien tenga el enlace podrá verlo."
+		>
+			<snippet name="footer">
+				<UIButton label="Copiar el enlace"><UIIcon name="lucide:copy" /></UIButton>
+				<UIButton label="Abrir el enlace"><UIIcon name="lucide:arrow-up-right" /></UIButton>
+			</snippet>
+		</UIModal>
+		<UIDrawer
+			id="settings"
+			title="Ajustes"
+		>
+			<snippet name="default">
+				<div class="lab-row">
+					<UIButton label="Editar"><UIIcon name="lucide:pencil" /></UIButton>
+					<UIButton label="Duplicar"><UIIcon name="lucide:copy" /></UIButton>
+				</div>
+			</snippet>
+		</UIDrawer>
+		<UIPopover
+			id="help"
+			title="Ayuda"
+		>
+			<snippet name="default">
+				<div class="lab-row">
+					<UIButton label="Copiar el enlace"><UIIcon name="lucide:copy" /></UIButton>
+					<UIButton label="Abrir la guía"><UIIcon name="lucide:arrow-up-right" /></UIButton>
+				</div>
+			</snippet>
+		</UIPopover>
+		<UIMenu
+			id="more"
+			label="Más acciones"
+		>
+			<snippet name="default">
+				<UIMenuItem>
+					<UIIcon name="lucide:pencil" />
+					Renombrar
+				</UIMenuItem>
+				<UIMenuItem>
+					<UIIcon name="lucide:copy" />
+					Duplicar
+				</UIMenuItem>
+			</snippet>
+		</UIMenu>
+	</UISection>
+
+	<UISection
+		id="en-un-campo"
+		title="En un campo"
+	>
+		<div class="lab-grid">
+			<UISearchInput
+				label="Buscar"
+				model="search"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		description="Es siempre el mismo: el borde y la sombra lo separan de lo que tenga debajo."
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<div class="lab-row">
+					<UIButton
+						each:of="variants"
+						each:as="variant"
+						each:key="variant"
+						bind:label="`Editar, ${variant}`"
+						bind:variant="variant"
+					>
+						<UIIcon name="lucide:pencil" />
+					</UIButton>
+				</div>
+			</UICard>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-ends {
+		justify-content: space-between;
+	}
+</style>

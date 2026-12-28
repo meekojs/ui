@@ -1,0 +1,128 @@
+/* Only what gives way in its line: each level is a button, what does not fit is in a menu and what is cut is truncated. */
+@layer ui.components {
+	/*
+	 * It measures itself and not the screen, so it has no width of its own: this is what it asks for in a row, where it
+	 * takes what is left, and goes to the next line with less than that.
+	 */
+	.ui-breadcrumb {
+		flex-grow: 1;
+		contain-intrinsic-inline-size: 12rem;
+		container: breadcrumb / inline-size;
+		min-width: 0;
+		font-size: var(--text-md);
+
+		/* In a column, growing would make it taller. */
+		.ui-card-body > & {
+			flex-grow: 0;
+		}
+
+		/* In place of a title, it takes as much height as one. */
+		.ui-card-header > & {
+			margin-block: calc((var(--text-lg) * var(--_title-line) - var(--size-control)) / 2);
+		}
+	}
+
+	.ui-card-header:has(> .ui-breadcrumb) {
+		flex-wrap: wrap;
+
+		> .ui-card-actions {
+			margin-inline-start: auto;
+		}
+	}
+
+	.ui-breadcrumb-list {
+		--_between: flex;
+		--_inset: 0.5rem;
+		--_more: none;
+
+		display: flex;
+		align-items: center;
+		/* What shows the pointer sticks out, and not the text: it lines up with what is above and below. */
+		margin-inline-start: calc(-1px - var(--_inset));
+
+		&[data-levels='5'] {
+			--_between: none;
+			--_more: flex;
+		}
+	}
+
+	@container breadcrumb (width < 24rem) {
+		.ui-breadcrumb-list[data-levels='3'] {
+			--_between: none;
+			--_more: flex;
+		}
+	}
+
+	@container breadcrumb (width < 32rem) {
+		.ui-breadcrumb-list[data-levels='4'] {
+			--_between: none;
+			--_more: flex;
+		}
+	}
+
+	.ui-breadcrumb-item {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		height: var(--size-control);
+	}
+
+	.ui-breadcrumb-between {
+		display: var(--_between);
+	}
+
+	.ui-breadcrumb-more {
+		display: var(--_more);
+	}
+
+	/* The long names give way first, down to a few letters. So much more than the current one that it is not cut before. */
+	.ui-breadcrumb-long {
+		flex-shrink: 100000;
+		min-width: 5rem;
+	}
+
+	.ui-breadcrumb-current {
+		flex-shrink: 1;
+		min-width: 0;
+	}
+
+	.ui-breadcrumb-list .ui-breadcrumb-text {
+		display: flex;
+		flex-shrink: 1;
+		align-items: center;
+		gap: 0.375rem;
+		padding-inline: var(--_inset);
+		/* It gives way, but never under what a finger needs. */
+		min-width: var(--size-control);
+		font-weight: 500;
+
+		/* It is not pressed: up to the edge, there is more of its name. */
+		&[aria-current] {
+			padding-inline-end: 0;
+		}
+	}
+
+	.ui-breadcrumb-label {
+		min-width: 0;
+		/* With the one of a button, cutting it would also cut the letters that go down. */
+		line-height: 1.5;
+	}
+
+	.ui-breadcrumb-separator {
+		-webkit-user-select: none;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	/* All but the current page is dimmer. The color of a button is a utility, so this one goes to what is inside. */
+	.ui-breadcrumb-list :where(.ui-breadcrumb-text:not([aria-current]) > *, .ui-breadcrumb-more svg, .ui-breadcrumb-separator) {
+		color: var(--color-text-muted);
+	}
+
+	.ui-breadcrumb-link,
+	.ui-breadcrumb-more > .ui-button {
+		&:is(:hover, :focus-visible) > * {
+			color: inherit;
+		}
+	}
+}

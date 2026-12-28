@@ -1,0 +1,64 @@
+<script lang="ts">
+	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIInput from './UIInput.meeko'
+	import * as UISpinner from './UISpinner.meeko'
+	// A UIInput to search, with its icon and what empties it. In a phone, Enter says that it searches.
+	const { messages } = useUIMessages()
+
+	const {
+		field,
+		label,
+		loading = false,
+		...rest
+	} = defineProps<
+		Omit<UIInputProps, 'clearable' | 'clearLabel' | 'counter' | 'formField' | 'type'> & {
+			/** It is looking for it: the ring takes the place of the icon. */
+			loading?: boolean
+		}
+	>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const value = useFieldValue(() => field, model)
+
+	const root = useElementRef('root')
+
+	// Without a text, Escape closes what it is in, such as a popover.
+	const keydown = useKeydown([{ handler: () => root.value?.clear(), keys: (event) => event.key === 'Escape' && value.value !== '' }])
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIInput
+		ref:root
+		clearable
+		role="searchbox"
+		spellcheck="false"
+		model="model"
+		bind:clearLabel="messages.searchInput.clear"
+		bind:field="field"
+		bind:autocomplete="rest.autocomplete ?? 'off'"
+		bind:enterkeyhint="rest.enterkeyhint ?? 'search'"
+		bind:label="label"
+		bind="rest"
+		on:keydown="keydown"
+	>
+		<snippet name="icon">
+			<UISpinner
+				if="loading"
+				size="sm"
+				bind:label="messages.searchInput.loading"
+			/>
+			<Icon
+				else
+				name="lucide:search"
+			/>
+		</snippet>
+	</UIInput>
+</template>

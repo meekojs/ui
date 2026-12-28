@@ -1,0 +1,13 @@
+/* Only what a few words need: the place, the card and its shadow are of the popover. */
+@layer ui.components {
+	/* The class that adjusts the card. */
+	.ui-tooltip-card {
+		--card-padding: 0.25rem 0.5rem;
+		--card-radius: var(--radius-md);
+
+		width: max-content;
+		max-width: min(16rem, 100vw - 1rem);
+		font-size: var(--text-md);
+		line-height: 1.4;
+	}
+}

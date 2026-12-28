@@ -1,0 +1,109 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Tu cuenta' }
+
+	export const account = { email: 'ana@example.com', name: 'Ana Ruiz', phone: '+59170000006' }
+</script>
+
+<script lang="ts">
+	import { isPhone } from '@meekojs/ui/runtime'
+	const MAX_PHOTO = 2_000_000
+
+	const WORD = 'eliminar'
+
+	const { add } = useToast()
+
+	/** In its place goes what saves each thing. */
+	const save = () => new Promise((resolve) => setTimeout(resolve, 1000))
+
+	const profile = useForm({
+		errorMessage: () => 'No se ha podido guardar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { email: account.email, name: account.name, phone: account.phone, photo: [] },
+		onSuccess: (_, saved) => {
+			saved.commit()
+			add({ status: 'success', title: 'Perfil guardado' })
+		},
+		schema: labSchema({
+			email: labText((written) => !written.includes('@') && 'Escribe tu correo.'),
+			name: labText((name) => !name.trim() && 'Escribe tu nombre.'),
+			phone: labPhone((phone) => phone !== '' && !isPhone(phone) && 'Revisa el número.'),
+			photo: labFiles(() => false),
+		}),
+		submit: save,
+	})
+
+	const removal = useForm({
+		focusInvalid: true,
+		initial: { word: '' },
+		onSuccess: () => navigate('/demo/access'),
+		schema: labSchema({ word: labText((word) => word.trim().toLowerCase() !== WORD && `Escribe «${WORD}».`) }),
+		submit: save,
+	})
+</script>
+
+<template>
+	<UIForm
+		title="Perfil"
+		bind:form="profile"
+	>
+		<UIFileInput
+			accept="image/*"
+			compact
+			description="Cuadrada, de 2 MB como mucho."
+			label="Foto"
+			bind:field="profile.field('photo')"
+			bind:maxSize="MAX_PHOTO"
+		/>
+		<UIInput
+			autocomplete="name"
+			label="Nombre"
+			bind:field="profile.field('name')"
+		/>
+		<UIInput
+			autocomplete="email"
+			description="Con él entras en tu cuenta."
+			label="Correo"
+			type="email"
+			bind:field="profile.field('email')"
+		/>
+		<UIPhoneInput
+			country="BO"
+			description="Opcional."
+			label="Teléfono"
+			bind:field="profile.field('phone')"
+		/>
+	</UIForm>
+	<UICard
+		border="all"
+		description="Se borran tus datos y los de tu tienda, y no se pueden recuperar."
+		title="Eliminar la cuenta"
+	>
+		<snippet name="footer">
+			<UIButton
+				danger
+				command="show-modal"
+				commandfor="remove-account"
+			>
+				Eliminar la cuenta
+			</UIButton>
+		</snippet>
+	</UICard>
+	<UIModal
+		id="remove-account"
+		danger
+		description="Se borran tus datos y los de tu tienda, y no se pueden recuperar."
+		submitLabel="Eliminar la cuenta"
+		title="¿Eliminar tu cuenta?"
+		bind:form="removal"
+	>
+		<UIInput
+			autocapitalize="none"
+			autocomplete="off"
+			bind:field="removal.field('word')"
+			bind:label="`Escribe «${WORD}» para confirmarlo`"
+		/>
+	</UIModal>
+	<UILeaveGuard bind:active="profile.dirty.value" />
+</template>

@@ -1,0 +1,199 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIMenu' }
+</script>
+
+<script lang="ts">
+	const chosen = signal('Nada todavía')
+
+	const isRenaming = signal(false)
+
+	const states = ['Sin empezar', 'En curso', 'En revisión', 'Terminado']
+
+	const projects = Array.from({ length: 24 }, (_, index) => `Proyecto ${index + 1}`)
+</script>
+
+<template>
+	<UISection
+		id="acciones"
+		description="Se recorre con las flechas o escribiendo cómo empieza una opción. Al elegir se cierra, y mientras está abierto la página no responde."
+		title="Acciones"
+	>
+		<div class="lab-row">
+			<UIButton
+				aria-haspopup="menu"
+				popovertarget="actions"
+			>
+				Acciones
+				<UIIcon name="lucide:chevron-down" />
+			</UIButton>
+			<UIButton
+				aria-haspopup="menu"
+				label="Más acciones"
+				popovertarget="more"
+				variant="ghost"
+			>
+				<UIIcon name="lucide:ellipsis" />
+			</UIButton>
+		</div>
+		<p role="status">Elegido: {chosen.value}</p>
+		<UIMenu
+			id="actions"
+			label="Acciones"
+		>
+			<snippet name="default">
+				<UIMenuItem on:click="() => (isRenaming.value = true)">
+					<UIIcon name="lucide:pencil" />
+					Renombrar…
+				</UIMenuItem>
+				<UIMenuItem on:click="() => (chosen.value = 'Duplicar')">
+					<UIIcon name="lucide:copy" />
+					Duplicar
+				</UIMenuItem>
+				<UIMenuItem disabled>
+					<UIIcon name="lucide:share-2" />
+					Compartir
+				</UIMenuItem>
+				<hr data-border="top" />
+				<UIMenuItem to="/card">
+					<UIIcon name="lucide:arrow-up-right" />
+					Ir a UICard
+				</UIMenuItem>
+				<UIMenuItem
+					disabled
+					to="/table"
+				>
+					<UIIcon name="lucide:arrow-up-right" />
+					Ir a UITable
+				</UIMenuItem>
+				<hr data-border="top" />
+				<UIMenuItem
+					command="show-modal"
+					commandfor="archive"
+				>
+					<UIIcon name="lucide:archive" />
+					Archivar…
+				</UIMenuItem>
+			</snippet>
+		</UIMenu>
+		<UIMenu
+			id="more"
+			align="end"
+			label="Más acciones"
+			variant="inverted"
+		>
+			<snippet name="default">
+				<UIMenuItem on:click="() => (chosen.value = 'Copiar el enlace')">Copiar el enlace</UIMenuItem>
+				<UIMenuItem on:click="() => (chosen.value = 'Exportar')">Exportar</UIMenuItem>
+			</snippet>
+		</UIMenu>
+		<UIModal
+			id="archive"
+			title="¿Archivar el diagnóstico?"
+			description="Al cerrar, el foco vuelve al botón del menú."
+		/>
+		<UIModal
+			title="Renombrar"
+			description="Abierto con una señal: el foco también vuelve al botón."
+			model="isRenaming"
+		>
+			<UIInput
+				label="Nombre"
+				modelValue="Diagnóstico 12"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="submenus"
+		description="Se abren al pasar el ratón, al tocar o con la flecha derecha. Donde no caben al lado, van debajo o encima."
+		title="Submenús"
+	>
+		<div class="lab-row">
+			<UIButton
+				aria-haspopup="menu"
+				popovertarget="issue"
+			>
+				Diagnóstico
+				<UIIcon name="lucide:chevron-down" />
+			</UIButton>
+		</div>
+		<UIMenu
+			id="issue"
+			label="Diagnóstico"
+		>
+			<snippet name="default">
+				<UISubmenu label="Estado">
+					<snippet name="icon"><UIIcon name="lucide:circle-dashed" /></snippet>
+					<snippet name="default">
+						<UIMenuItem
+							each:of="states"
+							each:as="state"
+							each:key="state"
+							on:click="() => (chosen.value = state)"
+						>
+							{state}
+						</UIMenuItem>
+					</snippet>
+				</UISubmenu>
+				<UISubmenu label="Mover a un proyecto">
+					<snippet name="icon"><UIIcon name="lucide:folder" /></snippet>
+					<snippet name="default">
+						<UIMenuItem
+							each:of="projects"
+							each:as="project"
+							each:key="project"
+							on:click="() => (chosen.value = project)"
+						>
+							{project}
+						</UIMenuItem>
+					</snippet>
+				</UISubmenu>
+				<UISubmenu
+					disabled
+					label="Asignar a"
+				>
+					<snippet name="icon"><UIIcon name="lucide:user" /></snippet>
+					<snippet name="default"><UIMenuItem>Nadie</UIMenuItem></snippet>
+				</UISubmenu>
+				<hr data-border="top" />
+				<UIMenuItem on:click="() => (chosen.value = 'Copiar el enlace')">
+					<UIIcon name="lucide:link" />
+					Copiar el enlace de este diagnóstico para compartirlo con tu equipo
+				</UIMenuItem>
+			</snippet>
+		</UIMenu>
+	</UISection>
+
+	<UISection
+		id="muchas-opciones"
+		description="La lista se desplaza; la página, no."
+		title="Muchas opciones"
+	>
+		<div class="lab-row">
+			<UIButton
+				aria-haspopup="menu"
+				popovertarget="projects"
+			>
+				Elegir un proyecto
+				<UIIcon name="lucide:chevrons-up-down" />
+			</UIButton>
+		</div>
+		<UIMenu
+			id="projects"
+			label="Proyectos"
+		>
+			<snippet name="default">
+				<UIMenuItem
+					each:of="projects"
+					each:as="project"
+					each:key="project"
+					on:click="() => (chosen.value = project)"
+				>
+					{project}
+				</UIMenuItem>
+			</snippet>
+		</UIMenu>
+	</UISection>
+</template>

@@ -1,0 +1,92 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed } from '@meekojs/meeko'
+
+	import type { UIDataBorder, UIVariant } from '../types/ui'
+
+	import { keepSelection } from '../utils/keepSelection'
+	// Any attribute of <button> works as is: `command`, `popovertarget`, `form`, `disabled`…
+	const {
+		border = 'all',
+		class: ownClass,
+		danger = false,
+		disabled = false,
+		href,
+		label,
+		loading = false,
+		rounded = false,
+		size = 'md',
+		tooltip,
+		type = 'button',
+		unavailable = false,
+		variant = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'button'>, 'aria-label' | 'class' | 'disabled'> &
+			Pick<ElementAttributes<'a'>, 'download' | 'rel' | 'target'> & {
+				border?: UIDataBorder
+				class?: string
+				/** What it does cannot be undone. Filled in with `inverted`, for the one that does it; without it, for the one that asks. */
+				danger?: boolean | undefined
+				disabled?: boolean | undefined
+				/** It goes somewhere: it is then a link, which can be opened in another tab. */
+				href?: string | undefined
+				/** The name of a button that only shows an icon, which UITooltip shows; it also makes it square. */
+				label?: string
+				/** Busy: it keeps the focus, unlike with `disabled`, but it ignores the clicks. */
+				loading?: boolean
+				/** A circle when it only shows an icon, and with a text a pill. */
+				rounded?: boolean
+				/** `sm` for a small surface, such as a notice: drawn smaller, but as big to press as any other. */
+				size?: 'md' | 'sm'
+				/** What it does, when its text or its icon is not enough. It cannot be the only place that says it. */
+				tooltip?: string | undefined
+				/** As `disabled`, but it keeps the focus: for what stops working while it is being pressed. */
+				unavailable?: boolean
+				variant?: UIVariant
+			}
+	>()
+
+	const isLink = computed(() => href !== undefined)
+
+	/** The browser has no disabled links: without an address, there is nowhere to go. */
+	const isStopped = computed(() => isLink.value && (disabled || loading || unavailable))
+
+	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+
+	// Canceling the click also stops what the browser does with it: submitting a form, opening a dialog.
+	const click = (event: MouseEvent) => {
+		if (event.detail === 1) keepSelection()
+		if (disabled || loading || unavailable) event.preventDefault()
+		else emit('click', event)
+	}
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<component
+		is="isLink.value ? 'a' : 'button'"
+		bind:class="['ui-button', ownClass]"
+		bind:href="isStopped.value ? undefined : href"
+		bind:type="isLink.value ? undefined : type"
+		bind:disabled="!isLink.value && disabled"
+		bind:role="rest.role ?? (isStopped.value ? 'link' : undefined)"
+		bind:tabindex="rest.tabindex ?? (isStopped.value && !disabled ? '0' : undefined)"
+		bind:aria-busy="loading ? 'true' : undefined"
+		bind:aria-disabled="loading || unavailable || (isLink.value && disabled) ? 'true' : undefined"
+		bind:aria-description="tooltip"
+		bind:aria-label="label"
+		bind:data-border="border"
+		bind:data-rounded="rounded ? '' : undefined"
+		bind:data-size="size"
+		bind:data-status="danger ? 'danger' : undefined"
+		bind:data-tooltip="tooltip"
+		bind:data-variant="variant"
+		bind="rest"
+		on:click="click"
+	>
+		<render snippet="snippets.default" />
+	</component>
+</template>

@@ -1,0 +1,337 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIAutoField' }
+</script>
+
+<script lang="ts">
+	import type { UIAutoFieldProps, UIVariant } from '@meekojs/ui/runtime'
+
+	import { isDateValue } from '@meekojs/ui/runtime'
+	const plans = [
+		{ label: 'Gratis', value: 'free' },
+		{ label: 'Equipo', value: 'team' },
+		{ label: 'Empresa', value: 'company' },
+	]
+
+	const areas = [
+		{ label: 'Diseño', value: 'design' },
+		{ label: 'Desarrollo', value: 'code' },
+		{ label: 'Ventas', value: 'sales' },
+		{ label: 'Soporte', value: 'support' },
+	]
+
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const save = () => new Promise((resolve) => setTimeout(resolve, 1500))
+
+	const byValue = useForm({ initial: { areas: ['design'], email: '', name: 'Ana Rojas', news: true, seats: 3, stock: null }, submit: save })
+
+	const byControl = useForm({
+		initial: { active: true, client: '', day: '2026-12-28', hour: '09:30', notes: '', password: '', phone: '', plan: 'team', tags: ['code'], terms: false },
+		submit: save,
+	})
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { areas: [], email: '', name: '', notes: '', notify: true, plan: '', seats: null, start: '', terms: false },
+		schema: labSchema({
+			areas: labList((chosen) => chosen.length === 0 && 'Elige al menos un área.'),
+			email: labText((email) => !/^\S+@\S+\.\S+$/.test(email) && 'Escribe un correo como ana@empresa.com.'),
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+			notes: labText(() => false),
+			notify: labFlag(),
+			plan: labText((plan) => !plan && 'Elige un plan.'),
+			seats: labNumber((seats) => (seats === null || seats < 1) && 'Escribe cuántas personas son.'),
+			start: labText((day) => !isDateValue(day, 'date') && 'Elige la fecha de inicio.'),
+			terms: labFlag((accepted) => !accepted && 'Acepta las condiciones para seguir.'),
+		}),
+		submit: save,
+	})
+
+	/** The whole form, painted from this list: each one says its field and what its control needs. */
+	const fields: readonly UIAutoFieldProps[] = [
+		{ autocomplete: 'organization', field: form.field('name'), label: 'Nombre del equipo', required: true },
+		{ autocomplete: 'email', field: form.field('email'), label: 'Correo', required: true, type: 'email' },
+		{ control: 'select', field: form.field('plan'), label: 'Plan', options: plans, placeholder: 'Elige un plan', required: true },
+		{ field: form.field('seats'), label: 'Personas', min: 1, required: true },
+		{ field: form.field('areas'), label: 'Áreas', options: areas, placeholder: 'Elige las áreas', required: true },
+		{ control: 'date', field: form.field('start'), label: 'Fecha de inicio', required: true },
+		{ control: 'textarea', description: 'Lo que tengamos que saber antes de empezar.', field: form.field('notes'), label: 'Notas' },
+		{ control: 'switch', field: form.field('notify'), label: 'Avisarme por correo' },
+		{ field: form.field('terms'), label: 'Acepto las condiciones' },
+	]
+
+	const locked = useForm({ initial: { areas: ['design', 'sales'], day: '2026-12-28', name: 'Ana Rojas', news: true, notes: 'Empezar por la web.', plan: 'team', seats: 8 }, submit: save })
+
+	const lockedFields: readonly UIAutoFieldProps[] = [
+		{ disabled: true, field: locked.field('name'), label: 'Nombre' },
+		{ disabled: true, field: locked.field('seats'), label: 'Personas' },
+		{ control: 'select', disabled: true, field: locked.field('plan'), label: 'Plan', options: plans },
+		{ disabled: true, field: locked.field('areas'), label: 'Áreas', options: areas },
+		{ control: 'date', disabled: true, field: locked.field('day'), label: 'Fecha de inicio' },
+		{ control: 'textarea', disabled: true, field: locked.field('notes'), label: 'Notas' },
+		{ control: 'switch', disabled: true, field: locked.field('news'), label: 'Avisarme por correo' },
+	]
+
+	const long = useForm({ initial: { accept: false, name: 'María de los Ángeles Fernández de Córdoba y Gutiérrez de la Torre', plan: 'long' }, submit: save })
+
+	const longPlans = [{ label: 'Empresa con soporte en menos de una hora y copias de seguridad diarias', value: 'long' }]
+
+	const inModal = useForm({
+		initial: { name: '', news: false, plan: '' },
+		schema: labSchema({
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+			news: labFlag(),
+			plan: labText((plan) => !plan && 'Elige un plan.'),
+		}),
+		submit: save,
+	})
+
+	const sample = { day: '2026-12-28', name: 'Ana Rojas', plan: 'team' }
+
+	const surfaces = useForm({ initial: { default: sample, ghost: sample, inverted: sample, page: sample }, submit: save })
+</script>
+
+<template>
+	<UISection
+		id="elegido-por-el-valor"
+		description="Sin control, lo dice el valor con el que empieza el campo. Con type se ajusta el UIInput."
+		title="Elegido por el valor"
+	>
+		<div class="lab-grid">
+			<UIAutoField
+				label="Un texto: UIInput"
+				bind:field="byValue.field('name')"
+			/>
+			<UIAutoField
+				label="Con type: UIInput de correo"
+				placeholder="ana@empresa.com"
+				type="email"
+				bind:field="byValue.field('email')"
+			/>
+			<UIAutoField
+				label="Un número: UINumberInput"
+				unit="personas"
+				bind:field="byValue.field('seats')"
+			/>
+			<UIAutoField
+				label="Un número vacío (null): UINumberInput"
+				unit="kg"
+				bind:field="byValue.field('stock')"
+			/>
+			<UIAutoField
+				label="Un sí o no: UICheckbox"
+				bind:field="byValue.field('news')"
+			/>
+			<UIAutoField
+				label="Una lista: varios"
+				bind:field="byValue.field('areas')"
+				bind:options="areas"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="elegido-a-mano"
+		description="Con control. Cada uno acepta lo mismo que su componente."
+		title="Elegido a mano"
+	>
+		<div class="lab-grid">
+			<UIAutoField
+				control="input"
+				description="Una contraseña es un UIInput con type."
+				label="input"
+				type="password"
+				bind:field="byControl.field('password')"
+			/>
+			<UIAutoField
+				control="textarea"
+				label="textarea"
+				placeholder="Escribe aquí"
+				bind:field="byControl.field('notes')"
+			/>
+			<UIAutoField
+				control="select"
+				label="select"
+				bind:field="byControl.field('plan')"
+				bind:options="plans"
+			/>
+			<UIAutoField
+				control="select"
+				label="select, con una lista"
+				bind:field="byControl.field('tags')"
+				bind:options="areas"
+			/>
+			<UIAutoField
+				control="combobox"
+				label="combobox, en el servidor"
+				placeholder="Busca un cliente"
+				bind:field="byControl.field('client')"
+				bind:search="findLabClients"
+			/>
+			<UIAutoField
+				control="date"
+				label="date"
+				bind:field="byControl.field('day')"
+			/>
+			<UIAutoField
+				control="time"
+				label="time"
+				bind:field="byControl.field('hour')"
+			/>
+			<UIAutoField
+				control="phone"
+				country="BO"
+				label="phone"
+				bind:field="byControl.field('phone')"
+			/>
+			<UIAutoField
+				control="switch"
+				description="Se aplica al momento."
+				label="switch"
+				bind:field="byControl.field('active')"
+			/>
+			<UIAutoField
+				control="checkbox"
+				label="checkbox"
+				bind:field="byControl.field('terms')"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="un-formulario-desde-una-lista"
+		description="Nueve campos pintados con each y un solo esquema. Envíalo vacío para ver los errores; mientras guarda, se bloquea."
+		title="Un formulario desde una lista"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nuevo equipo"
+			submitLabel="Crear equipo"
+			bind:form="form"
+			bind:headingLevel="3"
+		>
+			<UIAutoField
+				each:of="fields"
+				each:as="entry"
+				each:key="entry.field.name"
+				bind="entry"
+			/>
+		</UIForm>
+		<p role="status">{form.submitted.value ? 'Equipo creado.' : ''}</p>
+	</UISection>
+
+	<UISection
+		id="en-un-modal"
+		title="En un modal"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="member"
+			>
+				Invitar
+			</UIButton>
+		</div>
+		<UIModal
+			id="member"
+			title="Invitar a alguien"
+			submitLabel="Invitar"
+			bind:form="inModal"
+		>
+			<UIAutoField
+				label="Nombre"
+				required
+				bind:field="inModal.field('name')"
+			/>
+			<UIAutoField
+				control="select"
+				label="Plan"
+				placeholder="Elige un plan"
+				required
+				bind:field="inModal.field('plan')"
+				bind:options="plans"
+			/>
+			<UIAutoField
+				control="switch"
+				label="Enviarle las novedades"
+				bind:field="inModal.field('news')"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="deshabilitados"
+		title="Deshabilitados"
+	>
+		<div class="lab-grid">
+			<UIAutoField
+				each:of="lockedFields"
+				each:as="entry"
+				each:key="entry.field.name"
+				bind="entry"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="textos-largos-y-errores"
+		title="Textos largos y errores"
+	>
+		<div class="lab-grid">
+			<UIAutoField
+				description="Como aparece en el documento de identidad, con todos los nombres y los dos apellidos."
+				label="Nombre completo de la persona que firma el contrato"
+				bind:field="long.field('name')"
+			/>
+			<UIAutoField
+				control="select"
+				error="Ese plan ya no se puede contratar desde aquí: escribe a soporte para que lo activen."
+				label="Plan"
+				bind:field="long.field('plan')"
+				bind:options="longPlans"
+			/>
+			<UIAutoField
+				label="He leído las condiciones del servicio y la política de privacidad, y acepto las dos para seguir adelante"
+				bind:field="long.field('accept')"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		description="La variante pasa al control. Las demás combinaciones están en la página de cada uno."
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIAutoField
+					label="Nombre"
+					bind:field="surfaces.field(`${surface}.name`)"
+					bind:variant="surface"
+				/>
+				<UIAutoField
+					control="select"
+					label="Plan"
+					bind:field="surfaces.field(`${surface}.plan`)"
+					bind:options="plans"
+					bind:variant="surface"
+				/>
+				<UIAutoField
+					control="date"
+					label="Fecha"
+					bind:field="surfaces.field(`${surface}.day`)"
+					bind:variant="surface"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

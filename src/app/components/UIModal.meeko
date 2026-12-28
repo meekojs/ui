@@ -1,0 +1,43 @@
+<script lang="ts" generic="T = undefined">
+	import type { __MeekoPropsOnly as UIDialogProps } from './internal/UIDialog.meeko'
+
+	import * as UIDialog from './internal/UIDialog.meeko'
+	const { class: ownClass, ...rest } = defineProps<Omit<UIDialogProps<T>, 'cardClass'>>()
+
+	const emit = defineEmits<{ closed: [] }>()
+
+	const open = defineModel<boolean>({ default: false })
+
+	const snippets = defineSnippets<{ default?: [data: T]; footer?: [data: T] }>()
+</script>
+
+<template>
+	<UIDialog
+		class="ui-modal"
+		model="open"
+		bind:cardClass="`ui-modal-card ${ownClass ?? ''}`"
+		bind="rest"
+		on:closed="() => emit('closed')"
+	>
+		<snippet
+			if="snippets.default"
+			name="default"
+			params="data"
+		>
+			<render
+				snippet="snippets.default"
+				args="data"
+			/>
+		</snippet>
+		<snippet
+			if="snippets.footer"
+			name="footer"
+			params="data"
+		>
+			<render
+				snippet="snippets.footer"
+				args="data"
+			/>
+		</snippet>
+	</UIDialog>
+</template>

@@ -1,0 +1,215 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIInputOTP' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { parseCode } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const RIGHT_CODE = '123456'
+
+	const code = signal('')
+
+	const completed = signal('')
+
+	const { add } = useToast()
+
+	const formOptions = {
+		errorMessage: () => 'No se ha podido comprobar. Inténtalo otra vez.',
+		focusInvalid: true,
+		initial: { code: '' },
+		schema: labSchema({ code: labText((value) => parseCode(value).length < 6 && 'Escribe las seis cifras.') }),
+		submit: async (values: { code: string }) => {
+			await new Promise((resolve) => setTimeout(resolve, 1200))
+			if (values.code === '000000') throw new ClientError('UNAVAILABLE', 503)
+			if (values.code !== RIGHT_CODE) throw new ClientError('WRONG_CODE', 400, undefined, [{ message: 'Ese código no es. Míralo otra vez, o pide otro.', path: 'code' }])
+		},
+	}
+
+	const pageForm = useForm({
+		...formOptions,
+		onSuccess: (_, current) => {
+			add({ status: 'success', title: 'Código correcto' })
+			current.reset()
+		},
+	})
+
+	const modalForm = useForm(formOptions)
+</script>
+
+<template>
+	<UISection
+		id="un-codigo-de-seis-cifras"
+		description="Escríbelo, o pega uno como «123-456» o «Tu código es 123456»: se queda solo con las cifras. Una casilla llena se cambia al escribir encima, y las flechas van de una a otra."
+		title="Un código de seis cifras"
+	>
+		<UIInputOTP
+			label="Código"
+			model="code"
+			bind:description="completed.value ? `Completo: ${completed.value}` : 'Lo encuentras en el mensaje que te hemos enviado.'"
+			on:complete="(value) => (completed.value = value)"
+		/>
+	</UISection>
+
+	<UISection
+		id="que-se-envia-solo"
+		description="Con la última cifra, sin buscar el botón. El bueno es 123456, y con 000000 falla el servidor. Tras un error queda todo marcado: se escribe otro encima."
+		title="Que se envía solo"
+	>
+		<UIForm
+			class="lab-form"
+			description="Hemos enviado seis cifras a tu correo."
+			submitLabel="Comprobar"
+			title="Escribe el código"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInputOTP
+				autoSubmit
+				label="Código"
+				required
+				bind:field="pageForm.field('code')"
+				bind:groupSize="3"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="largos-y-grupos"
+		description="Los grupos son para leerlo como viene en el mensaje. Con letras, salen siempre en mayúsculas."
+		title="Largos y grupos"
+	>
+		<div class="lab-stack">
+			<UIInputOTP
+				label="Cuatro cifras"
+				bind:length="4"
+			/>
+			<UIInputOTP
+				label="Seis, de tres en tres"
+				modelValue="123456"
+				bind:groupSize="3"
+			/>
+			<UIInputOTP
+				label="Seis, de dos en dos"
+				modelValue="1234"
+				bind:groupSize="2"
+			/>
+			<UIInputOTP
+				description="Uno de los que guardaste al activar la verificación."
+				label="Código de recuperación"
+				letters
+				modelValue="A7K92Q4M"
+				bind:groupSize="4"
+				bind:length="8"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="estados"
+		title="Estados"
+	>
+		<div class="lab-stack">
+			<UIInputOTP
+				description="Caduca en diez minutos."
+				label="Vacío"
+				required
+			/>
+			<UIInputOTP
+				label="A medias"
+				modelValue="123"
+			/>
+			<UIInputOTP
+				error="Ese código no es. Míralo otra vez, o pide otro."
+				label="Con error"
+				modelValue="123456"
+			/>
+			<UIInputOTP
+				label="Solo lectura"
+				modelValue="123456"
+				readonly
+			/>
+			<UIInputOTP
+				disabled
+				label="Deshabilitado"
+				modelValue="123456"
+			/>
+			<UIInputOTP
+				hideLabel
+				label="Sin etiqueta a la vista"
+				modelValue="12"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-en-un-modal"
+		title="En un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="otp-popover">En un popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="otp-modal"
+			>
+				En un modal
+			</UIButton>
+		</div>
+		<UIPopover
+			id="otp-popover"
+			title="Confirmar el teléfono"
+		>
+			<UIInputOTP
+				label="Código"
+				bind:length="4"
+			/>
+		</UIPopover>
+		<UIModal
+			id="otp-modal"
+			submitLabel="Comprobar"
+			title="Confirma que eres tú"
+			bind:form="modalForm"
+		>
+			<UIInputOTP
+				autoSubmit
+				description="El bueno es 123456."
+				label="Código"
+				required
+				bind:field="modalForm.field('code')"
+				bind:groupSize="3"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div
+			class="lab-grid"
+			style="--lab-column: 20rem"
+		>
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIInputOTP
+					each:of="surfaces"
+					each:as="variant"
+					each:key="variant"
+					modelValue="1234"
+					bind:label="variant"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

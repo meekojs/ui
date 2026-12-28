@@ -1,0 +1,37 @@
+/* In the middle of whatever it is in, with air around: the surface is of its owner. */
+@layer ui.components {
+	.ui-empty {
+		display: grid;
+		justify-items: center;
+		gap: 0.75rem;
+		padding: 2.5rem 1.25rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	.ui-empty-icon > svg {
+		display: block;
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+
+	.ui-empty-text {
+		display: grid;
+		gap: var(--spacing);
+		max-width: 26rem;
+	}
+
+	.ui-empty-title {
+		color: var(--color-text);
+		font-weight: 500;
+	}
+
+	.ui-empty-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+	}
+}

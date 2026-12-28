@@ -1,0 +1,41 @@
+/* Only the shape: the ring is the one of everything that is busy. */
+@layer ui.components {
+	.ui-spinner {
+		--_radius: var(--radius-full);
+		--_size: 1.5rem;
+		/* Thicker than around a button, where it only goes with it: here it is all there is. */
+		--ring-width: 3px;
+		/* It has no line, and that of what it is in would move its ring out. */
+		--_border-width: 0px;
+
+		display: inline-block;
+		flex-shrink: 0;
+		vertical-align: middle;
+		/* The ring is painted outside: this is its room, or it would touch what is next to it. */
+		margin: var(--ring-width);
+		border-radius: var(--_radius);
+		width: var(--_size);
+		height: var(--_size);
+
+		/* In place of an icon, among text: its ring is as wide and as thick as the circle of one, and with its room it takes the same 16px. */
+		&[data-size='sm'] {
+			--_size: 12px;
+			--ring-width: calc(4px / 3);
+
+			margin: 2px;
+		}
+
+		&[data-size='lg'] {
+			--_size: 2rem;
+			--ring-width: 4px;
+		}
+	}
+
+	/* The class that adjusts the card that has only a spinner: round, with room around it. */
+	.ui-spinner-card {
+		--card-padding: 0.5rem;
+		--card-radius: var(--radius-full);
+
+		width: fit-content;
+	}
+}

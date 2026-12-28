@@ -1,0 +1,13 @@
+/* The name of a site, with its logo. */
+@layer ui.components {
+	.ui-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+		min-height: var(--size-control);
+		color: inherit;
+		font-weight: 600;
+		text-decoration: none;
+	}
+}

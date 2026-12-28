@@ -1,0 +1,19 @@
+<script lang="ts">
+	// What does not exist, or fails, in the place of its page: the menu is still there to go on.
+	const { status } = defineProps<{ message: string; status: number }>()
+
+	const title = computed(() => (status === 404 ? 'No lo encontramos' : 'Algo ha fallado'))
+
+	useHead(() => ({ title: title.value }))
+</script>
+
+<template>
+	<UIPage>
+		<UIPageHeader
+			bind:description="status === 404 ? 'Puede que se haya borrado, o que el enlace esté mal.' : 'No es culpa tuya. Inténtalo dentro de un momento.'"
+			bind:title="title.value"
+		>
+			<snippet name="actions"><UIButton bind:href="href('/demo/dashboard')">Ir al resumen</UIButton></snippet>
+		</UIPageHeader>
+	</UIPage>
+</template>

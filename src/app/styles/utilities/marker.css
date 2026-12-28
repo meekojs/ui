@@ -1,0 +1,37 @@
+/*
+ * The background of the chosen one of several slides to the next one, in what has `data-marker`. It is one background that
+ * follows whichever is marked; a browser that cannot do it leaves the one that its variant already gives.
+ */
+@layer ui.utilities {
+	@supports (anchor-scope: --marker) {
+		[data-marker] {
+			position: relative;
+			anchor-scope: --marker;
+			isolation: isolate;
+
+			&::before {
+				position: absolute;
+				position-anchor: --marker;
+				z-index: -1;
+				inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+				border-radius: var(--marker-radius, var(--radius-md));
+				background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+				content: '';
+
+				@media (prefers-reduced-motion: no-preference) {
+					transition: inset 200ms cubic-bezier(0.2, 0, 0, 1);
+				}
+			}
+
+			/* Not that of a menu that it opens, which is over the page. */
+			:is([aria-current='page'], [aria-current='true'], [aria-selected='true'], label:has(> :checked)):not([role='menuitem']) {
+				anchor-name: --marker;
+
+				&:not(:active) {
+					transition: none;
+					background-color: transparent;
+				}
+			}
+		}
+	}
+}

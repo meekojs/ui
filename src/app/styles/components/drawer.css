@@ -1,0 +1,47 @@
+/* On an edge, as tall as the screen. There is always some page left to press on and close it. */
+@layer ui.components {
+	.ui-drawer {
+		--_duration: 200ms;
+
+		max-width: calc(100% - 3rem);
+		height: 100dvh;
+		max-height: none;
+	}
+
+	.ui-drawer-left {
+		--_from: -100% 0;
+
+		margin: 0 auto 0 0;
+
+		> .ui-drawer-card {
+			padding-left: var(--inset-left);
+		}
+	}
+
+	.ui-drawer-right {
+		--_from: 100% 0;
+
+		margin: 0 0 0 auto;
+
+		> .ui-drawer-card {
+			padding-right: var(--inset-right);
+		}
+	}
+
+	.ui-drawer-card {
+		--card-radius: 0;
+
+		flex: 1;
+		padding-block: var(--inset-top) var(--inset-bottom);
+		width: 24rem;
+		max-width: 100%;
+
+		&[data-size='sm'] {
+			width: 18rem;
+		}
+
+		&[data-size='lg'] {
+			width: 36rem;
+		}
+	}
+}

@@ -1,0 +1,86 @@
+<script lang="ts">
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { UIStatus } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { formatPercent, readProgress } from '../utils/progress'
+	// How far along something that takes time is. It is the native <progress>, which without a value says that it is not
+	// known. It does not announce each change: who shows it says once how it ended.
+	const { locale } = useUIMessages()
+
+	const {
+		class: ownClass,
+		description,
+		format,
+		hideLabel = false,
+		label,
+		max = 100,
+		status,
+		value,
+	} = defineProps<{
+		class?: string
+		/** Under the bar. With `status="danger"` it is what went wrong. */
+		description?: string | undefined
+		/** What it says at the end, also to a screen reader. By default, the percentage. */
+		format?: (value: number, max: number) => string
+		/** Only a screen reader gets the label: for a table, where the row already says it. */
+		hideLabel?: boolean
+		/** Its name. */
+		label: string
+		max?: number
+		/** The color of the bar. Without it, that of the text. */
+		status?: UIStatus | undefined
+		/** Without one, how much is left is not known. */
+		value?: number | undefined
+	}>()
+
+	const id = useId()
+
+	const bar = computed(() => readProgress(value, max))
+
+	const say = computed(() => format ?? ((current: number, limit: number) => formatPercent(current, limit, locale)))
+
+	const text = computed(() => (bar.value.value === undefined ? undefined : say.value(bar.value.value, bar.value.max)))
+</script>
+
+<template>
+	<div bind:class="['ui-field', hideLabel && 'ui-field-inline', ownClass]">
+		<label
+			if="!hideLabel"
+			class="ui-field-label"
+			bind:for="id"
+		>
+			{label}
+		</label>
+		<div class="ui-field-aside">
+			<!-- It keeps the room of the longest text, so the label does not move from 9 % to 100 %. -->
+			<span
+				class="ui-field-value"
+				aria-hidden="true"
+				bind:data-widest="say.value(bar.value.max, bar.value.max)"
+			>
+				{text.value ?? ''}
+			</span>
+		</div>
+		<progress
+			class="ui-progress"
+			data-rounded
+			bind:id="id"
+			bind:aria-describedby="description ? `${id}-message` : undefined"
+			bind:aria-label="hideLabel ? label : undefined"
+			bind:aria-valuetext="text.value"
+			bind:data-status="status"
+			bind:max="bar.value.max"
+			bind:style="bar.value.value === undefined ? undefined : { '--_ratio': bar.value.value / bar.value.max }"
+			bind:value="bar.value.value"
+		/>
+		<p
+			if="description"
+			bind:class="['ui-field-message', status === 'danger' && 'ui-field-error']"
+			bind:id="`${id}-message`"
+		>
+			{description}
+		</p>
+	</div>
+</template>

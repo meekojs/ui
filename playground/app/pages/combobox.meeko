@@ -1,0 +1,588 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UICombobox' }
+</script>
+
+<script lang="ts">
+	import type { UIOptionSearch, UIVariant } from '@meekojs/ui/runtime'
+
+	import { matchesText } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const countries = [
+		'Alemania',
+		'Argentina',
+		'Bolivia',
+		'Brasil',
+		'Canadá',
+		'Chile',
+		'Colombia',
+		'Costa Rica',
+		'Cuba',
+		'Ecuador',
+		'El Salvador',
+		'España',
+		'Estados Unidos',
+		'Francia',
+		'Guatemala',
+		'Honduras',
+		'Italia',
+		'México',
+		'Nicaragua',
+		'Panamá',
+		'Paraguay',
+		'Perú',
+		'Portugal',
+		'Reino Unido',
+		'República Dominicana',
+		'Uruguay',
+		'Venezuela',
+	].map((label) => ({ label, value: label }))
+
+	const states = [
+		{ label: 'Sin empezar', value: 'todo' },
+		{ label: 'En curso', value: 'doing' },
+		{ disabled: true, label: 'En revisión', value: 'review' },
+		{ label: 'Terminado', value: 'done' },
+	] as const
+
+	const tasks = [
+		{ label: 'Revisar los textos de la página de inicio con el equipo de ventas', value: '1' },
+		{ label: 'Medir cuánto tarda en cargar el catálogo en un móvil', value: '2' },
+		{ label: 'Escribir la guía para las personas que llegan nuevas al equipo', value: '3' },
+	]
+
+	const country = signal('México')
+
+	const branches = signal<readonly string[]>(['Chile', 'México', 'Perú'])
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { countries: [], country: '', name: '' },
+		schema: labSchema({
+			countries: labList((chosen) => chosen.length === 0 && 'Elige al menos uno.'),
+			country: labText((value) => !value && 'Elige un país.'),
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+	}
+
+	const pageForm = useForm(formOptions)
+
+	const modalForm = useForm(formOptions)
+
+	const usual = labClients.slice(0, 4)
+
+	const client = signal('')
+
+	const team = signal<readonly string[]>([])
+
+	const findSlowly = (query: string, signal: AbortSignal) => findLabClients(query, signal, 3000)
+
+	const numbered = labClients.map(({ label }, place) => ({ label, value: 1040 + place }))
+
+	const findNumbered: UIOptionSearch<number> = async (query, signal) => {
+		await findLabClients(query, signal)
+		return numbered.filter(({ label }) => matchesText(label, query))
+	}
+
+	const clientId = signal<null | number>(1042)
+
+	const clientIds = signal<readonly number[]>([1041])
+
+	const findNothing = async (query: string, signal: AbortSignal) => {
+		await findLabClients(query, signal)
+		return []
+	}
+
+	let tries = 0
+
+	/** One time yes and one time no, to see both. */
+	const findBadly = async (query: string, signal: AbortSignal) => {
+		const answer = await findLabClients(query, signal)
+		tries += 1
+		if (tries % 2 === 1) throw new Error('offline')
+		return answer
+	}
+
+	const saleOptions = {
+		focusInvalid: true,
+		initial: { client: '', team: [] },
+		schema: labSchema({
+			client: labText((value) => !value && 'Elige un cliente.'),
+			team: labList((chosen) => chosen.length === 0 && 'Elige al menos uno.'),
+		}),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+	}
+
+	const saleForm = useForm(saleOptions)
+
+	const saleModalForm = useForm(saleOptions)
+
+	const salePanelForm = useForm(saleOptions)
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Un UISelect con buscador, para cuando hay demasiadas opciones. Busca sin tildes ni mayúsculas: «mexico» encuentra México."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				label="País"
+				model="country"
+				bind:description="`Has elegido ${country.value}.`"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Obligatorio, sin elegir"
+				placeholder="Elige un país"
+				required
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Con error"
+				error="Elige un país."
+				placeholder="Elige un país"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Deshabilitado"
+				disabled
+				modelValue="Chile"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Con una opción deshabilitada"
+				modelValue="doing"
+				bind:options="states"
+			/>
+			<UICombobox
+				label="Textos largos"
+				modelValue="2"
+				bind:options="tasks"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varias-opciones"
+		description="Con multiple. Al abrir, lo ya elegido va arriba, y no cambia de sitio hasta que vuelvas a abrir. Intro o un clic ponen y quitan, y puedes seguir buscando. Tab lleva a «Quitar todos»."
+		title="Varias opciones"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				label="Países con oficina"
+				multiple
+				model="branches"
+				bind:description="`Has elegido ${branches.value.length}.`"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Sin elegir"
+				multiple
+				placeholder="Elige los países"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Textos largos"
+				multiple
+				bind:modelValue="['1', '2']"
+				bind:options="tasks"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-se-puede-quitar"
+		description="Con clearable, para lo que no es obligatorio."
+		title="Que se puede quitar"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				clearable
+				label="País de entrega"
+				modelValue="Chile"
+				placeholder="Cualquiera"
+				bind:options="countries"
+			/>
+			<UICombobox
+				clearable
+				label="Países de entrega"
+				multiple
+				placeholder="Cualquiera"
+				bind:modelValue="['Chile', 'Perú', 'México']"
+				bind:options="countries"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-numeros"
+		description="El valor es el id, como número. También con search."
+		title="Con números"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				clearable
+				label="Cliente"
+				placeholder="Ninguno"
+				model="clientId"
+				bind:description="`Se guarda como ${JSON.stringify(clientId.value)}`"
+				bind:options="numbered"
+			/>
+			<UICombobox
+				label="Clientes, buscando en el servidor"
+				multiple
+				placeholder="Ninguno"
+				model="clientIds"
+				bind:description="`Se guarda como ${JSON.stringify(clientIds.value)}`"
+				bind:options="numbered.slice(0, 3)"
+				bind:search="findNumbered"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-iconos"
+		description="En la caja, para decir de qué es, o en cada opción, y entonces también en la caja."
+		title="Con iconos"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				label="Filtrar por país"
+				hideLabel
+				placeholder="País"
+				bind:options="countries"
+			>
+				<snippet name="icon"><UIIcon name="lucide:globe" /></snippet>
+			</UICombobox>
+			<UICombobox
+				label="Estado"
+				hideLabel
+				modelValue="done"
+				bind:options="states"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIIcon
+						if="option.value === 'done'"
+						name="lucide:circle-check"
+					/>
+					<UIIcon
+						else-if="option.value === 'todo'"
+						name="lucide:circle-dashed"
+					/>
+					<UIIcon
+						else
+						name="lucide:circle-dot"
+					/>
+					{option.label}
+				</snippet>
+			</UICombobox>
+		</div>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles"
+		description="Mide lo mismo que un UISelect o un UIInput. Con pocas opciones, mejor UISelect: el buscador estorba."
+		title="Junto a otros controles"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				label="UICombobox"
+				modelValue="Perú"
+				bind:options="countries"
+			/>
+			<UISelect
+				label="UISelect"
+				modelValue="doing"
+				bind:options="states"
+			/>
+			<UIInput
+				label="UIInput"
+				modelValue="Perú"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-en-un-modal"
+		description="La lista se abre encima, y Escape cierra solo la lista."
+		title="En un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="filters">
+				<UIIcon name="lucide:list-filter" />
+				Filtros
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="office"
+			>
+				Nueva oficina
+			</UIButton>
+		</div>
+		<UIPopover
+			id="filters"
+			title="Filtros"
+		>
+			<snippet name="default">
+				<UICombobox
+					label="País"
+					model="country"
+					bind:options="countries"
+				/>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="office"
+			title="Nueva oficina"
+			submitLabel="Crear"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UICombobox
+				label="País"
+				placeholder="Elige un país"
+				required
+				bind:field="modalForm.field('country')"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Países a los que envía"
+				multiple
+				placeholder="Elige los países"
+				required
+				bind:field="modalForm.field('countries')"
+				bind:options="countries"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Intro elige la opción marcada y no envía el formulario. Mientras guarda, se bloquea."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nueva oficina"
+			submitLabel="Crear"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UICombobox
+				label="País"
+				description="Decide los impuestos y la moneda."
+				placeholder="Elige un país"
+				required
+				bind:field="pageForm.field('country')"
+				bind:options="countries"
+			/>
+			<UICombobox
+				label="Países a los que envía"
+				multiple
+				placeholder="Elige los países"
+				required
+				bind:field="pageForm.field('countries')"
+				bind:options="countries"
+			/>
+		</UIForm>
+		<p role="status">{pageForm.submitted.value ? 'Oficina creada.' : ''}</p>
+	</UISection>
+
+	<UISection
+		id="buscando-en-el-servidor"
+		description="Con search. Aquí el servidor es una espera: escribe «a», «mar» o «núñez». Mientras busca se quedan los anteriores, atenuados, y la primera vez se ven huecos. La lista mide siempre lo mismo y, si el servidor dice que hay más, lo avisa abajo."
+		title="Buscando en el servidor"
+	>
+		<div class="lab-grid">
+			<UICombobox
+				label="Cliente"
+				placeholder="Busca un cliente"
+				model="client"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Con los más usados antes de escribir"
+				placeholder="Busca un cliente"
+				bind:options="usual"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Varios a la vez"
+				multiple
+				placeholder="Elige el equipo"
+				model="team"
+				bind:description="`Has elegido ${team.value.length}.`"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Con un valor puesto"
+				description="Su texto sale de options."
+				modelValue="client-12"
+				bind:options="labClients.slice(11, 12)"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Con un mínimo de letras"
+				placeholder="Busca un cliente"
+				bind:minLength="3"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Muy lento"
+				description="Tarda tres segundos."
+				placeholder="Busca un cliente"
+				bind:search="findSlowly"
+			/>
+			<UICombobox
+				label="Sin resultados"
+				placeholder="Busca un cliente"
+				bind:search="findNothing"
+			/>
+			<UICombobox
+				label="Que falla"
+				description="Falla una vez sí y otra no: prueba Reintentar."
+				placeholder="Busca un cliente"
+				bind:search="findBadly"
+			/>
+			<UICombobox
+				label="Deshabilitado"
+				disabled
+				modelValue="client-1"
+				bind:options="usual"
+				bind:search="findLabClients"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="buscando-en-un-formulario-un-modal-y-un-panel"
+		description="La búsqueda no envía el formulario, y la lista se abre encima de todo sin moverse."
+		title="Buscando, en un formulario, un modal y un panel"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="sale"
+			>
+				Nueva venta
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="sale-panel"
+			>
+				Abrir el panel
+			</UIButton>
+		</div>
+		<UIModal
+			id="sale"
+			title="Nueva venta"
+			submitLabel="Crear"
+			bind:form="saleModalForm"
+		>
+			<UICombobox
+				label="Cliente"
+				placeholder="Busca un cliente"
+				required
+				bind:field="saleModalForm.field('client')"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Equipo"
+				multiple
+				placeholder="Elige el equipo"
+				required
+				bind:field="saleModalForm.field('team')"
+				bind:search="findLabClients"
+			/>
+		</UIModal>
+		<UIDrawer
+			id="sale-panel"
+			title="Nueva venta"
+			submitLabel="Crear"
+			bind:form="salePanelForm"
+		>
+			<UICombobox
+				label="Cliente"
+				placeholder="Busca un cliente"
+				required
+				bind:field="salePanelForm.field('client')"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Equipo"
+				multiple
+				placeholder="Elige el equipo"
+				required
+				bind:field="salePanelForm.field('team')"
+				bind:search="findLabClients"
+			/>
+		</UIDrawer>
+		<UIForm
+			class="lab-form"
+			title="Nueva venta"
+			submitLabel="Crear"
+			bind:form="saleForm"
+			bind:headingLevel="3"
+		>
+			<UICombobox
+				label="Cliente"
+				placeholder="Busca un cliente"
+				required
+				bind:field="saleForm.field('client')"
+				bind:search="findLabClients"
+			/>
+			<UICombobox
+				label="Equipo"
+				multiple
+				placeholder="Elige el equipo"
+				required
+				bind:field="saleForm.field('team')"
+				bind:search="findLabClients"
+			/>
+		</UIForm>
+		<p role="status">{saleForm.submitted.value ? 'Venta creada.' : ''}</p>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UICombobox
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					modelValue="Chile"
+					bind:label="variant"
+					bind:options="countries"
+					bind:variant="variant"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

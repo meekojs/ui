@@ -1,0 +1,111 @@
+<script lang="ts">
+	import type { UINavGroup } from '@meekojs/ui/runtime'
+	// The links at the side, a bar that says where you are, and the page. Where the links do not fit, the bar opens them
+	// in a drawer: that is why it has the same name and links as the sidebar. The button that folds the sidebar is also in it.
+	defineLayout({ pages: ['demo/dashboard/**'] })
+
+	const { title } = defineProps<{
+		/** That of a page that is not in the menu, such as an order: it exports it in `layoutProps`. */
+		title?: string
+	}>()
+
+	const groups: UINavGroup[] = [
+		{
+			items: [
+				{ icon: 'lucide:layout-dashboard', label: 'Resumen', to: '/demo/dashboard' },
+				{ icon: 'lucide:shopping-cart', label: 'Punto de venta', to: '/demo/dashboard/pos' },
+				{ icon: 'lucide:package', label: 'Pedidos', to: '/demo/dashboard/orders' },
+				{ icon: 'lucide:users', label: 'Clientes', to: '/demo/dashboard/clients' },
+				{ icon: 'lucide:tag', label: 'Productos', to: '/demo/dashboard/products' },
+			],
+		},
+		{
+			items: [
+				{ icon: 'lucide:store', label: 'Tienda', to: '/demo/dashboard/settings' },
+				{ icon: 'lucide:user', label: 'Tu cuenta', to: '/demo/dashboard/account' },
+			],
+			title: 'Ajustes',
+		},
+	]
+
+	const route = useRoute()
+
+	/** That of this page, or the one it is under. All of them are under the first one, so the last one counts. */
+	const section = computed(() =>
+		groups
+			.flatMap(({ items }) => items)
+			.filter(({ to }) => route.isActive(to, { prefix: true }))
+			.at(-1),
+	)
+
+	const here = computed(() => [
+		{ label: 'Taller' },
+		...(section.value ? [{ href: href(section.value.to), label: section.value.label }] : []),
+		...(title ? [{ label: title }] : []),
+	])
+</script>
+
+<template>
+	<div class="dashboard">
+		<UISidebar
+			collapsible
+			home="/demo/dashboard"
+			title="Taller"
+			bind:bar="false"
+			bind:groups="groups"
+		>
+			<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+		</UISidebar>
+		<div class="dashboard-page">
+			<UINavbar
+				collapsible
+				compact
+				home="/demo/dashboard"
+				sidebar
+				title="Taller"
+				bind:items="groups"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="default"><UIBreadcrumb bind:items="here.value" /></snippet>
+				<snippet name="actions">
+					<UITheme />
+					<UIButton
+						aria-haspopup="menu"
+						border="none"
+						label="Tu cuenta"
+						popovertarget="account"
+						rounded
+						variant="ghost"
+					>
+						<UIAvatar
+							aria-hidden="true"
+							name="Ana Ruiz"
+							size="sm"
+						/>
+					</UIButton>
+					<UIMenu
+						id="account"
+						align="end"
+						label="Tu cuenta"
+					>
+						<UIMenuItem to="/demo/dashboard/account">Tu cuenta</UIMenuItem>
+						<UIMenuItem to="/demo/access">Cerrar sesión</UIMenuItem>
+					</UIMenu>
+				</snippet>
+			</UINavbar>
+			<MeekoOutlet />
+		</div>
+	</div>
+</template>
+
+<style scoped>
+	.dashboard {
+		display: flex;
+		align-items: start;
+	}
+
+	.dashboard-page {
+		flex: 1;
+		min-width: 0;
+	}
+</style>

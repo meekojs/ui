@@ -1,0 +1,126 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, useId } from '@meekojs/meeko'
+	import { useRoute } from '@meekojs/meeko/framework'
+
+	import type { UITableOfContentsItem } from '../types/ui'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { keepInSight } from '../utils/keepInSight'
+	// The parts of a page, with the one that is being read marked. UIPage has it with `toc`; on its own, it is for an article.
+	const { messages } = useUIMessages()
+
+	const props = defineProps<{
+		/** In the order of the page, each one with the `id` of its title or its section. */
+		items: readonly UITableOfContentsItem[]
+		label?: string
+	}>()
+
+	const root = useElementRef('root')
+
+	const labelId = useId()
+
+	const route = useRoute()
+
+	const current = signal<string | undefined>(undefined)
+
+	/** The first level that there is: what is under it goes further in. */
+	const top = computed(() => Math.min(...props.items.map(({ level = 2 }) => level)))
+
+	/**
+	 * The one that was asked for, and where the page was left. The last ones may be too short to reach the top: they are the
+	 * current one until the page moves from there.
+	 */
+	let chosen: undefined | { id: string; y?: number }
+
+	/** What it takes the page to go to it. */
+	const JUMP_TIME = 100
+
+	const choose = (id: string) => {
+		const choice: typeof chosen = { id }
+		chosen = choice
+		current.value = id
+		setTimeout(() => (choice.y = window.scrollY), JUMP_TIME)
+	}
+
+	const follow = () => {
+		if (chosen && (chosen.y ?? window.scrollY) === window.scrollY) return
+		chosen = undefined
+		const page = document.documentElement
+		const start = Number.parseFloat(getComputedStyle(page).scrollPaddingBlockStart) || 0
+		// Not at the very top: a title is read before it gets there. At the end of the page, whatever is left has been seen.
+		const isEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 1
+		const line = isEnd ? Infinity : start + window.innerHeight / 4
+		const passed = props.items.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < line)
+		current.value = (passed.at(-1) ?? props.items[0])?.id
+	}
+
+	onMounted(() => {
+		let frame = 0
+		let arrived: string | undefined
+		const scroll = () => {
+			cancelAnimationFrame(frame)
+			frame = requestAnimationFrame(follow)
+		}
+		window.addEventListener('scroll', scroll, { passive: true })
+		const stops = [
+			effect(() => {
+				const url = route.url.value
+				const has = (id: string | undefined) => props.items.some((item) => item.id === id)
+				const hash = decodeURIComponent(/#(.*)/.exec(url)?.[1] ?? '')
+				// Only once for each address: the parts can change later, and by then the page may be somewhere else.
+				if (url !== arrived && has(hash)) {
+					arrived = url
+					choose(hash)
+					return
+				}
+				if (!has(chosen?.id)) chosen = undefined
+				scroll()
+			}),
+			// A long list goes along with the page.
+			effect(() => {
+				const link = current.value === undefined ? undefined : root.value?.querySelector(`[href="#${CSS.escape(current.value)}"]`)
+				if (root.value && link) keepInSight(root.value, link)
+			}),
+		]
+		return () => {
+			cancelAnimationFrame(frame)
+			window.removeEventListener('scroll', scroll)
+			for (const stop of stops) stop()
+		}
+	})
+</script>
+
+<template>
+	<nav
+		ref:root
+		class="ui-toc"
+		bind:aria-labelledby="labelId"
+	>
+		<p
+			class="ui-toc-title"
+			bind:id="labelId"
+		>
+			{props.label ?? messages.tableOfContents.label}
+		</p>
+		<ul
+			class="ui-toc-list"
+			role="list"
+		>
+			<li
+				each:of="props.items"
+				each:as="item"
+				each:key="item.id"
+			>
+				<a
+					class="ui-toc-link"
+					bind:aria-current="item.id === current.value ? 'location' : undefined"
+					bind:data-nested="(item.level ?? 2) > top.value ? '' : undefined"
+					bind:href="`#${item.id}`"
+					on:click="() => choose(item.id)"
+				>
+					{item.label}
+				</a>
+			</li>
+		</ul>
+	</nav>
+</template>

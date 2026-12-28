@@ -1,0 +1,76 @@
+<script lang="ts">
+	import { computed, effect, untrack } from '@meekojs/meeko'
+
+	import type { UIToastEntry } from '../../types/ui'
+
+	import * as UIAlert from '../UIAlert.meeko'
+	// One of the notices of UIToast: how long it stays, and how it goes.
+
+	const props = defineProps<{
+		/** The time does not run while someone is reading it. */
+		paused: boolean
+		toast: UIToastEntry
+	}>()
+
+	const emit = defineEmits<{
+		/** With its button or its action, and not because its time ran out. */
+		close: []
+		expire: []
+		/** Once it is out of sight. */
+		left: []
+	}>()
+
+	const item = useElementRef('item')
+
+	const clock = untrack(() => props.toast.clock)
+
+	effect(() => {
+		if (props.paused || clock.remaining === Infinity) return
+		const startedAt = performance.now()
+		const timer = setTimeout(() => emit('expire'), clock.remaining)
+		return () => {
+			clearTimeout(timer)
+			clock.remaining -= performance.now() - startedAt
+		}
+	})
+
+	const leave = async () => {
+		// The mark is not in the page yet.
+		await Promise.resolve()
+		await Promise.allSettled(item.value?.getAnimations().map(({ finished }) => finished) ?? [])
+		emit('left')
+	}
+
+	effect(() => {
+		if (props.toast.isLeaving) void leave()
+	})
+
+	const act = () => {
+		emit('close')
+		props.toast.action?.run()
+	}
+
+	const action = computed(() => props.toast.action && { label: props.toast.action.label, run: act })
+</script>
+
+<template>
+	<div
+		ref:item
+		class="ui-toast"
+		bind:data-leaving="props.toast.isLeaving ? '' : undefined"
+		bind:data-moved="props.toast.isMoved ? '' : undefined"
+		bind:role="props.toast.status === 'danger' ? 'alert' : undefined"
+	>
+		<div class="ui-toast-room">
+			<UIAlert
+				class="ui-toast-card"
+				closable
+				bind:action="action.value"
+				bind:description="props.toast.description"
+				bind:status="props.toast.status"
+				bind:title="props.toast.title"
+				on:close="() => emit('close')"
+			/>
+		</div>
+	</div>
+</template>

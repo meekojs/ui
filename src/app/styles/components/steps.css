@@ -1,0 +1,144 @@
+/* Each step is a circle and its name, and a line that goes from one circle to the next. */
+@layer ui.components {
+	.ui-steps {
+		--_marker: 1.5rem;
+		/* The circle is in the middle of what is pressed. */
+		--_air: calc((var(--size-control) - var(--_marker)) / 2);
+
+		font-size: var(--text-md);
+		line-height: var(--_marker);
+	}
+
+	.ui-step {
+		--_line: var(--color-border-strong);
+
+		&[data-done] {
+			--_line: var(--color-primary-text, var(--color-text));
+		}
+
+		&:not(:last-child)::after {
+			background-color: var(--_line);
+			content: '';
+		}
+	}
+
+	.ui-step-head {
+		display: flex;
+		align-items: start;
+		border-radius: var(--radius-md);
+		padding-block: var(--_air);
+	}
+
+	.ui-step-marker {
+		--border-color: var(--_line);
+
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: var(--_radius);
+		width: var(--_marker);
+		height: var(--_marker);
+		color: var(--color-text-muted);
+		font-weight: 500;
+		font-size: 0.75rem;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+
+		:where(.ui-step[data-done] > *) > & {
+			color: var(--color-text);
+		}
+
+		&[data-status] {
+			--border-color: var(--_status);
+
+			color: var(--_status);
+		}
+	}
+
+	.ui-step-text {
+		flex: 1;
+		padding-inline-start: min(0.5rem, var(--_text, 0.5rem));
+		/* No word of it is cut. */
+		min-width: var(--_text, min-content);
+		max-width: var(--_text, none);
+		max-height: var(--_text, none);
+		overflow: hidden;
+		color: var(--color-text-muted);
+
+		:is(.ui-step[aria-current] > .ui-step-head, [data-pressable]:hover) > & {
+			color: var(--color-text);
+		}
+	}
+
+	.ui-step-label {
+		font-weight: 500;
+	}
+
+	.ui-step-description {
+		color: var(--color-text-muted);
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.ui-step-content {
+		padding-inline-start: calc(var(--_marker) + 0.5rem);
+		padding-block: 0.25rem var(--_air);
+	}
+
+	/* It measures itself, and not the screen: it is also in a card or in a dialog. */
+	.ui-steps[data-orientation='horizontal'] {
+		display: flex;
+		gap: 0.5rem;
+		container: steps / inline-size;
+
+		> .ui-step {
+			display: flex;
+			flex: 1 1 auto;
+			gap: 0.5rem;
+
+			&:last-child {
+				flex-grow: 0;
+			}
+
+			/* What is left between two names, the same for all. */
+			&:not(:last-child)::after {
+				flex: 1 0 1rem;
+				margin-block-start: calc(var(--size-control) / 2 - 0.5px);
+				height: 1px;
+			}
+		}
+	}
+
+	.ui-steps[data-orientation='vertical'] > .ui-step {
+		position: relative;
+
+		&:not(:last-child) {
+			padding-block-end: 0.75rem;
+
+			&::after {
+				position: absolute;
+				inset-block: calc(var(--_air) + var(--_marker) + 0.25rem) calc(0.25rem - var(--_air));
+				inset-inline-start: calc(var(--_marker) / 2 - 0.5px);
+				width: 1px;
+			}
+		}
+	}
+
+	/*
+	 * Without room for all the names, only that of the current one is seen. The others are still there for a screen reader,
+	 * and they are not hidden with `clip-path`: it would also cut what is pressed, which is over the circle.
+	 */
+	@container steps (width < 24rem) {
+		.ui-steps > .ui-step:not([aria-current]) {
+			flex-shrink: 0;
+			--_text: 1px;
+		}
+	}
+
+	@container steps (width < 36rem) {
+		.ui-steps:is([data-steps='4'], [data-steps='5']) > .ui-step:not([aria-current]) {
+			flex-shrink: 0;
+			--_text: 1px;
+		}
+	}
+}

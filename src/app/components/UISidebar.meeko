@@ -1,0 +1,130 @@
+<script lang="ts">
+	import type { StaticRouteId } from '@meekojs/meeko/framework'
+
+	import { computed, effect, onMounted, untrack } from '@meekojs/meeko'
+	import { useHead } from '@meekojs/meeko/framework'
+
+	import type { UINavGroup, UIVariant } from '../types/ui'
+
+	import { useSidebar } from '../composables/useSidebar'
+	import * as UIBrand from './internal/UIBrand.meeko'
+	import * as UISidebarToggle from './internal/UISidebarToggle.meeko'
+	import * as UICard from './UICard.meeko'
+	import * as UINavbar from './UINavbar.meeko'
+	import * as UINavList from './UINavList.meeko'
+	// The links of a site on the left of the page and, where there is no room, a UINavbar that opens them in a drawer.
+	const props = defineProps<{
+		/** Without it, a UINavbar with `sidebar` takes its place: it is the one with the links where there is no room. */
+		bar?: boolean
+		class?: string
+		/**
+		 * With a button that leaves only the icons, and remembers it: at its foot or, without its `bar`, in the UINavbar beside it, which also has
+		 * to be `collapsible`. Each link needs its `icon`, and the site its logo; the footer, something as narrow as a button. Only one in a page.
+		 */
+		collapsible?: boolean
+		/** Its lines say that the links go on under its header and its footer. */
+		divide?: boolean
+		groups: readonly UINavGroup[]
+		/** Where its name goes. */
+		home?: StaticRouteId
+		/** The name of the site: it goes to its home page. */
+		title: string
+		variant?: UIVariant
+	}>({ bar: true, collapsible: false, divide: true, home: '/', variant: 'page' })
+
+	const snippets = defineSnippets<{
+		footer?: []
+		/** The logo, before the name. */
+		icon?: []
+	}>()
+
+	const { isNarrow: isChosen, key } = useSidebar(untrack(() => props.home))
+
+	const isNarrow = computed(() => props.collapsible && isChosen.value)
+
+	const hasToggle = computed(() => props.collapsible && props.bar)
+
+	// The server does not know it. This runs before anything is painted, and sidebar.css goes by the attribute, so on loading
+	// there is no wide sidebar that then shrinks.
+	const script = `try{if(localStorage.getItem(${JSON.stringify(key)})==='true')document.documentElement.dataset.sidebar='icons'}catch{}`
+
+	useHead(() => ({ script: props.collapsible ? [{ children: script, key: 'sidebar' }] : [] }))
+
+	onMounted(() =>
+		effect(() => {
+			if (!isNarrow.value) return
+			document.documentElement.dataset.sidebar = 'icons'
+			return () => delete document.documentElement.dataset.sidebar
+		}),
+	)
+</script>
+
+<template>
+	<UICard
+		border="right"
+		scroll
+		bind:class="`ui-sidebar ${props.class ?? ''}`"
+		bind:data-collapsible="props.collapsible ? '' : undefined"
+		bind:divide="props.divide"
+		bind:variant="props.variant"
+	>
+		<snippet name="header">
+			<UIBrand
+				bind:home="props.home"
+				bind:title="props.title"
+			>
+				<snippet
+					if="snippets.icon"
+					name="icon"
+				>
+					<render snippet="snippets.icon" />
+				</snippet>
+			</UIBrand>
+		</snippet>
+		<snippet name="default">
+			<UINavList
+				bind:groups="props.groups"
+				bind:iconsOnly="isNarrow.value"
+				bind:label="props.title"
+			/>
+		</snippet>
+		<snippet
+			if="hasToggle.value || snippets.footer"
+			name="footer"
+		>
+			<UISidebarToggle
+				if="hasToggle.value"
+				data-tooltip-side="right"
+				bind:home="props.home"
+			/>
+			<render
+				if="snippets.footer"
+				snippet="snippets.footer"
+			/>
+		</snippet>
+	</UICard>
+
+	<UINavbar
+		if="props.bar"
+		class="ui-sidebar-bar"
+		compact
+		bind:divide="props.divide"
+		bind:home="props.home"
+		bind:items="props.groups"
+		bind:title="props.title"
+		bind:variant="props.variant"
+	>
+		<snippet
+			if="snippets.icon"
+			name="icon"
+		>
+			<render snippet="snippets.icon" />
+		</snippet>
+		<snippet
+			if="snippets.footer"
+			name="footer"
+		>
+			<render snippet="snippets.footer" />
+		</snippet>
+	</UINavbar>
+</template>

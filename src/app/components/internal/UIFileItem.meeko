@@ -1,0 +1,149 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal } from '@meekojs/meeko'
+
+	import type { UIFile, UIFileState } from '../../types/ui'
+
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import { fileExtension, formatBytes, splitFileName } from '../../utils/files'
+	import * as UIBadge from '../UIBadge.meeko'
+	import * as UIButton from '../UIButton.meeko'
+	import * as UIProgress from '../UIProgress.meeko'
+	import * as UIReorderGrip from '../UIReorderGrip.meeko'
+	import * as Icon from './Icon.meeko'
+	// One of UIFileList: what it is, and how it is on its way. All its states have two lines, so nothing moves.
+	const { fill, locale, messages } = useUIMessages()
+
+	const props = defineProps<{
+		/** How many there are. With more than one, it can be moved among them. */
+		count?: number
+		file: UIFile
+		/** What the first one is, in a list whose order can be changed. */
+		first?: string | undefined
+		/** Its place in a list whose order can be changed, from 0. */
+		place?: number | undefined
+		removable?: boolean | undefined
+		state?: UIFileState | undefined
+		/** On its own, and not in a row: it says its type where the others have an icon. */
+		tile?: boolean | undefined
+	}>()
+
+	const emit = defineEmits<{ move: [to: number]; remove: []; retry: [] }>()
+
+	// A tile already says its type, so its name can lose its end.
+	const name = computed(() => (props.tile ? [props.file.name, ''] : splitFileName(props.file.name)))
+
+	const isImage = computed(() => props.file.type?.startsWith('image/') ?? false)
+
+	const extension = computed(() => (props.tile ? fileExtension(props.file.name) : undefined))
+
+	const picture = signal<string | undefined>(undefined)
+
+	// The one that was just chosen is only in this page: it has an address while it is shown.
+	onMounted(() =>
+		effect(() => {
+			const { file } = props
+			if (!isImage.value) return
+			if (!(file instanceof File)) {
+				picture.value = file.url
+				return
+			}
+			const url = URL.createObjectURL(file)
+			picture.value = url
+			return () => {
+				picture.value = undefined
+				URL.revokeObjectURL(url)
+			}
+		}),
+	)
+
+	const isSending = computed(() => props.state?.progress !== undefined && !props.state.error && !props.state.isSent)
+
+	const details = computed(() => {
+		if (props.state?.error) return props.state.error
+		return [props.file.size === undefined ? undefined : formatBytes(props.file.size, locale), props.state?.isSent ? messages.fileInput.sent : undefined].filter(Boolean).join(' · ')
+	})
+</script>
+
+<template>
+	<div class="ui-item ui-file">
+		<UIReorderGrip
+			if="props.place !== undefined"
+			bind:count="props.count ?? 0"
+			bind:first="props.first"
+			bind:name="props.file.name"
+			bind:place="props.place"
+			on:move="(to) => emit('move', to)"
+		/>
+		<span
+			aria-hidden="true"
+			class="ui-item-picture"
+		>
+			<Icon
+				if="isImage.value"
+				name="lucide:image"
+			/>
+			<span
+				else-if="extension.value"
+				class="ui-file-extension"
+			>
+				{extension.value}
+			</span>
+			<Icon
+				else
+				name="lucide:file-text"
+			/>
+			<!-- Over the icon, which stays if the browser cannot show it. -->
+			<img
+				if="picture.value"
+				alt=""
+				decoding="async"
+				bind:src="picture.value"
+				on:error="() => (picture.value = undefined)"
+			/>
+		</span>
+		<div class="ui-item-text">
+			<component
+				is="props.file.url ? 'a' : 'p'"
+				class="ui-file-name"
+				bind:href="props.file.url"
+			>
+				<!-- Together, or there would be a space in the middle of the name. -->
+				<!-- prettier-ignore -->
+				<template><span data-truncate>{name.value[0]}</span><span>{name.value[1]}</span></template>
+			</component>
+			<UIProgress
+				if="isSending.value"
+				hideLabel
+				bind:label="fill(messages.fileInput.sending, { name: props.file.name })"
+				bind:value="props.state?.progress ?? undefined"
+			/>
+			<p
+				else
+				bind:class="['ui-field-message', props.state?.error && 'ui-field-error']"
+			>
+				{details.value}
+			</p>
+		</div>
+		<UIBadge if="props.first && props.place === 0">{props.first}</UIBadge>
+		<UIButton
+			if="props.state?.error"
+			border="none"
+			variant="ghost"
+			bind:size="props.tile ? 'sm' : 'md'"
+			bind:label="fill(messages.fileInput.retry, { name: props.file.name })"
+			on:click="() => emit('retry')"
+		>
+			<Icon name="lucide:rotate-cw" />
+		</UIButton>
+		<UIButton
+			if="props.removable"
+			border="none"
+			variant="ghost"
+			bind:size="props.tile ? 'sm' : 'md'"
+			bind:label="fill(messages.fileInput.remove, { name: props.file.name })"
+			on:click="() => emit('remove')"
+		>
+			<Icon name="lucide:x" />
+		</UIButton>
+	</div>
+</template>

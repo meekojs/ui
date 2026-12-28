@@ -1,0 +1,8 @@
+/* What an empty control says. It wins over the color of its variant. */
+@layer ui.utilities {
+	::placeholder,
+	[data-placeholder] {
+		opacity: 1;
+		color: var(--color-text-muted);
+	}
+}

@@ -1,0 +1,51 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { providePageSections } from '../composables/usePageSections'
+	import * as UITableOfContents from './UITableOfContents.meeko'
+	// What each page has of its own, beside its navbar and its sidebar. There is only one <main> in a document: it goes in
+	// the layout, or in each page.
+	const {
+		id = 'content',
+		as = 'main',
+		class: ownClass,
+		toc = false,
+		width = 'default',
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'main'>, 'class'> & {
+			/** `div` when it is shown inside of another page. */
+			as?: 'div' | 'main'
+			class?: string
+			/** Its sections with an `id`, at its side in a wide screen, with the one that is being read marked. */
+			toc?: boolean
+			/** `narrow` for what is read or filled in from top to bottom, and `full` for a wide table or a board. */
+			width?: 'default' | 'full' | 'narrow'
+		}
+	>()
+
+	const sections = providePageSections()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<component
+		is="as"
+		tabindex="-1"
+		bind:id="as === 'main' ? id : undefined"
+		bind:class="['ui-page', ownClass]"
+		bind:data-toc="toc ? '' : undefined"
+		bind:data-width="width"
+		bind="rest"
+	>
+		<render snippet="snippets.default" />
+		<!-- After them, so the server already knows which ones there are. One alone does not need it. -->
+		<div
+			if="toc && sections.value.length > 1"
+			class="ui-page-toc"
+		>
+			<UITableOfContents bind:items="sections.value" />
+		</div>
+	</component>
+</template>

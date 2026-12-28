@@ -1,0 +1,86 @@
+<script lang="ts">
+	import { computed, useId } from '@meekojs/meeko'
+
+	import type { WrittenFormat } from '../composables/useWrittenValue'
+	import type { __MeekoPropsOnly as UIPickerInputProps } from './internal/UIPickerInput.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { showTime } from '../utils/showTime'
+	import { isTime, listTimes, maskTime, parseTime } from '../utils/time'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIPickerInput from './internal/UIPickerInput.meeko'
+	import * as UISelectList from './internal/UISelectList.meeko'
+	// An hour, `09:30`, that is written in any way or chosen from a list.
+	const { fill, messages } = useUIMessages()
+
+	const {
+		label,
+		max,
+		min,
+		step = 30,
+		...rest
+	} = defineProps<
+		Omit<UIPickerInputProps, 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
+			/** `20:00`: the last one. */
+			max?: string
+			min?: string
+			/** The minutes between those of the list. Any other can still be written. */
+			step?: number
+		}
+	>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const value = useFieldValue(() => rest.field, model)
+
+	const options = computed(() => listTimes(step, min, max).map((time) => ({ label: time, value: time })))
+
+	const check = (time: string) => {
+		if (time === '') return
+		if (!isTime(time)) return fill(messages.timeInput.example, { example: '09:30' })
+		if (min !== undefined && time < min) return fill(messages.timeInput.min, { time: min })
+		if (max !== undefined && time > max) return fill(messages.timeInput.max, { time: max })
+		return
+	}
+
+	const id = useId()
+
+	const root = useElementRef('root')
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIPickerInput
+		ref:root
+		model="model"
+		bind:openLabel="messages.timeInput.open"
+		bind:check="check"
+		bind:format="(time) => time"
+		bind:label="label"
+		bind:mask="maskTime"
+		bind:panelLabel="fill(messages.dateInput.choose, { label })"
+		bind:parse="parseTime"
+		bind:placeholder="rest.placeholder ?? 'hh:mm'"
+		bind="rest"
+		on:opened="showTime"
+	>
+		<snippet name="icon"><Icon name="lucide:clock" /></snippet>
+		<snippet
+			name="panel"
+			params="panel"
+		>
+			<UISelectList
+				bind:id="`${id}-times`"
+				bind:label="label"
+				bind:options="options.value"
+				bind:value="value.value"
+				on:choose="(time) => {
+					panel.close()
+					value.value = time
+				}"
+			/>
+		</snippet>
+	</UIPickerInput>
+</template>

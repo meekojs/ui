@@ -1,0 +1,15 @@
+/* With the high contrast of the system the backgrounds go away: what is only a background, or is marked by one, needs its colors. */
+@layer ui.utilities {
+	@media (forced-colors: active) {
+		:where([data-variant]):is([aria-current='page'], [aria-current='true'], [aria-selected='true'], [data-selected], [aria-selected='true'] > .ui-calendar-day, label:has(> :checked), [data-active]) {
+			background-color: Highlight;
+			color: HighlightText;
+			forced-color-adjust: none;
+		}
+
+		:is(.ui-skeleton, .ui-badge::before) {
+			background-color: GrayText;
+			forced-color-adjust: none;
+		}
+	}
+}

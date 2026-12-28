@@ -1,0 +1,37 @@
+/* The color of how something is, chosen with `status`: of its icon, and as `--_status` for whatever else shows it. */
+@layer ui.utilities {
+	:where([data-status='danger']) {
+		--_status: var(--color-danger);
+	}
+
+	:where([data-status='info']) {
+		--_status: var(--color-info);
+	}
+
+	:where([data-status='neutral']) {
+		--_status: var(--color-text-muted);
+	}
+
+	:where([data-status='success']) {
+		--_status: var(--color-success);
+	}
+
+	:where([data-status='warning']) {
+		--_status: var(--color-warning);
+	}
+
+	:where([data-status] > svg) {
+		color: var(--_status);
+	}
+
+	/* A button says it with its text too. */
+	.ui-button[data-status] {
+		color: var(--_status);
+
+		&[data-variant='inverted'] {
+			--_background: var(--color-danger-fill);
+			--_over: var(--color-text);
+			--_status: #ffffff;
+		}
+	}
+}

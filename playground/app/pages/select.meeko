@@ -1,0 +1,429 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISelect' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const states = [
+		{ label: 'Sin empezar', value: 'todo' },
+		{ label: 'En curso', value: 'doing' },
+		{ disabled: true, label: 'En revisión', value: 'review' },
+		{ label: 'Terminado', value: 'done' },
+	] as const
+
+	const projects = Array.from({ length: 24 }, (_, index) => ({ label: `Proyecto ${index + 1}`, value: `${index + 1}` }))
+
+	const plans = [
+		{ label: 'Gratis', value: 'free' },
+		{ label: 'Equipo, con hasta veinte personas y todos los proyectos que quieras', value: 'team' },
+	]
+
+	const priorities = [
+		{ label: 'Alta', value: 'high' },
+		{ label: 'Media', value: 'medium' },
+		{ label: 'Baja', value: 'low' },
+	] as const
+
+	const state = signal<(typeof states)[number]['value']>('doing')
+
+	const days = [
+		{ label: 'Lunes', value: 'mon' },
+		{ label: 'Martes', value: 'tue' },
+		{ label: 'Miércoles', value: 'wed' },
+		{ label: 'Jueves', value: 'thu' },
+		{ label: 'Viernes', value: 'fri' },
+		{ label: 'Sábado', value: 'sat' },
+		{ disabled: true, label: 'Domingo', value: 'sun' },
+	] as const
+
+	/** Such as they come from a database. */
+	const teams = [
+		{ label: 'Diseño', value: 7 },
+		{ label: 'Tienda', value: 12 },
+		{ disabled: true, label: 'Archivo', value: 15 },
+		{ label: 'Almacén', value: 31 },
+	]
+
+	const team = signal<null | number>(12)
+
+	const teamIds = signal<readonly number[]>([7, 31])
+
+	const sent = signal('')
+
+	const numbered = useForm({
+		focusInvalid: true,
+		initial: { team: null, teams: [] },
+		schema: labSchema({
+			team: labNumber((chosen) => chosen === null && 'Elige un equipo.'),
+			teams: labNumbers((chosen) => chosen.length === 0 && 'Elige al menos uno.'),
+		}),
+		submit: (values) => {
+			sent.value = `Se ha enviado ${JSON.stringify(values)}.`
+		},
+	})
+
+	const open = signal<readonly (typeof days)[number]['value'][]>(['mon', 'wed'])
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { days: [], plan: '' },
+		schema: labSchema({
+			days: labList((chosen) => chosen.length < 2 && 'Elige al menos dos días.'),
+			plan: labText((plan) => !plan && 'Elige un plan.'),
+		}),
+		submit: () => undefined,
+	})
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UISelect
+				label="Estado"
+				description="Una opción no está disponible."
+				model="state"
+				bind:options="states"
+			/>
+			<UISelect
+				label="Proyecto"
+				description="La lista se desplaza; la página, no."
+				placeholder="Elige un proyecto"
+				required
+				bind:options="projects"
+			/>
+			<UISelect
+				label="Sin placeholder"
+				bind:options="projects"
+			/>
+			<UISelect
+				label="Con error"
+				error="Elige un proyecto."
+				placeholder="Elige un proyecto"
+				bind:options="projects"
+			/>
+			<UISelect
+				label="Deshabilitado"
+				disabled
+				modelValue="1"
+				bind:options="projects"
+			/>
+			<UISelect
+				label="Filtrar por estado"
+				hideLabel
+				placeholder="Estado"
+				bind:options="states"
+			>
+				<snippet name="icon"><UIIcon name="lucide:circle-dashed" /></snippet>
+			</UISelect>
+			<UISelect
+				label="Prioridad"
+				description="Cada opción lleva su icono, también en la caja."
+				modelValue="high"
+				bind:options="priorities"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIIcon
+						if="option.value === 'high'"
+						name="lucide:signal-high"
+					/>
+					<UIIcon
+						else-if="option.value === 'medium'"
+						name="lucide:signal-medium"
+					/>
+					<UIIcon
+						else
+						name="lucide:signal-low"
+					/>
+					{option.label}
+				</snippet>
+			</UISelect>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-se-puede-quitar"
+		description="Con clearable, para lo que no es obligatorio. También se quita con la tecla Suprimir."
+		title="Que se puede quitar"
+	>
+		<div class="lab-grid">
+			<UISelect
+				clearable
+				label="Prioridad"
+				modelValue="high"
+				placeholder="Sin prioridad"
+				bind:options="priorities"
+			/>
+			<UISelect
+				clearable
+				label="Plan"
+				modelValue="team"
+				placeholder="Cualquiera"
+				bind:options="plans"
+			/>
+			<UISelect
+				clearable
+				label="Días de reparto"
+				multiple
+				placeholder="Cualquier día"
+				bind:modelValue="['mon', 'wed', 'fri']"
+				bind:options="days"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="varias-opciones"
+		description="Con multiple. Al abrir, lo ya elegido va arriba. La lista sigue abierta mientras eliges, y la caja no crece: si no caben, recorta los nombres y dice cuántos son."
+		title="Varias opciones"
+	>
+		<div class="lab-grid">
+			<UISelect
+				label="Días de apertura"
+				multiple
+				placeholder="Elige los días"
+				model="open"
+				bind:description="`Se guarda como ${open.value.join(', ') || 'una lista vacía'}`"
+				bind:options="days"
+			/>
+			<UISelect
+				label="Sin elegir"
+				multiple
+				placeholder="Elige los días"
+				required
+				bind:options="days"
+			/>
+			<UISelect
+				label="Lista larga"
+				multiple
+				bind:modelValue="['3', '4', '12', '20']"
+				bind:options="projects"
+			/>
+			<UISelect
+				label="Con iconos"
+				multiple
+				bind:modelValue="['high']"
+				bind:options="priorities"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					<UIIcon bind:name="option.value === 'high' ? 'lucide:signal-high' : option.value === 'medium' ? 'lucide:signal-medium' : 'lucide:signal-low'" />
+					{option.label}
+				</snippet>
+			</UISelect>
+			<UISelect
+				error="Elige al menos dos días."
+				label="Con error"
+				multiple
+				bind:modelValue="['mon']"
+				bind:options="days"
+			/>
+			<UISelect
+				disabled
+				label="Deshabilitado"
+				multiple
+				bind:modelValue="['sat', 'sun']"
+				bind:options="days"
+			/>
+			<UISelect
+				description="El domingo no se puede cambiar: «Quitar todos» lo deja."
+				label="Con una fija"
+				multiple
+				bind:modelValue="['fri', 'sat', 'sun']"
+				bind:options="days"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-numeros"
+		description="Los id de una base de datos entran y salen como números, también en un formulario. Sin nada elegido el valor es null, como en UINumberInput. Vale igual en UICombobox, UIRadioGroup, UICheckboxGroup y UISegmentedControl."
+		title="Con números"
+	>
+		<div class="lab-grid">
+			<UISelect
+				clearable
+				label="Equipo"
+				placeholder="Ninguno"
+				model="team"
+				bind:description="`Se guarda como ${JSON.stringify(team.value)}`"
+				bind:options="teams"
+			/>
+			<UISelect
+				label="Equipos"
+				multiple
+				placeholder="Ninguno"
+				model="teamIds"
+				bind:description="`Se guarda como ${JSON.stringify(teamIds.value)}`"
+				bind:options="teams"
+			/>
+		</div>
+		<UIForm
+			class="lab-form"
+			title="En un formulario"
+			bind:form="numbered"
+		>
+			<UISelect
+				label="Equipo que lo lleva"
+				placeholder="Elige un equipo"
+				required
+				bind:field="numbered.field('team')"
+				bind:options="teams"
+			/>
+			<UISelect
+				label="Equipos que lo ven"
+				multiple
+				placeholder="Elige al menos uno"
+				required
+				bind:field="numbered.field('teams')"
+				bind:options="teams"
+			/>
+			<snippet name="footer">
+				<UIButton
+					type="submit"
+					variant="inverted"
+				>
+					Guardar
+				</UIButton>
+				<p role="status">{sent.value}</p>
+			</snippet>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			bind:form="form"
+		>
+			<UISelect
+				label="Plan"
+				description="Puedes cambiarlo cuando quieras."
+				placeholder="Elige un plan"
+				required
+				bind:field="form.field('plan')"
+				bind:options="plans"
+			/>
+			<UISelect
+				label="Días de reparto"
+				multiple
+				placeholder="Elige al menos dos"
+				required
+				bind:field="form.field('days')"
+				bind:options="days"
+			/>
+			<snippet name="footer">
+				<UIButton
+					type="submit"
+					variant="inverted"
+				>
+					Guardar
+				</UIButton>
+				<p role="status">{form.submitted.value ? 'Guardado.' : ''}</p>
+			</snippet>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="junto-a-otros-controles-en-un-popover-y-en-un-modal"
+		description="La lista se abre encima, y Escape cierra solo la lista."
+		title="Junto a otros controles, en un popover y en un modal"
+	>
+		<div class="lab-row">
+			<UISelect
+				label="Prioridad"
+				hideLabel
+				modelValue="medium"
+				bind:options="priorities"
+			/>
+			<UISelect
+				label="Días"
+				hideLabel
+				multiple
+				placeholder="Días"
+				bind:options="days"
+			/>
+			<UIButton popovertarget="filters">
+				<UIIcon name="lucide:list-filter" />
+				Filtros
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="move"
+			>
+				Mover…
+			</UIButton>
+		</div>
+		<UIPopover
+			id="filters"
+			title="Filtros"
+		>
+			<UISelect
+				label="Prioridad"
+				modelValue="high"
+				bind:options="priorities"
+			/>
+		</UIPopover>
+		<UIModal
+			id="move"
+			title="Mover a otro proyecto"
+		>
+			<UISelect
+				label="Proyecto"
+				modelValue="3"
+				bind:options="projects"
+			/>
+			<UISelect
+				label="Avisar los días"
+				multiple
+				bind:modelValue="['mon', 'tue', 'wed', 'thu', 'fri']"
+				bind:options="days"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="variantes-sobre-cada-superficie"
+		title="Variantes sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="variants"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UISelect
+					each:of="variants"
+					each:as="variant"
+					each:key="variant"
+					modelValue="1"
+					bind:label="variant"
+					bind:options="projects"
+					bind:variant="variant"
+				/>
+				<UISelect
+					label="Varias"
+					multiple
+					bind:modelValue="['1', '2']"
+					bind:options="projects"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

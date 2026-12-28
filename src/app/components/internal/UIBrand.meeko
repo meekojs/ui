@@ -1,0 +1,32 @@
+<script lang="ts">
+	import type { StaticRouteId } from '@meekojs/meeko/framework'
+	// The name of a site, which goes to its home page: in UINavbar, UISidebar and UIFooter.
+	const {
+		class: ownClass,
+		home = '/',
+		title,
+	} = defineProps<{
+		class?: string
+		/** Where it goes, when the site is only a part of another one, such as a dashboard. */
+		home?: StaticRouteId
+		title: string
+	}>()
+
+	const snippets = defineSnippets<{
+		/** The logo, before the name. */
+		icon?: []
+	}>()
+</script>
+
+<template>
+	<MeekoLink
+		bind:class="['ui-brand', ownClass]"
+		bind:to="home"
+	>
+		<render
+			if="snippets.icon"
+			snippet="snippets.icon"
+		/>
+		<span data-truncate>{title}</span>
+	</MeekoLink>
+</template>

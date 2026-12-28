@@ -1,0 +1,30 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Precios' }
+</script>
+
+<script lang="ts">
+	const prices = [
+		{ key: 'chair', label: 'Silla', value: 'desde Bs 900' },
+		{ key: 'table', label: 'Mesa', value: 'desde Bs 3.200' },
+		{ key: 'shelf', label: 'Estantería', value: 'desde Bs 1.800' },
+		{ key: 'fix', label: 'Reparación', value: 'desde Bs 250' },
+	]
+</script>
+
+<template>
+	<UIPage width="narrow">
+		<UIPageHeader
+			description="Con la madera, el acabado y el transporte dentro de la ciudad."
+			title="Precios"
+		/>
+		<UICard border="all">
+			<UIDescriptionList
+				divide
+				numeric
+				bind:items="prices"
+			/>
+		</UICard>
+	</UIPage>
+</template>

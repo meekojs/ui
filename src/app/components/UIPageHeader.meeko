@@ -1,0 +1,74 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import type { UIHeadingLevel } from '../types/ui'
+	// What a page is, and what can be done in it. With another level it is the title of one of its sections.
+	const {
+		class: ownClass,
+		description,
+		headingLevel = 1,
+		size,
+		title,
+		titleId,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'header'>, 'class' | 'title'> & {
+			class?: string
+			description?: string
+			headingLevel?: UIHeadingLevel
+			/** How big the title is, when it is not what its level says. */
+			size?: 'page' | 'section'
+			title: string
+			/** To name with it what it is the title of, with `aria-labelledby`. */
+			titleId?: string
+		}
+	>()
+
+	/** `breadcrumb` goes over the title, `mark` after its last word, `actions` at the end of its line, and `tabs` under it all: a UINavTabs. */
+	const snippets = defineSnippets<{ actions?: []; breadcrumb?: []; mark?: []; tabs?: [] }>()
+</script>
+
+<template>
+	<header
+		bind:class="['ui-page-header', ownClass]"
+		bind:data-size="size ?? (headingLevel === 1 ? 'page' : 'section')"
+		bind="rest"
+	>
+		<render
+			if="snippets.breadcrumb"
+			snippet="snippets.breadcrumb"
+		/>
+		<div class="ui-page-header-row">
+			<div class="ui-page-header-text">
+				<div class="ui-page-header-title">
+					<component
+						is="`h${headingLevel}` as const"
+						bind:id="titleId"
+					>
+						{title}
+					</component>
+					<render
+						if="snippets.mark"
+						snippet="snippets.mark"
+					/>
+				</div>
+				<p
+					if="description"
+					class="ui-page-header-description"
+				>
+					{description}
+				</p>
+			</div>
+			<div
+				if="snippets.actions"
+				class="ui-page-header-actions"
+			>
+				<render snippet="snippets.actions" />
+			</div>
+		</div>
+		<render
+			if="snippets.tabs"
+			snippet="snippets.tabs"
+		/>
+	</header>
+</template>

@@ -1,0 +1,356 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UITabs' }
+</script>
+
+<script lang="ts">
+	import type { UIOption, UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const parts = [
+		{ label: 'Resumen', value: 'overview' },
+		{ label: 'Actividad', value: 'activity' },
+		{ label: 'Miembros', value: 'members' },
+	] satisfies UIOption<Part>[]
+
+	type Part = 'activity' | 'members' | 'overview'
+
+	const texts: Record<Part, string> = {
+		activity: 'Ana cerró tres tareas esta mañana y Luis abrió una nueva.',
+		members: 'Seis personas trabajan en este proyecto.',
+		overview: 'El rediseño de la tienda, que sale en marzo. Va por la mitad.',
+	}
+
+	const partsWithDisabled = [
+		{ label: 'Resumen', value: 'overview' },
+		{ disabled: true, label: 'Facturas', value: 'invoices' },
+		{ label: 'Miembros', value: 'members' },
+	] as const
+
+	const manyParts = [
+		'Resumen',
+		'Actividad',
+		'Miembros',
+		'Archivos',
+		'Integraciones',
+		'Notificaciones',
+		'Permisos',
+		'Facturación',
+		'Copias de seguridad',
+	].map((label) => ({ label, value: label }))
+
+	const inbox = [
+		{ label: 'Recibidos', value: 'received' },
+		{ label: 'Destacados', value: 'starred' },
+		{ label: 'Archivados', value: 'archived' },
+	] as const
+
+	const counts = { archived: 0, received: 12, starred: 3 }
+
+	const part = signal<Part>('overview')
+
+	const settings = [
+		{ label: 'Perfil', value: 'profile' },
+		{ label: 'Avisos', value: 'alerts' },
+	] as const
+
+	const wait = () => new Promise((resolve) => setTimeout(resolve, 1500))
+
+	const profileForm = useForm({
+		focusInvalid: true,
+		initial: { bio: '', name: '' },
+		schema: labSchema({ bio: labText(() => false), name: labText((name) => !name.trim() && 'Escribe tu nombre.') }),
+		submit: wait,
+	})
+</script>
+
+<template>
+	<UISection
+		id="basicas"
+		description="Partes de lo mismo, de las que se ve una. Con el teclado, Tab entra en las pestañas y las flechas pasan de una a otra."
+		title="Básicas"
+	>
+		<UITabs
+			label="Proyecto"
+			bind:options="parts"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>{texts[option.value]}</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="con-una-deshabilitada"
+		description="No se puede elegir, y las flechas la saltan. Esta empieza en la última."
+		title="Con una deshabilitada"
+	>
+		<UITabs
+			label="Proyecto con facturas"
+			modelValue="members"
+			bind:options="partsWithDisabled"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>Contenido de {option.label}.</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="muchas"
+		description="Las que no caben bajan a la línea siguiente, así están siempre todas a la vista."
+		title="Muchas"
+	>
+		<UITabs
+			label="Ajustes del proyecto"
+			bind:options="manyParts"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>Contenido de {option.label}.</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="con-icono-y-contador"
+		description="Cada pestaña puede mostrar lo que quieras junto a su texto."
+		title="Con icono y contador"
+	>
+		<UITabs
+			label="Bandeja"
+			bind:options="inbox"
+		>
+			<snippet
+				name="tab"
+				params="option"
+			>
+				<UIIcon bind:name="option.value === 'received' ? 'lucide:inbox' : option.value === 'starred' ? 'lucide:star' : 'lucide:archive'" />
+				{option.label}
+				<UIBadge if="counts[option.value]">{counts[option.value]}</UIBadge>
+			</snippet>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p if="counts[option.value]">{counts[option.value]} mensajes.</p>
+				<p else>No hay mensajes archivados.</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="elegida-desde-fuera"
+		description="Con model, otra parte de la página sabe cuál es y puede cambiarla."
+		title="Elegida desde fuera"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => (part.value = 'members')">Ver los miembros</UIButton>
+			<p>Elegida: {parts.find(({ value }) => value === part.value)?.label}</p>
+		</div>
+		<UITabs
+			label="Proyecto elegido desde fuera"
+			model="part"
+			bind:options="parts"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>{texts[option.value]}</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="en-cada-fondo"
+		description="Toman los colores de la tarjeta en la que están."
+		title="En cada fondo"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UITabs
+					bind:label="surface.title"
+					bind:options="partsWithDisabled"
+				>
+					<snippet
+						name="panel"
+						params="option"
+					>
+						<p>Contenido de {option.label}.</p>
+					</snippet>
+				</UITabs>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-un-formulario"
+		description="Lo que escribes sigue ahí al volver. El formulario entero va en una pestaña: repartido, un error podría quedar en la que no se ve."
+		title="Con un formulario"
+	>
+		<UITabs
+			class="lab-form"
+			label="Tu cuenta"
+			bind:options="settings"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<UIForm
+					if="option.value === 'profile'"
+					title="Perfil"
+					submitLabel="Guardar"
+					bind:form="profileForm"
+					bind:headingLevel="3"
+				>
+					<UIInput
+						label="Nombre"
+						required
+						bind:field="profileForm.field('name')"
+					/>
+					<UITextarea
+						label="Sobre ti"
+						bind:field="profileForm.field('bio')"
+					/>
+				</UIForm>
+				<UICard
+					else
+					border="all"
+					title="Avisos"
+					bind:headingLevel="3"
+				>
+					<UICheckbox
+						label="Cuando me mencionan"
+						type="switch"
+						bind:modelValue="true"
+					/>
+					<UICheckbox
+						label="Cuando me asignan una tarea"
+						type="switch"
+					/>
+				</UICard>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="unas-dentro-de-otras"
+		description="Cada grupo tiene su teclado. Úsalo poco: con dos niveles es fácil perderse."
+		title="Unas dentro de otras"
+	>
+		<UITabs
+			label="Cuenta"
+			bind:options="settings"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<UITabs
+					bind:label="option.label"
+					bind:options="parts"
+				>
+					<snippet
+						name="panel"
+						params="inner"
+					>
+						<p>{option.label}: {texts[inner.value]}</p>
+					</snippet>
+				</UITabs>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-un-modal-y-un-panel-lateral"
+		description="Tab sale de las pestañas hacia su contenido, y Escape cierra lo que las contiene."
+		title="En un popover, un modal y un panel lateral"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="project-popover">Popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="project-modal"
+			>
+				Modal
+			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="project-drawer"
+			>
+				Panel lateral
+			</UIButton>
+		</div>
+		<UIPopover id="project-popover">
+			<snippet name="default">
+				<UITabs
+					label="Tu cuenta en un popover"
+					bind:options="settings"
+				>
+					<snippet
+						name="panel"
+						params="option"
+					>
+						<p>Contenido de {option.label}.</p>
+					</snippet>
+				</UITabs>
+			</snippet>
+		</UIPopover>
+		<UIModal
+			id="project-modal"
+			title="Rediseño de la tienda"
+		>
+			<UITabs
+				label="Proyecto en un modal"
+				bind:options="parts"
+			>
+				<snippet
+					name="panel"
+					params="option"
+				>
+					<p>{texts[option.value]}</p>
+				</snippet>
+			</UITabs>
+		</UIModal>
+		<UIDrawer
+			id="project-drawer"
+			title="Rediseño de la tienda"
+		>
+			<UITabs
+				label="Proyecto en un panel lateral"
+				bind:options="parts"
+			>
+				<snippet
+					name="panel"
+					params="option"
+				>
+					<p>{texts[option.value]}</p>
+				</snippet>
+			</UITabs>
+		</UIDrawer>
+	</UISection>
+</template>
