@@ -87,7 +87,7 @@
 	<UIPage
 		class="whatsapp"
 		data-brand
-		width="full"
+		fill
 	>
 		<UISplitView
 			height="100%"
@@ -100,7 +100,7 @@
 		>
 			<snippet name="start">
 				<UICard
-					class="ui-card-rows"
+					flush
 					divide
 					scroll
 					style="height: 100%; --card-radius: 0; --card-padding: 0.75rem"
@@ -223,14 +223,10 @@
 </template>
 
 <style scoped>
-	/* As tall as what the bar leaves: only the list and the messages scroll. The brand is that of WhatsApp. */
+	/* The brand is that of WhatsApp. */
 	:global(.whatsapp) {
 		--color-primary: #25d366;
 		--quote-accent: light-dark(#006d5a, #06cf9c);
-
-		display: block;
-		padding: 0 var(--inset-right) var(--inset-bottom) 0;
-		height: calc(100dvh - var(--size-bar) - var(--inset-top));
 	}
 
 	.filters {

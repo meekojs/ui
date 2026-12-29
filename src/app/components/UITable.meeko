@@ -50,7 +50,7 @@
 		total,
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'as' | 'locked' | 'scroll'> & {
+		Omit<UICardProps, 'as' | 'flush' | 'locked' | 'scroll'> & {
 			/** They are also asked for on coming to the last row, without pressing. */
 			autoMore?: boolean
 			/** What each column shows, and how. */
@@ -269,7 +269,8 @@
 <template>
 	<UICard
 		divide
-		bind:class="['ui-table-card ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		flush
+		bind:class="['ui-table-card', ownClass].filter(Boolean).join(' ')"
 		bind:aria-busy="loading && !isWaiting.value ? 'true' : undefined"
 		bind:border="border"
 		bind:title="title"

@@ -38,7 +38,7 @@
 		total,
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'as' | 'divide' | 'locked' | 'scroll'> & {
+		Omit<UICardProps, 'as' | 'divide' | 'flush' | 'locked' | 'scroll'> & {
 			/** They are also asked for on coming to the last row, without pressing. */
 			autoMore?: boolean
 			/** What it says without rows. With something to do about it, use the `empty` snippet. */
@@ -113,7 +113,8 @@
 <template>
 	<UICard
 		divide
-		bind:class="['ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		flush
+		bind:class="ownClass"
 		bind:aria-busy="loading && !isWaiting.value ? 'true' : undefined"
 		bind:border="border"
 		bind:title="title"

@@ -13,6 +13,7 @@
 		id = 'content',
 		as = 'main',
 		class: ownClass,
+		fill = false,
 		toc = false,
 		width = 'default',
 		...rest
@@ -21,6 +22,11 @@
 			/** `div` when it is shown inside of another page. */
 			as?: 'div' | 'main'
 			class?: string
+			/**
+			 * As tall and as wide as the screen under the bar, without margins: for a UISplitView, a map or a conversation, which
+			 * scroll by themselves. In a layout with something else above, its height goes in `--page-height`.
+			 */
+			fill?: boolean
 			/**
 			 * Its sections with an `id`, at its side in a wide screen, with the one that is being read marked. When its titles are not those
 			 * of a UISection, such as in an article written in Markdown, the list of them.
@@ -44,6 +50,7 @@
 		tabindex="-1"
 		bind:id="as === 'main' ? id : undefined"
 		bind:class="['ui-page', ownClass]"
+		bind:data-fill="fill ? '' : undefined"
 		bind:data-toc="toc ? '' : undefined"
 		bind:data-width="width"
 		bind="rest"

@@ -24,7 +24,7 @@
 		variant = 'default',
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'action' | 'as' | 'class' | 'description' | 'descriptionId' | 'divide' | 'headingLevel' | 'locked' | 'scroll' | 'title' | 'titleId'> & {
+		Omit<UICardProps, 'action' | 'as' | 'class' | 'description' | 'descriptionId' | 'divide' | 'headingLevel' | 'flush' | 'locked' | 'scroll' | 'title' | 'titleId'> & {
 			/** A short one goes beside a title that is alone. For other buttons, or more than one, the `actions` snippet. */
 			action?: UIAction | undefined
 			class?: string

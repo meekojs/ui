@@ -27,5 +27,41 @@
 		&[data-width='full'] {
 			max-width: none;
 		}
+
+		/* After the widths: it wins over them. */
+		&[data-fill] {
+			--_bar: 0px;
+
+			display: flex;
+			flex-direction: column;
+			gap: 0;
+			padding: 0 var(--inset-right) var(--inset-bottom) var(--inset-left);
+			max-width: none;
+			height: var(--page-height, calc(100dvh - var(--_bar)));
+
+			/* The sidebar already leaves the room of the notch. */
+			.ui-sidebar ~ :is(&, * > &) {
+				@media (width >= 48rem) {
+					padding-left: 0;
+				}
+			}
+
+			/* The last one takes what the others leave. */
+			> :last-child {
+				flex: 1;
+				min-height: 0;
+			}
+		}
+	}
+
+	:root:has(.ui-navbar) .ui-page[data-fill] {
+		--_bar: calc(var(--size-bar) + var(--inset-top));
+	}
+
+	/* The bar of a sidebar is only there without it. */
+	:root:not(:has(.ui-navbar:not(.ui-sidebar-bar))) .ui-page[data-fill] {
+		@media (width >= 48rem) {
+			--_bar: 0px;
+		}
 	}
 }

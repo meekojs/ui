@@ -12,6 +12,7 @@
 		divide,
 		headingLevel = 2,
 		locked = false,
+		flush = false,
 		scroll,
 		title,
 		titleId,
@@ -29,6 +30,8 @@
 			headingLevel?: UIHeadingLevel
 			/** Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves. */
 			locked?: boolean
+			/** For what goes from side to side and has its own space, such as a list or a UISplitView. With `scroll`, a UIMessageList inside is the only one that scrolls. */
+			flush?: boolean
 			/** What does not fit scrolls inside, with its title and its actions in sight. */
 			scroll?: boolean
 			title?: string
@@ -45,7 +48,7 @@
 <template>
 	<component
 		is="as"
-		bind:class="['ui-card', ownClass]"
+		bind:class="['ui-card', flush && 'ui-card-rows', ownClass]"
 		bind:data-border="border"
 		bind:data-divide="divide ? 'y' : undefined"
 		bind:data-scroll="scroll ? '' : undefined"

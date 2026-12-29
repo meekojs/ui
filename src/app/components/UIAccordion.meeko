@@ -12,7 +12,7 @@
 		multiple = false,
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'as' | 'divide' | 'locked' | 'scroll'> & {
+		Omit<UICardProps, 'as' | 'divide' | 'flush' | 'locked' | 'scroll'> & {
 			/** Several can be open at once. Without it, opening one closes the other. */
 			multiple?: boolean
 		}
@@ -28,8 +28,9 @@
 <template>
 	<UICard
 		divide
+		flush
 		bind:border="border"
-		bind:class="['ui-accordion-card ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		bind:class="['ui-accordion-card', ownClass].filter(Boolean).join(' ')"
 		bind="rest"
 	>
 		<snippet name="default">
