@@ -1,5 +1,12 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UINumberInput` no deja enviar un número que no entiende.** Con `50,009,99` escrito, el valor es `null`, como si estuviera vacío, y el formulario salía igual. Ahora no sale y el foco va al campo, con `useForm` y sin él. Si el campo está oculto o el botón lleva `formnovalidate`, no lo frena ([meekojs/meeko#1177](https://github.com/meekojs/meeko/issues/1177)).
+- **Lo que no se entiende no sigue escrito la próxima vez:** se borra con el `reset` del formulario y al cerrarse el diálogo donde está. Antes lo veía, con su error, quien lo abría después.
+- **`UIModal` y `UIDrawer` ya no frenan la salida que pide su propio envío.** Al ir a otra página después de guardar, o al acceso sin sesión, el navegador preguntaba si salir, y quien se quedaba podía guardar dos veces. Mientras guardan solo pregunta a quien cierra la pestaña o recarga, y volver atrás ya no pregunta ([meekojs/meeko#1179](https://github.com/meekojs/meeko/issues/1179)).
+- **Un `data-stretched` solo se estira dentro de lo que se pulsa entero.** El de una tarjeta que no se puede pulsar tapaba todo lo de alrededor.
+
 ## 5.1.2 — 2026-12-28
 
 - **Un `UIButton` con texto y `aria-label` conserva su relleno.** Desde la 5.1.1 se dibujaba como si fuera solo un icono, con el texto pegado a los bordes.

@@ -9,6 +9,7 @@
 	import { useModalDialog } from '../../composables/useModal'
 	import { useTouchLock } from '../../composables/useTouchLock'
 	import { useUIMessages } from '../../composables/useUIMessages'
+	import { useUnloadGuard } from '../../composables/useUnloadGuard'
 	import { withViewTransition } from '../../utils/withViewTransition'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UICard from '../UICard.meeko'
@@ -93,7 +94,10 @@
 
 	const isKept = computed(() => Boolean(isBusy.value || form?.dirty.value))
 
-	useLeaveGuard(() => open.value && isKept.value)
+	// Not while it saves: what goes to another page is then the app, with what it has just saved.
+	useLeaveGuard(() => open.value && !isBusy.value && isKept.value)
+
+	useUnloadGuard(() => open.value && isBusy.value)
 
 	// What was written is not thrown away without asking. While it is being saved it waits: the server would go on with it,
 	// and there would be nobody to say how it ended.

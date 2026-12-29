@@ -53,5 +53,11 @@ export const useWrittenValue = <T>(value: Signal<T>, { check, format, mask = (te
 		else wasWrong.value = true
 	}
 
-	return { finish, problem, text }
+	/** What was written no longer counts, although the value is the same: it was already empty when it was emptied. */
+	const forget = () => {
+		draft.value = undefined
+		wasWrong.value = false
+	}
+
+	return { finish, forget, problem, refused, text }
 }
