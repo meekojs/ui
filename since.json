@@ -1,5 +1,5 @@
 {
-	"version": "5.1.2",
+	"version": "5.1.3",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],

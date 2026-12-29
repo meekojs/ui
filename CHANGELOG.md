@@ -1,6 +1,6 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.1.3 — 2026-12-29
 
 - **`UINumberInput` no deja enviar un número que no entiende.** Con `50,009,99` escrito, el valor es `null`, como si estuviera vacío, y el formulario salía igual. Ahora no sale y el foco va al campo, con `useForm` y sin él. Si el campo está oculto o el botón lleva `formnovalidate`, no lo frena ([meekojs/meeko#1177](https://github.com/meekojs/meeko/issues/1177)).
 - **Lo que no se entiende no sigue escrito la próxima vez:** se borra con el `reset` del formulario y al cerrarse el diálogo donde está. Antes lo veía, con su error, quien lo abría después.
