@@ -300,3 +300,12 @@ describe('what has nothing', () => {
 		assert.ok(outside <= 0, `${outside}px outside`)
 	})
 })
+
+test('a button with a text can have a longer name', async () => {
+	const context = await browser.newContext()
+	const { page, problems } = await open(context, '/button')
+
+	assert.equal((await page.getByRole('link', { exact: true, name: 'Ver los ejemplos de UICard' }).innerText()).trim(), 'Ver')
+	assert.deepEqual(problems, [])
+	await context.close()
+})

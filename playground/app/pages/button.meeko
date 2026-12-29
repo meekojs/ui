@@ -228,6 +228,12 @@
 				<UIIcon name="lucide:arrow-right" />
 			</UIButton>
 			<UIButton
+				aria-label="Ver los ejemplos de UICard"
+				bind:href="href('/card')"
+			>
+				Ver
+			</UIButton>
+			<UIButton
 				disabled
 				bind:href="href('/card')"
 			>

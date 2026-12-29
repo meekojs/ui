@@ -25,6 +25,21 @@ test('the current link is that of the page, or the closest one that it is under'
 	assert.equal(current(['/', '/blog'], '/blog/first'), '/blog')
 })
 
+test('with a filter in the address, the current link is the one that has it, in any order', () => {
+	const links = ['/orders', '/orders?state=new', '/orders?state=new&sort=date']
+	const cases: [path: string, current: string][] = [
+		['/orders', '/orders'],
+		['/orders?page=2', '/orders'],
+		['/orders?state=new', '/orders?state=new'],
+		['/orders?sort=date&state=new', '/orders?state=new&sort=date'],
+	]
+
+	for (const [path, expected] of cases) {
+		assert.equal(current(links, path), expected, path)
+		assert.equal(current(links.toReversed(), path), expected, `${path}, the other way round`)
+	}
+})
+
 test('an address says if it is the page, one over it, or another', () => {
 	const cases: [address: string, path: string, mark: string | undefined][] = [
 		['/blog', '/blog/?page=2#comments', 'page'],

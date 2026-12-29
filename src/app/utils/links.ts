@@ -14,8 +14,14 @@ export const markOfAddress = (address: string, url: string) => {
 /** What tells a link from the others. */
 export const keyOfLink = (link: UILinkItem) => link.to ?? link.href
 
-/** The one of this page or, without one, the closest one that it is under: that of the orders, in an order. */
-export const closestLink = (links: readonly UILinkItem[], isHere: (link: UILinkItem) => unknown) => links.filter(isHere).sort((first, second) => pathOf(keyOfLink(second)).length - pathOf(keyOfLink(first)).length)[0]
+/** The longest path first and, for the same page, the one with more of its search. */
+const byDetail = (first: string, second: string) => pathOf(second).length - pathOf(first).length || searchOf(second).size - searchOf(first).size
+
+/**
+ * The one of this page or, without one, the closest one that it is under: that of the orders, in an order. With a filter
+ * in the address, the one that has it and not that of all of them.
+ */
+export const closestLink = (links: readonly UILinkItem[], isHere: (link: UILinkItem) => unknown) => links.filter(isHere).sort((first, second) => byDetail(keyOfLink(first), keyOfLink(second)))[0]
 
 /** Goes to an address as if its link was pressed: a page of the app opens without loading everything again. */
 export const openAddress = (address: string) => {

@@ -23,7 +23,7 @@
 		variant = 'default',
 		...rest
 	} = defineProps<
-		Omit<ElementAttributes<'button'>, 'aria-label' | 'class' | 'disabled'> &
+		Omit<ElementAttributes<'button'>, 'class' | 'disabled'> &
 			Pick<ElementAttributes<'a'>, 'download' | 'hreflang' | 'rel' | 'target'> & {
 				border?: UIDataBorder
 				class?: string
@@ -77,7 +77,7 @@
 		bind:aria-busy="loading ? 'true' : undefined"
 		bind:aria-disabled="loading || unavailable || (isLink.value && disabled) ? 'true' : undefined"
 		bind:aria-description="tooltip"
-		bind:aria-label="label"
+		bind:aria-label="label ?? rest['aria-label']"
 		bind:data-border="border"
 		bind:data-rounded="rounded ? '' : undefined"
 		bind:data-size="size"
