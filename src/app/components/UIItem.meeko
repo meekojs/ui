@@ -42,7 +42,7 @@
 		description?: []
 		/** At the start: a UIAvatar, a UIIcon or an <img>. */
 		media?: []
-		/** Beside the title, such as a date or how it is. */
+		/** After the text, in the middle of the row, such as a date or how it is. Under it when it does not fit. */
 		meta?: []
 		/** In place of `title`, when it is more than a text. */
 		title?: []
@@ -67,8 +67,8 @@
 				<render snippet="snippets.media" />
 			</div>
 		</div>
-		<div class="ui-item-text">
-			<div class="ui-item-head">
+		<div class="ui-item-main">
+			<div class="ui-item-text">
 				<component
 					is="headingLevel ? (`h${headingLevel}` as const) : 'p'"
 					class="ui-item-title"
@@ -90,27 +90,27 @@
 					</component>
 				</component>
 				<div
-					if="snippets.meta"
-					class="ui-item-meta"
+					if="snippets.description || description"
+					class="ui-item-description"
 				>
-					<render snippet="snippets.meta" />
+					<render
+						if="snippets.description"
+						snippet="snippets.description"
+					/>
+					<template else>{description}</template>
+				</div>
+				<div
+					if="snippets.default"
+					class="ui-item-content"
+				>
+					<render snippet="snippets.default" />
 				</div>
 			</div>
 			<div
-				if="snippets.description || description"
-				class="ui-item-description"
+				if="snippets.meta"
+				class="ui-item-meta"
 			>
-				<render
-					if="snippets.description"
-					snippet="snippets.description"
-				/>
-				<template else>{description}</template>
-			</div>
-			<div
-				if="snippets.default"
-				class="ui-item-content"
-			>
-				<render snippet="snippets.default" />
+				<render snippet="snippets.meta" />
 			</div>
 		</div>
 		<div
