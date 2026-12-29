@@ -1,5 +1,10 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UITabs` y `UINavTabs` con una línea abajo,** con `border="bottom"`, para las partes principales de una página. La línea va recta bajo el texto de la elegida y se desliza a la siguiente, y el primer texto empieza donde el contenido. Las que no caben se desplazan en lugar de bajar, y la elegida queda siempre a la vista. Sin `border` siguen igual ([meekojs/meeko#1188](https://github.com/meekojs/meeko/issues/1188)).
+- **La barra lateral con solo sus iconos ya no enseña la barra de desplazamiento en Firefox,** que les quitaba sitio.
+
 ## 5.1.3 — 2026-12-29
 
 - **`UINumberInput` no deja enviar un número que no entiende.** Con `50,009,99` escrito, el valor es `null`, como si estuviera vacío, y el formulario salía igual. Ahora no sale y el foco va al campo, con `useForm` y sin él. Si el campo está oculto o el botón lleva `formnovalidate`, no lo frena ([meekojs/meeko#1177](https://github.com/meekojs/meeko/issues/1177)).

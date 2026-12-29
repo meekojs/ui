@@ -24,6 +24,8 @@
 
 Una card dentro de otra toma el fondo de la página, para que se distingan. Lo hace el CSS: no hay que pedirlo.
 
+La elegida de varias lleva un fondo, que se desliza de una a otra (`data-marker`). En las pestañas que son las partes principales de una página o de una card, `border="bottom"` lo cambia por una línea: recta, sin radio, a lo largo del texto. El fondo queda para los grupos pequeños y para unas pestañas dentro de otras.
+
 ## Color
 
 | Variable                                                               | Uso                                                                  |

@@ -275,7 +275,8 @@
 			"5.0.0": ["on:navigate"]
 		} },
 		"UINavTabs": { "since": "5.0.0", "props": {
-			"5.0.0": ["items","label"]
+			"5.0.0": ["items","label"],
+			"unreleased": ["border"]
 		}, "members": {
 			"5.0.0": ["snippet:tab"]
 		} },
@@ -431,7 +432,8 @@
 		} },
 		"UITabs": { "since": "1.8.0", "props": {
 			"1.8.0": ["label"],
-			"5.0.0": ["options"]
+			"5.0.0": ["options"],
+			"unreleased": ["border"]
 		}, "members": {
 			"1.8.0": ["model","snippet:panel","snippet:tab"]
 		} },

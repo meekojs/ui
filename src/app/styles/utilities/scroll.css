@@ -15,14 +15,6 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-		/* Firefox has no other way. Where there is, these would turn it off. */
-		@supports not selector(::-webkit-scrollbar) {
-			* {
-				scrollbar-color: var(--color-scrollbar) transparent;
-				scrollbar-width: thin;
-			}
-		}
-
 		::-webkit-scrollbar {
 			width: 10px;
 			height: 10px;
@@ -48,6 +40,18 @@
 
 			&:active {
 				background-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+			}
+		}
+	}
+}
+
+/* Firefox has no other way. Where there is, these would turn it off. Under the pieces, so that one can hide its own. */
+@layer ui.base {
+	@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+		@supports not selector(::-webkit-scrollbar) {
+			* {
+				scrollbar-color: var(--color-scrollbar) transparent;
+				scrollbar-width: thin;
 			}
 		}
 	}
