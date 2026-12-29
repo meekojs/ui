@@ -93,6 +93,7 @@
 
 @import './utilities/border.css';
 @import './utilities/divide.css';
+@import './utilities/fade.css';
 @import './utilities/fold.css';
 @import './utilities/forced.css';
 @import './utilities/invalid.css';
