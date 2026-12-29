@@ -28,6 +28,15 @@
 		}
 	}
 
+	/* Down to the keyboard, which is what covers the bar of the bottom. */
+	.ui-drawer.ui-dialog[data-keyboard] {
+		height: var(--_visible-height);
+
+		> .ui-drawer-card {
+			padding-bottom: 0;
+		}
+	}
+
 	.ui-drawer-card {
 		--card-radius: 0;
 

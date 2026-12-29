@@ -41,6 +41,30 @@
 		}
 	}
 
+	/*
+	 * Over the keyboard of a phone, in what is still seen of the page. Each one says how tall it is there. See
+	 * useKeyboardArea.
+	 */
+	.ui-dialog[data-keyboard] {
+		top: var(--_visible-top);
+		bottom: auto;
+
+		/* Safari can show some page past the end of its screen while the keyboard is there. */
+		&::backdrop {
+			bottom: -100vh;
+		}
+	}
+
+	/* With almost no room, as on a phone on its side, the title and the footer scroll too. */
+	.ui-dialog[data-keyboard='short'] > .ui-card[data-scroll] {
+		overflow-y: auto;
+
+		> .ui-card-body {
+			flex-shrink: 0;
+			overflow: visible;
+		}
+	}
+
 	/* The page is already dark: two backdrops that cross would make it lighter for a moment. */
 	.ui-dialog:has(+ .ui-dialog[data-follows]),
 	.ui-dialog[data-follows]:not([data-leaving]) {

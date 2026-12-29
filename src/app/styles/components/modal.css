@@ -9,6 +9,19 @@
 		max-height: calc(100svh - 2 * max(1rem, var(--inset-top), var(--inset-bottom)));
 	}
 
+	/* With the keyboard it goes to the top, or it would move with each change of what is in it. */
+	.ui-modal.ui-dialog[data-keyboard] {
+		--_gap: max(0.5rem, var(--inset-top));
+
+		margin-block: var(--_gap) auto;
+		max-height: calc(var(--_visible-height) - var(--_gap) - 0.5rem);
+
+		/* A search with its list, as UICommandPalette: the list fits in what is seen, and the search stays over it. */
+		> .ui-card:has(> .ui-card-body > .ui-search-list) {
+			--size-floating: min(26rem, var(--_visible-height) - var(--_gap) - 0.5rem);
+		}
+	}
+
 	/* The class that adjusts the card. A class of the page goes to the card too, and wins over this one. */
 	.ui-modal-card {
 		width: 28rem;

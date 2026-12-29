@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global document, getComputedStyle, localStorage, location, MutationObserver, XPathResult */
+/* global document, getComputedStyle, localStorage, location, MutationObserver, window, XPathResult */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -1082,6 +1082,210 @@ describe('a submenu of the sidebar', () => {
 		await noDialogs(page)
 		assert.deepEqual(problems, [])
 		await context.close()
+	})
+})
+
+describe('on a phone that is touched', () => {
+	const viewport = { height: 800, width: 390 }
+	let context
+
+	before(async () => {
+		context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport })
+		// A test cannot open a keyboard: it says what is seen of the page, as the browser does. `{}` is all of it again.
+		await context.addInitScript(() => {
+			const view = window.visualViewport
+			let said = {}
+			for (const key of ['height', 'offsetTop', 'scale']) {
+				const { get } = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(view), key)
+				Object.defineProperty(view, key, { get: () => said[key] ?? get.call(view) })
+			}
+			window.see = (values) => {
+				said = values
+				view.dispatchEvent(new Event('resize'))
+			}
+		})
+	})
+	after(() => context.close())
+
+	const openDialog = async (page, id) => {
+		await page.locator(`[commandfor="${id}"][command="show-modal"]`).tap()
+		await page.waitForFunction((dialog) => document.activeElement.closest(`#${dialog}`), id)
+		await page.waitForTimeout(100)
+	}
+
+	/** What has the focus, by its id, its label or its text. */
+	const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim())
+
+	test('a dialog without a form does not open the keyboard by itself, and one with a form does', async () => {
+		const { page, problems } = await open(context, '/modal')
+
+		await openDialog(page, 'payment')
+		assert.equal(await focused(page), 'Cerrar')
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+
+		await openDialog(page, 'key')
+		assert.ok(await page.evaluate(() => document.activeElement.matches('#key input')), 'the field of the form has the focus')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('a dialog that loads first does not open the keyboard when its content arrives', async () => {
+		const { page, problems } = await open(context, '/modal')
+
+		await page.locator('[commandfor="reply"][command="show-modal"]').tap()
+		await page.locator('#reply textarea').waitFor()
+		await page.waitForTimeout(100)
+
+		assert.equal(await focused(page), 'Cerrar')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	// What goes in the body of a dialog without `form` and without footer, and what has the focus after opening it.
+	const focusCases = [
+		['the next control that is not written in', '<input><textarea></textarea><input type="checkbox" id="target">', 'target'],
+		['a field that is only read', '<input><input readonly id="target">', 'target'],
+		['not a button, which would send the field that was skipped', '<input><button>Enviar</button>', 'Cerrar'],
+		['what closes it, if there is nothing else', '<input><div contenteditable>Texto</div>', 'Cerrar'],
+		['the field with autofocus, which the app chose', '<input><input autofocus id="target">', 'target'],
+	]
+
+	for (const [what, html, expected] of focusCases) {
+		test(`a dialog without a form gives the focus under a finger to ${what}`, async () => {
+			const { page, problems } = await open(context, '/modal')
+			await page.locator('#payment .ui-card').evaluate((card, content) => {
+				card.querySelector('.ui-card-footer').remove()
+				card.querySelector('.ui-card-body').innerHTML = content
+			}, html)
+
+			await openDialog(page, 'payment')
+
+			assert.equal(await focused(page), expected)
+			assert.deepEqual(problems, [])
+			await page.close()
+		})
+	}
+
+	/** A field after more than fits, to see that the body goes to it. */
+	const LONG = '<input><div style="flex: none; height: 40rem"></div><input id="target">'
+
+	const openLong = async (page, id) => {
+		await page.locator(`#${id} .ui-card-body`).evaluate((body, content) => (body.innerHTML = content), LONG)
+		await openDialog(page, id)
+		await page.locator('#target').focus()
+	}
+
+	/** Where the card of a dialog and its parts are, in the page. */
+	const places = (page, id) =>
+		page.locator(`#${id}`).evaluate((dialog) => {
+			const card = dialog.querySelector(':scope > .ui-card')
+			const of = (element) => {
+				const { bottom, top } = element.getBoundingClientRect()
+				return { bottom: Math.round(bottom), top: Math.round(top) }
+			}
+			const body = card.querySelector(':scope > .ui-card-body')
+			return { body: of(body), card: of(card), footer: of(card.querySelector(':scope > .ui-card-footer')), header: of(card.querySelector(':scope > .ui-card-header')), scrolls: body.scrollHeight > body.clientHeight, target: of(dialog.querySelector('#target')) }
+		})
+
+	const isInside = (inner, outer) => inner.top >= outer.top && inner.bottom <= outer.bottom
+
+	/** It takes a moment to move, as with a resize of the browser. */
+	const see = async (page, values) => {
+		await page.evaluate((said) => window.see(said), values)
+		await page.waitForTimeout(100)
+	}
+
+	for (const [name, route, id] of [
+		['a modal', '/modal', 'payment'],
+		['a drawer', '/drawer', 'menu'],
+	]) {
+		test(`${name} takes only what the keyboard leaves in sight, and goes back when it closes`, async () => {
+			const { page, problems } = await open(context, route)
+			await openLong(page, id)
+			const before = await places(page, id)
+
+			await see(page, { height: 420, offsetTop: 100 })
+			const covered = await places(page, id)
+
+			assert.ok(isInside(covered.card, { bottom: 520, top: 100 }), `the card is at ${JSON.stringify(covered.card)}`)
+			assert.ok(isInside(covered.header, covered.card) && isInside(covered.footer, covered.card), 'its title and its footer are in sight')
+			assert.ok(covered.scrolls, 'its body scrolls')
+			assert.ok(isInside(covered.target, covered.body), 'the field that is being written is in sight')
+
+			await see(page, {})
+			const after = await places(page, id)
+
+			assert.deepEqual(after.card, before.card)
+			assert.deepEqual(problems, [])
+			await page.close()
+		})
+	}
+
+	test('the search of pages fits over the keyboard, and only its list scrolls', async () => {
+		const { page } = await open(context, '/command-palette')
+		await page.locator('main .ui-command-trigger').first().tap()
+		await page.waitForFunction(() => document.activeElement.closest('dialog[open] .ui-search-list'))
+
+		await see(page, { height: 360 })
+
+		const [bottom, hidden] = await page.locator('dialog[open] .ui-card').evaluate((card) => {
+			const body = card.querySelector('.ui-card-body')
+			return [card.querySelector('[role="listbox"]').getBoundingClientRect().bottom, body.scrollHeight - body.clientHeight]
+		})
+		assert.ok(bottom <= 360 && hidden === 0, JSON.stringify({ bottom, hidden }))
+		await page.close()
+	})
+
+	test('with very little in sight, the whole card scrolls and the field stays in it', async () => {
+		const { page } = await open(context, '/modal')
+		await openLong(page, 'payment')
+
+		await see(page, { height: 180 })
+
+		const { card, target } = await places(page, 'payment')
+		assert.ok(card.bottom <= 180 && isInside(target, card), JSON.stringify({ card, target }))
+		await page.close()
+	})
+
+	for (const [what, values, focus] of [
+		['the page is zoomed in', { height: 400, scale: 2 }, '#target'],
+		['the focus is on what is not written in, as Safari on iOS 26 can say that less is seen', { height: 400 }, '#payment .ui-card-footer button'],
+		['less is missing than a keyboard takes', { height: 740 }, '#target'],
+	]) {
+		test(`a modal stays where it was when ${what}`, async () => {
+			const { page } = await open(context, '/modal')
+			await openLong(page, 'payment')
+			await page.locator(focus).focus()
+			const before = await places(page, 'payment')
+
+			await see(page, values)
+
+			assert.deepEqual((await places(page, 'payment')).card, before.card)
+			await page.close()
+		})
+	}
+
+	test('a dialog over another one, both over the keyboard, leave nothing behind when they close', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await openDialog(page, 'first')
+		await openDialog(page, 'second')
+		await page.locator('#second > .ui-card').evaluate((card) => card.insertAdjacentHTML('beforeend', '<div class="ui-card-body"><input id="target"></div>'))
+		await page.locator('#target').focus()
+		const bare = await page.evaluate(() => document.documentElement.getAttribute('style'))
+
+		await see(page, { height: 420 })
+
+		for (const id of ['first', 'second']) assert.ok((await page.locator(`#${id} > .ui-card`).boundingBox()).y < 20, `${id} is at the top`)
+
+		for (const id of ['second', 'first']) await page.locator(`#${id} > .ui-card > .ui-card-header .ui-card-close`).tap()
+		await noDialogs(page)
+		await page.waitForFunction(() => !document.querySelector('[data-keyboard]'))
+
+		assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('dialog')].map((dialog) => dialog.style.getPropertyValue('--_visible-height')).filter(Boolean)), [])
+		assert.equal(await page.evaluate(() => document.documentElement.getAttribute('style')), bare)
+		assert.deepEqual(problems, [])
+		await page.close()
 	})
 })
 
