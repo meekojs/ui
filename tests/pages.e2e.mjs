@@ -728,27 +728,26 @@ test('the tabs that are pages are as dim as the others when they are not the cho
 test('a part of the page with a color of its own changes with the theme, with what is in it', async () => {
 	const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/surface')
-	/** Waits for it: Firefox takes a moment to give the colors of the other scheme. Painted, since each engine writes a color in its own way. */
-	const allAre = (tone) =>
-		page.waitForFunction(
-			(tone) => {
-				const surface = document.querySelector('.ui-surface')
-				const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-				return [surface, surface.querySelector('.ui-card')].every((part) => {
-					paint.fillStyle = getComputedStyle(part).backgroundColor
-					paint.fillRect(0, 0, 1, 1)
-					const [red, green, blue] = paint.getImageData(0, 0, 1, 1).data
-					const lightness = (red + green + blue) / 3
-					return tone === 'light' ? lightness > 180 : lightness < 75
-				})
-			},
-			tone,
-			{ timeout: 5000 },
-		)
+	const surface = page.locator('.ui-surface').first()
+	/** From 0 to 255: painted, since each engine writes a color in its own way. */
+	const lightness = (locator) =>
+		locator.evaluate((element) => {
+			const paint = document.createElement('canvas').getContext('2d')
+			paint.fillStyle = getComputedStyle(element).backgroundColor
+			paint.fillRect(0, 0, 1, 1)
+			const [red, green, blue] = paint.getImageData(0, 0, 1, 1).data
+			return (red + green + blue) / 3
+		})
+	const parts = [surface, surface.locator('.ui-card').first()]
 
-	await allAre('light')
+	for (const part of parts) assert.ok((await lightness(part)) > 180)
 	await page.emulateMedia({ colorScheme: 'dark' })
-	await allAre('dark')
+	// Firefox says that the theme is the dark one a moment before its colors change.
+	const limit = Date.now() + 5000
+	for (const part of parts) {
+		while ((await lightness(part)) >= 75 && Date.now() < limit) await page.waitForTimeout(20)
+		assert.ok((await lightness(part)) < 75)
+	}
 	assert.deepEqual(problems, [])
 	await context.close()
 })
