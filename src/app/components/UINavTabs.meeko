@@ -3,16 +3,20 @@
 
 	import type { UILinkItem } from '../types/ui'
 
+	import { useKeepInSight } from '../composables/useKeepInSight'
 	import { useLinks } from '../composables/useLinks'
 	import { keyOfLink } from '../utils/links'
 	import * as UINavLink from './internal/UINavLink.meeko'
 	// Tabs that are pages: each one has its address, its data and its title, and only the one in sight is loaded. It goes in
 	// the `+layout.meeko` of their folder, over its `<MeekoOutlet />`. For parts of one page, use UITabs.
 	const {
+		border = 'none',
 		class: ownClass,
 		items,
 		label,
 	} = defineProps<{
+		/** `bottom` marks the chosen one with a line under it, in place of a background. What does not fit then scrolls. */
+		border?: 'bottom' | 'none'
 		class?: string
 		/** A page can also be under one of them, such as that of an order: the tab is then the closest one. */
 		items: readonly UILinkItem[]
@@ -28,13 +32,18 @@
 	const links = useLinks()
 
 	const current = computed(() => links.closest(items))
+
+	const nav = useElementRef('nav')
+
+	useKeepInSight(nav, () => items.findIndex((item) => item === current.value))
 </script>
 
 <template>
 	<nav
-		data-marker
+		ref:nav
 		bind:class="['ui-tabs-list', ownClass]"
 		bind:aria-label="label"
+		bind:data-marker="border === 'bottom' ? 'line' : ''"
 	>
 		<UINavLink
 			each:of="items"
