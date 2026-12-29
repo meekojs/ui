@@ -1,5 +1,5 @@
 {
-	"version": "5.3.0",
+	"version": "5.4.0",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],
@@ -11,7 +11,7 @@
 		"3.0.0": ["UIFonts"],
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
 		"5.2.0": ["UIMessageQuoteProps"],
-		"unreleased": ["UISurfaceProps"]
+		"5.4.0": ["UISurfaceProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -436,10 +436,10 @@
 		}, "members": {
 			"5.0.0": ["snippet:default","snippet:icon"]
 		} },
-		"UISurface": { "since": "unreleased", "props": {
-			"unreleased": ["as","color"]
+		"UISurface": { "since": "5.4.0", "props": {
+			"5.4.0": ["as","color"]
 		}, "members": {
-			"unreleased": ["snippet:default"]
+			"5.4.0": ["snippet:default"]
 		} },
 		"UITable": { "since": "1.8.0", "props": {
 			"1.8.0": ["columns","emptyText","label","rowKey","rows"],
