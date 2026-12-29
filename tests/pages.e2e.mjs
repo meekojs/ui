@@ -1112,6 +1112,9 @@ describe('leaving a wrong field by pressing the button under it', () => {
 		return { button, field, page, problems, top: [x + 20, y + 2] }
 	}
 
+	/** What the press changed is painted: without the wait, the button would have moved by now. */
+	const painted = (page) => page.evaluate(() => new Promise((done) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(done))))
+
 	const isWrong = (field) => field.and(field.page().locator('[aria-invalid="true"]')).waitFor({ timeout: 3000 })
 
 	for (const [device, options] of Object.entries({ desktop: { viewport: { height: 900, width: 1100 } }, phone: { viewport: { height: 800, width: 375 } }, touch: { hasTouch: true, viewport: { height: 800, width: 375 } } })) {
@@ -1124,7 +1127,7 @@ describe('leaving a wrong field by pressing the button under it', () => {
 				else {
 					await page.mouse.move(...top)
 					await page.mouse.down()
-					await page.waitForTimeout(100)
+					await painted(page)
 					await page.mouse.up()
 				}
 
@@ -1173,7 +1176,7 @@ describe('leaving a wrong field by pressing the button under it', () => {
 
 		await page.mouse.move(...top)
 		await page.mouse.down()
-		await page.waitForTimeout(200)
+		await painted(page)
 		assert.equal(await field.getAttribute('aria-invalid'), null)
 		await page.mouse.up()
 
