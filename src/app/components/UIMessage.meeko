@@ -163,6 +163,7 @@
 						</div>
 						<div
 							if="snippets.attachments && isCompact.value"
+							class="ui-message-files"
 							data-announce
 						>
 							<render snippet="snippets.attachments" />

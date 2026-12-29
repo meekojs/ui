@@ -350,6 +350,12 @@
 				bind:time="TIME"
 			>
 				<snippet name="attachments">
+					<img
+						alt="La silla, de frente"
+						height="120"
+						src="/products/silla.svg"
+						width="160"
+					/>
 					<UIFileList
 						label="Archivos de Ana"
 						bind:files="PHOTO"

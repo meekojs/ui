@@ -470,6 +470,17 @@ test('what is answered is left with Escape or with its button, and what was writ
 	await context.close()
 })
 
+test('what is attached inside a bubble is not stuck together', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page } = await open(context, '/message')
+	const gap = await page
+		.locator('#todo-en-la-burbuja .ui-message-files')
+		.first()
+		.evaluate(({ firstElementChild, lastElementChild }) => lastElementChild.getBoundingClientRect().top - firstElementChild.getBoundingClientRect().bottom)
+	assert.equal(gap, 4)
+	await context.close()
+})
+
 test('a message without a bubble has no background, also one of ours', async () => {
 	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
 	const { page } = await open(context, '/message')
