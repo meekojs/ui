@@ -1,0 +1,201 @@
+<script lang="ts">
+	import type { UIFile } from '@meekojs/ui/runtime'
+
+	import { formatPhone } from '@meekojs/ui/runtime'
+	// The conversation with a client: who it is, what was said and where to answer. Its owner gives it its height.
+	const { chat, now, orders } = defineProps<{
+		chat: WhatsappChat
+		now: number
+		orders: readonly Pick<Order, 'date' | 'id' | 'lines' | 'state'>[]
+	}>()
+
+	const emit = defineEmits<{
+		/** To the list, where there is only room for one of them. */
+		back: []
+		done: [isDone: boolean]
+		retry: [messageId: string]
+		send: [text: string, files: readonly File[]]
+		unread: []
+	}>()
+
+	/** A picture is seen in the conversation; any other file, by its name. */
+	const isPhoto = ({ type, url }: UIFile) => url !== undefined && type?.startsWith('image/') === true
+
+	const photosOf = ({ files = [] }: WhatsappMessage) => files.filter(isPhoto)
+
+	const documentsOf = ({ files = [] }: WhatsappMessage) => files.filter((file) => !isPhoto(file))
+
+	const atEnd = signal(true)
+
+	const isClientOpen = signal(false)
+
+	const send = (text: string, files: readonly File[]) => {
+		emit('send', text, files)
+		atEnd.value = true
+	}
+</script>
+
+<template>
+	<UICard
+		class="ui-card-rows"
+		divide
+		scroll
+		style="height: 100%; --card-radius: 0; --card-padding: 1rem"
+		variant="page"
+	>
+		<snippet name="header">
+			<div class="who">
+				<div class="ui-split-back">
+					<UIButton
+						border="none"
+						label="Volver a las conversaciones"
+						variant="ghost"
+						on:click="() => emit('back')"
+					>
+						<UIIcon name="lucide:arrow-left" />
+					</UIButton>
+				</div>
+				<UIItem
+					class="client"
+					aria-haspopup="dialog"
+					pressable
+					bind:description="formatPhone(chat.client.phone)"
+					bind:headingLevel="2"
+					bind:title="chat.client.name"
+					on:click="() => (isClientOpen.value = true)"
+				>
+					<snippet name="media">
+						<UIAvatar
+							aria-hidden="true"
+							size="lg"
+							bind:name="chat.client.name"
+						/>
+					</snippet>
+				</UIItem>
+			</div>
+		</snippet>
+		<snippet name="actions">
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:label="chat.isDone ? 'Volver a abrirla' : 'Cerrar la conversación'"
+				on:click="() => emit('done', !chat.isDone)"
+			>
+				<UIIcon
+					if="chat.isDone"
+					name="lucide:undo-2"
+				/>
+				<UIIcon
+					else
+					name="lucide:check"
+				/>
+			</UIButton>
+			<UIButton
+				border="none"
+				label="Marcar como no leída"
+				variant="ghost"
+				on:click="() => emit('unread')"
+			>
+				<UIIcon name="lucide:mail" />
+			</UIButton>
+		</snippet>
+		<snippet name="default">
+			<UIMessageList
+				rowKey="id"
+				model:atEnd="atEnd"
+				bind:label="`Conversación con ${chat.client.name}`"
+				bind:rowAuthor="({ from }) => from"
+				bind:rows="chat.messages"
+				bind:rowTime="({ at }) => at"
+			>
+				<!-- There are only two, and the name of the other one is over the conversation: `continued` leaves it for a screen reader. -->
+				<snippet
+					name="row"
+					params="message"
+				>
+					<UIMessage
+						continued
+						bind:author="message.from === 'us' ? undefined : chat.client.name"
+						bind:own="message.from === 'us'"
+						bind:status="message.status"
+						bind:time="message.at"
+						bind:typing="message.typing"
+						on:retry="() => emit('retry', message.id)"
+					>
+						<snippet
+							if="message.files"
+							name="attachments"
+						>
+							<a
+								each:of="photosOf(message)"
+								each:as="photo"
+								each:key="photo.url ?? photo.name"
+								class="photo"
+								rel="noopener"
+								target="_blank"
+								bind:href="photo.url"
+							>
+								<img
+									bind:alt="photo.name"
+									bind:src="photo.url"
+								/>
+							</a>
+							<UIFileList
+								if="documentsOf(message).length > 0"
+								label="Archivos del mensaje"
+								bind:files="documentsOf(message)"
+							/>
+						</snippet>
+						<snippet name="default">{message.text}</snippet>
+					</UIMessage>
+				</snippet>
+			</UIMessageList>
+		</snippet>
+		<snippet name="footer">
+			<WhatsappComposer
+				bind:chat="chat"
+				bind:now="now"
+				on:send="send"
+			/>
+		</snippet>
+	</UICard>
+	<WhatsappClientDrawer
+		model="isClientOpen"
+		bind:client="chat.client"
+		bind:orders="orders"
+	/>
+</template>
+
+<style scoped>
+	/* It takes its place before it loads, so the conversation does not move. */
+	.photo {
+		display: block;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		aspect-ratio: 4 / 3;
+		width: 15rem;
+		overflow: hidden;
+
+		> img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.who {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		min-width: 0;
+
+		/* What is lit when it is pressed starts where the messages do. */
+		> :global(.client) {
+			flex: 1;
+			margin-inline: 0;
+			margin-block: -0.5rem;
+			padding-inline: 0.5rem;
+		}
+	}
+</style>

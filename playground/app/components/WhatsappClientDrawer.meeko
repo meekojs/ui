@@ -1,0 +1,65 @@
+<script lang="ts">
+	import type { UIDescription } from '@meekojs/ui/runtime'
+
+	import { formatDate, formatPhone } from '@meekojs/ui/runtime'
+	// Who is writing and what they have ordered, without leaving the conversation.
+	const { client, orders } = defineProps<{
+		client: Client
+		/** The last ones. */
+		orders: readonly Pick<Order, 'date' | 'id' | 'lines' | 'state'>[]
+	}>()
+
+	const open = defineModel<boolean>({ default: false })
+
+	const contact = computed<UIDescription[]>(() => [
+		{ copyable: true, key: 'phone', label: 'Teléfono', value: client.phone && formatPhone(client.phone) },
+		{ copyable: true, key: 'email', label: 'Correo', value: client.email },
+		{ key: 'address', label: 'Dirección', value: client.address },
+	])
+</script>
+
+<template>
+	<UIDrawer
+		divide
+		model="open"
+		bind:title="client.name"
+	>
+		<snippet name="default">
+			<UIDescriptionList
+				bind:columns="1"
+				bind:items="contact.value"
+			/>
+			<UIItemList
+				emptyText="Todavía no ha pedido nada."
+				rowKey="id"
+				title="Últimos pedidos"
+				bind:headingLevel="3"
+				bind:rows="orders"
+			>
+				<snippet
+					name="row"
+					params="order"
+				>
+					<UIItem
+						bind:description="`${formatDate(order.date)} · ${formatMoney(orderTotal(order))}`"
+						bind:href="href('/demo/dashboard/orders/[id]', { params: { id: order.id } })"
+						bind:title="`Pedido ${order.id}`"
+					>
+						<snippet name="meta">
+							<UIBadge bind:status="orderStates[order.state].status">{orderStates[order.state].label}</UIBadge>
+						</snippet>
+					</UIItem>
+				</snippet>
+			</UIItemList>
+		</snippet>
+		<snippet name="footer">
+			<UIButton
+				variant="inverted"
+				bind:href="href('/demo/dashboard/orders/new', { search: { client: client.id } })"
+			>
+				Nuevo pedido
+			</UIButton>
+			<UIButton bind:href="href('/demo/dashboard/clients/[id]', { params: { id: client.id } })">Ver ficha</UIButton>
+		</snippet>
+	</UIDrawer>
+</template>

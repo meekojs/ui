@@ -1,0 +1,125 @@
+<script lang="ts">
+	import type { UIComposerMessage } from '@meekojs/ui/runtime'
+	// Where a client is answered. When WhatsApp no longer lets write to them freely, it says so and sends a template.
+	const { chat, now } = defineProps<{
+		chat: WhatsappChat
+		now: number
+	}>()
+
+	const emit = defineEmits<{ send: [text: string, files: readonly File[]] }>()
+
+	const HOUR = 60 * 60_000
+
+	/** From here on it is said how long is left. */
+	const SOON = 4 * HOUR
+
+	/** Each conversation keeps its own, also after loading the page again. */
+	const draft = useStorage(
+		untrack(() => `whatsapp:draft:${chat.id}`),
+		'',
+		{ storage: 'session' },
+	)
+
+	const composer = useElementRef('composer')
+
+	const firstName = computed(() => chat.client.name.split(' ')[0]!)
+
+	const left = computed(() => replyTimeLeft(chat, now))
+
+	const timeLeft = computed(() => (left.value < HOUR ? 'menos de una hora' : `${Math.floor(left.value / HOUR)} h`))
+
+	const send = ({ files, text }: UIComposerMessage, accept: () => void) => {
+		emit('send', text, files)
+		accept()
+	}
+
+	const write = (text: string) => {
+		draft.value = [draft.value.trimEnd(), text].filter(Boolean).join('\n')
+		composer.value?.focus()
+	}
+</script>
+
+<template>
+	<UIComposer
+		ref:composer
+		if="left.value > 0"
+		accept="image/*,.pdf"
+		attach
+		placeholder="Escribe un mensaje"
+		model="draft"
+		bind:label="`Mensaje para ${chat.client.name}`"
+		bind:maxFiles="4"
+		on:send="send"
+	>
+		<snippet name="actions">
+			<UIButton
+				aria-haspopup="menu"
+				border="none"
+				label="Respuestas rápidas"
+				popovertarget="whatsapp-replies"
+				variant="ghost"
+			>
+				<UIIcon name="lucide:zap" />
+			</UIButton>
+			<UIMenu
+				id="whatsapp-replies"
+				label="Respuestas rápidas"
+				side="top"
+			>
+				<UIMenuItem
+					each:of="quickReplies"
+					each:as="reply"
+					each:key="reply.label"
+					on:click="() => write(reply.text)"
+				>
+					{reply.label}
+				</UIMenuItem>
+			</UIMenu>
+		</snippet>
+		<snippet
+			if="left.value < SOON"
+			name="footer"
+		>
+			<span class="soon">Quedan {timeLeft.value} para escribirle sin plantilla.</span>
+		</snippet>
+	</UIComposer>
+	<div
+		else
+		class="closed"
+	>
+		<p>Hace más de 24 horas que no te escribe. WhatsApp solo te deja enviarle una plantilla.</p>
+		<UIButton
+			command="show-modal"
+			commandfor="whatsapp-template"
+			variant="inverted"
+		>
+			Elegir una plantilla
+		</UIButton>
+	</div>
+	<WhatsappTemplateModal
+		id="whatsapp-template"
+		bind:name="firstName.value"
+		on:chosen="(text) => emit('send', text, [])"
+	/>
+</template>
+
+<style scoped>
+	.soon {
+		padding-inline: 0.375rem;
+	}
+
+	.closed {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		font-size: var(--text-md);
+
+		> p {
+			flex: 1 1 16rem;
+			color: var(--color-text-muted);
+			text-wrap: pretty;
+		}
+	}
+</style>
