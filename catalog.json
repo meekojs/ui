@@ -1,5 +1,5 @@
 {
-	"version": "5.1.2",
+	"version": "5.1.3",
 	"pieces": [
 		{ "id": "@meekojs/ui", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.", "guide": "tooling#@meekojs/ui" },
 		{ "id": "@meekojs/ui/runtime", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `sortRows` and the `UI<Name>Props` of each component." },

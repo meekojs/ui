@@ -53,10 +53,15 @@ export const useWrittenValue = <T>(value: Signal<T>, { check, format, mask = (te
 		else wasWrong.value = true
 	}
 
-	/** What was written no longer counts, although the value is the same: it was already empty when it was emptied. */
+	/**
+	 * What was written no longer counts, although the value is the same: it was already empty when it was emptied. The value
+	 * is given again, for whoever keeps apart what is not understood.
+	 */
 	const forget = () => {
+		const given = written.value === undefined ? undefined : draft.value
 		draft.value = undefined
 		wasWrong.value = false
+		if (given) value.value = given.value
 	}
 
 	return { finish, forget, problem, refused, text }
