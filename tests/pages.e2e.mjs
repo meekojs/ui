@@ -1120,7 +1120,7 @@ describe('on a phone that is touched', () => {
 		const { page, problems } = await open(context, '/modal')
 
 		await openDialog(page, 'payment')
-		assert.equal(await focused(page), 'Cobrar')
+		assert.equal(await focused(page), 'Cerrar')
 		await page.keyboard.press('Escape')
 		await noDialogs(page)
 
@@ -1137,7 +1137,7 @@ describe('on a phone that is touched', () => {
 		await page.locator('#reply textarea').waitFor()
 		await page.waitForTimeout(100)
 
-		assert.equal(await focused(page), 'Enviar')
+		assert.equal(await focused(page), 'Cerrar')
 		assert.deepEqual(problems, [])
 		await page.close()
 	})
@@ -1146,7 +1146,7 @@ describe('on a phone that is touched', () => {
 	const focusCases = [
 		['the next control that is not written in', '<input><textarea></textarea><input type="checkbox" id="target">', 'target'],
 		['a field that is only read', '<input><input readonly id="target">', 'target'],
-		['not a button of the field that was skipped', '<input><span class="ui-input-action"><button>Borrar</button></span>', 'Cerrar'],
+		['not a button, which would send the field that was skipped', '<input><button>Enviar</button>', 'Cerrar'],
 		['what closes it, if there is nothing else', '<input><div contenteditable>Texto</div>', 'Cerrar'],
 		['the field with autofocus, which the app chose', '<input><input autofocus id="target">', 'target'],
 	]
