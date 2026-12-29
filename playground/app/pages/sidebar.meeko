@@ -32,6 +32,32 @@
 		},
 	]
 
+	const submenus: UINavGroup[] = [
+		{
+			items: [
+				{ icon: 'lucide:layout-dashboard', label: 'Panel', to: '/dashboard' },
+				{
+					children: [
+						{ label: 'Este ejemplo', to: '/sidebar' },
+						{ badge: 'Nuevo', label: 'Barra de arriba', to: '/navbar' },
+						{ label: 'Pestañas', to: '/tabs' },
+					],
+					icon: 'lucide:store',
+					label: 'Navegación',
+				},
+				{
+					children: [
+						{ label: 'Texto', to: '/input' },
+						{ label: 'Una opción de una lista muy larga', to: '/select' },
+					],
+					icon: 'lucide:package',
+					label: 'Formularios',
+				},
+			],
+		},
+		{ items: [{ children: [{ label: 'Acceso', to: '/access' }], label: 'Sin icono' }], title: 'Cuenta' },
+	]
+
 	const groups: UINavGroup[] = [
 		{
 			items: [
@@ -64,6 +90,39 @@
 			>
 				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
 				<snippet name="footer"><UITheme /></snippet>
+			</UISidebar>
+			<p class="lab-frame-content">Contenido de la página.</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-submenus"
+		description="Con children, un enlace pasa a ser un botón que abre y cierra sus páginas, también sin JavaScript. El de esta página llega abierto y, si lo cierras, queda marcado. En el cajón de un teléfono es igual."
+		title="Con submenús"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				title="Meeko"
+				bind:groups="submenus"
+			/>
+			<p class="lab-frame-content">Contenido de la página.</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="submenus-solo-con-iconos"
+		description="Con solo los iconos, sus páginas se abren en un menú al lado. Se pliega a la vez que el de arriba, y cada submenú necesita su icono."
+		title="Submenús, solo con iconos"
+	>
+		<div class="lab-frame">
+			<UISidebar
+				class="lab-frame-sidebar"
+				collapsible
+				title="Meeko"
+				bind:groups="submenus.slice(0, 1)"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
 			</UISidebar>
 			<p class="lab-frame-content">Contenido de la página.</p>
 		</div>

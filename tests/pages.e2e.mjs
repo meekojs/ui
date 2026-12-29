@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global document, getComputedStyle, location, XPathResult */
+/* global document, getComputedStyle, localStorage, location, MutationObserver, XPathResult */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -918,4 +918,113 @@ test('without JavaScript, a form that is wrong goes back to its page with its se
 	assert.notEqual(hash, '')
 	assert.ok((await page.locator('[aria-invalid="true"]').count()) > 0, 'it says what is wrong')
 	await context.close()
+})
+
+describe('a submenu of the sidebar', () => {
+	const sales = (page) => page.locator('.ui-sidebar summary', { hasText: 'Ventas' })
+	const link = (page, name) => page.locator('.ui-sidebar').getByRole('link', { name })
+	const wide = { reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } }
+
+	test('without JavaScript, that of the page is open, and the others open with a click', async () => {
+		const context = await browser.newContext({ ...wide, javaScriptEnabled: false })
+		const page = await context.newPage()
+
+		await page.goto(`${origin}/demo/dashboard/orders`)
+		assert.equal(await link(page, 'Pedidos').getAttribute('aria-current'), 'page')
+		assert.ok(await link(page, 'Pedidos').isVisible())
+
+		await page.goto(`${origin}/demo/dashboard/products`)
+		assert.equal(await link(page, 'Pedidos').isVisible(), false)
+		await sales(page).click()
+		await link(page, 'Pedidos').click()
+		await page.waitForURL('**/orders')
+		await context.close()
+	})
+
+	test('it opens on going to one of its pages, and closed it is the one that is marked', async () => {
+		const context = await browser.newContext(wide)
+		const { page, problems } = await open(context, '/demo/dashboard')
+		assert.equal(await sales(page).getAttribute('aria-current'), null)
+
+		// From the page and not from the menu.
+		await page.locator('main a[href^="/demo/dashboard/orders"]').first().click()
+		await page.waitForURL('**/orders**')
+		await link(page, 'Pedidos').waitFor()
+		assert.equal(await sales(page).getAttribute('aria-current'), null)
+
+		await sales(page).press('Enter')
+		await link(page, 'Pedidos').waitFor({ state: 'hidden' })
+		// The browser says that it closed a little after closing it.
+		await page.locator('.ui-sidebar summary[aria-current="true"]', { hasText: 'Ventas' }).waitFor()
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	for (const [path, isOpen, mark] of [
+		['orders', false, 'true'],
+		['products', true, null],
+	]) {
+		test(`${isOpen ? 'opened' : 'closed'} before the JavaScript arrives, it stays so`, async () => {
+			const context = await browser.newContext(wide)
+			await context.addInitScript(() => {
+				new MutationObserver((_, observer) => {
+					const details = document.querySelector('.ui-sidebar details')
+					if (!details || !document.querySelector('main')) return
+					details.open = !details.open
+					observer.disconnect()
+				}).observe(document, { childList: true, subtree: true })
+			})
+
+			const { page, problems } = await open(context, `/demo/dashboard/${path}`)
+
+			assert.equal(await link(page, 'Pedidos').isVisible(), isOpen)
+			assert.equal(await sales(page).getAttribute('aria-current'), mark)
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+
+	test('with only the icons, its pages are in a menu beside it, also with the keyboard', async () => {
+		const context = await browser.newContext(wide)
+		await context.addInitScript(() => localStorage.setItem('sidebar:/demo/dashboard', 'true'))
+		const { page, problems } = await open(context, '/demo/dashboard/orders')
+		const button = page.locator('.ui-sidebar').getByRole('button', { name: 'Ventas' })
+		const menu = page.getByRole('menu', { name: 'Ventas' })
+		await button.waitFor()
+		assert.equal(await button.getAttribute('aria-current'), 'true')
+		assert.equal(await menu.isVisible(), false)
+		const list = page.locator('.ui-sidebar > .ui-card-body')
+		assert.equal(await list.evaluate(({ clientWidth, scrollWidth }) => scrollWidth - clientWidth), 0, 'the icons do not move aside')
+		const icons = await list.locator('.ui-nav-icon').evaluateAll((all) => all.map((icon) => icon.getBoundingClientRect()).map(({ left, width }) => `${left} ${width}`))
+		assert.equal(new Set(icons).size, 1, 'that of a submenu is like the others')
+		assert.equal(await page.locator('.ui-sidebar .dashboard-logo').evaluate((logo) => getComputedStyle(logo).opacity), '1', 'the logo stays, whatever it is made of')
+
+		await button.press('Enter')
+		await menu.waitFor()
+		const [anchor, box] = [await button.boundingBox(), await menu.boundingBox()]
+		assert.ok(box.x >= anchor.x + anchor.width, 'it does not cover the icons')
+		await page.keyboard.press('Escape')
+		await menu.waitFor({ state: 'hidden' })
+		assert.ok(await button.evaluate((element) => element === document.activeElement))
+
+		await button.click()
+		await menu.getByRole('menuitem', { name: 'Clientes' }).click()
+		await page.waitForURL('**/clients')
+		await menu.waitFor({ state: 'hidden' })
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('in the drawer of a phone it opens there, and choosing a page closes the drawer', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
+		const { page, problems } = await open(context, '/demo/dashboard')
+		await page.locator('.ui-navbar-toggle').click()
+		const drawer = page.locator('dialog[open]')
+		await drawer.locator('summary', { hasText: 'Ventas' }).click()
+		await drawer.getByRole('link', { name: 'Clientes' }).click()
+		await page.waitForURL('**/clients')
+		await noDialogs(page)
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
 })

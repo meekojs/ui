@@ -30,6 +30,11 @@
 		gap: 0.25rem;
 	}
 
+	/* The pages of a submenu beside its icon: as many as there is room for, over or under it. */
+	.ui-nav-menu {
+		--size-floating: calc(50svh - 3rem);
+	}
+
 	.ui-nav-title {
 		font-weight: 500;
 		font-size: var(--text-md);
@@ -41,6 +46,31 @@
 
 	.ui-nav-items {
 		gap: 1px;
+	}
+
+	/* Also a button, which on its own is as wide as its text and has a border. */
+	.ui-nav-list .ui-nav-item {
+		border: 0;
+		width: 100%;
+	}
+
+	/* Inside each one: there is no room outside before the next, and a submenu cuts what goes out of it. */
+	.ui-nav-list .ui-nav-item:focus-visible {
+		outline-offset: -2px;
+	}
+
+	.ui-nav-children {
+		padding-block-start: 1px;
+
+		/* A little further in than the name over them or, after an icon, in line with it. */
+		.ui-nav-item {
+			padding-inline-start: 1.5rem;
+		}
+
+		&[data-icon] .ui-nav-item {
+			/* That of the row, the icon and the space after it. */
+			padding-inline-start: calc(0.75rem + 1rem + 0.5rem);
+		}
 	}
 
 	/*

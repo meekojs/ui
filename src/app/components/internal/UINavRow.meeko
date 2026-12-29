@@ -1,0 +1,51 @@
+<script lang="ts">
+	import type { UILinkItem } from '../../types/ui'
+
+	import * as UIBadge from '../UIBadge.meeko'
+	import * as Icon from './Icon.meeko'
+	import * as UINavLink from './UINavLink.meeko'
+	// A link of UINavList, alone or in a submenu: its icon, its name and its badge.
+	const {
+		current = false,
+		iconsOnly = false,
+		link,
+	} = defineProps<{
+		/** It is the one of this page, or the closest one that it is under. */
+		current?: boolean
+		/** Only its icon is seen, so UITooltip says its name. */
+		iconsOnly?: boolean
+		link: UILinkItem
+	}>()
+
+	const emit = defineEmits<{ click: [] }>()
+</script>
+
+<template>
+	<UINavLink
+		class="ui-button ui-button-row ui-nav-item"
+		data-tooltip-side="right"
+		data-variant="ghost"
+		bind:data-tooltip="iconsOnly ? link.label : undefined"
+		bind:current="current"
+		bind:link="link"
+		on:click="() => emit('click')"
+	>
+		<Icon
+			if="link.icon"
+			class="ui-nav-icon"
+			bind:name="link.icon"
+		/>
+		<span
+			class="ui-nav-label"
+			data-truncate
+		>
+			{link.label}
+		</span>
+		<UIBadge
+			if="link.badge"
+			class="ui-nav-badge"
+		>
+			{link.badge}
+		</UIBadge>
+	</UINavLink>
+</template>

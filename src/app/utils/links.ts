@@ -1,4 +1,4 @@
-import type { UILinkItem } from '../types/ui'
+import type { UILinkItem, UINavSubmenu } from '../types/ui'
 const pathOf = (address: string) => address.split(/[?#]/)[0]!.replace(/(?<=.)\/$/, '')
 
 /** The `id` that an address goes to. One that is badly written is taken as it is: a visitor can come with any. */
@@ -24,6 +24,11 @@ export const markOfAddress = (address: string, url: string) => {
 
 /** What tells a link from the others. */
 export const keyOfLink = (link: UILinkItem) => link.to ?? link.href
+
+export const isSubmenu = (item: UILinkItem | UINavSubmenu<UILinkItem>): item is UINavSubmenu<UILinkItem> => 'children' in item
+
+/** All the links of a menu, also those in a submenu. */
+export const linksOf = (items: readonly (UILinkItem | UINavSubmenu<UILinkItem>)[]) => items.flatMap((item) => (isSubmenu(item) ? item.children : [item]))
 
 /** The longest path first and, for the same page, the one with more of its search. */
 const byDetail = (first: string, second: string) => pathOf(second).length - pathOf(first).length || searchOf(second).size - searchOf(first).size

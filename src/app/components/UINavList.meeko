@@ -5,14 +5,13 @@
 
 	import { useLinks } from '../composables/useLinks'
 	import { keepInSight } from '../utils/keepInSight'
-	import { keyOfLink } from '../utils/links'
-	import * as Icon from './internal/Icon.meeko'
-	import * as UINavLink from './internal/UINavLink.meeko'
-	import * as UIBadge from './UIBadge.meeko'
+	import { isSubmenu, keyOfLink, linksOf } from '../utils/links'
+	import * as UINavRow from './internal/UINavRow.meeko'
+	import * as UINavSubmenu from './internal/UINavSubmenu.meeko'
 	// The links of a site, one under another: in UISidebar, and in the drawer of UINavbar.
 	const props = defineProps<{
 		class?: string
-		/** The links, in groups with an optional title. */
+		/** The links, in groups with an optional title. One with `children` opens and closes them. */
 		groups: readonly UINavGroup<UILinkItem>[]
 		/** Only the icons are seen, so UITooltip says the name of each one. */
 		iconsOnly?: boolean
@@ -25,7 +24,7 @@
 
 	const links = useLinks()
 
-	const current = computed(() => links.closest(props.groups.flatMap(({ items }) => items)))
+	const current = computed(() => links.closest(props.groups.flatMap(({ items }) => linksOf(items))))
 
 	const nav = useElementRef('nav')
 
@@ -80,35 +79,22 @@
 				<li
 					each:of="group.items"
 					each:as="item"
-					each:key="keyOfLink(item)"
+					each:key="isSubmenu(item) ? item.label : keyOfLink(item)"
 				>
-					<UINavLink
-						class="ui-button ui-button-row ui-nav-item"
-						data-tooltip-side="right"
-						data-variant="ghost"
-						bind:data-tooltip="props.iconsOnly ? item.label : undefined"
+					<UINavSubmenu
+						if="isSubmenu(item)"
+						bind:current="current.value"
+						bind:iconsOnly="props.iconsOnly"
+						bind:submenu="item"
+						on:navigate="() => emit('navigate')"
+					/>
+					<UINavRow
+						else
 						bind:current="item === current.value"
+						bind:iconsOnly="props.iconsOnly"
 						bind:link="item"
 						on:click="() => emit('navigate')"
-					>
-						<Icon
-							if="item.icon"
-							class="ui-nav-icon"
-							bind:name="item.icon"
-						/>
-						<span
-							class="ui-nav-label"
-							data-truncate
-						>
-							{item.label}
-						</span>
-						<UIBadge
-							if="item.badge"
-							class="ui-nav-badge"
-						>
-							{item.badge}
-						</UIBadge>
-					</UINavLink>
+					/>
 				</li>
 			</ul>
 		</div>

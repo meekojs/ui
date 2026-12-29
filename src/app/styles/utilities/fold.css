@@ -1,0 +1,42 @@
+/*
+ * A <details> with `data-fold` opens and closes little by little, and the icon at the end of its <summary>, a button, turns.
+ * What it looks like is of who uses it.
+ */
+@layer ui.utilities {
+	/* A browser without it opens and closes at once, and so does one that cannot animate to `auto`. */
+	[data-fold]::details-content {
+		block-size: 0;
+		/* The text does not move while it grows: it is uncovered. */
+		overflow: clip;
+	}
+
+	[data-fold][open]::details-content {
+		block-size: auto;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-fold]::details-content {
+			transition:
+				block-size 200ms ease-out,
+				content-visibility 200ms allow-discrete;
+			interpolate-size: allow-keywords;
+		}
+
+		[data-fold] > summary > .ui-button-end {
+			transition: rotate 200ms ease-out;
+		}
+	}
+
+	[data-fold] > summary:not([aria-disabled='true']) {
+		cursor: pointer;
+	}
+
+	/* The triangle of Safari. */
+	[data-fold] > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	[data-fold][open] > summary > .ui-button-end {
+		rotate: 180deg;
+	}
+}
