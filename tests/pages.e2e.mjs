@@ -165,6 +165,36 @@ describe('what opens', () => {
 		await page.locator('[role="listbox"]:visible').waitFor({ state: 'detached', timeout: 5000 })
 	})
 
+	for (const [name, route, opener, viewport] of [
+		['a drawer', '/drawer', 'main button[command="show-modal"]', { height: 900, width: 1440 }],
+		['the menu of a phone', '/demo/site', 'header button[command="show-modal"]', { height: 800, width: 390 }],
+	]) {
+		test(`${name} that is opened before the page has its JavaScript, which goes on open and closes`, async () => {
+			const page = await context.newPage()
+			await page.setViewportSize(viewport)
+			const problems = []
+			page.on('pageerror', (error) => problems.push(String(error)))
+			page.on('console', (message) => message.type() === 'error' && !KNOWN.test(message.text()) && problems.push(message.text()))
+			let load
+			const isLoaded = new Promise((done) => (load = done))
+			await page.route(/\.js$/, async (request) => {
+				await isLoaded
+				await request.continue()
+			})
+			await page.goto(origin + route, { waitUntil: 'commit' })
+
+			await page.locator(opener).first().click()
+			await page.locator('dialog[open]').waitFor()
+			load()
+			await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+
+			assert.equal(await page.locator('dialog[open]').count(), 1)
+			await page.keyboard.press('Escape')
+			await noDialogs(page)
+			assert.deepEqual(problems, [])
+		})
+	}
+
 	test('a page that is painted before it has its JavaScript, and a select that is opened then and stays open', async () => {
 		const page = await context.newPage()
 		let load
