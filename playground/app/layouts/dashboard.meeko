@@ -16,6 +16,7 @@
 				{ icon: 'lucide:shopping-cart', label: 'Punto de venta', to: '/demo/dashboard/pos' },
 				{ icon: 'lucide:package', label: 'Pedidos', to: '/demo/dashboard/orders' },
 				{ icon: 'lucide:users', label: 'Clientes', to: '/demo/dashboard/clients' },
+				{ icon: 'lucide:message-circle', label: 'WhatsApp', to: '/demo/dashboard/whatsapp' },
 				{ icon: 'lucide:tag', label: 'Productos', to: '/demo/dashboard/products' },
 			],
 		},

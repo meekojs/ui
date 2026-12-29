@@ -1,0 +1,77 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'WhatsApp' }
+
+	export const files = await Promise.all(
+		[
+			'app/components/WhatsappConversation.meeko',
+			'app/components/WhatsappComposer.meeko',
+			'app/components/WhatsappTemplateModal.meeko',
+			'app/components/WhatsappClientDrawer.meeko',
+			'app/composables/useWhatsappChats.ts',
+			'shared/utils/whatsapp.ts',
+		].map(readLabFile),
+	)
+
+	export const screens = await readLabScreens([
+		{
+			description: 'Elige una conversación y contesta: el cliente responde. Lo que dejas a medias sigue ahí al volver, y la conversación abierta va en la dirección.',
+			file: 'app/pages/demo/dashboard/whatsapp.meeko',
+			src: '/demo/dashboard/whatsapp',
+			title: 'Conversaciones',
+		},
+	])
+</script>
+
+<template>
+	<LabScreens
+		bind:files="files"
+		bind:screens="screens"
+	>
+		<p>
+			Es una página más del
+			<MeekoLink to="/dashboard">Panel</MeekoLink>
+			: copia también su layout, y los datos de clients.ts, orders.ts y products.ts, que son de prueba.
+		</p>
+		<p>
+			Aquí no se envía nada. En
+			<code>useWhatsappChats</code>
+			va lo que habla con tu servidor, y en él, la API de WhatsApp: su clave nunca llega al navegador.
+		</p>
+	</LabScreens>
+
+	<UISection
+		id="con-una-abierta"
+		description="Toca el nombre del cliente para ver sus datos y sus pedidos. En una pantalla ancha la lista está al lado: ábrelo en otra pestaña para verlo."
+		title="Con una abierta"
+	>
+		<LabDemo
+			src="/demo/dashboard/whatsapp?chat=1"
+			title="Ejemplo de una conversación abierta"
+		/>
+	</UISection>
+
+	<UISection
+		id="pasadas-24-horas"
+		description="Si el cliente lleva más de un día sin escribir, WhatsApp solo admite una plantilla. En cuanto contesta, se puede volver a escribir."
+		title="Pasadas 24 horas"
+	>
+		<LabDemo
+			src="/demo/dashboard/whatsapp?chat=4"
+			title="Ejemplo de una conversación en la que solo se puede enviar una plantilla"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-un-movil"
+		description="Se ve la lista o la conversación. Se vuelve con su flecha o con el botón Atrás del teléfono."
+		title="En un móvil"
+	>
+		<LabDemo
+			phone
+			src="/demo/dashboard/whatsapp"
+			title="Ejemplo de WhatsApp en un móvil"
+		/>
+	</UISection>
+</template>

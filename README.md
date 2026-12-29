@@ -82,7 +82,7 @@ Los de las piezas van dentro del paquete. Los tuyos, con [`@meekojs/icon`](https
 
 ## Desarrollo
 
-En una copia del [repositorio](https://github.com/meekojs/ui), `bun install` y `bun run dev` abren en `http://localhost:4180` una página por pieza, con todos sus ejemplos, y pantallas enteras (acceso, panel y web) para copiar y adaptar.
+En una copia del [repositorio](https://github.com/meekojs/ui), `bun install` y `bun run dev` abren en `http://localhost:4180` una página por pieza, con todos sus ejemplos, y pantallas enteras (acceso, panel, web y WhatsApp) para copiar y adaptar.
 
 ## Más información
 

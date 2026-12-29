@@ -125,6 +125,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Las pantallas para entrar, hechas con lo que hay aquí, para copiar y pegar.', label: 'Acceso', to: '/access' },
 			{ description: 'Una aplicación: el menú a un lado, la barra arriba y sus páginas, para copiar y pegar.', label: 'Panel', to: '/dashboard' },
 			{ description: 'Un sitio para todo el mundo: la barra con sus enlaces, la página y el pie, para copiar y pegar.', label: 'Web', to: '/site' },
+			{ description: 'Las conversaciones con los clientes: la lista a un lado, los mensajes al otro y sus pedidos a mano, para copiar y pegar.', label: 'WhatsApp', to: '/whatsapp' },
 		],
 		title: 'Pantallas',
 	},

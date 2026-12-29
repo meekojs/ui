@@ -1,0 +1,37 @@
+<script lang="ts">
+	// To choose a template, with what the client will read. It opens as every UIModal, with `command="show-modal"` and `commandfor`.
+	const { id, name } = defineProps<{
+		id: string
+		/** That of the client, as it is said to them. */
+		name: string
+	}>()
+
+	const emit = defineEmits<{ chosen: [text: string] }>()
+
+	const options = computed(() => whatsappTemplates.map(({ label, value, write }) => ({ description: write(name), label, value: value as string })))
+
+	const form = useForm({
+		focusInvalid: true,
+		initial: { template: '' },
+		onSuccess: (text: string) => emit('chosen', text),
+		schema: labSchema({ template: labText((template) => !template && 'Elige una plantilla.') }),
+		submit: ({ template }) => Promise.resolve(options.value.find(({ value }) => value === template)?.description ?? ''),
+	})
+</script>
+
+<template>
+	<UIModal
+		description="Son los mensajes que WhatsApp te ha aprobado."
+		submitLabel="Enviar la plantilla"
+		title="Enviar una plantilla"
+		bind:id="id"
+		bind:form="form"
+	>
+		<UIRadioGroup
+			hideLabel
+			label="Plantilla"
+			bind:field="form.field('template')"
+			bind:options="options.value"
+		/>
+	</UIModal>
+</template>

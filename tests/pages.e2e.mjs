@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global document, location */
+/* global document, location, XPathResult */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -85,7 +85,7 @@ async function open(context, route) {
 const noDialogs = (page) => page.waitForFunction(() => !document.querySelector('dialog[open]'))
 
 for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
-	test(`every page loads on a ${device} without an error, without going out of the screen and with its classes`, { timeout: 180_000 }, async () => {
+	test(`every page loads on a ${device} without an error, without going out of the screen, with its classes and no loose code`, { timeout: 180_000 }, async () => {
 		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
 		const found = []
 		const queue = [...routes]
@@ -94,14 +94,18 @@ for (const [device, viewport] of Object.entries({ desktop: { height: 900, width:
 				for (let route = queue.shift(); route; route = queue.shift()) {
 					const { page, problems } = await open(context, route)
 					await page.waitForTimeout(150)
-					const [overflow, bare] = await page.evaluate((names) => {
+					const [overflow, bare, loose] = await page.evaluate((names) => {
 						const known = new Set(names)
 						const { clientWidth, scrollWidth } = document.documentElement
 						const classes = new Set([...document.querySelectorAll('[class]')].flatMap((element) => [...element.classList]))
-						return [scrollWidth - clientWidth, [...classes].filter((name) => known.has(name))]
+						// What is left of a tag that was cut badly is text for the compiler, so only the page shows it.
+						const texts = document.evaluate('//body//text()[not(ancestor::pre or ancestor::code or ancestor::script or ancestor::style or ancestor::textarea)]', document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE)
+						const written = Array.from({ length: texts.snapshotLength }, (_, place) => texts.snapshotItem(place).data.trim())
+						return [scrollWidth - clientWidth, [...classes].filter((name) => known.has(name)), written.filter((text) => /["'`]\s*\/?>$/.test(text))]
 					}, bareClasses)
 					if (overflow > 0) problems.push(`${overflow}px wider than the screen`)
 					if (bare.length) problems.push(`without prefix: ${bare.join(', ')}`)
+					if (loose.length) problems.push(`loose code: ${loose[0]}`)
 					found.push(...problems.map((problem) => `${route}: ${problem}`))
 					await page.close()
 				}
@@ -367,6 +371,41 @@ test('a number that is not understood does not stop the form once it is out of s
 	await dialog.getByRole('button', { name: /^Cobrar/ }).click()
 
 	await page.getByRole('dialog', { name: 'Venta cobrada' }).waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('what is written to a client stays in their conversation, and is sent from it', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=1')
+	const boxFor = (name) => page.getByRole('textbox', { name: `Mensaje para ${name}` })
+	await boxFor('Ana Rojas').fill('El jueves a las cuatro.')
+
+	await page.getByRole('button', { name: 'Luis Medina' }).click()
+	assert.equal(await boxFor('Luis Medina').inputValue(), '')
+	await page.goBack()
+	assert.equal(await boxFor('Ana Rojas').inputValue(), 'El jueves a las cuatro.')
+	await boxFor('Ana Rojas').press('Enter')
+
+	await page.getByRole('article').filter({ hasText: 'El jueves a las cuatro.' }).waitFor()
+	assert.equal(await boxFor('Ana Rojas').inputValue(), '')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a client who has not written for a day is only sent a template, until they answer', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
+	const box = page.getByRole('textbox', { name: 'Mensaje para Pablo Soto' })
+	assert.equal(await box.count(), 0)
+
+	await page.getByRole('button', { name: 'Elegir una plantilla' }).click()
+	const dialog = page.getByRole('dialog', { name: 'Enviar una plantilla' })
+	await dialog.getByRole('radio', { name: 'Pedido listo' }).check()
+	await dialog.getByRole('button', { name: 'Enviar la plantilla' }).click()
+
+	await page.getByRole('article').filter({ hasText: 'Tu pedido ya está listo.' }).waitFor()
+	await box.waitFor()
 	assert.deepEqual(problems, [])
 	await context.close()
 })

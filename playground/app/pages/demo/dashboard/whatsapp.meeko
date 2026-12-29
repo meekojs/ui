@@ -1,0 +1,258 @@
+<script server lang="ts">
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'WhatsApp' }
+
+	/** The browser starts from the same moment, or it would not say the same. */
+	export const loadedAt = Date.now()
+
+	export const loaded = sampleChats(loadedAt)
+
+	/** The last ones of each client. */
+	export const orders = Object.fromEntries(loaded.map(({ id }) => [id, sampleOrders.filter(({ client }) => client.id === id).slice(0, 3)]))
+</script>
+
+<script lang="ts">
+	const MINUTE = 60_000
+
+	const { add } = useToast()
+
+	/** Loading the page again does not close it, and the back button of a phone goes back to the list. */
+	const openId = useSearchParam('chat', '', { history: 'push', shallow: true })
+
+	const { chats, retry, send, setDone, setUnread } = useWhatsappChats(loaded, () => openId.value)
+
+	const views: { label: string; value: WhatsappView }[] = [
+		{ label: 'Abiertas', value: 'open' },
+		{ label: 'Sin leer', value: 'unread' },
+		{ label: 'Cerradas', value: 'done' },
+	]
+
+	const empty = {
+		done: { description: 'Las que marques como cerradas aparecerán aquí.', title: 'Ninguna conversación cerrada' },
+		open: { description: 'Cuando alguien te escriba, aparecerá aquí.', title: 'Ninguna conversación abierta' },
+		unread: { description: 'No queda ningún mensaje por leer.', title: 'Estás al día' },
+	} as const satisfies Record<WhatsappView, object>
+
+	const view = signal<WhatsappView>('open')
+
+	const text = signal('')
+
+	const shown = computed(() => filterChats(chats.value, { openId: text.value ? '' : openId.value, text: text.value, view: view.value }))
+
+	const current = computed(() => chats.value.find(({ id }) => id === openId.value))
+
+	const zone = useLocalZone()
+
+	const now = signal(loadedAt)
+
+	onMounted(() => {
+		// The one that is open is read, also when it comes in the address.
+		effect(() => {
+			const id = openId.value
+			untrack(() => current.value?.unread && setUnread(id, 0))
+		})
+		// The time to answer runs out with the page open.
+		const timer = setInterval(() => (now.value = Date.now()), MINUTE)
+		return () => clearInterval(timer)
+	})
+
+	/** Back to the list, with the focus: the button that did it is gone. If its row is gone too, to the page. */
+	const close = () => {
+		const id = openId.value
+		openId.value = ''
+		requestAnimationFrame(() => {
+			if (document.activeElement !== document.body) return
+			const target = document.querySelector<HTMLElement>(`#chat-${CSS.escape(id)} button`) ?? document.getElementById('content')
+			target?.focus({ preventScroll: true })
+		})
+	}
+
+	/** With nothing left to answer, the next one is in the list. */
+	const markDone = (id: string, isDone: boolean) => {
+		setDone(id, isDone)
+		if (!isDone) return
+		close()
+		add({ action: { label: 'Deshacer', run: () => setDone(id, false) }, status: 'success', title: 'Conversación cerrada' })
+	}
+
+	/** Open it would be read again. */
+	const markUnread = (id: string) => {
+		close()
+		setUnread(id, 1)
+	}
+</script>
+
+<template>
+	<UIPage
+		class="whatsapp"
+		data-brand
+		width="full"
+	>
+		<UISplitView
+			height="100%"
+			label="Ancho de la lista de conversaciones"
+			storageKey="whatsapp"
+			bind:max="50"
+			bind:min="30"
+			bind:pane="current.value ? 'end' : 'start'"
+			bind:size="36"
+		>
+			<snippet name="start">
+				<UICard
+					class="ui-card-rows"
+					divide
+					scroll
+					style="height: 100%; --card-radius: 0; --card-padding: 0.75rem"
+					variant="page"
+				>
+					<snippet name="header">
+						<div class="filters">
+							<UIPageHeader
+								size="section"
+								title="WhatsApp"
+							/>
+							<UISearchInput
+								hideLabel
+								label="Buscar una conversación"
+								placeholder="Nombre o teléfono"
+								model="text"
+							/>
+							<UISegmentedControl
+								hideLabel
+								label="Qué conversaciones se ven"
+								model="view"
+								bind:options="views"
+							/>
+						</div>
+					</snippet>
+					<snippet name="default">
+						<UIItemList
+							border="none"
+							label="Conversaciones"
+							rowKey="id"
+							style="--card-radius: 0; --card-padding: 0.75rem"
+							variant="page"
+							bind:rows="shown.value"
+						>
+							<snippet
+								name="row"
+								params="chat"
+							>
+								<UIItem
+									pressable
+									bind:id="`chat-${chat.id}`"
+									bind:selected="chat.id === openId.value"
+									bind:title="chat.client.name"
+									on:click="() => (openId.value = chat.id)"
+								>
+									<snippet name="media">
+										<UIAvatar
+											aria-hidden="true"
+											size="lg"
+											bind:name="chat.client.name"
+										/>
+									</snippet>
+									<snippet name="description">
+										<div class="last">
+											<p data-truncate>{lastMessage(chat) ? previewMessage(lastMessage(chat)!) : ''}</p>
+											<span>{lastMessage(chat) ? formatChatTime(lastMessage(chat)!.at, now.value, zone.value) : ''}</span>
+											<UIBadge
+												if="chat.unread > 0"
+												variant="inverted"
+											>
+												{chat.unread}
+												<span class="ui-visually-hidden">sin leer</span>
+											</UIBadge>
+										</div>
+									</snippet>
+								</UIItem>
+							</snippet>
+							<snippet name="empty">
+								<UIEmpty
+									if="text.value"
+									description="Prueba con otro nombre o teléfono, o mira en las otras pestañas."
+									title="Ninguna conversación coincide"
+								/>
+								<UIEmpty
+									else
+									bind:description="empty[view.value].description"
+									bind:title="empty[view.value].title"
+								/>
+							</snippet>
+						</UIItemList>
+					</snippet>
+				</UICard>
+			</snippet>
+			<snippet name="end">
+				<!-- With its key, each one is another: what is written in one does not go to the next. -->
+				<WhatsappConversation
+					each:of="current.value ? [current.value] : []"
+					each:as="chat"
+					each:key="chat.id"
+					bind:chat="chat"
+					bind:now="now.value"
+					bind:orders="orders[chat.id] ?? []"
+					on:back="close"
+					on:done="(isDone) => markDone(chat.id, isDone)"
+					on:retry="(messageId) => retry(chat.id, messageId)"
+					on:send="(message, files) => send(chat.id, message, files)"
+					on:unread="() => markUnread(chat.id)"
+				/>
+				<div
+					if="!current.value"
+					class="none"
+				>
+					<UIEmpty
+						description="Elige una de la lista para leerla y contestar."
+						title="Ninguna conversación elegida"
+					>
+						<snippet name="icon"><UIIcon name="lucide:message-circle" /></snippet>
+					</UIEmpty>
+				</div>
+			</snippet>
+		</UISplitView>
+	</UIPage>
+</template>
+
+<style scoped>
+	/* As tall as what the bar leaves: only the list and the messages scroll. The brand is that of WhatsApp. */
+	:global(.whatsapp) {
+		--color-primary: #25d366;
+
+		display: block;
+		padding: 0 var(--inset-right) var(--inset-bottom) 0;
+		height: calc(100dvh - var(--size-bar) - var(--inset-top));
+	}
+
+	.filters {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		flex: 1;
+		gap: 0.75rem;
+		min-width: 0;
+	}
+
+	/* What does not fit is cut from the message, and never from its hour. A row is as tall once it is read. */
+	.last {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-variant-numeric: tabular-nums;
+
+		> p {
+			flex: 1;
+			min-width: 0;
+		}
+
+		> :global(.ui-badge) {
+			margin-block: -2px;
+		}
+	}
+
+	.none {
+		display: grid;
+		align-content: center;
+		height: 100%;
+	}
+</style>
