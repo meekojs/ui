@@ -113,7 +113,7 @@
 <template>
 	<UICard
 		divide
-		bind:class="['item-card ui-card-rows', ownClass].filter(Boolean).join(' ')"
+		bind:class="['ui-card-rows', ownClass].filter(Boolean).join(' ')"
 		bind:aria-busy="loading && !isWaiting.value ? 'true' : undefined"
 		bind:border="border"
 		bind:title="title"
