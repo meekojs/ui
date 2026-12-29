@@ -10,6 +10,11 @@
 		return { open: 12, total: 128 }
 	}
 
+	const loadMessage = async () => {
+		await new Promise((resolve) => setTimeout(resolve, 600))
+		return '¿Podéis pasar a recoger el pedido el viernes por la tarde?'
+	}
+
 	const rows = Array.from({ length: 24 }, (_, index) => index + 1)
 
 	const sizes = [
@@ -231,6 +236,43 @@
 				params="summary"
 			>
 				<p>{summary.total} diagnósticos, {summary.open} sin contactar.</p>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="con-un-campo-y-sin-formulario"
+		description="En una pantalla táctil el foco no entra solo en el campo: el teclado no sale hasta que se toca, y el mensaje se lee entero."
+		title="Con un campo y sin formulario"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="reply"
+			>
+				Responder
+			</UIButton>
+		</div>
+		<UIModal
+			id="reply"
+			title="Responder a Marta"
+			bind:load="loadMessage"
+		>
+			<snippet
+				name="default"
+				params="message"
+			>
+				<p>{message}</p>
+				<UITextarea label="Respuesta" />
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					command="close"
+					commandfor="reply"
+				>
+					Enviar
+				</UIButton>
 			</snippet>
 		</UIModal>
 	</UISection>

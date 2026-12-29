@@ -2,6 +2,8 @@ import type { ReadonlySignal } from '@meekojs/meeko'
 
 import { effect } from '@meekojs/meeko'
 
+import { opensKeyboard } from '../utils/opensKeyboard'
+
 /** How much a finger asks to scroll on each axis: positive goes to the end. */
 interface Scroll {
 	x: number
@@ -25,16 +27,14 @@ const canScroll = (element: Element, { x, y }: Scroll) => {
 	return Math.abs(x) >= Math.abs(y) && isScroller(overflowX) && element.scrollWidth > element.clientWidth + ROUNDING
 }
 
-/** What opens the keyboard of a phone. */
-const EDITABLE = 'input, textarea, [contenteditable]'
-
 /**
  * With the keyboard open or the page zoomed in, moving what is seen is the only way to reach the rest of the surface. The
  * size alone does not tell: Safari on iOS 26 can say that less is seen than there is, with no keyboard.
  */
 const canPan = ({ x, y }: Scroll) => {
 	const view = window.visualViewport
-	if (!view || (view.scale <= 1 && !document.activeElement?.matches(EDITABLE))) return false
+	const focused = document.activeElement
+	if (!view || (view.scale <= 1 && !(focused && opensKeyboard(focused)))) return false
 	const { clientHeight, clientWidth } = document.documentElement
 	return Math.abs(y) >= Math.abs(x) ? hasRoom(y, view.offsetTop, view.height, clientHeight) : hasRoom(x, view.offsetLeft, view.width, clientWidth)
 }
