@@ -10,6 +10,7 @@
 	const { messages } = useUIMessages()
 
 	const props = defineProps<{
+		class?: string
 		/** In the order of the page, each one with the `id` of its title or its section. */
 		items: readonly UITableOfContentsItem[]
 		label?: string
@@ -93,7 +94,7 @@
 <template>
 	<nav
 		ref:root
-		class="ui-toc"
+		bind:class="['ui-toc', props.class]"
 		bind:aria-labelledby="labelId"
 	>
 		<p

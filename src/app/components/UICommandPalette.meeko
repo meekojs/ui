@@ -16,6 +16,7 @@
 	const { messages } = useUIMessages()
 
 	const {
+		class: ownClass,
 		commands = [],
 		label,
 		minLength = 0,
@@ -23,6 +24,8 @@
 		shortcut = true,
 		trigger = true,
 	} = defineProps<{
+		/** Of its button. */
+		class?: string
 		/** With `search`, those shown before writing. */
 		commands?: readonly UICommand[]
 		/** What its button says, and what a screen reader calls it. */
@@ -97,9 +100,9 @@
 	<UIButton
 		if="trigger"
 		aria-haspopup="dialog"
-		class="ui-command-trigger"
 		command="show-modal"
 		variant="ghost"
+		bind:class="['ui-command-trigger', ownClass].filter(Boolean).join(' ')"
 		bind:aria-keyshortcuts="shortcut ? 'Control+K Meta+K' : undefined"
 		bind:commandfor="id"
 	>
