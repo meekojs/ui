@@ -725,6 +725,35 @@ test('the tabs that are pages are as dim as the others when they are not the cho
 	await context.close()
 })
 
+test('the other theme opens over all the page, also over what the app captures apart', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/theme')
+	// A background and a content with a name of their own, as for a change of page, and the change stopped halfway.
+	await page.addStyleTag({
+		content: `
+			html { view-transition-name: none; }
+			body::before { position: fixed; inset: 0; z-index: -1; background: light-dark(#ffe4c4, #402010); content: ''; view-transition-name: background; }
+			main { view-transition-name: content; }
+			::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-play-state: paused !important; }
+		`,
+	})
+
+	await page.locator('#boton-de-tema').getByRole('button').click()
+	const moving = await page.waitForFunction(() => {
+		const animations = document.getAnimations().filter(({ effect }) => effect.pseudoElement?.startsWith('::view-transition'))
+		return animations.length > 0 && animations.map(({ animationName, effect }) => `${effect.pseudoElement} ${animationName}`)
+	})
+	const names = await moving.jsonValue()
+
+	assert.ok(names.includes('::view-transition-new(root) ui-theme-open'), names.join(', '))
+	assert.deepEqual(
+		names.filter((name) => !name.includes('(root)')),
+		[],
+	)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a row of a table with something stretched is pressed whole, and what is pressed by itself is over it', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/table')
