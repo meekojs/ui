@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { labBrands } from '../playground/app/utils/labBrands.ts'
-import { contrast, paint, resolveColor, type Scheme } from './cssColors.ts'
+import { contrast, paint, resolveColor, type Scheme, surfaceTokens } from './cssColors.ts'
 
 /** What WCAG asks of a text, and of a shape or an icon that says something. */
 const TEXT = 4.5
@@ -24,19 +24,40 @@ test('measures as WCAG does', () => {
 	assert.equal(contrast(gray, white).toFixed(2), '4.54')
 })
 
-test('every text can be read on the page and on a card, also with the pointer over it', () => {
-	const texts = ['--color-text', '--color-text-muted', '--color-danger', '--color-info', '--color-success', '--color-warning']
+const texts = ['--color-text', '--color-text-muted', '--color-danger', '--color-info', '--color-success', '--color-warning']
 
+const assertReadable = (names: readonly string[], given: Record<string, string> = {}, where = 'the page') => {
 	for (const scheme of schemes)
 		for (const name of backgrounds) {
-			const background = resolveColor(`var(${name})`, scheme)
-			const hovered = paint(resolveColor('color-mix(in srgb, var(--color-text) 8%, transparent)', scheme), background)
-			for (const text of texts) {
-				const color = resolveColor(`var(${text})`, scheme)
-				assertContrast(contrast(color, background), TEXT, `${text} on ${name} in ${scheme}`)
-				assertContrast(contrast(color, hovered), TEXT, `${text} on ${name} with the pointer over it in ${scheme}`)
+			const background = resolveColor(`var(${name})`, scheme, given)
+			const [red, green, blue] = resolveColor('var(--color-text)', scheme, given)
+			const hovered = paint([red, green, blue, 0.08], background)
+			for (const text of names) {
+				const color = resolveColor(`var(${text})`, scheme, given)
+				assertContrast(contrast(color, background), TEXT, `${text} on ${name} in ${scheme}, on ${where}`)
+				assertContrast(contrast(color, hovered), TEXT, `${text} on ${name} with the pointer over it in ${scheme}, on ${where}`)
 			}
 		}
+}
+
+test('every text can be read on the page and on a card, also with the pointer over it', () => assertReadable(texts))
+
+test('any color can be that of a part of the page: every text can be read on it, also that of any brand', () => {
+	for (const surface of [...brands, '#f4cdd6', '#f3ece1', '#101b2e']) {
+		const given = { ...surfaceTokens, '--color-surface': surface }
+		assertReadable(texts, given, surface)
+		for (const brand of brands) assertReadable(['--color-primary-text'], { ...given, '--color-primary': brand }, `${surface} with the brand ${brand}`)
+	}
+})
+
+test('the color of a part of the page is light in light and dark in dark, and one that is already so is not touched', () => {
+	const given = (surface: string) => ({ ...surfaceTokens, '--color-surface': surface })
+	const background = (surface: string, scheme: Scheme) => resolveColor('var(--color-bg-level-0)', scheme, given(surface))
+	const isSame = (surface: string, scheme: Scheme) => contrast(background(surface, scheme), resolveColor(surface, scheme)) < 1.01
+
+	assert.deepEqual([isSame('#f4cdd6', 'light'), isSame('#f4cdd6', 'dark')], [true, false])
+	assert.deepEqual([isSame('#101b2e', 'light'), isSame('#101b2e', 'dark')], [false, true])
+	for (const surface of brands) assert.ok(contrast(background(surface, 'light'), background(surface, 'dark')) > 7, surface)
 })
 
 test('white can be read on the button that cannot be undone', () => {

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **`UISurface`:** una parte de la página, o toda, con su color de fondo, como el de un producto o una colección. Con un solo `color` tiene un tono claro en el tema claro y uno oscuro en el oscuro, y los textos, las cards y los avisos de dentro se ajustan para leerse. Así el cambio de tema se ve también ahí ([#144](https://github.com/meekojs/ui/issues/144)).
 - **El círculo con el que `UITheme` cambia de tema se ve también con un fondo propio.** Si el fondo, el contenido o la página tenían su propio `view-transition-name`, se pintaban encima y lo tapaban. Una regla tuya sobre `::view-transition-new(root)` sigue ganando a la de la librería: si es para el cambio de página, ponla dentro de `html:active-view-transition-type(meeko-route)` ([#133](https://github.com/meekojs/ui/issues/133)).
 - **Las filas de una tabla que se ordena llegan a su sitio con la curva de las demás piezas.** Su regla nombraba otra clase y usaban la del navegador.
 

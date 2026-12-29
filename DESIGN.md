@@ -39,6 +39,8 @@ La elegida de varias lleva un fondo, que se desliza de una a otra (`data-marker`
 
 De la marca salen `--color-on-primary` (blanco mientras se lea; si no, negro) y `--color-primary-text`, que la oscurece o la aclara sólo lo necesario para leerse. Cualquier color sirve. `data-brand` en un elemento da a esa parte de la página la suya.
 
+`UISurface` da a una parte de la página un color de fondo, con `--color-surface`: un tono claro en claro y uno oscuro en oscuro, del mismo matiz. De él salen los dos fondos, el texto y el secundario, y los de estado y la marca se oscurecen o se aclaran hasta leerse. No fijes un fondo que sea igual en los dos temas: al cambiar de uno a otro, ahí no se vería nada.
+
 El anillo de carga lleva la marca. Alrededor de lo que está relleno de ella deja un hueco de 2 px, o parecerían una sola forma; y un `UISpinner` dentro de un relleno toma el color de su texto.
 
 `tests/contrast.test.ts` mide cada par en los dos temas, también con el puntero encima: 4,5 para un texto y 3 para una forma. Con `prefers-contrast: more`, las líneas y el texto secundario se refuerzan.

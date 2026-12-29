@@ -74,6 +74,7 @@
 		{ "id": "UIStat", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A figure that matters, and how much it has changed", "guide": "ui-components#UIStat" },
 		{ "id": "UISteps", "kind": "component", "audience": "app", "since": "1.16.0", "summary": "The steps of something that goes in order, and the current one", "guide": "ui-components#UISteps" },
 		{ "id": "UISubmenu", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A `UIMenu` inside another one", "guide": "ui-components#UISubmenu" },
+		{ "id": "UISurface", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A part of the page with a background color of its own, that changes with the theme", "guide": "ui-components#UISurface" },
 		{ "id": "UITable", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "Rows and columns that are sorted, chosen, paged and loaded", "guide": "ui-components#UITable" },
 		{ "id": "UITableOfContents", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "The parts of a page, and the one being read", "guide": "ui-components#UITableOfContents" },
 		{ "id": "UITabs", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "Parts of the same thing, of which one is seen", "guide": "ui-components#UITabs" },

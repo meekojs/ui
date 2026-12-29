@@ -10,7 +10,8 @@
 		"2.2.0": ["UIFileInputProps"],
 		"3.0.0": ["UIFonts"],
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
-		"5.2.0": ["UIMessageQuoteProps"]
+		"5.2.0": ["UIMessageQuoteProps"],
+		"unreleased": ["UISurfaceProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -434,6 +435,11 @@
 			"5.0.0": ["disabled","label"]
 		}, "members": {
 			"5.0.0": ["snippet:default","snippet:icon"]
+		} },
+		"UISurface": { "since": "unreleased", "props": {
+			"unreleased": ["as","color"]
+		}, "members": {
+			"unreleased": ["snippet:default"]
 		} },
 		"UITable": { "since": "1.8.0", "props": {
 			"1.8.0": ["columns","emptyText","label","rowKey","rows"],

@@ -69,6 +69,7 @@ export type { __MeekoPropsOnly as UISplitViewProps } from '../components/UISplit
 export type { __MeekoPropsOnly as UIStatProps } from '../components/UIStat.meeko'
 export type { __MeekoPropsOnly as UIStepsProps } from '../components/UISteps.meeko'
 export type { __MeekoPropsOnly as UISubmenuProps } from '../components/UISubmenu.meeko'
+export type { __MeekoPropsOnly as UISurfaceProps } from '../components/UISurface.meeko'
 export type { __MeekoPropsOnly as UITableProps } from '../components/UITable.meeko'
 export type { __MeekoPropsOnly as UITableOfContentsProps } from '../components/UITableOfContents.meeko'
 export type { __MeekoPropsOnly as UITabsProps } from '../components/UITabs.meeko'

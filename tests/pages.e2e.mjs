@@ -725,6 +725,28 @@ test('the tabs that are pages are as dim as the others when they are not the cho
 	await context.close()
 })
 
+test('a part of the page with a color of its own changes with the theme, with what is in it', async () => {
+	const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/surface')
+	const surface = page.locator('.ui-surface').first()
+	/** From 0 to 255: painted, since each engine writes a color in its own way. */
+	const lightness = (locator) =>
+		locator.evaluate((element) => {
+			const paint = document.createElement('canvas').getContext('2d')
+			paint.fillStyle = getComputedStyle(element).backgroundColor
+			paint.fillRect(0, 0, 1, 1)
+			const [red, green, blue] = paint.getImageData(0, 0, 1, 1).data
+			return (red + green + blue) / 3
+		})
+	const parts = [surface, surface.locator('.ui-card').first()]
+
+	for (const part of parts) assert.ok((await lightness(part)) > 180)
+	await page.emulateMedia({ colorScheme: 'dark' })
+	for (const part of parts) assert.ok((await lightness(part)) < 75)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('the other theme opens over all the page, also over what the app captures apart', async () => {
 	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/theme')
