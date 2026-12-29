@@ -4,6 +4,8 @@
 
 - **`UIModal` y `UIDrawer` ya no quedan bajo el teclado de un teléfono.** Con él a la vista ocupan solo lo que se ve: el título y el pie se quedan, se desplaza el cuerpo y el campo en el que se escribe sigue a la vista. Con muy poco alto, como en un teléfono tumbado, se desplaza la tarjeta entera ([#140](https://github.com/meekojs/ui/issues/140)).
 - **Un diálogo sin `form` ya no abre solo el teclado en una pantalla táctil.** El foco salta los campos en los que se escribe y va al siguiente que se elige sin teclado o, si no hay, a la equis: nunca a un botón que enviaría el campo vacío. Con `form` o con `autofocus` no cambia nada ([#122](https://github.com/meekojs/ui/issues/122)).
+- **Bitwarden ya no se apaga en una página sin nada abierto.** Avisaba de que la página interfería con él porque la capa de los avisos estaba siempre abierta, también vacía. Ahora solo lo está mientras hay alguno; un lector de pantalla los anuncia igual. Con un diálogo abierto es mucho más difícil que salte, pero todavía puede si la página tiene muchos desplegables: cuenta también los cerrados ([bitwarden/clients#26019](https://github.com/bitwarden/clients/issues/26019), [#154](https://github.com/meekojs/ui/issues/154)).
+- **Un `UIModal` o `UIDrawer` sin `id` no está en la página hasta que se abre por primera vez.** Solo lo abre el código, así que cerrado era HTML de más. Después se queda, con lo que se escribió en él. Lo que haya dentro empieza al abrirlo y no al cargar la página: si tu código busca antes uno de sus elementos, ponle un `id` ([#154](https://github.com/meekojs/ui/issues/154)).
 
 ## 5.4.0 — 2026-12-29
 
