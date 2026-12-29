@@ -54,6 +54,7 @@
 	"scripts": {
 		"build": "bun scripts/declare-components.mjs && bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
 		"check": "bun scripts/declare-components.mjs && bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
+		"design-system": "bun run playground:build && bun scripts/design-system/index.ts",
 		"dev": "bun run build && bun run --cwd playground dev",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
