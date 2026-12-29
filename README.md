@@ -68,6 +68,43 @@ ui: { tokens: { primary: '#3d63dd' } }
 
 **Una pieza** se elige con `variant`, `border`, `size` y `status` donde aplican, y admite tu clase con `class`. Los estilos del paquete van en una capa CSS por debajo de los tuyos: cualquier regla de tu hoja gana, sin `!important`.
 
+**Una parte de una pieza** se cambia por su clase: `.ui-card-title { … }`. Las que puedes usar están en el campo `classes` de cada pieza en `api.json`, y sólo cambian en una versión mayor. Las demás clases `ui-` son internas.
+
+**Otros valores por defecto:** haz un componente tuyo que envuelva la pieza.
+
+**Sustituir una pieza:** un componente de tu app con su nombre, como `app/components/UIButton.meeko`, ocupa su sitio en tus plantillas. Las piezas del paquete siguen usando el suyo. Para escribirlo sobre el original, declara un alias:
+
+```ts
+alias: { '#ui/': 'node_modules/@meekojs/ui/dist/app/components/' }
+```
+
+```html
+<!-- app/components/UIButton.meeko -->
+<script lang="ts">
+	import type { UIButtonProps } from '@meekojs/ui/runtime'
+
+	import * as Original from '#ui/UIButton.meeko'
+
+	const { rounded = true, ...rest } = defineProps<UIButtonProps>()
+
+	const emit = defineEmits<{ click: [event: MouseEvent] }>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<Original
+		bind:rounded="rounded"
+		bind="rest"
+		on:click="(event) => emit('click', event)"
+	>
+		<render snippet="snippets.default" />
+	</Original>
+</template>
+```
+
+Los eventos, modelos y snippets de la pieza se declaran y se pasan uno a uno. Si falta un evento que usas, `meeko check` lo señala.
+
 **Otra fuente:** instala su paquete de [Fontsource](https://fontsource.org), que tiene las de Google Fonts, y nómbralo en `ui.fonts`. El módulo la declara, la sirve desde tu web y precarga sólo su alfabeto principal.
 
 ```ts

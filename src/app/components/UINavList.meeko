@@ -11,6 +11,7 @@
 	import * as UIBadge from './UIBadge.meeko'
 	// The links of a site, one under another: in UISidebar, and in the drawer of UINavbar.
 	const props = defineProps<{
+		class?: string
 		/** The links, in groups with an optional title. */
 		groups: readonly UINavGroup<UILinkItem>[]
 		/** Only the icons are seen, so UITooltip says the name of each one. */
@@ -54,7 +55,7 @@
 <template>
 	<nav
 		ref:nav
-		class="ui-nav-list"
+		bind:class="['ui-nav-list', props.class]"
 		bind:aria-label="props.label"
 	>
 		<div

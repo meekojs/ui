@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { stableClasses } from '../scripts/generate/classes.ts'
+
 const read = (pattern) => globSync(pattern).map((file) => ({ file: file.replaceAll('\\', '/'), text: readFileSync(file, 'utf8') }))
 
 const sheets = read('src/app/styles/{components,utilities,tokens}/*.css').concat(read('src/app/styles/{base,icon,reset,themes}.css'))
@@ -31,6 +33,30 @@ test('each class that a piece writes is in a sheet', () => {
 
 	assert.ok(written.length > 300)
 	assert.deepEqual([...new Set(missing)], [])
+})
+
+test('each stable class is of a part of its piece, which writes it, and is in a sheet', () => {
+	const { components } = JSON.parse(readFileSync('api.json', 'utf8'))
+
+	const broken = Object.entries(stableClasses).flatMap(([piece, parts]) => {
+		const source = readFileSync(`src/app/components/${piece}.meeko`, 'utf8')
+		const names = new Set(['root', ...[...components[piece].props, ...components[piece].snippets].map(({ name }) => name)])
+		return Object.entries(parts)
+			.filter(([part, name]) => !names.has(part) || !classes.has(name) || !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(source))
+			.map(([part, name]) => `${piece}.${part}: ${name}`)
+	})
+
+	assert.ok(Object.keys(stableClasses).length > 40)
+	assert.deepEqual(broken, [])
+})
+
+test('the root of a piece is where it writes the class that it is given', () => {
+	const apart = Object.entries(stableClasses).filter(([piece, { root }]) => root && !new RegExp(`bind:(?:class|cardClass)="[^"]*${root}(?![\\w-])[^"]*(?:ownClass|props\\.class)`).test(readFileSync(`src/app/components/${piece}.meeko`, 'utf8')))
+
+	assert.deepEqual(
+		apart.map(([piece]) => piece),
+		[],
+	)
 })
 
 test('the rules are in the layers of the package, so whatever an app writes wins over them', () => {

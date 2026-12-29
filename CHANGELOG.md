@@ -9,6 +9,10 @@
 - **`UIMessageQuote`:** el mensaje al que responde otro, en una línea. Con `pressable` lleva hasta él.
 - **`UIComposer` enseña a qué se responde o qué se corrige,** con el snippet `header`, sobre el texto. Si alguien escucha `cancel`, se deja con su botón o con Escape ([meekojs/meeko#1201](https://github.com/meekojs/meeko/issues/1201)).
 - **Un `UIMessage` propio con `plain` ya no pinta un fondo:** no tiene burbuja, y salía una franja gris a todo el ancho.
+- **`UICommandPalette`, `UIFileList`, `UINavList` y `UITableOfContents` admiten `class`.** En `UICommandPalette` va en su botón ([meekojs/meeko#1207](https://github.com/meekojs/meeko/issues/1207)).
+- **Hay clases que tu hoja puede nombrar sin miedo a que cambien:** la de cada pieza y las de sus partes, como `ui-card-title` o `ui-item-meta`. Están en el campo `classes` de `api.json` y sólo cambian en una versión mayor. Las demás siguen siendo internas.
+- **El README explica cómo sustituir una pieza por una tuya hecha sobre la original,** con un alias a `dist/app/components/`, que pasa a ser una ruta estable.
+- **`UIItemList` ya no lleva la clase `item-card`,** que no hacía nada y podía chocar con una de tu app.
 
 ## 5.1.3 — 2026-12-29
 

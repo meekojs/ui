@@ -2,6 +2,7 @@ import type { ComponentMetadata } from './metadata.ts'
 import type { SinceIndex } from './since.ts'
 import type { SourceComponent, SourceMember, SourceModel, SourceProp } from './sources.ts'
 
+import { stableClasses } from './classes.ts'
 import { versionsOf } from './since.ts'
 
 /*
@@ -18,6 +19,8 @@ export interface ApiComponent extends ComponentMetadata {
 	readonly since: string
 	readonly notes?: string
 	readonly attributes?: true
+	/** The classes that the sheet of an app may name, by part. */
+	readonly classes?: Readonly<Record<string, string>>
 	readonly props: ReadonlyArray<Later & SourceProp>
 	readonly models: ReadonlyArray<Later & SourceModel>
 	readonly snippets: ReadonlyArray<Later & SourceMember>
@@ -44,6 +47,7 @@ export function packageApi(sources: Readonly<Record<string, SourceComponent>>, m
 				since: index.since,
 				...(notes ? { notes } : {}),
 				...(attributes ? { attributes } : {}),
+				...(stableClasses[name] ? { classes: stableClasses[name] } : {}),
 				props: props.map((prop) => ({ ...prop, ...later(propVersions.get(prop.name)) })),
 				models: models.map((model) => ({ ...model, ...later(memberVersions.get(model.name)) })),
 				snippets: snippets.map((snippet) => ({ ...snippet, ...later(memberVersions.get(`snippet:${snippet.name}`)) })),
