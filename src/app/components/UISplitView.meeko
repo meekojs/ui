@@ -10,7 +10,7 @@
 	import { draggedSize, splitVariable, storedSizeScript } from '../utils/splitView'
 	// Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by
 	// side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class
-	// `split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the
+	// `ui-split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the
 	// width, and the limits hold however narrow it gets.
 	const { messages } = useUIMessages()
 
