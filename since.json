@@ -1,5 +1,5 @@
 {
-	"version": "5.1.3",
+	"version": "5.2.0",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],
@@ -10,7 +10,7 @@
 		"2.2.0": ["UIFileInputProps"],
 		"3.0.0": ["UIFonts"],
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
-		"unreleased": ["UIMessageQuoteProps"]
+		"5.2.0": ["UIMessageQuoteProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -71,7 +71,7 @@
 			"1.8.0": ["description","title","variant"],
 			"1.16.0": ["headingLevel"],
 			"5.0.0": ["as","border","descriptionId","divide","locked","scroll","titleId"],
-			"unreleased": ["flush"]
+			"5.2.0": ["flush"]
 		}, "members": {
 			"1.8.0": ["snippet:actions","snippet:default","snippet:footer","snippet:header"],
 			"5.0.0": ["on:submit"]
@@ -123,11 +123,11 @@
 		"UIComposer": { "since": "1.16.0", "props": {
 			"1.16.0": ["disabled","label","maxRows","maxlength","name","placeholder","sendLabel"],
 			"5.0.0": ["accept","attach","busy","disabledReason","maxFiles","maxSize","pending"],
-			"unreleased": ["cancelLabel"]
+			"5.2.0": ["cancelLabel"]
 		}, "members": {
 			"1.16.0": ["model","on:stop","snippet:actions","snippet:footer"],
 			"5.0.0": ["model:files","on:send","snippet:actionsEnd","snippet:footerEnd"],
-			"unreleased": ["on:cancel","snippet:header"]
+			"5.2.0": ["on:cancel","snippet:header"]
 		} },
 		"UICopyButton": { "since": "1.10.0", "props": {
 			"1.10.0": ["disabled","label","size","tooltip","value","variant"],
@@ -158,7 +158,7 @@
 		"UIDrawer": { "since": "1.8.0", "props": {
 			"1.8.0": ["id","side","title"],
 			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"],
-			"unreleased": ["closeOnBackdrop","closeOnSubmit","flush"]
+			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -198,7 +198,7 @@
 		} },
 		"UIForm": { "since": "5.0.0", "props": {
 			"5.0.0": ["border","danger","description","descriptionId","divide","form","headingLevel","id","scroll","submitLabel","title","titleId","variant"],
-			"unreleased": ["flush"]
+			"5.2.0": ["flush"]
 		}, "members": {
 			"5.0.0": ["snippet:actions","snippet:default","snippet:footer","snippet:header"]
 		} },
@@ -259,26 +259,26 @@
 		"UIMessage": { "since": "1.15.0", "props": {
 			"1.15.0": ["author","continued","status","time","timeZone"],
 			"5.0.0": ["own","plain","typing"],
-			"unreleased": ["compact","edited","reactions"]
+			"5.2.0": ["compact","edited","reactions"]
 		}, "members": {
 			"1.15.0": ["snippet:actions","snippet:avatar","snippet:default"],
 			"5.0.0": ["on:retry","snippet:attachments"],
-			"unreleased": ["snippet:quote"]
+			"5.2.0": ["snippet:quote"]
 		} },
 		"UIMessageList": { "since": "5.0.0", "props": {
 			"5.0.0": ["emptyText","hasMore","label","loading","loadingMore","loadingRows","rowAuthor","rowKey","rowTime","rows","timeZone"]
 		}, "members": {
 			"5.0.0": ["model:atEnd","on:more","snippet:empty","snippet:row","snippet:waiting"]
 		} },
-		"UIMessageQuote": { "since": "unreleased", "props": {
-			"unreleased": ["author","pressable"]
+		"UIMessageQuote": { "since": "5.2.0", "props": {
+			"5.2.0": ["author","pressable"]
 		}, "members": {
-			"unreleased": ["on:click","snippet:default"]
+			"5.2.0": ["on:click","snippet:default"]
 		} },
 		"UIModal": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","size","title"],
 			"5.0.0": ["border","busy","danger","divide","form","id","load","submitLabel","variant"],
-			"unreleased": ["closeOnBackdrop","closeOnSubmit","flush"]
+			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -290,7 +290,7 @@
 		} },
 		"UINavTabs": { "since": "5.0.0", "props": {
 			"5.0.0": ["items","label"],
-			"unreleased": ["border"]
+			"5.2.0": ["border"]
 		}, "members": {
 			"5.0.0": ["snippet:tab"]
 		} },
@@ -309,7 +309,7 @@
 			"1.8.0": ["id"],
 			"1.15.0": ["as"],
 			"5.0.0": ["toc","width"],
-			"unreleased": ["fill"]
+			"5.2.0": ["fill"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -334,7 +334,7 @@
 		} },
 		"UIPopover": { "since": "1.8.0", "props": {
 			"5.0.0": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"],
-			"unreleased": ["flush"]
+			"5.2.0": ["flush"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default"],
 			"5.0.0": ["on:opening","snippet:footer"]
@@ -449,7 +449,7 @@
 		"UITabs": { "since": "1.8.0", "props": {
 			"1.8.0": ["label"],
 			"5.0.0": ["options"],
-			"unreleased": ["border"]
+			"5.2.0": ["border"]
 		}, "members": {
 			"1.8.0": ["model","snippet:panel","snippet:tab"]
 		} },
