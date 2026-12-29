@@ -92,6 +92,7 @@
 
 		.ui-message-plain & {
 			align-self: stretch;
+			background-color: transparent;
 			padding: 0;
 		}
 	}
