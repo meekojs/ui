@@ -5,6 +5,7 @@
 	import type { UIDialogForm } from '../../types/ui'
 	import type { __MeekoPropsOnly as UICardProps } from '../UICard.meeko'
 
+	import { useKeyboardArea } from '../../composables/useKeyboardArea'
 	import { useKeydown } from '../../composables/useKeydown'
 	import { useModalDialog } from '../../composables/useModal'
 	import { useTouchLock } from '../../composables/useTouchLock'
@@ -291,6 +292,8 @@
 
 	/** Until it is out of sight. A notice of what it just did comes out in it, and then goes to the page: before, nobody would hear it there. */
 	const isPresent = signal(false)
+
+	useKeyboardArea(dialog, () => isPresent.value)
 
 	let wasOpen = false
 
