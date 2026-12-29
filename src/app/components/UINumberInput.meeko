@@ -10,7 +10,7 @@
 	import { useKeydown } from '../composables/useKeydown'
 	import { useUIMessages } from '../composables/useUIMessages'
 	import { useWrittenValue } from '../composables/useWrittenValue'
-	import { decimalsOf, parseNumber, stepNumber, thousandsMarkOf } from '../utils/number'
+	import { MOST_DECIMALS, parseNumber, stepNumber, thousandsMarkOf } from '../utils/number'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UIButton from './UIButton.meeko'
 	import * as UIInput from './UIInput.meeko'
@@ -31,14 +31,14 @@
 		...rest
 	} = defineProps<
 		{
-			/** The ones it always shows, as in a price. By default, up to those of its step. */
+			/** The ones it always has, as in a price: `2`, or `0` for what is only counted whole. By default, those that are written. */
 			decimals?: number
 			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
 			field?: FormField<null | number>
 			max?: number
 			/** With a negative one, a phone opens the whole keyboard: the numeric one does not have the sign. */
 			min?: number
-			/** How much each press adds. */
+			/** How much each press adds. What is written does not have to follow it. */
 			step?: number
 			/** What it counts, such as `€` or `kg`. */
 			unit?: string
@@ -49,9 +49,10 @@
 
 	const value = useFieldValue(() => field, model)
 
-	const shownDecimals = computed(() => decimals ?? decimalsOf(step))
+	/** Without `decimals` a number stays as it was written: rounding it would change an amount without saying so. */
+	const mostDecimals = computed(() => decimals ?? MOST_DECIMALS)
 
-	const format = (value: null | number) => (value === null ? '' : number(value, shownDecimals.value, decimals ?? 0))
+	const format = (value: null | number) => (value === null ? '' : number(value, mostDecimals.value, decimals ?? 0))
 
 	const withUnit = (value: number) => [format(value), unit].filter(Boolean).join(' ')
 
@@ -63,7 +64,7 @@
 			return
 		},
 		format,
-		parse: (written) => parseNumber(written, shownDecimals.value, locale),
+		parse: (written) => parseNumber(written, mostDecimals.value, locale),
 	})
 
 	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
@@ -81,7 +82,7 @@
 		{ handler: () => add(-10), keys: ['PageDown'] },
 		{ handler: finish, keys: ['Enter'], preventDefault: false },
 		// A letter cannot be part of it. What is pasted can have anything around, and is cleaned on leaving.
-		{ handler: () => undefined, keys: ({ key }) => key.length === 1 && !(shownDecimals.value > 0 ? /[\d.,-]/ : /[\d-]/).test(key) && key !== thousandsMarkOf(locale) },
+		{ handler: () => undefined, keys: ({ key }) => key.length === 1 && !(mostDecimals.value > 0 ? /[\d.,-]/ : /[\d-]/).test(key) && key !== thousandsMarkOf(locale) },
 	])
 
 	const { isClick, press } = useHold((button) => add(Number(button.value)))
@@ -102,7 +103,7 @@
 		bind:aria-valuenow="value.value ?? undefined"
 		bind:aria-valuetext="value.value === null ? undefined : withUnit(value.value)"
 		bind:error="error ?? field?.error.value ?? problem.value"
-		bind:inputmode="(min ?? 0) < 0 ? 'text' : shownDecimals.value > 0 ? 'decimal' : 'numeric'"
+		bind:inputmode="(min ?? 0) < 0 ? 'text' : mostDecimals.value > 0 ? 'decimal' : 'numeric'"
 		bind:label="label"
 		bind:formField="field"
 		bind:name="name"

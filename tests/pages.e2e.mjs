@@ -237,6 +237,28 @@ describe('what opens', () => {
 	})
 })
 
+test('a number stays as it was written, and only its decimals round it', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/number-input')
+	const cases = [
+		['without a step', 'Vacío', '9,99', '9,99'],
+		['that a step of 15 would not reach', 'Duración', '1250,5', '1250,5'],
+		['with more decimals than its step', 'Peso', '72,25', '72,25'],
+		['with two decimals', 'Precio', '6,9', '6,90'],
+		['that is only counted whole', 'Usuarios', '2,7', '3'],
+	]
+
+	for (const [name, label, written, shown] of cases) {
+		const field = page.getByRole('spinbutton', { exact: true, name: label })
+		await field.fill(written)
+		await field.blur()
+		assert.equal((await field.inputValue()).replaceAll('.', ''), shown, name)
+	}
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 describe('what has nothing', () => {
 	let context
 	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })))
