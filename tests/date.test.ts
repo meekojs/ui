@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { addMonths, clipRange, type DateMode, endOfMonth, formatDate, listWeeks, maskDate, parseDate, startOfWeek } from '../src/app/utils/date.ts'
+import { addMonths, clipRange, type DateMode, endOfMonth, formatDate, isYearGuessed, listWeeks, maskDate, parseDate, startOfWeek } from '../src/app/utils/date.ts'
 import { maskAdded } from '../src/app/utils/maskAdded.ts'
 import { listTimes, maskTime, parseTime } from '../src/app/utils/time.ts'
 
@@ -35,6 +35,23 @@ test('reads a date however it is written, and leaves what is not one', () => {
 	]
 
 	for (const [text, mode, value] of cases) assert.equal(parseDate(text, mode, TODAY), value, `${mode}: ${text}`)
+})
+
+test('a date without a year is told from one that has it', () => {
+	const cases: [text: string, mode: DateMode, isGuessed: boolean][] = [
+		['15/01', 'date', true],
+		['15/01/2026', 'date', false],
+		['15/01/26', 'date', false],
+		['2026-01-15', 'date', false],
+		['mañana', 'date', false],
+		['', 'date', false],
+		['15/01 09:30', 'datetime', true],
+		['15/01/2026 09:30', 'datetime', false],
+		['27/12 – 05/01', 'range', true],
+		['1/12 al 27/12/2025', 'range', false],
+	]
+
+	for (const [text, mode, isGuessed] of cases) assert.equal(isYearGuessed(text, mode), isGuessed, `${mode}: ${text}`)
 })
 
 test('ends a month on its last day', () => {

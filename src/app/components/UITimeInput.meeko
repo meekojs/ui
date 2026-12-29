@@ -21,7 +21,7 @@
 		step = 30,
 		...rest
 	} = defineProps<
-		Omit<UIPickerInputProps, 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
+		Omit<UIPickerInputProps, 'isGuessed' | 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
 			/** `20:00`: the last one. */
 			max?: string
 			min?: string

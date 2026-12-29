@@ -37,11 +37,11 @@
 		line-height: var(--_line);
 		letter-spacing: -0.02em;
 		overflow-wrap: anywhere;
+	}
 
-		/* With a mark, both are in the same text. */
-		> :not(:only-child) {
-			display: inline;
-		}
+	/* With a mark, both are in the same text. With no weight, so a mark with its own shape, as a UIBadge, keeps it. */
+	:where(.ui-page-header-title > :not(:only-child)) {
+		display: inline;
 	}
 
 	.ui-page-header-description {

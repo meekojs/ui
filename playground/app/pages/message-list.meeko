@@ -220,7 +220,7 @@
 		</div>
 		<UICard
 			border="all"
-			class="ui-card-rows"
+			flush
 			description="Pedido 1042"
 			divide
 			scroll
@@ -305,7 +305,7 @@
 	>
 		<div class="lab-bar lab-bar-phone">
 			<UICard
-				class="ui-card-rows"
+				flush
 				divide
 				scroll
 				style="height: 36rem"
@@ -388,7 +388,7 @@
 			</UIButton>
 		</div>
 		<UIDrawer
-			class="ui-card-rows"
+			flush
 			id="chat-drawer"
 			title="Ana Rojas"
 		>
@@ -448,7 +448,7 @@
 		</div>
 		<div class="lab-grid">
 			<UICard
-				class="ui-card-rows"
+				flush
 				divide
 				scroll
 				style="height: 24rem"
@@ -477,7 +477,7 @@
 				</UIMessageList>
 			</UICard>
 			<UICard
-				class="ui-card-rows"
+				flush
 				divide
 				scroll
 				style="height: 24rem"
@@ -499,7 +499,7 @@
 				</UIMessageList>
 			</UICard>
 			<UICard
-				class="ui-card-rows"
+				flush
 				divide
 				scroll
 				style="height: 24rem"
@@ -534,7 +534,7 @@
 				each:as="surface"
 				each:key="surface.variant"
 				border="all"
-				class="ui-card-rows"
+				flush
 				divide
 				scroll
 				style="height: 22rem"

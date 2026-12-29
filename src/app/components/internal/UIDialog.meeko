@@ -28,6 +28,8 @@
 		busy = false,
 		cardClass,
 		class: ownClass,
+		closeOnBackdrop = true,
+		closeOnSubmit = true,
 		danger,
 		description,
 		form,
@@ -44,6 +46,10 @@
 			busy?: boolean
 			/** `class` is for the dialog, and this one for its card. */
 			cardClass?: string
+			/** With `false`, pressing outside does nothing, and its button and Escape still close it: for what is lost with a wrong touch, such as a payment. */
+			closeOnBackdrop?: boolean
+			/** With `false`, it stays after the `form` is saved: to add one after another, or to show what came out of it. */
+			closeOnSubmit?: boolean
 			/** With a `form` that does what cannot be undone: its button is red. */
 			danger?: boolean | undefined
 			/** Of `useForm`. The card is then a form: it closes when it is saved, and is empty the next time. */
@@ -153,7 +159,7 @@
 	let isPressedOutside = false
 
 	const press = (event: PointerEvent) => {
-		isPressedOutside = event.target === event.currentTarget && state.value !== 'loading' && !hasOpenList()
+		isPressedOutside = closeOnBackdrop && event.target === event.currentTarget && state.value !== 'loading' && !hasOpenList()
 	}
 
 	// Safari does not know `closedby` yet. In the others it is already going out by now, or asking.
@@ -189,16 +195,35 @@
 		else settle()
 	}
 
+	/** The first field or, if it is one of several radios, the one that is chosen: from another one, the space bar would change it. */
+	const chosenOf = (fields: readonly HTMLElement[]) => {
+		const [first] = fields
+		if (!(first instanceof HTMLInputElement) || first.type !== 'radio') return first
+		return fields.find((field) => field instanceof HTMLInputElement && field.type === 'radio' && field.name === first.name && field.checked) ?? first
+	}
+
 	// The browser gives the focus to the first button, which is the one that closes it, and before the content is there.
 	const focusContent = () => {
 		const card = dialog.value?.querySelector('.ui-card')
-		const field = form && card?.querySelector<HTMLElement>('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
-		const target = field || card?.querySelector<HTMLElement>('a[href], button:enabled')
+		// Another dialog inside, or what opens from a button, is there and not in sight.
+		const list = (selector: string) => [...(card?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((element) => element.checkVisibility())
+		const fields = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		// Under what has to be read first, it would be out of sight.
+		const isInSight = (element: HTMLElement) => {
+			const body = element.closest('.ui-card-body')
+			return !body || element.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom
+		}
+		const target =
+			list('[autofocus]')[0] ??
+			chosenOf(fields) ??
+			// Not one that cannot be undone: Enter would do it right after it opens.
+			list(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])').find(isInSight) ??
+			list('.ui-card-close')[0]
 		// It is still coming in, maybe from out of the screen: the page does not have to go after it.
 		target?.focus({ preventScroll: true })
 		// The cursor at the end of what it has, to go on writing: the browser leaves it at the start. A new value moves it
-		// there in every type of field, while `setSelectionRange` does not work in an email or a number.
-		if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return
+		// there in every type of field, while `setSelectionRange` does not work in an email or a number. One of files would lose them.
+		if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || target.type === 'file') return
 		const { value } = target
 		target.value = ''
 		target.value = value
@@ -206,7 +231,8 @@
 
 	const enter = async () => {
 		if (!load) {
-			if (form) focusContent()
+			// Of any other, only if the browser chose the one that closes it: it knows about `autofocus`, and a visitor may already be inside.
+			if (form || document.activeElement?.closest('.ui-card-close')) focusContent()
 			return
 		}
 		const controller = new AbortController()
@@ -292,7 +318,12 @@
 	})
 
 	effect(() => {
-		if (form?.submitted.value) open.value = false
+		if (!form?.submitted.value) return
+		untrack(() => {
+			if (closeOnSubmit) open.value = false
+			// What is saved is not lost by closing it: there is nothing to ask.
+			else form?.commit?.()
+		})
 	})
 </script>
 
@@ -304,7 +335,7 @@
 		bind:aria-describedby="description || !isReady.value ? `${dialogId.value}-description` : undefined"
 		bind:aria-label="isReady.value ? undefined : title"
 		bind:aria-labelledby="isReady.value ? `${dialogId.value}-title` : undefined"
-		bind:closedby="state.value === 'loading' ? 'closerequest' : 'any'"
+		bind:closedby="state.value === 'loading' || !closeOnBackdrop ? 'closerequest' : 'any'"
 		bind:data-follows="waited === undefined ? undefined : ''"
 		bind:style="waited === undefined ? undefined : `--_waited: ${Math.round(waited)}ms`"
 		on:cancel="cancel"

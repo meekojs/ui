@@ -38,6 +38,11 @@
 		max-width: 100%;
 	}
 
+	/* The rule of the browser for `hidden` loses to the one above. */
+	:where(img, picture, video, canvas, svg)[hidden]:not([hidden='until-found']) {
+		display: none;
+	}
+
 	img,
 	video {
 		height: auto;

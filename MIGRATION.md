@@ -43,7 +43,25 @@ Envuelve la aplicación una sola vez, en `app/app.meeko`:
 
 El paquete ya no usa Tailwind ni ofrece `@meekojs/ui/tailwind.css`, `tailwind-hues.css`, `hues` ni las hojas `styles/code.css`, `styles/fonts.css` y `styles/prose.css`. Quita esos `@import`.
 
-Tu app puede seguir con Tailwind mientras lo retiras. Ten en cuenta dos cosas:
+Tu app puede seguir con Tailwind mientras lo retiras, pero ahora registra ella su plugin: hasta la 4 lo hacía el paquete. Sin él, las piezas se ven bien y tus utilidades no tienen estilos. Con `tailwindcss` y `@tailwindcss/vite` instalados, crea un módulo:
+
+```ts
+// modules/tailwind.ts
+import { defineMeekoModule } from '@meekojs/meeko/framework'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineMeekoModule({
+	meta: { name: 'tailwind' },
+	setup: (_options, meeko) => meeko.addVitePlugin(tailwindcss()),
+})
+```
+
+```ts
+// meeko.config.ts
+export default defineMeekoConfig({ modules: ['@meekojs/ui', './modules/tailwind'] })
+```
+
+Ten en cuenta dos cosas:
 
 - Todo lo del paquete está en la capa `ui`, por debajo de `components` y `utilities`: tus utilidades ganan.
 - `--text-lg`, `--font-sans`, `--font-mono`, `--spacing`, `--radius-md` y `--radius-lg` se llaman igual en Tailwind 4. Si las cambias en su `@theme`, cambian también en las piezas.

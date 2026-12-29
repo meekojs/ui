@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { closestLink, markOfAddress } from '../src/app/utils/links.ts'
+import { anchorOf, closestLink, markOfAddress } from '../src/app/utils/links.ts'
 
 const current = (addresses: string[], path: string) =>
 	closestLink(
@@ -50,8 +50,21 @@ test('an address says if it is the page, one over it, or another', () => {
 		['/blog', '/blog/first', 'true'],
 		['/', '/blog', undefined],
 		['#comments', '/blog', undefined],
+		['/#prices', '/', undefined],
+		['/#prices', '/#prices', undefined],
+		['/#', '/', 'page'],
 		['https://example.com/blog', '/blog', undefined],
 	]
 
 	for (const [address, path, mark] of cases) assert.equal(markOfAddress(address, path), mark, `${address} in ${path}`)
+})
+
+test('the anchor of an address is read, and one that is badly written stays as it is', () => {
+	const cases: [address: string, anchor: string][] = [
+		['/blog#a%C3%B1o', 'año'],
+		['/blog#100%', '100%'],
+		['/blog', ''],
+	]
+
+	for (const [address, anchor] of cases) assert.equal(anchorOf(address), anchor, address)
 })

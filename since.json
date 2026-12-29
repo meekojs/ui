@@ -70,7 +70,8 @@
 		"UICard": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","title","variant"],
 			"1.16.0": ["headingLevel"],
-			"5.0.0": ["as","border","descriptionId","divide","locked","scroll","titleId"]
+			"5.0.0": ["as","border","descriptionId","divide","locked","scroll","titleId"],
+			"unreleased": ["flush"]
 		}, "members": {
 			"1.8.0": ["snippet:actions","snippet:default","snippet:footer","snippet:header"],
 			"5.0.0": ["on:submit"]
@@ -156,7 +157,8 @@
 		} },
 		"UIDrawer": { "since": "1.8.0", "props": {
 			"1.8.0": ["id","side","title"],
-			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"]
+			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"],
+			"unreleased": ["closeOnBackdrop","closeOnSubmit","flush"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -195,7 +197,8 @@
 			"1.16.0": ["snippet:icon"]
 		} },
 		"UIForm": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","danger","description","descriptionId","divide","form","headingLevel","id","scroll","submitLabel","title","titleId","variant"]
+			"5.0.0": ["border","danger","description","descriptionId","divide","form","headingLevel","id","scroll","submitLabel","title","titleId","variant"],
+			"unreleased": ["flush"]
 		}, "members": {
 			"5.0.0": ["snippet:actions","snippet:default","snippet:footer","snippet:header"]
 		} },
@@ -274,7 +277,8 @@
 		} },
 		"UIModal": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","size","title"],
-			"5.0.0": ["border","busy","danger","divide","form","id","load","submitLabel","variant"]
+			"5.0.0": ["border","busy","danger","divide","form","id","load","submitLabel","variant"],
+			"unreleased": ["closeOnBackdrop","closeOnSubmit","flush"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -304,7 +308,8 @@
 		"UIPage": { "since": "1.8.0", "props": {
 			"1.8.0": ["id"],
 			"1.15.0": ["as"],
-			"5.0.0": ["toc","width"]
+			"5.0.0": ["toc","width"],
+			"unreleased": ["fill"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -328,7 +333,8 @@
 			"5.0.0": ["model"]
 		} },
 		"UIPopover": { "since": "1.8.0", "props": {
-			"5.0.0": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"]
+			"5.0.0": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"],
+			"unreleased": ["flush"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default"],
 			"5.0.0": ["on:opening","snippet:footer"]

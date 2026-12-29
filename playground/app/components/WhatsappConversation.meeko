@@ -83,7 +83,7 @@
 
 <template>
 	<UICard
-		class="ui-card-rows"
+		flush
 		divide
 		scroll
 		style="height: 100%; --card-radius: 0; --card-padding: 1rem"

@@ -80,7 +80,7 @@
 	>
 		<UICard
 			border="all"
-			class="ui-card-rows"
+			flush
 			variant="page"
 		>
 			<UISplitView
@@ -157,7 +157,8 @@
 	>
 		<UICard
 			border="all"
-			class="ui-card-rows lab-bar-phone"
+			class="lab-bar-phone"
+			flush
 		>
 			<UISplitView
 				height="14rem"
@@ -190,7 +191,7 @@
 	>
 		<UICard
 			border="all"
-			class="ui-card-rows"
+			flush
 		>
 			<UISplitView
 				label="Alto de las condiciones"
@@ -211,7 +212,7 @@
 	>
 		<UICard
 			border="all"
-			class="ui-card-rows"
+			flush
 		>
 			<UISplitView
 				height="30rem"
@@ -263,7 +264,7 @@
 	>
 		<UICard
 			border="all"
-			class="ui-card-rows"
+			flush
 		>
 			<UISplitView
 				height="12rem"
@@ -301,7 +302,7 @@
 	>
 		<UICard
 			border="all"
-			class="ui-card-rows"
+			flush
 			title="Resumen del día"
 			bind:headingLevel="3"
 		>

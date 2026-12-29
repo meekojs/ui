@@ -1,9 +1,8 @@
 <script lang="ts">
-	import type { FormField } from '@meekojs/meeko/framework'
-
 	import { computed, effect, signal, useId } from '@meekojs/meeko'
 
 	import type { WrittenFormat } from '../../composables/useWrittenValue'
+	import type { UIFormField } from '../../types/ui'
 	import type { __MeekoPropsOnly as UIInputProps } from '../UIInput.meeko'
 
 	import { useFieldValue } from '../../composables/useFieldValue'
@@ -13,11 +12,13 @@
 	import * as UIInput from '../UIInput.meeko'
 	import * as UIPopover from '../UIPopover.meeko'
 	// What UIDateInput and UITimeInput share: a UIInput where it is written, with a button that opens where to choose it.
-	const { check, field, format, label, mask, openLabel, panelLabel, parse, ...rest } = defineProps<
+	const { check, field, format, isGuessed, label, mask, openLabel, panelLabel, parse, ...rest } = defineProps<
 		Omit<UIInputProps, 'counter' | 'field' | 'formField' | 'inputmode' | 'type'> &
 			WrittenFormat<string> & {
 				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
-				field?: FormField<string> | undefined
+				field?: UIFormField<string> | undefined
+				/** Of what is written, it had to suppose something that matters: Enter shows it, and only the next one sends the form. */
+				isGuessed?: (text: string) => boolean
 				/** The name of the button. */
 				openLabel: string
 				/** That of what it opens. */
@@ -70,10 +71,17 @@
 
 	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
 
+	/** If it puts the year, it has to be seen before it is sent. One that came already without it stays as it is, and does not stop the form. */
+	const settle = (event: KeyboardEvent) => {
+		const written = text.value
+		finish()
+		if (isGuessed?.(written) && text.value !== written) event.preventDefault()
+	}
+
 	const keydown = useKeydown([
 		// Not with `open`: its content would come after the browser looked for where to put the focus.
 		{ handler: () => document.getElementById(`${id}-popover`)?.showPopover(), keys: ['ArrowDown'] },
-		{ handler: finish, keys: ['Enter'], preventDefault: false },
+		{ handler: settle, keys: ['Enter'], preventDefault: false },
 	])
 
 	const root = useElementRef('root')

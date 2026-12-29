@@ -28,7 +28,7 @@
 		wrap = false,
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'locked' | 'scroll' | 'titleId'> & {
+		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'flush' | 'locked' | 'scroll' | 'titleId'> & {
 			/** The text as it is now. */
 			after: string
 			/** The text as it was. */
@@ -61,7 +61,8 @@
 <template>
 	<UICard
 		divide
-		bind:class="['ui-card-rows ui-diff', ownClass].filter(Boolean).join(' ')"
+		flush
+		bind:class="['ui-diff', ownClass].filter(Boolean).join(' ')"
 		bind:border="border"
 		bind:data-view="view"
 		bind:headingLevel="headingLevel"

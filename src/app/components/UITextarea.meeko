@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { ElementAttributes } from '@meekojs/meeko'
-	import type { FormField } from '@meekojs/meeko/framework'
 
-	import type { UIControlAttributes, UIDataBorder, UIVariant } from '../types/ui'
+	import type { UIControlAttributes, UIDataBorder, UIFormField, UIVariant } from '../types/ui'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
 
 	import { useFieldValue } from '../composables/useFieldValue'
@@ -31,7 +30,7 @@
 				/** How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it. */
 				counter?: number
 				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
-				field?: FormField<string>
+				field?: UIFormField<string>
 				/** The lines it grows up to; from there on it scrolls. The same as `rows`, it does not grow. */
 				maxRows?: number
 				/** The lines it has when it is empty. */

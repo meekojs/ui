@@ -6,6 +6,7 @@
 
 	import { useUIMessages } from '../composables/useUIMessages'
 	import { keepInSight } from '../utils/keepInSight'
+	import { anchorOf } from '../utils/links'
 	// The parts of a page, with the one that is being read marked. UIPage has it with `toc`; on its own, it is for an article.
 	const { messages } = useUIMessages()
 
@@ -67,7 +68,7 @@
 			effect(() => {
 				const url = route.url.value
 				const has = (id: string | undefined) => props.items.some((item) => item.id === id)
-				const hash = decodeURIComponent(/#(.*)/.exec(url)?.[1] ?? '')
+				const hash = anchorOf(url)
 				// Only once for each address: the parts can change later, and by then the page may be somewhere else.
 				if (url !== arrived && has(hash)) {
 					arrived = url

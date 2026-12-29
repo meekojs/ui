@@ -9,6 +9,7 @@ import type { UIOptions } from './options'
 import { resolveFonts } from './fonts'
 import { messagesConfig, tokenStyles, validateOptions } from './options'
 import { distDir, hasSource, realFile, sourceDir } from './paths'
+import { tailwindWarning } from './tailwind'
 
 declare module '@meekojs/meeko/framework' {
 	interface MeekoConfig {
@@ -70,6 +71,8 @@ export default defineMeekoModule<UIOptions>({
 		// `@meekojs/ui` is served from its source, so Vite would find this one only as the first page hydrates, and would
 		// reload it: what the visitor had already written would be lost.
 		if (meeko.dev) meeko.addVitePlugin({ name: 'meeko-ui:dependencies', config: () => ({ optimizeDeps: { include: ['@meekojs/ui > @meekojs/icon'] } }) })
+
+		meeko.addVitePlugin(tailwindWarning(meeko.rootDir, (message) => meeko.warn(message)))
 
 		const custom = fonts.css + tokenStyles(options.tokens)
 		if (custom)

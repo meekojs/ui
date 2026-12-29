@@ -147,6 +147,16 @@
 	</UISection>
 
 	<UISection
+		id="de-alto-como-la-pantalla"
+		description="Con fill ocupa lo que deja la barra, sin márgenes: para lo que se desplaza por sí mismo, como una conversación, un mapa o una lista con su detalle. Si tu layout tiene algo más encima, pon su altura en --page-height."
+		title="De alto como la pantalla"
+	>
+		<div class="lab-row">
+			<MeekoLink to="/demo/dashboard/whatsapp">Ver la bandeja de WhatsApp</MeekoLink>
+		</div>
+	</UISection>
+
+	<UISection
 		id="con-indice"
 		description="Con toc, sus partes salen a la derecha en una pantalla de 1280 px o más, y se marca por cuál vas. Esta página lo lleva."
 		title="Con índice"

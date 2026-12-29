@@ -29,7 +29,7 @@
 		value,
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'as' | 'description' | 'descriptionId' | 'divide' | 'headingLevel' | 'locked' | 'scroll' | 'title' | 'titleId'> & {
+		Omit<UICardProps, 'as' | 'description' | 'descriptionId' | 'divide' | 'headingLevel' | 'flush' | 'locked' | 'scroll' | 'title' | 'titleId'> & {
 			/** What is good news, which gives the change its color: with fewer mistakes, `lower`. */
 			better?: 'higher' | 'lower'
 			/** What it is compared with, or of when it is. */

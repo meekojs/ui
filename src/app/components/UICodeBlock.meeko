@@ -23,7 +23,7 @@
 		wrap = false,
 		...rest
 	} = defineProps<
-		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'locked' | 'scroll' | 'titleId'> & {
+		Omit<UICardProps, 'as' | 'class' | 'descriptionId' | 'divide' | 'flush' | 'locked' | 'scroll' | 'titleId'> & {
 			class?: string
 			/** The text that is shown and copied. */
 			code: string
@@ -48,7 +48,8 @@
 <template>
 	<UICard
 		divide
-		bind:class="['ui-card-rows ui-code-block', ownClass].filter(Boolean).join(' ')"
+		flush
+		bind:class="['ui-code-block', ownClass].filter(Boolean).join(' ')"
 		bind:border="border"
 		bind:headingLevel="headingLevel"
 		bind:title="title"
