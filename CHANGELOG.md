@@ -1,7 +1,10 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.1.2 — 2026-12-28
 
+- **Un `UIButton` con texto y `aria-label` conserva su relleno.** Desde la 5.1.1 se dibujaba como si fuera solo un icono, con el texto pegado a los bordes.
+- **Tocar un campo de `UINumberInput` selecciona todo el número,** como ya hacía el tabulador: escribir `5` en un campo a `50,00` daba 50,01. Un segundo toque deja el cursor para corregir una cifra.
+- **`UINumberInput` ya no borra lo que no entiende.** `50,009,99` se queda escrito y el campo dice que no es un número; antes se vaciaba al salir, sin avisar. El texto es `numberInput.unreadable`.
 - **Lo del final de `UIItem` queda en el centro de la fila,** tenga las líneas que tenga. Antes, `meta` se quedaba junto al título y `actions`, en las dos primeras líneas, a distinta altura. `meta` baja debajo del texto cuando le deja poco sitio, como en un teléfono ([meekojs/meeko#1165](https://github.com/meekojs/meeko/issues/1165)).
 
 ## 5.1.1 — 2026-12-28

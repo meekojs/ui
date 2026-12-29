@@ -82,6 +82,7 @@
 		bind:data-rounded="rounded ? '' : undefined"
 		bind:data-size="size"
 		bind:data-status="danger ? 'danger' : undefined"
+		bind:data-text="label === undefined && rest['aria-label'] ? '' : undefined"
 		bind:data-tooltip="tooltip"
 		bind:data-variant="variant"
 		bind="rest"
