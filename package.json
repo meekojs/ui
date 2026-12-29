@@ -57,7 +57,6 @@
 		"dev": "bun run build && bun run --cwd playground dev",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"from-lab": "bun scripts/from-lab.ts ../design && bun run generate && eslint --fix src/app playground tests && prettier --log-level warn --write src/app playground tests",
 		"generate": "bun scripts/generate/index.ts",
 		"generate:check": "bun scripts/generate/index.ts --check",
 		"lint": "eslint .",

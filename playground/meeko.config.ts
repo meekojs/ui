@@ -1,7 +1,7 @@
 import { defineMeekoConfig } from '@meekojs/meeko/framework'
 
 // Local app to try the pieces: it is not published nor deployed. In `meeko dev` the module of @meekojs/ui compiles them
-// from ../src, so editing one updates the page without restarting. Its pages come from the lab: see `scripts/from-lab.ts`.
+// from ../src, so editing one updates the page without restarting.
 export default defineMeekoConfig({
 	document: {
 		head: {

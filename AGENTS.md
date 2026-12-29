@@ -12,14 +12,8 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 - `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: el módulo (`ui.ts`), sus opciones y las fuentes. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
 - `src/index.ts` y `src/runtime.ts`: las entradas del paquete; sólo reexportan.
 - `playground/`: una app con una página por pieza y pantallas enteras para copiar. No se publica ni se despliega.
-- `scripts/`: la construcción de `dist/`, los generadores (`generate/`) y `from-lab.ts`. `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
+- `scripts/`: la construcción de `dist/` y los generadores (`generate/`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: `*.test.ts` prueba las funciones; `*.test.mjs`, el paquete construido; `pages.e2e.mjs`, el playground en un navegador.
-
-## De dónde salen las piezas
-
-Hasta que se publique la 5.0, las piezas se diseñan en un laboratorio, una app aparte que no es pública. `bun run from-lab` las trae de `../design` y **sobrescribe** `src/app`, `playground` y `tests/*.ts`: un cambio hecho aquí se pierde si no se hace también allí. Antes, ejecuta `meeko check` en el laboratorio: escribe la tabla de lo que se importa solo.
-
-El conversor hace lo que un paquete necesita y una app no: importa cada cosa que usa, pone `ui-` a las clases, mete las capas en `ui` y cambia los iconos por los del paquete. No toca `src/module`, las entradas, `components/internal/Icon.meeko`, `utils/appIcons.ts`, `utils/resolveComponent.ts` ni la configuración del playground.
 
 ## Quién importa a quién
 
@@ -46,6 +40,7 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 - El aspecto lo decide [DESIGN.md](DESIGN.md). Léelo antes de tocar una hoja.
 - CSS puro: ninguna utilidad de Tailwind.
 - Plataforma antes que JavaScript. Cada pieza funciona con teclado, tiene nombre accesible y respeta `prefers-reduced-motion`.
+- Una pieza importa todo lo que usa, también lo que una app tendría sin importar: el paquete no puede contar con ello.
 - Archivos en camelCase; las piezas, en PascalCase. TypeScript, identificadores y comentarios en inglés; el JSDoc de las opciones del módulo, en español. Los imports relativos en `src/` no llevan extensión, salvo los de un `.meeko`. No edites `dist/`.
 - Ninguna pieza escribe un texto suelto: van en `messages/`, y `tests/texts.test.ts` lo comprueba.
 - Versiones literales en `package.json`, sin catálogo. `@meekojs/meeko` es peer y devDependency: si usas algo nuevo del núcleo, sube el mínimo del peer. `core-main.yml` prueba cada día contra su `main`.
