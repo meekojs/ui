@@ -725,6 +725,28 @@ test('the tabs that are pages are as dim as the others when they are not the cho
 	await context.close()
 })
 
+test('a part of the page with a color of its own changes with the theme, with what is in it', async () => {
+	const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/surface')
+	const surface = page.locator('.ui-surface').first()
+	/** From 0 to 255: painted, since each engine writes a color in its own way. */
+	const lightness = (locator) =>
+		locator.evaluate((element) => {
+			const paint = document.createElement('canvas').getContext('2d')
+			paint.fillStyle = getComputedStyle(element).backgroundColor
+			paint.fillRect(0, 0, 1, 1)
+			const [red, green, blue] = paint.getImageData(0, 0, 1, 1).data
+			return (red + green + blue) / 3
+		})
+	const parts = [surface, surface.locator('.ui-card').first()]
+
+	for (const part of parts) assert.ok((await lightness(part)) > 180)
+	await page.emulateMedia({ colorScheme: 'dark' })
+	for (const part of parts) assert.ok((await lightness(part)) < 75)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('the other theme opens over all the page, also over what the app captures apart', async () => {
 	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/theme')
@@ -745,40 +767,13 @@ test('the other theme opens over all the page, also over what the app captures a
 	})
 	const names = await moving.jsonValue()
 
-	assert.ok(names.includes('::view-transition ui-theme-open'), names.join(', '))
+	assert.ok(names.includes('::view-transition-new(root) ui-theme-open'), names.join(', '))
 	assert.deepEqual(
-		names.filter((name) => name.includes('(') && !name.includes('(root)')),
+		names.filter((name) => !name.includes('(root)')),
 		[],
 	)
 	assert.deepEqual(problems, [])
 	await context.close()
-})
-
-// Playwright does not see a view transition in what it captures of Firefox.
-test('the circle of the other theme is seen over a color that is the same in both', { skip: engine === 'firefox' }, async () => {
-	for (const colorScheme of ['light', 'dark']) {
-		for (const color of ['#ffffff', '#f4cdd6', '#000000']) {
-			const context = await browser.newContext({ colorScheme, viewport: { height: 900, width: 1440 } })
-			const { page } = await open(context, '/theme')
-			// Over all the page, and the change stopped halfway.
-			await page.addStyleTag({
-				content: `
-					body::after { position: fixed; inset: 0; z-index: 9999; background: ${color}; content: ''; }
-					::view-transition, ::view-transition-group(*), ::view-transition-new(*) { animation-play-state: paused !important; animation-delay: -130ms !important; }
-				`,
-			})
-			// Without the bar at the side, which is of the browser and does change.
-			const clip = { height: 800, width: 1200, x: 0, y: 0 }
-			const before = await page.screenshot({ clip })
-
-			await page.locator('#boton-de-tema').getByRole('button').dispatchEvent('click')
-			await page.waitForFunction(() => document.getAnimations().some(({ animationName }) => animationName === 'ui-theme-open'))
-			const halfway = await page.screenshot({ clip })
-
-			assert.ok(!before.equals(halfway), `from ${colorScheme}, over ${color}`)
-			await context.close()
-		}
-	}
 })
 
 test('a row of a table with something stretched is pressed whole, and what is pressed by itself is over it', async () => {

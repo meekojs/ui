@@ -20,7 +20,7 @@
 		--_inner-card: var(--color-bg-level-0);
 	}
 
-	:where(.ui-card[data-variant='page'], .ui-card .ui-card[data-variant='default']) > *,
+	:where(.ui-surface, .ui-card[data-variant='page'], .ui-card .ui-card[data-variant='default']) > *,
 	.ui-overlay,
 	.ui-toasts {
 		--_inner-card: initial;

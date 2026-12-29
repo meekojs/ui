@@ -51,6 +51,12 @@ for (const block of css.matchAll(/:root[^{]*\{([^@}]*)/g)) {
 	for (const [, name = '', value = ''] of (block[1] ?? '').matchAll(/(--[\w-]+):\s*([^;]+);/g)) tokens.set(name, value.replaceAll(/\s+/g, ' '))
 }
 
+/** What a part of the page with `data-surface` gives, on top of them. What it takes from the page is already resolved there. */
+export const surfaceTokens: Readonly<Record<string, string>> = {
+	...Object.fromEntries([...tokens].filter(([name]) => /^--_(danger|info|success|warning)$/.test(name)).map(([name]) => [name, tokens.get(name.replace('--_', '--color-')) ?? ''])),
+	...Object.fromEntries([...(/\[data-surface\] \{([^@}]*)/.exec(css.slice(css.lastIndexOf('[data-surface]')))?.[1] ?? '').matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [name, value.replaceAll(/\s+/g, ' ')])),
+}
+
 const toLinear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
 
 const literal = (text: string): Color => {
