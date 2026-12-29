@@ -1,12 +1,21 @@
 <script lang="ts">
 	import type { UIComposerMessage } from '@meekojs/ui/runtime'
 	// Where a client is answered. When WhatsApp no longer lets write to them freely, it says so and sends a template.
-	const { chat, now } = defineProps<{
+	const { chat, editing, now, replyTo } = defineProps<{
 		chat: WhatsappChat
+		/** One of ours, to change what it says. What was being written stays for later. */
+		editing?: WhatsappMessage | undefined
 		now: number
+		/** The one that is answered. */
+		replyTo?: WhatsappMessage | undefined
 	}>()
 
-	const emit = defineEmits<{ send: [text: string, files: readonly File[]] }>()
+	const emit = defineEmits<{
+		/** Neither edited nor answered. */
+		cancel: []
+		edit: [messageId: string, text: string]
+		send: [text: string, extras: WhatsappExtras]
+	}>()
 
 	const HOUR = 60 * 60_000
 
@@ -22,6 +31,34 @@
 
 	const composer = useElementRef('composer')
 
+	const editor = useElementRef('editor')
+
+	const edited = signal('')
+
+	const about = computed(() => editing ?? replyTo)
+
+	const aboutId = computed(() => about.value && `${editing ? 'edit' : 'reply'}-${about.value.id}`)
+
+	/** Once the menu that asked for it has given the focus back to its button, or the box of the other one is there. */
+	const focus = () => requestAnimationFrame(() => (editor.value ?? composer.value)?.focus())
+
+	onMounted(() => {
+		effect(() => {
+			if (!aboutId.value) return
+			untrack(() => (edited.value = editing?.text ?? ''))
+			focus()
+		})
+	})
+
+	const cancel = () => {
+		emit('cancel')
+		focus()
+	}
+
+	const escape = (event: KeyboardEvent) => {
+		if (event.key === 'Escape' && !event.isComposing && about.value && event.target instanceof HTMLTextAreaElement) cancel()
+	}
+
 	const firstName = computed(() => chat.client.name.split(' ')[0]!)
 
 	const left = computed(() => replyTimeLeft(chat, now))
@@ -29,8 +66,14 @@
 	const timeLeft = computed(() => (left.value < HOUR ? 'menos de una hora' : `${Math.floor(left.value / HOUR)} h`))
 
 	const send = ({ files, text }: UIComposerMessage, accept: () => void) => {
-		emit('send', text, files)
+		emit('send', text, { files, ...(replyTo && { replyTo: replyTo.id }) })
 		accept()
+	}
+
+	const save = ({ text }: UIComposerMessage) => {
+		if (!editing) return
+		emit('edit', editing.id, text)
+		focus()
 	}
 
 	const write = (text: string) => {
@@ -40,77 +83,122 @@
 </script>
 
 <template>
-	<UIComposer
-		ref:composer
-		if="left.value > 0"
-		accept="image/*,.pdf"
-		attach
-		placeholder="Escribe un mensaje"
-		model="draft"
-		bind:label="`Mensaje para ${chat.client.name}`"
-		bind:maxFiles="4"
-		on:send="send"
-	>
-		<snippet name="actions">
-			<UIButton
-				aria-haspopup="menu"
-				border="none"
-				label="Respuestas rápidas"
-				popovertarget="whatsapp-replies"
-				variant="ghost"
-			>
-				<UIIcon name="lucide:zap" />
-			</UIButton>
-			<UIMenu
-				id="whatsapp-replies"
-				label="Respuestas rápidas"
-				side="top"
-			>
-				<UIMenuItem
-					each:of="quickReplies"
-					each:as="reply"
-					each:key="reply.label"
-					on:click="() => write(reply.text)"
-				>
-					{reply.label}
-				</UIMenuItem>
-			</UIMenu>
-		</snippet>
-		<snippet
-			if="left.value < SOON"
-			name="footer"
-		>
-			<span class="soon">Quedan {timeLeft.value} para escribirle sin plantilla.</span>
-		</snippet>
-	</UIComposer>
 	<div
-		else
-		class="closed"
+		class="answer"
+		on:keydown="escape"
 	>
-		<p>Hace más de 24 horas que no te escribe. WhatsApp solo te deja enviarle una plantilla.</p>
-		<UIButton
-			command="show-modal"
-			commandfor="whatsapp-template"
-			variant="inverted"
+		<div
+			if="about.value"
+			class="about"
 		>
-			Elegir una plantilla
-		</UIButton>
+			<WhatsappQuote
+				bind:author="editing ? 'Editar el mensaje' : about.value.from === 'us' ? 'Tú' : chat.client.name"
+				bind:message="about.value"
+			/>
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:label="editing ? 'Dejar de editar' : 'No responder a este mensaje'"
+				on:click="cancel"
+			>
+				<UIIcon name="lucide:x" />
+			</UIButton>
+		</div>
+		<UIComposer
+			ref:editor
+			if="editing"
+			label="Mensaje corregido"
+			sendLabel="Guardar el cambio"
+			model="edited"
+			on:send="save"
+		/>
+		<UIComposer
+			ref:composer
+			else-if="left.value > 0"
+			accept="image/*,.pdf"
+			attach
+			placeholder="Escribe un mensaje"
+			model="draft"
+			bind:label="`Mensaje para ${chat.client.name}`"
+			bind:maxFiles="4"
+			on:send="send"
+		>
+			<snippet name="actions">
+				<UIButton
+					aria-haspopup="menu"
+					border="none"
+					label="Respuestas rápidas"
+					popovertarget="whatsapp-replies"
+					variant="ghost"
+				>
+					<UIIcon name="lucide:zap" />
+				</UIButton>
+				<UIMenu
+					id="whatsapp-replies"
+					label="Respuestas rápidas"
+					side="top"
+				>
+					<UIMenuItem
+						each:of="quickReplies"
+						each:as="reply"
+						each:key="reply.label"
+						on:click="() => write(reply.text)"
+					>
+						{reply.label}
+					</UIMenuItem>
+				</UIMenu>
+			</snippet>
+			<snippet
+				if="left.value < SOON"
+				name="footer"
+			>
+				<span class="soon">Quedan {timeLeft.value} para escribirle sin plantilla.</span>
+			</snippet>
+		</UIComposer>
+		<div
+			else
+			class="closed"
+		>
+			<p>Hace más de 24 horas que no te escribe. WhatsApp solo te deja enviarle una plantilla.</p>
+			<UIButton
+				command="show-modal"
+				commandfor="whatsapp-template"
+				variant="inverted"
+			>
+				Elegir una plantilla
+			</UIButton>
+		</div>
 	</div>
 	<WhatsappTemplateModal
 		id="whatsapp-template"
 		bind:name="firstName.value"
-		on:chosen="(text) => emit('send', text, [])"
+		on:chosen="(text) => emit('send', text, {})"
 	/>
 </template>
 
 <style scoped>
+	.answer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		flex: 1;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: var(--text-md);
+	}
+
 	.soon {
 		padding-inline: 0.375rem;
 	}
 
 	.closed {
 		display: flex;
-		flex: 1;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem 1rem;

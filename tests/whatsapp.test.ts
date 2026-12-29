@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import type { WhatsappChat, WhatsappMessage } from '../playground/shared/utils/whatsapp.ts'
 
-import { filterChats, formatChatTime, previewMessage, replyTimeLeft } from '../playground/shared/utils/whatsapp.ts'
+import { canDeleteForAll, canEditMessage, filterChats, formatChatTime, lastMessage, previewMessage, replyTimeLeft } from '../playground/shared/utils/whatsapp.ts'
 
 const HOUR = 60 * 60_000
 
@@ -18,6 +18,7 @@ test('the time to answer counts from the last message of the client', () => {
 		['their last one, and not ours', [message(30, 'client'), message(20, 'client'), message(1, 'us')], 4 * HOUR],
 		['a day later there is none left', [message(24, 'client')], 0],
 		['only ours', [message(1, 'us')], 0],
+		['one that was taken out of here still counts', [message(20, 'client', { isHidden: true })], 4 * HOUR],
 		['they are writing, but have not said it yet', [message(25, 'client'), message(0, 'client', { typing: true })], 0],
 	]
 	for (const [name, messages, left] of cases) assert.equal(replyTimeLeft({ messages }, NOW), left, name)
@@ -52,13 +53,35 @@ test('when it was said is its hour, yesterday or its date, where it is read', ()
 	for (const [at, zone, text] of cases) assert.equal(formatChatTime(Date.parse(at), zone === 'UTC' ? NOW : NOW - HOUR, zone), text, `${at} ${zone}`)
 })
 
-test('the list says who said the last thing, and if it was not sent', () => {
+test('the list says what the last message was, and if it was not sent', () => {
 	const cases: [WhatsappMessage, string][] = [
 		[message(1, 'client'), 'Hola'],
-		[message(1, 'us', { status: 'read' }), 'Tú: Hola'],
+		[message(1, 'us', { status: 'read' }), 'Hola'],
 		[message(1, 'us', { status: 'failed' }), 'No enviado: Hola'],
-		[message(1, 'us', { files: [{ name: 'mesa.png' }], text: '' }), 'Tú: mesa.png'],
+		[message(1, 'us', { files: [{ name: 'mesa.png' }], text: '' }), 'mesa.png'],
 		[message(1, 'client', { text: '', typing: true }), 'Escribiendo…'],
+		[message(1, 'us', { isDeleted: true, status: 'read', text: '' }), 'Eliminaste este mensaje'],
+		[message(1, 'client', { isDeleted: true, text: '' }), 'Se eliminó este mensaje'],
 	]
 	for (const [last, text] of cases) assert.equal(previewMessage(last), text)
+})
+
+test('one that was taken out of here is not the last one', () => {
+	const kept = message(2, 'client')
+	assert.equal(lastMessage({ messages: [kept, message(1, 'us', { isHidden: true })] }), kept)
+})
+
+test('only ours can be changed for the client, once they have it and for a while', () => {
+	const ours = (hoursAgo: number, more: Partial<WhatsappMessage> = {}) => message(hoursAgo, 'us', { status: 'read', ...more })
+	const cases: [string, WhatsappMessage, { edit: boolean; remove: boolean }][] = [
+		['just sent', ours(0.2), { edit: true, remove: true }],
+		['fifteen minutes later', ours(0.25), { edit: false, remove: true }],
+		['sixty hours later', ours(60), { edit: false, remove: false }],
+		['only files', ours(0, { files: [{ name: 'mesa.png' }], text: '' }), { edit: false, remove: true }],
+		['on its way', ours(0, { status: 'sending' }), { edit: false, remove: false }],
+		['it failed', ours(0, { status: 'failed' }), { edit: false, remove: false }],
+		['already taken back', ours(0, { isDeleted: true, text: '' }), { edit: false, remove: false }],
+		['of the client', message(0, 'client'), { edit: false, remove: false }],
+	]
+	for (const [name, one, can] of cases) assert.deepEqual({ edit: canEditMessage(one, NOW), remove: canDeleteForAll(one, NOW) }, can, name)
 })
