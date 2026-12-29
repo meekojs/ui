@@ -1288,3 +1288,113 @@ describe('on a phone that is touched', () => {
 		await page.close()
 	})
 })
+
+// An error that appears on leaving makes the form longer: it waits until the pointer is released, or the button under it
+// would move away and the click would be lost (https://github.com/meekojs/ui/issues/82).
+describe('leaving a wrong field by pressing the button under it', () => {
+	const cases = [
+		['a number', '/number-input', '#en-un-formulario', 'Personas', '30'],
+		['a date', '/date-input', '#en-un-formulario', 'Ida y vuelta', '31/02'],
+		['a time', '/time-input', '#en-un-formulario', 'Cierra', '99'],
+		['a phone', '/phone-input', '#en-un-formulario', 'Teléfono', '123'],
+		['a text with `validateOn: blur`', '/input', 'main', 'Nombre', ' '],
+	]
+
+	/** The page with the form filled wrongly, the focus still in the field, and where its button is. */
+	const write = async (context, [, route, form, label, written]) => {
+		const { page, problems } = await open(context, route)
+		const scope = page.locator(`${form} form`)
+		const field = scope.getByLabel(label, { exact: true }).and(scope.locator('input:not(.ui-select-native)'))
+		const button = scope.locator('button[type="submit"]')
+		await page.evaluate(() => {
+			globalThis.submits = 0
+			document.addEventListener('submit', () => globalThis.submits++, true)
+		})
+		await field.fill(written)
+		await button.scrollIntoViewIfNeeded()
+		const { x, y } = await button.boundingBox()
+		return { button, field, page, problems, top: [x + 20, y + 2] }
+	}
+
+	/** What the press changed is painted: without the wait, the button would have moved by now. */
+	const painted = (page) => page.evaluate(() => new Promise((done) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(done))))
+
+	const isWrong = (field) => field.and(field.page().locator('[aria-invalid="true"]')).waitFor({ timeout: 3000 })
+
+	for (const [device, options] of Object.entries({ desktop: { viewport: { height: 900, width: 1100 } }, phone: { viewport: { height: 800, width: 375 } }, touch: { hasTouch: true, viewport: { height: 800, width: 375 } } })) {
+		for (const example of cases) {
+			test(`${example[0]}, on a ${device}: a single press sends the form and says what is wrong`, async () => {
+				const context = await browser.newContext({ reducedMotion: 'reduce', ...options })
+				const { field, page, problems, top } = await write(context, example)
+
+				if (options.hasTouch) await page.touchscreen.tap(...top)
+				else {
+					await page.mouse.move(...top)
+					await page.mouse.down()
+					await painted(page)
+					await page.mouse.up()
+				}
+
+				await isWrong(field)
+				assert.equal(await page.evaluate(() => globalThis.submits), 1)
+				assert.deepEqual(problems, [])
+				await context.close()
+			})
+		}
+	}
+
+	// The button under the field is pressed, and there is no click.
+	const releases = [
+		['away from the button', async (page, [x, y]) => page.mouse.move(x, y + 200, { steps: 4 }), 'left'],
+		[
+			'out of the window',
+			async (page) =>
+				page.mouse
+					.move(-50, -50, { steps: 4 })
+					.then(() => page.mouse.up())
+					.then(() => page.mouse.move(200, 200, { steps: 2 })),
+			'left',
+		],
+		['with the right button', async () => {}, 'right'],
+	]
+
+	for (const [how, move, button] of releases) {
+		test(`released ${how}, it says what is wrong all the same`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1100 } })
+			const { field, page, top } = await write(context, cases[0])
+
+			await page.mouse.move(...top)
+			await page.mouse.down({ button })
+			await move(page, top)
+			await page.mouse.up({ button })
+
+			await isWrong(field)
+			assert.equal(await page.evaluate(() => globalThis.submits), 0)
+			await context.close()
+		})
+	}
+
+	test('the error waits while the button is held', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1100 } })
+		const { field, page, top } = await write(context, cases[4])
+
+		await page.mouse.move(...top)
+		await page.mouse.down()
+		await painted(page)
+		assert.equal(await field.getAttribute('aria-invalid'), null)
+		await page.mouse.up()
+
+		await isWrong(field)
+		await context.close()
+	})
+
+	test('with the keyboard, the error comes at once', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1100 } })
+		const { field } = await write(context, cases[4])
+
+		await field.press('Tab')
+
+		assert.equal(await field.getAttribute('aria-invalid'), 'true')
+		await context.close()
+	})
+})
