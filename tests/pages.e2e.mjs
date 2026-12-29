@@ -954,7 +954,8 @@ describe('a submenu of the sidebar', () => {
 
 		await sales(page).press('Enter')
 		await link(page, 'Pedidos').waitFor({ state: 'hidden' })
-		assert.equal(await sales(page).getAttribute('aria-current'), 'true')
+		// The browser says that it closed a little after closing it.
+		await page.locator('.ui-sidebar summary[aria-current="true"]', { hasText: 'Ventas' }).waitFor()
 		assert.deepEqual(problems, [])
 		await context.close()
 	})
@@ -996,6 +997,7 @@ describe('a submenu of the sidebar', () => {
 		assert.equal(await list.evaluate(({ clientWidth, scrollWidth }) => scrollWidth - clientWidth), 0, 'the icons do not move aside')
 		const icons = await list.locator('.ui-nav-icon').evaluateAll((all) => all.map((icon) => icon.getBoundingClientRect()).map(({ left, width }) => `${left} ${width}`))
 		assert.equal(new Set(icons).size, 1, 'that of a submenu is like the others')
+		assert.equal(await page.locator('.ui-sidebar .dashboard-logo').evaluate((logo) => getComputedStyle(logo).opacity), '1', 'the logo stays, whatever it is made of')
 
 		await button.press('Enter')
 		await menu.waitFor()

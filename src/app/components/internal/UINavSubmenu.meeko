@@ -80,6 +80,7 @@
 			</span>
 		</button>
 		<UIMenu
+			class="ui-nav-menu"
 			side="right"
 			bind:id="`${id}-menu`"
 			bind:label="submenu.label"

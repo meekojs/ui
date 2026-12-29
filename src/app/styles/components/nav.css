@@ -30,6 +30,11 @@
 		gap: 0.25rem;
 	}
 
+	/* The pages of a submenu beside its icon: as many as there is room for, over or under it. */
+	.ui-nav-menu {
+		--size-floating: calc(50svh - 3rem);
+	}
+
 	.ui-nav-title {
 		font-weight: 500;
 		font-size: var(--text-md);
