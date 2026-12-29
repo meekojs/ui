@@ -9,7 +9,7 @@ export const uiSheet = fileURLToPath(new URL('../src/app/styles/ui.css', import.
 
 /** What the module asks of an app whose `node_modules` are those of this repository. */
 export function install(options = {}, { dev = false, module = ui, rootDir = root } = {}) {
-	const asked = { autoImports: [], components: [], plugins: [], preloads: [], publicFiles: new Map(), sheets: [], vite: [] }
+	const asked = { autoImports: [], components: [], plugins: [], preloads: [], publicFiles: new Map(), sheets: [], vite: [], warnings: [] }
 	module.setup(options, {
 		dev,
 		rootDir,
@@ -23,6 +23,7 @@ export function install(options = {}, { dev = false, module = ui, rootDir = root
 		},
 		addStylesheet: (sheet) => asked.sheets.push(fileURLToPath(sheet)),
 		addVitePlugin: (plugin) => asked.vite.push(plugin),
+		warn: (message) => asked.warnings.push(message),
 	})
 	const tokens = asked.vite.find(({ name }) => name === 'meeko-ui:tokens')
 	return { ...asked, css: tokens?.transform.handler('', uiSheet)?.code ?? '' }

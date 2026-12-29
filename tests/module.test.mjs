@@ -103,3 +103,24 @@ test('in development, a published package uses its compiled files', async (conte
 
 	assert.deepEqual(components, [{ directory: join(published, 'dist/app/components'), exclude: ['internal/**'], generateTypesInDev: false }])
 })
+
+test('a sheet that imports Tailwind with nothing to compile it is said once', () => {
+	const importing = "@import 'tailwindcss';"
+	const cases = [
+		[[], importing, 1],
+		[[], '@import url("tailwindcss/utilities.css");', 1],
+		[[], "/* @import 'tailwindcss'; */", 0],
+		[[], "@import './mine.css';", 0],
+		[[{ name: '@tailwindcss/vite:scan' }], importing, 0],
+	]
+	for (const [plugins, sheet, expected] of cases) {
+		const { vite, warnings } = install()
+		const plugin = vite.find(({ name }) => name === 'meeko-ui:tailwind')
+
+		plugin.configResolved({ plugins })
+		plugin.transform(sheet, '/app/styles/main.css?direct')
+		plugin.transform(sheet, '/app/styles/main.css')
+
+		assert.equal(warnings.length, expected, sheet)
+	}
+})
