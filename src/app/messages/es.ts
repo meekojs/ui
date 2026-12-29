@@ -64,7 +64,7 @@ export const spanish = {
 	leaveGuard: { leave: 'Salir', title: '¿Salir sin guardar?' },
 	loadMore: { all: '{count} en total', more: 'Cargar más', part: '{count} de {total}', soFar: '{count} por ahora' },
 	localeSwitcher: { label: 'Idioma' },
-	message: { failed: 'No se ha podido enviar el mensaje.', own: 'Tú', status: { failed: 'No enviado', read: 'Leído', sending: 'Enviando', sent: 'Enviado' }, today: 'Hoy', writing: 'Escribiendo…', yesterday: 'Ayer' },
+	message: { edited: 'Editado', failed: 'No se ha podido enviar el mensaje.', goTo: 'Ir al mensaje:', own: 'Tú', reaction: 'Reacción de {names}:', status: { failed: 'No enviado', read: 'Leído', sending: 'Enviando', sent: 'Enviado' }, today: 'Hoy', writing: 'Escribiendo…', yesterday: 'Ayer' },
 	messageList: { empty: 'Todavía no hay mensajes.', end: 'Ir al final', label: 'Conversación', new: { one: '{count} nuevo', other: '{count} nuevos' }, older: 'Cargar anteriores' },
 	navbar: { open: 'Abrir el menú' },
 	numberInput: { add: 'Sumar', max: 'El máximo es {value}.', min: 'El mínimo es {value}.', subtract: 'Restar', unreadable: 'No se entiende el número. Escríbelo otra vez.' },

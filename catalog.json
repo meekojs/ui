@@ -46,6 +46,7 @@
 		{ "id": "UIMenuItem", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "An action of a `UIMenu`: a button, a link, or one that is on or off", "guide": "ui-components#UIMenuItem" },
 		{ "id": "UIMessage", "kind": "component", "audience": "app", "since": "1.15.0", "summary": "What someone says, and whether it has arrived", "guide": "ui-components#UIMessage" },
 		{ "id": "UIMessageList", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A conversation, that follows the last message without moving who reads above", "guide": "ui-components#UIMessageList" },
+		{ "id": "UIMessageQuote", "kind": "component", "audience": "app", "since": "unreleased", "summary": "The message that another one answers, in a line", "guide": "ui-components#UIMessageQuote" },
 		{ "id": "UIModal", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A card on a native dialog", "guide": "ui-components#UIModal" },
 		{ "id": "UINavList", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The links of a sidebar, in groups", "guide": "ui-components#UINavList" },
 		{ "id": "UINavTabs", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "Tabs that are pages, each one with its address", "guide": "ui-components#UINavTabs" },

@@ -1,3 +1,4 @@
+import type { UIMessageReaction } from '../types/chat'
 import type { UITexts } from '../types/messages'
 
 import { dateFormat, DEFAULT_LOCALE } from './intl'
@@ -65,6 +66,9 @@ export const groupChatRows = <T>(rows: readonly T[], { authorOf, now, texts, tim
 		return { continued, day, row }
 	})
 }
+
+/** Each emoji once, in the order they came, with those who chose it. */
+export const groupReactions = (reactions: readonly UIMessageReaction[]) => [...new Set(reactions.map(({ emoji }) => emoji))].map((emoji) => ({ authors: reactions.filter((reaction) => reaction.emoji === emoji).map(({ author }) => author), emoji }))
 
 /**
  * How many rows came after the last one of those that were seen. Those that come before, as older ones do, are not news.

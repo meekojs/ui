@@ -45,6 +45,7 @@
 @import './components/item.css';
 @import './components/message.css';
 @import './components/messageList.css';
+@import './components/messageQuote.css';
 @import './components/modal.css';
 @import './components/nav.css';
 @import './components/navbar.css';

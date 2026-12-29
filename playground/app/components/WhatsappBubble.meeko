@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { UIFile } from '@meekojs/ui/runtime'
-	// A message as WhatsApp paints it: a bubble with its hour inside, and beside it the menu of what can be done with it.
+	// A message with the colors of WhatsApp, and beside it the menu of what can be done with it.
 	const { canReply, continued, message, name, now, quoted } = defineProps<{
 		/** They can still be written to freely. */
 		canReply: boolean
@@ -26,18 +26,14 @@
 
 	const { add } = useToast()
 
-	const zone = useLocalZone()
-
 	const isOwn = computed(() => message.from === 'us')
 
 	const menuId = computed(() => `message-${message.id}`)
 
-	const reactions = computed(() =>
-		[
-			{ emoji: message.reactions?.client, who: name },
-			{ emoji: message.reactions?.us, who: 'Tú' },
-		].filter(({ emoji }) => emoji),
-	)
+	const reactions = computed(() => {
+		const { client, us } = message.reactions ?? {}
+		return [...(client ? [{ author: name, emoji: client }] : []), ...(us ? [{ author: 'Tú', emoji: us }] : [])]
+	})
 
 	/** A picture is seen in the conversation; any other file, by its name. */
 	const isPhoto = ({ type, url }: UIFile) => url !== undefined && type?.startsWith('image/') === true
@@ -59,105 +55,79 @@
 <template>
 	<!-- There are only two, and the name of the other one is over the conversation: `continued` leaves it for a screen reader. -->
 	<UIMessage
-		if="message.typing"
-		class="whatsapp-typing"
+		class="whatsapp-message"
+		compact
 		continued
-		typing
-		bind:author="name"
-	/>
-	<UIMessage
-		else
-		continued
-		plain
 		bind:author="isOwn.value ? undefined : name"
+		bind:data-first="continued || message.typing ? undefined : ''"
+		bind:edited="message.isEdited"
 		bind:own="isOwn.value"
-		bind:status="message.status === 'failed' ? 'failed' : undefined"
+		bind:reactions="reactions.value"
+		bind:status="isOwn.value && !message.isDeleted ? message.status : undefined"
+		bind:time="message.at"
+		bind:typing="message.typing"
 		on:retry="() => emit('retry')"
 	>
-		<div
-			class="line"
-			bind:data-own="isOwn.value ? '' : undefined"
-			bind:data-reacted="reactions.value.length > 0 ? '' : undefined"
+		<snippet
+			if="quoted"
+			name="quote"
 		>
-			<div
-				class="bubble"
-				bind:data-first="continued ? undefined : ''"
+			<UIMessageQuote
+				pressable
+				bind:author="quoted.from === 'us' ? 'Tú' : name"
+				on:click="() => emit('find')"
 			>
-				<button
-					if="quoted"
-					class="find"
-					type="button"
-					on:click="() => emit('find')"
-				>
-					<span class="ui-visually-hidden">Ir al mensaje:</span>
-					<WhatsappQuote
-						bind:author="quoted.from === 'us' ? 'Tú' : name"
-						bind:message="quoted"
-					/>
-				</button>
-				<a
-					each:of="photos.value"
-					each:as="photo"
-					each:key="photo.url ?? photo.name"
-					class="photo"
-					rel="noopener"
-					target="_blank"
-					bind:href="photo.url"
-				>
-					<img
-						bind:alt="photo.name"
-						bind:src="photo.url"
-					/>
-				</a>
-				<UIFileList
-					if="documents.value.length > 0"
-					label="Archivos del mensaje"
-					bind:files="documents.value"
+				{describeMessage(quoted)}
+			</UIMessageQuote>
+		</snippet>
+		<snippet
+			if="message.files?.length"
+			name="attachments"
+		>
+			<a
+				each:of="photos.value"
+				each:as="photo"
+				each:key="photo.url ?? photo.name"
+				class="photo"
+				rel="noopener"
+				target="_blank"
+				bind:href="photo.url"
+			>
+				<img
+					bind:alt="photo.name"
+					bind:src="photo.url"
 				/>
-				<div class="words">
-					<p
-						if="message.isDeleted"
-						class="deleted"
-					>
-						<UIIcon name="lucide:ban" />
-						{describeMessage(message)}
-					</p>
-					<p else-if="message.text">{message.text}</p>
-					<span class="meta">
-						<span if="message.isEdited">Editado</span>
-						<time bind:datetime="new Date(message.at).toISOString()">{formatHour(message.at, zone.value)}</time>
-						<WhatsappTicks
-							if="isOwn.value && !message.isDeleted"
-							bind:status="message.status"
-						/>
-					</span>
-				</div>
-				<span
-					if="reactions.value.length > 0"
-					class="reactions"
-				>
-					<span
-						each:of="reactions.value"
-						each:as="reaction"
-						each:key="reaction.who"
-					>
-						<span class="ui-visually-hidden">Reacción de {reaction.who}:</span>
-						{reaction.emoji}
-					</span>
-				</span>
-			</div>
-			<div class="more">
-				<UIButton
-					aria-haspopup="menu"
-					border="none"
-					label="Opciones del mensaje"
-					size="sm"
-					variant="ghost"
-					bind:popovertarget="menuId.value"
-				>
-					<UIIcon name="lucide:chevron-down" />
-				</UIButton>
-			</div>
+			</a>
+			<UIFileList
+				if="documents.value.length > 0"
+				label="Archivos del mensaje"
+				bind:files="documents.value"
+			/>
+		</snippet>
+		<snippet
+			if="message.isDeleted || message.text"
+			name="default"
+		>
+			<span
+				if="message.isDeleted"
+				class="deleted"
+			>
+				<UIIcon name="lucide:ban" />
+				{describeMessage(message)}
+			</span>
+			<template else>{message.text}</template>
+		</snippet>
+		<snippet name="actions">
+			<UIButton
+				aria-haspopup="menu"
+				border="none"
+				label="Opciones del mensaje"
+				size="sm"
+				variant="ghost"
+				bind:popovertarget="menuId.value"
+			>
+				<UIIcon name="lucide:chevron-down" />
+			</UIButton>
 			<UIMenu
 				label="Opciones del mensaje"
 				bind:align="isOwn.value ? 'end' : 'start'"
@@ -209,117 +179,55 @@
 					Eliminar…
 				</UIMenuItem>
 			</UIMenu>
-		</div>
+		</snippet>
 	</UIMessage>
 </template>
 
 <style scoped>
-	.line {
-		--whatsapp-bubble: light-dark(#ffffff, #202c33);
-
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-
-		&[data-own] {
-			--whatsapp-bubble: light-dark(#d9fdd3, #005c4b);
-
-			flex-direction: row-reverse;
-		}
-
-		/* They hang from the bubble, over what comes next. */
-		&[data-reacted] {
-			margin-block-end: 1rem;
-		}
+	:global(.whatsapp-message) {
+		--color-info: light-dark(#027eb5, #53bdeb);
+		--color-text-muted: light-dark(#54565f, #d1d7db);
+		--message-background: light-dark(#ffffff, #202c33);
+		--message-border: transparent;
 	}
 
-	:global(.whatsapp-typing .ui-message-bubble) {
-		--border-color: transparent;
-
-		background-color: light-dark(#ffffff, #202c33);
+	:global(.whatsapp-message[data-own]) {
+		--message-background: light-dark(#d9fdd3, #005c4b);
+		--quote-accent: light-dark(#006d5a, #5fe6c2);
 	}
 
-	.bubble {
-		display: grid;
-		position: relative;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.25rem;
-		box-shadow: 0 1px 1px rgb(0 0 0 / 0.1);
-		border-radius: var(--radius-lg);
-		background-color: var(--whatsapp-bubble);
-		padding: 0.375rem 0.5rem;
-		min-width: 0;
-		max-width: min(36rem, 85%);
-		white-space: normal;
-
-		/* The first one of its author points at who says it. */
-		&[data-first] {
-			border-start-start-radius: 0;
-
-			&::before {
-				position: absolute;
-				clip-path: polygon(0 0, 100% 0, 100% 100%);
-				inset-block-start: 0;
-				inset-inline-end: 100%;
-				background-color: inherit;
-				width: 0.5rem;
-				height: 0.625rem;
-				content: '';
-			}
-		}
-
-		[data-own] > &[data-first] {
-			border-start-start-radius: var(--radius-lg);
-			border-start-end-radius: 0;
-
-			&::before {
-				clip-path: polygon(0 0, 100% 0, 0 100%);
-				inset-inline: 100% auto;
-			}
-		}
+	/* The first one of its author points at who says it. */
+	:global(.whatsapp-message[data-first]) {
+		--message-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
 	}
 
-	/* The hour goes after the text if it fits in its line, and if not under it, always at the end. */
-	.words {
-		display: flex;
-		column-gap: 0.75rem;
-		flex-wrap: wrap;
-		justify-content: end;
-		align-items: end;
-
-		> p {
-			flex: 1 1 auto;
-			min-width: 0;
-			max-width: 100%;
-			white-space: pre-wrap;
-		}
+	:global(.whatsapp-message[data-own][data-first]) {
+		--message-radius: var(--radius-lg) 0 var(--radius-lg) var(--radius-lg);
 	}
 
-	.words > .deleted {
-		display: flex;
-		align-items: center;
-		gap: 0.375rem;
-		color: light-dark(#54565f, #d1d7db);
-		font-style: italic;
+	:global(.whatsapp-message[data-first]::before) {
+		position: absolute;
+		clip-path: polygon(0 0, 100% 0, 100% 100%);
+		inset-block-start: 0;
+		inset-inline-end: 100%;
+		background-color: var(--message-background);
+		width: 0.5rem;
+		height: 0.625rem;
+		content: '';
 	}
 
-	.meta {
+	:global(.whatsapp-message[data-own][data-first]::before) {
+		clip-path: polygon(0 0, 100% 0, 0 100%);
+		inset-inline: 100% auto;
+	}
+
+	.deleted {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
-		color: light-dark(#54565f, #d1d7db);
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.find {
-		cursor: pointer;
-		border: 0;
-		border-radius: var(--radius-md);
-		background: none;
-		padding: 0;
-		min-width: 0;
-		font: inherit;
+		vertical-align: top;
+		gap: 0.375rem;
+		color: var(--color-text-muted);
+		font-style: italic;
 	}
 
 	/* It takes its place before it loads, so the conversation does not move. */
@@ -336,34 +244,6 @@
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
-		}
-	}
-
-	.reactions {
-		display: flex;
-		position: absolute;
-		gap: 0.125rem;
-		inset-block-start: calc(100% - 0.375rem);
-		inset-inline-start: 0.5rem;
-		border: 1px solid light-dark(#e9edef, #0b141a);
-		border-radius: 1rem;
-		background-color: light-dark(#ffffff, #202c33);
-		padding: 0 0.375rem;
-	}
-
-	/* Its place is always there; it is seen with the pointer or the focus on the message, and always without a pointer. */
-	.more {
-		flex-shrink: 0;
-		opacity: 0;
-		transition: opacity 120ms;
-		margin-block: -0.5rem;
-
-		.line:is(:hover, :focus-within) > & {
-			opacity: 1;
-		}
-
-		@media (hover: none), (pointer: coarse) {
-			opacity: 1;
 		}
 	}
 

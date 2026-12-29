@@ -55,10 +55,6 @@
 		focus()
 	}
 
-	const escape = (event: KeyboardEvent) => {
-		if (event.key === 'Escape' && !event.isComposing && about.value && event.target instanceof HTMLTextAreaElement) cancel()
-	}
-
 	const firstName = computed(() => chat.client.name.split(' ')[0]!)
 
 	const left = computed(() => replyTimeLeft(chat, now))
@@ -83,46 +79,40 @@
 </script>
 
 <template>
-	<div
-		class="answer"
-		on:keydown="escape"
-	>
-		<div
-			if="about.value"
-			class="about"
-		>
-			<WhatsappQuote
-				bind:author="editing ? 'Editar el mensaje' : about.value.from === 'us' ? 'Tú' : chat.client.name"
-				bind:message="about.value"
-			/>
-			<UIButton
-				border="none"
-				variant="ghost"
-				bind:label="editing ? 'Dejar de editar' : 'No responder a este mensaje'"
-				on:click="cancel"
-			>
-				<UIIcon name="lucide:x" />
-			</UIButton>
-		</div>
+	<div class="answer">
 		<UIComposer
 			ref:editor
 			if="editing"
+			cancelLabel="Dejar de editar"
 			label="Mensaje corregido"
 			sendLabel="Guardar el cambio"
 			model="edited"
+			on:cancel="cancel"
 			on:send="save"
-		/>
+		>
+			<snippet name="header">
+				<UIMessageQuote author="Editar el mensaje">{describeMessage(editing)}</UIMessageQuote>
+			</snippet>
+		</UIComposer>
 		<UIComposer
 			ref:composer
 			else-if="left.value > 0"
 			accept="image/*,.pdf"
 			attach
+			cancelLabel="No responder a este mensaje"
 			placeholder="Escribe un mensaje"
 			model="draft"
 			bind:label="`Mensaje para ${chat.client.name}`"
 			bind:maxFiles="4"
+			on:cancel="cancel"
 			on:send="send"
 		>
+			<snippet
+				if="replyTo"
+				name="header"
+			>
+				<UIMessageQuote bind:author="replyTo.from === 'us' ? 'Tú' : chat.client.name">{describeMessage(replyTo)}</UIMessageQuote>
+			</snippet>
 			<snippet name="actions">
 				<UIButton
 					aria-haspopup="menu"
@@ -183,14 +173,6 @@
 		flex: 1;
 		gap: 0.5rem;
 		min-width: 0;
-	}
-
-	.about {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: var(--text-md);
 	}
 
 	.soon {

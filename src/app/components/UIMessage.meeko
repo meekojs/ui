@@ -3,23 +3,27 @@
 
 	import { computed, useId } from '@meekojs/meeko'
 
-	import type { UIMessageStatus } from '../types/chat'
+	import type { UIMessageReaction, UIMessageStatus } from '../types/chat'
 
 	import { useLocalZone } from '../composables/useLocalZone'
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { chatTime } from '../utils/chat'
-	import * as Icon from './internal/Icon.meeko'
+	import { chatTime, groupReactions } from '../utils/chat'
+	import * as UIMessageStamp from './internal/UIMessageStamp.meeko'
 	import * as UIButton from './UIButton.meeko'
 	// What somebody said: yours at the right with a background, and theirs at the left. What it says is text or a snippet,
-	// never HTML. Any attribute of <article> works as is.
-	const { locale, messages } = useUIMessages()
+	// never HTML. Any attribute of <article> works as is. `--message-background`, `--message-border` and `--message-radius`
+	// change its bubble.
+	const { fill, locale, messages } = useUIMessages()
 
 	const {
 		author,
 		class: ownClass,
+		compact = false,
 		continued = false,
+		edited = false,
 		own = false,
 		plain = false,
+		reactions = [],
 		status,
 		time,
 		timeZone,
@@ -30,12 +34,18 @@
 			/** Who says it. It is seen over theirs; yours, “You” without it, is only heard. */
 			author?: string | undefined
 			class?: string
+			/** All of it in the bubble, as in a messaging app: its files, its hour and how it is doing. Its buttons go beside it. */
+			compact?: boolean
 			/** It follows one of the same author: the name and the picture are not repeated. */
 			continued?: boolean
+			/** What it says was changed after sending it. */
+			edited?: boolean | undefined
 			/** It is of who is reading. */
 			own?: boolean | undefined
 			/** Without a bubble and as wide as the conversation, as the answers of an assistant. */
 			plain?: boolean | undefined
+			/** What others answer to it with an emoji. The same one from several is seen once, with how many. */
+			reactions?: readonly UIMessageReaction[]
 			/** How one of yours is doing. */
 			status?: UIMessageStatus | undefined
 			/** When it was said: an ISO date or milliseconds. */
@@ -58,6 +68,8 @@
 		/** The picture of who says it, such as a UIAvatar. */
 		avatar?: []
 		default?: []
+		/** The message it answers: a UIMessageQuote. */
+		quote?: []
 	}>()
 
 	const nameId = useId()
@@ -67,6 +79,11 @@
 	const localZone = useLocalZone()
 
 	const clock = computed(() => (time === undefined ? '' : chatTime(time, timeZone ?? localZone.value, locale)))
+
+	/** Without a bubble there is nothing to put them in. */
+	const isCompact = computed(() => compact && !plain)
+
+	const reacted = computed(() => groupReactions(reactions))
 
 	const root = useElementRef('root')
 
@@ -82,7 +99,7 @@
 <template>
 	<article
 		ref:root
-		bind:class="['ui-message', own && 'ui-message-own', plain && 'ui-message-plain', continued && 'ui-message-continued', status === 'failed' && 'ui-message-failed', ownClass]"
+		bind:class="['ui-message', own && 'ui-message-own', plain && 'ui-message-plain', isCompact.value && 'ui-message-compact', continued && 'ui-message-continued', status === 'failed' && 'ui-message-failed', ownClass]"
 		bind:aria-labelledby="name.value === undefined ? undefined : nameId"
 		bind:data-own="own ? '' : undefined"
 		bind:data-typing="typing ? '' : undefined"
@@ -106,14 +123,14 @@
 			<div
 				class="ui-message-body"
 				data-anchor
-				data-announce
+				bind:data-announce="isCompact.value ? undefined : ''"
 			>
 				<render
-					if="snippets.attachments"
+					if="snippets.attachments && !isCompact.value"
 					snippet="snippets.attachments"
 				/>
 				<div
-					if="snippets.default || typing"
+					if="snippets.default || snippets.quote || isCompact.value || typing"
 					class="ui-message-bubble"
 					bind:data-border="plain ? undefined : 'all'"
 				>
@@ -126,47 +143,85 @@
 							<span />
 							<span />
 						</span>
-						<span class="ui-visually-hidden">{messages.message.writing}</span>
+						<span
+							class="ui-visually-hidden"
+							bind:data-announce="isCompact.value ? '' : undefined"
+						>
+							{messages.message.writing}
+						</span>
 					</template>
+					<div
+						else-if="snippets.quote || isCompact.value"
+						class="ui-message-parts"
+					>
+						<!-- Each one is read aloud by itself: its hour is not news. -->
+						<div
+							if="snippets.quote"
+							bind:data-announce="isCompact.value ? '' : undefined"
+						>
+							<render snippet="snippets.quote" />
+						</div>
+						<div
+							if="snippets.attachments && isCompact.value"
+							class="ui-message-files"
+							data-announce
+						>
+							<render snippet="snippets.attachments" />
+						</div>
+						<div class="ui-message-line">
+							<div
+								if="snippets.default"
+								class="ui-message-text"
+								bind:data-announce="isCompact.value ? '' : undefined"
+							>
+								<render snippet="snippets.default" />
+							</div>
+							<UIMessageStamp
+								if="isCompact.value"
+								bind:clock="clock.value"
+								bind:edited="edited"
+								bind:status="status === 'failed' ? undefined : status"
+								bind:time="time"
+							/>
+						</div>
+					</div>
 					<render
 						else
 						snippet="snippets.default"
 					/>
 				</div>
 			</div>
+			<p
+				if="reacted.value.length > 0"
+				class="ui-message-reactions"
+				data-border="all"
+				data-variant="default"
+			>
+				<span
+					each:of="reacted.value"
+					each:as="reaction"
+					each:key="reaction.emoji"
+				>
+					<span class="ui-visually-hidden">{fill(messages.message.reaction, { names: reaction.authors.join(', ') })}</span>
+					{reaction.emoji}
+					<span
+						if="reaction.authors.length > 1"
+						aria-hidden="true"
+					>
+						{reaction.authors.length}
+					</span>
+				</span>
+			</p>
 			<div
-				if="time !== undefined || status || snippets.actions || typing"
+				if="isCompact.value ? status === 'failed' : time !== undefined || edited || status || snippets.actions || typing"
 				class="ui-message-foot"
 			>
-				<time
-					if="clock.value && !typing"
-					bind:datetime="new Date(time ?? 0).toISOString()"
-				>
-					{clock.value}
-				</time>
-				<span
-					if="status"
-					class="ui-message-status"
-					bind:data-status="status === 'failed' ? 'danger' : status === 'read' ? 'info' : undefined"
-				>
-					<Icon
-						if="status === 'sending'"
-						name="lucide:clock"
-					/>
-					<Icon
-						else-if="status === 'sent'"
-						name="lucide:check"
-					/>
-					<Icon
-						else-if="status === 'read'"
-						name="lucide:check-check"
-					/>
-					<Icon
-						else
-						name="lucide:circle-alert"
-					/>
-					<span bind:class="status === 'failed' ? undefined : 'ui-visually-hidden'">{messages.message.status[status ?? 'sent']}</span>
-				</span>
+				<UIMessageStamp
+					bind:clock="isCompact.value || typing ? '' : clock.value"
+					bind:edited="edited && !isCompact.value"
+					bind:status="status"
+					bind:time="time"
+				/>
 				<UIButton
 					if="status === 'failed' && emit.hasListener('retry')"
 					border="none"
@@ -177,12 +232,18 @@
 					{messages.common.retry}
 				</UIButton>
 				<div
-					if="snippets.actions && !typing"
+					if="snippets.actions && !typing && !isCompact.value"
 					class="ui-message-actions"
 				>
 					<render snippet="snippets.actions" />
 				</div>
 			</div>
+		</div>
+		<div
+			if="snippets.actions && !typing && isCompact.value"
+			class="ui-message-actions"
+		>
+			<render snippet="snippets.actions" />
 		</div>
 		<!-- It is always there: a screen reader only says what comes into a place that already was. -->
 		<span

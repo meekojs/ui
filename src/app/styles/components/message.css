@@ -1,4 +1,7 @@
-/* The bubble has no surface of its own: theirs is a line, and yours a veil over whatever it is on. */
+/*
+ * The bubble has no surface of its own: theirs is a line, and yours a veil over whatever it is on. An app with its own
+ * colors sets `--message-background`, `--message-border` and `--message-radius` on the message.
+ */
 @layer ui.components {
 	.ui-message {
 		display: flex;
@@ -69,7 +72,10 @@
 	}
 
 	.ui-message-bubble {
-		border-radius: var(--radius-lg);
+		--border-color: var(--message-border, var(--color-border));
+
+		border-radius: var(--message-radius, var(--radius-lg));
+		background-color: var(--message-background, transparent);
 		padding: 0.5rem 0.75rem;
 		max-width: 100%;
 		/* With the line breaks it was written with. */
@@ -81,9 +87,12 @@
 		}
 
 		.ui-message-own & {
-			--border-color: transparent;
+			--border-color: var(--message-border, transparent);
 
-			background-color: var(--color-fill);
+			/* Over the veil, the usual one could not be read well. */
+			--color-text-muted: color-mix(in srgb, var(--color-text) 80%, transparent);
+
+			background-color: var(--message-background, var(--color-fill));
 		}
 
 		.ui-message-failed & {
@@ -94,6 +103,90 @@
 			align-self: stretch;
 			background-color: transparent;
 			padding: 0;
+		}
+	}
+
+	.ui-message-parts,
+	.ui-message-files {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.25rem;
+		/* Only what was written keeps its line breaks. */
+		white-space: normal;
+	}
+
+	/* The hour goes after the text if it fits in its line, and if not under it, always at the end. */
+	.ui-message-line {
+		display: flex;
+		column-gap: 0.75rem;
+		flex-wrap: wrap;
+		justify-content: end;
+		align-items: end;
+
+		> .ui-message-stamp {
+			color: var(--color-text-muted);
+			font-size: 0.75rem;
+		}
+	}
+
+	.ui-message-text {
+		flex: 1 1 auto;
+		min-width: 0;
+		max-width: 100%;
+		white-space: pre-wrap;
+	}
+
+	/* The bubble and its buttons are side by side, so its width is of what holds it. */
+	.ui-message-compact {
+		column-gap: var(--spacing);
+		align-items: center;
+
+		> .ui-message-avatar {
+			align-self: start;
+			margin-inline-end: 0.5rem;
+		}
+
+		> .ui-message-main {
+			flex: 0 1 auto;
+			max-width: min(36rem, 85%);
+		}
+
+		.ui-message-body {
+			max-width: 100%;
+		}
+
+		.ui-message-bubble {
+			padding: 0.375rem 0.5rem;
+		}
+
+		/* They do not make a message of one line taller. */
+		> .ui-message-actions {
+			flex-shrink: 0;
+			margin-block: -0.5rem;
+		}
+	}
+
+	/* They hang from the bubble, over its edge. */
+	.ui-message-reactions {
+		display: flex;
+		position: relative;
+		gap: 0.375rem;
+		margin-inline: 0.5rem;
+		margin-block-start: -0.625rem;
+		border-radius: 1rem;
+		padding-inline: 0.375rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ui-message-stamp {
+		display: inline-flex;
+		column-gap: 0.5rem;
+		flex-wrap: wrap;
+		align-items: center;
+		font-variant-numeric: tabular-nums;
+
+		&:empty {
+			display: none;
 		}
 	}
 
@@ -154,7 +247,7 @@
 		}
 
 		/* Of yours they go before the hour, which stays at the edge. */
-		.ui-message-own & {
+		.ui-message-own .ui-message-foot > & {
 			order: -1;
 		}
 	}

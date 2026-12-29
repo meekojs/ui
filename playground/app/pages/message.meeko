@@ -5,7 +5,7 @@
 </script>
 
 <script lang="ts">
-	import type { UIFile, UIMessageStatus, UIVariant } from '@meekojs/ui/runtime'
+	import type { UIFile, UIMessageReaction, UIMessageStatus, UIVariant } from '@meekojs/ui/runtime'
 	const surfaces: { title: string; variant: UIVariant }[] = [
 		{ title: 'En una tarjeta', variant: 'default' },
 		{ title: 'Del color de la página', variant: 'page' },
@@ -35,10 +35,20 @@
 
 	const action = signal('')
 
+	const reactions: readonly UIMessageReaction[] = [
+		{ author: 'Ana Rojas', emoji: '👍' },
+		{ author: 'Pablo Soto', emoji: '👍' },
+		{ author: 'Tú', emoji: '🙏' },
+	]
+
 	const photos: readonly UIFile[] = [
 		{ name: 'silla.svg', size: 1200, type: 'image/svg+xml', url: '/products/silla.svg' },
 		{ name: 'presupuesto-de-la-mesa-de-comedor-con-seis-sillas.pdf', size: 482_000, type: 'application/pdf', url: '/card' },
 	]
+
+	const PHOTO = photos.slice(0, 1)
+
+	const quoted = signal('')
 
 	const answer = 'La mesa de roble mide 180 × 90 cm y caben seis personas.\n\nPara ocho, te recomiendo la de 220 cm, que cuesta Bs 350 más.'
 
@@ -261,6 +271,170 @@
 	</UISection>
 
 	<UISection
+		id="que-responde-a-otro"
+		description="Con quote y un UIMessageQuote. Con pressable lleva hasta el mensaje citado. Con edited dice que se corrigió."
+		title="Que responde a otro"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				edited
+				bind:time="TIME"
+			>
+				<snippet name="quote">
+					<UIMessageQuote
+						author="Tú"
+						pressable
+						on:click="() => (quoted.value = 'Aquí iría hasta el mensaje citado.')"
+					>
+						¿Te lo dejo en la puerta o prefieres que lo suba?
+					</UIMessageQuote>
+				</snippet>
+				<snippet name="default">Mejor en la portería.</snippet>
+			</UIMessage>
+			<UIMessage
+				own
+				status="read"
+				bind:time="TIME"
+			>
+				<snippet name="quote"><UIMessageQuote author="Ana Rojas">Mejor en la portería.</UIMessageQuote></snippet>
+				<snippet name="default">Perfecto.</snippet>
+			</UIMessage>
+		</UICard>
+		<p role="status">{quoted.value}</p>
+	</UISection>
+
+	<UISection
+		id="con-reacciones"
+		description="Cuelgan de la burbuja. La misma de varias personas sale una vez, con cuántas son."
+		title="Con reacciones"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				bind:reactions="reactions"
+				bind:time="TIME"
+			>
+				¡Llegó perfecta, gracias!
+			</UIMessage>
+			<UIMessage
+				own
+				status="read"
+				bind:reactions="reactions.slice(0, 1)"
+				bind:time="TIME"
+			>
+				Nos alegramos.
+			</UIMessage>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="todo-en-la-burbuja"
+		description="Con compact, como en una app de mensajería: la hora sigue al texto si cabe en su línea, los archivos van dentro y las acciones, al lado. Solo lo que falló sale debajo."
+		title="Todo en la burbuja"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				author="Ana Rojas"
+				compact
+				bind:reactions="reactions"
+				bind:time="TIME"
+			>
+				<snippet name="attachments">
+					<img
+						alt="La silla, de frente"
+						height="120"
+						src="/products/silla.svg"
+						width="160"
+					/>
+					<UIFileList
+						label="Archivos de Ana"
+						bind:files="PHOTO"
+					/>
+				</snippet>
+				<snippet name="default">Así quedó en el salón.</snippet>
+				<snippet name="actions">
+					<UICopyButton
+						size="sm"
+						label="Copiar lo que dice Ana"
+						value="Así quedó en el salón."
+					/>
+				</snippet>
+			</UIMessage>
+			<UIMessage
+				compact
+				edited
+				own
+				status="read"
+				bind:time="TIME"
+			>
+				<snippet name="quote"><UIMessageQuote author="Ana Rojas">Así quedó en el salón.</UIMessageQuote></snippet>
+				<snippet name="default">¡Qué bien!</snippet>
+				<snippet name="actions">
+					<UICopyButton
+						size="sm"
+						label="Copiar lo que dijiste"
+						value="¡Qué bien!"
+					/>
+				</snippet>
+			</UIMessage>
+			<UIMessage
+				compact
+				own
+				status="sent"
+				bind:time="TIME"
+			>
+				{LONG}
+			</UIMessage>
+			<UIMessage
+				compact
+				own
+				status="failed"
+				bind:time="TIME"
+				on:retry="() => (action.value = 'Reintentar')"
+			>
+				¿Me mandas otra?
+			</UIMessage>
+			<UIMessage
+				author="Ana Rojas"
+				compact
+				typing
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="con-sus-colores"
+		description="--message-background, --message-border y --message-radius, en el mensaje o en lo que lo contiene, y --quote-accent para la cita."
+		title="Con tus colores"
+	>
+		<UICard
+			border="all"
+			class="lab-form"
+		>
+			<UIMessage
+				compact
+				own
+				status="read"
+				style="--message-background: light-dark(#e3e8ff, #2b3163); --message-radius: 1rem 1rem 0.25rem 1rem; --quote-accent: var(--color-info)"
+				bind:time="TIME"
+			>
+				<snippet name="quote"><UIMessageQuote author="Ana Rojas">¿Tienen la silla en azul?</UIMessageQuote></snippet>
+				<snippet name="default">Sí, y también en verde.</snippet>
+			</UIMessage>
+		</UICard>
+	</UISection>
+
+	<UISection
 		id="de-un-asistente"
 		description="Con plain la respuesta no tiene burbuja y ocupa todo el ancho. Lo que preguntas sigue a la derecha. Con formato, dentro de un UIProse."
 		title="De un asistente"
@@ -305,6 +479,12 @@
 					</ul>
 					<p>Una mancha reciente sale con jabón neutro.</p>
 				</UIProse>
+			</UIMessage>
+			<UIMessage
+				own
+				plain
+			>
+				Uno tuyo con plain tampoco tiene burbuja.
 			</UIMessage>
 		</UICard>
 	</UISection>

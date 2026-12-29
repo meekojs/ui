@@ -92,6 +92,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 	...inGroup('chat', {
 		UIComposer: 'Where a message is written: it grows, takes files and is sent with Enter',
 		UIMessage: 'What someone says, and whether it has arrived',
+		UIMessageQuote: 'The message that another one answers, in a line',
 		UIMessageList: 'A conversation, that follows the last message without moving who reads above',
 	}),
 	...inGroup('navigation', {

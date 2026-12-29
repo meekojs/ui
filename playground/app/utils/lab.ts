@@ -90,6 +90,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Donde se escribe: crece, lleva archivos y se envía con Intro.', label: 'UIComposer', to: '/composer' },
 			{ description: 'Lo que dice alguien, y si ya llegó.', label: 'UIMessage', to: '/message' },
 			{ description: 'Una conversación, que sigue a lo último sin quitarte de donde lees.', label: 'UIMessageList', to: '/message-list' },
+			{ description: 'El mensaje al que responde otro, en una línea.', label: 'UIMessageQuote', to: '/message-quote' },
 		],
 		title: 'Conversación',
 	},

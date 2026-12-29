@@ -444,6 +444,7 @@
 				{"name":"accept","type":"string","description":"As that of `<input type=\"file\">`: types and extensions.","since":"5.0.0"},
 				{"name":"attach","type":"boolean","description":"It takes files: with its button, or pasted or dropped on it.","default":"false","since":"5.0.0"},
 				{"name":"busy","type":"boolean","description":"A reply is coming: the button to send stops it, and emits `stop`.","default":"false","since":"5.0.0"},
+				{"name":"cancelLabel","type":"string","description":"The name of the button that leaves what `header` says.","since":"unreleased"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","default":"false"},
 				{"name":"disabledReason","type":"string","description":"Why it cannot be written, in sight while it is disabled.","since":"5.0.0"},
@@ -465,9 +466,11 @@
 				{"name":"actions","description":"Its other buttons, at the left.","params":[]},
 				{"name":"actionsEnd","description":"Those beside the one that sends, such as dictating.","params":[],"since":"5.0.0"},
 				{"name":"footer","description":"Under the box, what it is written with or for: a project, a channel.","params":[]},
-				{"name":"footerEnd","description":"At the other end of the same line, such as the model that answers.","params":[],"since":"5.0.0"}
+				{"name":"footerEnd","description":"At the other end of the same line, such as the model that answers.","params":[],"since":"5.0.0"},
+				{"name":"header","description":"In the box, over the text, what is answered or changed: a UIMessageQuote.","params":[],"since":"unreleased"}
 			],
 			"events": [
+				{"name":"cancel","description":"To leave what `header` says, with its button or with Escape. Without anybody listening there is neither.","params":[],"since":"unreleased"},
 				{"name":"send","description":"Call `accept` once it is taken: then what was sent goes away. If it fails, do not, and nothing is lost.","params":["message","accept"],"since":"5.0.0"},
 				{"name":"stop","description":"The answer that is being written is stopped.","params":[]}
 			]
@@ -1051,14 +1054,17 @@
 			"group": "chat",
 			"summary": "What someone says, and whether it has arrived",
 			"since": "1.15.0",
-			"notes": "What somebody said: yours at the right with a background, and theirs at the left. What it says is text or a snippet, never HTML. Any attribute of <article> works as is.",
+			"notes": "What somebody said: yours at the right with a background, and theirs at the left. What it says is text or a snippet, never HTML. Any attribute of <article> works as is. `--message-background`, `--message-border` and `--message-radius` change its bubble.",
 			"attributes": true,
 			"props": [
 				{"name":"author","type":"string","description":"Who says it. It is seen over theirs; yours, “You” without it, is only heard."},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"compact","type":"boolean","description":"All of it in the bubble, as in a messaging app: its files, its hour and how it is doing. Its buttons go beside it.","default":"false","since":"unreleased"},
 				{"name":"continued","type":"boolean","description":"It follows one of the same author: the name and the picture are not repeated.","default":"false"},
+				{"name":"edited","type":"boolean","description":"What it says was changed after sending it.","default":"false","since":"unreleased"},
 				{"name":"own","type":"boolean","description":"It is of who is reading.","default":"false","since":"5.0.0"},
 				{"name":"plain","type":"boolean","description":"Without a bubble and as wide as the conversation, as the answers of an assistant.","default":"false","since":"5.0.0"},
+				{"name":"reactions","type":"readonly UIMessageReaction[]","description":"What others answer to it with an emoji. The same one from several is seen once, with how many.","default":"[]","since":"unreleased"},
 				{"name":"status","type":"UIMessageStatus","description":"How one of yours is doing."},
 				{"name":"time","type":"number | string","description":"When it was said: an ISO date or milliseconds."},
 				{"name":"timeZone","type":"string","description":"Where its hour is read. Without it, where the browser is."},
@@ -1069,7 +1075,8 @@
 				{"name":"actions","description":"Its buttons, such as copying it: with `size=\"sm\"`.","params":[]},
 				{"name":"attachments","description":"Over the text, such as a UIFileList.","params":[],"since":"5.0.0"},
 				{"name":"avatar","description":"The picture of who says it, such as a UIAvatar.","params":[]},
-				{"name":"default","description":"Its content.","params":[]}
+				{"name":"default","description":"Its content.","params":[]},
+				{"name":"quote","description":"The message it answers: a UIMessageQuote.","params":[],"since":"unreleased"}
 			],
 			"events": [
 				{"name":"retry","description":"What failed is asked for again.","params":[],"since":"5.0.0"}
@@ -1105,6 +1112,25 @@
 			],
 			"events": [
 				{"name":"more","description":"The end is near: it is the time to ask for more.","params":[]}
+			]
+		},
+		"UIMessageQuote": {
+			"group": "chat",
+			"summary": "The message that another one answers, in a line",
+			"since": "unreleased",
+			"notes": "The message that another one answers, in a line. It goes in the `quote` of a UIMessage and in the `header` of a UIComposer. Any attribute works as is, and `--quote-accent` is the color of its line and of who said it.",
+			"attributes": true,
+			"props": [
+				{"name":"author","type":"string","description":"Who said it."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"pressable","type":"boolean","description":"It goes to that message: it is a button, and emits `click`.","default":"false"}
+			],
+			"models": [],
+			"snippets": [
+				{"name":"default","description":"What it said. Only a line of it is seen.","params":[]}
+			],
+			"events": [
+				{"name":"click","description":"It is pressed.","params":[]}
 			]
 		},
 		"UIModal": {

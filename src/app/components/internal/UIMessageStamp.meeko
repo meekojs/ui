@@ -1,0 +1,56 @@
+<script lang="ts">
+	import type { UIMessageStatus } from '../../types/chat'
+
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as Icon from './Icon.meeko'
+	// When a message was said and how it is doing. It goes in its bubble or under it.
+	const { messages } = useUIMessages()
+
+	const {
+		clock = '',
+		edited = false,
+		status,
+		time,
+	} = defineProps<{
+		/** The hour, as it is read. */
+		clock?: string
+		edited?: boolean
+		status?: UIMessageStatus | undefined
+		time?: number | string | undefined
+	}>()
+</script>
+
+<template>
+	<span class="ui-message-stamp">
+		<span if="edited">{messages.message.edited}</span>
+		<time
+			if="clock"
+			bind:datetime="new Date(time ?? 0).toISOString()"
+		>
+			{clock}
+		</time>
+		<span
+			if="status"
+			class="ui-message-status"
+			bind:data-status="status === 'failed' ? 'danger' : status === 'read' ? 'info' : undefined"
+		>
+			<Icon
+				if="status === 'sending'"
+				name="lucide:clock"
+			/>
+			<Icon
+				else-if="status === 'sent'"
+				name="lucide:check"
+			/>
+			<Icon
+				else-if="status === 'read'"
+				name="lucide:check-check"
+			/>
+			<Icon
+				else
+				name="lucide:circle-alert"
+			/>
+			<span bind:class="status === 'failed' ? undefined : 'ui-visually-hidden'">{messages.message.status[status ?? 'sent']}</span>
+		</span>
+	</span>
+</template>

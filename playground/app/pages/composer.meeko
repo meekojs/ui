@@ -54,6 +54,13 @@
 		failure.value = 'No se ha podido enviar. Vuelve a intentarlo.'
 	}
 
+	const answered = signal<string | undefined>('¿Llega hoy el pedido?')
+
+	const answer = (message: UIComposerMessage, accept: () => void) => {
+		send(message, accept)
+		answered.value = undefined
+	}
+
 	const isBusy = signal(true)
 
 	const model = signal('claro')
@@ -218,6 +225,32 @@
 			<UIMenuItem on:click="() => (model.value = 'rápido')">Rápido</UIMenuItem>
 			<UIMenuItem on:click="() => (model.value = 'claro')">Claro</UIMenuItem>
 		</UIMenu>
+	</UISection>
+
+	<UISection
+		id="que-responde-a-otro"
+		description="Con header se ve a qué se responde, o qué se corrige, sobre el texto. Si alguien escucha cancel, se deja con su botón o con Escape."
+		title="Que responde a otro"
+	>
+		<div class="lab-row">
+			<UIButton on:click="() => (answered.value = '¿Llega hoy el pedido?')">Responder a Ana</UIButton>
+		</div>
+		<div class="lab-form">
+			<UIComposer
+				attach
+				cancelLabel="No responder a este mensaje"
+				label="Respuesta"
+				on:cancel="() => (answered.value = undefined)"
+				on:send="answer"
+			>
+				<snippet
+					if="answered.value"
+					name="header"
+				>
+					<UIMessageQuote author="Ana Rojas">{answered.value}</UIMessageQuote>
+				</snippet>
+			</UIComposer>
+		</div>
 	</UISection>
 
 	<UISection

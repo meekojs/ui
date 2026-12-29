@@ -9,7 +9,8 @@
 		"2.1.0": ["UIFormErrorsProps"],
 		"2.2.0": ["UIFileInputProps"],
 		"3.0.0": ["UIFonts"],
-		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"]
+		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
+		"unreleased": ["UIMessageQuoteProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -120,10 +121,12 @@
 		} },
 		"UIComposer": { "since": "1.16.0", "props": {
 			"1.16.0": ["disabled","label","maxRows","maxlength","name","placeholder","sendLabel"],
-			"5.0.0": ["accept","attach","busy","disabledReason","maxFiles","maxSize","pending"]
+			"5.0.0": ["accept","attach","busy","disabledReason","maxFiles","maxSize","pending"],
+			"unreleased": ["cancelLabel"]
 		}, "members": {
 			"1.16.0": ["model","on:stop","snippet:actions","snippet:footer"],
-			"5.0.0": ["model:files","on:send","snippet:actionsEnd","snippet:footerEnd"]
+			"5.0.0": ["model:files","on:send","snippet:actionsEnd","snippet:footerEnd"],
+			"unreleased": ["on:cancel","snippet:header"]
 		} },
 		"UICopyButton": { "since": "1.10.0", "props": {
 			"1.10.0": ["disabled","label","size","tooltip","value","variant"],
@@ -252,15 +255,22 @@
 		} },
 		"UIMessage": { "since": "1.15.0", "props": {
 			"1.15.0": ["author","continued","status","time","timeZone"],
-			"5.0.0": ["own","plain","typing"]
+			"5.0.0": ["own","plain","typing"],
+			"unreleased": ["compact","edited","reactions"]
 		}, "members": {
 			"1.15.0": ["snippet:actions","snippet:avatar","snippet:default"],
-			"5.0.0": ["on:retry","snippet:attachments"]
+			"5.0.0": ["on:retry","snippet:attachments"],
+			"unreleased": ["snippet:quote"]
 		} },
 		"UIMessageList": { "since": "5.0.0", "props": {
 			"5.0.0": ["emptyText","hasMore","label","loading","loadingMore","loadingRows","rowAuthor","rowKey","rowTime","rows","timeZone"]
 		}, "members": {
 			"5.0.0": ["model:atEnd","on:more","snippet:empty","snippet:row","snippet:waiting"]
+		} },
+		"UIMessageQuote": { "since": "unreleased", "props": {
+			"unreleased": ["author","pressable"]
+		}, "members": {
+			"unreleased": ["on:click","snippet:default"]
 		} },
 		"UIModal": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","size","title"],
