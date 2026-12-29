@@ -12,7 +12,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 - `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: el módulo (`ui.ts`), sus opciones y las fuentes. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
 - `src/index.ts` y `src/runtime.ts`: las entradas del paquete; sólo reexportan.
 - `playground/`: una app con una página por pieza y pantallas enteras para copiar. No se publica ni se despliega.
-- `scripts/`: la construcción de `dist/` y los generadores (`generate/`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
+- `scripts/`: la construcción de `dist/`, los generadores (`generate/`) y los archivos del Design System (`design-system/`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: `*.test.ts` prueba las funciones; `*.test.mjs`, el paquete construido; `pages.e2e.mjs`, el playground en un navegador.
 
 ## Quién importa a quién
@@ -25,6 +25,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 2. Su grupo y su resumen, en inglés, en `scripts/generate/metadata.ts`, y las clases que una app puede nombrar, en `scripts/generate/classes.ts`.
 3. Su página en `playground/app/pages/`, con todos sus ejemplos y estados.
 4. `bun run generate`.
+5. Si se usa para diseñar pantallas, su ficha en `scripts/design-system/pieces.ts`.
 
 ## Comandos
 
@@ -34,6 +35,7 @@ Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y 
 - `bun run generate` escribe todo lo generado; `bun run generate:check` falla si algo no está al día.
 - `bun run dev` abre el playground en `http://localhost:4180` y compila las piezas desde `src/`; `bun run playground:check` comprueba sus tipos y `bun run playground:build` lo construye.
 - `bun run test` construye y ejecuta las pruebas; `bun run test:unit`, sin construir; `bun run test:e2e`, la de navegador.
+- `bun run design-system` escribe los archivos del Design System; con nombres (`bun run design-system UIMenu`), sólo esas fichas.
 
 ## Reglas
 
@@ -74,6 +76,15 @@ Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo 
 - `snippets` y `events`: `{ name, description?, params, since? }`.
 
 `since` sólo aparece en un miembro posterior a su pieza.
+
+## Design System
+
+`bun run design-system` escribe en `.meeko/design-system/project`, que no se versiona, lo que necesita una herramienta de diseño: los tokens en claro y en oscuro, la hoja construida, las fuentes, los tipos y una ficha por pieza, con el HTML que tiene en el playground. Usa el Chrome instalado o el de `MEEKO_CHROME_PATH`.
+
+- Lo escrito a mano está en `scripts/design-system/`: las fichas, con sus secciones y sus reglas, en `pieces.ts`; para qué es cada color, en `tokens.ts`; y la presentación, en `overview.md`. Lo demás sale de las fuentes y de `api.json`.
+- Ejecútalo tras cambiar un token, una hoja, una pieza con ficha o su página del playground. Sin cambios escribe siempre lo mismo, salvo el commit: lo que cambie es lo que hay que actualizar.
+- Falla si una ficha da un error, no cabe en su ancho o pasa de 256 KB. `tests/designSystem.test.ts` comprueba en la CI que sus piezas, secciones y colores existen.
+- Mira cada ficha en `.meeko/design-system/shots`, en claro y en oscuro.
 
 ## Iconos
 
