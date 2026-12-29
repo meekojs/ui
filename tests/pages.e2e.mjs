@@ -742,7 +742,12 @@ test('a part of the page with a color of its own changes with the theme, with wh
 
 	for (const part of parts) assert.ok((await lightness(part)) > 180)
 	await page.emulateMedia({ colorScheme: 'dark' })
-	for (const part of parts) assert.ok((await lightness(part)) < 75)
+	// Firefox says that the theme is the dark one a moment before its colors change.
+	const limit = Date.now() + 5000
+	for (const part of parts) {
+		while ((await lightness(part)) >= 75 && Date.now() < limit) await page.waitForTimeout(20)
+		assert.ok((await lightness(part)) < 75)
+	}
 	assert.deepEqual(problems, [])
 	await context.close()
 })
