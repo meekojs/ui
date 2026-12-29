@@ -163,7 +163,14 @@
 	let isWithShift = false
 
 	/** The click comes before the change of the checkbox, which does not say which keys were down. */
-	const readShift = (event: MouseEvent) => (isWithShift = event.shiftKey)
+	const readClick = (event: MouseEvent) => {
+		if (event.detail > 0) isWithShift = event.shiftKey
+	}
+
+	/** The click that the space bar makes comes after this, and in Firefox it does not say it either. */
+	const readSpace = (event: KeyboardEvent) => {
+		if (event.key === ' ') isWithShift = event.shiftKey
+	}
 
 	/** Shift would also select the text up to there. */
 	const keepText = (event: MouseEvent) => event.shiftKey && event.preventDefault()
@@ -173,6 +180,7 @@
 		const keys = isWithShift && pressed !== undefined ? itemsBetween(selectableKeys.value, pressed, key) : [key]
 		selected.value = setItems(selected.value, keys, isChosen)
 		pressed = key
+		isWithShift = false
 	}
 
 	/** What a screen reader says of the checkbox of a row: which one it is. */
@@ -464,7 +472,8 @@
 							<td
 								if="selectable"
 								class="ui-table-side"
-								on:click="readShift"
+								on:click="readClick"
+								on:keyup="readSpace"
 								on:mousedown="keepText"
 							>
 								<UICheckbox
