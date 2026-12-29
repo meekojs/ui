@@ -111,6 +111,13 @@
 							Guardando
 						</UIButton>
 						<UIBadge variant="inverted">Nuevo</UIBadge>
+						<UIBadge variant="inverted">
+							<UISpinner
+								aria-hidden="true"
+								size="sm"
+							/>
+							En curso
+						</UIBadge>
 					</div>
 					<UIProse size="sm">
 						<p>
@@ -209,6 +216,7 @@
 			>
 				<UISteps
 					label="Compra"
+					loading
 					orientation="vertical"
 					bind:items="stages"
 					bind:modelValue="1"
@@ -239,6 +247,13 @@
 				variant="inverted"
 			>
 				Eliminar
+			</UIButton>
+			<UIButton
+				danger
+				loading
+				variant="inverted"
+			>
+				Eliminando
 			</UIButton>
 			<UIBadge status="success">Pagado</UIBadge>
 			<UIBadge status="info">En camino</UIBadge>

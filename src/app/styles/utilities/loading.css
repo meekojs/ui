@@ -21,6 +21,7 @@
 @layer ui.utilities {
 	:where([aria-busy='true'], .ui-spinner) {
 		--_ring: var(--ring-width, 2px);
+		--_ring-gap: 0px;
 
 		position: relative;
 		cursor: progress;
@@ -33,8 +34,8 @@
 				linear-gradient(#000 0 0) content-box exclude,
 				linear-gradient(#000 0 0);
 			animation: ui-loading-turn 1.6s linear infinite;
-			inset: calc(-1 * (var(--_ring) + var(--_border-width, 0px)));
-			border-radius: calc(var(--_radius, 0px) + var(--_ring));
+			inset: calc(-1 * (var(--_ring) + var(--_ring-gap) + var(--_border-width, 0px)));
+			border-radius: calc(var(--_radius, 0px) + var(--_ring) + var(--_ring-gap));
 			background: conic-gradient(from var(--_loading-angle), var(--gradient-loading));
 			padding: var(--_ring);
 			pointer-events: none;
@@ -44,6 +45,20 @@
 				animation: ui-loading-pulse 2s ease-in-out infinite;
 			}
 		}
+	}
+
+	/* Filled in with the brand, it has the color of its ring: only a gap tells them apart. The line of the focus goes around both. */
+	:where(.ui-button, .ui-step-marker):where([data-variant='inverted'][aria-busy='true']) {
+		--_ring-gap: 2px;
+
+		&:where(:focus-visible) {
+			outline-offset: calc(var(--_ring) + var(--_ring-gap));
+		}
+	}
+
+	/* A spinner that is on it has the color of its text, which is the one that is read there. */
+	:where(.ui-badge, .ui-button, .ui-step-marker):where([data-variant='inverted']) :where(.ui-spinner) {
+		--gradient-loading: transparent 15%, currentcolor;
 	}
 
 	/* What scrolls would cut it: there it is inside. */

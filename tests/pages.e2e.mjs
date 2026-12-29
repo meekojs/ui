@@ -715,3 +715,25 @@ test('a row of a table with something stretched is pressed whole, and what is pr
 	assert.deepEqual(problems, [])
 	await context.close()
 })
+
+test('the ring of what is filled with the brand is told from it, also with the focus', async () => {
+	const context = await browser.newContext()
+	const { page } = await open(context, '/brand')
+	const card = page.locator('[data-brand]').first()
+
+	const button = card.locator('.ui-button[aria-busy="true"]')
+	await button.focus()
+	const { gap, outline, ring } = await button.evaluate((element) => {
+		const { borderTopWidth, outlineOffset } = getComputedStyle(element)
+		const { paddingTop, top } = getComputedStyle(element, '::before')
+		const ring = Number.parseFloat(paddingTop)
+		return { gap: -Number.parseFloat(top) - Number.parseFloat(borderTopWidth) - ring, outline: Number.parseFloat(outlineOffset), ring }
+	})
+	assert.ok(gap >= 2, `the ring is ${gap}px away`)
+	assert.ok(outline >= gap + ring, 'the line of the focus goes over the ring')
+
+	const [painted, text] = await card.locator('.ui-badge > .ui-spinner').evaluate((spinner) => [getComputedStyle(spinner, '::before').backgroundImage, getComputedStyle(spinner.parentElement).color])
+	// Some engines give the word, and others the color that it is.
+	assert.ok(/currentcolor/i.test(painted) || painted.includes(text), `the ring on the badge is ${painted}, and its text ${text}`)
+	await context.close()
+})
