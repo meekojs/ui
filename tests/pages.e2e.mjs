@@ -628,3 +628,23 @@ test('tabs over a line start where their content does, stay in one row and keep 
 	assert.deepEqual(problems, [])
 	await context.close()
 })
+
+test('the tabs that are pages are as dim as the others when they are not the chosen one', async () => {
+	const context = await browser.newContext()
+	const { page, problems } = await open(context, '/nav-tabs')
+	const colorOf = (name) =>
+		page
+			.getByRole('navigation', { exact: true, name: 'Muchas pestañas' })
+			.getByRole('link', { name })
+			.evaluate((link) => getComputedStyle(link).color)
+	const muted = await page.evaluate(() => {
+		const sample = document.body.appendChild(document.createElement('i'))
+		sample.style.color = 'var(--color-text-muted)'
+		return getComputedStyle(sample).color
+	})
+
+	assert.equal(await colorOf('Paginación'), muted)
+	assert.notEqual(await colorOf('Pestañas'), muted)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
