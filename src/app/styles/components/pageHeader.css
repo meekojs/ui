@@ -38,8 +38,8 @@
 		letter-spacing: -0.02em;
 		overflow-wrap: anywhere;
 
-		/* With a mark, both are in the same text. */
-		> :not(:only-child) {
+		/* With a mark, both are in the same text. The mark keeps its own shape. */
+		> :is(h1, h2, h3, h4, h5, h6):not(:only-child) {
 			display: inline;
 		}
 	}

@@ -86,6 +86,11 @@
 			padding-inline-start: 1.5em;
 		}
 
+		/* The reset of Tailwind takes them off. As the browser has them, one inside another is different too. */
+		:where(ul, ol):where(:not([role='list'], [type])) {
+			list-style: revert;
+		}
+
 		:where(li + li, li > :is(ul, ol)) {
 			margin-block-start: 0.35em;
 		}
