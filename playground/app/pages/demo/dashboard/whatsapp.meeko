@@ -226,6 +226,7 @@
 	/* As tall as what the bar leaves: only the list and the messages scroll. The brand is that of WhatsApp. */
 	:global(.whatsapp) {
 		--color-primary: #25d366;
+		--quote-accent: light-dark(#006d5a, #06cf9c);
 
 		display: block;
 		padding: 0 var(--inset-right) var(--inset-bottom) 0;

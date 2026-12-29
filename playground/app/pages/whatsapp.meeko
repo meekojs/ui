@@ -7,7 +7,6 @@
 		[
 			'app/components/WhatsappConversation.meeko',
 			'app/components/WhatsappBubble.meeko',
-			'app/components/WhatsappQuote.meeko',
 			'app/components/WhatsappTicks.meeko',
 			'app/components/WhatsappComposer.meeko',
 			'app/components/WhatsappTemplateModal.meeko',
