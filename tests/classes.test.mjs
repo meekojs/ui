@@ -35,11 +35,17 @@ test('each class that a piece writes is in a sheet', () => {
 	assert.deepEqual([...new Set(missing)], [])
 })
 
+/** What a piece paints: also with its own parts, which an app does not see. */
+const sourceOf = (piece) => {
+	const source = readFileSync(`src/app/components/${piece}.meeko`, 'utf8')
+	return [source, ...[...source.matchAll(/from '\.\/(internal\/\w+\.meeko)'/g)].map(([, part]) => readFileSync(`src/app/components/${part}`, 'utf8'))].join('\n')
+}
+
 test('each stable class is of a part of its piece, which writes it, and is in a sheet', () => {
 	const { components } = JSON.parse(readFileSync('api.json', 'utf8'))
 
 	const broken = Object.entries(stableClasses).flatMap(([piece, parts]) => {
-		const source = readFileSync(`src/app/components/${piece}.meeko`, 'utf8')
+		const source = sourceOf(piece)
 		const names = new Set(['root', ...[...components[piece].props, ...components[piece].snippets].map(({ name }) => name)])
 		return Object.entries(parts)
 			.filter(([part, name]) => !names.has(part) || !classes.has(name) || !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(source))
