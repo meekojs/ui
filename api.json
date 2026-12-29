@@ -1639,7 +1639,7 @@
 			"group": "content",
 			"summary": "Two panels, whose sizes the visitor chooses",
 			"since": "1.16.0",
-			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
+			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `ui-split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"fixed","type":"boolean","description":"A line that cannot be moved.","default":"false","since":"5.0.0"},

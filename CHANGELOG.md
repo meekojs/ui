@@ -6,6 +6,7 @@
 - **Lo que no se entiende no sigue escrito la próxima vez:** se borra con el `reset` del formulario y al cerrarse el diálogo donde está. Antes lo veía, con su error, quien lo abría después.
 - **`UIModal` y `UIDrawer` ya no frenan la salida que pide su propio envío.** Al ir a otra página después de guardar, o al acceso sin sesión, el navegador preguntaba si salir, y quien se quedaba podía guardar dos veces. Mientras guardan solo pregunta a quien cierra la pestaña o recarga, y volver atrás ya no pregunta ([meekojs/meeko#1179](https://github.com/meekojs/meeko/issues/1179)).
 - **Un `data-stretched` solo se estira dentro de lo que se pulsa entero.** El de una tarjeta que no se puede pulsar tapaba todo lo de alrededor.
+- **La ayuda de `UISplitView` nombra bien la clase del botón para volver:** es `ui-split-back`. Decía `split-back`, que no existe, y el botón se veía también con los dos paneles a la vista.
 
 ## 5.1.2 — 2026-12-28
 
