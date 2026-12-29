@@ -13,6 +13,7 @@
 - **`UICommandPalette`, `UIFileList`, `UINavList` y `UITableOfContents` admiten `class`.** En `UICommandPalette` va en su botón ([meekojs/meeko#1207](https://github.com/meekojs/meeko/issues/1207)).
 - **Hay clases que tu hoja puede nombrar sin miedo a que cambien:** la de cada pieza y las de sus partes, como `ui-card-title` o `ui-item-meta`. Están en el campo `classes` de `api.json` y sólo cambian en una versión mayor. Las demás siguen siendo internas.
 - **El README explica cómo sustituir una pieza por una tuya hecha sobre la original,** con un alias a `dist/app/components/`, que pasa a ser una ruta estable.
+- **Una fila de `UITable` con un `data-stretched` vuelve a pulsarse entera.** Desde la 5.1.3 solo respondía su texto. Ahora no pide CSS propio: el foco rodea la fila, el puntero la realza, y la casilla, el tirador y lo de `rowStart` y `rowEnd` se siguen pulsando por sí mismos ([#78](https://github.com/meekojs/ui/issues/78)).
 - **`UIItemList` ya no lleva la clase `item-card`,** que no hacía nada y podía chocar con una de tu app.
 
 ## 5.1.3 — 2026-12-29

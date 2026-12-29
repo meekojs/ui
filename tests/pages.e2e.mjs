@@ -679,3 +679,39 @@ test('the tabs that are pages are as dim as the others when they are not the cho
 	assert.deepEqual(problems, [])
 	await context.close()
 })
+
+test('a row of a table with something stretched is pressed whole, and what is pressed by itself is over it', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/table')
+	const table = page.getByRole('table', { name: 'Proyectos que se abren' })
+	const rowOf = (name) => table.getByRole('row').filter({ hasText: name })
+	await table.scrollIntoViewIfNeeded()
+	await table.evaluate((element) => {
+		element.dataset.opened = '0'
+		element.addEventListener('click', ({ target }) => target.closest('[data-stretched]') && (element.dataset.opened = String(Number(element.dataset.opened) + 1)))
+	})
+	const opened = () => table.evaluate((element) => Number(element.dataset.opened))
+	/** At the end of each cell that is not of controls, away from any text. */
+	const pressCells = async (row) => {
+		const cells = await row.locator(':is(th, td):not(.ui-table-side)').all()
+		for (const cell of cells) {
+			const { height, width, x, y } = await cell.boundingBox()
+			await page.mouse.click(x + width - 3, y + height / 2)
+		}
+		return cells.length
+	}
+
+	const pressed = await pressCells(rowOf('Tienda'))
+	assert.equal(pressed, 5)
+	assert.equal(await opened(), pressed)
+
+	const checkbox = rowOf('Tienda').getByRole('checkbox')
+	await checkbox.click()
+	await rowOf('Tienda').getByRole('button', { name: 'Editar Tienda' }).click()
+	assert.equal(await checkbox.isChecked(), true)
+	await pressCells(rowOf('Blog'))
+	assert.equal(await opened(), pressed, 'neither the controls of the row nor a row without it open anything')
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
