@@ -24,7 +24,7 @@
 		collapsible?: boolean
 		/** Its lines say that the links go on under its header and its footer. */
 		divide?: boolean
-		/** The links, in groups with an optional title. */
+		/** The links, in groups with an optional title. One with `children` opens and closes them. */
 		groups: readonly UINavGroup<UILinkItem>[]
 		/** Where its name goes. */
 		home?: StaticRouteId

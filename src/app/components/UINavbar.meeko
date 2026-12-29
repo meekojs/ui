@@ -7,7 +7,7 @@
 
 	import { useLinks } from '../composables/useLinks'
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { keyOfLink } from '../utils/links'
+	import { isSubmenu, keyOfLink, linksOf } from '../utils/links'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UIBrand from './internal/UIBrand.meeko'
 	import * as UINavLink from './internal/UINavLink.meeko'
@@ -46,7 +46,7 @@
 		divide?: boolean
 		/** Where its name goes. */
 		home?: StaticRouteId
-		/** Links, and groups of them with a title, which open as a menu. */
+		/** Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name. */
 		items?: readonly (UILinkItem | UINavGroup<UILinkItem>)[]
 		/** The name of its links for a screen reader, when there are others in the page. By default, that of the site. */
 		label?: string
@@ -82,7 +82,7 @@
 	const hasPages = (item: UILinkItem) => item.to !== home
 
 	/** One of them is this page, or the section it is in. */
-	const isHere = (group: UINavGroup<UILinkItem>) => group.items.some((item) => (hasPages(item) ? markOf(item) : markOf(item) === 'page'))
+	const isHere = (group: UINavGroup<UILinkItem>) => linksOf(group.items).some((item) => (hasPages(item) ? markOf(item) : markOf(item) === 'page'))
 
 	/** In the drawer, the links that are alone go together, before the groups. */
 	const groups = computed(() => {
@@ -169,15 +169,27 @@
 							bind:id="`${id}-${index}`"
 							bind:label="item.title ?? title"
 						>
-							<UIMenuItem
+							<template
 								each:of="item.items"
-								each:as="link"
-								each:key="keyOfLink(link)"
-								bind:href="link.href"
-								bind:to="link.to"
+								each:as="entry"
+								each:key="isSubmenu(entry) ? entry.label : keyOfLink(entry)"
 							>
-								{link.label}
-							</UIMenuItem>
+								<p
+									if="isSubmenu(entry)"
+									class="ui-menu-title"
+								>
+									{entry.label}
+								</p>
+								<UIMenuItem
+									each:of="linksOf([entry])"
+									each:as="link"
+									each:key="keyOfLink(link)"
+									bind:href="link.href"
+									bind:to="link.to"
+								>
+									{link.label}
+								</UIMenuItem>
+							</template>
 						</UIMenu>
 					</template>
 					<UINavLink

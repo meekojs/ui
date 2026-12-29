@@ -13,9 +13,15 @@
 		{
 			items: [
 				{ icon: 'lucide:layout-dashboard', label: 'Resumen', to: '/demo/dashboard' },
-				{ icon: 'lucide:shopping-cart', label: 'Punto de venta', to: '/demo/dashboard/pos' },
-				{ icon: 'lucide:package', label: 'Pedidos', to: '/demo/dashboard/orders' },
-				{ icon: 'lucide:users', label: 'Clientes', to: '/demo/dashboard/clients' },
+				{
+					children: [
+						{ label: 'Punto de venta', to: '/demo/dashboard/pos' },
+						{ badge: '3', label: 'Pedidos', to: '/demo/dashboard/orders' },
+						{ label: 'Clientes', to: '/demo/dashboard/clients' },
+					],
+					icon: 'lucide:shopping-cart',
+					label: 'Ventas',
+				},
 				{ icon: 'lucide:message-circle', label: 'WhatsApp', to: '/demo/dashboard/whatsapp' },
 				{ icon: 'lucide:tag', label: 'Productos', to: '/demo/dashboard/products' },
 			],
@@ -34,7 +40,7 @@
 	/** That of this page, or the one it is under. All of them are under the first one, so the last one counts. */
 	const section = computed(() =>
 		groups
-			.flatMap(({ items }) => items)
+			.flatMap(({ items }) => items.flatMap((item) => ('children' in item ? item.children : [item])))
 			.filter(({ to }) => route.isActive(to, { prefix: true }))
 			.at(-1),
 	)

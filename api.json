@@ -1210,7 +1210,7 @@
 			"classes": {"root":"ui-nav-list"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
-				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title.","required":true},
+				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title. One with `children` opens and closes them.","required":true},
 				{"name":"iconsOnly","type":"boolean","description":"Only the icons are seen, so UITooltip says the name of each one.","default":"false"},
 				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true}
 			],
@@ -1251,7 +1251,7 @@
 				{"name":"compact","type":"boolean","description":"The links are always in the drawer, however wide it is.","default":"false"},
 				{"name":"divide","type":"boolean","description":"The lines of the drawer.","default":"true"},
 				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'"},
-				{"name":"items","type":"readonly (UILinkItem | UINavGroup<UILinkItem>)[]","description":"Links, and groups of them with a title, which open as a menu.","default":"[]"},
+				{"name":"items","type":"readonly (UILinkItem | UINavGroup<UILinkItem>)[]","description":"Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name.","default":"[]"},
 				{"name":"label","type":"string","description":"The name of its links for a screen reader, when there are others in the page. By default, that of the site."},
 				{"name":"sidebar","type":"boolean","description":"It is beside a UISidebar without its `bar`. Where that one is in sight, the name and the button of the menu are not repeated.","default":"false"},
 				{"name":"title","type":"string","description":"The name of the site: it goes to its home page.","required":true},
@@ -1623,7 +1623,7 @@
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"collapsible","type":"boolean","description":"With a button that leaves only the icons, and remembers it: at its foot or, without its `bar`, in the UINavbar beside it, which also has to be `collapsible`. Each link needs its `icon`, and the site its logo; the footer, something as narrow as a button. Only one in a page.","default":"false"},
 				{"name":"divide","type":"boolean","description":"Its lines say that the links go on under its header and its footer.","default":"true","since":"5.0.0"},
-				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title.","required":true},
+				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title. One with `children` opens and closes them.","required":true},
 				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'","since":"5.0.0"},
 				{"name":"title","type":"string","description":"The name of the site: it goes to its home page.","required":true},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'page'","since":"5.0.0"}

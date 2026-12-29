@@ -1,0 +1,160 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+
+	import type { UILinkItem, UINavSubmenu } from '../../types/ui'
+
+	import { useEarlyOpen } from '../../composables/useEarlyOpen'
+	import { keyOfLink } from '../../utils/links'
+	import * as UIBadge from '../UIBadge.meeko'
+	import * as UIMenu from '../UIMenu.meeko'
+	import * as UIMenuItem from '../UIMenuItem.meeko'
+	import * as Icon from './Icon.meeko'
+	import * as UINavRow from './UINavRow.meeko'
+	// Pages of UINavList under one name: a <details>, which works without JavaScript or, with only the icons, a button that
+	// opens them in a menu beside it.
+	const {
+		current,
+		iconsOnly = false,
+		submenu,
+	} = defineProps<{
+		/** The link of this page in the whole list. */
+		current?: UILinkItem
+		iconsOnly?: boolean
+		submenu: UINavSubmenu<UILinkItem>
+	}>()
+
+	const emit = defineEmits<{ navigate: [] }>()
+
+	const id = useId()
+
+	const details = useElementRef('details')
+
+	const hasCurrent = computed(() => current !== undefined && submenu.children.includes(current))
+
+	let hadCurrent = untrack(() => hasCurrent.value)
+
+	/** Not a signal: hydration gives those the value they had in the server. */
+	const isOpenFirst = useEarlyOpen(id, details, hadCurrent)
+
+	/** What was chosen since then. */
+	const chosen = signal<boolean | undefined>(undefined)
+
+	const isOpen = computed(() => chosen.value ?? isOpenFirst)
+
+	/** Hydration keeps the attributes of the server, and there the one of this page is never closed: its mark waits for it. */
+	const isHydrated = signal(false)
+
+	onMounted(() => {
+		isHydrated.value = true
+	})
+
+	// On going to one of its pages from anywhere else. Closed by hand in one of them, it stays closed.
+	effect(() => {
+		if (hasCurrent.value && !hadCurrent) chosen.value = true
+		hadCurrent = hasCurrent.value
+	})
+</script>
+
+<template>
+	<template if="iconsOnly">
+		<button
+			class="ui-button ui-button-row ui-nav-item"
+			aria-haspopup="menu"
+			data-tooltip-side="right"
+			data-variant="ghost"
+			type="button"
+			bind:aria-current="hasCurrent.value ? 'true' : undefined"
+			bind:data-tooltip="submenu.label"
+			bind:popovertarget="`${id}-menu`"
+		>
+			<Icon
+				if="submenu.icon"
+				class="ui-nav-icon"
+				bind:name="submenu.icon"
+			/>
+			<span
+				class="ui-nav-label"
+				data-truncate
+			>
+				{submenu.label}
+			</span>
+		</button>
+		<UIMenu
+			side="right"
+			bind:id="`${id}-menu`"
+			bind:label="submenu.label"
+		>
+			<p
+				class="ui-menu-title"
+				aria-hidden="true"
+			>
+				{submenu.label}
+			</p>
+			<UIMenuItem
+				each:of="submenu.children"
+				each:as="link"
+				each:key="keyOfLink(link)"
+				bind:href="link.href"
+				bind:to="link.to"
+				on:click="() => emit('navigate')"
+			>
+				{link.label}
+				<UIBadge
+					if="link.badge"
+					class="ui-nav-badge"
+				>
+					{link.badge}
+				</UIBadge>
+			</UIMenuItem>
+		</UIMenu>
+	</template>
+	<details
+		ref:details
+		else
+		data-fold
+		bind:id="id"
+		bind:open="isOpen.value"
+		on:toggle="(event) => (chosen.value = event.currentTarget.open)"
+	>
+		<summary
+			class="ui-button ui-button-row ui-nav-item"
+			data-variant="ghost"
+			bind:aria-current="hasCurrent.value && !isOpen.value && isHydrated.value ? 'true' : undefined"
+		>
+			<Icon
+				if="submenu.icon"
+				class="ui-nav-icon"
+				bind:name="submenu.icon"
+			/>
+			<span
+				class="ui-nav-label"
+				data-truncate
+			>
+				{submenu.label}
+			</span>
+			<Icon
+				class="ui-button-end"
+				name="lucide:chevron-down"
+				size="14px"
+			/>
+		</summary>
+		<ul
+			class="ui-nav-items ui-nav-children"
+			role="list"
+			bind:aria-label="submenu.label"
+			bind:data-icon="submenu.icon ? '' : undefined"
+		>
+			<li
+				each:of="submenu.children"
+				each:as="link"
+				each:key="keyOfLink(link)"
+			>
+				<UINavRow
+					bind:current="link === current"
+					bind:link="link"
+					on:click="() => emit('navigate')"
+				/>
+			</li>
+		</ul>
+	</details>
+</template>

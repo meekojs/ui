@@ -148,8 +148,17 @@ export interface UIOption<T extends UIOptionValue = string> {
 
 /** With `UILinkItem`, its links can also be any address. */
 export interface UINavGroup<T extends UILinkItem = UINavItem> {
-	items: readonly T[]
+	items: readonly (T | UINavSubmenu<T>)[]
 	title?: string
+}
+
+/** Several pages under one name, which opens and closes them. In a UISidebar with only its icons, they open in a menu beside it. */
+export interface UINavSubmenu<T extends UILinkItem = UINavItem> {
+	/** Only one level. Without icons: with one each, those of the menu would not stand out. */
+	children: readonly T[]
+	/** As that of UINavItem. A UISidebar with `collapsible` needs it. */
+	icon?: IconName
+	label: string
 }
 
 /** How UIPopover lines up with its button. */

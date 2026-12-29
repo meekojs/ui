@@ -33,6 +33,13 @@
 				{ label: 'Navbar', to: '/navbar' },
 				{ label: 'Sidebar', to: '/sidebar' },
 				{ label: 'Pestañas', to: '/tabs' },
+				{
+					children: [
+						{ label: 'Texto', to: '/input' },
+						{ label: 'Teléfono', to: '/phone-input' },
+					],
+					label: 'Formularios',
+				},
 			],
 			title: 'Navegación',
 		},
@@ -119,7 +126,7 @@
 
 	<UISection
 		id="dentro-de-una-aplicacion"
-		description="Con un buscador y el menú de la persona. Si la página está dentro de un menú, se marca el menú."
+		description="Con un buscador y el menú de la persona. Si la página está dentro de un menú, se marca el menú. Lo que tiene children va en él bajo su nombre."
 		title="Dentro de una aplicación"
 	>
 		<div class="lab-bar">

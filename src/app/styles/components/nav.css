@@ -43,6 +43,31 @@
 		gap: 1px;
 	}
 
+	/* Also a button, which on its own is as wide as its text and has a border. */
+	.ui-nav-list .ui-nav-item {
+		border: 0;
+		width: 100%;
+	}
+
+	/* Inside each one: there is no room outside before the next, and a submenu cuts what goes out of it. */
+	.ui-nav-list .ui-nav-item:focus-visible {
+		outline-offset: -2px;
+	}
+
+	.ui-nav-children {
+		padding-block-start: 1px;
+
+		/* A little further in than the name over them or, after an icon, in line with it. */
+		.ui-nav-item {
+			padding-inline-start: 1.5rem;
+		}
+
+		&[data-icon] .ui-nav-item {
+			/* That of the row, the icon and the space after it. */
+			padding-inline-start: calc(0.75rem + 1rem + 0.5rem);
+		}
+	}
+
 	/*
 	 * A long list starts with the current link in the middle, from its first paint. UINavList also looks for it, for the
 	 * browsers without this, but it has to wait for the JavaScript, and there the list is seen to jump. Nothing snaps: that

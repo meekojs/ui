@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UISidebar`, `UINavList` y `UINavbar` admiten submenús.** Un elemento de un grupo con `children` en lugar de `to` abre y cierra sus páginas, también sin JavaScript y en el cajón del teléfono. El de la página actual llega abierto; cerrado, queda marcado. Con solo los iconos a la vista, sus páginas se abren en un menú al lado, y en los menús de `UINavbar` van bajo su nombre. Si tu código lee `UINavGroup.items`, cada uno puede ser ahora un `UINavSubmenu`: compruébalo con `'children' in item` ([#86](https://github.com/meekojs/ui/issues/86)).
+
 ## 5.2.0 — 2026-12-29
 
 - **`UITabs` y `UINavTabs` con una línea abajo,** con `border="bottom"`, para las partes principales de una página. La línea va recta bajo el texto de la elegida y se desliza a la siguiente, y el primer texto empieza donde el contenido. Las que no caben se desplazan en lugar de bajar, y la elegida queda siempre a la vista. Sin `border` siguen igual ([meekojs/meeko#1188](https://github.com/meekojs/meeko/issues/1188)).

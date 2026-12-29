@@ -58,6 +58,7 @@
 <template>
 	<details
 		ref:details
+		data-fold
 		bind:class="['ui-accordion-item', ownClass]"
 		bind:id="elementId"
 		bind:name="name"
