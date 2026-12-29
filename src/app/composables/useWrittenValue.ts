@@ -13,17 +13,24 @@ export interface WrittenFormat<T> {
 	parse: (text: string) => T
 }
 
+interface Options<T> extends WrittenFormat<T> {
+	/** What to say of a text that is not a value. It stays on leaving: erasing it would lose it without a word. */
+	refuse?: (text: string, value: T) => string | undefined
+}
+
 /**
  * The text of a control whose value is written in many ways, such as a date or a number. The value follows what is written,
  * and the text stays as it is until `finish`, when it is written as the others.
  */
-export const useWrittenValue = <T>(value: Signal<T>, { check, format, mask = (text) => text, parse }: WrittenFormat<T>) => {
+export const useWrittenValue = <T>(value: Signal<T>, { check, format, mask = (text) => text, parse, refuse }: Options<T>) => {
 	/** With the value it gave: once it is another one, somebody else changed it, and this is no longer what it says. */
 	const draft = signal<undefined | { text: string; value: T }>(undefined)
 
 	const written = computed(() => (draft.value && Object.is(draft.value.value, value.value) ? draft.value.text : undefined))
 
-	const mistake = computed(() => check(value.value))
+	const refused = computed(() => (draft.value && written.value !== undefined ? refuse?.(draft.value.text, draft.value.value) : undefined))
+
+	const mistake = computed(() => refused.value ?? check(value.value))
 
 	/** It was already wrong before writing: it says so until it is right, and nothing moves under it. */
 	const wasWrong = signal(false)
@@ -42,7 +49,8 @@ export const useWrittenValue = <T>(value: Signal<T>, { check, format, mask = (te
 	const problem = computed(() => (written.value === undefined || wasWrong.value ? mistake.value : undefined))
 
 	const finish = () => {
-		draft.value = undefined
+		if (refused.value === undefined) draft.value = undefined
+		else wasWrong.value = true
 	}
 
 	return { finish, problem, text }

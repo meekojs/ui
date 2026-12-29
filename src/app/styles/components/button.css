@@ -12,8 +12,8 @@
 		text-decoration: none;
 		white-space: nowrap;
 
-		/* UIButton only has a label when it shows an icon alone: a square. An option has its own padding. */
-		&:where([aria-label]) {
+		/* An icon alone: a square. An option has its own padding, and a text with another name keeps its own. */
+		&:where([aria-label]:not([data-text])) {
 			padding: 0;
 		}
 	}
@@ -24,7 +24,7 @@
 		min-width: var(--size-control-small);
 		height: var(--size-control-small);
 
-		&:not([aria-label]) {
+		&:is(:not([aria-label]), [data-text]) {
 			padding-inline: 0.625rem;
 		}
 

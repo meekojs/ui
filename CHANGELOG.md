@@ -1,5 +1,11 @@
 # Cambios de Meeko UI
 
+## 5.1.2 — 2026-12-28
+
+- **Un `UIButton` con texto y `aria-label` conserva su relleno.** Desde la 5.1.1 se dibujaba como si fuera solo un icono, con el texto pegado a los bordes.
+- **Tocar un campo de `UINumberInput` selecciona todo el número,** como ya hacía el tabulador: escribir `5` en un campo a `50,00` daba 50,01. Un segundo toque deja el cursor para corregir una cifra.
+- **`UINumberInput` ya no borra lo que no entiende.** `50,009,99` se queda escrito y el campo dice que no es un número; antes se vaciaba al salir, sin avisar. El texto es `numberInput.unreadable`.
+
 ## 5.1.1 — 2026-12-28
 
 Corrige dos fallos de la 5: actualiza cuanto antes si tu web tiene modales, un menú de teléfono o campos de importes.

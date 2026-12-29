@@ -269,7 +269,42 @@ test('a number stays as it was written, and only its decimals round it', async (
 	await seats.blur()
 	assert.equal(await seats.inputValue(), '10', 'with a comma where only whole numbers go')
 
+	// A tap to write another amount, and a second one to correct a digit.
+	await price.fill('50')
+	await price.blur()
+	await price.click()
+	await page.waitForTimeout(50)
+	await page.keyboard.type('5')
+	await price.blur()
+	assert.equal(await price.inputValue(), '5,00', 'over what there was')
+	await price.click()
+	await page.waitForTimeout(50)
+	await price.click()
+	await page.waitForTimeout(50)
+	assert.equal(await price.evaluate((input) => input.selectionStart === input.selectionEnd), true, 'the second click leaves the cursor')
+
+	await price.fill('50,009,99')
+	await price.blur()
+	assert.equal(await price.inputValue(), '50,009,99', 'what is not a number is not erased')
+	assert.equal(await price.getAttribute('aria-invalid'), 'true')
+	await price.fill('9,99')
+	await price.blur()
+	assert.equal(await price.inputValue(), '9,99')
+	assert.notEqual(await price.getAttribute('aria-invalid'), 'true')
+
 	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a text with another name is as wide as without it', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page } = await open(context, '/button')
+
+	const widths = await page.locator('#con-otro-nombre .lab-row .ui-button').evaluateAll((buttons) => buttons.map((button) => button.offsetWidth))
+
+	assert.equal(widths.length, 4)
+	assert.equal(widths[0], widths[1], 'medium')
+	assert.equal(widths[2], widths[3], 'small')
 	await context.close()
 })
 

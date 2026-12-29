@@ -65,6 +65,7 @@
 		},
 		format,
 		parse: (written) => parseNumber(written, mostDecimals.value, locale),
+		refuse: (written, value) => (value === null && /\d/.test(written) ? messages.numberInput.unreadable : undefined),
 	})
 
 	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
@@ -90,16 +91,28 @@
 
 	const root = useElementRef('root')
 
-	// What is written goes in place of a zero. After it, `9,99` would be `0,009,99`. The click comes after the focus and takes
-	// the selection away: Safari, once it has told it.
+	// What is written goes in place of what there was: after `50,00`, a `5` would be `50,005`. A second click is to correct a
+	// digit, except in a zero.
 	onMounted(() => {
 		const input = root.value?.find()
 		if (!(input instanceof HTMLInputElement)) return
-		const selectZero = () => {
+		let isEntering = false
+		input.addEventListener('pointerdown', () => (isEntering = input.ownerDocument.activeElement !== input))
+		input.addEventListener('focus', () => {
 			if (value.value === 0 && !isLocked.value) input.select()
-		}
-		input.addEventListener('focus', selectZero)
-		input.addEventListener('click', () => setTimeout(selectZero))
+		})
+		input.addEventListener('click', () => {
+			const hasPart = input.selectionStart !== input.selectionEnd
+			const isAll = value.value === 0 || (isEntering && !hasPart)
+			isEntering = false
+			if (!isAll || isLocked.value) return
+			const written = input.value
+			input.select()
+			// Safari takes the selection away once it has told the click.
+			setTimeout(() => {
+				if (input.value === written) input.select()
+			})
+		})
 	})
 
 	defineExpose({ focus: () => root.value?.focus() })

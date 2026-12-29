@@ -320,4 +320,22 @@
 			</UICard>
 		</div>
 	</UISection>
+
+	<UISection
+		id="con-otro-nombre"
+		description="Con aria-label, un lector de pantalla dice de qué es cada «Editar». Se ve igual que sin él."
+		title="Con un nombre más largo que su texto"
+	>
+		<div class="lab-row">
+			<UIButton aria-label="Editar Casa matriz">Editar</UIButton>
+			<UIButton>Editar</UIButton>
+			<UIButton
+				aria-label="Editar Sucursal Sur"
+				size="sm"
+			>
+				Editar
+			</UIButton>
+			<UIButton size="sm">Editar</UIButton>
+		</div>
+	</UISection>
 </template>
