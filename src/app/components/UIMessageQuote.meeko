@@ -1,0 +1,67 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { useUIMessages } from '../composables/useUIMessages'
+	// The message that another one answers, in a line. It goes in the `quote` of a UIMessage and in the `header` of a
+	// UIComposer. Any attribute works as is, and `--quote-accent` is the color of its line and of who said it.
+	const { messages } = useUIMessages()
+
+	const {
+		author,
+		class: ownClass,
+		pressable = false,
+		...rest
+	} = defineProps<
+		{
+			/** Who said it. */
+			author?: string | undefined
+			class?: string
+			/** It goes to that message: it is a button, and emits `click`. */
+			pressable?: boolean
+		} & Omit<ElementAttributes<'div'>, 'class'>
+	>()
+
+	const emit = defineEmits<{ click: [] }>()
+
+	const snippets = defineSnippets<{
+		/** What it said. Only a line of it is seen. */
+		default: []
+	}>()
+</script>
+
+<template>
+	<button
+		if="pressable"
+		data-variant="ghost"
+		type="button"
+		bind:class="['ui-message-quote', ownClass]"
+		bind="rest"
+		on:click="() => emit('click')"
+	>
+		<span class="ui-visually-hidden">{messages.message.goTo}</span>
+		<span
+			if="author"
+			class="ui-message-quote-author"
+		>
+			{author}
+		</span>
+		<span data-truncate>
+			<render snippet="snippets.default" />
+		</span>
+	</button>
+	<div
+		else
+		bind:class="['ui-message-quote', ownClass]"
+		bind="rest"
+	>
+		<span
+			if="author"
+			class="ui-message-quote-author"
+		>
+			{author}
+		</span>
+		<span data-truncate>
+			<render snippet="snippets.default" />
+		</span>
+	</div>
+</template>

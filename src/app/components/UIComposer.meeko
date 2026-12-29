@@ -24,6 +24,7 @@
 		accept,
 		attach = false,
 		busy = false,
+		cancelLabel,
 		class: ownClass,
 		disabled = false,
 		disabledReason,
@@ -45,6 +46,8 @@
 			attach?: boolean
 			/** A reply is coming: the button to send stops it, and emits `stop`. */
 			busy?: boolean
+			/** The name of the button that leaves what `header` says. */
+			cancelLabel?: string
 			class?: string
 			disabled?: boolean | undefined
 			/** Why it cannot be written, in sight while it is disabled. */
@@ -70,6 +73,8 @@
 	>()
 
 	const emit = defineEmits<{
+		/** To leave what `header` says, with its button or with Escape. Without anybody listening there is neither. */
+		cancel: []
 		/** Call `accept` once it is taken: then what was sent goes away. If it fails, do not, and nothing is lost. */
 		send: [message: UIComposerMessage, accept: () => void]
 		stop: []
@@ -88,6 +93,8 @@
 		footer?: []
 		/** At the other end of the same line, such as the model that answers. */
 		footerEnd?: []
+		/** In the box, over the text, what is answered or changed: a UIMessageQuote. */
+		header?: []
 	}>()
 
 	const field = useElementRef('field')
@@ -170,7 +177,16 @@
 		field.value?.focus()
 	}
 
+	const cancel = () => {
+		emit('cancel')
+		field.value?.focus()
+	}
+
 	const keydown = useKeydown([
+		{
+			handler: cancel,
+			keys: (event) => event.key === 'Escape' && event.target instanceof HTMLTextAreaElement && snippets.header !== undefined && emit.hasListener('cancel'),
+		},
 		{
 			handler: (event) => (event.target as HTMLTextAreaElement).form?.requestSubmit(),
 			keys: (event) => event.target instanceof HTMLTextAreaElement && isChatSendKey(event, window.matchMedia('(pointer: coarse)').matches),
@@ -221,6 +237,23 @@
 			on:click="enterText"
 			on:mousedown="pressBox"
 		>
+			<div
+				if="snippets.header"
+				class="ui-composer-header"
+			>
+				<div class="ui-composer-header-text">
+					<render snippet="snippets.header" />
+				</div>
+				<UIButton
+					if="emit.hasListener('cancel')"
+					border="none"
+					variant="ghost"
+					bind:label="cancelLabel ?? messages.common.cancel"
+					on:click="cancel"
+				>
+					<Icon name="lucide:x" />
+				</UIButton>
+			</div>
 			<div
 				if="files.value.length > 0"
 				class="ui-composer-files"

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { chatDayName, chatTime, countChatArrivals, firstChatRowBelow, groupChatRows, isChatSendKey } from '../src/app/utils/chat.ts'
+import { chatDayName, chatTime, countChatArrivals, firstChatRowBelow, groupChatRows, groupReactions, isChatSendKey } from '../src/app/utils/chat.ts'
 import { createTexts } from '../src/app/utils/createTexts.ts'
 
 const texts = createTexts()
@@ -65,6 +65,19 @@ test('counts what came after the last row that was seen', () => {
 	]
 
 	for (const [seen, keys, arrivals] of cases) assert.equal(countChatArrivals([...seen], [...keys]), arrivals, `${seen} to ${keys}`)
+})
+
+test('the same emoji from several is seen once, in the order they came', () => {
+	const reactions = [
+		{ author: 'Ana', emoji: '👍' },
+		{ author: 'Pablo', emoji: '🙏' },
+		{ author: 'Eva', emoji: '👍' },
+	]
+
+	assert.deepEqual(groupReactions(reactions), [
+		{ authors: ['Ana', 'Eva'], emoji: '👍' },
+		{ authors: ['Pablo'], emoji: '🙏' },
+	])
 })
 
 test('finds the first row in sight', () => {

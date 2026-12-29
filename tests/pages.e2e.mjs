@@ -450,9 +450,29 @@ test('a message of a client is reacted to, answered and taken out of here', asyn
 	await context.close()
 })
 
+test('what is answered is left with Escape or with its button, and what was written stays', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/composer')
+	const box = page.getByRole('textbox', { name: 'Respuesta' })
+	const leave = page.getByRole('button', { name: 'No responder a este mensaje' })
+	const isFocused = () => box.evaluate((field) => field === document.activeElement)
+	await box.fill('Sí, esta tarde.')
+
+	await box.press('Escape')
+	await leave.waitFor({ state: 'detached' })
+	assert.equal(await box.inputValue(), 'Sí, esta tarde.')
+
+	await page.getByRole('button', { name: 'Responder a Ana' }).click()
+	await leave.click()
+	await leave.waitFor({ state: 'detached' })
+	assert.equal(await isFocused(), true)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a message without a bubble has no background, also one of ours', async () => {
 	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
-	const { page } = await open(context, '/demo/dashboard/whatsapp?chat=1')
+	const { page } = await open(context, '/message')
 	const color = await page
 		.locator('.ui-message-own.ui-message-plain .ui-message-bubble')
 		.first()

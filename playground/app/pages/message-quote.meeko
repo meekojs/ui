@@ -1,0 +1,68 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIMessageQuote' }
+</script>
+
+<script lang="ts">
+	const pressed = signal('')
+
+	const LONG = 'Hola, quería preguntar si todavía puedo cambiar la dirección de entrega antes de que salga el paquete, porque el jueves no voy a estar en casa.'
+</script>
+
+<template>
+	<UISection
+		id="de-quien-es"
+		description="Quién lo dijo y una línea de lo que dijo. Va en quote de UIMessage y en header de UIComposer."
+		title="De quién es"
+	>
+		<div class="lab-form">
+			<UIMessageQuote author="Ana Rojas">¿Llega hoy el pedido?</UIMessageQuote>
+			<UIMessageQuote>Sin autor también se entiende.</UIMessageQuote>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-lleva-al-mensaje"
+		description="Con pressable es un botón. A quien no lo ve le dice que va al mensaje."
+		title="Que lleva al mensaje"
+	>
+		<div class="lab-form">
+			<UIMessageQuote
+				author="Ana Rojas"
+				pressable
+				on:click="() => (pressed.value = 'Aquí iría hasta el mensaje.')"
+			>
+				¿Llega hoy el pedido?
+			</UIMessageQuote>
+		</div>
+		<p role="status">{pressed.value}</p>
+	</UISection>
+
+	<UISection
+		id="con-textos-largos"
+		description="Se corta: el mensaje entero está en la conversación."
+		title="Con textos largos"
+	>
+		<div class="lab-bar lab-bar-phone">
+			<UICard>
+				<UIMessageQuote author="María Fernanda Gutiérrez de la Quintana y Villarroel">{LONG}</UIMessageQuote>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-tu-color"
+		description="--quote-accent es el color de la línea y del autor."
+		title="Con tu color"
+	>
+		<div class="lab-form">
+			<UIMessageQuote
+				author="Ana Rojas"
+				style="--quote-accent: var(--color-info)"
+			>
+				¿Llega hoy el pedido?
+			</UIMessageQuote>
+		</div>
+	</UISection>
+</template>

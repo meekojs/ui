@@ -58,7 +58,7 @@ export const english: UIMessages = {
 	leaveGuard: { leave: 'Leave', title: 'Leave without saving?' },
 	loadMore: { all: '{count} in total', more: 'Load more', part: '{count} of {total}', soFar: '{count} so far' },
 	localeSwitcher: { label: 'Language' },
-	message: { failed: 'The message could not be sent.', own: 'You', status: { failed: 'Not sent', read: 'Read', sending: 'Sending', sent: 'Sent' }, today: 'Today', writing: 'Writing…', yesterday: 'Yesterday' },
+	message: { edited: 'Edited', failed: 'The message could not be sent.', goTo: 'Go to the message:', own: 'You', reaction: 'Reaction of {names}:', status: { failed: 'Not sent', read: 'Read', sending: 'Sending', sent: 'Sent' }, today: 'Today', writing: 'Writing…', yesterday: 'Yesterday' },
 	messageList: { empty: 'No messages yet.', end: 'Go to the end', label: 'Conversation', new: { one: '{count} new', other: '{count} new' }, older: 'Load earlier ones' },
 	navbar: { open: 'Open the menu' },
 	numberInput: { add: 'Add', max: 'The most is {value}.', min: 'The least is {value}.', subtract: 'Subtract', unreadable: 'This is not a number. Write it again.' },

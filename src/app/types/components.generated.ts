@@ -41,6 +41,7 @@ export type { __MeekoPropsOnly as UIMenuProps } from '../components/UIMenu.meeko
 export type { __MeekoPropsOnly as UIMenuItemProps } from '../components/UIMenuItem.meeko'
 export type { __MeekoPropsOnly as UIMessageProps } from '../components/UIMessage.meeko'
 export type { __MeekoPropsOnly as UIMessageListProps } from '../components/UIMessageList.meeko'
+export type { __MeekoPropsOnly as UIMessageQuoteProps } from '../components/UIMessageQuote.meeko'
 export type { __MeekoPropsOnly as UIModalProps } from '../components/UIModal.meeko'
 export type { __MeekoPropsOnly as UINavListProps } from '../components/UINavList.meeko'
 export type { __MeekoPropsOnly as UINavTabsProps } from '../components/UINavTabs.meeko'
