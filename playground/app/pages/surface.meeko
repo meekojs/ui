@@ -1,0 +1,165 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UISurface' }
+</script>
+
+<script lang="ts">
+	const colors = [
+		{ color: '#f4cdd6', name: 'Rosa' },
+		{ color: '#e9dccb', name: 'Arena' },
+		{ color: '#ffc53d', name: 'Amarillo' },
+		{ color: '#14806a', name: 'Verde' },
+		{ color: '#101b2e', name: 'Marino' },
+		{ color: '#2a1440', name: 'Morado' },
+	]
+
+	const schemes = [
+		{ name: 'En claro', opposite: 'dark', scheme: 'light' },
+		{ name: 'En oscuro', opposite: 'light', scheme: 'dark' },
+	]
+
+	const sizes = [
+		{ label: 'Pequeño', value: 'sm' },
+		{ label: 'Mediano', value: 'md' },
+		{ label: 'Grande', value: 'lg' },
+	]
+
+	const chosen = signal('#f4cdd6')
+	const isGift = signal(true)
+	const size = signal('md')
+
+	const code = `<UISurface
+	as="article"
+	bind:color="product.color"
+>
+	<h1>{product.name}</h1>
+	<UICard title="Envío">…</UICard>
+</UISurface>`
+</script>
+
+<template>
+	<UISection
+		id="cambia-el-tema"
+		description="Elige un color y cambia el tema: el fondo pasa de su tono claro a su tono oscuro, y con él todo lo que hay dentro."
+		title="Cambia el tema"
+	>
+		<div class="lab-row">
+			<UITheme border="all" />
+			<UIButton
+				each:of="colors"
+				each:as="item"
+				each:key="item.color"
+				bind:aria-pressed="chosen.value === item.color ? 'true' : 'false'"
+				on:click="() => (chosen.value = item.color)"
+			>
+				<span
+					aria-hidden="true"
+					class="lab-dot"
+					bind:style="{ backgroundColor: item.color }"
+				/>
+				{item.name}
+			</UIButton>
+		</div>
+		<UISurface
+			as="article"
+			class="lab-surface"
+			bind:color="chosen.value"
+		>
+			<UIPageHeader
+				description="Algodón orgánico, con el borde cosido a mano."
+				title="Pañuelo de lunares"
+				bind:headingLevel="3"
+			>
+				<snippet name="actions">
+					<UIBadge status="success">Disponible</UIBadge>
+				</snippet>
+			</UIPageHeader>
+			<div class="lab-grid">
+				<UICard
+					border="all"
+					title="Tu pañuelo"
+					bind:headingLevel="4"
+				>
+					<UIRadioGroup
+						label="Tamaño"
+						model="size"
+						bind:options="sizes"
+					/>
+					<UIInput
+						description="Hasta 12 letras."
+						label="Iniciales"
+						placeholder="Sin bordar"
+					/>
+					<UICheckbox
+						label="Envolver para regalo"
+						type="switch"
+						model="isGift"
+					/>
+					<div class="lab-row">
+						<UIButton variant="inverted">Añadir al carrito</UIButton>
+						<UIButton>Guardar</UIButton>
+					</div>
+				</UICard>
+				<div class="lab-surface-parts">
+					<UIAlert
+						status="warning"
+						title="Quedan 3"
+					>
+						La próxima tanda llega en enero.
+					</UIAlert>
+					<UIAlert
+						status="danger"
+						title="El tamaño grande está agotado"
+					/>
+					<UIProse size="sm">
+						<p>
+							Se lava a mano, en frío. Lee las
+							<a href="#como-se-escribe">condiciones de devolución</a>
+							antes de comprar.
+						</p>
+					</UIProse>
+				</div>
+			</div>
+		</UISurface>
+	</UISection>
+
+	<UISection
+		id="los-dos-tonos"
+		description="El color que das se usa tal cual en el tema que le toca, si ya es bastante claro o bastante oscuro. El otro tono sale de él, con el mismo matiz."
+		title="Los dos tonos de cada color"
+	>
+		<div class="lab-grid">
+			<div
+				each:of="schemes"
+				each:as="item"
+				each:key="item.scheme"
+				class="lab-surface-parts"
+				bind:style="{ '--scheme': item.scheme, '--scheme-opposite': item.opposite, colorScheme: item.scheme }"
+			>
+				<UISurface
+					each:of="colors"
+					each:as="one"
+					each:key="one.color"
+					class="lab-surface-tone"
+					bind:color="one.color"
+				>
+					<strong>{one.name}</strong>
+					<span class="lab-surface-from">{item.name}, desde {one.color}</span>
+					<UIBadge>Etiqueta</UIBadge>
+				</UISurface>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="Con class le das su espacio y su forma. Una gráfica va mejor fuera: los colores de sus series se eligen para el fondo de la página."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			title="app/pages/product/[id].meeko"
+			bind:code="code"
+		/>
+	</UISection>
+</template>

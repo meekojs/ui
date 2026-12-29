@@ -1808,6 +1808,24 @@
 			],
 			"events": []
 		},
+		"UISurface": {
+			"group": "content",
+			"summary": "A part of the page with a background color of its own, that changes with the theme",
+			"since": "unreleased",
+			"notes": "A part of the page, or all of it, with the color of what it shows: a product, a collection, a campaign. The pieces in it need nothing: what they read their colors from is what changes. Its space is that of whoever uses it.",
+			"attributes": true,
+			"classes": {"root":"ui-surface"},
+			"props": [
+				{"name":"as","type":"'article' | 'div' | 'main' | 'section'","description":"`main` when it is all the page, and there is no UIPage inside.","default":"'div'"},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"color","type":"string","description":"Any color of CSS. In light its background is a light tone of it, and in dark a dark one: when it is already so, it is that same one. The texts, the cards and the statuses are worked out from it, so that they can always be read.","required":true}
+			],
+			"models": [],
+			"snippets": [
+				{"name":"default","description":"Its content.","params":[]}
+			],
+			"events": []
+		},
 		"UITable": {
 			"group": "content",
 			"summary": "Rows and columns that are sorted, chosen, paged and loaded",

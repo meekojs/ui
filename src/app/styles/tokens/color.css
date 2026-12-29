@@ -26,6 +26,17 @@
 		--color-success: light-dark(#187239, #4cb782);
 		--color-warning: light-dark(#a84d08, #f0b429);
 
+		/*
+		 * How dark a text is at most in light, as a luminance, and how light at least in dark, to be read on the backgrounds.
+		 * A part of the page with a color of its own asks for more, and starts from these ones: a color cannot come from itself.
+		 */
+		--_text-most: 0.16;
+		--_text-least: 0.68;
+		--_danger: var(--color-danger);
+		--_info: var(--color-info);
+		--_success: var(--color-success);
+		--_warning: var(--color-warning);
+
 		/* A button that is filled with it, in both schemes: white is read on it. */
 		--color-danger-fill: #c4292f;
 
@@ -61,12 +72,13 @@
 	 * of the page has its own.
 	 */
 	:root,
-	[data-brand] {
+	[data-brand],
+	[data-surface] {
 		/* White over it while it can be read, and otherwise black. The `y` of xyz is the luminance, with which the contrast is measured. */
 		--color-on-primary: color(from var(--color-primary) xyz-d65 calc(0.9505 * clamp(0, (0.18 - y) * 1e5, 1)) clamp(0, (0.18 - y) * 1e5, 1) calc(1.0891 * clamp(0, (0.18 - y) * 1e5, 1)));
 
 		/* As a text or a thin shape on the page: darker or lighter, only as much as it takes to be read. */
-		--color-primary-text: light-dark(color(from var(--color-primary) xyz-d65 calc(x * min(1, 0.16 / y)) calc(y * min(1, 0.16 / y)) calc(z * min(1, 0.16 / y))), oklch(from var(--color-primary) max(l, 0.68) c h));
+		--color-primary-text: light-dark(color(from var(--color-primary) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--color-primary) max(l, var(--_text-least)) c h));
 
 		/* Filled in with it on something dark, one that is almost black would not be seen. */
 		--_primary-lighter: oklch(from var(--color-primary) max(l, 0.45) c h);
@@ -76,5 +88,29 @@
 
 		/* The stops of a conic gradient, with a tail so it is seen to turn. */
 		--gradient-loading: transparent 15%, var(--_loading, #6366f1);
+	}
+
+	/*
+	 * A part of the page with a color of its own, `--color-surface`, which UISurface gives. Only its hue is the same in both
+	 * schemes: in light it is a light tone, and in dark a dark one. One that is already so is not touched. The rest comes from it.
+	 */
+	[data-surface] {
+		--_text-most: 0.06;
+		--_text-least: 0.8;
+
+		/* A light color has little of its hue, and in dark it would be a gray: there it takes more. A gray goes further to each end. */
+		--color-bg-level-0: light-dark(oklch(from var(--color-surface) max(l, 0.95 - min(c * 2, 0.08)) min(c, 0.08 + clamp(0, (l - 0.95 + min(c * 2, 0.08)) * 1e5, 1)) h), oklch(from var(--color-surface) min(l, 0.22 + min(c, 0.04)) calc(c + (min(c * 1.5, 0.07) - c) * clamp(0, (l - 0.22 - min(c, 0.04)) * 1e5, 1)) h));
+		--color-bg-level-1: light-dark(oklch(from var(--color-bg-level-0) calc(l - 0.03) c h), oklch(from var(--color-bg-level-0) max(l + 0.045, 0.2) c h));
+		--color-text: light-dark(oklch(from var(--color-surface) 0.25 min(c, 0.03) h), oklch(from var(--color-surface) 0.97 min(c, 0.015) h));
+		--color-text-muted: light-dark(oklch(from var(--color-surface) 0.4 min(c, 0.04) h), oklch(from var(--color-surface) 0.8 min(c, 0.03) h));
+
+		--color-danger: light-dark(color(from var(--_danger) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_danger) max(l, var(--_text-least)) c h));
+		--color-info: light-dark(color(from var(--_info) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_info) max(l, var(--_text-least)) c h));
+		--color-success: light-dark(color(from var(--_success) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_success) max(l, var(--_text-least)) c h));
+		--color-warning: light-dark(color(from var(--_warning) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_warning) max(l, var(--_text-least)) c h));
+
+		@media (prefers-contrast: more) {
+			--color-text-muted: var(--color-text);
+		}
 	}
 }

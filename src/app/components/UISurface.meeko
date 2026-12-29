@@ -1,0 +1,37 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+	// A part of the page, or all of it, with the color of what it shows: a product, a collection, a campaign. The pieces in it
+	// need nothing: what they read their colors from is what changes. Its space is that of whoever uses it.
+	const {
+		as = 'div',
+		class: ownClass,
+		color,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'div'>, 'class' | 'style'> & {
+			/** `main` when it is all the page, and there is no UIPage inside. */
+			as?: 'article' | 'div' | 'main' | 'section'
+			class?: string
+			/**
+			 * Any color of CSS. In light its background is a light tone of it, and in dark a dark one: when it is already so, it is that same
+			 * one. The texts, the cards and the statuses are worked out from it, so that they can always be read.
+			 */
+			color: string
+		}
+	>()
+
+	const snippets = defineSnippets<{ default: [] }>()
+</script>
+
+<template>
+	<component
+		is="as"
+		data-surface
+		data-variant="page"
+		bind:class="['ui-surface', ownClass]"
+		bind:style="{ '--color-surface': color }"
+		bind="rest"
+	>
+		<render snippet="snippets.default" />
+	</component>
+</template>

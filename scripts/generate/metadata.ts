@@ -50,6 +50,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UISplitView: 'Two panels, whose sizes the visitor chooses',
 		UIStat: 'A figure that matters, and how much it has changed',
 		UISteps: 'The steps of something that goes in order, and the current one',
+		UISurface: 'A part of the page with a background color of its own, that changes with the theme',
 		UITable: 'Rows and columns that are sorted, chosen, paged and loaded',
 		UITableOfContents: 'The parts of a page, and the one being read',
 		UITheme: 'Changes between light and dark',

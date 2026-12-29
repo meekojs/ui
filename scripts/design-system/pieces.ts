@@ -573,6 +573,23 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	bind:total="97"
 />`,
 	},
+	UISurface: {
+		page: 'surface',
+		sections: ['cambia-el-tema', 'los-dos-tonos'],
+		summary: 'Una parte de la página, o la página entera, con el color de lo que enseña: un producto, una colección, una campaña.',
+		rules: [
+			'Dale un solo `color`. Su tono claro, su tono oscuro y los colores que se leen encima salen de él: no los elijas a mano.',
+			'Si ya es bastante claro o bastante oscuro, en ese tema es ese mismo color.',
+			'Lo de dentro no pide nada: cards, campos, botones y avisos toman sus tonos.',
+			'Su espacio y su forma se los da quien la usa, con `class`.',
+			'Es para lo que tiene un color propio. Para separar partes de una página normal, UICard o UISection.',
+			'Una gráfica va fuera: los colores de sus series se eligen para el fondo de la página.',
+		],
+		example: `<UISurface as="article" bind:color="product.color">
+	<h1>{product.name}</h1>
+	<UICard title="Envío">…</UICard>
+</UISurface>`,
+	},
 	UISkeleton: {
 		page: 'skeleton',
 		sections: ['un-texto', 'varias-lineas', 'lo-que-no-es-texto', 'sobre-cada-superficie', { id: 'nada-se-mueve-al-llegar', press: '.lab-row button', isBrief: true }],

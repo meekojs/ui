@@ -40,6 +40,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Dos paneles, con lo que ocupa cada uno a tu gusto.', label: 'UISplitView', to: '/split-view' },
 			{ description: 'Una cifra que importa, y cuánto ha cambiado.', label: 'UIStat', to: '/stat' },
 			{ description: 'Los pasos de algo que va en orden, y por cuál va.', label: 'UISteps', to: '/steps' },
+			{ description: 'Una parte de la página con su color de fondo, que cambia con el tema.', label: 'UISurface', to: '/surface' },
 			{ description: 'Filas y columnas que se ordenan, también a mano, se eligen, van por páginas, cargan y avisan cuando no hay nada.', label: 'UITable', to: '/table' },
 			{ description: 'Las partes de una página, y por cuál vas.', label: 'UITableOfContents', to: '/table-of-contents' },
 			{ description: 'Cambia entre claro y oscuro.', label: 'UITheme', to: '/theme' },

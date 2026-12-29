@@ -50,6 +50,7 @@ export const stableClasses: Readonly<Record<string, Readonly<Record<string, stri
 	UISplitView: { root: 'ui-split', end: 'ui-split-end', start: 'ui-split-start' },
 	UIStat: { root: 'ui-stat', description: 'ui-stat-description', label: 'ui-stat-label' },
 	UISteps: { root: 'ui-steps', content: 'ui-step-content' },
+	UISurface: { root: 'ui-surface' },
 	UITable: { root: 'ui-table-card' },
 	UITableOfContents: { root: 'ui-toc', label: 'ui-toc-title' },
 	UITabs: { panel: 'ui-tabs-panel' },
