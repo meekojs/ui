@@ -2,6 +2,20 @@
 @layer ui.utilities {
 	/* The other theme opens from the button that changes it. */
 	html:active-view-transition-type(theme) {
+		/*
+		 * The page is one image. What the app names for its own transitions, as a background, would be painted over it and hide
+		 * the circle. In a layer, `!important` also wins over the rules of the app.
+		 */
+		view-transition-name: root !important;
+
+		&::before,
+		&::after,
+		*,
+		*::before,
+		*::after {
+			view-transition-name: none !important;
+		}
+
 		/* All of it is painted in its new color from the start. */
 		[data-variant] {
 			transition: none;

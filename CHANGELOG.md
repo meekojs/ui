@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **El círculo con el que `UITheme` cambia de tema se ve también con un fondo propio.** Si el fondo, el contenido o la página tenían su propio `view-transition-name`, se pintaban encima y lo tapaban. Una regla tuya sobre `::view-transition-new(root)` sigue ganando a la de la librería: si es para el cambio de página, ponla dentro de `html:active-view-transition-type(meeko-route)` ([#133](https://github.com/meekojs/ui/issues/133)).
+
 ## 5.3.0 — 2026-12-29
 
 - **`UISidebar`, `UINavList` y `UINavbar` admiten submenús.** Un elemento de un grupo con `children` en lugar de `to` abre y cierra sus páginas, también sin JavaScript y en el cajón del teléfono. El de la página actual llega abierto; cerrado, queda marcado. Con solo los iconos a la vista, sus páginas se abren en un menú al lado, y en los menús de `UINavbar` van bajo su nombre. Si tu código lee `UINavGroup.items`, cada uno puede ser ahora un `UINavSubmenu`: compruébalo con `'children' in item` ([#86](https://github.com/meekojs/ui/issues/86)).
