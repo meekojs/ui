@@ -113,6 +113,33 @@
 			background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
 		}
 
+		/* One that is pressed whole. */
+		tbody tr:has([data-stretched]) {
+			/* What scrolls would cut it. */
+			--_outline-offset: -2px;
+
+			/* They are pressed by themselves, over what covers the row. */
+			> .ui-table-side {
+				position: relative;
+				z-index: 1;
+			}
+
+			> :is(th, td) {
+				transition: background-color 120ms;
+			}
+
+			@media (hover: hover) {
+				&:hover > :is(th, td) {
+					background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+				}
+			}
+
+			&:active:not(:has(.ui-table-side:active)) > :is(th, td) {
+				transition-duration: 0s;
+				background-color: color-mix(in srgb, var(--color-text) 14%, transparent);
+			}
+		}
+
 		/* A column of controls is only as wide as them. */
 		.ui-table-side {
 			width: 1px;

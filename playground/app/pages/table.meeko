@@ -113,6 +113,8 @@
 
 	const chosen = signal<readonly string[]>(['store'])
 
+	const chosenOpenable = signal<readonly string[]>([])
+
 	const chosenInvoices = signal<readonly string[]>(['F-2', 'F-14'])
 
 	const many = Array.from({ length: 40 }, (_, index) => ({ amount: ((index * 37) % 90) + 10, number: `F-${index + 1}` }))
@@ -365,6 +367,56 @@
 			</snippet>
 			<snippet name="footer">
 				<p class="lab-count">{chosenInvoices.value.length} elegidas</p>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="filas-que-se-pulsan-enteras"
+		description="Con data-stretched en el botón o el enlace de una celda. Un lector de pantalla solo oye su nombre, y la casilla y las acciones se siguen pulsando por sí mismas. La fila que no lo lleva no se pulsa."
+		title="Filas que se pulsan enteras"
+	>
+		<UITable
+			label="Proyectos que se abren"
+			rowKey="id"
+			selectable
+			model:selected="chosenOpenable"
+			bind:columns="columns"
+			bind:rows="projects"
+		>
+			<snippet
+				name="cell-name"
+				params="row"
+			>
+				<button
+					if="row.status !== 'done'"
+					data-stretched
+					type="button"
+					bind:aria-label="`Abrir ${row.name}`"
+					on:click="() => add({ title: `Abrir ${row.name}` })"
+				>
+					{row.name}
+				</button>
+				<template else>{row.name}</template>
+			</snippet>
+			<snippet
+				name="cell-status"
+				params="row"
+			>
+				{statuses[row.status].label}
+			</snippet>
+			<snippet
+				name="rowEnd"
+				params="row"
+			>
+				<UIButton
+					border="none"
+					variant="ghost"
+					bind:label="`Editar ${row.name}`"
+					on:click="() => add({ title: `Editar ${row.name}` })"
+				>
+					<UIIcon name="lucide:pencil" />
+				</UIButton>
 			</snippet>
 		</UITable>
 	</UISection>

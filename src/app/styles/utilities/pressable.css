@@ -1,9 +1,11 @@
 /*
  * A row or a card that is pressed whole, with other things inside. Only the link or the button in its text says what it
  * does, in `data-stretched`, and it covers the rest: a screen reader hears its name, and not all that there is.
+ *
+ * The row of a table is so on its own as soon as a cell has one: who writes the cells cannot put anything in the row.
  */
 @layer ui.utilities {
-	[data-pressable] {
+	:is([data-pressable], .ui-table tbody tr:has([data-stretched])) {
 		position: relative;
 		/* What is pressed by itself is over what covers it, and not over the rest of the page. */
 		isolation: isolate;
@@ -26,7 +28,7 @@
 		text-decoration: none;
 
 		/* In one that cannot be pressed, it would cover all that is around. */
-		[data-pressable] &::after {
+		:is([data-pressable], .ui-table tbody tr) &::after {
 			position: absolute;
 			inset: 0;
 			content: '';
