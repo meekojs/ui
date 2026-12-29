@@ -127,6 +127,51 @@ describe('what opens', () => {
 	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })))
 	after(() => context.close())
 
+	// What goes in the body of a dialog without `form`, and what has the focus after opening it.
+	const focusCases = [
+		['the first field', '<p>Texto</p><input id="target">', 'target'],
+		['the radio that is chosen', '<input type="radio" name="r"><input type="radio" name="r" checked id="target">', 'target'],
+		['not a link that is out of sight', '<p style="flex: none; height: 120rem">Texto</p><a href="#x" id="far">Condiciones</a>', ''],
+	]
+
+	for (const [what, html, expected] of focusCases) {
+		test(`a dialog without a form gives the focus to what is of use: ${what}`, async () => {
+			const { page, problems } = await open(context, '/modal')
+			await page.locator('#payment .ui-card-body').evaluate((body, content) => (body.innerHTML = content), html)
+			await page.locator('[commandfor="payment"][command="show-modal"]').click()
+			await page.waitForFunction(() => document.activeElement.closest('#payment'))
+			await page.waitForTimeout(100)
+
+			assert.equal(await page.evaluate(() => document.activeElement.id), expected)
+			assert.deepEqual(problems, [])
+			await page.close()
+		})
+	}
+
+	test('a file that was chosen is still there after opening its dialog again', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await page.locator('#payment .ui-card-body').evaluate((body) => (body.innerHTML = '<input type="file" id="file">'))
+		await page.locator('#file').setInputFiles({ buffer: Buffer.from('a'), mimeType: 'text/plain', name: 'a.txt' })
+		await page.locator('[commandfor="payment"][command="show-modal"]').click()
+		await page.waitForFunction(() => document.activeElement.id === 'file')
+		await page.waitForTimeout(100)
+
+		assert.equal(await page.locator('#file').evaluate((input) => input.files.length), 1)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('a page as tall as the screen gives its height to its content, also with a dialog after it', async () => {
+		const { page } = await open(context, '/demo/dashboard/whatsapp')
+		const [content, whole] = await page.locator('.ui-page[data-fill]').evaluate((element) => {
+			element.innerHTML = '<div></div><dialog></dialog>'
+			return [element.firstElementChild.clientHeight, element.clientHeight]
+		})
+
+		assert.equal(content, whole)
+		await page.close()
+	})
+
 	test('a modal of the app, by its name from the code, that Escape closes', async () => {
 		const { page, problems } = await open(context, '/use-modal')
 		const opener = page.locator('main .ui-section button').first()

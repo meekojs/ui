@@ -46,8 +46,8 @@
 				}
 			}
 
-			/* The last one takes what the others leave. */
-			> :last-child {
+			/* The last one takes what the others leave. A dialog after it is not in the page until it opens. */
+			> :nth-last-child(1 of :not(dialog, [popover])) {
 				flex: 1;
 				min-height: 0;
 			}

@@ -195,22 +195,35 @@
 		else settle()
 	}
 
+	/** The first field or, if it is one of several radios, the one that is chosen: from another one, the space bar would change it. */
+	const chosenOf = (fields: readonly HTMLElement[]) => {
+		const [first] = fields
+		if (!(first instanceof HTMLInputElement) || first.type !== 'radio') return first
+		return fields.find((field) => field instanceof HTMLInputElement && field.type === 'radio' && field.name === first.name && field.checked) ?? first
+	}
+
 	// The browser gives the focus to the first button, which is the one that closes it, and before the content is there.
 	const focusContent = () => {
 		const card = dialog.value?.querySelector('.ui-card')
 		// Another dialog inside, or what opens from a button, is there and not in sight.
-		const find = (selector: string) => [...(card?.querySelectorAll<HTMLElement>(selector) ?? [])].find((element) => element.checkVisibility())
+		const list = (selector: string) => [...(card?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((element) => element.checkVisibility())
+		const fields = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		// Under what has to be read first, it would be out of sight.
+		const isInSight = (element: HTMLElement) => {
+			const body = element.closest('.ui-card-body')
+			return !body || element.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom
+		}
 		const target =
-			find('[autofocus]') ??
-			find('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled') ??
+			list('[autofocus]')[0] ??
+			chosenOf(fields) ??
 			// Not one that cannot be undone: Enter would do it right after it opens.
-			find(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])') ??
-			find('.ui-card-close')
+			list(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])').find(isInSight) ??
+			list('.ui-card-close')[0]
 		// It is still coming in, maybe from out of the screen: the page does not have to go after it.
 		target?.focus({ preventScroll: true })
 		// The cursor at the end of what it has, to go on writing: the browser leaves it at the start. A new value moves it
-		// there in every type of field, while `setSelectionRange` does not work in an email or a number.
-		if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return
+		// there in every type of field, while `setSelectionRange` does not work in an email or a number. One of files would lose them.
+		if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || target.type === 'file') return
 		const { value } = target
 		target.value = ''
 		target.value = value

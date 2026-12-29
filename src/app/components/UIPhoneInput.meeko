@@ -1,10 +1,9 @@
 <script lang="ts">
 	import type { ElementAttributes } from '@meekojs/meeko'
-	import type { FormField } from '@meekojs/meeko/framework'
 
 	import { batch, computed, signal, useId, writableComputed } from '@meekojs/meeko'
 
-	import type { UIControlAttributes, UIDataBorder, UIVariant } from '../types/ui'
+	import type { UIControlAttributes, UIDataBorder, UIFormField, UIVariant } from '../types/ui'
 	import type { CountryCode } from '../utils/countries'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
 
@@ -44,7 +43,7 @@
 				/** The one that it has while it is empty: that of most of those who fill it in. */
 				country?: CountryCode
 				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
-				field?: FormField<string>
+				field?: UIFormField<string>
 				/** Only these countries in the list, in this order. The number can still be of another one: the schema decides. */
 				only?: readonly CountryCode[]
 				variant?: UIVariant

@@ -1,10 +1,9 @@
 <script lang="ts">
 	import type { ElementAttributes } from '@meekojs/meeko'
-	import type { FormField } from '@meekojs/meeko/framework'
 
 	import { computed, onMounted, signal } from '@meekojs/meeko'
 
-	import type { UIControlAttributes, UIDataBorder, UIVariant } from '../types/ui'
+	import type { UIControlAttributes, UIDataBorder, UIFormField, UIVariant } from '../types/ui'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
 
 	import { useFieldValue } from '../composables/useFieldValue'
@@ -36,7 +35,7 @@
 				autoSubmit?: boolean
 				border?: UIDataBorder
 				/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
-				field?: FormField<string>
+				field?: UIFormField<string>
 				/** A space after each so many, as it comes in the message: 123 456. */
 				groupSize?: number
 				/** How many digits it has. */

@@ -11,14 +11,19 @@ const tailwindImport = /@import\s+(?:url\(\s*)?['"]tailwindcss(?:\/[^'"]*)?['"]/
 
 const importsTailwind = (css: string) => tailwindImport.test(css.replace(/\/\*[\s\S]*?\*\//g, ''))
 
-/** The other way of using it: Vite reads its configuration by itself, and nobody else knows which plugins it has. */
+/** What only an app that compiles it with PostCSS has: the plugin of version 4, or version 3, which is its own plugin. */
+const postcssFiles = ['@tailwindcss/postcss', 'tailwindcss/base.css']
+
+/** Vite reads the configuration of PostCSS by itself, and nobody else knows which plugins it has. */
 const hasPostcss = (rootDir: string) => {
-	try {
-		createRequire(join(rootDir, 'package.json')).resolve('@tailwindcss/postcss')
-		return true
-	} catch {
-		return false
-	}
+	const { resolve } = createRequire(join(rootDir, 'package.json'))
+	return postcssFiles.some((file) => {
+		try {
+			return Boolean(resolve(file))
+		} catch {
+			return false
+		}
+	})
 }
 
 /** Up to version 4 this package registered the plugin of Tailwind. Without it, the page comes out without its utilities and nobody says why. */

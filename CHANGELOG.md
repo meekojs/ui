@@ -23,7 +23,7 @@
 - **Un diálogo sin `form` ya no empieza en la X.** El foco va a lo que lleve `autofocus`, al primer campo o a la primera acción que se pueda deshacer: con la X, Intro cerraba lo que se acababa de abrir ([#88](https://github.com/meekojs/ui/issues/88)).
 - **Una fecha escrita sin año se ve completa antes de enviarse.** En `UIDateInput`, el primer Intro pone el año y el siguiente envía ([#89](https://github.com/meekojs/ui/issues/89)).
 - **`UIForm` conserva la búsqueda de la dirección sin JavaScript.** Al volver con un error, `/reset-password?codigo=…` perdía su código ([#90](https://github.com/meekojs/ui/issues/90), [#92](https://github.com/meekojs/ui/issues/92)).
-- **`UICheckbox`, `UIInput` y `UITextarea` aceptan un campo opcional,** como `v.optional(v.boolean(), false)`, sin convertir su tipo ([#100](https://github.com/meekojs/ui/issues/100)).
+- **`UICheckbox`, `UIInput`, `UITextarea`, `UIPhoneInput`, `UIInputOTP`, `UIDateInput` y `UITimeInput` aceptan un campo opcional,** como `v.optional(v.boolean(), false)`, sin convertir su tipo. El tipo de su `field` es ahora `UIFormField`: si un componente tuyo toma `UIInputProps['field']` y lee su valor, puede ser `undefined` ([#100](https://github.com/meekojs/ui/issues/100)).
 - **Un enlace a una sección, como `/#precios`, ya no se marca como la página actual** en `UINavbar`, `UINavList` y `UIFooter` ([#99](https://github.com/meekojs/ui/issues/99)).
 - **`hidden` vuelve a ocultar `img`, `picture`, `video`, `canvas` y `svg`** ([#94](https://github.com/meekojs/ui/issues/94)).
 - **`UIProse` enseña sus viñetas y sus números también con Tailwind** ([#91](https://github.com/meekojs/ui/issues/91)).

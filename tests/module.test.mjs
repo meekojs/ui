@@ -124,3 +124,17 @@ test('a sheet that imports Tailwind with nothing to compile it is said once', ()
 		assert.equal(warnings.length, expected, sheet)
 	}
 })
+
+test('an app that compiles Tailwind 3 with PostCSS is not told that nothing does', async (context) => {
+	const rootDir = await createApp(context)
+	await mkdir(join(rootDir, 'node_modules/tailwindcss'))
+	await writeFile(join(rootDir, 'node_modules/tailwindcss/package.json'), JSON.stringify({ name: 'tailwindcss', version: '3.4.0' }))
+	await writeFile(join(rootDir, 'node_modules/tailwindcss/base.css'), '')
+	const { vite, warnings } = install({}, { rootDir })
+	const plugin = vite.find(({ name }) => name === 'meeko-ui:tailwind')
+
+	plugin.configResolved({ plugins: [] })
+	plugin.transform("@import 'tailwindcss/base';", '/app/styles/main.css')
+
+	assert.deepEqual(warnings, [])
+})

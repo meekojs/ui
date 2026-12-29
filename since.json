@@ -38,8 +38,7 @@
 			"1.8.0": ["snippet:default"]
 		} },
 		"UIAutoField": { "since": "2.0.0", "props": {
-			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"],
-			"unreleased": ["isGuessed"]
+			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
@@ -468,8 +467,7 @@
 			"5.0.0": ["snippet:default"]
 		} },
 		"UITimeInput": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"],
-			"unreleased": ["isGuessed"]
+			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} }
