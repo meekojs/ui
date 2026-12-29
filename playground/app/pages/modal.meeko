@@ -24,6 +24,13 @@
 
 	const isProjectOpen = signal(false)
 
+	const keyForm = useForm({
+		focusInvalid: true,
+		initial: { name: '' },
+		schema: labSchema({ name: labText((name) => !name.trim() && 'Escribe un nombre.') }),
+		submit: () => new Promise((resolve) => setTimeout(resolve, 300)),
+	})
+
 	const isAsking = signal(false)
 
 	const save = () => {
@@ -94,6 +101,79 @@
 				>
 					Publicar
 				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="sin-cerrarse-al-pulsar-fuera"
+		description="Con closeOnBackdrop en false, un toque fuera no hace nada. La equis y Escape lo siguen cerrando."
+		title="Sin cerrarse al pulsar fuera"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="payment"
+			>
+				Cobrar
+			</UIButton>
+		</div>
+		<UIModal
+			id="payment"
+			title="Cobrar el pedido"
+			bind:closeOnBackdrop="false"
+		>
+			<snippet name="default">
+				<UIInput
+					inputmode="decimal"
+					label="Recibido"
+				/>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					command="close"
+					commandfor="payment"
+				>
+					Cobrar
+				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="abierto-despues-de-guardar"
+		description="Con closeOnSubmit en false sigue abierto: para enseñar lo que salió, o para añadir varios seguidos."
+		title="Abierto después de guardar"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="key"
+			>
+				Nueva clave
+			</UIButton>
+		</div>
+		<UIModal
+			id="key"
+			submitLabel="Crear"
+			title="Nueva clave"
+			bind:closeOnSubmit="false"
+			bind:form="keyForm"
+		>
+			<snippet name="default">
+				<UIInput
+					label="Nombre"
+					required
+					bind:field="keyForm.field('name')"
+				/>
+				<UIAlert
+					if="keyForm.submitted.value"
+					status="success"
+					title="Clave creada"
+				>
+					Guárdala ahora: no se vuelve a enseñar.
+				</UIAlert>
 			</snippet>
 		</UIModal>
 	</UISection>
