@@ -15,6 +15,7 @@
 - **El README explica cómo sustituir una pieza por una tuya hecha sobre la original,** con un alias a `dist/app/components/`, que pasa a ser una ruta estable.
 - **Una fila de `UITable` con un `data-stretched` vuelve a pulsarse entera.** Desde la 5.1.3 solo respondía su texto. Ahora no pide CSS propio: el foco rodea la fila, el puntero la realza, y la casilla, el tirador y lo de `rowStart` y `rowEnd` se siguen pulsando por sí mismos ([#78](https://github.com/meekojs/ui/issues/78)).
 - **`UIItemList` ya no lleva la clase `item-card`,** que no hacía nada y podía chocar con una de tu app.
+- **El anillo de carga se distingue con cualquier color de marca.** El de un botón o un paso relleno iba pegado a él y era de su mismo color, así que parecía un borde deformado: ahora deja un hueco. Un `UISpinner` dentro de un `UIBadge` relleno no se veía, y ahora tiene el color de su texto ([#117](https://github.com/meekojs/ui/issues/117)).
 
 ## 5.1.3 — 2026-12-29
 
