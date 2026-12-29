@@ -737,3 +737,140 @@ test('the ring of what is filled with the brand is told from it, also with the f
 	assert.ok(/currentcolor/i.test(painted) || painted.includes(text), `the ring on the badge is ${painted}, and its text ${text}`)
 	await context.close()
 })
+
+test('a dialog starts in what it has inside, and not in what closes it', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/modal')
+	const focused = () => page.evaluate(() => document.activeElement.closest('label')?.innerText || document.activeElement.labels?.[0]?.innerText || document.activeElement.innerText)
+	const cases = [
+		['Cobrar', 'Recibido'],
+		['Archivar', 'Archivar'],
+	]
+
+	for (const [opener, expected] of cases) {
+		await page.getByRole('button', { exact: true, name: opener }).first().click()
+		await page.waitForFunction(() => document.activeElement.closest('dialog[open]') && !document.activeElement.closest('.ui-card-close'))
+		assert.equal((await focused()).trim(), expected, opener)
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+	}
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a dialog with closeOnBackdrop off is not closed by pressing outside, and is with Escape', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page } = await open(context, '/modal')
+	const dialog = page.getByRole('dialog', { name: 'Cobrar el pedido' })
+
+	await page.getByRole('button', { exact: true, name: 'Cobrar' }).first().click()
+	await dialog.waitFor()
+	await page.mouse.click(5, 5)
+	await page.waitForTimeout(300)
+	assert.ok(await dialog.isVisible())
+
+	await page.keyboard.press('Escape')
+	await noDialogs(page)
+	await context.close()
+})
+
+test('a dialog with closeOnSubmit off stays with what was saved, and closes without asking', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/modal')
+	const dialog = page.getByRole('dialog', { name: 'Nueva clave' })
+	const name = dialog.getByRole('textbox', { name: 'Nombre' })
+
+	await page.getByRole('button', { exact: true, name: 'Nueva clave' }).click()
+	await name.fill('Servidor')
+	await dialog.getByRole('button', { name: 'Crear' }).click()
+	await dialog.getByText('Clave creada').waitFor()
+
+	await page.keyboard.press('Escape')
+	await noDialogs(page)
+	await page.getByRole('button', { exact: true, name: 'Nueva clave' }).click()
+	assert.equal(await name.inputValue(), '', 'it is empty the next time')
+	assert.equal(await dialog.getByText('Clave creada').count(), 0)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a date without its year is shown before it is sent', async () => {
+	const context = await browser.newContext({ locale: 'es-BO', reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page } = await open(context, '/date-input')
+	const input = page.locator('main input.ui-input, main .ui-input-box input').first()
+	await input.evaluate((element) => {
+		const form = document.createElement('form')
+		element.closest('.ui-field').before(form)
+		form.append(element.closest('.ui-field'))
+		form.dataset.sent = '0'
+		form.addEventListener('submit', (event) => {
+			event.preventDefault()
+			form.dataset.sent = String(Number(form.dataset.sent) + 1)
+		})
+	})
+	const sent = () => input.evaluate((element) => Number(element.form.dataset.sent))
+
+	await input.fill('15/01')
+	await input.press('Enter')
+	assert.equal(await input.inputValue(), `15/01/${new Date().getFullYear()}`)
+	assert.equal(await sent(), 0)
+
+	await input.press('Enter')
+	assert.equal(await sent(), 1)
+	await context.close()
+})
+
+test('a page with fill is as tall as what its bar leaves, with a sidebar and on a phone', async () => {
+	for (const viewport of [
+		{ height: 900, width: 1440 },
+		{ height: 800, width: 390 },
+	]) {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/demo/dashboard/whatsapp')
+
+		const { bottom, overflow } = await page.locator('.ui-page[data-fill]').evaluate((element) => ({
+			bottom: element.getBoundingClientRect().bottom,
+			overflow: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+		}))
+
+		assert.equal(Math.round(bottom), viewport.height)
+		assert.equal(overflow, 0)
+		await context.close()
+	}
+})
+
+test('the sheet keeps what the browser gives: hidden in an image, the dots of a text and the state of a mark', async () => {
+	const context = await browser.newContext()
+	const { page } = await open(context, '/prose')
+
+	const styles = await page.evaluate(() => {
+		const frame = document.createElement('div')
+		// As the reset of Tailwind, in its layer.
+		const sheet = document.createElement('style')
+		sheet.textContent = '@layer base { ol, ul { list-style: none } }'
+		document.head.append(sheet)
+		frame.innerHTML = `<video hidden></video><div class="ui-prose"><ul><li>a<ul><li>b</li></ul></li></ul><ol><li>c</li></ol></div>
+			<div class="ui-page-header-title"><h2>Pedido</h2><span class="ui-badge">Nuevo</span></div>`
+		document.body.append(frame)
+		const of = (selector, name) => getComputedStyle(frame.querySelector(selector))[name]
+		return [of('video', 'display'), of('ul', 'listStyleType'), of('ul ul', 'listStyleType'), of('ol', 'listStyleType'), of('h2', 'display'), of('.ui-badge', 'display')]
+	})
+
+	assert.deepEqual(styles, ['none', 'disc', 'circle', 'decimal', 'inline', 'inline-flex'])
+	await context.close()
+})
+
+test('without JavaScript, a form that is wrong goes back to its page with its search', async () => {
+	const context = await browser.newContext({ javaScriptEnabled: false })
+	const page = await context.newPage()
+	await page.goto(`${origin}/form-errors?code=abc`)
+
+	await page.locator('form[action="/api/projects"] button[type="submit"]').first().click()
+	await page.waitForLoadState()
+
+	const { hash, pathname, search } = new URL(page.url())
+	assert.equal(pathname + search, '/form-errors?code=abc')
+	assert.notEqual(hash, '')
+	assert.ok((await page.locator('[aria-invalid="true"]').count()) > 0, 'it says what is wrong')
+	await context.close()
+})

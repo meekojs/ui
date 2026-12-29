@@ -16,6 +16,20 @@
 - **Una fila de `UITable` con un `data-stretched` vuelve a pulsarse entera.** Desde la 5.1.3 solo respondía su texto. Ahora no pide CSS propio: el foco rodea la fila, el puntero la realza, y la casilla, el tirador y lo de `rowStart` y `rowEnd` se siguen pulsando por sí mismos ([#78](https://github.com/meekojs/ui/issues/78)).
 - **`UIItemList` ya no lleva la clase `item-card`,** que no hacía nada y podía chocar con una de tu app.
 - **El anillo de carga se distingue con cualquier color de marca.** El de un botón o un paso relleno iba pegado a él y era de su mismo color, así que parecía un borde deformado: ahora deja un hueco. Un `UISpinner` dentro de un `UIBadge` relleno no se veía, y ahora tiene el color de su texto ([#117](https://github.com/meekojs/ui/issues/117)).
+- **`UIPage` a toda la altura,** con `fill`: ocupa lo que deja la barra, sin márgenes, para una conversación, un mapa o un `UISplitView`. Si tu layout tiene algo más encima, pon la altura en `--page-height` ([#80](https://github.com/meekojs/ui/issues/80)).
+- **`UICard` con el contenido de borde a borde,** con `flush`, para una lista o un `UISplitView`. Sustituye a la clase interna `ui-card-rows` ([#80](https://github.com/meekojs/ui/issues/80)).
+- **`UIModal` y `UIDrawer` pueden no cerrarse al pulsar fuera,** con `closeOnBackdrop` en `false`. La X y Escape siguen valiendo ([#87](https://github.com/meekojs/ui/issues/87)).
+- **`UIModal` y `UIDrawer` con `form` pueden seguir abiertos después de guardar,** con `closeOnSubmit` en `false`, para añadir varios seguidos o enseñar el resultado ([#96](https://github.com/meekojs/ui/issues/96)).
+- **Un diálogo sin `form` ya no empieza en la X.** El foco va a lo que lleve `autofocus`, al primer campo o a la primera acción que se pueda deshacer: con la X, Intro cerraba lo que se acababa de abrir ([#88](https://github.com/meekojs/ui/issues/88)).
+- **Una fecha escrita sin año se ve completa antes de enviarse.** En `UIDateInput`, el primer Intro pone el año y el siguiente envía ([#89](https://github.com/meekojs/ui/issues/89)).
+- **`UIForm` conserva la búsqueda de la dirección sin JavaScript.** Al volver con un error, `/reset-password?codigo=…` perdía su código ([#90](https://github.com/meekojs/ui/issues/90), [#92](https://github.com/meekojs/ui/issues/92)).
+- **`UICheckbox`, `UIInput` y `UITextarea` aceptan un campo opcional,** como `v.optional(v.boolean(), false)`, sin convertir su tipo ([#100](https://github.com/meekojs/ui/issues/100)).
+- **Un enlace a una sección, como `/#precios`, ya no se marca como la página actual** en `UINavbar`, `UINavList` y `UIFooter` ([#99](https://github.com/meekojs/ui/issues/99)).
+- **`hidden` vuelve a ocultar `img`, `picture`, `video`, `canvas` y `svg`** ([#94](https://github.com/meekojs/ui/issues/94)).
+- **`UIProse` enseña sus viñetas y sus números también con Tailwind** ([#91](https://github.com/meekojs/ui/issues/91)).
+- **Una `UIBadge` con `status` conserva su punto en el `mark` de `UIPageHeader`** ([#98](https://github.com/meekojs/ui/issues/98)).
+- **`UITableOfContents` no falla con un ancla mal escrita,** como `#100%` ([#73](https://github.com/meekojs/ui/issues/73)).
+- **`meeko dev` y `meeko build` avisan si una hoja importa Tailwind y nada lo compila.** Desde la 5 tu app registra su plugin, y ahora la guía de migración explica cómo ([#97](https://github.com/meekojs/ui/issues/97)).
 
 ## 5.1.3 — 2026-12-29
 
