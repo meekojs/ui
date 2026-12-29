@@ -18,13 +18,14 @@
 
 	const form = useForm({
 		focusInvalid: true,
-		initial: { budget: null as null | number, name: '', people: 1 as null | number },
+		initial: { budget: null as null | number, discount: null as null | number, name: '', people: 1 as null | number },
 		onSuccess: (_, current) => {
 			add({ status: 'success', title: 'Presupuesto enviado' })
 			current.reset()
 		},
 		schema: labSchema({
 			budget: labNumber((budget) => (budget === null ? 'Escribe un importe.' : budget < 100 && 'El mínimo es 100,00 €.')),
+			discount: labNumber(() => false),
 			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
 			people: labNumber((people) => (people === null || people < 1 || people > 20) && 'De 1 a 20 personas.'),
 		}),
@@ -146,7 +147,6 @@
 	>
 		<div class="lab-form">
 			<UIForm
-				submitLabel="Enviar"
 				title="Pedir presupuesto"
 				bind:form="form"
 				bind:headingLevel="3"
@@ -173,6 +173,28 @@
 					bind:min="100"
 					bind:step="50"
 				/>
+				<UINumberInput
+					label="Descuento pactado"
+					description="Opcional. Escribe 1,2,3: no se envía, porque no se sabe qué número es."
+					unit="%"
+					bind:field="form.field('discount')"
+					bind:min="0"
+				/>
+				<snippet name="footer">
+					<UIButton
+						bind:disabled="form.pending.value"
+						on:click="() => form.reset()"
+					>
+						Vaciar
+					</UIButton>
+					<UIButton
+						type="submit"
+						variant="inverted"
+						bind:loading="form.pending.value"
+					>
+						Enviar
+					</UIButton>
+				</snippet>
 			</UIForm>
 		</div>
 	</UISection>

@@ -1,13 +1,14 @@
 <script lang="ts">
 	import type { FormField } from '@meekojs/meeko/framework'
 
-	import { computed, onMounted } from '@meekojs/meeko'
+	import { computed, effect, onMounted } from '@meekojs/meeko'
 
 	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
 
 	import { useFieldValue } from '../composables/useFieldValue'
 	import { useHold } from '../composables/useHold'
 	import { useKeydown } from '../composables/useKeydown'
+	import { useRefusedText } from '../composables/useRefusedText'
 	import { useUIMessages } from '../composables/useUIMessages'
 	import { useWrittenValue } from '../composables/useWrittenValue'
 	import { MOST_DECIMALS, parseNumber, stepNumber } from '../utils/number'
@@ -56,7 +57,7 @@
 
 	const withUnit = (value: number) => [format(value), unit].filter(Boolean).join(' ')
 
-	const { finish, problem, text } = useWrittenValue(value, {
+	const { finish, forget, problem, refused, text } = useWrittenValue(value, {
 		check: (written) => {
 			if (written === null) return
 			if (min !== undefined && written < min) return fill(messages.numberInput.min, { value: withUnit(min) })
@@ -91,11 +92,28 @@
 
 	const root = useElementRef('root')
 
+	const find = () => {
+		const input = root.value?.find()
+		// Without a page there is no input, and not that class either.
+		return input && input instanceof HTMLInputElement ? input : undefined
+	}
+
+	useRefusedText({ forget, input: find, refused, show: finish })
+
+	// `reset` empties a field that was already empty, so only that it is no longer touched tells it.
+	let wasTouched = false
+
+	effect(() => {
+		const isTouched = Boolean(field?.touched.value)
+		if (wasTouched && !isTouched) forget()
+		wasTouched = isTouched
+	})
+
 	// What is written goes in place of what there was: after `50,00`, a `5` would be `50,005`. A second click is to correct a
 	// digit, except in a zero.
 	onMounted(() => {
-		const input = root.value?.find()
-		if (!(input instanceof HTMLInputElement)) return
+		const input = find()
+		if (!input) return
 		let isEntering = false
 		input.addEventListener('pointerdown', () => (isEntering = input.ownerDocument.activeElement !== input))
 		input.addEventListener('focus', () => {
@@ -128,7 +146,7 @@
 		bind:aria-valuemin="min"
 		bind:aria-valuenow="value.value ?? undefined"
 		bind:aria-valuetext="value.value === null ? undefined : withUnit(value.value)"
-		bind:error="error ?? field?.error.value ?? problem.value"
+		bind:error="error ?? (refused.value && problem.value) ?? field?.error.value ?? problem.value"
 		bind:inputmode="(min ?? 0) < 0 ? 'text' : mostDecimals.value > 0 ? 'decimal' : 'numeric'"
 		bind:label="label"
 		bind:formField="field"

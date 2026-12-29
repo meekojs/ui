@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global document */
+/* global document, location */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -293,6 +293,108 @@ test('a number stays as it was written, and only its decimals round it', async (
 	assert.notEqual(await price.getAttribute('aria-invalid'), 'true')
 
 	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a number that is not understood is not sent, and is not there the next time', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/number-input')
+	const field = (name) => page.getByRole('spinbutton', { exact: true, name })
+	const isCustomError = (input) => input.validity.customError
+	const send = page.getByRole('button', { name: 'Enviar' })
+	const sent = page.getByText('Presupuesto enviado')
+
+	// Without `useForm` it is the browser that stops the form.
+	await field('Vacío').fill('1,2,3')
+	assert.equal(await field('Vacío').evaluate(isCustomError), true)
+	await field('Vacío').fill('1,2')
+	assert.equal(await field('Vacío').evaluate(isCustomError), false)
+
+	await page.getByRole('textbox', { name: 'Proyecto' }).fill('Tienda')
+	await field('Importe').fill('500')
+	const discount = field('Descuento pactado')
+	await discount.fill('1,2,3')
+	await discount.blur()
+	await send.click()
+	assert.equal(await send.isEnabled(), true, 'it does not go out')
+	assert.equal(await discount.evaluate((input) => input === document.activeElement), true, 'the focus goes to it')
+	assert.equal(await discount.getAttribute('aria-invalid'), 'true')
+	// The same with Enter, which sends it without leaving the field.
+	await page.keyboard.press('Enter')
+	await page.waitForTimeout(100)
+	assert.equal(await discount.isEditable(), true)
+	assert.equal(await sent.count(), 0)
+
+	await discount.fill('12')
+	await send.click()
+	await sent.first().waitFor()
+	assert.equal(await discount.inputValue(), '', 'it is empty again')
+
+	// `reset` leaves the same `null` that it already had.
+	await discount.fill('1,2,3')
+	await discount.blur()
+	await field('Importe').fill('500')
+	await page.getByRole('textbox', { name: 'Proyecto' }).fill('Tienda')
+	await page.getByRole('button', { name: 'Vaciar' }).click()
+	await page.waitForFunction((input) => input.value === '', await discount.elementHandle())
+	assert.notEqual(await discount.getAttribute('aria-invalid'), 'true')
+
+	const opener = page.getByRole('button', { name: 'En un modal' })
+	await opener.click()
+	await field('Gasto mensual').fill('1,2,3')
+	await page.keyboard.press('Escape')
+	await noDialogs(page)
+	await opener.click()
+	await page.waitForFunction((input) => input.value === '', await field('Gasto mensual').elementHandle())
+	assert.notEqual(await field('Gasto mensual').getAttribute('aria-invalid'), 'true')
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a number that is not understood does not stop the form once it is out of sight', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/demo/dashboard/pos')
+	await page.getByRole('list', { name: 'Productos' }).getByRole('button').first().click()
+	await page
+		.getByRole('button', { name: /^Cobrar/ })
+		.first()
+		.click()
+	const dialog = page.getByRole('dialog', { name: /^Cobrar/ })
+	await dialog.getByRole('spinbutton', { name: 'Recibido' }).fill('1,2,3')
+
+	await dialog.getByText('Tarjeta', { exact: true }).click()
+	await dialog.getByRole('button', { name: /^Cobrar/ }).click()
+
+	await page.getByRole('dialog', { name: 'Venta cobrada' }).waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a dialog that is saving lets the app leave, and asks who closes the tab', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page } = await open(context, '/modal')
+	const asked = []
+	page.on('dialog', (dialog) => {
+		asked.push(dialog.type())
+		void dialog.dismiss()
+	})
+	const publish = async () => {
+		await page.getByRole('button', { exact: true, name: 'Publicar' }).first().click()
+		await page.getByRole('dialog', { name: 'Publicar los cambios' }).getByRole('button', { name: 'Publicar' }).click()
+	}
+
+	await publish()
+	await page.close({ runBeforeUnload: true })
+	await page.waitForTimeout(500)
+	assert.deepEqual(asked, ['beforeunload'], 'closing the tab would cut it off')
+
+	await noDialogs(page)
+	await publish()
+	await page.evaluate(() => location.assign('/button'))
+	await page.waitForURL('**/button')
+	assert.deepEqual(asked, ['beforeunload'], 'it is the app that leaves')
+
 	await context.close()
 })
 
