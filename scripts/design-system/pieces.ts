@@ -121,6 +121,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Vacía, usa el snippet `empty` con un UIEmpty que diga qué hacer. No es lo mismo no tener nada que no encontrar nada.',
 			'`loading` reserva el sitio de las filas (`loadingRows`), así que nada salta al llegar.',
 			'Si el servidor ordena o pagina, pon `manual` y `total`.',
+			'En un teléfono se quedan a la vista el nombre de la fila (la primera columna o la que lleve `isRowHeader`) y lo de `rowEnd`. No la conviertas en tarjetas ni quites columnas.',
 		],
 		example: `<UITable
 	label="Proyectos"

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { labList, labNumber, labNumbers, labRange, labRows } from '../playground/shared/utils/labSchema.ts'
-import { choicesOf, emptyValueOf, setItems, splitChosen, textOfValue, toggleItem, valueOfText } from '../src/app/utils/choices.ts'
+import { choicesOf, emptyValueOf, itemsBetween, setItems, splitChosen, textOfValue, toggleItem, valueOfText } from '../src/app/utils/choices.ts'
 
 test('reads what was chosen as a list', () => {
 	const cases = [
@@ -32,6 +32,14 @@ test('puts first what was already chosen, in the order of the list', () => {
 			['a', 'c'],
 		],
 	)
+})
+
+test('gives those between two of them, in any direction, and only the last one if the other is gone', () => {
+	const items = ['a', 'b', 'c', 'd']
+
+	const results = [itemsBetween(items, 'b', 'd'), itemsBetween(items, 'c', 'a'), itemsBetween(items, 'b', 'b'), itemsBetween(items, 'gone', 'c')]
+
+	assert.deepEqual(results, [['b', 'c', 'd'], ['a', 'b', 'c'], ['b'], ['c']])
 })
 
 test('adds an item or takes it away, without changing the list', () => {

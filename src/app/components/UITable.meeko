@@ -10,8 +10,9 @@
 
 	import { useReorder } from '../composables/useReorder'
 	import { useRowFocus } from '../composables/useRowFocus'
+	import { useTableFit } from '../composables/useTableFit'
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { setItems, toggleItem } from '../utils/choices'
+	import { itemsBetween, setItems } from '../utils/choices'
 	import { clampPage, countPages, toPageSize } from '../utils/pages'
 	import { sortRows } from '../utils/sortRows'
 	import { withViewTransition } from '../utils/withViewTransition'
@@ -80,7 +81,7 @@
 			rowKey: Extract<keyof T, string>
 			/** What each row is of. */
 			rows: readonly T[]
-			/** With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`. */
+			/** With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`. With Shift, all of them from the last one that was pressed. */
 			selectable?: ((row: T) => boolean) | boolean
 			/** How many rows there are in all, with those that are not here: those of other pages, with `manual`, or those still to be asked for. */
 			total?: number
@@ -156,6 +157,24 @@
 
 	const isAllSelected = computed(() => selectableKeys.value.length > 0 && selectedHere.value.length === selectableKeys.value.length)
 
+	/** The last one that was pressed, from which Shift chooses. */
+	let pressed: string | undefined
+
+	let isWithShift = false
+
+	/** The click comes before the change of the checkbox, which does not say which keys were down. */
+	const readShift = (event: MouseEvent) => (isWithShift = event.shiftKey)
+
+	/** Shift would also select the text up to there. */
+	const keepText = (event: MouseEvent) => event.shiftKey && event.preventDefault()
+
+	/** As the one that is pressed, all of those between it and the last one. */
+	const choose = (key: string, isChosen: boolean) => {
+		const keys = isWithShift && pressed !== undefined ? itemsBetween(selectableKeys.value, pressed, key) : [key]
+		selected.value = setItems(selected.value, keys, isChosen)
+		pressed = key
+	}
+
 	/** What a screen reader says of the checkbox of a row: which one it is. */
 	const rowName = (row: T) => {
 		const column = columns.find(({ key }) => key === headerKey.value)
@@ -182,6 +201,25 @@
 	})
 
 	const scrollerId = useId()
+
+	const fit = useTableFit(() => document.getElementById(scrollerId))
+
+	const pinned = computed(() => {
+		const { end, start } = fit.value.pinned
+		return { end: end && snippets.rowEnd !== undefined, start }
+	})
+
+	/** Where nothing stays, the edge fades to say that there is more. */
+	const fade = computed(() => {
+		if (fit.value.fits) return undefined
+		const { end, start } = pinned.value
+		return start ? (end ? undefined : 'end') : end ? 'start' : 'both'
+	})
+
+	const fitStyle = computed(() => {
+		const { sizes } = fit.value
+		return sizes && { '--_end-size': `${sizes.end}px`, '--_reach': `${sizes.reach}px`, '--_start-size': `${sizes.start}px`, '--fade-skip': `${sizes.bar}px` }
+	})
 
 	/** Its rows go to their new place. Not when some are out of sight: on their way they would be seen out of the table. */
 	const moveRows = (update: () => void) => {
@@ -289,14 +327,19 @@
 			<render snippet="snippets.actions" />
 		</snippet>
 		<snippet name="default">
-			<!-- What does not fit scrolls here, and it takes the focus to do it with the keyboard. -->
+			<!-- What does not fit scrolls here, and it takes the focus to do it with the keyboard. With nothing to
+			scroll, it only takes it while its rows load, which cannot have it. -->
 			<div
 				class="ui-table-scroll"
 				data-scroll
 				role="region"
-				tabindex="0"
 				bind:id="scrollerId"
 				bind:aria-label="name.value"
+				bind:data-fade="fade.value"
+				bind:data-fits="fit.value.fits"
+				bind:data-pinned="[pinned.value.start && 'start', pinned.value.end && 'end'].filter(Boolean).join(' ')"
+				bind:style="fitStyle.value"
+				bind:tabindex="fit.value.isScrollable ? 0 : -1"
 			>
 				<table
 					class="ui-table"
@@ -334,6 +377,7 @@
 								scope="col"
 								bind:aria-sort="column.sortable ? ({ asc: 'ascending', desc: 'descending', none: 'none' } as const)[directionOf(column) ?? 'none'] : undefined"
 								bind:data-numeric="column.numeric ? '' : undefined"
+								bind:data-row-header="column.key === headerKey.value ? '' : undefined"
 								bind:style="column.width ? { '--table-column': column.width } : undefined"
 							>
 								<UIButton
@@ -354,6 +398,7 @@
 							<th
 								if="snippets.rowEnd"
 								class="ui-table-side"
+								data-row-end
 								scope="col"
 							>
 								<span class="ui-visually-hidden">{messages.table.actions}</span>
@@ -378,10 +423,15 @@
 								each:as="column"
 								each:key="column.key"
 								bind:data-numeric="column.numeric ? '' : undefined"
+								bind:data-row-header="column.key === headerKey.value ? '' : undefined"
 							>
 								<UISkeleton bind:width="WAITING_WIDTHS[place % WAITING_WIDTHS.length]!" />
 							</td>
-							<td if="snippets.rowEnd" />
+							<td
+								if="snippets.rowEnd"
+								class="ui-table-side"
+								data-row-end
+							/>
 						</tr>
 					</tbody>
 					<tbody
@@ -414,13 +464,15 @@
 							<td
 								if="selectable"
 								class="ui-table-side"
+								on:click="readShift"
+								on:mousedown="keepText"
 							>
 								<UICheckbox
 									hideLabel
 									bind:disabled="!canSelect(row)"
 									bind:label="fill(messages.table.choose, { name: rowName(row) })"
 									bind:modelValue="selected.value.includes(keyOf(row))"
-									on:update:modelValue="() => (selected.value = toggleItem(selected.value, keyOf(row)))"
+									on:update:modelValue="(isChosen) => choose(keyOf(row), isChosen)"
 								/>
 							</td>
 							<td
@@ -450,6 +502,7 @@
 							<td
 								if="snippets.rowEnd"
 								class="ui-table-side"
+								data-row-end
 							>
 								<render
 									snippet="snippets.rowEnd"

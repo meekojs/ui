@@ -1853,7 +1853,7 @@
 				{"name":"reorderable","type":"boolean","description":"The rows can be dragged, or moved with a menu and with the arrows. It emits `reorder` with all of them: whoever gives them keeps the new order. Not while a column sorts them, nor with `manual` and pages: the others are not here.","default":"false","since":"5.0.0"},
 				{"name":"rowKey","type":"Extract<keyof T, string>","description":"The property that tells a row from the others.","required":true},
 				{"name":"rows","type":"readonly T[]","description":"What each row is of.","required":true},
-				{"name":"selectable","type":"((row: T) => boolean) | boolean","description":"With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`.","default":"false","since":"5.0.0"},
+				{"name":"selectable","type":"((row: T) => boolean) | boolean","description":"With a checkbox in each row, or only in those that the function says. Which ones are chosen is in `selected`. With Shift, all of them from the last one that was pressed.","default":"false","since":"5.0.0"},
 				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
 				{"name":"titleId","type":"string","description":"The `id` of its title, to name something else with it.","since":"5.0.0"},
 				{"name":"total","type":"number","description":"How many rows there are in all, with those that are not here: those of other pages, with `manual`, or those still to be asked for.","since":"5.0.0"},
