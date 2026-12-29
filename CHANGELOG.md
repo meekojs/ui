@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **`UITabs` y `UINavTabs` con una línea abajo,** con `border="bottom"`, para las partes principales de una página. La línea va recta bajo el texto de la elegida y se desliza a la siguiente, y el primer texto empieza donde el contenido. Las que no caben se desplazan en lugar de bajar, y la elegida queda siempre a la vista. Sin `border` siguen igual ([meekojs/meeko#1188](https://github.com/meekojs/meeko/issues/1188)).
+- **`UINavTabs` atenúa las pestañas que no son la elegida,** como `UITabs`. Antes solo el fondo decía cuál era ([meekojs/meeko#1209](https://github.com/meekojs/meeko/issues/1209)).
 - **La barra lateral con solo sus iconos ya no enseña la barra de desplazamiento en Firefox,** que les quitaba sitio.
 - **`UIMessage` con todo en la burbuja,** con `compact`, como en una app de mensajería: la hora sigue al texto si cabe en su línea, los archivos van dentro y las acciones, al lado. Sin `compact` sigue igual ([meekojs/meeko#1199](https://github.com/meekojs/meeko/issues/1199)).
 - **`UIMessage` cita, reacciona y dice que se corrigió,** con el snippet `quote`, `reactions` y `edited`. El color y la forma de la burbuja se cambian con `--message-background`, `--message-border` y `--message-radius`.
