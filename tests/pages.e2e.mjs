@@ -745,13 +745,40 @@ test('the other theme opens over all the page, also over what the app captures a
 	})
 	const names = await moving.jsonValue()
 
-	assert.ok(names.includes('::view-transition-new(root) ui-theme-open'), names.join(', '))
+	assert.ok(names.includes('::view-transition ui-theme-open'), names.join(', '))
 	assert.deepEqual(
-		names.filter((name) => !name.includes('(root)')),
+		names.filter((name) => name.includes('(') && !name.includes('(root)')),
 		[],
 	)
 	assert.deepEqual(problems, [])
 	await context.close()
+})
+
+// Playwright does not see a view transition in what it captures of Firefox.
+test('the circle of the other theme is seen over a color that is the same in both', { skip: engine === 'firefox' }, async () => {
+	for (const colorScheme of ['light', 'dark']) {
+		for (const color of ['#ffffff', '#f4cdd6', '#000000']) {
+			const context = await browser.newContext({ colorScheme, viewport: { height: 900, width: 1440 } })
+			const { page } = await open(context, '/theme')
+			// Over all the page, and the change stopped halfway.
+			await page.addStyleTag({
+				content: `
+					body::after { position: fixed; inset: 0; z-index: 9999; background: ${color}; content: ''; }
+					::view-transition, ::view-transition-group(*), ::view-transition-new(*) { animation-play-state: paused !important; animation-delay: -130ms !important; }
+				`,
+			})
+			// Without the bar at the side, which is of the browser and does change.
+			const clip = { height: 800, width: 1200, x: 0, y: 0 }
+			const before = await page.screenshot({ clip })
+
+			await page.locator('#boton-de-tema').getByRole('button').dispatchEvent('click')
+			await page.waitForFunction(() => document.getAnimations().some(({ animationName }) => animationName === 'ui-theme-open'))
+			const halfway = await page.screenshot({ clip })
+
+			assert.ok(!before.equals(halfway), `from ${colorScheme}, over ${color}`)
+			await context.close()
+		}
+	}
 })
 
 test('a row of a table with something stretched is pressed whole, and what is pressed by itself is over it', async () => {
