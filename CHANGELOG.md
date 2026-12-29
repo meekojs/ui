@@ -1,6 +1,6 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.4.0 — 2026-12-29
 
 - **`UISurface`:** una parte de la página, o toda, con su color de fondo, como el de un producto o una colección. Con un solo `color` tiene un tono claro en el tema claro y uno oscuro en el oscuro, y los textos, las cards y los avisos de dentro se ajustan para leerse. Así el cambio de tema se ve también ahí ([#144](https://github.com/meekojs/ui/issues/144)).
 - **Pulsar un botón desde un campo que queda mal ya no pierde el clic.** El error salía al pulsar, el formulario crecía y el botón se iba de debajo del puntero. Ahora sale al soltar, antes de que el botón haga lo suyo; con el teclado, al momento como antes. El evento `leave` de `UIInput` espera igual: llega antes del `click`, pero después del `mousedown` ([#82](https://github.com/meekojs/ui/issues/82)).
