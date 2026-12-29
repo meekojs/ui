@@ -11,6 +11,7 @@
 	import { useTouchLock } from '../../composables/useTouchLock'
 	import { useUIMessages } from '../../composables/useUIMessages'
 	import { useUnloadGuard } from '../../composables/useUnloadGuard'
+	import { opensKeyboard } from '../../utils/opensKeyboard'
 	import { withViewTransition } from '../../utils/withViewTransition'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UICard from '../UICard.meeko'
@@ -208,7 +209,11 @@
 		const card = dialog.value?.querySelector('.ui-card')
 		// Another dialog inside, or what opens from a button, is there and not in sight.
 		const list = (selector: string) => [...(card?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((element) => element.checkVisibility())
-		const fields = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		// Under a finger, and without a form, the keyboard would cover what has to be read first. A button of a field goes with
+		// it: pressing it would clear or change what nobody has seen.
+		const isSkipped = !form && matchMedia('(pointer: coarse)').matches
+		const isLeft = (element: HTMLElement) => !(isSkipped && (opensKeyboard(element) || element.closest('.ui-input-action')))
+		const fields = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled').filter(isLeft)
 		// Under what has to be read first, it would be out of sight.
 		const isInSight = (element: HTMLElement) => {
 			const body = element.closest('.ui-card-body')
@@ -218,7 +223,7 @@
 			list('[autofocus]')[0] ??
 			chosenOf(fields) ??
 			// Not one that cannot be undone: Enter would do it right after it opens.
-			list(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])').find(isInSight) ??
+			list(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])').filter(isLeft).find(isInSight) ??
 			list('.ui-card-close')[0]
 		// It is still coming in, maybe from out of the screen: the page does not have to go after it.
 		target?.focus({ preventScroll: true })

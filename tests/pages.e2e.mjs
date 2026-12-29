@@ -1113,6 +1113,60 @@ describe('on a phone that is touched', () => {
 		await page.waitForTimeout(100)
 	}
 
+	/** What has the focus, by its id, its label or its text. */
+	const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim())
+
+	test('a dialog without a form does not open the keyboard by itself, and one with a form does', async () => {
+		const { page, problems } = await open(context, '/modal')
+
+		await openDialog(page, 'payment')
+		assert.equal(await focused(page), 'Cobrar')
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+
+		await openDialog(page, 'key')
+		assert.ok(await page.evaluate(() => document.activeElement.matches('#key input')), 'the field of the form has the focus')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('a dialog that loads first does not open the keyboard when its content arrives', async () => {
+		const { page, problems } = await open(context, '/modal')
+
+		await page.locator('[commandfor="reply"][command="show-modal"]').tap()
+		await page.locator('#reply textarea').waitFor()
+		await page.waitForTimeout(100)
+
+		assert.equal(await focused(page), 'Enviar')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	// What goes in the body of a dialog without `form` and without footer, and what has the focus after opening it.
+	const focusCases = [
+		['the next control that is not written in', '<input><textarea></textarea><input type="checkbox" id="target">', 'target'],
+		['a field that is only read', '<input><input readonly id="target">', 'target'],
+		['not a button of the field that was skipped', '<input><span class="ui-input-action"><button>Borrar</button></span>', 'Cerrar'],
+		['what closes it, if there is nothing else', '<input><div contenteditable>Texto</div>', 'Cerrar'],
+		['the field with autofocus, which the app chose', '<input><input autofocus id="target">', 'target'],
+	]
+
+	for (const [what, html, expected] of focusCases) {
+		test(`a dialog without a form gives the focus under a finger to ${what}`, async () => {
+			const { page, problems } = await open(context, '/modal')
+			await page.locator('#payment .ui-card').evaluate((card, content) => {
+				card.querySelector('.ui-card-footer').remove()
+				card.querySelector('.ui-card-body').innerHTML = content
+			}, html)
+
+			await openDialog(page, 'payment')
+
+			assert.equal(await focused(page), expected)
+			assert.deepEqual(problems, [])
+			await page.close()
+		})
+	}
+
 	/** A field after more than fits, to see that the body goes to it. */
 	const LONG = '<input><div style="flex: none; height: 40rem"></div><input id="target">'
 

@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **`UIModal` y `UIDrawer` ya no quedan bajo el teclado de un teléfono.** Con él a la vista ocupan solo lo que se ve: el título y el pie se quedan, se desplaza el cuerpo y el campo en el que se escribe sigue a la vista. Con muy poco alto, como en un teléfono tumbado, se desplaza la tarjeta entera ([#140](https://github.com/meekojs/ui/issues/140)).
+- **Un diálogo sin `form` ya no abre solo el teclado en una pantalla táctil.** El foco salta los campos en los que se escribe y sus botones, y va al siguiente control o a la equis. Con `form` o con `autofocus` no cambia nada ([#122](https://github.com/meekojs/ui/issues/122)).
 - **El círculo con el que `UITheme` cambia de tema se ve también con un fondo propio.** Si el fondo, el contenido o la página tenían su propio `view-transition-name`, se pintaban encima y lo tapaban. Una animación tuya sobre `::view-transition-new(root)` se suma ahora al círculo: si es para el cambio de página, ponla dentro de `html:active-view-transition-type(meeko-route)` ([#133](https://github.com/meekojs/ui/issues/133)).
 - **El círculo de `UITheme` tiene un borde,** que se ve también sobre un fondo igual en los dos temas, como el de una ficha con el color de su producto. En una página que cambia de color, el efecto es el de siempre ([#135](https://github.com/meekojs/ui/issues/135)).
 - **Las filas de una tabla que se ordena llegan a su sitio con la curva de las demás piezas.** Su regla nombraba otra clase y usaban la del navegador.
