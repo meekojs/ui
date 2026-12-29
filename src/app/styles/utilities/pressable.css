@@ -25,7 +25,8 @@
 		text-align: inherit;
 		text-decoration: none;
 
-		&::after {
+		/* In one that cannot be pressed, it would cover all that is around. */
+		[data-pressable] &::after {
 			position: absolute;
 			inset: 0;
 			content: '';
