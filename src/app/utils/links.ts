@@ -1,10 +1,21 @@
 import type { UILinkItem } from '../types/ui'
 const pathOf = (address: string) => address.split(/[?#]/)[0]!.replace(/(?<=.)\/$/, '')
 
+/** The `id` that an address goes to. One that is badly written is taken as it is: a visitor can come with any. */
+export const anchorOf = (address: string) => {
+	const anchor = /#(.*)/.exec(address)?.[1] ?? ''
+	try {
+		return decodeURIComponent(anchor)
+	} catch {
+		return anchor
+	}
+}
+
 const searchOf = (address: string) => new URLSearchParams(/\?([^#]*)/.exec(address)?.[1])
 
-/** As `isActive` of `useRoute`, for an address: it is this page, one that this page is under, or neither. With a search, such as a filter, it is only the page that has it. */
+/** As `isActive` of `useRoute`, for an address: it is this page, one that this page is under, or neither. With a search, such as a filter, it is only the page that has it. With an anchor it is a part of a page, and nobody knows if it is the one in sight. */
 export const markOfAddress = (address: string, url: string) => {
+	if (anchorOf(address)) return
 	const [target, here] = [pathOf(address), pathOf(url)]
 	const current = searchOf(url)
 	if (target === here) return [...searchOf(address)].every(([name, value]) => current.getAll(name).includes(value)) ? 'page' : undefined
