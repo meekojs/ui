@@ -157,6 +157,20 @@ const parseRange = (first: string, second: string, today: string, locale: string
 	return [start, end < start && !hasYear(second, locale) ? parseDay(second, addMonths(start, 12), locale) : end]
 }
 
+/** Both ends of a range, or a day and its hour. */
+const splitDate = (written: string, mode: DateMode) => {
+	const [, first = '', second = ''] = (mode === 'range' ? /^(.+?)\s*(?:–|\s(?:-|al?|to)\s)\s*(.+)$/ : /^(\d+\s\d+\s\d+|\S+)[\sT]+(.+)$/).exec(written) ?? []
+	return [first, second] as const
+}
+
+/** It is a date, and nobody wrote its year: it took that of today. */
+export const isYearGuessed = (text: string, mode: DateMode = 'date', locale: string = DEFAULT_LOCALE) => {
+	const written = text.trim()
+	const [first, second] = splitDate(written, mode)
+	const days = { date: [written], datetime: [first], range: [first, second] }[mode]
+	return isDateValue(parseDate(written, mode, undefined, locale), mode) && !isDateValue(written, mode) && !days.some((day) => isDay(day) || hasYear(day, locale))
+}
+
 /**
  * The value of what was written: `27/12/2026`, `27-12-26` or `27/12`, which is of this year. What is not a date stays as it
  * was written, for a schema to refuse it: empty, it would be lost without a word. The server needs it too, for a form
@@ -165,7 +179,7 @@ const parseRange = (first: string, second: string, today: string, locale: string
 export const parseDate = (text: string, mode: DateMode = 'date', today = getToday(), locale: string = DEFAULT_LOCALE) => {
 	const written = text.trim()
 	if (mode === 'date' || isDateValue(written, mode)) return parseDay(written, today, locale)
-	const [, first = '', second = ''] = (mode === 'range' ? /^(.+?)\s*(?:–|\s(?:-|al?|to)\s)\s*(.+)$/ : /^(\d+\s\d+\s\d+|\S+)[\sT]+(.+)$/).exec(written) ?? []
+	const [first, second] = splitDate(written, mode)
 	const value = mode === 'range' ? parseRange(first, second, today, locale).sort().join('/') : `${parseDay(first, today, locale)}T${parseTime(second)}`
 	return isDateValue(value, mode) ? value : written
 }

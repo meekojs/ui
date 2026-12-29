@@ -49,6 +49,9 @@
 
 	const route = useRoute()
 
+	/** With its search, or a page that needs it, such as one with a code, would not be the same. */
+	const returnTo = computed(() => `${route.url.value.split('#')[0]}#${formId.value}`)
+
 	const snippets = defineSnippets<{ actions?: []; default?: []; footer?: []; header?: [] }>()
 </script>
 
@@ -93,7 +96,7 @@
 				if="form.formAttrs.value.action"
 				name="return"
 				type="hidden"
-				bind:value="`${route.path.value}#${formId.value}`"
+				bind:value="returnTo.value"
 			/>
 			<!-- What is wrong with the form as a whole. Next to the button, so it is in sight even if the fields scroll. -->
 			<p

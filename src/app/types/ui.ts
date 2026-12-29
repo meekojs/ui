@@ -1,6 +1,6 @@
 import type { IconName } from '@meekojs/icon'
 import type { ReadonlySignal } from '@meekojs/meeko'
-import type { Form, StaticRouteId } from '@meekojs/meeko/framework'
+import type { Form, FormField, StaticRouteId } from '@meekojs/meeko/framework'
 
 /** A button, for who only knows what it says and what it does. */
 export interface UIAction {
@@ -66,6 +66,8 @@ export interface UIDateShortcut {
 
 /** What a dialog needs of a form of `useForm`: it fills it in before it opens, asks before losing what was written, and empties it once it is gone. */
 export interface UIDialogForm<T> extends Pick<Form<unknown, unknown>, 'dirty' | 'submitted'>, UIFormState {
+	/** What it has now is what is saved. */
+	commit?: () => void
 	load: (values: T & {}) => void
 	reset: () => void
 }
@@ -76,6 +78,9 @@ export interface UIFormErrorsState extends Pick<Form<unknown, unknown>, 'pending
 	/** As a method, or TypeScript would not take one that only knows the names of its own fields. */
 	field(path: string): { id: string }
 }
+
+/** A field of `useForm`, also one that can be missing, as with `v.optional(v.boolean(), false)`: it is shown empty. */
+export type UIFormField<T> = FormField<T | undefined> | FormField<T>
 
 /** What `UIForm` needs of a form of `useForm`, whatever its fields are. */
 export type UIFormState = Pick<Form<unknown, unknown>, 'csrfToken' | 'error' | 'formAttrs' | 'pending' | 'submit'>

@@ -1,5 +1,6 @@
 <script server lang="ts">
-	export const route = definePage({ render: 'prerender' })
+	// Written on each visit: without JavaScript, the page with the errors keeps its search.
+	export const route = definePage({})
 
 	export const head = { title: 'UIFormErrors' }
 </script>

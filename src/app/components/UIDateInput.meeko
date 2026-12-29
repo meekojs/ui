@@ -9,7 +9,7 @@
 
 	import { useFieldValue } from '../composables/useFieldValue'
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { addDays, clipRange, dateOrderOf, daysOf, formatDate, getToday, isDateValue, maskDate, parseDate } from '../utils/date'
+	import { addDays, clipRange, dateOrderOf, daysOf, formatDate, getToday, isDateValue, isYearGuessed, maskDate, parseDate } from '../utils/date'
 	import { showTime } from '../utils/showTime'
 	import { listTimes } from '../utils/time'
 	import * as Icon from './internal/Icon.meeko'
@@ -32,7 +32,7 @@
 		step = 30,
 		...rest
 	} = defineProps<
-		Omit<UIPickerInputProps, 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
+		Omit<UIPickerInputProps, 'isGuessed' | 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
 			/** The days that cannot be chosen, besides those out of `min` and `max`. */
 			isUnavailable?: (day: string) => boolean
 			/** `2026-12-31`: the last day. */
@@ -138,6 +138,7 @@
 		bind:openLabel="messages.dateInput.open"
 		bind:check="check"
 		bind:format="(date) => formatDate(date, mode, locale)"
+		bind:isGuessed="(text) => isYearGuessed(text, mode, locale)"
 		bind:label="label"
 		bind:mask="(text) => maskDate(text, mode, locale)"
 		bind:panelLabel="fill(messages.dateInput.choose, { label })"
