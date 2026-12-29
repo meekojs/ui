@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { FormField } from '@meekojs/meeko/framework'
 
-	import { computed, effect, onMounted } from '@meekojs/meeko'
+	import { computed, effect, onMounted, untrack } from '@meekojs/meeko'
 
 	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
 
@@ -105,7 +105,7 @@
 
 	effect(() => {
 		const isTouched = Boolean(field?.touched.value)
-		if (wasTouched && !isTouched) forget()
+		if (wasTouched && !isTouched) untrack(forget)
 		wasTouched = isTouched
 	})
 
