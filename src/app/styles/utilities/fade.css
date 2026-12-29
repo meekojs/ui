@@ -1,0 +1,58 @@
+/*
+ * A row or a table that scrolls sideways fades where there is more, in both ends or only in the one that `data-fade` says.
+ * `--fade-skip` is what a scrollbar takes at its end, which does not fade.
+ */
+
+/* How much of each end fades. Typed, so that the scroll can change them little by little. */
+@property --_fade-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --_fade-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0;
+}
+
+@layer ui.utilities {
+	:is([data-fade], .ui-tabs-list[data-marker='line']) {
+		--_mask: linear-gradient(to right, transparent, #000 var(--_fade-start), #000 calc(100% - var(--_fade-end)), transparent);
+
+		@supports (animation-timeline: scroll(self inline)) {
+			mask:
+				var(--_mask) left / calc(100% - var(--fade-skip, 0px)) 100% no-repeat,
+				linear-gradient(#000 0 0) right / var(--fade-skip, 0px) 100% no-repeat;
+			animation: ui-fade linear both;
+			animation-timeline: scroll(self inline);
+		}
+	}
+
+	[data-fade='start'] {
+		--_mask: linear-gradient(to right, transparent, #000 var(--_fade-start));
+	}
+
+	[data-fade='end'] {
+		--_mask: linear-gradient(to left, transparent, #000 var(--_fade-end));
+	}
+
+	/* Without anything to scroll it does not run, and nothing fades. */
+	@keyframes ui-fade {
+		from {
+			--_fade-start: 0px;
+			--_fade-end: 2rem;
+		}
+
+		15%,
+		85% {
+			--_fade-start: 2rem;
+			--_fade-end: 2rem;
+		}
+
+		to {
+			--_fade-start: 2rem;
+			--_fade-end: 0px;
+		}
+	}
+}

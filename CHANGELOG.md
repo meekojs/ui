@@ -4,6 +4,10 @@
 
 - **`UIModal` y `UIDrawer` ya no quedan bajo el teclado de un teléfono.** Con él a la vista ocupan solo lo que se ve: el título y el pie se quedan, se desplaza el cuerpo y el campo en el que se escribe sigue a la vista. Con muy poco alto, como en un teléfono tumbado, se desplaza la tarjeta entera ([#140](https://github.com/meekojs/ui/issues/140)).
 - **Un diálogo sin `form` ya no abre solo el teclado en una pantalla táctil.** El foco salta los campos en los que se escribe y va al siguiente que se elige sin teclado o, si no hay, a la equis: nunca a un botón que enviaría el campo vacío. Con `form` o con `autofocus` no cambia nada ([#122](https://github.com/meekojs/ui/issues/122)).
+- **Una `UITable` más ancha que la pantalla se lee mejor, sobre todo en un teléfono.** Al desplazarla de lado se quedan a la vista el nombre de la fila (la primera columna o la que lleve `isRowHeader`) y lo de `rowEnd`, y las demás se difuminan por donde siguen. Si no dejarían sitio para leer las otras columnas, se desplazan como antes. No hay que pedirlo ([#123](https://github.com/meekojs/ui/issues/123), [#152](https://github.com/meekojs/ui/issues/152)).
+- **Mayús elige varias filas de `UITable`,** con el ratón o con la barra espaciadora: de la última que se pulsó a esta. También las quita ([#152](https://github.com/meekojs/ui/issues/152)).
+- **La cabecera de `UITable` se queda arriba al bajar por la página,** bajo la barra de `UINavbar`. Solo si la tabla cabe a lo ancho: una que se desplaza de lado no puede a la vez pegarse a la página ([#152](https://github.com/meekojs/ui/issues/152)).
+- **`UITable` con menos ruido.** Con ratón, el icono de ordenar sale en la columna que ordena y en la que se señala o tiene el foco; en una pantalla táctil sigue en todas. Y el tabulador ya no se para en una tabla que no tiene nada que desplazar ([#152](https://github.com/meekojs/ui/issues/152)).
 
 ## 5.4.0 — 2026-12-29
 
