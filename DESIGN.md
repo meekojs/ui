@@ -55,7 +55,7 @@ El anillo de carga lleva la marca. Alrededor de lo que está relleno de ella dej
 
 - Los estados cambian de color en 120 ms. Al pulsar, de golpe: un toque rápido acabaría antes de verse.
 - Lo que se abre entra con opacidad y un desplazamiento pequeño, y sale más deprisa.
-- Al cambiar de tema, el nuevo se abre en círculo desde su botón. La página entera es una sola imagen: mientras dura, ningún `view-transition-name` de la app cuenta.
+- Al cambiar de tema, el nuevo se abre en círculo desde su botón, con un borde que sólo se nota donde el fondo no cambia. La página entera es una sola imagen: mientras dura, ningún `view-transition-name` de la app cuenta.
 - Con `prefers-reduced-motion: reduce` no se desplaza nada.
 
 ## Hojas y clases

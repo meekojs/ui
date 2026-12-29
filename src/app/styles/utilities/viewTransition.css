@@ -21,14 +21,31 @@
 			transition: none;
 		}
 
+		/* The circle and its edge read the same radius, so they never come apart. */
+		&::view-transition {
+			animation: ui-theme-open 450ms cubic-bezier(0.4, 0, 0.2, 1) both;
+		}
+
+		/*
+		 * The edge of the circle, for a page with a color that is the same in both themes: there it would open unseen. A line
+		 * with the background of the new theme and a halo with its text, so one of them stands out over any color. Over a page
+		 * that does change they are the color of each side, and are not noticed. Between both images: the old one goes behind.
+		 */
+		&::view-transition-image-pair(root) {
+			background: radial-gradient(circle at var(--theme-x, 50%) var(--theme-y, 50%), var(--color-bg-level-0) calc(var(--_theme-radius) + 2px), color-mix(in srgb, var(--color-text) 35%, transparent) calc(var(--_theme-radius) + 3px), transparent calc(var(--_theme-radius) + 32px));
+			isolation: auto;
+		}
+
 		&::view-transition-old(root) {
+			z-index: -1;
 			mix-blend-mode: normal;
 			animation: none;
 		}
 
 		&::view-transition-new(root) {
 			mix-blend-mode: normal;
-			animation: ui-theme-open 450ms cubic-bezier(0.4, 0, 0.2, 1);
+			clip-path: circle(var(--_theme-radius) at var(--theme-x, 50%) var(--theme-y, 50%));
+			animation: none;
 		}
 	}
 
@@ -54,12 +71,15 @@
 	}
 }
 
-@keyframes ui-theme-open {
-	from {
-		clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
-	}
+/* Registered, or it would jump from one value to the other. */
+@property --_theme-radius {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
 
+@keyframes ui-theme-open {
 	to {
-		clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%));
+		--_theme-radius: 150vmax;
 	}
 }
