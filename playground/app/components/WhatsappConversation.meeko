@@ -1,6 +1,4 @@
 <script lang="ts">
-	import type { UIFile } from '@meekojs/ui/runtime'
-
 	import { formatPhone } from '@meekojs/ui/runtime'
 	// The conversation with a client: who it is, what was said and where to answer. Its owner gives it its height.
 	const { chat, now, orders } = defineProps<{
@@ -13,25 +11,73 @@
 		/** To the list, where there is only room for one of them. */
 		back: []
 		done: [isDone: boolean]
+		edit: [messageId: string, text: string]
+		react: [messageId: string, emoji: string]
+		remove: [messageId: string, isForAll: boolean]
 		retry: [messageId: string]
-		send: [text: string, files: readonly File[]]
+		send: [text: string, extras: WhatsappExtras]
 		unread: []
 	}>()
-
-	/** A picture is seen in the conversation; any other file, by its name. */
-	const isPhoto = ({ type, url }: UIFile) => url !== undefined && type?.startsWith('image/') === true
-
-	const photosOf = ({ files = [] }: WhatsappMessage) => files.filter(isPhoto)
-
-	const documentsOf = ({ files = [] }: WhatsappMessage) => files.filter((file) => !isPhoto(file))
 
 	const atEnd = signal(true)
 
 	const isClientOpen = signal(false)
 
-	const send = (text: string, files: readonly File[]) => {
-		emit('send', text, files)
+	const logId = computed(() => `whatsapp-log-${chat.id}`)
+
+	const findInLog = (selector: string) => document.getElementById(logId.value)?.querySelector<HTMLElement>(selector)
+
+	const messages = computed(() => visibleMessages(chat))
+
+	const isTyping = computed(() => lastMessage(chat)?.typing === true)
+
+	const canReply = computed(() => replyTimeLeft(chat, now) > 0)
+
+	const find = (id: string | undefined) => chat.messages.find((message) => message.id === id)
+
+	/** What is being written answers one, or changes one. */
+	const task = signal<{ id: string; type: 'edit' | 'reply' } | undefined>(undefined)
+
+	/** The one that is asked about. It stays until the question is out of sight. */
+	const removedId = signal('')
+
+	const isRemoving = signal(false)
+
+	const isForAll = computed(() => {
+		const message = find(removedId.value)
+		return message !== undefined && canDeleteForAll(message, now)
+	})
+
+	const send = (text: string, extras: WhatsappExtras) => {
+		emit('send', text, extras)
+		task.value = undefined
 		atEnd.value = true
+	}
+
+	const edit = (messageId: string, text: string) => {
+		if (find(messageId)?.text !== text) emit('edit', messageId, text)
+		task.value = undefined
+	}
+
+	const askRemove = (id: string) => {
+		removedId.value = id
+		isRemoving.value = true
+	}
+
+	const remove = (forAll: boolean) => {
+		if (task.value?.id === removedId.value) task.value = undefined
+		emit('remove', removedId.value, forAll)
+		isRemoving.value = false
+	}
+
+	/** Taken out of here, its button is gone with it: the focus stays in the conversation. */
+	const keepFocus = () => {
+		if (find(removedId.value)?.isHidden) findInLog('[role="log"]')?.focus({ preventScroll: true })
+	}
+
+	const goTo = (id: string | undefined) => {
+		const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		findInLog(`[data-key="${CSS.escape(id ?? '')}"]`)?.scrollIntoView({ behavior: isCalm ? 'auto' : 'smooth', block: 'center' })
 	}
 </script>
 
@@ -59,7 +105,7 @@
 					class="client"
 					aria-haspopup="dialog"
 					pressable
-					bind:description="formatPhone(chat.client.phone)"
+					bind:description="isTyping.value ? 'Escribiendo…' : formatPhone(chat.client.phone)"
 					bind:headingLevel="2"
 					bind:title="chat.client.name"
 					on:click="() => (isClientOpen.value = true)"
@@ -101,64 +147,73 @@
 		</snippet>
 		<snippet name="default">
 			<UIMessageList
+				class="whatsapp-log"
 				rowKey="id"
 				model:atEnd="atEnd"
+				bind:id="logId.value"
 				bind:label="`Conversación con ${chat.client.name}`"
 				bind:rowAuthor="({ from }) => from"
-				bind:rows="chat.messages"
+				bind:rows="messages.value"
 				bind:rowTime="({ at }) => at"
 			>
-				<!-- There are only two, and the name of the other one is over the conversation: `continued` leaves it for a screen reader. -->
 				<snippet
 					name="row"
-					params="message"
+					params="message, continued"
 				>
-					<UIMessage
-						continued
-						bind:author="message.from === 'us' ? undefined : chat.client.name"
-						bind:own="message.from === 'us'"
-						bind:status="message.status"
-						bind:time="message.at"
-						bind:typing="message.typing"
+					<WhatsappBubble
+						bind:canReply="canReply.value"
+						bind:continued="continued"
+						bind:message="message"
+						bind:name="chat.client.name"
+						bind:now="now"
+						bind:quoted="find(message.replyTo)"
+						on:edit="() => (task.value = { id: message.id, type: 'edit' })"
+						on:find="() => goTo(message.replyTo)"
+						on:react="(emoji) => emit('react', message.id, emoji)"
+						on:remove="() => askRemove(message.id)"
+						on:reply="() => (task.value = { id: message.id, type: 'reply' })"
 						on:retry="() => emit('retry', message.id)"
-					>
-						<snippet
-							if="message.files"
-							name="attachments"
-						>
-							<a
-								each:of="photosOf(message)"
-								each:as="photo"
-								each:key="photo.url ?? photo.name"
-								class="photo"
-								rel="noopener"
-								target="_blank"
-								bind:href="photo.url"
-							>
-								<img
-									bind:alt="photo.name"
-									bind:src="photo.url"
-								/>
-							</a>
-							<UIFileList
-								if="documentsOf(message).length > 0"
-								label="Archivos del mensaje"
-								bind:files="documentsOf(message)"
-							/>
-						</snippet>
-						<snippet name="default">{message.text}</snippet>
-					</UIMessage>
+					/>
 				</snippet>
 			</UIMessageList>
 		</snippet>
 		<snippet name="footer">
 			<WhatsappComposer
 				bind:chat="chat"
+				bind:editing="task.value?.type === 'edit' ? find(task.value.id) : undefined"
 				bind:now="now"
+				bind:replyTo="task.value?.type === 'reply' ? find(task.value.id) : undefined"
+				on:cancel="() => (task.value = undefined)"
+				on:edit="edit"
 				on:send="send"
 			/>
 		</snippet>
 	</UICard>
+	<UIModal
+		size="sm"
+		title="¿Eliminar el mensaje?"
+		model="isRemoving"
+		bind:description="isForAll.value ? 'Para todos: el cliente verá que lo eliminaste. Para ti: solo se quita de aquí.' : 'Solo se quita de aquí: el cliente lo sigue viendo.'"
+		on:closed="keepFocus"
+	>
+		<snippet name="footer">
+			<UIButton
+				if="isForAll.value"
+				danger
+				variant="inverted"
+				on:click="() => remove(true)"
+			>
+				Eliminar para todos
+			</UIButton>
+			<UIButton on:click="() => remove(false)">Eliminar para mí</UIButton>
+			<UIButton
+				variant="ghost"
+				on:click="() => (isRemoving.value = false)"
+			>
+				Cancelar
+			</UIButton>
+		</snippet>
+	</UIModal>
 	<WhatsappClientDrawer
 		model="isClientOpen"
 		bind:client="chat.client"
@@ -167,21 +222,8 @@
 </template>
 
 <style scoped>
-	/* It takes its place before it loads, so the conversation does not move. */
-	.photo {
-		display: block;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
-		aspect-ratio: 4 / 3;
-		width: 15rem;
-		overflow: hidden;
-
-		> img {
-			display: block;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-		}
+	:global(.whatsapp-log) {
+		background-color: light-dark(#efeae2, #0b141a);
 	}
 
 	.who {

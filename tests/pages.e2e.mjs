@@ -393,6 +393,74 @@ test('what is written to a client stays in their conversation, and is sent from 
 	await context.close()
 })
 
+/** What can be done with a message of WhatsApp, chosen in its menu. */
+const chooseInMessage = async (page, text, option) => {
+	const message = page.getByRole('article').filter({ hasText: text }).last()
+	await message.hover()
+	await message.getByRole('button', { name: 'Opciones del mensaje' }).click()
+	// The one before may still be on its way out.
+	await page.locator(':popover-open').getByRole('menuitem', { name: option }).click()
+}
+
+test('a message of ours is changed and taken back, and what was being written waits', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=1')
+	const messages = page.getByRole('article')
+	const box = page.getByRole('textbox', { name: 'Mensaje para Ana Rojas' })
+	await box.fill('El jueves a las cinco.')
+	await box.press('Enter')
+	await messages.filter({ hasText: 'El jueves a las cinco.' }).getByText('Enviado').waitFor()
+	await box.fill('Otra cosa')
+
+	await chooseInMessage(page, 'El jueves a las cinco.', 'Editar')
+	const editor = page.getByRole('textbox', { name: 'Mensaje corregido' })
+	assert.equal(await editor.inputValue(), 'El jueves a las cinco.')
+	await editor.fill('El jueves a las seis.')
+	await editor.press('Enter')
+	await messages.filter({ hasText: 'El jueves a las seis.' }).getByText('Editado').waitFor()
+	assert.equal(await box.inputValue(), 'Otra cosa')
+
+	await chooseInMessage(page, 'El jueves a las seis.', 'Eliminar…')
+	await page.getByRole('button', { name: 'Eliminar para todos' }).click()
+	await messages.filter({ hasText: 'Eliminaste este mensaje' }).waitFor()
+	assert.equal(await messages.filter({ hasText: 'El jueves a las seis.' }).count(), 0)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a message of a client is reacted to, answered and taken out of here', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=2')
+	const messages = page.getByRole('article')
+
+	await chooseInMessage(page, '2,40 de ancho', 'Me gusta')
+	await messages.filter({ hasText: '2,40 de ancho' }).getByText('👍').first().waitFor()
+	await chooseInMessage(page, '2,40 de ancho', 'Responder')
+	await page.locator('textarea:focus').fill('Anotado.')
+	await page.keyboard.press('Enter')
+	await messages.filter({ hasText: 'Anotado.' }).filter({ hasText: '2,40 de ancho' }).waitFor()
+
+	await chooseInMessage(page, '¿Hacen estanterías', 'Eliminar…')
+	assert.equal(await page.getByRole('button', { name: 'Eliminar para todos' }).count(), 0)
+	await page.getByRole('button', { name: 'Eliminar para mí' }).click()
+	await noDialogs(page)
+	assert.equal(await messages.filter({ hasText: '¿Hacen estanterías' }).count(), 0)
+	await page.locator('[role="log"]:focus').waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a message without a bubble has no background, also one of ours', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page } = await open(context, '/demo/dashboard/whatsapp?chat=1')
+	const color = await page
+		.locator('.ui-message-own.ui-message-plain .ui-message-bubble')
+		.first()
+		.evaluate((bubble) => getComputedStyle(bubble).backgroundColor)
+	assert.equal(color, 'rgba(0, 0, 0, 0)')
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')

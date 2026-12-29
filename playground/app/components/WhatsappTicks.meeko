@@ -1,0 +1,40 @@
+<script lang="ts">
+	import type { UIMessageStatus } from '@meekojs/ui/runtime'
+	// How one of ours is doing, as WhatsApp says it. One that failed says it with words, wherever it is.
+	const { status } = defineProps<{ status?: UIMessageStatus | undefined }>()
+
+	const names = { failed: '', read: 'Leído', sending: 'Enviando', sent: 'Enviado' } as const satisfies Record<UIMessageStatus, string>
+</script>
+
+<template>
+	<span
+		if="status && status !== 'failed'"
+		class="ticks"
+		bind:data-read="status === 'read' ? '' : undefined"
+	>
+		<UIIcon
+			if="status === 'sending'"
+			name="lucide:clock"
+		/>
+		<UIIcon
+			else-if="status === 'sent'"
+			name="lucide:check"
+		/>
+		<UIIcon
+			else
+			name="lucide:check-check"
+		/>
+		<span class="ui-visually-hidden">{names[status]}</span>
+	</span>
+</template>
+
+<style scoped>
+	.ticks {
+		display: inline-flex;
+		flex-shrink: 0;
+
+		&[data-read] {
+			color: light-dark(#027eb5, #53bdeb);
+		}
+	}
+</style>

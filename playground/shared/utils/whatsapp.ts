@@ -10,6 +10,15 @@ export interface WhatsappMessage {
 	at: number
 	files?: readonly UIFile[]
 	from: 'client' | 'us'
+	/** Taken back for everybody: it only says that there was one. */
+	isDeleted?: boolean
+	isEdited?: boolean
+	/** Taken out of here only. It is kept: it still counts for the time to answer, and others can quote it. */
+	isHidden?: boolean
+	/** One of each at most. */
+	reactions?: { readonly client?: string; readonly us?: string }
+	/** The one it answers. */
+	replyTo?: string
 	/** How one of ours is doing. */
 	status?: UIMessageStatus
 	text: string
@@ -28,6 +37,13 @@ export interface WhatsappChat {
 	unread: number
 }
 
+/** What a message can have besides its text. */
+export interface WhatsappExtras {
+	files?: readonly File[]
+	/** The one it answers. */
+	replyTo?: string
+}
+
 export type WhatsappView = 'done' | 'open' | 'unread'
 
 const MINUTE = 60_000
@@ -37,7 +53,22 @@ const HOUR = 60 * MINUTE
 /** How long WhatsApp lets a business write whatever it wants since the client wrote. After that, only a template. */
 const REPLY_TIME = 24 * HOUR
 
-export const lastMessage = ({ messages }: Pick<WhatsappChat, 'messages'>) => messages.at(-1)
+/** How long the app lets one of ours be changed. */
+const EDIT_TIME = 15 * MINUTE
+
+/** How long the app lets one of ours be taken back from the client too. */
+const DELETE_TIME = 60 * HOUR
+
+/** The client has it, and still says something. */
+const isDelivered = ({ from, isDeleted, status }: WhatsappMessage) => from === 'us' && !isDeleted && (status === 'read' || status === 'sent')
+
+export const canEditMessage = (message: WhatsappMessage, now: number) => isDelivered(message) && message.text !== '' && now - message.at < EDIT_TIME
+
+export const canDeleteForAll = (message: WhatsappMessage, now: number) => isDelivered(message) && now - message.at < DELETE_TIME
+
+export const visibleMessages = ({ messages }: Pick<WhatsappChat, 'messages'>) => messages.filter(({ isHidden }) => !isHidden)
+
+export const lastMessage = (chat: Pick<WhatsappChat, 'messages'>) => visibleMessages(chat).at(-1)
 
 /** What is left to write to them freely, in milliseconds. Without it, only a template can be sent. */
 export const replyTimeLeft = ({ messages }: Pick<WhatsappChat, 'messages'>, now: number) => {
@@ -52,22 +83,37 @@ export const filterChats = (chats: readonly WhatsappChat[], { openId, text, view
 		.filter(({ client }) => matchesText(`${client.name} ${client.phone}`, text))
 		.sort((one, other) => (lastMessage(other)?.at ?? 0) - (lastMessage(one)?.at ?? 0))
 
+/** Its hour, where it is read. */
+export const formatHour = (at: number, timeZone: string) => new Intl.DateTimeFormat('es', { hour: '2-digit', hourCycle: 'h23', minute: '2-digit', timeZone }).format(at)
+
 /** When something was said, as short as it can be: its hour, `Ayer` or its date. */
 export const formatChatTime = (at: number, now: number, timeZone: string) => {
 	const dayOf = (time: number) => new Intl.DateTimeFormat('en-CA', { day: '2-digit', month: '2-digit', timeZone, year: 'numeric' }).format(time)
 	const day = dayOf(at)
 	const today = dayOf(now)
-	if (day === today) return new Intl.DateTimeFormat('es', { hour: '2-digit', hourCycle: 'h23', minute: '2-digit', timeZone }).format(at)
+	if (day === today) return formatHour(at, timeZone)
 	return day === addDays(today, -1) ? 'Ayer' : formatDate(day)
 }
 
-/** What the last message says, in a line. */
-export const previewMessage = ({ files = [], from, status, text, typing }: WhatsappMessage) => {
+/** What a message says, in a line. */
+export const describeMessage = ({ files = [], from, isDeleted, text, typing }: WhatsappMessage) => {
 	if (typing) return 'Escribiendo…'
-	const said = text || (files.length > 1 ? `${files.length} archivos` : (files[0]?.name ?? ''))
-	if (from === 'client') return said
-	return `${status === 'failed' ? 'No enviado' : 'Tú'}: ${said}`
+	if (isDeleted) return from === 'us' ? 'Eliminaste este mensaje' : 'Se eliminó este mensaje'
+	return text || (files.length > 1 ? `${files.length} archivos` : (files[0]?.name ?? ''))
 }
+
+/** What the last message says, in the list. */
+export const previewMessage = (message: WhatsappMessage) => `${message.status === 'failed' ? 'No enviado: ' : ''}${describeMessage(message)}`
+
+/** Those that are at hand in WhatsApp. */
+export const whatsappReactions = [
+	{ emoji: '👍', name: 'Me gusta' },
+	{ emoji: '❤️', name: 'Me encanta' },
+	{ emoji: '😂', name: 'Me divierte' },
+	{ emoji: '😮', name: 'Me sorprende' },
+	{ emoji: '😢', name: 'Me entristece' },
+	{ emoji: '🙏', name: 'Gracias' },
+] as const
 
 /** Those that WhatsApp approved. */
 export const whatsappTemplates = [
@@ -93,9 +139,9 @@ const samples: { client: string; isDone?: boolean; said: Said[]; unread?: number
 			[26 * HOUR, 'client', 'Buenas tardes. ¿Tienen la mesa de comedor de roble?'],
 			[26 * HOUR - MINUTE, 'client', 'La que caben seis personas.'],
 			[25 * HOUR, 'us', 'Hola, Ana. Sí, la tenemos en 180 y en 220 cm.'],
-			[25 * HOUR - MINUTE, 'us', 'Así queda la de 180.', { files: [{ name: 'mesa-comedor.svg', size: 1200, type: 'image/svg+xml', url: '/products/mesa-comedor.svg' }] }],
-			[50 * MINUTE, 'client', 'Me encanta. Ya hice el pedido.'],
-			[48 * MINUTE, 'us', 'Lo vemos, es el 1042. Gracias, Ana.'],
+			[25 * HOUR - MINUTE, 'us', 'Así queda la de 180.', { files: [{ name: 'mesa-comedor.svg', size: 1200, type: 'image/svg+xml', url: '/products/mesa-comedor.svg' }], reactions: { client: '❤️' } }],
+			[50 * MINUTE, 'client', 'Me encanta. Ya hice el pedido.', { replyTo: '1-3' }],
+			[48 * MINUTE, 'us', 'Lo vemos, es el 1042. Gracias, Ana.', { isEdited: true }],
 			[4 * MINUTE, 'client', '¿Lo pueden traer el jueves por la tarde?'],
 			[3 * MINUTE, 'client', 'Por la mañana no hay nadie en casa.'],
 		],
@@ -111,6 +157,7 @@ const samples: { client: string; isDone?: boolean; said: Said[]; unread?: number
 		said: [
 			[3 * HOUR, 'client', '¿Hacen estanterías a medida?'],
 			[3 * HOUR - 6 * MINUTE, 'us', 'Sí. Pásame el ancho y el alto y te doy un precio.'],
+			[2 * HOUR + MINUTE, 'client', '', { isDeleted: true }],
 			[2 * HOUR, 'client', '2,40 de ancho por 2 de alto.'],
 			[2 * HOUR - 12 * MINUTE, 'us', 'Perfecto, hoy te lo envío.'],
 		],

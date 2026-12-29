@@ -6,6 +6,9 @@
 	export const files = await Promise.all(
 		[
 			'app/components/WhatsappConversation.meeko',
+			'app/components/WhatsappBubble.meeko',
+			'app/components/WhatsappQuote.meeko',
+			'app/components/WhatsappTicks.meeko',
 			'app/components/WhatsappComposer.meeko',
 			'app/components/WhatsappTemplateModal.meeko',
 			'app/components/WhatsappClientDrawer.meeko',
@@ -16,7 +19,7 @@
 
 	export const screens = await readLabScreens([
 		{
-			description: 'Elige una conversación y contesta: el cliente responde. Lo que dejas a medias sigue ahí al volver, y la conversación abierta va en la dirección.',
+			description: 'Elige una conversación y contesta: el cliente responde. En las opciones de cada mensaje puedes responderlo, reaccionar, copiarlo, editarlo o eliminarlo. Lo que dejas a medias sigue ahí al volver, y la conversación abierta va en la dirección.',
 			file: 'app/pages/demo/dashboard/whatsapp.meeko',
 			src: '/demo/dashboard/whatsapp',
 			title: 'Conversaciones',
@@ -38,6 +41,9 @@
 			Aquí no se envía nada. En
 			<code>useWhatsappChats</code>
 			va lo que habla con tu servidor, y en él, la API de WhatsApp: su clave nunca llega al navegador.
+		</p>
+		<p>
+			La API de Meta deja responder a un mensaje y reaccionar a los del cliente, pero en su documentación no figura cómo editar ni eliminar uno enviado. Si tu proveedor no lo ofrece, quita «Editar» y «Eliminar para todos».
 		</p>
 	</LabScreens>
 
