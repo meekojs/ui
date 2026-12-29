@@ -104,6 +104,19 @@ const tabs = [
 	</UISection>
 
 	<UISection
+		id="con-una-linea"
+		description="Con border a bottom, como en UITabs. Las que no caben se desplazan, y la de esta página está siempre a la vista."
+		title="Con una línea"
+	>
+		<UINavTabs
+			class="lab-form"
+			border="bottom"
+			label="Pestañas con una línea"
+			bind:items="many"
+		/>
+	</UISection>
+
+	<UISection
 		id="en-cada-fondo"
 		title="En cada fondo"
 	>
@@ -119,6 +132,11 @@ const tabs = [
 				<UINavTabs
 					bind:items="items"
 					bind:label="surface.title"
+				/>
+				<UINavTabs
+					border="bottom"
+					bind:items="items"
+					bind:label="`${surface.title}, con una línea`"
 				/>
 			</UICard>
 		</div>

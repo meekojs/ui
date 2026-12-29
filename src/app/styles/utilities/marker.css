@@ -1,8 +1,39 @@
 /*
  * The background of the chosen one of several slides to the next one, in what has `data-marker`. It is one background that
- * follows whichever is marked; a browser that cannot do it leaves the one that its variant already gives.
+ * follows whichever is marked; a browser that cannot do it leaves the one that its variant already gives. With
+ * `data-marker="line"` it is a line under its text, and none of them has a background. It is not the border of each one,
+ * which would bend with its corners.
  */
 @layer ui.utilities {
+	[data-marker='line'] {
+		--_marker-color: var(--color-primary-text, var(--color-text));
+		--_marker-size: 2px;
+		/* The padding of each one: the line is only as wide as what it has inside. */
+		--_marker-inset: 0.625rem;
+		/* From each one to the line, which the focus would otherwise cover. */
+		--_marker-gap: 0.375rem;
+
+		padding-block-end: var(--_marker-gap);
+
+		> [data-variant] {
+			--_over: transparent;
+		}
+
+		@supports not (anchor-scope: --marker) {
+			> :is([aria-current='page'], [aria-current='true'], [aria-selected='true']) {
+				position: relative;
+
+				&::after {
+					position: absolute;
+					inset: auto var(--_marker-inset) calc(-1 * var(--_marker-gap));
+					background-color: var(--_marker-color);
+					height: var(--_marker-size);
+					content: '';
+				}
+			}
+		}
+	}
+
 	@supports (anchor-scope: --marker) {
 		[data-marker] {
 			position: relative;
@@ -21,6 +52,13 @@
 				@media (prefers-reduced-motion: no-preference) {
 					transition: inset 200ms cubic-bezier(0.2, 0, 0, 1);
 				}
+			}
+
+			&[data-marker='line']::before {
+				inset: auto calc(anchor(right) + var(--_marker-inset)) 0 calc(anchor(left) + var(--_marker-inset));
+				border-radius: 0;
+				background-color: var(--_marker-color);
+				height: var(--_marker-size);
 			}
 
 			/* Not that of a menu that it opens, which is over the page. */

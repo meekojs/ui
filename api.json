@@ -1160,6 +1160,7 @@
 			"since": "5.0.0",
 			"notes": "Tabs that are pages: each one has its address, its data and its title, and only the one in sight is loaded. It goes in the `+layout.meeko` of their folder, over its `<MeekoOutlet />`. For parts of one page, use UITabs.",
 			"props": [
+				{"name":"border","type":"'bottom' | 'none'","description":"`bottom` marks the chosen one with a line under it, in place of a background. What does not fit then scrolls.","default":"'none'","since":"unreleased"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"items","type":"readonly UILinkItem[]","description":"A page can also be under one of them, such as that of an order: the tab is then the closest one.","required":true},
 				{"name":"label","type":"string","description":"What they are of. Only a screen reader gets it.","required":true}
@@ -1794,6 +1795,7 @@
 			"since": "1.8.0",
 			"notes": "Parts of the same thing, of which only one is in sight. If each one is a page, use UINavTabs.",
 			"props": [
+				{"name":"border","type":"'bottom' | 'none'","description":"`bottom` marks the chosen one with a line under it, in place of a background. What does not fit then scrolls.","default":"'none'","since":"unreleased"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"label","type":"string","description":"What they are of. Only a screen reader gets it.","required":true},
 				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true,"since":"5.0.0"}

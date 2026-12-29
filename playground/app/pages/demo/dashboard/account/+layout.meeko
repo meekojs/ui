@@ -12,6 +12,7 @@
 		<UIPageHeader title="Tu cuenta">
 			<snippet name="tabs">
 				<UINavTabs
+					border="bottom"
 					label="Tu cuenta"
 					bind:items="tabs"
 				/>

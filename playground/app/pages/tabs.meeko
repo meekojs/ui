@@ -127,6 +127,53 @@
 	</UISection>
 
 	<UISection
+		id="con-una-linea"
+		description="Con border a bottom, para las partes principales de una página. El primer texto empieza donde el contenido."
+		title="Con una línea"
+	>
+		<UITabs
+			border="bottom"
+			label="Bandeja con una línea"
+			bind:options="inbox"
+		>
+			<snippet
+				name="tab"
+				params="option"
+			>
+				{option.label}
+				<UIBadge if="counts[option.value]">{counts[option.value]}</UIBadge>
+			</snippet>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>Contenido de {option.label}.</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
+		id="con-una-linea-y-muchas"
+		description="En varias filas, la elegida quedaría lejos de la línea: aquí se desplazan, y la elegida está siempre a la vista. Esta empieza en la última."
+		title="Con una línea y muchas"
+	>
+		<UITabs
+			class="lab-form"
+			border="bottom"
+			label="Ajustes del proyecto con una línea"
+			modelValue="Copias de seguridad"
+			bind:options="manyParts"
+		>
+			<snippet
+				name="panel"
+				params="option"
+			>
+				<p>Contenido de {option.label}.</p>
+			</snippet>
+		</UITabs>
+	</UISection>
+
+	<UISection
 		id="con-icono-y-contador"
 		description="Cada pestaña puede mostrar lo que quieras junto a su texto."
 		title="Con icono y contador"
@@ -193,6 +240,18 @@
 			>
 				<UITabs
 					bind:label="surface.title"
+					bind:options="partsWithDisabled"
+				>
+					<snippet
+						name="panel"
+						params="option"
+					>
+						<p>Contenido de {option.label}.</p>
+					</snippet>
+				</UITabs>
+				<UITabs
+					border="bottom"
+					bind:label="`${surface.title}, con una línea`"
 					bind:options="partsWithDisabled"
 				>
 					<snippet

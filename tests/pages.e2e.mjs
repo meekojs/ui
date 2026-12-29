@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global document, location */
+/* global document, getComputedStyle, location */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -478,6 +478,46 @@ test('a button with a text can have a longer name', async () => {
 	const { page, problems } = await open(context, '/button')
 
 	assert.equal((await page.getByRole('link', { exact: true, name: 'Ver los ejemplos de UICard' }).innerText()).trim(), 'Ver')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('tabs over a line start where their content does, stay in one row and keep the chosen one in sight', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })
+	const { page, problems } = await open(context, '/tabs')
+	const list = page.getByRole('tablist', { name: 'Ajustes del proyecto con una línea' })
+	const measure = () =>
+		list.evaluate((row) => {
+			const tabs = [...row.children]
+			const chosen = row.querySelector('[aria-selected="true"]')
+			const [place, seen] = [chosen, row].map((element) => element.getBoundingClientRect())
+			const text = document.createRange()
+			text.selectNodeContents(tabs[0])
+			return {
+				chosen: chosen.textContent.trim(),
+				isInSight: place.left >= seen.left - 1 && place.right <= seen.right + 1,
+				rows: new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().top))).size,
+				startsOff: Math.abs(Math.round(text.getBoundingClientRect().left + row.scrollLeft - row.parentElement.getBoundingClientRect().left)),
+			}
+		})
+	await list.scrollIntoViewIfNeeded()
+
+	assert.deepEqual(await measure(), { chosen: 'Copias de seguridad', isInSight: true, rows: 1, startsOff: 0 })
+
+	await list.getByRole('tab', { selected: true }).focus()
+	await page.keyboard.press('Home')
+	assert.deepEqual(await measure(), { chosen: 'Resumen', isInSight: true, rows: 1, startsOff: 0 })
+
+	const next = list.getByRole('tab', { name: 'Actividad' })
+	await next.click()
+	assert.deepEqual(
+		await next.evaluate((tab) => {
+			const { backgroundColor, borderTopColor, outlineStyle } = getComputedStyle(tab)
+			return { backgroundColor, borderTopColor, outlineStyle }
+		}),
+		{ backgroundColor: 'rgba(0, 0, 0, 0)', borderTopColor: 'rgba(0, 0, 0, 0)', outlineStyle: 'none' },
+	)
+
 	assert.deepEqual(problems, [])
 	await context.close()
 })

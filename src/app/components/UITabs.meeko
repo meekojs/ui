@@ -6,16 +6,20 @@
 
 	import type { UIOption, UIOptionValue } from '../types/ui'
 
+	import { useKeepInSight } from '../composables/useKeepInSight'
 	import { useKeydown } from '../composables/useKeydown'
 	import { useMoveFocus } from '../composables/useMoveFocus'
 	import { textOfValue } from '../utils/choices'
 	import * as UIButton from './UIButton.meeko'
 	// Parts of the same thing, of which only one is in sight. If each one is a page, use UINavTabs.
 	const {
+		border = 'none',
 		class: ownClass,
 		label,
 		options,
 	} = defineProps<{
+		/** `bottom` marks the chosen one with a line under it, in place of a background. What does not fit then scrolls. */
+		border?: 'bottom' | 'none'
 		class?: string
 		/** What they are of. Only a screen reader gets it. */
 		label: string
@@ -47,6 +51,8 @@
 		return (enabled.find((option) => option.value === model.value) ?? enabled[0])?.value
 	})
 
+	useKeepInSight(list, () => options.findIndex(({ value }) => value === selected.value))
+
 	// The panels are already there, so the arrows show each one as they go through its tab.
 	const { toFirst, toLast, toNext, toPrevious } = useMoveFocus(list, '[role="tab"]:enabled', (tab) => tab.click())
 
@@ -63,9 +69,9 @@
 		<div
 			ref:list
 			class="ui-tabs-list"
-			data-marker
 			role="tablist"
 			bind:aria-label="label"
+			bind:data-marker="border === 'bottom' ? 'line' : ''"
 			on:keydown="keydown"
 		>
 			<UIButton

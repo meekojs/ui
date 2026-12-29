@@ -61,7 +61,7 @@
 	}
 
 	/* One of several: those that are not the chosen one are dimmer, and not only without a background. */
-	:where([data-variant]:is([role='tab'][aria-selected='false'], label:not(:has(> :checked)), [aria-sort='none'] > *, .ui-pagination-page > :not([aria-current]), .ui-segmented > a:not([aria-current])):not(:hover:not(:disabled))) {
+	:where([data-variant]:is([role='tab'][aria-selected='false'], label:not(:has(> :checked)), [aria-sort='none'] > *, .ui-pagination-page > :not([aria-current]), .ui-segmented > a:not([aria-current]), [data-marker='line'] > a:not([aria-current])):not(:hover:not(:disabled))) {
 		color: var(--color-text-muted);
 	}
 
