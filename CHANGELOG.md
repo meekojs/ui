@@ -6,6 +6,7 @@ Corrige dos fallos de la 5: actualiza cuanto antes si tu web tiene modales, un m
 
 - **Abrir un modal o el menú del móvil antes de que cargue el JavaScript ya no deja la página sin responder:** la hidratación fallaba entera ([meekojs/meeko#1153](https://github.com/meekojs/meeko/issues/1153)).
 - **`UINumberInput` ya no redondea lo que se escribe a los decimales de `step`:** en un campo sin `decimals`, 9,99 se guardaba como 10 sin avisar. `step` es solo cuánto suman las flechas. Para lo que se cuenta entero, `decimals` a `0` ([meekojs/meeko#1150](https://github.com/meekojs/meeko/issues/1150)).
+- **Un importe mal escrito ya no se convierte en otro.** `0,009,99`, que sale al escribir detrás de `0,00`, se guardaba como 999: ahora no es un número. Al entrar en un campo a cero, el cero queda seleccionado y lo que se escribe lo sustituye. Donde solo van enteros, `9,99` se guardaba como 999 porque la coma se descartaba: ahora se redondea a 10.
 - **`UINavTabs` marca la pestaña del filtro abierto** y no la de «Todos», cuando las dos son la misma página con y sin `?estado=…` ([meekojs/meeko#1137](https://github.com/meekojs/meeko/issues/1137)).
 - **`UIButton` respeta `aria-label`,** para un botón con texto cuyo nombre necesita más: «Editar Casa matriz». Antes se perdía sin avisar ([meekojs/meeko#736](https://github.com/meekojs/meeko/issues/736)).
 - **`UIEmpty` ya no separa sus partes en una caja alta:** el icono, el texto y las acciones quedan juntos, en el centro ([meekojs/meeko#1013](https://github.com/meekojs/meeko/issues/1013)).

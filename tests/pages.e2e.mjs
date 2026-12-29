@@ -255,6 +255,20 @@ test('a number stays as it was written, and only its decimals round it', async (
 		assert.equal((await field.inputValue()).replaceAll('.', ''), shown, name)
 	}
 
+	// Key by key, as somebody does it.
+	const price = page.getByRole('spinbutton', { exact: true, name: 'Precio' })
+	await price.fill('0')
+	await price.blur()
+	await price.click()
+	await page.keyboard.type('1250,50')
+	await price.blur()
+	assert.equal(await price.inputValue(), '1250,50', 'over a zero')
+	const seats = page.getByRole('spinbutton', { exact: true, name: 'Usuarios' })
+	await seats.fill('')
+	await page.keyboard.type('9,99')
+	await seats.blur()
+	assert.equal(await seats.inputValue(), '10', 'with a comma where only whole numbers go')
+
 	assert.deepEqual(problems, [])
 	await context.close()
 })
