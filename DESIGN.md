@@ -58,7 +58,7 @@ De la marca salen `--color-on-primary` (blanco mientras se lea; si no, negro) y 
 ## Hojas y clases
 
 - Una hoja por pieza en `styles/components/`, con el nombre de la pieza en camelCase. `styles/ui.css` las ordena.
-- Cada clase empieza por `ui-` y es interna. Los atributos `data-*` dicen el estado y la variante.
+- Cada clase empieza por `ui-` y es interna, salvo las de `scripts/generate/classes.ts`: esas las puede nombrar una app, y quitarlas o cambiarles el nombre pide una versión mayor. Los atributos `data-*` dicen el estado y la variante.
 - Una variable que sólo usa su hoja empieza por `--_`.
 - Todo va en una capa: `ui.reset`, `ui.tokens`, `ui.themes`, `ui.base`, `ui.components` o `ui.utilities`. Todas quedan por debajo de `components` y `utilities` de la app, y una regla suya sin capa gana siempre.
 - Los selectores que una app puede querer cambiar van en `:where()`, sin especificidad.

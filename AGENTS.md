@@ -22,7 +22,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 ## Añadir una pieza
 
 1. Su archivo en `src/app/components/` y, si necesita aspecto propio, su hoja en `src/app/styles/components/`, con su `@import` en `ui.css`.
-2. Su grupo y su resumen, en inglés, en `scripts/generate/metadata.ts`.
+2. Su grupo y su resumen, en inglés, en `scripts/generate/metadata.ts`, y las clases que una app puede nombrar, en `scripts/generate/classes.ts`.
 3. Su página en `playground/app/pages/`, con todos sus ejemplos y estados.
 4. `bun run generate`.
 
@@ -68,6 +68,7 @@ Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo 
 
 - `group`, `summary` y `since`; `notes`, el comentario que abre su script. Todo en inglés.
 - `attributes: true` si admite además los atributos de su elemento de HTML, que no salen en `props`.
+- `classes`: las clases que una app puede nombrar en su hoja, por parte: `root` y el nombre de la prop o el snippet que muestra. Falta si no tiene.
 - `props`: `{ name, type, description?, default?, required?, since? }`.
 - `models`: `{ name, type, since? }`. `name` es como se enlaza: `model` o `model:page`.
 - `snippets` y `events`: `{ name, description?, params, since? }`.

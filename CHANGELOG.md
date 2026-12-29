@@ -5,6 +5,10 @@
 - **`UITabs` y `UINavTabs` con una línea abajo,** con `border="bottom"`, para las partes principales de una página. La línea va recta bajo el texto de la elegida y se desliza a la siguiente, y el primer texto empieza donde el contenido. Las que no caben se desplazan en lugar de bajar, y la elegida queda siempre a la vista. Sin `border` siguen igual ([meekojs/meeko#1188](https://github.com/meekojs/meeko/issues/1188)).
 - **La barra lateral con solo sus iconos ya no enseña la barra de desplazamiento en Firefox,** que les quitaba sitio.
 - **Un `UIMessage` propio con `plain` ya no pinta un fondo:** no tiene burbuja, y salía una franja gris a todo el ancho.
+- **`UICommandPalette`, `UIFileList`, `UINavList` y `UITableOfContents` admiten `class`.** En `UICommandPalette` va en su botón ([meekojs/meeko#1207](https://github.com/meekojs/meeko/issues/1207)).
+- **Hay clases que tu hoja puede nombrar sin miedo a que cambien:** la de cada pieza y las de sus partes, como `ui-card-title` o `ui-item-meta`. Están en el campo `classes` de `api.json` y sólo cambian en una versión mayor. Las demás siguen siendo internas.
+- **El README explica cómo sustituir una pieza por una tuya hecha sobre la original,** con un alias a `dist/app/components/`, que pasa a ser una ruta estable.
+- **`UIItemList` ya no lleva la clase `item-card`,** que no hacía nada y podía chocar con una de tu app.
 
 ## 5.1.3 — 2026-12-29
 

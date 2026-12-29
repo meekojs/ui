@@ -60,7 +60,7 @@ Tu app puede seguir con Tailwind mientras lo retiras. Ten en cuenta dos cosas:
 | `--ui-control-height-md`                                 | `--size-control`                                                       |
 | `--ui-font-sans`, `--ui-font-mono`                       | `--font-sans`, `--font-mono`                                           |
 
-Las clases de las piezas empiezan por `ui-` y son internas: pueden cambiar en cualquier versión. Para retocar una pieza, pásale tu clase con `class`. La prop `ui`, que daba clases a sus partes, ya no existe.
+Las clases de las piezas empiezan por `ui-`. Las del campo `classes` de `api.json` sólo cambian en una versión mayor; las demás son internas. Para retocar una pieza, pásale tu clase con `class`. La prop `ui`, que daba clases a sus partes, ya no existe.
 
 ## 5. Lo que comparten las piezas
 

@@ -7,6 +7,7 @@
 			"since": "1.15.0",
 			"notes": "Sections that open and close, one under another, in a card. Its content is UIAccordionItem.",
 			"attributes": true,
+			"classes": {"root":"ui-accordion-card"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -30,6 +31,7 @@
 			"since": "5.0.0",
 			"notes": "A section that opens and closes: a <details> of the browser, so it works without JavaScript and its search finds what is closed. Any attribute of <details> works as is. Alone, or in a UIAccordion.",
 			"attributes": true,
+			"classes": {"root":"ui-accordion-item","title":"ui-accordion-title"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"disabled","type":"boolean","description":"It cannot be opened or closed.","default":"false"},
@@ -50,6 +52,7 @@
 			"since": "1.8.0",
 			"notes": "A notice that stays where it is: a card with the icon of how something is, and what can be done about it. UIToast shows them floating. Only who shows it knows if it has to be read out: `role=\"alert\"` or `role=\"status\"` when it comes out later, and none if it was already in the page.",
 			"attributes": true,
+			"classes": {"root":"ui-alert","actions":"ui-alert-actions","default":"ui-alert-content"},
 			"props": [
 				{"name":"action","type":"UIAction","description":"A short one goes beside a title that is alone. For other buttons, or more than one, the `actions` snippet.","since":"5.0.0"},
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
@@ -138,6 +141,7 @@
 			"since": "1.10.0",
 			"notes": "A person: their initials and, over them, their photo. Where the name is written beside it, pass `aria-hidden=\"true\"`.",
 			"attributes": true,
+			"classes": {"root":"ui-avatar"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"name","type":"string","description":"Whose it is: what a screen reader says, and where its initials and its color come from.","required":true},
@@ -154,6 +158,7 @@
 			"since": "1.8.0",
 			"notes": "How something is, or how many there are. It is read and not pressed: what does something is a UIButton.",
 			"attributes": true,
+			"classes": {"root":"ui-badge"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -173,6 +178,7 @@
 			"since": "1.8.0",
 			"notes": "Where this page is, and the way back up. Always in one line: long names are cut, and the levels in between go to a menu when there are many, or when it is narrow. CSS decides it, so it is right before the JavaScript loads.",
 			"attributes": true,
+			"classes": {"root":"ui-breadcrumb"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"items","type":"readonly UIBreadcrumbItem[]","description":"From the top to this page. The last one is where you are, and is not a link even with an address.","required":true,"since":"5.0.0"},
@@ -190,6 +196,7 @@
 			"since": "1.8.0",
 			"notes": "Any attribute of <button> works as is: `command`, `popovertarget`, `form`, `disabled`…",
 			"attributes": true,
+			"classes": {"root":"ui-button"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -222,6 +229,7 @@
 			"summary": "A month, to choose a day or a range",
 			"since": "1.15.0",
 			"notes": "A month, to choose a day or a range. Its value is a text: `2026-12-27`, or `2026-12-01/2026-12-27`.",
+			"classes": {"root":"ui-calendar"},
 			"props": [
 				{"name":"autofocus","type":"boolean","description":"In what opens it: its day takes the focus.","default":"false"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -246,6 +254,7 @@
 			"since": "1.8.0",
 			"notes": "Any attribute of <form> works as is with `as=\"form\"`, and the common ones, such as `aria-busy`, always.",
 			"attributes": true,
+			"classes": {"root":"ui-card","actions":"ui-card-actions","default":"ui-card-body","description":"ui-card-description","footer":"ui-card-footer","header":"ui-card-header","title":"ui-card-title"},
 			"props": [
 				{"name":"as","type":"'div' | 'form'","description":"The tag, with the same parts inside: UIForm is a card that is a form.","default":"'div'","since":"5.0.0"},
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'none'","since":"5.0.0"},
@@ -277,6 +286,7 @@
 			"since": "1.15.0",
 			"notes": "How something changes, or how much each one is. It has no card: it goes in a UICard, with its title and its actions. The server draws it whole and at any width: the strokes are an SVG that stretches, and the texts, the bars and the dots are HTML over it, placed in percentages.",
 			"attributes": true,
+			"classes": {"root":"ui-chart"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"emptyText","type":"string","description":"What it says without data. With something to do about it, use the `empty` snippet.","since":"1.16.0"},
@@ -359,6 +369,7 @@
 			"since": "1.8.0",
 			"notes": "Code to read and copy. It does not color the syntax: who has it already colored, by Shiki for example, gives it in the snippet, with a `code-line` element per line for the numbers. `code` is still what gets copied.",
 			"attributes": true,
+			"classes": {"root":"ui-code-block"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -418,7 +429,9 @@
 			"summary": "A search of pages and actions, with Ctrl K",
 			"since": "1.8.0",
 			"notes": "All that can be done or where to go, found by its name: a button and the dialog that it opens, also with Ctrl K.",
+			"classes": {"root":"ui-command-trigger"},
 			"props": [
+				{"name":"class","type":"string","description":"Of its button."},
 				{"name":"commands","type":"readonly UICommand[]","description":"With `search`, those shown before writing.","default":"[]","since":"5.0.0"},
 				{"name":"label","type":"string","description":"What its button says, and what a screen reader calls it."},
 				{"name":"minLength","type":"number","description":"With fewer letters it does not ask the server.","default":"0","since":"5.1.0"},
@@ -440,6 +453,7 @@
 			"since": "1.16.0",
 			"notes": "Where a message is written, in a single box: it grows with what you write, takes files, and is sent with Enter. It is a <form>: without JavaScript it is sent with its button, with `action` and `method`. Any attribute of <form> works as is.",
 			"attributes": true,
+			"classes": {"root":"ui-composer","footer":"ui-composer-footer","footerEnd":"ui-composer-footer-end"},
 			"props": [
 				{"name":"accept","type":"string","description":"As that of `<input type=\"file\">`: types and extensions.","since":"5.0.0"},
 				{"name":"attach","type":"boolean","description":"It takes files: with its button, or pasted or dropped on it.","default":"false","since":"5.0.0"},
@@ -478,6 +492,7 @@
 			"since": "1.10.0",
 			"notes": "It copies a text and says it in its own icon, so nothing moves. Without a text it is only the icon, with its name in the tooltip. The browser only lets a page copy over HTTPS or in localhost.",
 			"attributes": true,
+			"classes": {"root":"ui-copy-button"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -570,6 +585,7 @@
 			"since": "1.8.0",
 			"notes": "What is known about one thing: a name and a value for each. For many things with the same names there is UITable, and for a figure alone UIStat.",
 			"attributes": true,
+			"classes": {"root":"ui-descriptions"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"columns","type":"1 | 2 | 3 | 4","description":"The name goes above its value, in up to this many columns: those that fit. Without it, it goes beside."},
@@ -588,6 +604,7 @@
 			"since": "1.8.0",
 			"notes": "What changes between two texts, line by line, with the changed words marked. It works without JavaScript. The split view becomes unified where it does not fit.",
 			"attributes": true,
+			"classes": {"root":"ui-diff"},
 			"props": [
 				{"name":"after","type":"string","description":"The text as it is now.","required":true,"since":"5.0.0"},
 				{"name":"before","type":"string","description":"The text as it was.","required":true,"since":"5.0.0"},
@@ -613,6 +630,7 @@
 			"summary": "A panel at a side of the screen",
 			"since": "1.8.0",
 			"attributes": true,
+			"classes": {"root":"ui-drawer-card"},
 			"props": [
 				{"name":"busy","type":"boolean","description":"It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so.","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -645,6 +663,7 @@
 			"since": "1.8.0",
 			"notes": "What there is when there is nothing: why, and what to do about it. It has no surface: it goes in a card, in a table or in the page. Who shows it knows if it has to be read out, with a `role=\"status\"` around that was already there.",
 			"attributes": true,
+			"classes": {"root":"ui-empty","default":"ui-empty-actions","icon":"ui-empty-icon","title":"ui-empty-title"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
@@ -662,6 +681,7 @@
 			"summary": "The label, the help and the error of any control",
 			"since": "1.8.0",
 			"notes": "What every control shares: its label, one line under it, and the attributes that tie them to it.",
+			"classes": {"root":"ui-field","aside":"ui-field-aside","description":"ui-field-message","error":"ui-field-error","label":"ui-field-label"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
@@ -686,6 +706,7 @@
 			"since": "2.2.0",
 			"notes": "The input of the browser, as big as the place where files are dropped: choosing, dropping, the keyboard and sending the form without JavaScript are its own. Any attribute of <input> works as is: `capture`, `required`…",
 			"attributes": true,
+			"classes": {"root":"ui-file-input"},
 			"props": [
 				{"name":"accept","type":"string","description":"Types and extensions: `image/*,.pdf`. It also looks at what is dropped, but the server has to check it again. Better an extension than a type: each system has its own, such as Windows for a `.csv`."},
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
@@ -721,6 +742,7 @@
 			"since": "5.0.0",
 			"notes": "Files, one under another: those of UIFileInput, or some that are already in the server.",
 			"props": [
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"files","type":"readonly T[]","description":"The files, chosen now or already saved.","required":true},
 				{"name":"first","type":"string","description":"With `reorderable`, what the first one is, such as `Portada`: it says it, and the others can take its place."},
 				{"name":"label","type":"string","description":"Its name for a screen reader.","required":true},
@@ -743,6 +765,7 @@
 			"since": "5.0.0",
 			"notes": "The flag of a country, round. It comes from public/flags, which `bun run flags` writes.",
 			"attributes": true,
+			"classes": {"root":"ui-flag"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"country","type":"CountryCode","description":"The two letters of the country, as in `ES`.","required":true},
@@ -760,6 +783,7 @@
 			"since": "1.8.0",
 			"notes": "What ends a site: its name, where to go from here, and what the law asks for. Each part is only there if it is given.",
 			"attributes": true,
+			"classes": {"root":"ui-footer","actions":"ui-footer-actions","description":"ui-footer-description"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"What the site is, in a sentence."},
@@ -831,6 +855,7 @@
 			"since": "1.8.0",
 			"notes": "Any attribute of <input> works as is: `autocomplete`, `placeholder`, `required`, `inputmode`… Only the types that look the same in every browser: the others are UIDateInput, UINumberInput, UISearchInput and UITimeInput.",
 			"attributes": true,
+			"classes": {"action":"ui-input-action","icon":"ui-input-icon"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -897,6 +922,7 @@
 			"since": "1.15.0",
 			"notes": "Someone or something, in a row: a person, an order, a setting. Alone in a card, or many in a UIItemList. For data in columns there is UITable.",
 			"attributes": true,
+			"classes": {"root":"ui-item","actions":"ui-item-actions","default":"ui-item-content","description":"ui-item-description","media":"ui-item-media","meta":"ui-item-meta","title":"ui-item-title"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
@@ -1003,6 +1029,7 @@
 			"summary": "The actions of a button, with the keyboard of a menu",
 			"since": "1.10.0",
 			"notes": "The actions of a button: a popover that blocks the page, with the keyboard of a menu. Its content is UIMenuItem, and <hr data-border=\"top\"> between groups. The button that opens it says `popovertarget` and `aria-haspopup=\"menu\"`.",
+			"classes": {"root":"ui-menu-card"},
 			"props": [
 				{"name":"align","type":"UIPopoverAlign","description":"The edge of the button it lines up with.","since":"5.0.0"},
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
@@ -1053,6 +1080,7 @@
 			"since": "1.15.0",
 			"notes": "What somebody said: yours at the right with a background, and theirs at the left. What it says is text or a snippet, never HTML. Any attribute of <article> works as is.",
 			"attributes": true,
+			"classes": {"root":"ui-message","actions":"ui-message-actions","author":"ui-message-author","avatar":"ui-message-avatar","status":"ui-message-status"},
 			"props": [
 				{"name":"author","type":"string","description":"Who says it. It is seen over theirs; yours, “You” without it, is only heard."},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1081,6 +1109,7 @@
 			"since": "5.0.0",
 			"notes": "A conversation, with the last message in sight: it follows what comes while you are at the end, and does not move you while you read above. Its owner gives it its height, such as a card with `scroll` or a drawer. Its rows are given as those of UIItemList, and each one is usually a UIMessage. Any attribute of <div> works as is.",
 			"attributes": true,
+			"classes": {"root":"ui-message-list"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"emptyText","type":"string","description":"What it says without rows. With something to do about it, use the `empty` snippet."},
@@ -1112,6 +1141,7 @@
 			"summary": "A card on a native dialog",
 			"since": "1.8.0",
 			"attributes": true,
+			"classes": {"root":"ui-modal-card"},
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
 				{"name":"busy","type":"boolean","description":"It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so.","since":"5.0.0"},
@@ -1143,7 +1173,9 @@
 			"summary": "The links of a sidebar, in groups",
 			"since": "5.0.0",
 			"notes": "The links of a site, one under another: in UISidebar, and in the drawer of UINavbar.",
+			"classes": {"root":"ui-nav-list"},
 			"props": [
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title.","required":true},
 				{"name":"iconsOnly","type":"boolean","description":"Only the icons are seen, so UITooltip says the name of each one.","default":"false"},
 				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true}
@@ -1159,6 +1191,7 @@
 			"summary": "Tabs that are pages, each one with its address",
 			"since": "5.0.0",
 			"notes": "Tabs that are pages: each one has its address, its data and its title, and only the one in sight is loaded. It goes in the `+layout.meeko` of their folder, over its `<MeekoOutlet />`. For parts of one page, use UITabs.",
+			"classes": {"root":"ui-tabs-list"},
 			"props": [
 				{"name":"border","type":"'bottom' | 'none'","description":"`bottom` marks the chosen one with a line under it, in place of a background. What does not fit then scrolls.","default":"'none'","since":"unreleased"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1176,6 +1209,7 @@
 			"summary": "The bar at the top: the name, the links and the actions",
 			"since": "5.0.0",
 			"notes": "The bar above a site: its name, its links and a few actions. Where the links do not fit, a button opens them in a drawer. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from one page to another.",
+			"classes": {"root":"ui-navbar","actions":"ui-navbar-actions"},
 			"props": [
 				{"name":"border","type":"'bottom' | 'none'","description":"`none` when there is little under it to tell it from, such as in the screens to sign in.","default":"'bottom'"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1234,6 +1268,7 @@
 			"since": "1.8.0",
 			"notes": "What each page has of its own, beside its navbar and its sidebar. There is only one <main> in a document: it goes in the layout, or in each page.",
 			"attributes": true,
+			"classes": {"root":"ui-page"},
 			"props": [
 				{"name":"as","type":"'div' | 'main'","description":"`div` when it is shown inside of another page.","default":"'main'","since":"1.15.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1253,6 +1288,7 @@
 			"since": "1.8.0",
 			"notes": "What a page is, and what can be done in it. With another level it is the title of one of its sections.",
 			"attributes": true,
+			"classes": {"root":"ui-page-header","actions":"ui-page-header-actions","description":"ui-page-header-description","title":"ui-page-header-title"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"A line that explains it, below its title or its label."},
@@ -1276,6 +1312,7 @@
 			"since": "1.8.0",
 			"notes": "What is seen of a list, and the way to the rest. It does not cut the list: that is of whoever has it, or of UITable.",
 			"attributes": true,
+			"classes": {"root":"ui-pagination"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"label","type":"string","description":"Its name for a screen reader. With several in a page, say of what each one is."},
@@ -1321,6 +1358,7 @@
 			"since": "1.8.0",
 			"notes": "Every prop that is not of the popover goes to its card. It has no close button: pressing outside or Escape closes it.",
 			"attributes": true,
+			"classes": {"root":"ui-popover-card"},
 			"props": [
 				{"name":"align","type":"UIPopoverAlign","description":"The edge of the button it lines up with.","default":"'start'","since":"5.0.0"},
 				{"name":"as","type":"'div' | 'form'","description":"The tag, with the same parts inside: UIForm is a card that is a form.","since":"5.0.0"},
@@ -1372,6 +1410,7 @@
 			"since": "1.8.0",
 			"notes": "A long text written as plain HTML: an article, some terms, what an assistant answers. It takes no string of HTML: who has one paints it with `html` in a <div> inside, once it is sanitized. What has a class, such as another component, is left as it is.",
 			"attributes": true,
+			"classes": {"root":"ui-prose"},
 			"props": [
 				{"name":"as","type":"'article' | 'div' | 'section'","description":"The tag.","default":"'div'"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1459,6 +1498,7 @@
 			"since": "1.16.0",
 			"notes": "A part of a page. With an `id` it has its own address, `/page#id`, and the way to copy it is beside its title.",
 			"attributes": true,
+			"classes": {"root":"ui-section"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"A line that explains it, below its title or its label.","since":"5.0.0"},
@@ -1541,6 +1581,7 @@
 			"summary": "The menu at the side, which is a drawer on a phone",
 			"since": "1.15.0",
 			"notes": "The links of a site on the left of the page and, where there is no room, a UINavbar that opens them in a drawer.",
+			"classes": {"root":"ui-sidebar"},
 			"props": [
 				{"name":"bar","type":"boolean","description":"Without it, a UINavbar with `sidebar` takes its place: it is the one with the links where there is no room.","default":"true"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1564,6 +1605,7 @@
 			"since": "1.8.0",
 			"notes": "The place of what is still to come. It goes inside the element that the text will have, so it is as tall as its line and nothing moves when it comes. A screen reader skips it: who shows it says once that it is loading, and not each piece.",
 			"attributes": true,
+			"classes": {"root":"ui-skeleton"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"height","type":"string","description":"For what is not a text: `var(--size-control)` is as tall as a button.","since":"5.0.0"},
@@ -1608,6 +1650,7 @@
 			"since": "1.10.0",
 			"notes": "How something goes, as tall as a line of text: in a cell, beside a figure. To read its values there is UIChart.",
 			"attributes": true,
+			"classes": {"root":"ui-sparkline"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"height","type":"string","description":"How tall it is, as in CSS. By default, a line of text.","default":"'1lh'","since":"5.0.0"},
@@ -1627,6 +1670,7 @@
 			"since": "1.15.0",
 			"notes": "The ring of what is busy, on its own. It has no surface: over a page that is dark, it goes in a card.",
 			"attributes": true,
+			"classes": {"root":"ui-spinner"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"label","type":"string","description":"What a screen reader says."},
@@ -1641,6 +1685,7 @@
 			"summary": "Two panels, whose sizes the visitor chooses",
 			"since": "1.16.0",
 			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `ui-split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
+			"classes": {"root":"ui-split","end":"ui-split-end","start":"ui-split-start"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"fixed","type":"boolean","description":"A line that cannot be moved.","default":"false","since":"5.0.0"},
@@ -1667,6 +1712,7 @@
 			"since": "1.8.0",
 			"notes": "A figure that matters, in its card: its name, how much it is and how it changed. For several data of one thing there is UIDescriptionList.",
 			"attributes": true,
+			"classes": {"root":"ui-stat","description":"ui-stat-description","label":"ui-stat-label"},
 			"props": [
 				{"name":"better","type":"'higher' | 'lower'","description":"What is good news, which gives the change its color: with fewer mistakes, `lower`.","default":"'higher'","since":"5.0.0"},
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
@@ -1691,6 +1737,7 @@
 			"since": "1.16.0",
 			"notes": "The steps of something that goes in order, and where it is. In a row, a narrow place only shows the name of the current one.",
 			"attributes": true,
+			"classes": {"root":"ui-steps","content":"ui-step-content"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"done","type":"number","description":"How many are done, when somebody can go back to one of them. By default, those before the current one.","since":"5.0.0"},
@@ -1731,6 +1778,7 @@
 			"since": "1.8.0",
 			"notes": "A card with a table inside. What it can do comes from its columns, and the rows are what it is given.",
 			"attributes": true,
+			"classes": {"root":"ui-table-card"},
 			"props": [
 				{"name":"autoMore","type":"boolean","description":"They are also asked for on coming to the last row, without pressing.","default":"false","since":"5.0.0"},
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
@@ -1781,7 +1829,9 @@
 			"summary": "The parts of a page, and the one being read",
 			"since": "1.8.0",
 			"notes": "The parts of a page, with the one that is being read marked. UIPage has it with `toc`; on its own, it is for an article.",
+			"classes": {"root":"ui-toc","label":"ui-toc-title"},
 			"props": [
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"items","type":"readonly UITableOfContentsItem[]","description":"In the order of the page, each one with the `id` of its title or its section.","required":true,"since":"5.0.0"},
 				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","since":"5.0.0"}
 			],
@@ -1794,6 +1844,7 @@
 			"summary": "Parts of the same thing, of which one is seen",
 			"since": "1.8.0",
 			"notes": "Parts of the same thing, of which only one is in sight. If each one is a page, use UINavTabs.",
+			"classes": {"panel":"ui-tabs-panel"},
 			"props": [
 				{"name":"border","type":"'bottom' | 'none'","description":"`bottom` marks the chosen one with a line under it, in place of a background. What does not fit then scrolls.","default":"'none'","since":"unreleased"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},

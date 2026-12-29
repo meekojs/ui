@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { existsSync, globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { basename } from 'node:path'
 import test from 'node:test'
 
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
@@ -14,6 +16,18 @@ for (const entry of Object.keys(manifest.exports).filter((name) => !data(name)))
 		assert.equal(typeof (await import(specifier)), 'object')
 	})
 }
+
+// README.md tells an app to point an alias at this folder, to write its own piece around the one it replaces.
+test('each piece is published in dist/app/components, with its declaration', () => {
+	const root = new URL('../', import.meta.url)
+	const pieces = globSync('src/app/components/*.meeko', { cwd: root }).map((file) => basename(file, '.meeko'))
+
+	const missing = pieces.flatMap((piece) => [`${piece}.meeko`, `${piece}.d.meeko.ts`]).filter((file) => !existsSync(new URL(`dist/app/components/${file}`, root)))
+
+	assert.ok(pieces.length > 70)
+	assert.ok(manifest.files.includes('dist/'))
+	assert.deepEqual(missing, [])
+})
 
 // A package with components on top of UI may be registered before it, and a layer takes the position of its first
 // mention: with this sheet first in its own, the order is the one of UI in any order of `modules`.
