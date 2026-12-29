@@ -315,6 +315,27 @@ describe('what has nothing', () => {
 	})
 })
 
+test('what an item has at its end is in the middle of the row, and under the text on a phone', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/item')
+	const measure = () =>
+		page.locator('.ui-item', { hasText: 'Tres productos tienen menos existencias' }).evaluate((item) => {
+			const [row, text, meta, actions] = [item, ...['.ui-item-text', '.ui-item-meta', '.ui-item-actions'].map((part) => item.querySelector(part))].map((element) => element.getBoundingClientRect())
+			const middle = ({ bottom, top }) => (top + bottom) / 2
+			return { actionsOff: Math.abs(middle(actions) - middle(row)), isMetaUnder: meta.top >= text.bottom, metaOff: Math.abs(middle(meta) - middle(row)) }
+		})
+
+	const wide = await measure()
+	assert.ok(wide.metaOff <= 1 && wide.actionsOff <= 1, JSON.stringify(wide))
+
+	await page.setViewportSize({ height: 800, width: 375 })
+	const narrow = await measure()
+	assert.ok(narrow.isMetaUnder && narrow.actionsOff <= 1, JSON.stringify(narrow))
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a button with a text can have a longer name', async () => {
 	const context = await browser.newContext()
 	const { page, problems } = await open(context, '/button')

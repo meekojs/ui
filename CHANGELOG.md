@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **Lo del final de `UIItem` queda en el centro de la fila,** tenga las líneas que tenga. Antes, `meta` se quedaba junto al título y `actions`, en las dos primeras líneas, a distinta altura. `meta` baja debajo del texto cuando le deja poco sitio, como en un teléfono ([meekojs/meeko#1165](https://github.com/meekojs/meeko/issues/1165)).
+
 ## 5.1.1 — 2026-12-28
 
 Corrige dos fallos de la 5: actualiza cuanto antes si tu web tiene modales, un menú de teléfono o campos de importes.
