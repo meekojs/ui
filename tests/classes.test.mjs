@@ -23,6 +23,18 @@ test('each class and animation of the package has its prefix: an app may also ha
 	assert.deepEqual(names, [])
 })
 
+test('each class of a view transition that a sheet moves is given to something', () => {
+	const css = sheets.map(({ text }) => text).join('\n')
+	const given = new Set([...css.matchAll(/view-transition-class: ([\w-]+)/g)].map(([, name]) => name))
+	const moved = [...css.matchAll(/::view-transition-[\w-]+\(\*?\.([\w-]+)\)/g)].map(([, name]) => name)
+
+	assert.ok(moved.length > 0)
+	assert.deepEqual(
+		moved.filter((name) => !given.has(name)),
+		[],
+	)
+})
+
 test('each class that a piece writes is in a sheet', () => {
 	const written = read('src/app/**/*.{meeko,ts}').flatMap(({ file, text }) =>
 		// Neither one that is completed, as `ui-badge-${tone}`, nor the name of a symbol.
