@@ -912,7 +912,7 @@
 				{"name":"default","description":"Under the text, such as some UIBadge.","params":[]},
 				{"name":"description","description":"In place of `description`, when it is more than a text.","params":[]},
 				{"name":"media","description":"At the start: a UIAvatar, a UIIcon or an <img>.","params":[]},
-				{"name":"meta","description":"Beside the title, such as a date or how it is.","params":[],"since":"1.16.0"},
+				{"name":"meta","description":"After the text, in the middle of the row, such as a date or how it is. Under it when it does not fit.","params":[],"since":"1.16.0"},
 				{"name":"title","description":"In place of `title`, when it is more than a text.","params":[]}
 			],
 			"events": [

@@ -79,6 +79,18 @@
 		{ id: 'summary', description: 'Los lunes, con lo vendido en la semana.', title: 'Resumen semanal' },
 	]
 
+	const jobs: { id: string; description: string; result: string; state: string; status: UIStatus; title: string }[] = [
+		{ id: 'backup', description: 'Cada noche guarda una copia de la tienda.', result: 'Copia guardada en 40 segundos.', state: 'Bien', status: 'success', title: 'Copia de seguridad' },
+		{
+			id: 'stock',
+			description: 'Cada hora compara las existencias con las del proveedor.',
+			result: 'Tres productos tienen menos existencias que las que dice el proveedor. Se han dejado como estaban, para que alguien los cuente antes de cambiarlos.',
+			state: 'Por revisar',
+			status: 'warning',
+			title: 'Existencias',
+		},
+	]
+
 	const isOn = signal<Readonly<Record<string, boolean>>>({ mail: true, summary: false })
 
 	const tasks = signal([
@@ -443,7 +455,7 @@
 
 	<UISection
 		id="con-controles-y-con-mas-contenido"
-		description="Los ajustes llevan su interruptor al final. Lo que va debajo del texto, como unas etiquetas, deja lo demás arriba."
+		description="Los ajustes llevan su interruptor al final. Aunque la fila crezca con lo que va debajo del texto, lo del final queda en el centro."
 		title="Con controles y con más contenido"
 	>
 		<div class="lab-grid">
@@ -496,11 +508,41 @@
 				</UIItem>
 			</UICard>
 		</div>
+		<UIItemList
+			rowKey="id"
+			title="Tareas programadas"
+			bind:headingLevel="3"
+			bind:rows="jobs"
+		>
+			<snippet
+				name="row"
+				params="job"
+			>
+				<UIItem
+					bind:description="job.description"
+					bind:title="job.title"
+				>
+					<snippet name="meta">
+						<UIBadge bind:status="job.status">{job.state}</UIBadge>
+					</snippet>
+					<snippet name="actions">
+						<UIButton
+							border="none"
+							variant="ghost"
+							bind:label="`Más acciones para ${job.title}`"
+						>
+							<UIIcon name="lucide:ellipsis" />
+						</UIButton>
+					</snippet>
+					<snippet name="default">{job.result}</snippet>
+				</UIItem>
+			</snippet>
+		</UIItemList>
 	</UISection>
 
 	<UISection
 		id="con-textos-largos"
-		description="Ocupan las líneas que necesitan. Lo del final baja cuando no cabe junto al título."
+		description="Ocupan las líneas que necesitan. Lo del final queda en el centro, y baja cuando deja poco sitio al texto."
 		title="Con textos largos"
 	>
 		<UIItemList
