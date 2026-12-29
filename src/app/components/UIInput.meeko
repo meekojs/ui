@@ -93,7 +93,7 @@
 		value.value = ''
 	}
 
-	defineExpose({ clear, focus })
+	defineExpose({ clear, find: () => root.value?.find(), focus })
 </script>
 
 <template>

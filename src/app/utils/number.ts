@@ -24,18 +24,26 @@ export const thousandsMarkOf = (locale: string = DEFAULT_LOCALE) =>
 		: ','
 
 /** In Spanish `1.500` is a thousand and a half, but `1.5` and `0.125` are what a keypad without a comma writes. */
-const isGrouped = (text: string, separator: string, locale: string) => text.split(separator).length > 2 || (separator === thousandsMarkOf(locale) && /^[1-9]\d{0,2}[.,]\d{3}$/.test(text))
+const isGrouped = (text: string, separator: string, locale: string) => separator === thousandsMarkOf(locale) && /^[1-9]\d{0,2}[.,]\d{3}$/.test(text)
+
+/** `1.234.567`. In India the groups in the middle have two digits. */
+const GROUPS = /^[1-9]\d{0,2}([.,])(?:\d{2,3}\1)*\d{3}$/
 
 /** Whatever is around it, and the number. */
 const WRITTEN = /^(\D*?)([.,]?\d[\d\s.,]*)\D*$/
 
-/** What somebody wrote or pasted: `1.234,5 €` is 1234.5, and `1,234.5` too. It is `null` without a number, or with more than one: `5-3`. */
+/**
+ * What somebody wrote or pasted: `1.234,5 €` is 1234.5, and `1,234.5` too. It is `null` without a number, or with more
+ * than one: `5-3`, or `0,009,99`, which is an amount written after the zeros that were there.
+ */
 export const parseNumber = (text: string, decimals = MOST_DECIMALS, locale: string = DEFAULT_LOCALE) => {
 	const [, before = '', written] = WRITTEN.exec(text) ?? []
 	if (written === undefined) return null
 	const digits = written.replaceAll(/\s/g, '')
 	const last = Math.max(digits.lastIndexOf(','), digits.lastIndexOf('.'))
-	const isWhole = last === -1 || isGrouped(digits, digits.charAt(last), locale)
+	const isRepeated = last !== -1 && digits.indexOf(digits.charAt(last)) !== last
+	if (isRepeated && !GROUPS.test(digits)) return null
+	const isWhole = last === -1 || isRepeated || isGrouped(digits, digits.charAt(last), locale)
 	const [whole, decimal] = isWhole ? [digits, ''] : [digits.slice(0, last), digits.slice(last + 1)]
 	const value = round(Number(`${whole.replaceAll(/\D/g, '')}.${decimal}`), decimals)
 	return /[-−]/.test(before) && value !== 0 ? -value : value

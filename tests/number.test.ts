@@ -24,6 +24,12 @@ test('reads a number however it is written', () => {
 		[',5', 0.5],
 		['- 3 kg', -3],
 		['1 234,5', 1234.5],
+		['1.234.567', 1_234_567],
+		['12,34,567', 1_234_567],
+		['0,009,99', null],
+		['0,001250,50', null],
+		['9,990,00', null],
+		['1.250,50,5', null],
 	]
 
 	for (const [text, value] of cases) assert.equal(parseNumber(text), value, text)

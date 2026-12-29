@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { FormField } from '@meekojs/meeko/framework'
 
-	import { computed } from '@meekojs/meeko'
+	import { computed, onMounted } from '@meekojs/meeko'
 
 	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
 
@@ -10,7 +10,7 @@
 	import { useKeydown } from '../composables/useKeydown'
 	import { useUIMessages } from '../composables/useUIMessages'
 	import { useWrittenValue } from '../composables/useWrittenValue'
-	import { MOST_DECIMALS, parseNumber, stepNumber, thousandsMarkOf } from '../utils/number'
+	import { MOST_DECIMALS, parseNumber, stepNumber } from '../utils/number'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UIButton from './UIButton.meeko'
 	import * as UIInput from './UIInput.meeko'
@@ -81,13 +81,26 @@
 		{ handler: () => add(10), keys: ['PageUp'] },
 		{ handler: () => add(-10), keys: ['PageDown'] },
 		{ handler: finish, keys: ['Enter'], preventDefault: false },
-		// A letter cannot be part of it. What is pasted can have anything around, and is cleaned on leaving.
-		{ handler: () => undefined, keys: ({ key }) => key.length === 1 && !(mostDecimals.value > 0 ? /[\d.,-]/ : /[\d-]/).test(key) && key !== thousandsMarkOf(locale) },
+		// A letter cannot be part of it. What is pasted can have anything around, and is cleaned on leaving. A comma stays
+		// even where only whole numbers go: without it, `9,99` would be 999.
+		{ handler: () => undefined, keys: ({ key }) => key.length === 1 && !/[\d.,-]/.test(key) },
 	])
 
 	const { isClick, press } = useHold((button) => add(Number(button.value)))
 
 	const root = useElementRef('root')
+
+	// What is written goes in place of a zero. After it, `9,99` would be `0,009,99`. The click comes after the focus and takes
+	// the selection away: Safari, once it has told it.
+	onMounted(() => {
+		const input = root.value?.find()
+		if (!(input instanceof HTMLInputElement)) return
+		const selectZero = () => {
+			if (value.value === 0 && !isLocked.value) input.select()
+		}
+		input.addEventListener('focus', selectZero)
+		input.addEventListener('click', () => setTimeout(selectZero))
+	})
 
 	defineExpose({ focus: () => root.value?.focus() })
 </script>
