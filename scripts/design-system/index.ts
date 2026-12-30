@@ -61,11 +61,24 @@ const startPlayground = async (): Promise<{ origin: string; server: ChildProcess
 	return { origin: `http://localhost:${port}`, server }
 }
 
+const openBrowser = async (): Promise<Browser> => {
+	const executablePath = process.env.MEEKO_CHROME_PATH
+	try {
+		return await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' })
+	} catch (error) {
+		console.error(`The cards need a browser: install Chrome, or say in MEEKO_CHROME_PATH where there is a Chromium.\n${error instanceof Error ? error.message : error}`)
+		process.exit(1)
+	}
+}
+
 const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
 const api = readJson<PackageApi>('api.json')
 const origin = { version: api.version, commit: git('rev-parse', '--short', 'HEAD'), date: git('log', '-1', '--format=%cs') }
 const chosen = Object.entries(pieces).filter(([name]) => !asked.length || asked.includes(name))
+
+// Before anything else: without a browser there are no cards, and those of the last time stay as they were.
+const browser = await openBrowser()
 
 if (!asked.length) rmSync(folder, { force: true, recursive: true })
 mkdirSync(shots, { recursive: true })
@@ -99,15 +112,15 @@ const writeCards = async (browser: Browser, playground: string, cards: string): 
 	)
 }
 
-const executablePath = process.env.MEEKO_CHROME_PATH
-const playground = await startPlayground()
-const cards = await serveCards(project, tokens.type.fonts)
-const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' })
+let playground: Awaited<ReturnType<typeof startPlayground>> | undefined
+let cards: Awaited<ReturnType<typeof serveCards>> | undefined
 try {
+	playground = await startPlayground()
+	cards = await serveCards(project, tokens.type.fonts)
 	await writeCards(browser, playground.origin, cards.origin)
 } finally {
 	await browser.close()
-	cards.close()
-	playground.server.kill()
+	cards?.close()
+	playground?.server.kill()
 }
 console.log(`${chosen.length} cards of @meekojs/ui ${origin.version} (${origin.commit}) in .meeko/design-system`)
