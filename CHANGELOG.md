@@ -10,6 +10,8 @@
 - **`UIInputOTP` vuelve a la primera casilla al vaciarse desde fuera,** como tras un código rechazado. Seguía marcada la última, aunque se escribiera desde el principio ([#190](https://github.com/meekojs/ui/issues/190)).
 - **El reset ya no limita el ancho de los `svg`.** Uno de coordenadas, con `overflow: visible` en un contenedor sin tamaño, medía 0 y no se veía. Si contabas con ese límite en un dibujo tuyo, dale `max-width: 100%` ([#81](https://github.com/meekojs/ui/issues/81)).
 - **`hideDescription`, en todos los controles.** La ayuda no ocupa sitio y sigue enlazada con su control, para un lector de pantalla: por ejemplo, en una barra de herramientas. Un error se ve siempre ([#142](https://github.com/meekojs/ui/issues/142)).
+- **`UIFileInput` emite `reject`** con los archivos que deja fuera y el mensaje que enseña, para registrarlo u ofrecer otra vía ([#84](https://github.com/meekojs/ui/issues/84)).
+- **`UINumberInput` acepta `steps={false}`:** sin los botones de sumar y restar, ni su hueco, para un importe que se escribe. Las flechas del teclado siguen sumando ([#139](https://github.com/meekojs/ui/issues/139)).
 
 ## 5.6.0 — 2026-12-30
 

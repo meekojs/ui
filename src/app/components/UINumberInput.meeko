@@ -28,6 +28,7 @@
 		min,
 		name,
 		step = 1,
+		steps = true,
 		unit,
 		...rest
 	} = defineProps<
@@ -41,6 +42,8 @@
 			min?: number
 			/** How much each press adds. What is written does not have to follow it. */
 			step?: number
+			/** `false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it. */
+			steps?: boolean
 			/** What it counts, such as `€` or `kg`. */
 			unit?: string
 		} & Omit<UIInputProps, 'clearable' | 'clearLabel' | 'counter' | 'field' | 'formField' | 'inputmode' | 'max' | 'min' | 'modelValue' | 'step' | 'style' | 'type'>
@@ -71,10 +74,12 @@
 
 	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
 
-	const add = (steps: number) => {
+	const hasButtons = computed(() => steps && !isLocked.value)
+
+	const add = (times: number) => {
 		if (isLocked.value) return
 		finish()
-		value.value = stepNumber(value.value, steps, { max, min, step })
+		value.value = stepNumber(value.value, times, { max, min, step })
 	}
 
 	const keydown = useKeydown([
@@ -156,7 +161,10 @@
 		on:keydown="keydown"
 		on:leave="finish"
 	>
-		<snippet name="action">
+		<snippet
+			if="unit || hasButtons.value"
+			name="action"
+		>
 			<span
 				if="unit"
 				aria-hidden="true"
@@ -166,7 +174,7 @@
 			</span>
 			<!-- The keyboard has the arrows, so they are not a stop of Tab. -->
 			<span
-				if="!isLocked.value"
+				if="hasButtons.value"
 				class="ui-number-steps"
 				on:pointerdown="press"
 			>

@@ -42,7 +42,7 @@
 		} },
 		"UIAutoField": { "since": "2.0.0", "props": {
 			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"],
-			"unreleased": ["hideDescription","nullable"]
+			"unreleased": ["hideDescription","nullable","steps"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
@@ -192,7 +192,8 @@
 			"5.0.0": ["border","first","hideLabel","id","maxSize","name","reorderable","stateOf","variant"],
 			"unreleased": ["hideDescription"]
 		}, "members": {
-			"5.0.0": ["model","on:remove","on:retry"]
+			"5.0.0": ["model","on:remove","on:retry"],
+			"unreleased": ["on:reject"]
 		} },
 		"UIFileList": { "since": "5.0.0", "props": {
 			"5.0.0": ["files","first","label","removable","reorderable","stateOf","tiles"]
@@ -323,7 +324,7 @@
 		"UINumberInput": { "since": "1.16.0", "props": {
 			"1.16.0": ["field","max","min","step","variant"],
 			"5.0.0": ["border","decimals","description","error","hideLabel","id","label","name","unit"],
-			"unreleased": ["hideDescription"]
+			"unreleased": ["hideDescription","steps"]
 		}, "members": {
 			"1.16.0": ["model"]
 		} },
