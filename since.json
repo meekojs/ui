@@ -1,5 +1,5 @@
 {
-	"version": "5.5.0",
+	"version": "5.6.0",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],
@@ -12,7 +12,7 @@
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
 		"5.2.0": ["UIMessageQuoteProps"],
 		"5.4.0": ["UISurfaceProps"],
-		"unreleased": ["UIImageProps"]
+		"5.6.0": ["UIImageProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -36,7 +36,7 @@
 		} },
 		"UIApp": { "since": "1.8.0", "props": {
 			"5.0.0": ["skipLabel"],
-			"unreleased": ["toasts"]
+			"5.6.0": ["toasts"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -49,7 +49,7 @@
 		"UIBadge": { "since": "1.8.0", "props": {
 			"1.12.0": ["variant"],
 			"5.0.0": ["border","status","truncate"],
-			"unreleased": ["end"]
+			"5.6.0": ["end"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -163,7 +163,7 @@
 			"1.8.0": ["id","side","title"],
 			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"],
 			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"],
-			"unreleased": ["closable"]
+			"5.6.0": ["closable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -210,10 +210,10 @@
 		"UIFormErrors": { "since": "2.1.0", "props": {
 			"5.0.0": ["border","form","variant"]
 		} },
-		"UIImage": { "since": "unreleased", "props": {
-			"unreleased": ["alt","crossorigin","decoding","fetchpriority","fit","height","loading","ratio","referrerpolicy","sizes","src","srcset","width"]
+		"UIImage": { "since": "5.6.0", "props": {
+			"5.6.0": ["alt","crossorigin","decoding","fetchpriority","fit","height","loading","ratio","referrerpolicy","sizes","src","srcset","width"]
 		}, "members": {
-			"unreleased": ["snippet:fallback"]
+			"5.6.0": ["snippet:fallback"]
 		} },
 		"UIInput": { "since": "1.8.0", "props": {
 			"1.8.0": ["type"],
@@ -289,7 +289,7 @@
 			"1.8.0": ["description","size","title"],
 			"5.0.0": ["border","busy","danger","divide","form","id","load","submitLabel","variant"],
 			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"],
-			"unreleased": ["closable"]
+			"5.6.0": ["closable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -388,7 +388,7 @@
 			"1.10.0": ["label","name","options","required"],
 			"1.15.0": ["field"],
 			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"],
-			"unreleased": ["block","border","orientation"]
+			"5.6.0": ["block","border","orientation"]
 		}, "members": {
 			"1.10.0": ["model"],
 			"5.0.0": ["snippet:option"]
@@ -434,7 +434,7 @@
 			"1.8.0": ["label","value"],
 			"1.10.0": ["href","trend"],
 			"5.0.0": ["better","border","description","format","loading","previous","variant"],
-			"unreleased": ["status"]
+			"5.6.0": ["status"]
 		} },
 		"UISteps": { "since": "1.16.0", "props": {
 			"1.16.0": ["items","orientation"],
@@ -460,7 +460,7 @@
 			"1.8.0": ["snippet:empty","snippet:footer","snippet:header"],
 			"1.15.0": ["snippet:headerStart","snippet:rowEnd","snippet:rowStart"],
 			"5.0.0": ["model:page","model:selected","model:sort","on:more","on:reorder","snippet:actions"],
-			"unreleased": ["snippet:headerEnd"]
+			"5.6.0": ["snippet:headerEnd"]
 		} },
 		"UITableOfContents": { "since": "1.8.0", "props": {
 			"5.0.0": ["items","label"]

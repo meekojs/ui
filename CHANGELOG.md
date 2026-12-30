@@ -1,6 +1,6 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.6.0 — 2026-12-30
 
 - **Lo elegido puede llevar tu color.** `--color-selected` y `--color-on-selected` son el fondo y el texto de la página actual de un menú, la pestaña, el segmento y el botón pulsado, y `--color-nav-icon`, el de los iconos de `UINavList`. Sin ellas todo sigue en gris. [DESIGN.md](DESIGN.md#color) dice qué poner para que se lea con cualquier marca ([#181](https://github.com/meekojs/ui/issues/181)).
 - **La línea del foco es una variable,** `--color-focus`. Alrededor de lo invertido se aclara o se oscurece sola para verse ([#125](https://github.com/meekojs/ui/issues/125)).

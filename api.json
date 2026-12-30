@@ -1,5 +1,5 @@
 {
-	"version": "5.5.0",
+	"version": "5.6.0",
 	"utilities": {"ui-visually-hidden":"A text only for a screen reader."},
 	"components": {
 		"UIAccordion": {
@@ -80,7 +80,7 @@
 			"notes": "Around the whole app, once, in `app/app.meeko`: so it is there in every layout, and a notice stays when the page changes. It brings what comes out over any page: the notices of `useToast`, what `useModal` and `useConfirm` open, and the text of each button with only an icon.",
 			"props": [
 				{"name":"skipLabel","type":"string","description":"The first thing that Tab reaches, for who uses the keyboard: to the UIPage, without going through all the menu.","since":"5.0.0"},
-				{"name":"toasts","type":"UIByWidth<UIToastPlace> | UIToastPlace","description":"Where the notices of `useToast` come out: away from the buttons that are pressed one after another. One for a phone, where they are as wide as the screen, and another from 48rem on, with `{ narrow: 'top', wide: 'bottom-left' }`.","default":"'bottom-right'","since":"unreleased"}
+				{"name":"toasts","type":"UIByWidth<UIToastPlace> | UIToastPlace","description":"Where the notices of `useToast` come out: away from the buttons that are pressed one after another. One for a phone, where they are as wide as the screen, and another from 48rem on, with `{ narrow: 'top', wide: 'bottom-left' }`.","default":"'bottom-right'","since":"5.6.0"}
 			],
 			"models": [],
 			"snippets": [
@@ -164,7 +164,7 @@
 			"props": [
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","default":"'all'","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
-				{"name":"end","type":"boolean","description":"It is the last thing of a button or of an option: as far from its side as the text is from the other one. In a UISegmentedControl that is a column, it goes to its other side.","default":"false","since":"unreleased"},
+				{"name":"end","type":"boolean","description":"It is the last thing of a button or of an option: as far from its side as the text is from the other one. In a UISegmentedControl that is a column, it goes to its other side.","default":"false","since":"5.6.0"},
 				{"name":"status","type":"UIStatus","description":"Its color, in a dot or, if it has one, in its icon. The text has to say it too: not everybody tells the colors.","since":"5.0.0"},
 				{"name":"truncate","type":"boolean","description":"In one line, for where all have to be as tall, such as a table. UITooltip shows what is cut, but not on a phone.","default":"false","since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'default'","since":"1.12.0"}
@@ -641,7 +641,7 @@
 			"props": [
 				{"name":"busy","type":"boolean","description":"It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so.","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
-				{"name":"closable","type":"boolean","description":"With `false`, only its own buttons close it: for a question that has to be answered, such as whether the paper came out of the printer. It has to have one.","since":"unreleased"},
+				{"name":"closable","type":"boolean","description":"With `false`, only its own buttons close it: for a question that has to be answered, such as whether the paper came out of the printer. It has to have one.","since":"5.6.0"},
 				{"name":"closeOnBackdrop","type":"boolean","description":"With `false`, pressing outside does nothing, and its button and Escape still close it: for what is lost with a wrong touch, such as a payment.","since":"5.2.0"},
 				{"name":"closeOnSubmit","type":"boolean","description":"With `false`, it stays after the `form` is saved: to add one after another, or to show what came out of it.","since":"5.2.0"},
 				{"name":"danger","type":"boolean","description":"With a `form` that does what cannot be undone: its button is red.","since":"5.0.0"},
@@ -864,7 +864,7 @@
 		"UIImage": {
 			"group": "content",
 			"summary": "A photo, whose place is there before it comes and stays if it does not",
-			"since": "unreleased",
+			"since": "5.6.0",
 			"notes": "A photo, a screenshot or a drawing. Its place is there before it comes, and stays if it does not. For a person, UIAvatar.",
 			"attributes": true,
 			"classes": {"root":"ui-image","fallback":"ui-image-empty"},
@@ -1210,7 +1210,7 @@
 				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line.","since":"5.0.0"},
 				{"name":"busy","type":"boolean","description":"It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so.","since":"5.0.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
-				{"name":"closable","type":"boolean","description":"With `false`, only its own buttons close it: for a question that has to be answered, such as whether the paper came out of the printer. It has to have one.","since":"unreleased"},
+				{"name":"closable","type":"boolean","description":"With `false`, only its own buttons close it: for a question that has to be answered, such as whether the paper came out of the printer. It has to have one.","since":"5.6.0"},
 				{"name":"closeOnBackdrop","type":"boolean","description":"With `false`, pressing outside does nothing, and its button and Escape still close it: for what is lost with a wrong touch, such as a payment.","since":"5.2.0"},
 				{"name":"closeOnSubmit","type":"boolean","description":"With `false`, it stays after the `form` is saved: to add one after another, or to show what came out of it.","since":"5.2.0"},
 				{"name":"danger","type":"boolean","description":"With a `form` that does what cannot be undone: its button is red.","since":"5.0.0"},
@@ -1589,8 +1589,8 @@
 			"since": "1.10.0",
 			"notes": "A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls.",
 			"props": [
-				{"name":"block","type":"boolean","description":"As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut: with the `option` snippet, its text goes in a `<span>` for that.","default":"false","since":"unreleased"},
-				{"name":"border","type":"'all' | 'bottom'","description":"`bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row.","default":"'all'","since":"unreleased"},
+				{"name":"block","type":"boolean","description":"As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut: with the `option` snippet, its text goes in a `<span>` for that.","default":"false","since":"5.6.0"},
+				{"name":"border","type":"'all' | 'bottom'","description":"`bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row.","default":"'all'","since":"5.6.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
@@ -1602,7 +1602,7 @@
 				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"onlyIcons","type":"boolean","description":"What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip.","since":"5.0.0"},
 				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true},
-				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"`vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option.","default":"'horizontal'","since":"unreleased"},
+				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"`vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option.","default":"'horizontal'","since":"5.6.0"},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."}
 			],
 			"models": [
@@ -1796,7 +1796,7 @@
 				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
 				{"name":"loading","type":"boolean","description":"Without a value, there is another one in its place; with it, it stays until the new one comes.","default":"false","since":"5.0.0"},
 				{"name":"previous","type":"null | number","description":"What it was before, and the change is worked out from it. `null` when there is nothing to compare with.","since":"5.0.0"},
-				{"name":"status","type":"UIStatus","description":"The color of the figure, when it says how something is by itself: a debt, a limit that is passed. Say it also in `description`: a color is not heard.","since":"unreleased"},
+				{"name":"status","type":"UIStatus","description":"The color of the figure, when it says how something is by itself: a debt, a limit that is passed. Say it also in `description`: a color is not heard.","since":"5.6.0"},
 				{"name":"trend","type":"readonly (null | number)[]","description":"How it got here, from the oldest value to the last one. While they come, an empty list keeps their place.","since":"1.10.0"},
 				{"name":"value","type":"null | number","description":"The figure. Without one, a dash."},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
@@ -1907,7 +1907,7 @@
 				{"name":"empty","description":"Without rows, in place of `emptyText`: a UIEmpty that says why, and what to do about it.","params":[]},
 				{"name":"footer","description":"What closes it: its buttons or a note.","params":[]},
 				{"name":"header","description":"Its own header, in place of the title and the description.","params":[]},
-				{"name":"headerEnd","description":"Over `rowEnd`, when what it has needs a name: a switch, a price. Without it, only a screen reader gets one.","params":[],"since":"unreleased"},
+				{"name":"headerEnd","description":"Over `rowEnd`, when what it has needs a name: a switch, a price. Without it, only a screen reader gets one.","params":[],"since":"5.6.0"},
 				{"name":"headerStart","description":"Over `rowStart`.","params":[],"since":"1.15.0"},
 				{"name":"rowEnd","description":"After the columns, such as what can be done with the row.","params":["row"],"since":"1.15.0"},
 				{"name":"rowStart","description":"Before the columns, such as a photo. To choose rows there is `selectable`.","params":["row"],"since":"1.15.0"}
