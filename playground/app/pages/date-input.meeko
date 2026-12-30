@@ -18,6 +18,8 @@
 
 	const meeting = signal('2026-12-28T09:30')
 
+	const month = signal('2026-12')
+
 	const isWeekend = (date: string) => startOfWeek(date) <= addDays(date, -5)
 
 	const { add } = useToast()
@@ -71,6 +73,28 @@
 				mode="datetime"
 				model="meeting"
 				bind:description="`Se guarda como ${meeting.value || 'vacío'}`"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="un-mes"
+		description='Con mode="month", un mes sin día. También vale 12-26 o 12, que es de este año.'
+		title="Un mes"
+	>
+		<div class="lab-grid">
+			<UIDateInput
+				label="Mes del informe"
+				mode="month"
+				model="month"
+				bind:description="`Se guarda como ${month.value || 'vacío'}`"
+			/>
+			<UIDateInput
+				label="Mes de cierre"
+				description="De marzo a octubre de 2026."
+				max="2026-10"
+				min="2026-03"
+				mode="month"
 			/>
 		</div>
 	</UISection>

@@ -13,11 +13,12 @@
 	import { showTime } from '../utils/showTime'
 	import { listTimes } from '../utils/time'
 	import * as Icon from './internal/Icon.meeko'
+	import * as UIMonthCalendar from './internal/UIMonthCalendar.meeko'
 	import * as UIPickerInput from './internal/UIPickerInput.meeko'
 	import * as UISelectList from './internal/UISelectList.meeko'
 	import * as UICalendar from './UICalendar.meeko'
-	// A day, a range or a day with its hour, that is written in any way or chosen in a calendar. Its value is a text:
-	// `2026-12-27`, `2026-12-01/2026-12-27` or `2026-12-27T09:30`. What nobody understands stays as it was written, so the
+	// A day, a range, a day with its hour or a month, that is written in any way or chosen in a calendar. Its value is a text:
+	// `2026-12-27`, `2026-12-01/2026-12-27`, `2026-12-27T09:30` or `2026-12`. What nobody understands stays as it was written, so the
 	// schema of the form has to check it, with `isDateValue`.
 	const { fill, locale, messages } = useUIMessages()
 
@@ -33,12 +34,12 @@
 		...rest
 	} = defineProps<
 		Omit<UIPickerInputProps, 'isGuessed' | 'max' | 'min' | 'openLabel' | 'panelLabel' | 'step' | keyof WrittenFormat<string>> & {
-			/** The days that cannot be chosen, besides those out of `min` and `max`. */
+			/** The days that cannot be chosen, besides those out of `min` and `max`. With `month`, it gets a month. */
 			isUnavailable?: (day: string) => boolean
-			/** `2026-12-31`: the last day. */
+			/** `2026-12-31`: the last day. With `month`, `2026-12`. */
 			max?: string
 			min?: string
-			/** A day, a period, or a day with its time. */
+			/** A day, a period, a day with its time, or a month without its day. */
 			mode?: DateMode
 			/** Two are easier for a range. With an hour there is only one: the list is beside it. */
 			months?: UICalendarProps['months']
@@ -57,18 +58,24 @@
 		() => rest.nullable,
 	)
 
-	const EXAMPLES = { date: '2026-12-27', datetime: '2026-12-27T09:30', range: '2026-12-01/2026-12-27' }
+	const EXAMPLES = { date: '2026-12-27', datetime: '2026-12-27T09:30', month: '2026-12', range: '2026-12-01/2026-12-27' }
 
 	/** As the language writes it: `dd/mm/aaaa`. */
 	const placeholder = computed(() => {
 		const { order, separator } = dateOrderOf(locale)
-		const day = order.map((part) => messages.dateInput[part]).join(separator)
-		return { date: day, datetime: `${day} hh:mm`, range: `${day} – ${day}` }[mode]
+		const write = (parts: typeof order) => parts.map((part) => messages.dateInput[part]).join(separator)
+		const day = write(order)
+		return { date: day, datetime: `${day} hh:mm`, month: write(order.filter((part) => part !== 'day')), range: `${day} – ${day}` }[mode]
 	})
 
 	const check = (date: string) => {
 		if (date === '') return
 		if (!isDateValue(date, mode)) return fill(messages.dateInput.examples[mode], { example: formatDate(EXAMPLES[mode], mode, locale) })
+		if (mode === 'month') {
+			if (min !== undefined && date < min) return fill(messages.dateInput.minMonth, { month: formatDate(min, mode, locale) })
+			if (max !== undefined && date > max) return fill(messages.dateInput.maxMonth, { month: formatDate(max, mode, locale) })
+			return isUnavailable?.(date) ? messages.dateInput.unavailableMonth : undefined
+		}
 		const days = daysOf(date)
 		if (min !== undefined && (days[0] ?? min) < min) return fill(messages.dateInput.min, { date: formatDate(min, 'date', locale) })
 		if (max !== undefined && (days.at(-1) ?? max) > max) return fill(messages.dateInput.max, { date: formatDate(max, 'date', locale) })
@@ -156,7 +163,17 @@
 			name="panel"
 			params="panel"
 		>
+			<UIMonthCalendar
+				if="mode === 'month'"
+				model="value"
+				bind:isUnavailable="isUnavailable"
+				bind:label="label"
+				bind:max="max"
+				bind:min="min"
+				on:choose="() => panel.close()"
+			/>
 			<UICalendar
+				else
 				autofocus
 				model="days"
 				bind:isUnavailable="isUnavailable"

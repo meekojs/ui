@@ -849,6 +849,38 @@ test('an option in a card is chosen wherever it is pressed, and has its name wit
 	await context.close()
 })
 
+test('a month is written or chosen in a year, within its limits', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/date-input')
+	const section = page.locator('#un-mes')
+	const field = section.getByRole('textbox', { name: 'Mes de cierre' })
+	const year = section.getByRole('grid').filter({ visible: true })
+	const at = () => page.evaluate(() => document.activeElement.textContent.trim())
+
+	await field.fill('')
+	await field.pressSequentially('122026')
+	assert.equal(await field.inputValue(), '12/2026')
+	await field.blur()
+	await section.getByText('Tiene que ser 10/2026 o antes.').waitFor()
+
+	await field.fill('052026')
+	await field.press('ArrowDown')
+	await year.waitFor()
+	assert.equal(await at(), 'mayo', 'it opens on what was written')
+	await page.keyboard.press('ArrowDown')
+	assert.equal(await at(), 'agosto')
+	await page.keyboard.press('ArrowDown')
+	assert.equal(await at(), 'octubre', 'it does not go past the last one')
+	assert.equal(await year.getByRole('button', { name: 'noviembre' }).getAttribute('aria-disabled'), 'true')
+	await page.keyboard.press('Home')
+	await page.keyboard.press('ArrowUp')
+	await page.keyboard.press('Enter')
+	assert.equal(await field.inputValue(), '07/2026')
+	await year.waitFor({ state: 'hidden' })
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('the first pane of a split is never narrower than its least width, however it is moved', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/split-view')
@@ -1637,10 +1669,12 @@ describe('Escape with a dialog over another', () => {
 	}
 
 	// What is open, where it is, and how to know that it is.
+	const inShadow = (html) => `<div><template shadowrootmode="open"><div><template shadowrootmode="open">${html}</template></div></template></div>`
 	const lists = [
 		['a popover without a value', '<div popover>Lista</div>', 'dialog', ':popover-open'],
 		['a hint', '<div popover="hint">Lista</div>', 'dialog', ':popover-open'],
 		['a popover of the page', '<div popover="auto">Lista</div>', 'page', ':popover-open'],
+		['a popover inside a web component', inShadow('<div popover>Lista</div>'), 'dialog', ':popover-open'],
 		['a select that draws its own list', '<style>#list, #list::picker(select) { appearance: base-select }</style><select id="list"><option>Uno</option></select>', 'dialog', ':open'],
 	]
 
@@ -1658,8 +1692,13 @@ describe('Escape with a dialog over another', () => {
 			const list = await page.evaluateHandle(
 				([html, where]) => {
 					const parent = where === 'page' ? document.body : document.querySelector('dialog[open] .ui-card-body')
-					parent.insertAdjacentHTML('beforeend', html)
-					return parent.lastElementChild
+					// As `insertAdjacentHTML`, but it also makes the shadow roots.
+					const added = document.createElement('div')
+					added.setHTMLUnsafe(html)
+					parent.append(...added.childNodes)
+					let element = parent.lastElementChild
+					while (element.shadowRoot) element = element.shadowRoot.lastElementChild
+					return element
 				},
 				[html, where],
 			)

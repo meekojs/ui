@@ -18,6 +18,8 @@
 - **`UISurface` acepta `accent`:** un segundo color para un detalle, como una línea o un antetítulo. Dentro es `var(--color-accent)`, oscurecido en claro y aclarado en oscuro solo lo justo para leerse ([#158](https://github.com/meekojs/ui/issues/158)).
 - **`UISplitView` acepta `minWidth`,** una medida de CSS como `18rem` que manda sobre el porcentaje, también al arrastrar y con el teclado: la lista no se queda sin sitio en una vista estrecha ([#77](https://github.com/meekojs/ui/issues/77)).
 - **Geist no se copia ni se declara si la app usa otra letra,** con `ui.fonts.sans` o `ui.tokens.font`: son 146 KB menos, que en una extensión del navegador sí cuentan. Si aun así nombras `Geist Variable` en tu hoja, instala `@fontsource-variable/geist` ([#102](https://github.com/meekojs/ui/issues/102)).
+- **Con cambios sin guardar, Escape cierra antes un popover que esté dentro de un componente web,** en lugar de preguntar si se descartan. Un `CloseWatcher` de la app no se puede ver desde fuera: ahí, detén tú la tecla con `preventDefault()` ([#184](https://github.com/meekojs/ui/issues/184)).
+- **`UIDateInput` pide un mes con `mode="month"`:** se escribe (`12/2026`, `12-26` o `12`) o se elige en el año, y su valor es `2026-12`. `min`, `max` e `isUnavailable` van también por meses ([#95](https://github.com/meekojs/ui/issues/95)).
 
 ## 5.6.0 — 2026-12-30
 

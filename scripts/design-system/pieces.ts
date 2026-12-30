@@ -463,7 +463,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 		summary: 'Un día, un rango o un día con su hora, que se escribe o se elige en el calendario.',
 		notes: 'Los calendarios de «Reunión», «Ida y vuelta» y «Periodo» se enseñan abiertos, y tapan lo que tienen debajo como en una página. El día de hoy es el de la captura.',
 		rules: [
-			'`mode` dice qué se pide: `date`, `range` o `datetime`. No juntes dos campos para un rango.',
+			'`mode` dice qué se pide: `date`, `range`, `datetime` o `month`. No juntes dos campos para un rango.',
 			'Su valor es un texto: `2026-12-27`, `2026-12-01/2026-12-27` o `2026-12-27T09:30`.',
 			'Lo que no se entiende se queda como se escribió: compruébalo en el esquema con `isDateValue`.',
 			'Para un rango, `months={2}` es más cómodo; en un teléfono sale uno solo. Lo que más se elige, en `shortcuts`, como los de `useDateShortcuts`.',

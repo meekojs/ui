@@ -11,6 +11,7 @@
 	import { useTouchLock } from '../../composables/useTouchLock'
 	import { useUIMessages } from '../../composables/useUIMessages'
 	import { useUnloadGuard } from '../../composables/useUnloadGuard'
+	import { findDeep } from '../../utils/findDeep'
 	import { opensKeyboard } from '../../utils/opensKeyboard'
 	import { withViewTransition } from '../../utils/withViewTransition'
 	import * as UIButton from '../UIButton.meeko'
@@ -166,13 +167,13 @@
 	const waited = modal?.content.type === 'component' ? modal.content.waited : undefined
 
 	/** Those that Escape closes. The property says what each one is: `auto` also without a value, and `manual` with one that the browser does not know. */
-	const openPopovers = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[popover]:popover-open')].filter((element) => element.popover !== 'manual')
+	const openPopovers = (root: ParentNode) => findDeep<HTMLElement>(root, '[popover]:popover-open').filter((element) => element.popover !== 'manual')
 
 	/** Those that were still open after opening it: it is in one of them, or that one was opened from another. */
 	let popoversBelow: readonly HTMLElement[] = []
 
 	/** In the whole page. What a `<select>` or a date open is not a popover, and `:is()` skips what a browser does not know. */
-	const hasOpenList = () => document.querySelector(':is(select:open, input:open)') !== null || openPopovers(document).some((element) => !popoversBelow.includes(element))
+	const hasOpenList = () => findDeep(document, ':is(select:open, input:open)').length > 0 || openPopovers(document).some((element) => !popoversBelow.includes(element))
 
 	// The browser does not say which is over which, and the document does not keep the order in which they were opened. Those
 	// that are not of the package, and two opened at once, go by the document.
