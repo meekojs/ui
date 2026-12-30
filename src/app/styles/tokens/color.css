@@ -78,13 +78,13 @@
 		--color-on-primary: color(from var(--color-primary) xyz-d65 calc(0.9505 * clamp(0, (0.18 - y) * 1e5, 1)) clamp(0, (0.18 - y) * 1e5, 1) calc(1.0891 * clamp(0, (0.18 - y) * 1e5, 1)));
 
 		/* As a text or a thin shape on the page: darker or lighter, only as much as it takes to be read. */
-		--color-primary-text: light-dark(color(from var(--color-primary) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--color-primary) max(l, var(--_text-least)) c h));
+		--color-primary-text: light-dark(color(from var(--color-primary) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--color-primary) max(l, var(--_text-least)) a b));
 
 		/* Filled in with it on something dark, one that is almost black would not be seen. */
-		--_primary-lighter: oklch(from var(--color-primary) max(l, 0.45) c h);
+		--_primary-lighter: oklab(from var(--color-primary) max(l, 0.45) a b);
 
 		/* The same in both schemes: around an inverted button it is on the page. */
-		--_loading: oklch(from var(--color-primary) clamp(0.55, l, 0.62) c h);
+		--_loading: oklab(from var(--color-primary) clamp(0.55, l, 0.62) a b);
 
 		/* The stops of a conic gradient, with a tail so it is seen to turn. */
 		--gradient-loading: transparent 15%, var(--_loading, #6366f1);
@@ -98,16 +98,26 @@
 		--_text-most: 0.06;
 		--_text-least: 0.8;
 
-		/* A light color has little of its hue, and in dark it would be a gray: there it takes more. A gray goes further to each end. */
-		--color-bg-level-0: light-dark(oklch(from var(--color-surface) max(l, 0.95 - min(c * 2, 0.08)) min(c, 0.08 + clamp(0, (l - 0.95 + min(c * 2, 0.08)) * 1e5, 1)) h), oklch(from var(--color-surface) min(l, 0.22 + min(c, 0.04)) calc(c + (min(c * 1.5, 0.07) - c) * clamp(0, (l - 0.22 - min(c, 0.04)) * 1e5, 1)) h));
-		--color-bg-level-1: light-dark(oklch(from var(--color-bg-level-0) calc(l - 0.03) c h), oklch(from var(--color-bg-level-0) max(l + 0.045, 0.2) c h));
-		--color-text: light-dark(oklch(from var(--color-surface) 0.25 min(c, 0.03) h), oklch(from var(--color-surface) 0.97 min(c, 0.015) h));
-		--color-text-muted: light-dark(oklch(from var(--color-surface) 0.4 min(c, 0.04) h), oklch(from var(--color-surface) 0.8 min(c, 0.03) h));
+		/*
+		 * Read inside `oklab(from var(--color-surface) …)`, where `l`, `a` and `b` are its own. Not with the angle of oklch: a color that
+		 * is almost a gray, like a cream, has none for the browser, and what comes from it would be pink.
+		 */
+		--_chroma: hypot(a, b);
+		--_light-from: (0.95 - min(var(--_chroma) * 2, 0.08));
+		--_dark-from: (0.22 + min(var(--_chroma), 0.04));
+		--_in-light: min(1, (0.08 + clamp(0, (l - var(--_light-from)) * 1e5, 1)) / var(--_chroma));
+		--_in-dark: (1 + (min(1.5, 0.07 / var(--_chroma)) - 1) * clamp(0, (l - var(--_dark-from)) * 1e5, 1));
 
-		--color-danger: light-dark(color(from var(--_danger) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_danger) max(l, var(--_text-least)) c h));
-		--color-info: light-dark(color(from var(--_info) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_info) max(l, var(--_text-least)) c h));
-		--color-success: light-dark(color(from var(--_success) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_success) max(l, var(--_text-least)) c h));
-		--color-warning: light-dark(color(from var(--_warning) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklch(from var(--_warning) max(l, var(--_text-least)) c h));
+		/* A light color has little of its hue, and in dark it would be a gray: there it takes more. A gray goes further to each end. */
+		--color-bg-level-0: light-dark(oklab(from var(--color-surface) max(l, var(--_light-from)) calc(a * var(--_in-light)) calc(b * var(--_in-light))), oklab(from var(--color-surface) min(l, var(--_dark-from)) calc(a * var(--_in-dark)) calc(b * var(--_in-dark))));
+		--color-bg-level-1: light-dark(oklab(from var(--color-bg-level-0) calc(l - 0.03) a b), oklab(from var(--color-bg-level-0) max(l + 0.045, 0.2) a b));
+		--color-text: light-dark(oklab(from var(--color-surface) 0.25 calc(a * min(1, 0.03 / var(--_chroma))) calc(b * min(1, 0.03 / var(--_chroma)))), oklab(from var(--color-surface) 0.97 calc(a * min(1, 0.015 / var(--_chroma))) calc(b * min(1, 0.015 / var(--_chroma)))));
+		--color-text-muted: light-dark(oklab(from var(--color-surface) 0.4 calc(a * min(1, 0.04 / var(--_chroma))) calc(b * min(1, 0.04 / var(--_chroma)))), oklab(from var(--color-surface) 0.8 calc(a * min(1, 0.03 / var(--_chroma))) calc(b * min(1, 0.03 / var(--_chroma)))));
+
+		--color-danger: light-dark(color(from var(--_danger) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_danger) max(l, var(--_text-least)) a b));
+		--color-info: light-dark(color(from var(--_info) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_info) max(l, var(--_text-least)) a b));
+		--color-success: light-dark(color(from var(--_success) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_success) max(l, var(--_text-least)) a b));
+		--color-warning: light-dark(color(from var(--_warning) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_warning) max(l, var(--_text-least)) a b));
 
 		@media (prefers-contrast: more) {
 			--color-text-muted: var(--color-text);
