@@ -17,16 +17,17 @@
 
 	const isBusy = signal(false)
 
-	const hasFailed = signal(false)
+	/** What the alert says, while there is one. */
+	const problem = signal('')
 
 	const accept = async () => {
-		hasFailed.value = false
+		problem.value = ''
 		isBusy.value = true
 		try {
 			await run?.()
 		} catch (error) {
-			hasFailed.value = true
 			reportError(error)
+			problem.value = (typeof errorText === 'function' ? errorText(error) : errorText) ?? messages.confirm.failed
 			return
 		} finally {
 			isBusy.value = false
@@ -43,13 +44,13 @@
 		bind:title="title"
 	>
 		<snippet
-			if="hasFailed.value"
+			if="problem.value"
 			name="default"
 		>
 			<UIAlert
 				role="alert"
 				status="danger"
-				bind:title="errorText ?? messages.confirm.failed"
+				bind:title="problem.value"
 			/>
 		</snippet>
 		<snippet name="footer">
