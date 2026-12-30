@@ -1637,10 +1637,12 @@ describe('Escape with a dialog over another', () => {
 	}
 
 	// What is open, where it is, and how to know that it is.
+	const inShadow = (html) => `<div><template shadowrootmode="open"><div><template shadowrootmode="open">${html}</template></div></template></div>`
 	const lists = [
 		['a popover without a value', '<div popover>Lista</div>', 'dialog', ':popover-open'],
 		['a hint', '<div popover="hint">Lista</div>', 'dialog', ':popover-open'],
 		['a popover of the page', '<div popover="auto">Lista</div>', 'page', ':popover-open'],
+		['a popover inside a web component', inShadow('<div popover>Lista</div>'), 'dialog', ':popover-open'],
 		['a select that draws its own list', '<style>#list, #list::picker(select) { appearance: base-select }</style><select id="list"><option>Uno</option></select>', 'dialog', ':open'],
 	]
 
@@ -1658,8 +1660,13 @@ describe('Escape with a dialog over another', () => {
 			const list = await page.evaluateHandle(
 				([html, where]) => {
 					const parent = where === 'page' ? document.body : document.querySelector('dialog[open] .ui-card-body')
-					parent.insertAdjacentHTML('beforeend', html)
-					return parent.lastElementChild
+					// As `insertAdjacentHTML`, but it also makes the shadow roots.
+					const added = document.createElement('div')
+					added.setHTMLUnsafe(html)
+					parent.append(...added.childNodes)
+					let element = parent.lastElementChild
+					while (element.shadowRoot) element = element.shadowRoot.lastElementChild
+					return element
 				},
 				[html, where],
 			)
