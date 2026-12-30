@@ -296,6 +296,34 @@
 	</UISection>
 
 	<UISection
+		id="con-un-ancho-minimo"
+		description="Con minWidth, la lista no baja de 18rem, por muy estrecha que quede la vista: un porcentaje que valga ahí la dejaría demasiado ancha en un monitor grande."
+		title="Con un ancho mínimo"
+	>
+		<UICard
+			border="all"
+			flush
+			title="Mensajes"
+			bind:headingLevel="3"
+		>
+			<UISplitView
+				height="12rem"
+				label="Ancho de la lista de mensajes"
+				minWidth="18rem"
+				bind:max="60"
+				bind:size="25"
+			>
+				<snippet name="start">
+					<p class="lab-pad">Nunca mide menos de 18rem.</p>
+				</snippet>
+				<snippet name="end">
+					<p class="lab-pad">Lo que queda.</p>
+				</snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+
+	<UISection
 		id="fijo"
 		description="Con fixed, una línea que no se mueve."
 		title="Fijo"

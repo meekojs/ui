@@ -21,6 +21,7 @@
 		label,
 		max = 80,
 		min = 20,
+		minWidth,
 		orientation = 'horizontal',
 		storageKey,
 	} = defineProps<{
@@ -34,6 +35,8 @@
 		/** The most and the least that the first pane takes, in percent. */
 		max?: number
 		min?: number
+		/** The least that the first pane measures, over what `min` says: a length of CSS that is not a percentage, such as `18rem`. Only side by side. */
+		minWidth?: string
 		/** `horizontal` is one beside the other; `vertical`, one over the other. */
 		orientation?: 'horizontal' | 'vertical'
 		/** It remembers its size with this name, one for each place. */
@@ -68,7 +71,16 @@
 
 	useHead(() => ({ script: script && key ? [{ children: script, key }] : [] }))
 
-	const limits = () => ({ max, min })
+	const root = useElementRef('root')
+
+	/** What `minWidth` is of all the width, in percent. The CSS already holds to it: this is for the bar. */
+	const least = signal(0)
+
+	const lowest = computed(() => Math.max(min, least.value))
+
+	const highest = computed(() => Math.max(max, lowest.value))
+
+	const limits = () => ({ max: highest.value, min: lowest.value })
 
 	const shown = computed(() => clampNumber(size.value, limits()))
 
@@ -77,6 +89,8 @@
 	const isResizing = signal(false)
 
 	const style = computed(() => ({
+		// Always, or it would be that of the one around it.
+		'--_least': (orientation === 'horizontal' && minWidth) || '0px',
 		'--_max': `${max}%`,
 		'--_min': `${min}%`,
 		// Until the remembered one is read, it is the one that the script of the head set.
@@ -144,8 +158,8 @@
 	const keydown = useKeydown([
 		{ handler: step(-1), keys: (event) => event.key === (isVertical() ? 'ArrowUp' : 'ArrowLeft') },
 		{ handler: step(1), keys: (event) => event.key === (isVertical() ? 'ArrowDown' : 'ArrowRight') },
-		{ handler: () => change(min), keys: ['Home'] },
-		{ handler: () => change(max), keys: ['End'] },
+		{ handler: () => change(lowest.value), keys: ['Home'] },
+		{ handler: () => change(highest.value), keys: ['End'] },
 		{ handler: cancel, keys: (event) => event.key === 'Escape' && drag !== undefined },
 	])
 
@@ -168,10 +182,22 @@
 		})
 		effect(() => follow(pane.value))
 	})
+
+	onMounted(() => {
+		const element = root.value
+		if (!element) return
+		const observer = new ResizeObserver(() => {
+			const { clientWidth } = element
+			least.value = clientWidth > 0 ? Math.min((parseFloat(getComputedStyle(element).getPropertyValue('--_least')) / clientWidth) * 100, 100) : 0
+		})
+		observer.observe(element)
+		return () => observer.disconnect()
+	})
 </script>
 
 <template>
 	<div
+		ref:root
 		bind:class="['ui-split', ownClass]"
 		bind:data-orientation="orientation"
 		bind:data-pane="pane.value"
@@ -191,8 +217,8 @@
 				bind:aria-hidden="fixed ? 'true' : undefined"
 				bind:aria-label="fixed ? undefined : (label ?? messages.splitView.label)"
 				bind:aria-orientation="fixed ? undefined : orientation === 'vertical' ? 'horizontal' : 'vertical'"
-				bind:aria-valuemax="fixed ? undefined : String(max)"
-				bind:aria-valuemin="fixed ? undefined : String(min)"
+				bind:aria-valuemax="fixed ? undefined : String(Math.round(highest.value))"
+				bind:aria-valuemin="fixed ? undefined : String(Math.round(lowest.value))"
 				bind:aria-valuenow="fixed ? undefined : String(Math.round(shown.value))"
 				bind:role="fixed ? undefined : 'separator'"
 				bind:tabindex="isReady.value && !fixed ? '0' : undefined"

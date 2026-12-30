@@ -1,3 +1,10 @@
+/* Registered as a length, so the script reads it in pixels, whatever its unit is. */
+@property --_least {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
 /* Two panes and the line between them. Its owner gives it its surface, such as a card, and its height. */
 @layer ui.components {
 	.ui-split {
@@ -27,7 +34,7 @@
 
 	.ui-split-panes {
 		/* Here and not in the script, so the limits also hold before it runs. */
-		--_first: clamp(var(--_min), var(--_size), var(--_max));
+		--_first: clamp(max(var(--_min), var(--_least)), var(--_size), var(--_max));
 
 		display: grid;
 		grid-template: minmax(0, 1fr) / var(--_first) 1px minmax(0, 1fr);

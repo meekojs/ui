@@ -849,6 +849,36 @@ test('an option in a card is chosen wherever it is pressed, and has its name wit
 	await context.close()
 })
 
+test('the first pane of a split is never narrower than its least width, however it is moved', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/split-view')
+	const bar = page.locator('#con-un-ancho-minimo').getByRole('separator')
+	await bar.scrollIntoViewIfNeeded()
+	const state = () =>
+		bar.evaluate((element) => {
+			const share = (element.previousElementSibling.clientWidth / element.parentElement.clientWidth) * 100
+			return { isSaid: Math.abs(share - Number(element.getAttribute('aria-valuenow'))) < 1, width: element.previousElementSibling.clientWidth }
+		})
+	const least = { isSaid: true, width: 288 }
+	assert.deepEqual(await state(), least, 'on arriving')
+
+	await bar.press('End')
+	assert.ok((await state()).width > 288, 'it can be wider')
+	await bar.press('Home')
+	assert.deepEqual(await state(), least, 'with the keyboard')
+
+	const { height, x, y } = await bar.boundingBox()
+	await page.mouse.move(x, y + height / 2)
+	await page.mouse.down()
+	await page.mouse.move(x + 60, y + height / 2)
+	assert.ok((await state()).width > 288, 'it follows the pointer')
+	await page.mouse.move(x - 200, y + height / 2)
+	await page.mouse.up()
+	assert.deepEqual(await state(), least, 'dragging it')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
