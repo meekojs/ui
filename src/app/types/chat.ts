@@ -12,5 +12,5 @@ export interface UIMessageReaction {
 	emoji: string
 }
 
-/** How a message that you send is doing. */
-export type UIMessageStatus = 'failed' | 'read' | 'sending' | 'sent'
+/** How a message that you send is doing: `sent` is already in the server, and `delivered`, in the phone of who will read it. */
+export type UIMessageStatus = 'delivered' | 'failed' | 'read' | 'sending' | 'sent'

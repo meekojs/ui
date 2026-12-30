@@ -37,6 +37,8 @@ export const useWhatsappChats = (initial: readonly WhatsappChat[], openId: () =>
 		changeMessage(id, messageId, { status: 'sending' })
 		await wait(700)
 		changeMessage(id, messageId, { status: 'sent' })
+		await wait(400)
+		changeMessage(id, messageId, { status: 'delivered' })
 		await wait(900)
 		changeMessage(id, messageId, { status: 'read' })
 		await reply(id)

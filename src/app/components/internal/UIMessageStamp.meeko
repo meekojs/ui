@@ -43,7 +43,7 @@
 				name="lucide:check"
 			/>
 			<Icon
-				else-if="status === 'read'"
+				else-if="status === 'delivered' || status === 'read'"
 				name="lucide:check-check"
 			/>
 			<Icon

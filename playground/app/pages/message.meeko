@@ -29,6 +29,7 @@
 	const states: { status: UIMessageStatus; text: string }[] = [
 		{ status: 'sending', text: 'Te lo envío ahora.' },
 		{ status: 'sent', text: 'Llega el jueves por la tarde.' },
+		{ status: 'delivered', text: 'Te aviso cuando salga.' },
 		{ status: 'read', text: 'El total son Bs 420.' },
 		{ status: 'failed', text: 'Gracias por tu pedido.' },
 	]
@@ -147,7 +148,7 @@
 
 	<UISection
 		id="como-va-el-envio"
-		description="Enviando, enviado, leído y sin enviar. De un estado a otro nada se mueve. Si hay quien escuche retry, el que falló se puede reintentar."
+		description="Enviando, enviado, entregado, leído y sin enviar. De un estado a otro nada se mueve. Si hay quien escuche retry, el que falló se puede reintentar."
 		title="Cómo va el envío"
 	>
 		<div class="lab-grid">
