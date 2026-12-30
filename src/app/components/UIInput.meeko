@@ -28,6 +28,7 @@
 		error,
 		field,
 		formField,
+		hideDescription,
 		hideLabel,
 		label,
 		name,
@@ -103,6 +104,7 @@
 		bind:description="description"
 		bind:error="error"
 		bind:field="formField ?? field"
+		bind:hideDescription="hideDescription"
 		bind:hideLabel="hideLabel"
 		bind:label="label"
 		bind:name="name"

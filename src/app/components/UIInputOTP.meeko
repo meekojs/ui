@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ElementAttributes } from '@meekojs/meeko'
 
-	import { computed, onMounted, signal } from '@meekojs/meeko'
+	import { computed, effect, onMounted, signal, untrack } from '@meekojs/meeko'
 
 	import type { UIControlAttributes, UIDataBorder, UIFormField, UIVariant } from '../types/ui'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
@@ -21,6 +21,7 @@
 		error,
 		field,
 		groupSize,
+		hideDescription,
 		hideLabel,
 		label,
 		length = 6,
@@ -86,8 +87,23 @@
 		else selection.value = [selectionStart ?? 0, selectionEnd ?? 0]
 	}
 
+	/** The last one that is known here. */
+	let known = untrack(() => value.value)
+
+	// One that comes from outside, such as that of a form that starts again, is not told by any event of the input.
+	effect(() => {
+		const code = value.value
+		if (code === known) return
+		known = code
+		const input = find()
+		if (!input || document.activeElement !== input) return
+		input.value = code
+		goTo(code.length)
+	})
+
 	const commit = (input: HTMLInputElement, code: string, next: number) => {
 		const isCompleted = code !== value.value && code.length === length
+		known = code
 		input.value = code
 		value.value = code
 		goTo(next)
@@ -155,6 +171,7 @@
 		bind:description="description"
 		bind:error="error"
 		bind:field="field"
+		bind:hideDescription="hideDescription"
 		bind:hideLabel="hideLabel"
 		bind:label="label"
 		bind:name="name"

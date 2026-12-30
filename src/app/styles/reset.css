@@ -35,6 +35,13 @@
 	canvas,
 	svg {
 		display: block;
+	}
+
+	/* Not an SVG: one that only gives the coordinates of a canvas is drawn out of it, and its container has no size. */
+	img,
+	picture,
+	video,
+	canvas {
 		max-width: 100%;
 	}
 

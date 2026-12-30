@@ -17,6 +17,7 @@
 		description,
 		error,
 		field,
+		hideDescription,
 		hideLabel,
 		indeterminate = false,
 		invalid = false,
@@ -77,6 +78,7 @@
 		bind:description="description"
 		bind:error="error"
 		bind:field="field"
+		bind:hideDescription="hideDescription"
 		bind:hideLabel="hideLabel"
 		bind:label="label"
 		bind:name="name"

@@ -39,6 +39,18 @@
 	})
 
 	const modalForm = useForm(formOptions)
+
+	/** Another way: the wrong one is taken away, and it is written again from the start. */
+	const door = signal('')
+
+	const doorNews = signal('')
+
+	const openDoor = async (written: string) => {
+		doorNews.value = 'Comprobando…'
+		await new Promise((resolve) => setTimeout(resolve, 600))
+		doorNews.value = written === RIGHT_CODE ? 'Puerta abierta.' : 'Ese código no es. Escríbelo otra vez.'
+		if (written !== RIGHT_CODE) door.value = ''
+	}
 </script>
 
 <template>
@@ -76,6 +88,19 @@
 				bind:groupSize="3"
 			/>
 		</UIForm>
+	</UISection>
+
+	<UISection
+		id="que-se-vacia-si-no-es"
+		description="Sin formulario: vacía tú el valor cuando no sea, y el cursor vuelve a la primera casilla. El bueno es 123456."
+		title="Que se vacía si no es"
+	>
+		<UIInputOTP
+			label="Código de la puerta"
+			model="door"
+			on:complete="openDoor"
+		/>
+		<p role="status">{doorNews.value}</p>
 	</UISection>
 
 	<UISection
