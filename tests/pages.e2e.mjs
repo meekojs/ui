@@ -1699,10 +1699,22 @@ describe('a photo', () => {
 	const sizeOf = (locator) => locator.evaluate((element) => [element.offsetWidth, element.offsetHeight])
 
 	test('that failed before the page had its JavaScript leaves its place, with its text', async () => {
-		const { page } = await open(context, '/image')
-		const empty = page.getByRole('img', { name: 'Silla de roble, vista de frente' })
-		await empty.scrollIntoViewIfNeeded()
-		await page.waitForFunction((element) => element.matches('span'), await empty.elementHandle())
+		// The page has no JavaScript until the photo has failed.
+		const page = await context.newPage()
+		let release
+		const held = new Promise((done) => (release = done))
+		await page.route('**/*', async (route) => {
+			if (route.request().resourceType() === 'script') await held
+			await route.continue()
+		})
+		await page.goto(`${origin}/image`, { waitUntil: 'commit' })
+		const photo = page.locator('img[alt="Silla de roble, vista de frente"]')
+		await photo.evaluate((element) => element.scrollIntoView())
+		await page.waitForFunction((element) => element.complete && element.naturalWidth === 0, await photo.elementHandle())
+		release()
+
+		const empty = page.locator('span[aria-label="Silla de roble, vista de frente"]')
+		await empty.waitFor()
 		const [width, height] = await sizeOf(empty)
 		assert.ok(Math.abs(width / height - 4 / 3) < 0.02, `${width} x ${height}`)
 		assert.equal(await empty.innerText(), 'Silla de roble, vista de frente')
