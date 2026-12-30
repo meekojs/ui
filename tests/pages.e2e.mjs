@@ -691,6 +691,20 @@ test('a field that can be null is null again once it is emptied', async () => {
 	await context.close()
 })
 
+test('a control in a form tells what is chosen, once the form has it', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/select')
+	const section = page.locator('#en-un-formulario')
+	const plan = section.getByRole('combobox', { name: 'Plan' })
+
+	await plan.press('Enter')
+	await page.getByRole('option', { name: /^Equipo/ }).click()
+
+	await section.getByText('El plan ahora es «team», y el del formulario, «team».').waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
