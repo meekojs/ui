@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **`UIImage`:** una foto que ya tiene su sitio antes de llegar y lo conserva si falla. Con `ratio` toma esa forma y se recorta, o se ve entera con `fit="contain"`. Sin foto queda un icono, o lo que pongas en `fallback`; si no se puede cargar se lee también su `alt`, aunque fallara antes de llegar el JavaScript. `srcset`, `sizes` y `fetchpriority` funcionan como en un `<img>`. Carga en diferido: pon `loading="eager"` en la que se ve al abrir la página ([#171](https://github.com/meekojs/ui/issues/171)).
 - **Dos Escape seguidos cierran los dos diálogos.** Con uno sobre otro, el segundo se perdía si el de arriba todavía estaba saliendo. Dejar la tecla pulsada ya no cierra uno tras otro. Y uno ocupado o con cambios sin guardar ya no se queda con el Escape del que tiene encima cuando en el HTML va después ([#147](https://github.com/meekojs/ui/issues/147)).
 
 ## 5.5.0 — 2026-12-30

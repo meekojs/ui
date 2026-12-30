@@ -28,6 +28,7 @@ export const stableClasses: Readonly<Record<string, Readonly<Record<string, stri
 	UIFileInput: { root: 'ui-file-input' },
 	UIFlag: { root: 'ui-flag' },
 	UIFooter: { root: 'ui-footer', actions: 'ui-footer-actions', description: 'ui-footer-description' },
+	UIImage: { root: 'ui-image', fallback: 'ui-image-empty' },
 	UIInput: { action: 'ui-input-action', icon: 'ui-input-icon' },
 	UIItem: { root: 'ui-item', actions: 'ui-item-actions', default: 'ui-item-content', description: 'ui-item-description', media: 'ui-item-media', meta: 'ui-item-meta', title: 'ui-item-title' },
 	UIMenu: { root: 'ui-menu-card' },

@@ -121,7 +121,7 @@ for (const [device, viewport] of Object.entries({ desktop: { height: 900, width:
 		assert.ok(routes.length > 100)
 		// The example of an image that does not load.
 		assert.deepEqual(
-			found.filter((problem) => !/missing\.svg|^\/avatar: Failed to load resource/.test(problem)),
+			found.filter((problem) => !/missing\.svg|^\/(?:avatar|image): Failed to load resource/.test(problem)),
 			[],
 		)
 	})
@@ -1688,5 +1688,57 @@ describe('leaving a wrong field by pressing the button under it', () => {
 
 		assert.equal(await field.getAttribute('aria-invalid'), 'true')
 		await context.close()
+	})
+})
+
+describe('a photo', () => {
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })))
+	after(() => context.close())
+
+	const sizeOf = (locator) => locator.evaluate((element) => [element.offsetWidth, element.offsetHeight])
+
+	test('that failed before the page had its JavaScript leaves its place, with its text', async () => {
+		const { page } = await open(context, '/image')
+		const empty = page.getByRole('img', { name: 'Silla de roble, vista de frente' })
+		await empty.scrollIntoViewIfNeeded()
+		await page.waitForFunction((element) => element.matches('span'), await empty.elementHandle())
+		const [width, height] = await sizeOf(empty)
+		assert.ok(Math.abs(width / height - 4 / 3) < 0.02, `${width} x ${height}`)
+		assert.equal(await empty.innerText(), 'Silla de roble, vista de frente')
+		await page.close()
+	})
+
+	test('is tried again with another address, and nothing moves', async () => {
+		const { page } = await open(context, '/image')
+		const photo = page.locator('#changing-image')
+		const button = page.getByRole('button', { name: 'Cambiar la foto' })
+		await button.scrollIntoViewIfNeeded()
+		await page.locator('span#changing-image').waitFor()
+		const before = await sizeOf(photo)
+		await button.click()
+		await page.waitForFunction(() => document.querySelector('img#changing-image')?.naturalWidth > 0)
+		assert.deepEqual(await sizeOf(photo), before)
+		await button.click()
+		await page.locator('span#changing-image').waitFor()
+		assert.deepEqual(await sizeOf(photo), before)
+		await page.close()
+	})
+
+	test('that is still to be asked for has not failed', async () => {
+		// Nothing is asked for until the end: the page has its JavaScript, and no photo.
+		const page = await context.newPage()
+		let release
+		const held = new Promise((done) => (release = done))
+		await page.route('**/products/**', async (route) => {
+			await held
+			await route.continue()
+		})
+		await page.goto(`${origin}/image`, { waitUntil: 'commit' })
+		await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+		assert.equal(await page.locator('#con-su-proporcion img.ui-image').count(), 4)
+		assert.equal(await page.locator('#sobre-cada-superficie img.ui-image').count(), 8)
+		release()
+		await page.close()
 	})
 })

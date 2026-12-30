@@ -10,7 +10,7 @@
 2. **Una pieza nunca pinta su propia superficie.** El fondo, el texto y los estados salen de `variant`; la línea, de `border`; el color de cómo está algo, de `status`.
 3. **Un color sólo se escribe en `styles/tokens/color.css`,** con `light-dark()`. No hay reglas por tema.
 4. **El color significa algo.** Acción, estado o aviso. Si todo destaca, nada destaca.
-5. **Nada salta.** Lo que carga ocupa ya el sitio de lo que llega, un error toma el lugar de la ayuda y una lista abierta no cambia de tamaño al buscar.
+5. **Nada salta.** Lo que carga ocupa ya el sitio de lo que llega, una foto que falla conserva el suyo, un error toma el lugar de la ayuda y una lista abierta no cambia de tamaño al buscar.
 6. **La plataforma antes que JavaScript.** `<dialog>`, `popover`, `<details>` y los controles nativos funcionan antes de que cargue la página.
 
 ## Superficies

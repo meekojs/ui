@@ -1,0 +1,120 @@
+<script lang="ts">
+	import type { ElementAttributes } from '@meekojs/meeko'
+
+	import { computed } from '@meekojs/meeko'
+
+	import { useImageFailure } from '../composables/useImageFailure'
+	import * as Icon from './internal/Icon.meeko'
+	// A photo, a screenshot or a drawing. Its place is there before it comes, and stays if it does not. For a person, UIAvatar.
+	const {
+		alt,
+		class: ownClass,
+		crossorigin,
+		decoding = 'async',
+		fetchpriority,
+		fit = 'cover',
+		height,
+		loading = 'lazy',
+		ratio,
+		referrerpolicy,
+		sizes,
+		src,
+		srcset,
+		width,
+		...rest
+	} = defineProps<
+		Omit<ElementAttributes<'span'>, 'aria-hidden' | 'aria-label' | 'class' | 'role' | 'style'> & {
+			/** What is seen in it, for who cannot see it. Empty if the text beside it already says it. */
+			alt: string
+			class?: string
+			/** For one of another site whose pixels are read, as in a canvas. */
+			crossorigin?: '' | 'anonymous' | 'use-credentials' | undefined
+			/** `sync` to paint it at the same time as what is around it. */
+			decoding?: 'async' | 'auto' | 'sync'
+			/** `high` for the most important one in sight, with `loading="eager"`. */
+			fetchpriority?: 'auto' | 'high' | 'low' | undefined
+			/** With `ratio`: `cover` fills its place and cuts what is left over, and `contain` shows all of it. */
+			fit?: 'contain' | 'cover'
+			/** Its own, in pixels. With `width`, its place is known before it comes also without `ratio`. */
+			height?: number | string | undefined
+			/** `eager` for what is in sight when the page opens, such as a cover: `lazy` would make it wait. */
+			loading?: 'eager' | 'lazy'
+			/** The shape of its place, as in CSS: `4 / 3`. Without it, that of the photo. */
+			ratio?: string | undefined
+			/** What its server is told of where it is seen: `no-referrer` for one that refuses other sites. */
+			referrerpolicy?: string | undefined
+			/** How wide it is seen, for the browser to choose from `srcset`. */
+			sizes?: string | undefined
+			/** Without one, or if it fails, its place stays with an icon. */
+			src?: null | string | undefined
+			/** The same one in other sizes, as in HTML. */
+			srcset?: string | undefined
+			/** Its own, in pixels: it is never wider. */
+			width?: number | string | undefined
+		}
+	>()
+
+	const snippets = defineSnippets<{
+		/** What is seen in its place when there is no photo, instead of the icon. */
+		fallback?: []
+	}>()
+
+	const image = useElementRef('image')
+
+	const { hasFailed, onError, onLoad } = useImageFailure(image)
+
+	// As variables, so that the sheet of an app can still change its shape on a phone.
+	const place = computed(() => ({
+		'--_ratio': ratio ?? (width && height ? `${width} / ${height}` : ''),
+		'--_width': width ? `${width}px` : '',
+	}))
+</script>
+
+<template>
+	<img
+		ref:image
+		if="src && !hasFailed(src)"
+		bind:class="['ui-image', ownClass]"
+		bind:alt="alt"
+		bind:crossorigin="crossorigin"
+		bind:data-fit="fit"
+		bind:data-ratio="ratio ? '' : undefined"
+		bind:decoding="decoding"
+		bind:fetchpriority="fetchpriority"
+		bind:height="height"
+		bind:loading="loading"
+		bind:referrerpolicy="referrerpolicy"
+		bind:sizes="sizes"
+		bind:src="src"
+		bind:srcset="srcset"
+		bind:style="place.value"
+		bind:width="width"
+		bind="rest"
+		on:error="onError"
+		on:load="onLoad"
+	/>
+	<span
+		else
+		bind:class="['ui-image', 'ui-image-empty', ownClass]"
+		bind:aria-hidden="alt ? undefined : 'true'"
+		bind:aria-label="alt || undefined"
+		bind:role="alt ? 'img' : undefined"
+		bind:style="place.value"
+		bind="rest"
+	>
+		<render
+			if="snippets.fallback"
+			snippet="snippets.fallback"
+		/>
+		<template else>
+			<Icon bind:name="src ? 'lucide:image-off' : 'lucide:image'" />
+			<!-- As the browser does with one that is broken. -->
+			<span
+				if="src && alt"
+				class="ui-image-text"
+			>
+				{alt}
+			</span>
+		</template>
+	</span>
+</template>

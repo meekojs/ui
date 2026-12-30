@@ -36,6 +36,7 @@
 		{ "id": "UIFooter", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "What closes a site: where to go and what the law asks for", "guide": "ui-components#UIFooter" },
 		{ "id": "UIForm", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A card that validates, also in a modal that waits for its data", "guide": "ui-components#UIForm" },
 		{ "id": "UIFormErrors", "kind": "component", "audience": "app", "since": "2.1.0", "summary": "Everything to correct in a long form, and how to go to it", "guide": "ui-components#UIFormErrors" },
+		{ "id": "UIImage", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A photo, whose place is there before it comes and stays if it does not", "guide": "ui-components#UIImage" },
 		{ "id": "UIInput", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A text field with its label, its help and its error", "guide": "ui-components#UIInput" },
 		{ "id": "UIInputOTP", "kind": "component", "audience": "app", "since": "1.15.0", "summary": "A code that was sent, in boxes: it is pasted, and the phone fills it in", "guide": "ui-components#UIInputOTP" },
 		{ "id": "UIItem", "kind": "component", "audience": "app", "since": "1.15.0", "summary": "Someone or something in a row", "guide": "ui-components#UIItem" },

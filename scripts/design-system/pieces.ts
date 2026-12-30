@@ -591,6 +591,24 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	<UICard title="Envío">…</UICard>
 </UISurface>`,
 	},
+	UIImage: {
+		page: 'image',
+		sections: ['con-su-proporcion', 'llena-su-sitio-o-se-ve-entera', 'si-falta-o-falla', 'otra-cosa-en-su-lugar', 'en-miniatura'],
+		summary: 'Una foto, una captura o un dibujo, con su sitio reservado antes de que llegue.',
+		notes: 'El gris con un icono es lo que se ve sin foto, y con el icono tachado, si no se pudo cargar.',
+		rules: [
+			'Pon `ratio` en todas las de una rejilla: así miden lo mismo, sea como sea cada foto. Sin él, da `width` y `height`.',
+			'`fit="contain"` para lo que no se puede cortar: un comprobante, un logo, una captura.',
+			'`alt` dice lo que se ve. Vacío si el texto de al lado ya lo dice, como el nombre de un producto.',
+			'Carga en diferido. La que se ve al abrir la página, como una portada, lleva `loading="eager"` y `fetchpriority="high"`.',
+			'Una persona es un UIAvatar, y un país, un UIFlag. En un UIItem va en `media`, sin medidas.',
+		],
+		example: `<UIImage
+	alt="Silla de roble"
+	ratio="4 / 3"
+	bind:src="product.photo"
+/>`,
+	},
 	UISkeleton: {
 		page: 'skeleton',
 		sections: ['un-texto', 'varias-lineas', 'lo-que-no-es-texto', 'sobre-cada-superficie', { id: 'nada-se-mueve-al-llegar', press: '.lab-row button', isBrief: true }],

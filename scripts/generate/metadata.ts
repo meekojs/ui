@@ -35,6 +35,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UIDiff: 'What has changed between two texts',
 		UIEmpty: 'What is seen when there is nothing, and what to do',
 		UIFlag: 'The flag of a country',
+		UIImage: 'A photo, whose place is there before it comes and stays if it does not',
 		UIItem: 'Someone or something in a row',
 		UIItemList: 'Several `UIItem`, that can be put in order by hand',
 		UILocaleSwitcher: 'The language of the page',

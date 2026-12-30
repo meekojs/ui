@@ -1,0 +1,268 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIImage' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+	const surfaces: { title: string; variant: UIVariant }[] = [
+		{ title: 'En una tarjeta', variant: 'default' },
+		{ title: 'Del color de la página', variant: 'page' },
+		{ title: 'Transparente', variant: 'ghost' },
+		{ title: 'Invertida', variant: 'inverted' },
+	]
+
+	const ratios = ['1', '4 / 3', '16 / 9', '3 / 4']
+
+	const fits = ['cover', 'contain'] as const
+
+	const products = [
+		{ name: 'Silla de roble', photo: '/products/silla.svg', price: '$120' },
+		{ name: 'Mesa de comedor para ocho personas', photo: '/products/missing.svg', price: '$480' },
+		{ name: 'Perchero', photo: null, price: '$65' },
+	]
+
+	const missing = '/products/missing.svg'
+
+	const changing = signal(missing)
+</script>
+
+<template>
+	<UISection
+		id="con-su-proporcion"
+		description="Con ratio, su sitio está desde el principio y la foto lo llena. Mientras llega se ve el fondo."
+		title="Con su proporción"
+	>
+		<div class="lab-grid lab-photos">
+			<figure
+				each:of="ratios"
+				each:as="ratio"
+				each:key="ratio"
+			>
+				<UIImage
+					alt="Mesa de comedor de madera"
+					src="/products/mesa-comedor.svg"
+					bind:ratio="ratio"
+				/>
+				<figcaption>{ratio}</figcaption>
+			</figure>
+		</div>
+	</UISection>
+
+	<UISection
+		id="llena-su-sitio-o-se-ve-entera"
+		description="cover corta lo que sobra. contain no corta nada: para un comprobante, un logo o una captura."
+		title="Llena su sitio o se ve entera"
+	>
+		<div class="lab-grid lab-photos">
+			<figure
+				each:of="fits"
+				each:as="fit"
+				each:key="fit"
+			>
+				<UIImage
+					alt="Estantería de madera con cinco baldas"
+					ratio="21 / 9"
+					src="/products/estanteria.svg"
+					bind:fit="fit"
+				/>
+				<figcaption>{fit}</figcaption>
+			</figure>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-sus-medidas"
+		description="Sin ratio tiene la forma de la foto. Con width y height tampoco se mueve nada al llegar, y nunca es más ancha que ellas ni que su sitio."
+		title="Con sus medidas"
+	>
+		<UIImage
+			alt="Escritorio con dos cajones"
+			height="300"
+			src="/products/escritorio.svg"
+			width="400"
+		/>
+	</UISection>
+
+	<UISection
+		id="si-falta-o-falla"
+		description="Queda su sitio, con un icono. Si falla se lee también lo que se vería, donde cabe, y con otra dirección se vuelve a intentar."
+		title="Si falta o falla"
+	>
+		<div class="lab-grid lab-photos">
+			<figure>
+				<UIImage
+					alt=""
+					ratio="4 / 3"
+				/>
+				<figcaption>Sin foto</figcaption>
+			</figure>
+			<figure>
+				<UIImage
+					alt="Silla de roble, vista de frente"
+					ratio="4 / 3"
+					bind:src="missing"
+				/>
+				<figcaption>No se pudo cargar</figcaption>
+			</figure>
+			<figure>
+				<UIImage
+					alt="Espejo redondo"
+					height="300"
+					width="400"
+					bind:src="missing"
+				/>
+				<figcaption>Con sus medidas</figcaption>
+			</figure>
+		</div>
+		<div class="lab-row">
+			<UIImage
+				id="changing-image"
+				alt="Taburete"
+				ratio="1"
+				width="120"
+				bind:src="changing.value"
+			/>
+			<UIButton on:click="() => (changing.value = changing.value === missing ? '/products/taburete.svg' : missing)">Cambiar la foto</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="otra-cosa-en-su-lugar"
+		description="Con el snippet fallback: lo que ayude a reconocerla sin foto, o a ponerle una."
+		title="Otra cosa en su lugar"
+	>
+		<div class="lab-grid lab-photos">
+			<UIImage
+				alt=""
+				ratio="4 / 3"
+			>
+				<snippet name="fallback">Foto en camino</snippet>
+			</UIImage>
+			<UIImage
+				alt="Mesilla de noche"
+				ratio="4 / 3"
+				bind:src="missing"
+			>
+				<snippet name="fallback">
+					<UIIcon
+						name="lucide:bed"
+						size="24px"
+					/>
+				</snippet>
+			</UIImage>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-miniatura"
+		description="Con width, tan ancha como se le pida. En un UIItem toma la medida de su hueco."
+		title="En miniatura"
+	>
+		<div class="lab-row">
+			<UIImage
+				each:of="products"
+				each:as="product"
+				each:key="product.name"
+				ratio="1"
+				width="48"
+				bind:alt="product.name"
+				bind:src="product.photo"
+			/>
+		</div>
+		<UICard border="all">
+			<UIItem
+				each:of="products"
+				each:as="product"
+				each:key="product.name"
+				bind:description="product.price"
+				bind:title="product.name"
+			>
+				<snippet name="media">
+					<UIImage
+						alt=""
+						bind:src="product.photo"
+					/>
+				</snippet>
+			</UIItem>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface.variant"
+				border="all"
+				bind:headingLevel="3"
+				bind:title="surface.title"
+				bind:variant="surface.variant"
+			>
+				<UIImage
+					alt="Cómoda de cuatro cajones"
+					ratio="16 / 9"
+					src="/products/comoda.svg"
+				/>
+				<UIImage
+					alt="Cómoda, vista de lado"
+					ratio="16 / 9"
+					bind:src="missing"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-popover-y-un-modal"
+		title="En un popover y un modal"
+	>
+		<div class="lab-row">
+			<UIButton popovertarget="image-popover">Popover</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="image-modal"
+			>
+				Modal
+			</UIButton>
+		</div>
+		<UIPopover
+			id="image-popover"
+			title="Perchero"
+		>
+			<UIImage
+				alt="Perchero de pie"
+				ratio="4 / 3"
+				src="/products/perchero.svg"
+			/>
+		</UIPopover>
+		<UIModal
+			id="image-modal"
+			title="Mesa de comedor"
+		>
+			<UIImage
+				alt="Mesa de comedor de madera"
+				ratio="16 / 9"
+				src="/products/mesa-comedor.svg"
+			/>
+		</UIModal>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-photos {
+		--lab-column: 14rem;
+
+		align-items: start;
+	}
+
+	figcaption {
+		margin-block-start: 0.5rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+	}
+</style>
