@@ -1,18 +1,5 @@
 /* Only where its parts are: each tab is a button, or a link in UINavTabs. */
 
-/* How much of each end fades, to say that there is more. Typed, so that the scroll can change them little by little. */
-@property --_fade-start {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 0;
-}
-
-@property --_fade-end {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 0;
-}
-
 @layer ui.components {
 	/* What does not fit goes to the next line: with a scroll, there would be tabs that nobody sees. */
 	.ui-tabs-list {
@@ -42,12 +29,6 @@
 				scroll-behavior: smooth;
 			}
 
-			@supports (animation-timeline: scroll(self inline)) {
-				mask-image: linear-gradient(to right, transparent, #000 var(--_fade-start), #000 calc(100% - var(--_fade-end)), transparent);
-				animation: ui-tabs-fade linear both;
-				animation-timeline: scroll(self inline);
-			}
-
 			> .ui-button {
 				/* With its border, which is there even if it is not seen. */
 				padding-inline: calc(var(--_marker-inset) - 1px);
@@ -63,25 +44,6 @@
 					scroll-snap-align: center;
 				}
 			}
-		}
-	}
-
-	/* Without anything to scroll it does not run, and nothing fades. */
-	@keyframes ui-tabs-fade {
-		from {
-			--_fade-start: 0px;
-			--_fade-end: 2rem;
-		}
-
-		15%,
-		85% {
-			--_fade-start: 2rem;
-			--_fade-end: 2rem;
-		}
-
-		to {
-			--_fade-start: 2rem;
-			--_fade-end: 0px;
 		}
 	}
 

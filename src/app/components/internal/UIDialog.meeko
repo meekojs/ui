@@ -5,11 +5,13 @@
 	import type { UIDialogForm } from '../../types/ui'
 	import type { __MeekoPropsOnly as UICardProps } from '../UICard.meeko'
 
+	import { useKeyboardArea } from '../../composables/useKeyboardArea'
 	import { useKeydown } from '../../composables/useKeydown'
 	import { useModalDialog } from '../../composables/useModal'
 	import { useTouchLock } from '../../composables/useTouchLock'
 	import { useUIMessages } from '../../composables/useUIMessages'
 	import { useUnloadGuard } from '../../composables/useUnloadGuard'
+	import { opensKeyboard } from '../../utils/opensKeyboard'
 	import { withViewTransition } from '../../utils/withViewTransition'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UICard from '../UICard.meeko'
@@ -40,7 +42,7 @@
 		...rest
 	} = defineProps<
 		Omit<UICardProps, 'as' | 'descriptionId' | 'headingLevel' | 'locked' | 'scroll' | 'titleId'> & {
-			/** To open and close it from a button: `command="show-modal"` and `commandfor`. */
+			/** To open and close it from a button: `command="show-modal"` and `commandfor`. Without it, it is not in the page until it opens the first time. */
 			id?: string
 			/** It is doing something that nobody could follow if it closed: it waits until it ends. With a `form` it is already so. */
 			busy?: boolean
@@ -83,6 +85,18 @@
 	const ownId = useId()
 
 	const dialogId = computed(() => id ?? ownId)
+
+	const wasOpened = signal(untrack(() => open.value))
+
+	/**
+	 * A button can open it before the JavaScript loads, and has to find it. If only the code can, it waits for the first time:
+	 * closed, it would be more HTML, and one more thing for a password manager to put its menu over. Then it stays, with what was written in it.
+	 */
+	const isWritten = computed(() => id !== undefined || wasOpened.value)
+
+	effect(() => {
+		if (open.value) wasOpened.value = true
+	})
 
 	const data = signal<T | undefined>(undefined)
 
@@ -207,7 +221,11 @@
 		const card = dialog.value?.querySelector('.ui-card')
 		// Another dialog inside, or what opens from a button, is there and not in sight.
 		const list = (selector: string) => [...(card?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((element) => element.checkVisibility())
-		const fields = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		const all = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		// Under a finger, and without a form, the keyboard would cover what has to be read first.
+		const isTouched = !form && matchMedia('(pointer: coarse)').matches
+		const fields = isTouched ? all.filter((field) => !opensKeyboard(field)) : all
+		const isSkipped = fields.length < all.length
 		// Under what has to be read first, it would be out of sight.
 		const isInSight = (element: HTMLElement) => {
 			const body = element.closest('.ui-card-body')
@@ -216,8 +234,8 @@
 		const target =
 			list('[autofocus]')[0] ??
 			chosenOf(fields) ??
-			// Not one that cannot be undone: Enter would do it right after it opens.
-			list(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])').find(isInSight) ??
+			// Not one that cannot be undone, nor any after a field that was skipped: Enter would send it empty right after it opens.
+			(isSkipped ? undefined : list(':is(.ui-card-body, .ui-card-footer) :is(a[href], button:enabled):not([data-status="danger"])').find(isInSight)) ??
 			list('.ui-card-close')[0]
 		// It is still coming in, maybe from out of the screen: the page does not have to go after it.
 		target?.focus({ preventScroll: true })
@@ -292,6 +310,8 @@
 	/** Until it is out of sight. A notice of what it just did comes out in it, and then goes to the page: before, nobody would hear it there. */
 	const isPresent = signal(false)
 
+	useKeyboardArea(dialog, () => isPresent.value)
+
 	let wasOpen = false
 
 	effect(() => {
@@ -330,6 +350,7 @@
 <template>
 	<dialog
 		ref:dialog
+		if="isWritten.value"
 		bind:class="['ui-overlay ui-dialog', ownClass]"
 		bind:id="dialogId.value"
 		bind:aria-describedby="description || !isReady.value ? `${dialogId.value}-description` : undefined"
