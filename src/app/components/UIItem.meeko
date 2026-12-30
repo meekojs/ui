@@ -40,7 +40,7 @@
 		default?: []
 		/** In place of `description`, when it is more than a text. */
 		description?: []
-		/** At the start: a UIAvatar, a UIIcon or an <img>. */
+		/** At the start: a UIAvatar, a UIImage, a UIIcon or an <img>. */
 		media?: []
 		/** After the text, in the middle of the row, such as a date or how it is. Under it when it does not fit. */
 		meta?: []

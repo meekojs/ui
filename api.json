@@ -857,6 +857,35 @@
 			"snippets": [],
 			"events": []
 		},
+		"UIImage": {
+			"group": "content",
+			"summary": "A photo, whose place is there before it comes and stays if it does not",
+			"since": "unreleased",
+			"notes": "A photo, a screenshot or a drawing. Its place is there before it comes, and stays if it does not. For a person, UIAvatar.",
+			"attributes": true,
+			"classes": {"root":"ui-image","fallback":"ui-image-empty"},
+			"props": [
+				{"name":"alt","type":"string","description":"What is seen in it, for who cannot see it. Empty if the text beside it already says it.","required":true},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"crossorigin","type":"'' | 'anonymous' | 'use-credentials'","description":"For one of another site whose pixels are read, as in a canvas."},
+				{"name":"decoding","type":"'async' | 'auto' | 'sync'","description":"`sync` to paint it at the same time as what is around it.","default":"'async'"},
+				{"name":"fetchpriority","type":"'auto' | 'high' | 'low'","description":"`high` for the most important one in sight, with `loading=\"eager\"`."},
+				{"name":"fit","type":"'contain' | 'cover'","description":"With `ratio`: `cover` fills its place and cuts what is left over, and `contain` shows all of it.","default":"'cover'"},
+				{"name":"height","type":"number | string","description":"Its own, in pixels. With `width`, its place is known before it comes also without `ratio`."},
+				{"name":"loading","type":"'eager' | 'lazy'","description":"`eager` for what is in sight when the page opens, such as a cover: `lazy` would make it wait.","default":"'lazy'"},
+				{"name":"ratio","type":"string","description":"The shape of its place, as in CSS: `4 / 3`. Without it, that of the photo."},
+				{"name":"referrerpolicy","type":"string","description":"What its server is told of where it is seen: `no-referrer` for one that refuses other sites."},
+				{"name":"sizes","type":"string","description":"How wide it is seen, for the browser to choose from `srcset`."},
+				{"name":"src","type":"null | string","description":"Without one, or if it fails, its place stays with an icon."},
+				{"name":"srcset","type":"string","description":"The same one in other sizes, as in HTML."},
+				{"name":"width","type":"number | string","description":"Its own, in pixels: it is never wider."}
+			],
+			"models": [],
+			"snippets": [
+				{"name":"fallback","description":"What is seen in its place when there is no photo, instead of the icon.","params":[]}
+			],
+			"events": []
+		},
 		"UIInput": {
 			"group": "form",
 			"summary": "A text field with its label, its help and its error",
@@ -945,7 +974,7 @@
 				{"name":"actions","description":"Its buttons, at the end.","params":[]},
 				{"name":"default","description":"Under the text, such as some UIBadge.","params":[]},
 				{"name":"description","description":"In place of `description`, when it is more than a text.","params":[]},
-				{"name":"media","description":"At the start: a UIAvatar, a UIIcon or an <img>.","params":[]},
+				{"name":"media","description":"At the start: a UIAvatar, a UIImage, a UIIcon or an <img>.","params":[]},
 				{"name":"meta","description":"After the text, in the middle of the row, such as a date or how it is. Under it when it does not fit.","params":[],"since":"1.16.0"},
 				{"name":"title","description":"In place of `title`, when it is more than a text.","params":[]}
 			],

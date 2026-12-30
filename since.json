@@ -11,7 +11,8 @@
 		"3.0.0": ["UIFonts"],
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
 		"5.2.0": ["UIMessageQuoteProps"],
-		"5.4.0": ["UISurfaceProps"]
+		"5.4.0": ["UISurfaceProps"],
+		"unreleased": ["UIImageProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -205,6 +206,11 @@
 		} },
 		"UIFormErrors": { "since": "2.1.0", "props": {
 			"5.0.0": ["border","form","variant"]
+		} },
+		"UIImage": { "since": "unreleased", "props": {
+			"unreleased": ["alt","crossorigin","decoding","fetchpriority","fit","height","loading","ratio","referrerpolicy","sizes","src","srcset","width"]
+		}, "members": {
+			"unreleased": ["snippet:fallback"]
 		} },
 		"UIInput": { "since": "1.8.0", "props": {
 			"1.8.0": ["type"],

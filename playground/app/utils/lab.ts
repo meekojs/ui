@@ -27,6 +27,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Qué ha cambiado entre dos textos.', label: 'UIDiff', to: '/diff' },
 			{ description: 'Lo que se ve cuando no hay nada, y qué hacer.', label: 'UIEmpty', to: '/empty' },
 			{ description: 'La bandera de un país.', label: 'UIFlag', to: '/flag' },
+			{ description: 'Una foto que ya tiene su sitio antes de llegar, y lo conserva si falla.', label: 'UIImage', to: '/image' },
 			{ description: 'Alguien o algo en una fila, solo o en una lista que se puede ordenar.', label: 'UIItem', to: '/item' },
 			{ description: 'En qué idioma se ve la página.', label: 'UILocaleSwitcher', to: '/locale-switcher' },
 			{ description: 'El contenido de una página: su ancho, sus márgenes y el espacio entre sus partes.', label: 'UIPage', to: '/page' },

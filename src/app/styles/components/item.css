@@ -29,7 +29,7 @@
 		flex-shrink: 0;
 
 		/* An icon or a picture: a square as big as an avatar. */
-		&:has(> :is(svg, img, .ui-file-extension)) {
+		&:has(> :is(svg, img, .ui-image, .ui-file-extension)) {
 			position: relative;
 			place-items: center;
 			border-radius: var(--radius-md);
@@ -40,12 +40,17 @@
 			color: var(--color-text-muted);
 		}
 
-		> img {
+		> :is(img, .ui-image) {
 			position: absolute;
 			inset: 0;
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
+		}
+
+		/* The place already has it. */
+		> .ui-image {
+			background-color: transparent;
 		}
 	}
 

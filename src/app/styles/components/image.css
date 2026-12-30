@@ -1,0 +1,56 @@
+/* The place of a photo: what is seen of it while it comes, and all that there is without one. */
+@layer ui.components {
+	.ui-image {
+		/* Without it, a white photo would have no edge on a white card. */
+		outline: 1px solid var(--color-border);
+		outline-offset: -1px;
+		border-radius: var(--radius-md);
+		background-color: var(--color-fill);
+		/* The secondary one is not read well over the fill. */
+		color: var(--color-text);
+		font-size: var(--text-md);
+
+		&[data-ratio],
+		&.ui-image-empty {
+			aspect-ratio: var(--_ratio, 4 / 3);
+			width: var(--_width, 100%);
+			max-width: 100%;
+		}
+
+		&[data-fit='cover'] {
+			object-fit: cover;
+		}
+
+		&[data-fit='contain'] {
+			object-fit: contain;
+		}
+	}
+
+	.ui-image-empty {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 0.5rem;
+		container-type: inline-size;
+		overflow: hidden;
+		text-align: center;
+
+		> .meeko-icon {
+			width: min(1.5rem, 50cqi);
+			height: auto;
+			color: var(--color-text-muted);
+		}
+	}
+
+	/* In a thumbnail there is only room for the icon. */
+	.ui-image-text {
+		display: none;
+
+		@container (width >= 10rem) {
+			display: block;
+			padding-inline: 0.75rem;
+			max-height: 2lh;
+			overflow: hidden;
+		}
+	}
+}

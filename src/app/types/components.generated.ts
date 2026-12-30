@@ -31,6 +31,7 @@ export type { __MeekoPropsOnly as UIFlagProps } from '../components/UIFlag.meeko
 export type { __MeekoPropsOnly as UIFooterProps } from '../components/UIFooter.meeko'
 export type { __MeekoPropsOnly as UIFormProps } from '../components/UIForm.meeko'
 export type { __MeekoPropsOnly as UIFormErrorsProps } from '../components/UIFormErrors.meeko'
+export type { __MeekoPropsOnly as UIImageProps } from '../components/UIImage.meeko'
 export type { __MeekoPropsOnly as UIInputProps } from '../components/UIInput.meeko'
 export type { __MeekoPropsOnly as UIInputOTPProps } from '../components/UIInputOTP.meeko'
 export type { __MeekoPropsOnly as UIItemProps } from '../components/UIItem.meeko'

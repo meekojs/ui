@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { ElementAttributes } from '@meekojs/meeko'
 
-	import { onMounted, signal } from '@meekojs/meeko'
-
+	import { useImageFailure } from '../composables/useImageFailure'
 	import { avatarInitials, avatarTone } from '../utils/avatar'
 	// A person: their initials and, over them, their photo. Where the name is written beside it, pass `aria-hidden="true"`.
 	const {
@@ -22,16 +21,9 @@
 		}
 	>()
 
-	// Which one failed, and not whether one did: another `src` is tried again.
-	const failed = signal('')
-
 	const photo = useElementRef('photo')
 
-	// It may have failed before the hydration, with nobody listening yet.
-	onMounted(() => {
-		const image = photo.value
-		if (image?.complete && image.naturalWidth === 0) failed.value = image.getAttribute('src') ?? ''
-	})
+	const { hasFailed, onError, onLoad } = useImageFailure(photo)
 </script>
 
 <template>
@@ -47,13 +39,13 @@
 		<span aria-hidden="true">{avatarInitials(name)}</span>
 		<img
 			ref:photo
-			if="src && src !== failed.value"
+			if="src && !hasFailed(src)"
 			alt=""
 			loading="lazy"
 			decoding="async"
 			bind:src="src"
-			on:error="(event) => (failed.value = event.currentTarget.getAttribute('src') ?? '')"
-			on:load="() => (failed.value = '')"
+			on:error="onError"
+			on:load="onLoad"
 		/>
 	</span>
 </template>

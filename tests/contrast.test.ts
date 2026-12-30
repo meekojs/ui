@@ -42,6 +42,15 @@ const assertReadable = (names: readonly string[], given: Record<string, string> 
 
 test('every text can be read on the page and on a card, also with the pointer over it', () => assertReadable(texts))
 
+test('in the place of a photo that is missing, its text and its icon can be told', () => {
+	for (const scheme of schemes)
+		for (const name of backgrounds) {
+			const fill = paint(resolveColor('var(--color-fill)', scheme), resolveColor(`var(${name})`, scheme))
+			assertContrast(contrast(resolveColor('var(--color-text)', scheme), fill), TEXT, `the text on ${name} in ${scheme}`)
+			assertContrast(contrast(resolveColor('var(--color-text-muted)', scheme), fill), SHAPE, `the icon on ${name} in ${scheme}`)
+		}
+})
+
 test('any color can be that of a part of the page: every text can be read on it, also that of any brand', () => {
 	for (const surface of [...brands, '#f4cdd6', '#f3ece1', '#101b2e']) {
 		const given = { ...surfaceTokens, '--color-surface': surface }

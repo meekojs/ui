@@ -97,6 +97,26 @@ function readSections({ ids, isWhole }: { ids: readonly string[]; isWhole: boole
 	return { css: [...css], sections }
 }
 
+/** It runs in the page. A card has none of the files of the playground: its photos go inside, once those that fail have done so. */
+async function embedPhotos(ids: readonly string[]): Promise<void> {
+	const photos = () => ids.flatMap((id) => [...(document.getElementById(id)?.closest('.ui-section')?.querySelectorAll('img') ?? [])])
+	for (const photo of photos()) photo.loading = 'eager'
+	await Promise.allSettled(photos().map((photo) => photo.decode()))
+	// What takes the place of one that failed is painted after its error.
+	await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)))
+	await Promise.all(
+		photos().map(async (photo) => {
+			const file = await (await fetch(photo.src)).blob()
+			const reader = new FileReader()
+			await new Promise((read) => {
+				reader.addEventListener('load', read)
+				reader.readAsDataURL(file)
+			})
+			photo.src = String(reader.result)
+		}),
+	)
+}
+
 /** The options of a list are not in the page until it has been opened once. */
 const drawLists = async (page: Page, id: string): Promise<void> => {
 	for (const box of await page.locator(`#${id} [popovertarget][aria-haspopup]:not([disabled])`).all()) {
@@ -119,6 +139,7 @@ export async function capturePiece(browser: Browser, origin: string, name: strin
 	const css = new Set<string>()
 	const found = new Map<string, CapturedSection>()
 	const read = async (...ids: string[]): Promise<void> => {
+		await page.evaluate(embedPhotos, ids)
 		const result = await page.evaluate(readSections, { ids, isWhole: piece.isSection === true })
 		for (const rule of result.css) css.add(rule)
 		for (const section of result.sections) found.set(section.id, section)
