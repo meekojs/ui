@@ -8,6 +8,7 @@
 	const colors = [
 		{ color: '#f4cdd6', name: 'Rosa' },
 		{ color: '#e9dccb', name: 'Arena' },
+		{ color: '#f3ece1', name: 'Crema' },
 		{ color: '#ffc53d', name: 'Amarillo' },
 		{ color: '#14806a', name: 'Verde' },
 		{ color: '#101b2e', name: 'Marino' },

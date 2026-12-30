@@ -805,6 +805,32 @@ test('a part of the page with a color of its own changes with the theme, with wh
 	await context.close()
 })
 
+test('a part of the page with a color that is almost a gray keeps its hue in both themes', async () => {
+	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/surface')
+	const surface = page.locator('.ui-surface').first()
+
+	// Creams and browns: with so little color, a browser can say that they have no hue, and what comes from them is then pink.
+	for (const color of ['#f3ece1', '#f0e8e0', '#1d1714'])
+		for (const scheme of ['light', 'dark']) {
+			const [red, green, blue] = await surface.evaluate(
+				(element, { color, scheme }) => {
+					element.style.setProperty('--color-surface', color)
+					element.style.colorScheme = scheme
+					const paint = document.createElement('canvas').getContext('2d')
+					paint.fillStyle = getComputedStyle(element).backgroundColor
+					paint.fillRect(0, 0, 1, 1)
+					return [...paint.getImageData(0, 0, 1, 1).data]
+				},
+				{ color, scheme },
+			)
+			assert.ok(red > green && green > blue, `${color} in ${scheme}: ${red}, ${green}, ${blue}`)
+		}
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('the other theme opens over all the page, also over what the app captures apart', async () => {
 	const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/theme')
