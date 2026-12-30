@@ -16,6 +16,7 @@
 - **En una pantalla táctil, el segundo toque en un `UINumberInput` deja el cursor donde se toca,** para corregir una cifra. Seguía todo seleccionado, y escribir borraba el importe ([#83](https://github.com/meekojs/ui/issues/83)).
 - **`UIRadioGroup` acepta `cards`:** cada opción en su tarjeta, en las columnas que quepan, y se pulsa entera. El snippet `option` pinta lo de dentro, como un icono o un precio; un lector de pantalla sigue diciendo su etiqueta y su ayuda ([#128](https://github.com/meekojs/ui/issues/128)).
 - **`UISurface` acepta `accent`:** un segundo color para un detalle, como una línea o un antetítulo. Dentro es `var(--color-accent)`, oscurecido en claro y aclarado en oscuro solo lo justo para leerse ([#158](https://github.com/meekojs/ui/issues/158)).
+- **`UISplitView` acepta `minWidth`,** una medida de CSS como `18rem` que manda sobre el porcentaje, también al arrastrar y con el teclado: la lista no se queda sin sitio en una vista estrecha ([#77](https://github.com/meekojs/ui/issues/77)).
 
 ## 5.6.0 — 2026-12-30
 

@@ -92,9 +92,9 @@
 		<UISplitView
 			height="100%"
 			label="Ancho de la lista de conversaciones"
+			minWidth="18rem"
 			storageKey="whatsapp"
 			bind:max="50"
-			bind:min="30"
 			bind:pane="current.value ? 'end' : 'start'"
 			bind:size="36"
 		>

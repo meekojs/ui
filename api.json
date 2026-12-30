@@ -1794,6 +1794,7 @@
 				{"name":"label","type":"string","description":"What a screen reader calls the bar.","since":"5.0.0"},
 				{"name":"max","type":"number","description":"The most and the least that the first pane takes, in percent.","default":"80","since":"5.0.0"},
 				{"name":"min","type":"number","description":"The first value it admits.","default":"20","since":"5.0.0"},
+				{"name":"minWidth","type":"string","description":"The least that the first pane measures, over what `min` says: a length of CSS that is not a percentage, such as `18rem`. Only side by side.","since":"unreleased"},
 				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"`horizontal` is one beside the other; `vertical`, one over the other.","default":"'horizontal'","since":"5.0.0"},
 				{"name":"storageKey","type":"string","description":"It remembers its size with this name, one for each place.","since":"5.0.0"}
 			],

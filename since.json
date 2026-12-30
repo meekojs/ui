@@ -445,7 +445,8 @@
 			"1.15.0": ["label","size"]
 		} },
 		"UISplitView": { "since": "1.16.0", "props": {
-			"5.0.0": ["fixed","height","label","max","min","orientation","storageKey"]
+			"5.0.0": ["fixed","height","label","max","min","orientation","storageKey"],
+			"unreleased": ["minWidth"]
 		}, "members": {
 			"5.0.0": ["model:pane","model:size","snippet:end","snippet:start"]
 		} },
