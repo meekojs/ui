@@ -51,6 +51,20 @@
 		if (isSent) add({ status: 'success', title: 'Boletín enviado' })
 	}
 
+	/** The server says why, and trying again would not help. */
+	const archive = async () => {
+		const isArchived = await confirm({
+			confirmLabel: 'Archivar',
+			errorText: (failure) => `No se ha podido archivar: ${failure instanceof Error ? failure.message : 'inténtalo otra vez'}.`,
+			run: async () => {
+				await wait(800)
+				throw new Error('lo usan 3 recetas')
+			},
+			title: '¿Archivar «Harina de trigo»?',
+		})
+		if (isArchived) add({ status: 'success', title: 'Insumo archivado' })
+	}
+
 	const askTwice = async () => {
 		const answers = await Promise.all([
 			confirm({ confirmLabel: 'Guardar', title: '¿Guardar una copia?' }),
@@ -129,10 +143,10 @@ const remove = async (client: Client) => {
 
 	<UISection
 		id="si-falla"
-		description="Lo dice ahí mismo, y se puede volver a intentar. Aquí falla la primera vez."
+		description="Lo dice ahí mismo, y se puede volver a intentar. El boletín falla la primera vez. Si el servidor explica el motivo, errorText puede ser una función que lo lee."
 		title="Si falla"
 	>
-		<div class="lab-row"><UIButton on:click="send">Enviar el boletín</UIButton></div>
+		<div class="lab-row"><UIButton on:click="send">Enviar el boletín</UIButton><UIButton on:click="archive">Archivar un insumo</UIButton></div>
 	</UISection>
 
 	<UISection

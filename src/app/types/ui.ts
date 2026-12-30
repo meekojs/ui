@@ -28,8 +28,8 @@ export interface UIConfirmOptions {
 	/** It cannot be undone: its button is red, and the focus starts in the other one. */
 	danger?: boolean
 	description?: string
-	/** When `run` fails. */
-	errorText?: string
+	/** When `run` fails. As a function it takes the failure, to say why: `(failure) => errorMessage(failure, 'No se pudo archivar')`. */
+	errorText?: string | ((failure: unknown) => string)
 	/**
 	 * It is done with the question still there, which says that it is busy. If it fails, it can be tried again. Going to
 	 * another page is for after the answer: until then it holds the page.
