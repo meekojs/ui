@@ -4,6 +4,15 @@
 
 - **`UIImage`:** una foto que ya tiene su sitio antes de llegar y lo conserva si falla. Con `ratio` toma esa forma y se recorta, o se ve entera con `fit="contain"`. Sin foto queda un icono, o lo que pongas en `fallback`; si no se puede cargar se lee también su `alt`, aunque fallara antes de llegar el JavaScript. `srcset`, `sizes` y `fetchpriority` funcionan como en un `<img>`. Carga en diferido: pon `loading="eager"` en la que se ve al abrir la página ([#171](https://github.com/meekojs/ui/issues/171)).
 - **Dos Escape seguidos cierran los dos diálogos.** Con uno sobre otro, el segundo se perdía si el de arriba todavía estaba saliendo. Dejar la tecla pulsada ya no cierra uno tras otro. Y uno ocupado o con cambios sin guardar ya no se queda con el Escape del que tiene encima cuando en el HTML va después ([#147](https://github.com/meekojs/ui/issues/147)).
+- **`UISegmentedControl` ya no se parte en varias líneas.** Lo que no cabe se desliza en una sola fila, que se difumina por donde sigue, y la opción elegida queda siempre a la vista ([#176](https://github.com/meekojs/ui/issues/176)).
+- **`UISegmentedControl` en columna, con línea o a todo el ancho.** Con `orientation="vertical"`, cada opción ocupa el ancho de donde está, con su cifra al otro lado: el filtro del lado de una pantalla ([#177](https://github.com/meekojs/ui/issues/177)). Con `border="bottom"`, una línea marca la elegida, como en `UITabs`: las categorías sobre una lista ([#126](https://github.com/meekojs/ui/issues/126)). Con `block`, todas miden lo mismo y el texto que no cabe se corta ([#141](https://github.com/meekojs/ui/issues/141)).
+- **Un `UIBadge` con `variant="inverted"` y `status` se rellena del color de su estado,** para una cifra que hay que ver de lejos. Antes esa combinación era oscura y con un punto. Y al final de un botón o de un segmento ya no deja más aire a su lado que el texto al otro ([#176](https://github.com/meekojs/ui/issues/176)).
+- **`UITable` con título sobre las acciones de la fila,** con el snippet `headerEnd`: para un interruptor o un precio, que no se entienden sin él ([#173](https://github.com/meekojs/ui/issues/173)).
+- **Una columna de `UITable` puede medir menos en el teléfono:** `width` admite `{ narrow: '10rem', wide: '20rem' }`, y cambia en 48rem ([#180](https://github.com/meekojs/ui/issues/180)).
+- **Los avisos de `useToast` salen donde digas,** con `toasts` en `UIApp`: en una esquina o en el centro, arriba o abajo, y otro sitio en el teléfono con `{ narrow, wide }`. Sin él siguen abajo a la derecha ([#170](https://github.com/meekojs/ui/issues/170)).
+- **Un aviso ya no tapa los botones de un `UIDrawer`:** sale por encima de su pie. En un navegador sin `anchor()` sigue como antes ([#85](https://github.com/meekojs/ui/issues/85)).
+- **Una `UIPage` con `fill` ya no deja una franja vacía a la derecha,** el sitio de una barra de desplazamiento que nunca sale ([#130](https://github.com/meekojs/ui/issues/130)).
+- **El foco de la equis de un diálogo se ve entero en una pantalla táctil.** El borde de la tarjeta lo cortaba ([#172](https://github.com/meekojs/ui/issues/172)).
 
 ## 5.5.0 — 2026-12-30
 

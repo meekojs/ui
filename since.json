@@ -35,7 +35,8 @@
 			"5.0.0": ["on:close"]
 		} },
 		"UIApp": { "since": "1.8.0", "props": {
-			"5.0.0": ["skipLabel"]
+			"5.0.0": ["skipLabel"],
+			"unreleased": ["toasts"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -383,7 +384,8 @@
 		"UISegmentedControl": { "since": "1.10.0", "props": {
 			"1.10.0": ["label","name","options","required"],
 			"1.15.0": ["field"],
-			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"]
+			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"],
+			"unreleased": ["block","border","orientation"]
 		}, "members": {
 			"1.10.0": ["model"],
 			"5.0.0": ["snippet:option"]
@@ -453,7 +455,8 @@
 		}, "members": {
 			"1.8.0": ["snippet:empty","snippet:footer","snippet:header"],
 			"1.15.0": ["snippet:headerStart","snippet:rowEnd","snippet:rowStart"],
-			"5.0.0": ["model:page","model:selected","model:sort","on:more","on:reorder","snippet:actions"]
+			"5.0.0": ["model:page","model:selected","model:sort","on:more","on:reorder","snippet:actions"],
+			"unreleased": ["snippet:headerEnd"]
 		} },
 		"UITableOfContents": { "since": "1.8.0", "props": {
 			"5.0.0": ["items","label"]
