@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { computed, onMounted, signal } from '@meekojs/meeko'
+	import { computed, effect, onMounted, signal } from '@meekojs/meeko'
 
 	import { useToast, useToastHost } from '../../composables/useToast'
 	import { useUIMessages } from '../../composables/useUIMessages'
@@ -11,7 +11,11 @@
 
 	const { drop, shown } = useToastHost()
 
+	const hasToasts = computed(() => shown.value.length > 0)
+
 	const host = useElementRef('host')
+
+	const layer = useElementRef('layer')
 
 	/** Only when it moves: a still pointer in the corner is not reading, and nothing would ever go. */
 	const isPointed = signal(false)
@@ -45,9 +49,10 @@
 		remove(id)
 	}
 
+	// Only while there is something to show. Open and empty, a password manager takes it for the page fighting to be over its menu.
+	effect(() => layer.value?.showPopover())
+
 	onMounted(() => {
-		// Always open, even with nothing in it: a screen reader only says what comes into a place that was already there.
-		host.value?.showPopover()
 		const update = () => (isHidden.value = document.hidden)
 		update()
 		document.addEventListener('visibilitychange', update)
@@ -56,10 +61,10 @@
 </script>
 
 <template>
+	<!-- Always there, even with nothing in it: a screen reader only says what comes into a place that it already knew. -->
 	<div
 		ref:host
-		class="ui-toasts"
-		popover="manual"
+		class="ui-toast-log"
 		role="log"
 		bind:aria-label="messages.toast.label"
 		on:focusin="enter"
@@ -67,15 +72,22 @@
 		on:pointerleave="() => (isPointed.value = false)"
 		on:pointermove="() => (isPointed.value = true)"
 	>
-		<UIToastItem
-			each:of="shown.value"
-			each:as="toast"
-			each:key="toast.id"
-			bind:paused="isPaused.value"
-			bind:toast="toast"
-			on:close="() => close(toast.id)"
-			on:expire="() => remove(toast.id)"
-			on:left="() => drop(toast.id)"
-		/>
+		<div
+			ref:layer
+			if="hasToasts.value"
+			class="ui-toasts"
+			popover="manual"
+		>
+			<UIToastItem
+				each:of="shown.value"
+				each:as="toast"
+				each:key="toast.id"
+				bind:paused="isPaused.value"
+				bind:toast="toast"
+				on:close="() => close(toast.id)"
+				on:expire="() => remove(toast.id)"
+				on:left="() => drop(toast.id)"
+			/>
+		</div>
 	</div>
 </template>

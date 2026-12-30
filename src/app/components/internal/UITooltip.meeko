@@ -21,6 +21,9 @@
 
 	const tooltip = useElementRef('tooltip')
 
+	/** From the first one: until then it is one thing less over the page. */
+	const isNeeded = signal(false)
+
 	const text = signal('')
 
 	/** Over it, or beside what is in a column, where it would cover the one above. */
@@ -68,6 +71,7 @@
 		if (!target.checkVisibility()) return
 		text.value = target.dataset.tooltip ?? target.ariaLabel ?? target.textContent.trim()
 		side.value = target.dataset.tooltipSide === 'right' ? 'right' : 'top'
+		isNeeded.value = true
 		tooltip.value?.showPopover({ source: target })
 		shown = target
 		isFocused = fromFocus
@@ -148,6 +152,7 @@
 <template>
 	<div
 		ref:tooltip
+		if="isNeeded.value"
 		popover="manual"
 		role="tooltip"
 		bind:class="['ui-overlay ui-popover ui-popover-center', side.value === 'right' ? 'ui-popover-right' : 'ui-popover-top']"

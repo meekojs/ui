@@ -1,5 +1,10 @@
 /* In a corner, over everything. Each notice is a UIAlert, and the newest is the nearest to the edge. */
 @layer ui.components {
+	/* Out of the flow: with nothing in it, it would still take a gap of what it is in. */
+	.ui-toast-log {
+		position: fixed;
+	}
+
 	.ui-toasts {
 		position: fixed;
 		inset: auto max(1rem, var(--inset-right)) max(1rem, var(--inset-bottom)) auto;
