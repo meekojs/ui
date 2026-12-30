@@ -1,6 +1,6 @@
 # Cambios de Meeko UI
 
-## Sin publicar
+## 5.5.0 — 2026-12-30
 
 - **`UIModal` y `UIDrawer` ya no quedan bajo el teclado de un teléfono.** Con él a la vista ocupan solo lo que se ve: el título y el pie se quedan, se desplaza el cuerpo y el campo en el que se escribe sigue a la vista. Con muy poco alto, como en un teléfono tumbado, se desplaza la tarjeta entera ([#140](https://github.com/meekojs/ui/issues/140)).
 - **Un diálogo sin `form` ya no abre solo el teclado en una pantalla táctil.** El foco salta los campos en los que se escribe y va al siguiente que se elige sin teclado o, si no hay, a la equis: nunca a un botón que enviaría el campo vacío. Con `form` o con `autofocus` no cambia nada ([#122](https://github.com/meekojs/ui/issues/122)).
