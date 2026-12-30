@@ -186,6 +186,59 @@ describe('what opens', () => {
 		assert.deepEqual(problems, [])
 	})
 
+	// A password manager puts its menu over what is open, and gives up on a page that seems to fight for the place.
+	test('nothing is over a page until there is something to show', async () => {
+		const { page, problems } = await open(context, '/use-toast')
+		const layers = () => page.evaluate(() => document.querySelectorAll(':popover-open, dialog[open]').length)
+		const log = await page.locator('[role="log"]:not(dialog *)').elementHandle()
+
+		assert.equal(await layers(), 0)
+
+		await page.getByRole('button', { exact: true, name: 'Aviso' }).click()
+		const notice = page.getByRole('log').getByText('Enlace copiado')
+		await notice.waitFor()
+		assert.equal(await layers(), 1, 'the notice is over the page')
+		assert.ok(await notice.evaluate((element, place) => place.contains(element), log), 'it comes into a place that was already there')
+
+		await page.getByRole('log').getByRole('button', { name: 'Cerrar' }).click()
+		await notice.waitFor({ state: 'detached' })
+		assert.equal(await layers(), 0)
+		assert.deepEqual(problems, [])
+	})
+
+	test('a notice of a dialog comes out in it, and goes to the page when it closes', async () => {
+		const { page, problems } = await open(context, '/use-toast')
+
+		await page.getByRole('button', { exact: true, name: 'Compartir' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Compartir' })
+		await dialog.getByRole('button', { name: 'Copiar el enlace' }).click()
+		await dialog.getByRole('log').getByText('Enlace copiado').waitFor()
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+
+		assert.ok(await page.locator('[role="log"]:not(dialog *)').getByText('Enlace copiado').isVisible())
+		assert.deepEqual(problems, [])
+	})
+
+	test('a dialog that only the code opens is not in the page until then, and keeps what was written in it', async () => {
+		const { page, problems } = await open(context, '/modal')
+		const dialogs = page.locator('dialog', { hasText: 'Publicar los cambios' })
+		const opener = page.getByRole('button', { exact: true, name: 'Publicar' }).first()
+
+		assert.equal(await dialogs.count(), 0)
+
+		await opener.click()
+		await page.getByRole('dialog', { name: 'Publicar los cambios' }).waitFor()
+		assert.equal(await dialogs.locator('button:focus').innerText(), 'Publicar', 'the focus is in what it has inside')
+		await dialogs.evaluate((dialog) => (dialog.dataset.kept = ''))
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+		await opener.click()
+
+		assert.equal(await page.locator('dialog[open][data-kept]').count(), 1, 'it is the same one')
+		assert.deepEqual(problems, [])
+	})
+
 	test('a select, which is chosen with the keyboard', async () => {
 		const { page, problems } = await open(context, '/select')
 		const select = page.locator('main [role="combobox"]').first()
