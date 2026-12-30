@@ -126,7 +126,7 @@
 		> li > .ui-item {
 			margin: 0;
 			border-radius: inherit;
-			padding: 0.75rem var(--_padding);
+			padding: var(--space-row) var(--_padding);
 
 			/* Inside it: there is no room outside before the next one. */
 			--_outline-offset: -2px;
@@ -161,7 +161,7 @@
 	.ui-item-empty {
 		display: grid;
 		align-content: center;
-		min-height: calc(var(--item-rows, 0) * (2lh + 1.5rem + 1px) - 1px);
+		min-height: calc(var(--item-rows, 0) * (2lh + 2 * var(--space-row) + 1px) - 1px);
 		font-size: var(--text-md);
 	}
 }

@@ -844,6 +844,58 @@ test('the options of a segmented control that do not fit stay in one row, with t
 	await context.close()
 })
 
+test('the brand reaches what is chosen, also with the pointer over it, and not what already has a color or a line', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/brand')
+	const part = page.locator('.brand-chosen')
+	/** The color of the app, as the browser writes it, and what is painted: by the element, or by the marker that slides under it. */
+	const read = (locator) =>
+		locator.evaluate((element) => {
+			const probe = document.createElement('i')
+			probe.style.backgroundColor = 'var(--color-selected)'
+			element.closest('.brand-chosen').append(probe)
+			const [chosen, own] = [probe, element].map((one) => getComputedStyle(one).backgroundColor)
+			probe.remove()
+			const marker = element.closest('[data-marker]')
+			return [chosen === own, marker !== null && getComputedStyle(marker, '::before').backgroundColor === chosen]
+		})
+	const isBranded = async (locator) => (await read(locator)).some(Boolean)
+
+	const segment = (name) =>
+		part
+			.getByRole('radiogroup', { exact: true, name })
+			.locator('label')
+			.filter({ has: page.getByRole('radio', { checked: true }) })
+	const current = part.getByRole('link', { name: 'Color de marca' })
+	const pressed = part.getByRole('button', { name: 'Fijado' })
+	assert.ok(await isBranded(current), 'the page of a menu')
+	assert.ok(await isBranded(pressed), 'a pressed button')
+	assert.ok(await isBranded(segment('Vista del tablero')), 'a segment')
+	assert.ok(!(await isBranded(segment('Vista, con línea'))), 'one over a line')
+
+	await pressed.hover()
+	assert.ok(await isBranded(pressed), 'with the pointer over it')
+	await pressed.click()
+	await page.mouse.move(0, 0)
+	assert.ok(!(await isBranded(pressed)), 'no longer pressed')
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('the spaces of an app reach every piece in that part of the page', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/page')
+	const heights = await page.locator('#con-su-ritmo .lab-grid .ui-card').evaluateAll((cards) => cards.map((card) => [getComputedStyle(card.querySelector('.ui-card-header')).paddingInlineStart, getComputedStyle(card.querySelector('.ui-card-footer')).columnGap]))
+
+	assert.deepEqual(heights, [
+		['20px', '8px'],
+		['12px', '4px'],
+	])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a segmented control fills its width in a column, with the counts at the end, and with block, in equal parts', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })
 	const { page, problems } = await open(context, '/segmented-control')

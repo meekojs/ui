@@ -26,6 +26,19 @@
 		{ format: (total) => `${total} Bs`, key: 'total', label: 'Total', numeric: true, width: '7rem' },
 	]
 
+	const spaces = [
+		{ name: '--space-section', use: 'Entre las partes de una página: 40 px, y 32 px en un teléfono.' },
+		{ name: '--space-card', use: 'Entre el borde de una tarjeta o de un diálogo y lo que tiene: 20 px, y 16 px en un teléfono.' },
+		{ name: '--space-stack', use: 'Entre los bloques de una misma parte: 16 px.' },
+		{ name: '--space-row', use: 'Encima y debajo de cada fila de una lista: 12 px.' },
+		{ name: '--space-inline', use: 'Entre lo que va uno al lado de otro, como dos botones: 8 px.' },
+	]
+
+	const densities = [
+		{ style: undefined, title: 'Como viene' },
+		{ style: { '--space-card': 'var(--space-3)', '--space-inline': 'var(--space-1)', '--space-row': 'var(--space-2)', '--space-stack': 'var(--space-2)' }, title: 'Más compacta' },
+	]
+
 	const isLoading = signal(false)
 
 	const load = async () => {
@@ -147,6 +160,62 @@
 	</UISection>
 
 	<UISection
+		id="con-su-ritmo"
+		description="Los espacios tienen nombre, y son los que leen las piezas. Úsalos en lo que escribas tú; y si cambias uno, en toda la web o en una parte, cambian todas a la vez."
+		title="Con su ritmo"
+	>
+		<UICard border="all">
+			<dl class="space-list">
+				<div
+					each:of="spaces"
+					each:as="space"
+					each:key="space.name"
+				>
+					<dt
+						><code>{space.name}</code></dt
+					>
+					<dd>
+						<span
+							aria-hidden="true"
+							class="space-bar"
+							bind:style="{ inlineSize: `var(${space.name})` }"
+						/>
+						{space.use}
+					</dd>
+				</div>
+			</dl>
+		</UICard>
+		<div class="lab-grid">
+			<div
+				each:of="densities"
+				each:as="density"
+				each:key="density.title"
+				bind:style="density.style"
+			>
+				<UICard
+					border="all"
+					description="Tres pedidos por enviar."
+					bind:headingLevel="3"
+					bind:title="density.title"
+				>
+					<UIDescriptionList
+						divide
+						bind:items="[
+							{ key: 'ana', label: 'Ana Rojas', value: 'Bs 320' },
+							{ key: 'luis', label: 'Luis Vega', value: 'Bs 95' },
+							{ key: 'marta', label: 'Marta Gil', value: 'Bs 780' },
+						]"
+					/>
+					<snippet name="footer">
+						<UIButton variant="inverted">Enviar</UIButton>
+						<UIButton>Imprimir</UIButton>
+					</snippet>
+				</UICard>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
 		id="de-alto-como-la-pantalla"
 		description="Con fill ocupa lo que deja la barra, sin márgenes: para lo que se desplaza por sí mismo, como una conversación, un mapa o una lista con su detalle. Si tu layout tiene algo más encima, pon su altura en --page-height."
 		title="De alto como la pantalla"
@@ -192,3 +261,32 @@
 		title="Saltar al contenido"
 	/>
 </template>
+
+<style scoped>
+	.space-list {
+		display: grid;
+		gap: var(--space-row);
+		font-size: var(--text-md);
+
+		> div {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+			gap: var(--space-1) var(--space-stack);
+		}
+
+		dd {
+			display: grid;
+			grid-template-columns: var(--space-10) minmax(0, 1fr);
+			grid-column: span 2;
+			align-items: center;
+			gap: var(--space-stack);
+			color: var(--color-text-muted);
+		}
+	}
+
+	.space-bar {
+		border-radius: 2px;
+		background-color: var(--color-text);
+		height: 0.75rem;
+	}
+</style>
