@@ -12,7 +12,7 @@ export default defineMeekoConfig({
 	},
 	modules: ['@meekojs/icon', '@meekojs/ui'],
 	// Those of the links of a sidebar, which are in their data and not in a template.
-	icon: { include: ['lucide:layout-dashboard', 'lucide:message-circle', 'lucide:package', 'lucide:shopping-cart', 'lucide:store', 'lucide:tag', 'lucide:user', 'lucide:users'], size: '16px' },
+	icon: { include: ['lucide:layout-dashboard', 'lucide:message-circle', 'lucide:package', 'lucide:shopping-cart', 'lucide:store', 'lucide:tag', 'lucide:truck', 'lucide:user', 'lucide:users', 'lucide:zap'], size: '16px' },
 	imports: { serverDirs: [] },
 	server: { adapter: 'bun', port: 4180, secureDefaults: true },
 	theme: true,

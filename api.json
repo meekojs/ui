@@ -1518,6 +1518,7 @@
 			"since": "1.8.0",
 			"notes": "All its options in sight, to choose one. They are those of the browser, with its keyboard: Tab goes in and out, and the arrows choose.",
 			"props": [
+				{"name":"cards","type":"boolean","description":"Each one in its own card, in as many columns as fit, and all of it can be pressed: for a few that need a description, an icon or a price.","since":"unreleased"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"2.1.0"},
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
@@ -1535,7 +1536,9 @@
 			"models": [
 				{"name":"model","type":"UIChosen<T>"}
 			],
-			"snippets": [],
+			"snippets": [
+				{"name":"option","description":"What an option shows in place of its label and its description, that a screen reader still says. It has no links or buttons: all of it chooses.","params":["option"],"since":"unreleased"}
+			],
 			"events": []
 		},
 		"UIReorderGrip": {

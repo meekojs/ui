@@ -832,6 +832,23 @@ test('a second tap on a number leaves the cursor where it is, to correct a digit
 	await context.close()
 })
 
+test('an option in a card is chosen wherever it is pressed, and has its name with a content of its own', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/radio-group')
+	const group = page.locator('#en-tarjetas').getByRole('radiogroup', { name: 'Envío' })
+	const fast = group.getByRole('radio', { description: 'Mañana antes de las 14:00. 6,90 €.', exact: true, name: 'Urgente' })
+	const card = group.locator('.ui-field', { has: page.getByRole('radio', { exact: true, name: 'Urgente' }) })
+	const { height, width } = await card.boundingBox()
+
+	await card.click({ position: { x: width - 4, y: height - 4 } })
+	assert.ok(await fast.isChecked(), 'in its corner')
+
+	await page.keyboard.press('ArrowRight')
+	assert.ok(await group.getByRole('radio', { name: 'En la tienda' }).isChecked(), 'with the arrows')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
