@@ -294,6 +294,19 @@ describe('what opens', () => {
 		assert.deepEqual(problems, [])
 	})
 
+	test('a question that fails says why, and can be answered again', async () => {
+		const { page } = await open(context, '/use-confirm')
+
+		await page.getByRole('button', { name: 'Archivar un insumo' }).click()
+		const dialog = page.getByRole('dialog', { name: '¿Archivar «Harina de trigo»?' })
+		const accept = dialog.getByRole('button', { exact: true, name: 'Archivar' })
+		await accept.click()
+		await dialog.getByRole('alert').getByText('No se ha podido archivar: lo usan 3 recetas.').waitFor()
+
+		assert.equal(await accept.getAttribute('aria-busy'), null)
+		await page.close()
+	})
+
 	test('a select, which is chosen with the keyboard', async () => {
 		const { page, problems } = await open(context, '/select')
 		const select = page.locator('main [role="combobox"]').first()

@@ -27,6 +27,15 @@ test('only the font of the interface is preloaded', () => {
 	}
 })
 
+test('the preload has the key that a page uses to put its own font in its place', () => {
+	for (const options of [{}, { fonts: { sans: openSans } }]) {
+		assert.deepEqual(
+			install(options).preloads.map(({ key }) => key),
+			['meeko-ui-font'],
+		)
+	}
+})
+
 test('ui.fonts declares the fonts of Fontsource and sets the variable of each role', () => {
 	const { css } = install({ fonts: { mono: lora, sans: openSans } })
 	assert.match(css, /--font-sans: 'Open Sans Variable', system-ui, sans-serif;/)
