@@ -152,7 +152,14 @@
 	/** It comes after the one that waited for its code, and goes on from how that one was. */
 	const waited = modal?.content.type === 'component' ? modal.content.waited : undefined
 
-	const hasOpenList = () => Boolean(dialog.value?.querySelector('[popover="auto"]:popover-open'))
+	/** Those that Escape closes. The property says what each one is: `auto` also without a value, and `manual` with one that the browser does not know. */
+	const openPopovers = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[popover]:popover-open')].filter((element) => element.popover !== 'manual')
+
+	/**
+	 * In the whole page: opening a dialog closes those that it is not in, so any other was opened later, over it. The list that
+	 * a `<select>` draws in the page is not a popover, and `:is()` skips what a browser does not know.
+	 */
+	const hasOpenList = () => document.querySelector(':is(select:open)') !== null || openPopovers(document).some((element) => !element.contains(dialog.value))
 
 	// The browser does not say which is over which, and the document does not keep the order in which they were opened. Those
 	// that are not of the package, and two opened at once, go by the document.
@@ -168,14 +175,12 @@
 		return [...document.querySelectorAll<HTMLElement>('dialog:modal:not([data-leaving])')].every((other) => other === element || !isOver(other, element))
 	}
 
-	const isOneLeaving = () => document.querySelector('dialog:modal[data-leaving]') !== null
-
-	// The browser does not let `cancel` stop two Escape in a row: it closes the dialog at once. So it does not get those of what
-	// would be lost, those that come while one goes out, which it would spend on that one, nor those that a held key repeats,
-	// which would close one dialog after another. What is open inside, a list or a dialog, closes first.
+	// The browser does not let `cancel` stop two Escape in a row: it closes the dialog at once, without letting it go out nor
+	// asking for what would be lost. So the key does not get to it, nor when it is held down, which would close one dialog after
+	// another. What is open over it, a list or a dialog, closes first.
 	const keydown = useKeydown([
 		{ handler: () => {}, keys: ({ key, repeat }) => key === 'Escape' && repeat && Boolean(dialog.value?.open) },
-		{ handler: dismiss, keys: ({ key }) => key === 'Escape' && open.value && (isKept.value || isOneLeaving()) && isOnTop() && !hasOpenList() },
+		{ handler: dismiss, keys: ({ key }) => key === 'Escape' && open.value && isOnTop() && !hasOpenList() },
 	])
 
 	// In the whole page: after pressing a text, the focus is nowhere.
@@ -305,7 +310,7 @@
 		request?.abort()
 		growth?.skipTransition()
 		// The browser leaves them open inside, and they would be there the next time.
-		for (const popover of element.querySelectorAll<HTMLElement>('[popover="auto"]:popover-open')) popover.hidePopover()
+		for (const popover of openPopovers(element)) popover.hidePopover()
 		// And the dialogs, which would keep the page blocked.
 		for (const inner of [...element.querySelectorAll<HTMLDialogElement>('dialog[open]:not([data-leaving])')].reverse()) inner.close()
 		if (element.open) element.dataset.leaving = ''

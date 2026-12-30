@@ -13,6 +13,8 @@
 - **Un aviso ya no tapa los botones de un `UIDrawer`:** sale por encima de su pie. En un navegador sin `anchor()` sigue como antes ([#85](https://github.com/meekojs/ui/issues/85)).
 - **Una `UIPage` con `fill` ya no deja una franja vacía a la derecha,** el sitio de una barra de desplazamiento que nunca sale ([#130](https://github.com/meekojs/ui/issues/130)).
 - **El foco de la equis de un diálogo se ve entero en una pantalla táctil.** El borde de la tarjeta lo cortaba ([#172](https://github.com/meekojs/ui/issues/172)).
+- **Un segundo Escape seguido ya no cierra el diálogo de golpe.** Con el de arriba ya cerrado, el de debajo desaparecía sin su animación de salida ([#165](https://github.com/meekojs/ui/issues/165)).
+- **Escape cierra antes lo que está abierto sobre un diálogo con cambios sin guardar.** Con un `popover` sin valor, un `popover="hint"`, un popover de la página o un `<select>` con `appearance: base-select`, el diálogo preguntaba si querías descartar los cambios ([#166](https://github.com/meekojs/ui/issues/166)).
 
 ## 5.5.0 — 2026-12-30
 
