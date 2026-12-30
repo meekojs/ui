@@ -32,7 +32,11 @@
 
 	const model = defineModel<string>({ default: '' })
 
-	const value = useFieldValue(() => rest.field, model)
+	const value = useFieldValue(
+		() => rest.field,
+		model,
+		() => rest.nullable,
+	)
 
 	const options = computed(() => listTimes(step, min, max).map((time) => ({ label: time, value: time })))
 

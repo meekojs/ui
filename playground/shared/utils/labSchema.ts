@@ -21,6 +21,12 @@ export const labText =
 	(given = '') =>
 		typeof given === 'string' ? { message: check(given), value: given } : wrongType
 
+/** A text that can be nothing at all, as `null` in a database. Without JavaScript, nothing is an empty text. */
+export const labNullable =
+	(check: LabCheck<string> = () => false): LabField<null | string> =>
+	(given = null) =>
+		given === null || typeof given === 'string' ? { message: given ? check(given) : false, value: given || null } : wrongType
+
 /** Without JavaScript it comes as it was written. */
 export const labNumber =
 	(check: LabCheck<null | number>): LabField<null | number> =>

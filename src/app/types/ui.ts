@@ -79,8 +79,8 @@ export interface UIFormErrorsState extends Pick<Form<unknown, unknown>, 'pending
 	field(path: string): { id: string }
 }
 
-/** A field of `useForm`, also one that can be missing, as with `v.optional(v.boolean(), false)`: it is shown empty. */
-export type UIFormField<T> = FormField<T | undefined> | FormField<T>
+/** A field of `useForm`, also one that can be missing, as with `v.optional(v.boolean(), false)`, or `null`, as with `v.nullable(v.string())`: it is shown empty. */
+export type UIFormField<T> = FormField<T | null | undefined> | FormField<T | null> | FormField<T | undefined> | FormField<T>
 
 /** What `UIForm` needs of a form of `useForm`, whatever its fields are. */
 export type UIFormState = Pick<Form<unknown, unknown>, 'csrfToken' | 'error' | 'formAttrs' | 'pending' | 'submit'>

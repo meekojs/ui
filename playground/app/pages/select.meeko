@@ -66,6 +66,13 @@
 		},
 	})
 
+	/** As `v.nullable(v.string())`. The second one starts with a value: `nullable` says what its schema expects. */
+	const optional = useForm({
+		initial: { day: null as null | string, plan: 'team' as null | string },
+		schema: labSchema({ day: labNullable(), plan: labNullable() }),
+		submit: () => undefined,
+	})
+
 	const open = signal<readonly (typeof days)[number]['value'][]>(['mon', 'wed'])
 
 	const form = useForm({
@@ -298,6 +305,32 @@
 				</UIButton>
 				<p role="status">{sent.value}</p>
 			</snippet>
+		</UIForm>
+	</UISection>
+
+	<UISection
+		id="que-puede-ser-null"
+		description="Un campo de v.nullable vale tal cual, y al quitar lo elegido vuelve a null. Si empieza con un valor, dilo con nullable: el control no conoce el esquema."
+		title="Que puede ser null"
+	>
+		<UIForm
+			class="lab-form"
+			bind:form="optional"
+		>
+			<UIDateInput
+				label="Día de entrega"
+				bind:description="`Se guarda como ${JSON.stringify(optional.fields.day.value)}`"
+				bind:field="optional.field('day')"
+			/>
+			<UISelect
+				clearable
+				label="Plan contratado"
+				nullable
+				placeholder="Ninguno"
+				bind:description="`Se guarda como ${JSON.stringify(optional.fields.plan.value)}`"
+				bind:field="optional.field('plan')"
+				bind:options="plans"
+			/>
 		</UIForm>
 	</UISection>
 

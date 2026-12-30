@@ -51,7 +51,11 @@
 
 	const model = defineModel<string>({ default: '' })
 
-	const value = useFieldValue(() => rest.field, model)
+	const value = useFieldValue(
+		() => rest.field,
+		model,
+		() => rest.nullable,
+	)
 
 	const EXAMPLES = { date: '2026-12-27', datetime: '2026-12-27T09:30', range: '2026-12-01/2026-12-27' }
 

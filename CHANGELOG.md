@@ -5,6 +5,7 @@
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).
 - **Una página con otra letra ya puede dejar de precargar la del módulo:** su enlace lleva la clave `meeko-ui-font`, y uno tuyo con esa clave en `useHead` ocupa su sitio ([#187](https://github.com/meekojs/ui/issues/187)).
 - **`useConfirm` puede decir por qué ha fallado:** `errorText` admite una función que recibe el fallo de `run`, como `errorMessage` en `useForm` ([#189](https://github.com/meekojs/ui/issues/189)).
+- **`UISelect`, `UICombobox`, `UICountrySelect`, `UIDateInput` y `UITimeInput` aceptan un campo que puede ser `null`,** como `v.nullable(v.string())`, sin `as FormField<string>`, y al vaciarlo guardan `null`. Si el campo empieza con un valor, dilo con `nullable`: el control no conoce el esquema. `UIInput`, `UITextarea`, `UICheckbox` y los demás también lo aceptan, y `useFieldValue` tiene la misma opción ([#127](https://github.com/meekojs/ui/issues/127)).
 
 ## 5.6.0 — 2026-12-30
 
