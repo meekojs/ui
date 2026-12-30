@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **Dos Escape seguidos cierran los dos diálogos.** Con uno sobre otro, el segundo se perdía si el de arriba todavía estaba saliendo. Dejar la tecla pulsada ya no cierra uno tras otro. Y uno ocupado o con cambios sin guardar ya no se queda con el Escape del que tiene encima cuando en el HTML va después ([#147](https://github.com/meekojs/ui/issues/147)).
+
 ## 5.5.0 — 2026-12-30
 
 - **`UISurface` ya no vuelve rosado un color muy suave,** como un crema o un marrón casi negro. El navegador da por perdido el tono de un color que es casi un gris, y las cuentas salían de otro. Lo mismo con una marca (`--color-primary`) así de suave ([#156](https://github.com/meekojs/ui/issues/156)).
