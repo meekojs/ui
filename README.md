@@ -111,6 +111,12 @@ Los eventos, modelos y snippets de la pieza se declaran y se pasan uno a uno. Si
 ui: { fonts: { sans: '@fontsource-variable/open-sans', mono: '@fontsource-variable/jetbrains-mono' } }
 ```
 
+**Otra letra sólo en unas páginas:** cambia `--font-sans` en su raíz y, para que no precarguen también la del módulo, pon ahí tu enlace con la clave `meeko-ui-font`: ocupa su sitio.
+
+```ts
+useHead({ link: [{ key: 'meeko-ui-font', rel: 'preload', href: '/fonts/brand.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }] })
+```
+
 **Los textos** salen en español o en inglés, según el idioma de `@meekojs/i18n` o `ui.locale`. Con `ui.messages` cambias los que quieras o añades otro idioma.
 
 ## Iconos

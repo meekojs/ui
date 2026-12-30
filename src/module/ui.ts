@@ -30,6 +30,9 @@ interface Resolver {
 
 const iconsId = '\0meeko-ui:icons'
 
+/** Public: a page or a layout with another font puts its own link in the place of this one, with the same key. */
+const FONT_PRELOAD_KEY = 'meeko-ui-font'
+
 export default defineMeekoModule<UIOptions>({
 	meta: {
 		name: '@meekojs/ui',
@@ -62,7 +65,7 @@ export default defineMeekoModule<UIOptions>({
 		const fonts = resolveFonts(options, meeko.rootDir)
 		for (const { file, path } of fonts.files) meeko.addPublicFile(path, () => readFile(file), { headers: publicHeaders, immutable: true })
 		const preloads = fonts.files.filter(({ preload }) => preload)
-		if (preloads.length) meeko.addHead({ link: preloads.map(({ path }) => ({ rel: 'preload', href: `/${path}`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' })) })
+		if (preloads.length) meeko.addHead({ link: preloads.map(({ path }) => ({ key: FONT_PRELOAD_KEY, rel: 'preload', href: `/${path}`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' })) })
 
 		// As files, the browser only asks for those that are in sight. An old one is shown while it is asked for again: without it they would blink on each load.
 		const flags = fileURLToPath(new URL('app/flags/', sourceDir))
