@@ -1202,6 +1202,75 @@ describe('Escape with a dialog over another', () => {
 		})
 	}
 
+	// The app can keep it open, such as while it charges. `apply` runs in the page, with the dialog already open.
+	const locks = [
+		['closedby', (dialog) => dialog.setAttribute('closedby', 'none')],
+		['its cancel', (dialog) => dialog.addEventListener('cancel', (event) => (event.preventDefault(), event.stopImmediatePropagation()), true)],
+		['a key of the page', () => window.addEventListener('keydown', (event) => event.key === 'Escape' && event.preventDefault())],
+	]
+
+	for (const [what, apply] of locks) {
+		for (const isChanged of [false, true]) {
+			test(`it stays open if the app stops it with ${what}, ${isChanged ? 'with' : 'without'} changes`, async () => {
+				const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+				const { page, problems } = await open(context, '/modal')
+				await show(page, 'key')
+				if (isChanged) await page.locator('#key input').first().fill('Servidor')
+				await page.locator('#key').evaluate(apply)
+
+				for (let times = 0; times < 3; times++) await page.keyboard.press('Escape')
+
+				assert.deepEqual(await staying(page), ['Nueva clave'])
+				assert.deepEqual(problems, [])
+				await context.close()
+			})
+		}
+	}
+
+	test('it asks each time, in a popover that another one opened', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await page.evaluate(() => {
+			const [outer, inner] = ['outer', 'inner'].map((id) => Object.assign(document.createElement('div'), { id, popover: 'auto' }))
+			outer.innerHTML = '<button popovertarget="inner">Otro</button>'
+			inner.append(document.querySelector('[commandfor="key"][command="show-modal"]').cloneNode(true), document.getElementById('key'))
+			document.body.append(outer, inner)
+			outer.showPopover()
+		})
+		await page.locator('#outer > button').click()
+		await page.locator('#inner > [commandfor="key"]').click()
+		await page.locator('#key input').first().fill('Servidor')
+
+		// It asks, goes back to it and asks again. Without looking at the page in between, that would count as an action of the user.
+		for (let times = 0; times < 3; times++) {
+			await page.keyboard.press('Escape')
+			await page.waitForTimeout(300)
+		}
+
+		assert.deepEqual(await staying(page), ['Nueva clave', '¿Descartar los cambios?'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('a dialog of the app that is over it closes first, also written before it', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await show(page, 'first')
+		await page.evaluate(() => {
+			const own = document.createElement('dialog')
+			own.id = 'own'
+			document.body.prepend(own)
+			own.showModal()
+		})
+
+		await page.keyboard.press('Escape')
+
+		assert.equal(await page.locator('#own').evaluate((own) => own.open), false)
+		assert.deepEqual(await staying(page), ['El primero'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
 	test('a key that is held down closes only one', async () => {
 		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
 		const { page, problems } = await open(context, '/modal')

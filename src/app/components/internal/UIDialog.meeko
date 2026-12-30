@@ -155,11 +155,11 @@
 	/** Those that Escape closes. The property says what each one is: `auto` also without a value, and `manual` with one that the browser does not know. */
 	const openPopovers = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[popover]:popover-open')].filter((element) => element.popover !== 'manual')
 
-	/**
-	 * In the whole page: opening a dialog closes those that it is not in, so any other was opened later, over it. The list that
-	 * a `<select>` draws in the page is not a popover, and `:is()` skips what a browser does not know.
-	 */
-	const hasOpenList = () => document.querySelector(':is(select:open)') !== null || openPopovers(document).some((element) => !element.contains(dialog.value))
+	/** Those that were still open after opening it: it is in one of them, or that one was opened from another. */
+	let popoversBelow: readonly HTMLElement[] = []
+
+	/** In the whole page. What a `<select>` or a date open is not a popover, and `:is()` skips what a browser does not know. */
+	const hasOpenList = () => document.querySelector(':is(select:open, input:open)') !== null || openPopovers(document).some((element) => !popoversBelow.includes(element))
 
 	// The browser does not say which is over which, and the document does not keep the order in which they were opened. Those
 	// that are not of the package, and two opened at once, go by the document.
@@ -175,18 +175,44 @@
 		return [...document.querySelectorAll<HTMLElement>('dialog:modal:not([data-leaving])')].every((other) => other === element || !isOver(other, element))
 	}
 
+	const isOneLeaving = () => document.querySelector('dialog:modal[data-leaving]') !== null
+
+	/** An Escape already closed a dialog, and the user has done nothing since: the browser would not let the next one be stopped. */
+	let isCancelSpent = false
+
+	const isLocked = () => dialog.value?.getAttribute('closedby') === 'none'
+
 	// The browser does not let `cancel` stop two Escape in a row: it closes the dialog at once, without letting it go out nor
-	// asking for what would be lost. So the key does not get to it, nor when it is held down, which would close one dialog after
-	// another. What is open over it, a list or a dialog, closes first.
+	// asking for what would be lost. So it does not get the second one, those of what would be lost, those that come while one
+	// goes out, which it would spend on that one, nor those that a held key repeats, which would close one dialog after another.
+	// `requestClose` is the same as its Escape, with a `cancel` that the app can always stop. The others are for the browser: it
+	// knows better what is on top. What is open over it, a list or a dialog, closes first.
 	const keydown = useKeydown([
 		{ handler: () => {}, keys: ({ key, repeat }) => key === 'Escape' && repeat && Boolean(dialog.value?.open) },
-		{ handler: dismiss, keys: ({ key }) => key === 'Escape' && open.value && isOnTop() && !hasOpenList() },
+		{
+			handler: () => dialog.value?.requestClose(),
+			keys: ({ key }) => key === 'Escape' && open.value && !isLocked() && (isKept.value || isCancelSpent || isOneLeaving()) && isOnTop() && !hasOpenList(),
+		},
 	])
 
 	// In the whole page: after pressing a text, the focus is nowhere.
 	onMounted(() => {
-		document.addEventListener('keydown', keydown)
-		return () => document.removeEventListener('keydown', keydown)
+		const controller = new AbortController()
+		const options = { capture: true, signal: controller.signal }
+		const act = () => (isCancelSpent = false)
+		const press = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return act()
+			// After those of the app, whenever it added them: the key is theirs first.
+			window.removeEventListener('keydown', keydown)
+			window.addEventListener('keydown', keydown, { signal: controller.signal })
+		}
+		const spend = ({ target }: Event) => {
+			if (target instanceof HTMLDialogElement) isCancelSpent = true
+		}
+		window.addEventListener('keydown', press, options)
+		window.addEventListener('mousedown', act, options)
+		window.addEventListener('cancel', spend, options)
+		return () => controller.abort()
 	})
 
 	// Pressing outside does not take the focus from the field: it is still there after going on editing.
@@ -350,10 +376,10 @@
 				wasOpen = isOpen
 				if (isOpen) {
 					delete element.dataset.leaving
-					if (!element.open) {
-						element.dataset.opened = String(performance.now())
-						element.showModal()
-					}
+					// Open already, a button did it before the JavaScript, or it was going out and keeps its place.
+					if (!element.open || !element.dataset.opened) element.dataset.opened = String(performance.now())
+					if (!element.open) element.showModal()
+					popoversBelow = openPopovers(document)
 					isPresent.value = true
 				}
 				void (isOpen ? enter() : leave(element))
