@@ -55,7 +55,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-inline);
 		margin-block-start: var(--_rise);
 		min-height: var(--size-control);
 	}

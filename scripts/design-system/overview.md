@@ -29,6 +29,7 @@ Son los componentes, temas y tokens de Meeko (`@meekojs/ui` {version}). Es la ú
 - `color-danger`, `color-warning`, `color-success` y `color-info` dicen cómo está algo. Se leen como texto sobre los dos fondos.
 - `color-series-1` a `color-series-6` son para las gráficas, en ese orden. No son colores de estado.
 - La marca es opcional y es un solo color, `--color-primary`. De él salen `--color-on-primary` y `--color-primary-text`, calculados en CSS. Sin marca, lo que destaca es negro o blanco.
+- Lo elegido (la página de un menú, una pestaña, un segmento) es gris, también con marca. Solo si el proyecto lo pide, `--color-selected`, `--color-nav-icon` y `--color-focus` le dan su color; el texto sigue en `color-text`.
 - Nunca escribas un hex en una pantalla: usa el token.
 
 ## Letra
@@ -41,7 +42,8 @@ Son los componentes, temas y tokens de Meeko (`@meekojs/ui` {version}). Es la ú
 
 ## Espacio y medidas
 
-- Los espacios son múltiplos de `spacing` (4 px). Los más usados: 4, 8, 12, 16 y 20 px. No hay una escala con nombres.
+- Elige un espacio por lo que separa: `space-section` entre las partes de una página, `space-card` dentro de una card, `space-stack` entre los bloques de una parte, `space-row` en cada fila de una lista y `space-inline` entre lo que va uno al lado de otro. En un teléfono, los dos primeros bajan a 32 y 16 px.
+- Para lo demás, la escala: `space-4` son cuatro veces `spacing` (4 px), 16 px.
 - Lo que se pulsa mide `size-control`: 32 px con ratón y 44 px con el dedo. `size-control-small` (28 px) se dibuja menor, pero se pulsa en la misma zona.
 - `radius-md` para un control, `radius-lg` para una card y `radius-full` para un círculo o una píldora.
 - Solo lo que flota sin fondo oscuro lleva sombra, `shadow-floating`. Lo demás se separa con el fondo o con una línea.

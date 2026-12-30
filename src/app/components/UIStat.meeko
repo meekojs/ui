@@ -25,6 +25,7 @@
 		label,
 		loading = false,
 		previous,
+		status,
 		trend,
 		value,
 		...rest
@@ -43,6 +44,8 @@
 			loading?: boolean
 			/** What it was before, and the change is worked out from it. `null` when there is nothing to compare with. */
 			previous?: null | number | undefined
+			/** The color of the figure, when it says how something is by itself: a debt, a limit that is passed. Say it also in `description`: a color is not heard. */
+			status?: UIStatus | undefined
 			/** How it got here, from the oldest value to the last one. While they come, an empty list keeps their place. */
 			trend?: readonly (null | number)[] | undefined
 			/** The figure. Without one, a dash. */
@@ -54,7 +57,7 @@
 
 	const change = computed(() => (value === undefined || value === null || previous === undefined ? undefined : readChange(value, previous, locale)))
 
-	const status = computed<UIStatus>(() => {
+	const changeStatus = computed<UIStatus>(() => {
 		if (!change.value || change.value.direction === 'same') return 'neutral'
 		return (change.value.direction === 'up') === (better === 'higher') ? 'success' : 'danger'
 	})
@@ -80,7 +83,10 @@
 					</a>
 					<template else>{label}</template>
 				</dt>
-				<dd class="ui-stat-value">
+				<dd
+					class="ui-stat-value"
+					bind:data-status="status"
+				>
 					<UISkeleton
 						if="loading && isMissing.value"
 						width="4em"
@@ -94,7 +100,7 @@
 						if="change.value"
 						border="none"
 						variant="ghost"
-						bind:status="status.value"
+						bind:status="changeStatus.value"
 					>
 						<Icon
 							if="change.value.direction === 'up'"
@@ -129,7 +135,7 @@
 				height="2rem"
 				width="100%"
 				bind:label="fill(messages.stat.trend, { label })"
-				bind:status="status.value"
+				bind:status="changeStatus.value"
 				bind:values="trend"
 			/>
 		</snippet>

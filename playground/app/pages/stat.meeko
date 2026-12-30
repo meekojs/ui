@@ -269,6 +269,35 @@
 	</UISection>
 
 	<UISection
+		id="con-su-estado"
+		description="Con status, la cifra lleva su color: cuando ya dice por sí sola cómo está algo. El motivo va también en la descripción, porque un color no se oye."
+		title="Con su estado"
+	>
+		<div class="lab-grid">
+			<UIStat
+				description="de 14 clientes, con más de 30 días"
+				label="Por cobrar"
+				status="danger"
+				bind:format="bolivianos"
+				bind:value="8_640"
+			/>
+			<UIStat
+				description="quedan 6 de 40"
+				label="Mesas libres"
+				status="warning"
+				bind:value="6"
+			/>
+			<UIStat
+				description="todos entregados"
+				label="Pedidos de hoy"
+				status="success"
+				bind:previous="38"
+				bind:value="41"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
 		id="con-textos-largos"
 		description="Una cifra que no cabe baja de línea: cortada, sería otra cifra."
 		title="Con textos largos"

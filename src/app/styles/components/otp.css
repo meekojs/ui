@@ -78,7 +78,7 @@
 		}
 
 		:focus + .ui-otp-boxes > &[data-active] {
-			outline: 2px solid var(--color-text);
+			outline: 2px solid var(--color-focus, var(--color-text));
 			outline-offset: -1px;
 
 			/* The cursor, where the next one goes. */

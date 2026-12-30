@@ -107,6 +107,12 @@ export interface Origin {
 export const designTokens = ({ commit, date }: Pick<Origin, 'commit' | 'date'>) => {
 	const [shape, type] = [rootTokens('shape'), rootTokens('typography')]
 	const size = (name: string, usage: string): Token => ({ name, value: valueOf(shape, name).replace('var(--size-control)', valueOf(shape, 'size-control')), usage })
+	/** A named space, as a length: what it reads is not in the file. */
+	const space = (name: string, usage: string): Token => {
+		const steps = /^(?:var\(--space-|calc\(var\(--spacing\) \* )(\d+)\)$/.exec(valueOf(shape, name))?.[1]
+		if (!steps) throw new Error(`--${name} is no longer a multiple of --spacing`)
+		return { name, value: `${Number(steps) * Number.parseFloat(valueOf(shape, 'spacing'))}rem`, usage }
+	}
 	const family = (name: string): string => valueOf(type, name).replaceAll("'", '"')
 	const title = (name: string, lineHeight: number, sample: string, usage: string) => ({ name, fontSize: valueOf(type, name), lineHeight, fontWeight: 600, letterSpacing: '-0.02em', sample, usage })
 	const text = (name: string, source: string, sample: string, usage: string) => ({ name, fontSize: valueOf(type, source), lineHeight: 1.5, fontWeight: 400, sample, usage })
@@ -144,7 +150,17 @@ export const designTokens = ({ commit, date }: Pick<Origin, 'commit' | 'date'>) 
 				},
 			],
 		},
-		spacing: { tokens: [size('spacing', 'La unidad: todo espacio es un múltiplo suyo. Los más usados son 4, 8, 12, 16 y 20 px. No hay más pasos con nombre.')] },
+		spacing: {
+			tokens: [
+				size('spacing', 'La unidad: todo espacio es un múltiplo suyo.'),
+				space('space-section', 'Entre las partes de una página. En un teléfono, 2rem.'),
+				space('space-card', 'Entre el borde de una card o de un diálogo y lo que tiene. En un teléfono, 1rem.'),
+				space('space-stack', 'Entre los bloques de una misma parte, uno sobre otro.'),
+				space('space-row', 'Encima y debajo de cada fila de una lista.'),
+				space('space-inline', 'Entre lo que va uno al lado de otro, como dos botones.'),
+				...[...shape.keys()].filter((name) => /^space-\d+$/.test(name)).map((name) => space(name, `${name.slice('space-'.length)} × spacing, donde ninguno de los de arriba encaja.`)),
+			],
+		},
 		radius: { tokens: [size('radius-md', 'Un control: botones, campos y opciones.'), size('radius-lg', 'Una card, un modal y una lista que flota.'), size('radius-full', 'Un círculo o una píldora: rounded en UIButton.')] },
 		shadow: { tokens: [{ name: 'shadow-floating', value: themed(valueOf(rootTokens('color'), 'shadow-floating')), usage: 'Lo que flota sin fondo oscuro detrás: listas, menús, popovers y avisos.' }] },
 		size: {

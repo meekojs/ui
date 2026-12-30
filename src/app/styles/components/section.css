@@ -4,7 +4,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
-		gap: 1rem;
+		gap: var(--space-stack);
 		/* It only takes the focus from a link that comes to it, to go on from here with Tab. */
 		outline: none;
 		min-width: 0;

@@ -15,7 +15,7 @@
  */
 @layer ui.components {
 	.ui-card {
-		--_padding: var(--card-padding, 1.25rem);
+		--_padding: var(--card-padding, var(--space-card));
 		--_radius: var(--card-radius, var(--radius-lg));
 		--_title-line: 1.4;
 
@@ -84,7 +84,7 @@
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-inline);
 		margin-block: calc((var(--text-lg) * var(--_title-line) - var(--size-control)) / 2);
 		min-height: var(--size-control);
 
@@ -110,7 +110,7 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--space-stack);
 	}
 
 	/*
@@ -148,7 +148,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-inline);
 		/* At the bottom of a card that is taller than what it has, like the ones in a row. */
 		margin-block-start: auto;
 
