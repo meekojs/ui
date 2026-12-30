@@ -14,8 +14,12 @@
 	/* Around all that is pressed. In a row, over the cells that stay in sight, which would cover its own outline. */
 	[data-pressable]:has([data-stretched]:focus-visible),
 	.ui-table tbody tr:has([data-stretched]:focus-visible)::after {
-		outline: 2px solid var(--color-text);
+		outline: 2px solid var(--color-focus, var(--color-text));
 		outline-offset: var(--_outline-offset, 2px);
+	}
+
+	[data-pressable][data-variant='inverted']:has([data-stretched]:focus-visible) {
+		outline-color: var(--_outline-color);
 	}
 
 	.ui-table tbody tr:has([data-stretched]:focus-visible)::after {

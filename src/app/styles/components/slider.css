@@ -86,12 +86,12 @@
 			}
 
 			&:focus-visible::-webkit-slider-thumb {
-				outline: 2px solid var(--color-text);
+				outline: 2px solid var(--color-focus, var(--color-text));
 				outline-offset: 2px;
 			}
 
 			&:focus-visible::-moz-range-thumb {
-				outline: 2px solid var(--color-text);
+				outline: 2px solid var(--color-focus, var(--color-text));
 				outline-offset: 2px;
 			}
 

@@ -844,6 +844,107 @@ test('the options of a segmented control that do not fit stay in one row, with t
 	await context.close()
 })
 
+test('the brand reaches what is chosen, also with the pointer over it, and not what already has a color or a line', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/brand')
+	const part = page.locator('.brand-chosen')
+	/** The color of the app, as the browser writes it, and what is painted: by the element, or by the marker that slides under it. */
+	const read = (locator) =>
+		locator.evaluate((element) => {
+			const probe = document.createElement('i')
+			probe.style.backgroundColor = 'var(--color-selected)'
+			element.closest('.brand-chosen').append(probe)
+			const [chosen, own] = [probe, element].map((one) => getComputedStyle(one).backgroundColor)
+			probe.remove()
+			const marker = element.closest('[data-marker]')
+			return [chosen === own, marker !== null && getComputedStyle(marker, '::before').backgroundColor === chosen]
+		})
+	const isBranded = async (locator) => (await read(locator)).some(Boolean)
+
+	const segment = (name) =>
+		part
+			.getByRole('radiogroup', { exact: true, name })
+			.locator('label')
+			.filter({ has: page.getByRole('radio', { checked: true }) })
+	const current = part.getByRole('link', { name: 'Color de marca' })
+	const pressed = part.getByRole('button', { name: 'Fijado' })
+	assert.ok(await isBranded(current), 'the page of a menu')
+	assert.ok(await isBranded(pressed), 'a pressed button')
+	assert.ok(await isBranded(segment('Vista del tablero')), 'a segment')
+	assert.ok(!(await isBranded(segment('Vista, con línea'))), 'one over a line')
+
+	await pressed.hover()
+	assert.ok(await isBranded(pressed), 'with the pointer over it')
+	await pressed.click()
+	await page.mouse.move(0, 0)
+	assert.ok(!(await isBranded(pressed)), 'no longer pressed')
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('what DESIGN.md says to write for the brand is that of each part of the page, and its text is on it also when it cannot be used', async () => {
+	const [, recipe = ''] = /```css\n(:root,[^`]+)```/.exec(readFileSync('DESIGN.md', 'utf8')) ?? []
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/segmented-control')
+	await page.addStyleTag({ content: `:root { --color-primary: #3d63dd }\n${recipe}` })
+	const [ofPage, ofPart, sameAsPage] = await page.evaluate(() =>
+		['', '#c2410c', '#3d63dd'].map((brand) => {
+			const [part, probe] = [document.createElement('div'), document.createElement('i')]
+			if (brand) part.dataset.brand = ''
+			part.style.setProperty(brand ? '--color-primary' : '--none', brand)
+			probe.style.backgroundColor = 'var(--color-selected)'
+			part.append(probe)
+			document.body.append(part)
+			const { backgroundColor } = getComputedStyle(probe)
+			part.remove()
+			return backgroundColor
+		}),
+	)
+	assert.equal(ofPage, sameAsPage)
+	assert.notEqual(ofPart, ofPage)
+
+	await page.addStyleTag({ content: ':root { --color-selected: rgb(0, 0, 255); --color-on-selected: rgb(255, 255, 255) }' })
+	const chosen = await page.locator('[data-marker]:not([data-marker="line"]) > label:has(> :checked:disabled)').evaluateAll((labels) => labels.map((label) => getComputedStyle(label).color))
+	assert.ok(chosen.length > 0)
+	assert.deepEqual([...new Set(chosen)], ['rgb(255, 255, 255)'])
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('the line of the focus is seen around an inverted card that is pressed whole', async () => {
+	const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/stat')
+	const card = page.locator('.ui-card[data-pressable][data-variant="inverted"]').first()
+	await card.locator('[data-stretched]').focus()
+	const [line, inside] = await card.evaluate((element) => [getComputedStyle(element).outlineColor, getComputedStyle(element).backgroundColor])
+	const light = (color) =>
+		Math.max(
+			...color
+				.match(/[\d.]+/g)
+				.slice(0, 3)
+				.map(Number),
+		)
+
+	assert.ok(light(line) < 100 && light(inside) < 100, `the line is ${line}, around ${inside}`)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('the spaces of an app reach every piece in that part of the page', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/page')
+	const heights = await page.locator('#con-su-ritmo .lab-grid .ui-card').evaluateAll((cards) => cards.map((card) => [getComputedStyle(card.querySelector('.ui-card-header')).paddingInlineStart, getComputedStyle(card.querySelector('.ui-card-footer')).columnGap]))
+
+	assert.deepEqual(heights, [
+		['20px', '8px'],
+		['12px', '4px'],
+	])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a segmented control fills its width in a column, with the counts at the end, and with block, in equal parts', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })
 	const { page, problems } = await open(context, '/segmented-control')

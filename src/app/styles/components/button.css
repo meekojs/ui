@@ -60,6 +60,6 @@
 	/* The icon at its end, which says what it opens or that it is the chosen one. */
 	.ui-button-end {
 		margin-inline: auto -0.25rem;
-		color: var(--color-text-muted);
+		color: var(--_end, var(--color-text-muted));
 	}
 }

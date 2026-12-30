@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { stableClasses } from '../scripts/generate/classes.ts'
+import { ownParts, stableClasses, stableUtilities } from '../scripts/generate/classes.ts'
 
 const read = (pattern) => globSync(pattern).map((file) => ({ file: file.replaceAll('\\', '/'), text: readFileSync(file, 'utf8') }))
 
@@ -58,7 +58,7 @@ test('each stable class is of a part of its piece, which writes it, and is in a 
 
 	const broken = Object.entries(stableClasses).flatMap(([piece, parts]) => {
 		const source = sourceOf(piece)
-		const names = new Set(['root', ...[...components[piece].props, ...components[piece].snippets].map(({ name }) => name)])
+		const names = new Set(['root', ...ownParts, ...[...components[piece].props, ...components[piece].snippets].map(({ name }) => name)])
 		return Object.entries(parts)
 			.filter(([part, name]) => !names.has(part) || !classes.has(name) || !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(source))
 			.map(([part, name]) => `${piece}.${part}: ${name}`)
@@ -66,6 +66,16 @@ test('each stable class is of a part of its piece, which writes it, and is in a 
 
 	assert.ok(Object.keys(stableClasses).length > 40)
 	assert.deepEqual(broken, [])
+})
+
+test('each class that an app writes in its own elements is in a sheet, and in api.json', () => {
+	const { utilities } = JSON.parse(readFileSync('api.json', 'utf8'))
+
+	assert.deepEqual(utilities, stableUtilities)
+	assert.deepEqual(
+		Object.keys(stableUtilities).filter((name) => !classes.has(name)),
+		[],
+	)
 })
 
 test('the root of a piece is where it writes the class that it is given', () => {

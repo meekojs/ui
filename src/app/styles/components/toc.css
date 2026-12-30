@@ -75,7 +75,8 @@
 			> .ui-toc {
 				position: sticky;
 				inset-block-start: 0;
-				padding-block: 2.5rem;
+				/* As the page, so its title is beside that of the page. */
+				padding-block: var(--space-section);
 				max-height: 100svh;
 				overflow-y: auto;
 				overscroll-behavior: contain;

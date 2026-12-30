@@ -29,6 +29,21 @@
 
 	const stages = [{ label: 'Carrito' }, { label: 'Envío' }, { label: 'Pago' }]
 
+	const sections = [
+		{ icon: 'lucide:store', label: 'Inicio', to: '/' },
+		{ badge: '3', icon: 'lucide:tag', label: 'Color de marca', to: '/brand' },
+		{ icon: 'lucide:users', label: 'Clientes', to: '/item' },
+	] as const
+
+	const chosenCode = `:root,
+[data-brand],
+[data-surface] {
+	--color-selected: color-mix(in srgb, var(--color-primary-text) 14%, transparent);
+	--color-nav-icon: var(--color-primary-text);
+	--color-focus: var(--color-primary-text);
+}`
+
+	const isPinned = signal(true)
 	const day = signal('2026-12-28')
 	const isOn = signal(true)
 	const notice = signal<readonly string[]>(['orders'])
@@ -235,6 +250,61 @@
 	</UISection>
 
 	<UISection
+		id="que-llegue-a-lo-elegido"
+		description="Lo elegido es gris hasta que pones estas variables en tu hoja: el fondo de la página en la que estás, del segmento, de la pestaña y del botón pulsado, los iconos del menú y la línea del foco. El texto sigue en su color, y así se lee con cualquier marca."
+		title="Que llegue a lo elegido"
+	>
+		<div
+			data-brand
+			class="ui-section brand-chosen"
+			bind:style="{ '--color-primary': brand.value ?? '#14806a' }"
+		>
+			<div class="lab-grid">
+				<UICard
+					border="all"
+					title="El menú"
+					bind:headingLevel="3"
+				>
+					<UINavList
+						label="Menú de ejemplo"
+						bind:groups="[{ items: sections }]"
+					/>
+				</UICard>
+				<UICard
+					border="all"
+					title="Una de varias"
+					bind:headingLevel="3"
+				>
+					<UISegmentedControl
+						label="Vista del tablero"
+						model="view"
+						bind:options="views"
+					/>
+					<UISegmentedControl
+						border="bottom"
+						label="Vista, con línea"
+						model="view"
+						bind:options="views"
+					/>
+					<div class="lab-row">
+						<UIButton
+							bind:aria-pressed="isPinned.value ? 'true' : 'false'"
+							on:click="() => (isPinned.value = !isPinned.value)"
+						>
+							Fijado
+						</UIButton>
+						<UIButton variant="inverted">Guardar</UIButton>
+					</div>
+				</UICard>
+			</div>
+			<UICodeBlock
+				title="app/styles/main.css"
+				bind:code="chosenCode"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
 		id="lo-que-no-la-lleva"
 		description="Si todo fuera de su color, nada destacaría. Lo que borra sigue en rojo, también con una marca roja: lo dice su texto."
 		title="Lo que no la lleva"
@@ -296,6 +366,12 @@
 </template>
 
 <style scoped>
+	.brand-chosen {
+		--color-selected: color-mix(in srgb, var(--color-primary-text) 14%, transparent);
+		--color-nav-icon: var(--color-primary-text);
+		--color-focus: var(--color-primary-text);
+	}
+
 	.brand-scheme {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);

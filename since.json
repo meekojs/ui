@@ -433,7 +433,8 @@
 		"UIStat": { "since": "1.8.0", "props": {
 			"1.8.0": ["label","value"],
 			"1.10.0": ["href","trend"],
-			"5.0.0": ["better","border","description","format","loading","previous","variant"]
+			"5.0.0": ["better","border","description","format","loading","previous","variant"],
+			"5.6.0": ["status"]
 		} },
 		"UISteps": { "since": "1.16.0", "props": {
 			"1.16.0": ["items","orientation"],

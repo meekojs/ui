@@ -3,19 +3,19 @@
 	.ui-footer {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 2.5rem;
+		gap: var(--space-section);
 		padding: 1.5rem max(var(--page-gutter), var(--inset-right)) calc(1.5rem + var(--inset-bottom)) max(var(--page-gutter), var(--inset-left));
 		font-size: var(--text-md);
 
 		&:has(> .ui-footer-main) {
-			padding-block-start: 2.5rem;
+			padding-block-start: var(--space-section);
 		}
 	}
 
 	.ui-footer-main {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 2.5rem;
+		gap: var(--space-section);
 	}
 
 	.ui-footer-about {
@@ -42,7 +42,7 @@
 	.ui-footer-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--space-inline);
 	}
 
 	.ui-footer-groups {

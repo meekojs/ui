@@ -33,6 +33,10 @@
 		font-variant-numeric: tabular-nums;
 		letter-spacing: -0.02em;
 
+		&[data-status] {
+			color: var(--_status);
+		}
+
 		> .ui-badge {
 			letter-spacing: normal;
 		}

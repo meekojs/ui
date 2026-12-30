@@ -5,11 +5,11 @@
 		grid-template-columns: minmax(0, 1fr);
 		/* In a tall screen, a short page does not share out the height that is left. */
 		align-content: start;
-		gap: 2.5rem;
+		gap: var(--space-section);
 		margin-inline: auto;
 		/* It only takes the focus from the first link of UIApp, to go on from here with Tab: there is nothing to press. */
 		outline: none;
-		padding: 2.5rem max(var(--page-side), var(--inset-right)) calc(2.5rem + var(--inset-bottom)) max(var(--page-side), var(--inset-left));
+		padding: var(--space-section) max(var(--page-side), var(--inset-right)) calc(var(--space-section) + var(--inset-bottom)) max(var(--page-side), var(--inset-left));
 		min-width: 0;
 		max-width: var(--page-width);
 

@@ -2,7 +2,7 @@ import type { ComponentMetadata } from './metadata.ts'
 import type { SinceIndex } from './since.ts'
 import type { SourceComponent, SourceMember, SourceModel, SourceProp } from './sources.ts'
 
-import { stableClasses } from './classes.ts'
+import { stableClasses, stableUtilities } from './classes.ts'
 import { versionsOf } from './since.ts'
 
 /*
@@ -30,6 +30,8 @@ export interface ApiComponent extends ComponentMetadata {
 /** The contents of api.json. */
 export interface PackageApi {
 	readonly version: string
+	/** The classes that an app writes in its own elements, and what each one does. */
+	readonly utilities: Readonly<Record<string, string>>
 	readonly components: Readonly<Record<string, ApiComponent>>
 }
 
@@ -55,15 +57,15 @@ export function packageApi(sources: Readonly<Record<string, SourceComponent>>, m
 			},
 		]
 	})
-	return { version: since.version, components: Object.fromEntries(components) }
+	return { version: since.version, utilities: stableUtilities, components: Object.fromEntries(components) }
 }
 
 /** The text of api.json: one line per prop, model, snippet and event, so a change is easy to review. */
-export function apiText({ components, version }: PackageApi): string {
+export function apiText({ components, utilities, version }: PackageApi): string {
 	const list = (items: readonly unknown[]): string => (items.length ? `[\n${items.map((item) => `\t\t\t\t${JSON.stringify(item)}`).join(',\n')}\n\t\t\t]` : '[]')
 	const component = ([name, api]: [string, ApiComponent]): string => {
 		const lines = Object.entries(api).map(([key, value]) => `\t\t\t${JSON.stringify(key)}: ${Array.isArray(value) ? list(value) : JSON.stringify(value)}`)
 		return `\t\t${JSON.stringify(name)}: {\n${lines.join(',\n')}\n\t\t}`
 	}
-	return `{\n\t"version": ${JSON.stringify(version)},\n\t"components": {\n${Object.entries(components).map(component).join(',\n')}\n\t}\n}\n`
+	return `{\n\t"version": ${JSON.stringify(version)},\n\t"utilities": ${JSON.stringify(utilities)},\n\t"components": {\n${Object.entries(components).map(component).join(',\n')}\n\t}\n}\n`
 }

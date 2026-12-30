@@ -64,7 +64,7 @@ El módulo registra las piezas con el prefijo `UI`, sus estilos y la fuente: no 
 ui: { tokens: { primary: '#3d63dd' } }
 ```
 
-**Los demás colores y medidas** son variables CSS, y se cambian en la hoja de tu app: `:root { --color-border: … }`. La lista está en [DESIGN.md](DESIGN.md).
+**Los demás colores y medidas** son variables CSS, y se cambian en la hoja de tu app: `:root { --color-border: … }`. `--color-selected` lleva tu color a lo elegido, y `--space-card` o `--space-section` cambian el aire de todas las piezas a la vez. La lista está en [DESIGN.md](DESIGN.md).
 
 **Una pieza** se elige con `variant`, `border`, `size` y `status` donde aplican, y admite tu clase con `class`. Los estilos del paquete van en una capa CSS por debajo de los tuyos: cualquier regla de tu hoja gana, sin `!important`.
 
