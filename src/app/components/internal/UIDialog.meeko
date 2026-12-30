@@ -180,18 +180,21 @@
 	/** An Escape already closed a dialog, and the user has done nothing since: the browser would not let the next one be stopped. */
 	let isCancelSpent = false
 
+	/** One that is not of the package: only the browser knows if it is on top. */
+	const isOtherOpen = () => document.querySelector('dialog:modal:not([data-opened])') !== null
+
 	const isLocked = () => dialog.value?.getAttribute('closedby') === 'none'
 
 	// The browser does not let `cancel` stop two Escape in a row: it closes the dialog at once, without letting it go out nor
 	// asking for what would be lost. So it does not get the second one, those of what would be lost, those that come while one
 	// goes out, which it would spend on that one, nor those that a held key repeats, which would close one dialog after another.
-	// `requestClose` is the same as its Escape, with a `cancel` that the app can always stop. The others are for the browser: it
-	// knows better what is on top. What is open over it, a list or a dialog, closes first.
+	// It gets a `cancel` as that of the browser, that the app can always stop: Safari before 18.4 does not know `requestClose`.
+	// The others are for the browser, which knows better what is on top. What is open over it, a list or a dialog, closes first.
 	const keydown = useKeydown([
 		{ handler: () => {}, keys: ({ key, repeat }) => key === 'Escape' && repeat && Boolean(dialog.value?.open) },
 		{
-			handler: () => dialog.value?.requestClose(),
-			keys: ({ key }) => key === 'Escape' && open.value && !isLocked() && (isKept.value || isCancelSpent || isOneLeaving()) && isOnTop() && !hasOpenList(),
+			handler: () => dialog.value?.dispatchEvent(new Event('cancel', { cancelable: true })),
+			keys: ({ key }) => key === 'Escape' && open.value && !isLocked() && (isKept.value || isOneLeaving() || (isCancelSpent && !isOtherOpen())) && isOnTop() && !hasOpenList(),
 		},
 	])
 
@@ -376,10 +379,14 @@
 				wasOpen = isOpen
 				if (isOpen) {
 					delete element.dataset.leaving
-					// Open already, a button did it before the JavaScript, or it was going out and keeps its place.
-					if (!element.open || !element.dataset.opened) element.dataset.opened = String(performance.now())
-					if (!element.open) element.showModal()
-					popoversBelow = openPopovers(document)
+					if (element.open) {
+						// It was going out and keeps its place, or a button opened it before the JavaScript: those go by the document.
+						element.dataset.opened ??= '0'
+					} else {
+						element.dataset.opened = String(performance.now())
+						element.showModal()
+					}
+					popoversBelow = openPopovers(document).filter((popover) => !element.contains(popover))
 					isPresent.value = true
 				}
 				void (isOpen ? enter() : leave(element))
