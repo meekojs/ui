@@ -153,6 +153,17 @@ describe('what opens', () => {
 		})
 	}
 
+	test('a dialog with nothing to fill in but a chat in its footer gives it the focus', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await page.locator('[commandfor="talk"][command="show-modal"]').click()
+
+		const text = page.getByRole('dialog', { name: 'Marta Ruiz' }).getByRole('textbox')
+		await page.waitForFunction((element) => element === document.activeElement, await text.elementHandle())
+
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
 	test('a file that was chosen is still there after opening its dialog again', async () => {
 		const { page, problems } = await open(context, '/modal')
 		await page.locator('#payment .ui-card-body').evaluate((body) => (body.innerHTML = '<input type="file" id="file">'))
