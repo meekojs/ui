@@ -73,6 +73,9 @@
 		submit: () => undefined,
 	})
 
+	/** What was chosen last, also in a form: `update:modelValue` says it once the field has it. */
+	const news = signal('Todavía no has elegido ninguno.')
+
 	const open = signal<readonly (typeof days)[number]['value'][]>(['mon', 'wed'])
 
 	const form = useForm({
@@ -349,7 +352,9 @@
 				required
 				bind:field="form.field('plan')"
 				bind:options="plans"
+				on:update:modelValue="(plan) => (news.value = `El plan ahora es «${plan}», y el del formulario, «${form.fields.plan.value}».`)"
 			/>
+			<p role="status">{news.value}</p>
 			<UISelect
 				label="Días de reparto"
 				multiple
