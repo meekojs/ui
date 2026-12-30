@@ -705,6 +705,25 @@ test('a control in a form tells what is chosen, once the form has it', async () 
 	await context.close()
 })
 
+test('a code that is rejected and emptied is written again from the first box', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/input-otp')
+	const section = page.locator('#que-se-vacia-si-no-es')
+	const code = section.getByRole('textbox', { name: 'Código de la puerta' })
+	const active = () => section.locator('.ui-otp-box').evaluateAll((boxes) => boxes.flatMap((box, place) => ('active' in box.dataset ? [place] : [])))
+
+	await code.pressSequentially('654321')
+	// A browser does not always say it, such as in a page that is not in sight.
+	await page.evaluate(() => window.addEventListener('selectionchange', (event) => event.stopImmediatePropagation(), true))
+	assert.deepEqual(await active(), [5])
+	await page.waitForFunction((input) => input.value === '', await code.elementHandle())
+
+	assert.deepEqual(await active(), [0])
+	assert.ok(await code.evaluate((input) => input === document.activeElement))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
