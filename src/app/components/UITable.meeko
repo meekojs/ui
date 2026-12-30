@@ -109,6 +109,8 @@
 			empty?: []
 			footer?: []
 			header?: []
+			/** Over `rowEnd`, when what it has needs a name: a switch, a price. Without it, only a screen reader gets one. */
+			headerEnd?: []
 			/** Over `rowStart`. */
 			headerStart?: []
 			/** After the columns, such as what can be done with the row. */
@@ -120,6 +122,8 @@
 
 	// Over T, TypeScript does not read a name that is put together.
 	const byName = snippets as Readonly<Record<string, Snippet<never> | undefined>>
+
+	const widthOf = ({ width }: UITableColumn<T>) => (typeof width === 'object' ? { '--_narrow': width.narrow, '--_wide': width.wide } : width ? { '--table-column': width } : undefined)
 
 	const cellOf = ({ key }: UITableColumn<T>) => byName[`cell-${key}`] as Snippet<[row: T]> | undefined
 
@@ -386,7 +390,7 @@
 								bind:aria-sort="column.sortable ? ({ asc: 'ascending', desc: 'descending', none: 'none' } as const)[directionOf(column) ?? 'none'] : undefined"
 								bind:data-numeric="column.numeric ? '' : undefined"
 								bind:data-row-header="column.key === headerKey.value ? '' : undefined"
-								bind:style="column.width ? { '--table-column': column.width } : undefined"
+								bind:style="widthOf(column)"
 							>
 								<UIButton
 									if="column.sortable"
@@ -409,7 +413,15 @@
 								data-row-end
 								scope="col"
 							>
-								<span class="ui-visually-hidden">{messages.table.actions}</span>
+								<render
+									if="snippets.headerEnd"
+									snippet="snippets.headerEnd"
+								/>
+								<span
+									else
+									class="ui-visually-hidden"
+									>{messages.table.actions}</span
+								>
 							</th>
 						</tr>
 					</thead>

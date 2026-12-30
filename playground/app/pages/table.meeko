@@ -47,6 +47,14 @@
 		{ format: (budget) => (budget === null ? '—' : money.format(budget)), key: 'budget', label: 'Presupuesto', numeric: true, sortable: true, width: '8.5rem' },
 	]
 
+	const roles = [
+		{ id: 'sales', isActive: true, name: 'Vender y cobrar en la caja' },
+		{ id: 'refunds', isActive: false, name: 'Devolver una venta de otro día' },
+		{ id: 'reports', isActive: true, name: 'Ver los informes de todas las sucursales' },
+	]
+
+	const roleColumns: UITableColumn<(typeof roles)[number]>[] = [{ key: 'name', label: 'Permiso', width: { narrow: '10rem', wide: '20rem' } }]
+
 	const plainColumns = columns.map((column) => ({ ...column, sortable: false }))
 
 	const fewColumns = columns.filter(({ key }) => key === 'name' || key === 'budget').map((column) => ({ ...column, width: 'auto' }))
@@ -367,6 +375,32 @@
 			</snippet>
 			<snippet name="footer">
 				<p class="lab-count">{chosenInvoices.value.length} elegidas</p>
+			</snippet>
+		</UITable>
+	</UISection>
+
+	<UISection
+		id="con-titulo-en-las-acciones"
+		description="Lo de rowEnd lleva su título en headerEnd cuando no se entiende solo, como un interruptor. La primera columna mide menos en el teléfono: su width es { narrow, wide }."
+		title="Con título en las acciones"
+	>
+		<UITable
+			label="Permisos"
+			rowKey="id"
+			bind:columns="roleColumns"
+			bind:rows="roles"
+		>
+			<snippet name="headerEnd">Activo</snippet>
+			<snippet
+				name="rowEnd"
+				params="row"
+			>
+				<UICheckbox
+					hideLabel
+					type="switch"
+					bind:label="row.name"
+					bind:modelValue="row.isActive"
+				/>
 			</snippet>
 		</UITable>
 	</UISection>
