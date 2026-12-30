@@ -741,6 +741,19 @@ test('a drawing keeps its size where its container has none', async () => {
 	await context.close()
 })
 
+test('a help that is hidden still describes its control, and takes no room', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/checkbox')
+	const section = page.locator('#junto-a-otros-controles')
+	const heightOf = async (name) => (await section.locator('.ui-field', { has: page.getByRole('switch', { name }) }).boundingBox()).height
+
+	await section.getByRole('switch', { description: 'Avisa cuando llega un pedido.', name: 'Sonido' }).waitFor()
+
+	assert.equal(await heightOf('Sonido'), await heightOf('Archivados'))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')

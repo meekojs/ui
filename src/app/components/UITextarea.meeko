@@ -16,6 +16,7 @@
 		description,
 		error,
 		field,
+		hideDescription,
 		hideLabel,
 		label,
 		maxRows = 12,
@@ -56,6 +57,7 @@
 		bind:description="description"
 		bind:error="error"
 		bind:field="field"
+		bind:hideDescription="hideDescription"
 		bind:hideLabel="hideLabel"
 		bind:label="label"
 		bind:name="name"

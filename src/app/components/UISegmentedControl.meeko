@@ -22,6 +22,7 @@
 		disabled,
 		error,
 		field,
+		hideDescription,
 		hideLabel,
 		label,
 		name,
@@ -87,6 +88,7 @@
 		bind:description="description"
 		bind:error="error"
 		bind:field="field"
+		bind:hideDescription="hideDescription"
 		bind:hideLabel="hideLabel"
 		bind:label="label"
 		bind:name="name"
