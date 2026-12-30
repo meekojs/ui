@@ -161,4 +161,14 @@
 			text-decoration: line-through;
 		}
 	}
+
+	/* A month of a year: its name, in three columns as wide as the seven days. */
+	.ui-calendar-of-year {
+		aspect-ratio: auto;
+		height: calc(var(--size-control) * 1.25);
+
+		> span::first-letter {
+			text-transform: uppercase;
+		}
+	}
 }

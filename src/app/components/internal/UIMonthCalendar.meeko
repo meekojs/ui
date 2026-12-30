@@ -1,0 +1,164 @@
+<script lang="ts">
+	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+
+	import { useKeydown } from '../../composables/useKeydown'
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import { addMonths, describeDay, getToday, isMonth, startOfMonth } from '../../utils/date'
+	import * as UIButton from '../UIButton.meeko'
+	import * as Icon from './Icon.meeko'
+	// A year, to choose one of its months: `2026-12`.
+	const { locale, messages } = useUIMessages()
+
+	const { isUnavailable, label, max, min } = defineProps<{
+		isUnavailable?: ((month: string) => boolean) | undefined
+		label: string
+		max?: string | undefined
+		min?: string | undefined
+	}>()
+
+	const emit = defineEmits<{ choose: [month: string] }>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const COLUMNS = 3
+
+	const id = useId()
+
+	const monthOf = (day: string) => day.slice(0, 7)
+
+	const add = (month: string, count: number) => monthOf(addMonths(startOfMonth(month), count))
+
+	const keepInside = (month: string) => (min !== undefined && month < min ? min : max !== undefined && month > max ? max : month)
+
+	const isOut = (month: string) => !isMonth(month) || keepInside(month) !== month
+
+	const today = signal(monthOf(getToday()))
+
+	/** Where the keyboard is. Its year is the one that is seen. */
+	const active = signal(keepInside(isMonth(model.value) ? model.value : today.value))
+
+	const year = computed(() => active.value.slice(0, 4))
+
+	const rows = computed(() => Array.from({ length: 12 / COLUMNS }, (_, row) => Array.from({ length: COLUMNS }, (_, place) => add(`${year.value}-01`, row * COLUMNS + place))))
+
+	const goTo = (month: string) => {
+		if (isMonth(month)) active.value = keepInside(month)
+	}
+
+	const grid = useElementRef('grid')
+
+	const moveTo = (month: string) => {
+		goTo(month)
+		grid.value?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ focusVisible: true })
+	}
+
+	const choose = (month: string) => {
+		goTo(month)
+		model.value = month
+		emit('choose', month)
+	}
+
+	effect(() => {
+		const { value } = model
+		untrack(() => goTo(value))
+	})
+
+	const place = () => (Number(active.value.slice(5)) - 1) % COLUMNS
+
+	const keydown = useKeydown([
+		{ handler: () => moveTo(add(active.value, -1)), keys: ['ArrowLeft'] },
+		{ handler: () => moveTo(add(active.value, 1)), keys: ['ArrowRight'] },
+		{ handler: () => moveTo(add(active.value, -COLUMNS)), keys: ['ArrowUp'] },
+		{ handler: () => moveTo(add(active.value, COLUMNS)), keys: ['ArrowDown'] },
+		{ handler: () => moveTo(add(active.value, -place())), keys: ['Home'] },
+		{ handler: () => moveTo(add(active.value, COLUMNS - 1 - place())), keys: ['End'] },
+		{ handler: () => moveTo(add(active.value, -12)), keys: ['PageUp'] },
+		{ handler: () => moveTo(add(active.value, 12)), keys: ['PageDown'] },
+	])
+
+	// The page may have been made another month, or in another time zone.
+	onMounted(() => {
+		const isUntouched = !isMonth(model.value) && active.value === keepInside(today.value)
+		today.value = monthOf(getToday())
+		if (isUntouched) goTo(today.value)
+	})
+</script>
+
+<template>
+	<div
+		class="ui-calendar"
+		role="group"
+		bind:aria-label="label"
+	>
+		<div class="ui-calendar-turn">
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:label="messages.calendar.previousYear"
+				bind:unavailable="isOut(add(`${year.value}-01`, -1))"
+				on:click="() => goTo(add(active.value, -12))"
+			>
+				<Icon name="lucide:chevron-left" />
+			</UIButton>
+			<UIButton
+				border="none"
+				variant="ghost"
+				bind:label="messages.calendar.nextYear"
+				bind:unavailable="isOut(add(`${year.value}-12`, 1))"
+				on:click="() => goTo(add(active.value, 12))"
+			>
+				<Icon name="lucide:chevron-right" />
+			</UIButton>
+		</div>
+		<div
+			ref:grid
+			class="ui-calendar-month"
+			on:keydown="keydown"
+		>
+			<p
+				aria-live="polite"
+				class="ui-calendar-title"
+				bind:id="`${id}-year`"
+			>
+				{year.value}
+			</p>
+			<table
+				class="ui-calendar-grid"
+				role="grid"
+				bind:aria-labelledby="`${id}-year`"
+			>
+				<tbody>
+					<tr
+						each:of="rows.value"
+						each:as="row"
+						each:index="line"
+						each:key="line"
+					>
+						<td
+							each:of="row"
+							each:as="month"
+							each:index="column"
+							each:key="column"
+							role="gridcell"
+							bind:aria-selected="month === model.value ? 'true' : 'false'"
+						>
+							<UIButton
+								border="none"
+								class="ui-calendar-day ui-calendar-of-year"
+								bind:aria-current="month === today.value ? 'date' : undefined"
+								bind:autofocus="month === active.value"
+								bind:tabindex="month === active.value ? '0' : '-1'"
+								bind:unavailable="isOut(month) || Boolean(isUnavailable?.(month))"
+								bind:value="month"
+								bind:variant="month === model.value ? 'inverted' : 'ghost'"
+								on:click="() => choose(month)"
+							>
+								<span>{describeDay(startOfMonth(month), 'monthName', locale)}</span>
+							</UIButton>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</template>
