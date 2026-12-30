@@ -56,7 +56,7 @@ Lo elegido es gris, también con marca: si todo fuera de su color, nada destacar
 
 Con los tres selectores, una parte con su propia marca o su propio fondo (`UISurface`) la lleva en su tono; sólo con `:root`, heredaría el de la página. El texto se queda en `--color-text`: sobre ese fondo, el de la marca no llega a 4,5 con cualquier color. Las opcionales no tienen valor hasta que se lo das. Una fila elegida de una lista o de una tabla sigue en gris, porque lleva varios textos y estados encima, y lo que ya tiene color propio lo conserva. Con una línea en vez de fondo, la línea ya es de la marca.
 
-`UISurface` da a una parte de la página un color de fondo, con `--color-surface`: un tono claro en claro y uno oscuro en oscuro, del mismo matiz. De él salen los dos fondos, el texto y el secundario, y los de estado y la marca se oscurecen o se aclaran hasta leerse. No fijes un fondo que sea igual en los dos temas: al cambiar de uno a otro, ahí no se vería nada.
+`UISurface` da a una parte de la página un color de fondo, con `--color-surface`: un tono claro en claro y uno oscuro en oscuro, del mismo matiz. De él salen los dos fondos, el texto y el secundario, y los de estado y la marca se oscurecen o se aclaran hasta leerse. Con `accent`, un segundo color para un detalle, que ahí es `--color-accent` y también se lee en los dos temas. No fijes un fondo que sea igual en los dos temas: al cambiar de uno a otro, ahí no se vería nada.
 
 El anillo de carga lleva la marca. Alrededor de lo que está relleno de ella deja un hueco de 2 px, o parecerían una sola forma; y un `UISpinner` dentro de un relleno toma el color de su texto.
 

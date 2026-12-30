@@ -52,11 +52,12 @@ test('in the place of a photo that is missing, its text and its icon can be told
 		}
 })
 
-test('any color can be that of a part of the page: every text can be read on it, also that of any brand', () => {
+test('any color can be that of a part of the page: every text can be read on it, also that of any brand and of any accent', () => {
 	for (const surface of [...brands, '#f4cdd6', '#f3ece1', '#101b2e']) {
 		const given = { ...surfaceTokens, '--color-surface': surface }
-		assertReadable(texts, given, surface)
+		assertReadable([...texts, '--color-accent'], given, surface)
 		for (const brand of brands) assertReadable(['--color-primary-text'], { ...given, '--color-primary': brand }, `${surface} with the brand ${brand}`)
+		for (const accent of brands) assertReadable(['--color-accent'], { ...given, '--_accent': accent }, `${surface} with the accent ${accent}`)
 	}
 })
 

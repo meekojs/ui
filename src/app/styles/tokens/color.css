@@ -107,6 +107,8 @@
 	[data-surface] {
 		--_text-most: 0.06;
 		--_text-least: 0.8;
+		/* Its own, and not that of another part of the page around it. */
+		--_accent: var(--color-text);
 
 		/*
 		 * Read inside `oklab(from var(--color-surface) …)`, where `l`, `a` and `b` are its own. Not with the angle of oklch: a color that
@@ -124,6 +126,7 @@
 		--color-text: light-dark(oklab(from var(--color-surface) 0.25 calc(a * min(1, 0.03 / var(--_chroma))) calc(b * min(1, 0.03 / var(--_chroma)))), oklab(from var(--color-surface) 0.97 calc(a * min(1, 0.015 / var(--_chroma))) calc(b * min(1, 0.015 / var(--_chroma)))));
 		--color-text-muted: light-dark(oklab(from var(--color-surface) 0.4 calc(a * min(1, 0.04 / var(--_chroma))) calc(b * min(1, 0.04 / var(--_chroma)))), oklab(from var(--color-surface) 0.8 calc(a * min(1, 0.03 / var(--_chroma))) calc(b * min(1, 0.03 / var(--_chroma)))));
 
+		--color-accent: light-dark(color(from var(--_accent) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_accent) max(l, var(--_text-least)) a b));
 		--color-danger: light-dark(color(from var(--_danger) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_danger) max(l, var(--_text-least)) a b));
 		--color-info: light-dark(color(from var(--_info) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_info) max(l, var(--_text-least)) a b));
 		--color-success: light-dark(color(from var(--_success) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))), oklab(from var(--_success) max(l, var(--_text-least)) a b));
