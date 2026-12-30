@@ -278,7 +278,7 @@
 
 	<UISection
 		id="junto-a-otros-controles"
-		description="Miden lo mismo de alto, así que quedan en la misma línea."
+		description="Miden lo mismo de alto, así que quedan en la misma línea. Con hideDescription la ayuda no ocupa sitio: solo la lee un lector de pantalla."
 		title="Junto a otros controles"
 	>
 		<div class="lab-row">
@@ -288,6 +288,12 @@
 				placeholder="Buscar…"
 			/>
 			<UICheckbox label="Solo los míos" />
+			<UICheckbox
+				hideDescription
+				description="Avisa cuando llega un pedido."
+				label="Sonido"
+				type="switch"
+			/>
 			<UICheckbox
 				label="Archivados"
 				type="switch"

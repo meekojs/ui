@@ -25,6 +25,7 @@
 		error,
 		field,
 		format,
+		hideDescription,
 		hideLabel,
 		label,
 		max = 100,
@@ -102,6 +103,7 @@
 		bind:error="error"
 		bind:field="field"
 		bind:group="Boolean(range)"
+		bind:hideDescription="hideDescription"
 		bind:hideLabel="hideLabel"
 		bind:label="label"
 		bind:name="name"
