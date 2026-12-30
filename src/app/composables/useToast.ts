@@ -1,6 +1,8 @@
-import { computed, onMounted, signal, useId } from '@meekojs/meeko'
+import type { ContextKey } from '@meekojs/meeko'
 
-import type { UIToastEntry, UIToastOptions } from '../types/ui'
+import { computed, inject, onMounted, provide, signal, useId } from '@meekojs/meeko'
+
+import type { UIByWidth, UIToastEntry, UIToastOptions, UIToastPlace } from '../types/ui'
 
 import { needsApp } from '../utils/needsApp'
 /** The most at once: with more, there is no time to read them, and on a phone they cover the page. */
@@ -50,12 +52,24 @@ const move = (next: readonly string[]) => {
 	toasts.value = toasts.value.map((toast) => ({ ...toast, isMoved: true }))
 }
 
+// Not a plain symbol: a reload of this file while developing would leave the notices without theirs.
+const placeKey = Symbol.for('ui-toast-place') as ContextKey<() => UIByWidth<UIToastPlace>>
+
+/** For UIApp: where they come out, also in the dialogs. */
+export const provideToastPlace = (place: () => UIByWidth<UIToastPlace> | UIToastPlace) =>
+	provide(placeKey, () => {
+		const value = place()
+		return typeof value === 'string' ? { narrow: value, wide: value } : value
+	})
+
 /**
  * For UIToast. There is one in UIApp and one in each open dialog, because a dialog leaves out all the rest: nobody could
  * press a notice of the page, and a screen reader would not say it. The last one to arrive shows them all.
  */
 export const useToastHost = () => {
 	const id = useId()
+
+	const place = computed(inject(placeKey))
 
 	onMounted(() => {
 		move([...hosts.value, id])
@@ -64,5 +78,5 @@ export const useToastHost = () => {
 
 	const shown = computed(() => (hosts.value.at(-1) === id ? toasts.value : []))
 
-	return { drop, shown }
+	return { drop, place, shown }
 }
