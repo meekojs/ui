@@ -15,7 +15,10 @@
 
 		padding-block-end: var(--_marker-gap);
 
+		/* Nor that of the app: what says which one it is, is the line. */
 		> [data-variant] {
+			--color-selected: transparent;
+			--color-on-selected: initial;
 			--_over: transparent;
 		}
 
@@ -46,7 +49,7 @@
 				z-index: -1;
 				inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
 				border-radius: var(--marker-radius, var(--radius-md));
-				background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+				background-color: var(--color-selected, color-mix(in srgb, var(--color-text) 8%, transparent));
 				content: '';
 
 				@media (prefers-reduced-motion: no-preference) {

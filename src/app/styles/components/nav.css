@@ -14,6 +14,11 @@
 		}
 	}
 
+	/* Its links stick out as much as they have inside, and its icons stay in place when it is folded: it does not take the space of a card. */
+	:is(.ui-sidebar, .ui-nav-drawer) {
+		--card-padding: 1.25rem;
+	}
+
 	/* The links are wider than the text of the card, so that their own text lines up with it. */
 	:is(.ui-nav-list, .ui-nav-group, .ui-nav-items) {
 		display: grid;
@@ -96,11 +101,21 @@
 		margin-inline-start: auto;
 	}
 
-	:is(.ui-nav-icon, .ui-nav-label) {
+	.ui-nav-label {
 		color: var(--color-text-muted);
+	}
 
-		.ui-nav-item:is(:hover, [aria-current='page'], [aria-current='true']) > & {
+	.ui-nav-icon {
+		color: var(--color-nav-icon, var(--color-text-muted));
+	}
+
+	.ui-nav-item:is(:hover, [aria-current='page'], [aria-current='true']) {
+		> .ui-nav-label {
 			color: inherit;
+		}
+
+		> .ui-nav-icon {
+			color: var(--color-nav-icon, inherit);
 		}
 	}
 }

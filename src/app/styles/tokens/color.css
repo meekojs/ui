@@ -67,6 +67,15 @@
 	}
 
 	/*
+	 * Colors that have no value until an app gives them one, in its `:root` or in a part of the page. Each place that reads
+	 * them says what it is without them, because it depends on what is around, and a value here would be that of the page:
+	 *
+	 * - `--color-selected` and `--color-on-selected`: the background and the text of the chosen one of several.
+	 * - `--color-nav-icon`: the icons of UINavList.
+	 * - `--color-focus`: the line around what has the focus.
+	 */
+
+	/*
 	 * The brand of the web is one color, `--color-primary`, the same in both schemes. Without it nothing below has a value,
 	 * and who uses it stays black or white. The rest comes from it, so any color can be a brand. With `data-brand`, a part
 	 * of the page has its own.

@@ -3,6 +3,8 @@
 	/* On top of the page: a card, a modal, a button. */
 	:where([data-variant]) {
 		--_background: var(--color-bg-level-1);
+		/* Without the pointer over it. */
+		--_rest: var(--_background);
 
 		background-color: var(--_background);
 		color: var(--color-text);
@@ -50,8 +52,13 @@
 	 * marked is also inverted.
 	 */
 	:where([data-variant='inverted'], [data-variant]:is(:checked, :indeterminate)) {
-		/* The line of the focus is outside, on what is not inverted. */
-		outline-color: var(--color-bg-level-0);
+		/*
+		 * The line of the focus is outside, on what is not inverted, and here its color is that of the opposite scheme. It is
+		 * taken back: dark where this one is dark, because around it is light, and light where it is light.
+		 */
+		--_outline: var(--color-focus, var(--color-bg-level-0));
+
+		outline-color: light-dark(oklab(from var(--_outline) max(l, var(--_text-least)) a b), color(from var(--_outline) xyz-d65 calc(x * min(1, var(--_text-most) / y)) calc(y * min(1, var(--_text-most) / y)) calc(z * min(1, var(--_text-most) / y))));
 		color-scheme: var(--scheme-opposite);
 	}
 
@@ -78,17 +85,28 @@
 			background-color: color-mix(in srgb, var(--_over, var(--color-text)) 8%, var(--_background));
 		}
 
-		/* At once, or a quick touch would end before it shows. It goes little by little. A row is not pressed by its own buttons. */
-		&:where(:active:not(:has(:is(.ui-item-content, .ui-item-actions):active))) {
-			transition-duration: 0s;
-			background-color: color-mix(in srgb, var(--_over, var(--color-text)) 14%, var(--_background));
-		}
-
 		/* Among the segments of a box, with the same background there would seem to be two chosen: there only the text changes. */
 		@media (hover: hover) {
 			&:where(:hover:not(:active, label, [role='menuitem'], [role='option'])) {
 				background-color: color-mix(in srgb, var(--_over, var(--color-text)) 8%, var(--_background));
 			}
+		}
+
+		/*
+		 * The chosen one of several, with the colors of the app if it has them. What already has one, its own or that of how it is,
+		 * keeps it, and so does a row of a list, which has more texts than one.
+		 */
+		&:where(:not([data-variant='inverted'], [data-status])):where([aria-current='page'], [aria-current='true'], [aria-pressed='true'], [role='tab'][aria-selected='true'], label:has(> :checked)) {
+			--_rest: var(--color-selected, var(--_background));
+
+			background-color: var(--color-selected, color-mix(in srgb, var(--_over, var(--color-text)) 8%, var(--_background)));
+			color: var(--color-on-selected, var(--color-text));
+		}
+
+		/* At once, or a quick touch would end before it shows. It goes little by little. A row is not pressed by its own buttons. */
+		&:where(:active:not(:has(:is(.ui-item-content, .ui-item-actions):active))) {
+			transition-duration: 0s;
+			background-color: color-mix(in srgb, var(--_over, var(--color-text)) 14%, var(--_rest));
 		}
 	}
 }
