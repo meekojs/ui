@@ -755,6 +755,7 @@
 			],
 			"snippets": [],
 			"events": [
+				{"name":"reject","description":"What was left out for its type, for its size or for how many there are, and what the field says of it.","params":["files","message"],"since":"unreleased"},
 				{"name":"remove","description":"It is no longer in the value, taken away or changed for another: the time to stop sending it.","params":["file"],"since":"5.0.0"},
 				{"name":"retry","description":"What failed is asked for again.","params":["file"],"since":"5.0.0"}
 			]

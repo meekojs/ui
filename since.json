@@ -192,7 +192,8 @@
 			"5.0.0": ["border","first","hideLabel","id","maxSize","name","reorderable","stateOf","variant"],
 			"unreleased": ["hideDescription"]
 		}, "members": {
-			"5.0.0": ["model","on:remove","on:retry"]
+			"5.0.0": ["model","on:remove","on:retry"],
+			"unreleased": ["on:reject"]
 		} },
 		"UIFileList": { "since": "5.0.0", "props": {
 			"5.0.0": ["files","first","label","removable","reorderable","stateOf","tiles"]

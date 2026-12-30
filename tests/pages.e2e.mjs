@@ -754,6 +754,21 @@ test('a help that is hidden still describes its control, and takes no room', asy
 	await context.close()
 })
 
+test('a file that is left out is told to who has the field', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/file-input')
+	const section = page.locator('#varios')
+
+	await section.getByLabel('Documentos').setInputFiles([
+		{ buffer: Buffer.from('a'), mimeType: 'application/pdf', name: 'acta.pdf' },
+		{ buffer: Buffer.from('b'), mimeType: 'video/quicktime', name: 'video.mov' },
+	])
+
+	await section.getByText('Envíanos por correo: video.mov.').waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
