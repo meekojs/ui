@@ -18,6 +18,8 @@
 		field?: Pick<FormField<unknown>, 'blur' | 'error' | 'id' | 'name'>
 		/** Its control is several ones, each with its own label: this one is their title. */
 		group?: boolean
+		/** Only a screen reader gets the help: for a toolbar, where there is no room for it. An error is always seen. */
+		hideDescription?: boolean
 		/** Only a screen reader gets the label: for a search, where the icon already says it. */
 		hideLabel?: boolean
 		label: string
@@ -88,7 +90,7 @@
 		<p
 			if="error.value || props.description"
 			bind:id="control.value['aria-describedby']"
-			bind:class="['ui-field-message', error.value && 'ui-field-error']"
+			bind:class="['ui-field-message', error.value ? 'ui-field-error' : props.hideDescription && 'ui-visually-hidden']"
 		>
 			{error.value || props.description}
 		</p>

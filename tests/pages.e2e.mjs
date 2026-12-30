@@ -724,6 +724,51 @@ test('a code that is rejected and emptied is written again from the first box', 
 	await context.close()
 })
 
+test('a drawing keeps its size where its container has none', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/site')
+
+	const width = await page.evaluate(() => {
+		const container = document.createElement('div')
+		container.style.width = '0'
+		container.innerHTML = '<svg style="overflow: visible; width: 1px; height: 1px"></svg>'
+		document.body.append(container)
+		return container.firstElementChild.getBoundingClientRect().width
+	})
+
+	assert.equal(width, 1)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a help that is hidden still describes its control, and takes no room', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/checkbox')
+	const section = page.locator('#junto-a-otros-controles')
+	const heightOf = async (name) => (await section.locator('.ui-field', { has: page.getByRole('switch', { name }) }).boundingBox()).height
+
+	await section.getByRole('switch', { description: 'Avisa cuando llega un pedido.', name: 'Sonido' }).waitFor()
+
+	assert.equal(await heightOf('Sonido'), await heightOf('Archivados'))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a file that is left out is told to who has the field', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/file-input')
+	const section = page.locator('#varios')
+
+	await section.getByLabel('Documentos').setInputFiles([
+		{ buffer: Buffer.from('a'), mimeType: 'application/pdf', name: 'acta.pdf' },
+		{ buffer: Buffer.from('b'), mimeType: 'video/quicktime', name: 'video.mov' },
+	])
+
+	await section.getByText('Envíanos por correo: video.mov.').waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
