@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`useConfirm` puede decir por qué ha fallado:** `errorText` admite una función que recibe el fallo de `run`, como `errorMessage` en `useForm` ([#189](https://github.com/meekojs/ui/issues/189)).
+
 ## 5.6.0 — 2026-12-30
 
 - **Lo elegido puede llevar tu color.** `--color-selected` y `--color-on-selected` son el fondo y el texto de la página actual de un menú, la pestaña, el segmento y el botón pulsado, y `--color-nav-icon`, el de los iconos de `UINavList`. Sin ellas todo sigue en gris. [DESIGN.md](DESIGN.md#color) dice qué poner para que se lea con cualquier marca ([#181](https://github.com/meekojs/ui/issues/181)).
