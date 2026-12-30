@@ -1019,6 +1019,143 @@ test('a dialog with closeOnSubmit off stays with what was saved, and closes with
 	await context.close()
 })
 
+describe('Escape with a dialog over another', () => {
+	const viewport = { height: 900, width: 1440 }
+
+	/** With its button of the page, or with the one that is in the dialog `from`. */
+	const show = async (page, id, from) => {
+		const button = `[commandfor="${id}"][command="show-modal"]`
+		await (from ? page.locator(`#${from} > .ui-card`).locator(button) : page.locator(`${button}:visible`).first()).click()
+		await page.locator(`#${id}[open]`).waitFor()
+	}
+
+	/** Those that are still there: not closed, nor on their way out. One can be written inside another. */
+	const staying = (page) => page.evaluate(() => [...document.querySelectorAll('dialog[open] .ui-card-title')].filter((title) => title.closest('dialog').matches('[open]:not([data-leaving])')).map((title) => title.textContent.trim()))
+
+	/**
+	 * They take their time going out, so that the next key comes while they do. Their way in ends first: the browser takes
+	 * less to undo one that is half done.
+	 */
+	const goOutSlowly = (page) =>
+		page.evaluate(() => {
+			for (const dialog of document.querySelectorAll('dialog')) {
+				for (const animation of dialog.getAnimations()) animation.finish()
+				dialog.style.setProperty('--_duration', '3s')
+			}
+		})
+
+	/** A button in one dialog that opens another of the page. */
+	const addOpener = (page, from, to) =>
+		page.locator(`#${from} > .ui-card`).evaluate((card, id) => {
+			const button = document.createElement('button')
+			button.setAttribute('command', 'show-modal')
+			button.setAttribute('commandfor', id)
+			button.textContent = 'Otro'
+			card.append(button)
+		}, to)
+
+	// The last one of each is opened from a button that only the test has, to put a drawer over a modal.
+	const stacks = [
+		['a modal over a modal', '/modal', 'reduce', ['first', 'second']],
+		['a drawer over a modal over a drawer', '/drawer', 'no-preference', ['project', 'archive-project', 'menu']],
+	]
+
+	for (const [what, route, reducedMotion, ids] of stacks) {
+		test(`each one closes a dialog, also while the one above goes out: ${what}`, async () => {
+			const context = await browser.newContext({ reducedMotion, viewport })
+			const { page, problems } = await open(context, route)
+			const opener = page.locator(`[commandfor="${ids[0]}"][command="show-modal"]:visible`)
+			await show(page, ids[0])
+			await show(page, ids[1], ids[0])
+			if (ids[2]) {
+				await addOpener(page, ids[1], ids[2])
+				await show(page, ids[2], ids[1])
+			}
+			await goOutSlowly(page)
+			// The first would be done before the others: it has to wait for them, or the focus does not go back.
+			await page.locator(`#${ids[0]}`).evaluate((dialog) => dialog.style.setProperty('--_duration', '1s'))
+			// Written down in the page as it happens: asking between two keys counts as an action of the user, and then the browser lets `cancel` stop the second.
+			await page.evaluate(() => {
+				window.happened = []
+				window.addEventListener('keydown', ({ key }) => window.happened.push(key), true)
+				const observer = new MutationObserver((changes) => window.happened.push(...changes.filter(({ target }) => 'leaving' in target.dataset).map(({ target }) => target.id)))
+				observer.observe(document.body, { attributeFilter: ['data-leaving'], subtree: true })
+			})
+
+			for (let times = 0; times < ids.length; times++) await page.keyboard.press('Escape')
+			await noDialogs(page)
+
+			assert.deepEqual(
+				await page.evaluate(() => window.happened),
+				ids.toReversed().flatMap((id) => ['Escape', id]),
+			)
+			assert.ok(await opener.evaluate((button) => button === document.activeElement), 'the focus goes back to the first button')
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+
+	test('a key that is held down closes only one', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await show(page, 'first')
+		await show(page, 'second', 'first')
+
+		// The second and third are those that the keyboard repeats.
+		for (let times = 0; times < 3; times++) await page.keyboard.down('Escape')
+		await page.keyboard.up('Escape')
+		await page.locator('#second[open]').waitFor({ state: 'detached' })
+
+		assert.deepEqual(await staying(page), ['El primero'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	// The one above is written before it in the document: what says which is on top is the order in which they were opened.
+	test('one that is busy stays and lets the one above it close', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await page.getByRole('button', { exact: true, name: 'Publicar' }).first().click()
+		const busy = page.locator('dialog[open]', { hasText: 'Publicar los cambios' })
+		await busy.evaluate((dialog) => (dialog.id = 'publish'))
+		// It never ends saving.
+		await page.evaluate(() => (window.setTimeout = () => 0))
+		await busy.getByRole('button', { name: 'Publicar' }).click()
+		await addOpener(page, 'publish', 'archive')
+		await show(page, 'archive', 'publish')
+		await goOutSlowly(page)
+
+		await page.keyboard.press('Escape')
+		await page.keyboard.press('Escape')
+
+		assert.deepEqual(await staying(page), ['Publicar los cambios'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('what is open inside the one below takes its Escape first', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await show(page, 'first')
+		await show(page, 'second', 'first')
+		await goOutSlowly(page)
+		await page.keyboard.press('Escape')
+		const popover = await page.locator('#first > .ui-card').evaluateHandle((card) => {
+			const inside = card.appendChild(document.createElement('div'))
+			inside.popover = 'auto'
+			inside.showPopover()
+			return inside
+		})
+
+		await page.keyboard.press('Escape')
+
+		assert.equal(await popover.evaluate((inside) => inside.matches(':popover-open')), false)
+		assert.deepEqual(await staying(page), ['El primero'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+})
+
 test('a date without its year is shown before it is sent', async () => {
 	const context = await browser.newContext({ locale: 'es-BO', reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page } = await open(context, '/date-input')

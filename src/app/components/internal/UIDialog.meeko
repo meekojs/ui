@@ -154,10 +154,29 @@
 
 	const hasOpenList = () => Boolean(dialog.value?.querySelector('[popover="auto"]:popover-open'))
 
-	const isOnTop = () => [...document.querySelectorAll('dialog[open]')].at(-1) === dialog.value
+	// The browser does not say which is over which, and the document does not keep the order in which they were opened. Those
+	// that are not of the package, and two opened at once, go by the document.
+	const isOver = (other: HTMLElement, element: HTMLElement) => {
+		const later = Number(other.dataset.opened) - Number(element.dataset.opened)
+		return later ? later > 0 : Boolean(element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+	}
 
-	// The browser does not let `cancel` stop two Escape in a row. What is open inside, a list or a dialog, closes first.
-	const keydown = useKeydown([{ handler: dismiss, keys: ({ key }) => key === 'Escape' && open.value && isKept.value && isOnTop() && !hasOpenList() }])
+	/** Of those that are not on their way out: for the browser, one of those is still the one on top. */
+	const isOnTop = () => {
+		const element = dialog.value
+		if (!element) return false
+		return [...document.querySelectorAll<HTMLElement>('dialog:modal:not([data-leaving])')].every((other) => other === element || !isOver(other, element))
+	}
+
+	const isOneLeaving = () => document.querySelector('dialog:modal[data-leaving]') !== null
+
+	// The browser does not let `cancel` stop two Escape in a row: it closes the dialog at once. So it does not get those of what
+	// would be lost, those that come while one goes out, which it would spend on that one, nor those that a held key repeats,
+	// which would close one dialog after another. What is open inside, a list or a dialog, closes first.
+	const keydown = useKeydown([
+		{ handler: () => {}, keys: ({ key, repeat }) => key === 'Escape' && repeat && Boolean(dialog.value?.open) },
+		{ handler: dismiss, keys: ({ key }) => key === 'Escape' && open.value && (isKept.value || isOneLeaving()) && isOnTop() && !hasOpenList() },
+	])
 
 	// In the whole page: after pressing a text, the focus is nowhere.
 	onMounted(() => {
@@ -290,7 +309,10 @@
 		// And the dialogs, which would keep the page blocked.
 		for (const inner of [...element.querySelectorAll<HTMLDialogElement>('dialog[open]:not([data-leaving])')].reverse()) inner.close()
 		if (element.open) element.dataset.leaving = ''
-		await Promise.allSettled(element.getAnimations().map(({ finished }) => finished))
+		// Those over it that are also going out close before: closed under one that is still modal, the focus would not go back
+		// to what opened it.
+		const above = [...document.querySelectorAll<HTMLElement>('dialog:modal[data-leaving]')].filter((other) => isOver(other, element))
+		await Promise.allSettled([element, ...above].flatMap((dialog) => dialog.getAnimations()).map(({ finished }) => finished))
 		if (open.value) return
 		// The browser tells it a little later, and whoever hears `closed` may take the dialog away: then nobody would hear it.
 		const told = element.open ? new Promise((tell) => element.addEventListener('close', tell, { once: true })) : undefined
@@ -323,7 +345,10 @@
 				wasOpen = isOpen
 				if (isOpen) {
 					delete element.dataset.leaving
-					if (!element.open) element.showModal()
+					if (!element.open) {
+						element.dataset.opened = String(performance.now())
+						element.showModal()
+					}
 					isPresent.value = true
 				}
 				void (isOpen ? enter() : leave(element))
