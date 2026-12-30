@@ -1882,6 +1882,7 @@
 			"attributes": true,
 			"classes": {"root":"ui-surface"},
 			"props": [
+				{"name":"accent","type":"string","description":"Another color of the same thing, for a detail such as a line, an icon or a small text: in your CSS, `var(--color-accent)`. It is darker in light and lighter in dark, only as much as it takes to be read. Without it, it is that of the text.","since":"unreleased"},
 				{"name":"as","type":"'article' | 'div' | 'main' | 'section'","description":"`main` when it is all the page, and there is no UIPage inside.","default":"'div'"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"color","type":"string","description":"Any color of CSS. In light its background is a light tone of it, and in dark a dark one: when it is already so, it is that same one. The texts, the cards and the statuses are worked out from it, so that they can always be read.","required":true}

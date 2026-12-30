@@ -87,6 +87,12 @@
 		padding: 0.75rem 1rem;
 	}
 
+	.lab-surface-accent {
+		border-inline-start: 3px solid;
+		padding-inline-start: 0.625rem;
+		color: var(--color-accent);
+	}
+
 	.lab-surface-from {
 		flex: 1;
 		color: var(--color-text-muted);
