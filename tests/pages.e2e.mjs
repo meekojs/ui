@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global document, getComputedStyle, localStorage, location, MutationObserver, window, XPathResult */
+/* global CSS, document, getComputedStyle, localStorage, location, MutationObserver, window, XPathResult */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -1125,6 +1125,199 @@ describe('Escape with a dialog over another', () => {
 			await context.close()
 		})
 	}
+
+	// The browser does not let anybody stop the second in a row, and would close it at once.
+	for (const [where, isInPopover] of [
+		['in the page', false],
+		['in something open', true],
+	]) {
+		test(`the second one also lets the dialog go out, with the first already closed: ${where}`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+			const { page, problems } = await open(context, '/modal')
+			if (isInPopover) {
+				await page.evaluate(() => {
+					const popover = document.body.appendChild(document.createElement('div'))
+					popover.popover = 'auto'
+					popover.append(document.querySelector('[commandfor="first"][command="show-modal"]').cloneNode(true), document.getElementById('first'))
+					popover.showPopover()
+				})
+				await page.locator(':popover-open > [commandfor="first"]').click()
+				await page.locator('#first[open]').waitFor()
+			} else await show(page, 'first')
+			await show(page, 'second', 'first')
+			await goOutSlowly(page)
+			await page.locator('#second').evaluate((dialog) => dialog.style.setProperty('--_duration', '1ms'))
+
+			await page.keyboard.press('Escape')
+			// Not asking the page if it has closed: that would count as an action of the user, and the browser would let the next one be stopped.
+			await page.waitForTimeout(600)
+			await page.keyboard.press('Escape')
+
+			assert.equal(await page.locator('#second').evaluate((dialog) => dialog.open), false)
+			assert.ok(await page.locator('#first').evaluate((dialog) => dialog.matches('[open][data-leaving]')), 'it is still in sight, on its way out')
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+
+	// What is open, where it is, and how to know that it is.
+	const lists = [
+		['a popover without a value', '<div popover>Lista</div>', 'dialog', ':popover-open'],
+		['a hint', '<div popover="hint">Lista</div>', 'dialog', ':popover-open'],
+		['a popover of the page', '<div popover="auto">Lista</div>', 'page', ':popover-open'],
+		['a select that draws its own list', '<style>#list, #list::picker(select) { appearance: base-select }</style><select id="list"><option>Uno</option></select>', 'dialog', ':open'],
+	]
+
+	for (const [what, html, where, isOpen] of lists) {
+		test(`it closes what is open before a dialog with changes: ${what}`, async (t) => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+			const { page, problems } = await open(context, '/modal')
+			if (what.includes('select') && !(await page.evaluate(() => CSS.supports('appearance', 'base-select')))) {
+				await context.close()
+				return t.skip('this browser does not draw it in the page')
+			}
+			await page.getByRole('button', { exact: true, name: 'Nueva clave' }).click()
+			const dialog = page.getByRole('dialog', { name: 'Nueva clave' })
+			await dialog.getByRole('textbox', { name: 'Nombre' }).fill('Servidor')
+			const list = await page.evaluateHandle(
+				([html, where]) => {
+					const parent = where === 'page' ? document.body : document.querySelector('dialog[open] .ui-card-body')
+					parent.insertAdjacentHTML('beforeend', html)
+					return parent.lastElementChild
+				},
+				[html, where],
+			)
+			if (html.includes('<select')) await list.click()
+			else await list.evaluate((element) => element.showPopover())
+			assert.ok(await list.evaluate((element, selector) => element.matches(selector), isOpen))
+
+			await page.keyboard.press('Escape')
+
+			assert.equal(await list.evaluate((element, selector) => element.matches(selector), isOpen), false)
+			assert.deepEqual(await staying(page), ['Nueva clave'], 'it does not ask yet')
+			await page.keyboard.press('Escape')
+			await page.getByRole('dialog', { name: 'Descartar' }).waitFor()
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+
+	// The app can keep it open, such as while it charges. `apply` runs in the page, with the dialog already open.
+	const locks = [
+		['closedby', (dialog) => dialog.setAttribute('closedby', 'none')],
+		['its cancel', (dialog) => dialog.addEventListener('cancel', (event) => (event.preventDefault(), event.stopImmediatePropagation()), true)],
+		['a key of the page', () => window.addEventListener('keydown', (event) => event.key === 'Escape' && event.preventDefault())],
+	]
+
+	for (const [what, apply] of locks) {
+		for (const isChanged of [false, true]) {
+			test(`it stays open if the app stops it with ${what}, ${isChanged ? 'with' : 'without'} changes`, async () => {
+				const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+				const { page, problems } = await open(context, '/modal')
+				await show(page, 'key')
+				if (isChanged) await page.locator('#key input').first().fill('Servidor')
+				await page.locator('#key').evaluate(apply)
+
+				for (let times = 0; times < 3; times++) await page.keyboard.press('Escape')
+
+				assert.deepEqual(await staying(page), ['Nueva clave'])
+				assert.deepEqual(problems, [])
+				await context.close()
+			})
+		}
+	}
+
+	test('it asks each time, in a popover that another one opened', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await page.evaluate(() => {
+			const [outer, inner] = ['outer', 'inner'].map((id) => Object.assign(document.createElement('div'), { id, popover: 'auto' }))
+			outer.innerHTML = '<button popovertarget="inner">Otro</button>'
+			inner.append(document.querySelector('[commandfor="key"][command="show-modal"]').cloneNode(true), document.getElementById('key'))
+			document.body.append(outer, inner)
+			outer.showPopover()
+		})
+		await page.locator('#outer > button').click()
+		await page.locator('#inner > [commandfor="key"]').click()
+		await page.locator('#key input').first().fill('Servidor')
+
+		// It asks, goes back to it and asks again. Without looking at the page in between, that would count as an action of the user.
+		for (let times = 0; times < 3; times++) {
+			await page.keyboard.press('Escape')
+			await page.waitForTimeout(300)
+		}
+
+		assert.deepEqual(await staying(page), ['Nueva clave', '¿Descartar los cambios?'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('two in a row close the two dialogs of the app that are over it, also written before it', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await show(page, 'first')
+		// One at a time: two that open at once also close at once.
+		for (const id of ['lower', 'upper']) {
+			await page.evaluate((id) => {
+				const own = Object.assign(document.createElement('dialog'), { id })
+				document.body.prepend(own)
+				own.showModal()
+			}, id)
+		}
+
+		for (let times = 0; times < 2; times++) await page.keyboard.press('Escape')
+		await page.waitForTimeout(300)
+
+		assert.deepEqual(await page.evaluate(() => ['lower', 'upper'].filter((id) => document.getElementById(id).open)), [])
+		assert.deepEqual(await staying(page), ['El primero'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('those opened before the JavaScript arrives close from the top', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const page = await context.newPage()
+		let load
+		const isLoaded = new Promise((done) => (load = done))
+		await page.route(/\.js$/, async (request) => {
+			await isLoaded
+			await request.continue()
+		})
+		await page.goto(`${origin}/modal`, { waitUntil: 'commit' })
+		await show(page, 'first')
+		await show(page, 'second', 'first')
+		load()
+		await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+		await addOpener(page, 'second', 'archive')
+		await show(page, 'archive', 'second')
+
+		for (let times = 0; times < 2; times++) {
+			await page.keyboard.press('Escape')
+			await page.waitForTimeout(300)
+		}
+
+		assert.deepEqual(await staying(page), ['El primero'])
+		await context.close()
+	})
+
+	test('a list that opens with the focus that the dialog gives closes before asking', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/modal')
+		await page.locator('#key .ui-card-body').evaluate((body) => {
+			body.insertAdjacentHTML('beforeend', '<input autofocus id="opens"><div popover="auto" id="list">Lista</div>')
+			document.getElementById('opens').addEventListener('focus', () => document.getElementById('list').showPopover(), { once: true })
+		})
+		await show(page, 'key')
+		await page.locator('#key input').first().fill('Servidor')
+		assert.ok(await page.locator('#list').evaluate((list) => list.matches(':popover-open')))
+
+		await page.keyboard.press('Escape')
+
+		assert.equal(await page.locator('#list').evaluate((list) => list.matches(':popover-open')), false)
+		assert.deepEqual(await staying(page), ['Nueva clave'])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
 
 	test('a key that is held down closes only one', async () => {
 		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })

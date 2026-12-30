@@ -4,6 +4,9 @@
 
 - **`UIImage`:** una foto que ya tiene su sitio antes de llegar y lo conserva si falla. Con `ratio` toma esa forma y se recorta, o se ve entera con `fit="contain"`. Sin foto queda un icono, o lo que pongas en `fallback`; si no se puede cargar se lee también su `alt`, aunque fallara antes de llegar el JavaScript. `srcset`, `sizes` y `fetchpriority` funcionan como en un `<img>`. Carga en diferido: pon `loading="eager"` en la que se ve al abrir la página ([#171](https://github.com/meekojs/ui/issues/171)).
 - **Dos Escape seguidos cierran los dos diálogos.** Con uno sobre otro, el segundo se perdía si el de arriba todavía estaba saliendo. Dejar la tecla pulsada ya no cierra uno tras otro. Y uno ocupado o con cambios sin guardar ya no se queda con el Escape del que tiene encima cuando en el HTML va después ([#147](https://github.com/meekojs/ui/issues/147)).
+- **Un segundo Escape seguido ya no cierra el diálogo de golpe.** Con el de arriba ya cerrado, el de debajo desaparecía sin su animación de salida ([#165](https://github.com/meekojs/ui/issues/165)).
+- **Escape cierra antes lo que está abierto sobre un diálogo con cambios sin guardar.** Con un `popover` sin valor, un `popover="hint"`, un popover de la página o un `<select>` con `appearance: base-select`, el diálogo preguntaba si querías descartar los cambios ([#166](https://github.com/meekojs/ui/issues/166)).
+- **Escape respeta lo que bloquea tu app, también con cambios sin guardar.** Un diálogo con `closedby="none"`, o cuyo `cancel` detienes, ya no pregunta ni se cierra.
 
 ## 5.5.0 — 2026-12-30
 
