@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).
+
 ## 5.6.0 — 2026-12-30
 
 - **Lo elegido puede llevar tu color.** `--color-selected` y `--color-on-selected` son el fondo y el texto de la página actual de un menú, la pestaña, el segmento y el botón pulsado, y `--color-nav-icon`, el de los iconos de `UINavList`. Sin ellas todo sigue en gris. [DESIGN.md](DESIGN.md#color) dice qué poner para que se lea con cualquier marca ([#181](https://github.com/meekojs/ui/issues/181)).

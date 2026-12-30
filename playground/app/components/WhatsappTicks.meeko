@@ -3,7 +3,7 @@
 	// How one of ours is doing, as WhatsApp says it. One that failed says it with words, wherever it is.
 	const { status } = defineProps<{ status?: UIMessageStatus | undefined }>()
 
-	const names = { failed: '', read: 'Leído', sending: 'Enviando', sent: 'Enviado' } as const satisfies Record<UIMessageStatus, string>
+	const names = { delivered: 'Entregado', failed: '', read: 'Leído', sending: 'Enviando', sent: 'Enviado' } as const satisfies Record<UIMessageStatus, string>
 </script>
 
 <template>

@@ -645,6 +645,19 @@ test('a message without a bubble has no background, also one of ours', async () 
 	await context.close()
 })
 
+test('a message that arrived is told from one that was only sent and from one that was read', async () => {
+	const context = await browser.newContext()
+	const { page, problems } = await open(context, '/message')
+	const looks = await page.locator('.ui-message-status').evaluateAll((all) => Object.fromEntries(all.map((element) => [element.innerText.trim() || element.textContent.trim(), [element.querySelector('svg').innerHTML, getComputedStyle(element).color]])))
+	const { Entregado: delivered, Enviado: sent, Leído: read } = looks
+
+	assert.deepEqual([delivered[0] === read[0], delivered[1] === sent[1]], [true, true], 'the two marks of read, in the color of sent')
+	assert.notDeepEqual(delivered, sent)
+	assert.notDeepEqual(delivered, read)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')

@@ -180,7 +180,7 @@ const samples: { client: string; isDone?: boolean; said: Said[]; unread?: number
 		client: '4',
 		said: [
 			[4 * 24 * HOUR, 'client', 'Gracias por el presupuesto. Lo hablo en casa y te digo.'],
-			[4 * 24 * HOUR - 9 * MINUTE, 'us', 'Sin prisa, Pablo. Aquí estamos.', { status: 'sent' }],
+			[4 * 24 * HOUR - 9 * MINUTE, 'us', 'Sin prisa, Pablo. Aquí estamos.', { status: 'delivered' }],
 		],
 	},
 	{
