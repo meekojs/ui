@@ -67,21 +67,37 @@ after(async () => {
 	server?.kill()
 })
 
+/** What a page was waiting for when its time ran out. One that does not even answer is stuck, and says that. */
+async function whyNotLoaded(page, pending) {
+	const state = page.evaluate(() => `${document.readyState}, ${'meekoHydrated' in document.documentElement.dataset ? 'hydrated' : 'not hydrated'}`)
+	const answer = await Promise.race([state.catch((error) => error.message), new Promise((done) => setTimeout(done, 2000, 'it does not answer'))])
+	const requests = [...pending].map((request) => `${request.resourceType()} ${request.url()}`)
+	return `${answer}; requests without an end: ${requests.join(', ') || 'none'}`
+}
+
 /** A page that keeps what goes wrong in it. */
 async function open(context, route) {
 	const page = await context.newPage()
 	const problems = []
 	page.on('pageerror', (error) => problems.push(String(error)))
 	page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !isKnown(message.text()) && problems.push(message.text()))
+	const pending = new Set()
+	page.on('request', (request) => pending.add(request))
+	for (const end of ['requestfinished', 'requestfailed']) page.on(end, (request) => pending.delete(request))
 	page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
 	// With the machine busy, WebKit sometimes leaves a page without even asking for it, and the server answers meanwhile:
 	// only then it is asked again. A page that arrived and does not finish is still a failure.
-	await page.goto(origin + route, { timeout: 15_000 }).catch((error) => {
-		if (page.url() !== 'about:blank') throw error
-		return page.goto(origin + route)
+	const load = async () => {
+		await page.goto(origin + route, { timeout: 15_000 }).catch((error) => {
+			if (page.url() !== 'about:blank') throw error
+			return page.goto(origin + route)
+		})
+		// A key that is pressed before the page has its JavaScript is lost.
+		await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+	}
+	await load().catch(async (error) => {
+		throw new Error(`${route} did not load: ${await whyNotLoaded(page, pending)}`, { cause: error })
 	})
-	// A key that is pressed before the page has its JavaScript is lost.
-	await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
 	return { page, problems }
 }
 
