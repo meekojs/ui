@@ -5,7 +5,7 @@
 export const spanish = {
 	app: { skip: 'Saltar al contenido' },
 	breadcrumb: { label: 'Ruta', levels: 'Niveles intermedios', showLevels: 'Ver los niveles intermedios' },
-	calendar: { next: 'Mes siguiente', previous: 'Mes anterior' },
+	calendar: { next: 'Mes siguiente', nextYear: 'Año siguiente', previous: 'Mes anterior', previousYear: 'Año anterior' },
 	characterCount: {
 		left: { one: 'Queda {count} carácter.', other: 'Quedan {count} caracteres.' },
 		over: { one: 'Sobra {count} carácter.', other: 'Sobran {count} caracteres.' },
@@ -23,14 +23,17 @@ export const spanish = {
 		choose: 'Elegir {label}',
 		/** The letters of its placeholder: `dd/mm/aaaa`. */
 		day: 'dd',
-		examples: { date: 'Escribe una fecha como {example}.', datetime: 'Escribe una fecha y una hora como {example}.', range: 'Escribe dos fechas como {example}.' },
+		examples: { date: 'Escribe una fecha como {example}.', datetime: 'Escribe una fecha y una hora como {example}.', month: 'Escribe un mes como {example}.', range: 'Escribe dos fechas como {example}.' },
 		max: 'Tiene que ser el {date} o antes.',
+		maxMonth: 'Tiene que ser {month} o antes.',
 		min: 'Tiene que ser el {date} o después.',
+		minMonth: 'Tiene que ser {month} o después.',
 		month: 'mm',
 		open: 'Elegir en el calendario',
 		shortcuts: 'Atajos',
 		time: 'Hora',
 		unavailable: 'Ese día no está disponible.',
+		unavailableMonth: 'Ese mes no está disponible.',
 		year: 'aaaa',
 	},
 	dateShortcuts: { last7Days: 'Últimos 7 días', last30Days: 'Últimos 30 días', lastMonth: 'Mes pasado', thisMonth: 'Este mes', thisYear: 'Este año', today: 'Hoy' },

@@ -2,7 +2,7 @@ import type { UIMessages } from '../types/messages'
 export const english: UIMessages = {
 	app: { skip: 'Skip to content' },
 	breadcrumb: { label: 'Breadcrumb', levels: 'Levels in between', showLevels: 'Show the levels in between' },
-	calendar: { next: 'Next month', previous: 'Previous month' },
+	calendar: { next: 'Next month', nextYear: 'Next year', previous: 'Previous month', previousYear: 'Previous year' },
 	characterCount: {
 		left: { one: '{count} character left.', other: '{count} characters left.' },
 		over: { one: '{count} character too many.', other: '{count} characters too many.' },
@@ -18,14 +18,17 @@ export const english: UIMessages = {
 	dateInput: {
 		choose: 'Choose {label}',
 		day: 'dd',
-		examples: { date: 'Write a date like {example}.', datetime: 'Write a date and a time like {example}.', range: 'Write two dates like {example}.' },
+		examples: { date: 'Write a date like {example}.', datetime: 'Write a date and a time like {example}.', month: 'Write a month like {example}.', range: 'Write two dates like {example}.' },
 		max: 'It has to be {date} or earlier.',
+		maxMonth: 'It has to be {month} or earlier.',
 		min: 'It has to be {date} or later.',
+		minMonth: 'It has to be {month} or later.',
 		month: 'mm',
 		open: 'Choose from the calendar',
 		shortcuts: 'Shortcuts',
 		time: 'Time',
 		unavailable: 'That day is not available.',
+		unavailableMonth: 'That month is not available.',
 		year: 'yyyy',
 	},
 	dateShortcuts: { last7Days: 'Last 7 days', last30Days: 'Last 30 days', lastMonth: 'Last month', thisMonth: 'This month', thisYear: 'This year', today: 'Today' },

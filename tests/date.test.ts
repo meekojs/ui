@@ -32,6 +32,18 @@ test('reads a date however it is written, and leaves what is not one', () => {
 		['27/12/2026 9:30 pm', 'datetime', '2026-12-27T21:30'],
 		['27 12 2026 930', 'datetime', '2026-12-27T09:30'],
 		['27/12 9:30', 'datetime', '2026-12-27T09:30'],
+		['12/2026', 'month', '2026-12'],
+		['5-26', 'month', '2026-05'],
+		['5 95', 'month', '1995-05'],
+		['122026', 'month', '2026-12'],
+		['5', 'month', '2026-05'],
+		['2026-12', 'month', '2026-12'],
+		['2026/5', 'month', '2026-05'],
+		['13/2026', 'month', '13/2026'],
+		['27/12/2026', 'month', '27/12/2026'],
+		['12/202', 'month', '12/202'],
+		['diciembre', 'month', 'diciembre'],
+		['', 'month', ''],
 	]
 
 	for (const [text, mode, value] of cases) assert.equal(parseDate(text, mode, TODAY), value, `${mode}: ${text}`)
@@ -49,6 +61,10 @@ test('a date without a year is told from one that has it', () => {
 		['15/01/2026 09:30', 'datetime', false],
 		['27/12 – 05/01', 'range', true],
 		['1/12 al 27/12/2025', 'range', false],
+		['12', 'month', true],
+		['12/2026', 'month', false],
+		['13', 'month', false],
+		['', 'month', false],
 	]
 
 	for (const [text, mode, isGuessed] of cases) assert.equal(isYearGuessed(text, mode), isGuessed, `${mode}: ${text}`)
@@ -80,6 +96,7 @@ test('what it shows can be read back', () => {
 		['2026-12-27', 'date'],
 		['2026-12-01/2026-12-27', 'range'],
 		['2026-12-27T09:30', 'datetime'],
+		['2026-12', 'month'],
 	]
 
 	for (const [value, mode] of cases) assert.equal(parseDate(formatDate(value, mode), mode, TODAY), value)
@@ -90,6 +107,7 @@ test('puts what goes between the numbers while they are written', () => {
 		['27122026', 'date', '27/12/2026'],
 		['0112202627122026', 'range', '01/12/2026 – 27/12/2026'],
 		['271220260930', 'datetime', '27/12/2026 09:30'],
+		['122026', 'month', '12/2026'],
 	]
 
 	for (const [digits, mode, text] of cases) {

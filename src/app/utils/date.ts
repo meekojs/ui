@@ -2,7 +2,7 @@ import { dateFormat, DEFAULT_LOCALE } from './intl'
 import { isTime, maskTime, parseTime } from './time'
 
 /** A day is always a text, `2026-12-27`: a `Date` is a moment, and in another time zone it can be the day before. */
-export type DateMode = 'date' | 'datetime' | 'range'
+export type DateMode = 'date' | 'datetime' | 'month' | 'range'
 
 const RANGE_SEPARATOR = ' – '
 
@@ -12,6 +12,9 @@ const toDay = (date: Date) => date.toISOString().slice(0, 10)
 
 /** Of the years of four digits. */
 export const isDay = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(toDate(text).getTime()) && toDay(toDate(text)) === text
+
+/** A month without its day: `2026-12`. */
+export const isMonth = (text: string) => /^\d{4}-\d{2}$/.test(text) && isDay(`${text}-01`)
 
 const joinDay = (year: number, month: number, day: number) => [String(year).padStart(4, '0'), ...[month, day].map((part) => String(part).padStart(2, '0'))].join('-')
 
@@ -55,10 +58,11 @@ export const listWeeks = (day: string, locale?: string) => {
 const formats = {
 	day: { dateStyle: 'full', timeZone: 'UTC' },
 	month: { month: 'long', timeZone: 'UTC', year: 'numeric' },
+	monthName: { month: 'long', timeZone: 'UTC' },
 	weekday: { timeZone: 'UTC', weekday: 'long' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>
 
-/** `domingo, 27 de diciembre de 2026`, `diciembre de 2026` or `domingo`. */
+/** `domingo, 27 de diciembre de 2026`, `diciembre de 2026`, `diciembre` or `domingo`. */
 export const describeDay = (day: string, part: keyof typeof formats = 'day', locale: string = DEFAULT_LOCALE) => dateFormat(locale, formats[part]).format(toDate(day))
 
 /** The days that a value has: one, or both ends of a range. */
@@ -75,6 +79,7 @@ export const clipRange = (range: string, min?: string, max?: string) => {
 /** Whether it is a value, and not something that was written and nobody understood. */
 export const isDateValue = (value: string, mode: DateMode) => {
 	if (mode === 'date') return isDay(value)
+	if (mode === 'month') return isMonth(value)
 	const [start = '', end = '', ...others] = value.split(mode === 'range' ? '/' : 'T')
 	return others.length === 0 && isDay(start) && (mode === 'range' ? isDay(end) && start <= end : isTime(end))
 }
@@ -101,9 +106,20 @@ const formatDay = (value: string, locale: string) => {
 	return order.map((part) => ({ day, month, year })[part]).join(separator)
 }
 
-/** As a language writes it: in Spanish `27/12/2026`, `27/12/2026 09:30` or `01/12/2026 – 27/12/2026`. */
+/** In a month there is no day. */
+const monthOrderOf = (locale: string) => {
+	const { order, separator } = dateOrderOf(locale)
+	return { isYearFirst: order.indexOf('year') < order.indexOf('month'), separator }
+}
+
+/** As a language writes it: in Spanish `27/12/2026`, `12/2026`, `27/12/2026 09:30` or `01/12/2026 – 27/12/2026`. */
 export const formatDate = (value: string, mode: DateMode = 'date', locale: string = DEFAULT_LOCALE) => {
 	if (!isDateValue(value, mode)) return value
+	if (mode === 'month') {
+		const [year = '', month = ''] = value.split('-')
+		const { isYearFirst, separator } = monthOrderOf(locale)
+		return (isYearFirst ? [year, month] : [month, year]).join(separator)
+	}
 	if (mode === 'range')
 		return value
 			.split('/')
@@ -142,6 +158,17 @@ const parseDay = (text: string, today: string, locale: string) => {
 	return isDay(day) ? day : text.trim()
 }
 
+/** `12/2026`, `122026`, `12-26` or `12`, which is of this year. A year of four digits is told by them, wherever it is. */
+const parseMonth = (text: string, today: string, locale: string) => {
+	const { isYearFirst } = monthOrderOf(locale)
+	const joined = isYearFirst ? /^(\d{4})(\d{2})$/ : /^(\d{2})(\d{4})$/
+	const [first = '', second = ''] = (joined.exec(text) ?? /^(\d{1,4})[\s./-]+(\d{1,4})$/.exec(text) ?? []).slice(1)
+	const [year, month] = first === '' ? [undefined, text] : first.length === 4 || (isYearFirst && second.length < 4) ? [first, second] : [second, first]
+	if (!/^\d{1,2}$/.test(month) || !/^(?:\d{2}|\d{4})?$/.test(year ?? '')) return text
+	const value = joinDay(readYear(year, Number(today.slice(0, 4))), Number(month), 1).slice(0, 7)
+	return isMonth(value) ? value : text
+}
+
 const hasYear = (text: string, locale: string) => readDay(text, locale)?.year !== undefined
 
 /** One end can take the year of the other, and a range can go from one year to the next: `27/12 – 05/01`. */
@@ -166,6 +193,7 @@ const splitDate = (written: string, mode: DateMode) => {
 /** It is a date, and nobody wrote its year: it took that of today. */
 export const isYearGuessed = (text: string, mode: DateMode = 'date', locale: string = DEFAULT_LOCALE) => {
 	const written = text.trim()
+	if (mode === 'month') return /^\d{1,2}$/.test(written) && isMonth(parseMonth(written, getToday(), locale))
 	const [first, second] = splitDate(written, mode)
 	const days = { date: [written], datetime: [first], range: [first, second] }[mode]
 	return isDateValue(parseDate(written, mode, undefined, locale), mode) && !isDateValue(written, mode) && !days.some((day) => isDay(day) || hasYear(day, locale))
@@ -178,6 +206,7 @@ export const isYearGuessed = (text: string, mode: DateMode = 'date', locale: str
  */
 export const parseDate = (text: string, mode: DateMode = 'date', today = getToday(), locale: string = DEFAULT_LOCALE) => {
 	const written = text.trim()
+	if (mode === 'month') return parseMonth(written, today, locale)
 	if (mode === 'date' || isDateValue(written, mode)) return parseDay(written, today, locale)
 	const [first, second] = splitDate(written, mode)
 	const value = mode === 'range' ? parseRange(first, second, today, locale).sort().join('/') : `${parseDay(first, today, locale)}T${parseTime(second)}`
@@ -193,6 +222,10 @@ const maskDay = (text: string, locale: string) => {
 
 /** It puts by itself what goes between the numbers: the numeric keyboard of a phone does not have it. */
 export const maskDate = (text: string, mode: DateMode = 'date', locale: string = DEFAULT_LOCALE) => {
+	if (mode === 'month') {
+		const { isYearFirst, separator } = monthOrderOf(locale)
+		return text.replace(isYearFirst ? /^(\d{4})(\d+)$/ : /^(\d{2})(\d+)$/, `$1${separator}$2`)
+	}
 	const { order, separator } = dateOrderOf(locale)
 	// The last number needs all its digits, or what comes after it could be its own.
 	const whole = order.map((part, place) => (part === 'year' ? '\\d{4}' : place === 2 ? '\\d{2}' : '\\d{1,2}')).join(`\\${separator}`)
