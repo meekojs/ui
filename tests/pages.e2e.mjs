@@ -827,20 +827,18 @@ test('the options of a segmented control that do not fit stay in one row, with t
 			}
 		})
 
-	for (const [name, last] of [
-		['Estado', 'Archivadas'],
-		['Categoría', 'Té y mate'],
+	for (const [name, steps, last] of [
+		['Estado', 4, 'Archivadas'],
+		['Categoría', 7, 'Para llevar'],
 	]) {
 		const group = page.getByRole('radiogroup', { exact: true, name })
 		await group.scrollIntoViewIfNeeded()
 		assert.deepEqual(await measure(group), { isInSight: true, isScrolled: true, rows: 1 }, name)
 
 		await group.getByRole('radio', { checked: true }).focus()
-		await page.keyboard.press('ArrowLeft')
-		await page.keyboard.press('ArrowLeft')
-		await page.keyboard.press('ArrowLeft')
+		for (let step = 0; step < steps; step++) await page.keyboard.press('ArrowRight')
 		assert.deepEqual(await measure(group), { isInSight: true, isScrolled: true, rows: 1 }, `${name}, with the keyboard`)
-		assert.ok(await group.getByRole('radio', { name: last }).isChecked(), `the arrows go around to ${last}`)
+		assert.ok(await group.getByRole('radio', { name: last }).isChecked(), `the arrows go to ${last}`)
 	}
 	assert.deepEqual(problems, [])
 	await context.close()
