@@ -25,6 +25,8 @@ export interface Capture {
 const SETTLE = 450
 /** What a key or a list needs to answer. */
 const PRESSED = 200
+/** What lasts at least this long is something that loads, not an animation. */
+const SHORTEST_LOADING = 1000
 
 /** The day of the calendars, always the same: without a change in the sources, the files do not change. */
 const TODAY = new Date('2026-12-29T12:00:00-04:00')
@@ -48,7 +50,7 @@ function readSections({ ids, isWhole }: { ids: readonly string[]; isWhole: boole
 				} else if (source.type !== 'file') element.setAttribute('value', source.value)
 			}
 			if (source instanceof HTMLTextAreaElement) element.textContent = source.value
-			for (const { name } of [...element.attributes]) if (/^data-meeko(?:-h|-hydrated)?$/.test(name)) element.removeAttribute(name)
+			for (const { name } of [...element.attributes]) if (/^data-(?:meeko(?:-h|-hydrated)?|opened)$/.test(name)) element.removeAttribute(name)
 			if (!source.matches(':popover-open, dialog[open]') || source.matches('.ui-toasts')) continue
 			// Shown open without being it, or it would take the focus of who reads the card.
 			element.setAttribute('open', '')
@@ -117,6 +119,12 @@ async function embedPhotos(ids: readonly string[]): Promise<void> {
 	)
 }
 
+/** It runs in the page. What loads for a moment stays so: with other pages at work, that moment can be over before it is read. */
+function holdLoading(shortest: number): void {
+	const start = window.setTimeout.bind(window)
+	window.setTimeout = ((run: () => void, delay = 0) => (delay < shortest ? start(run, delay) : 0)) as typeof window.setTimeout
+}
+
 /** The options of a list are not in the page until it has been opened once. */
 const drawLists = async (page: Page, id: string): Promise<void> => {
 	for (const box of await page.locator(`#${id} [popovertarget][aria-haspopup]:not([disabled])`).all()) {
@@ -156,6 +164,7 @@ export async function capturePiece(browser: Browser, origin: string, name: strin
 	for (const { id, isBrief, keys = [], press } of sections) {
 		if (!press) continue
 		await load()
+		if (isBrief) await page.evaluate(holdLoading, SHORTEST_LOADING)
 		await page.locator(`#${id} ${press}`).first().click()
 		for (const key of keys) {
 			await page.waitForTimeout(PRESSED)

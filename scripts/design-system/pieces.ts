@@ -8,7 +8,7 @@ export interface PieceSection {
 	readonly id: string
 	readonly press?: string
 	readonly keys?: readonly string[]
-	/** What pressing it shows goes away by itself, as something that loads: it is read as soon as it is busy. */
+	/** What pressing it shows goes away by itself, as something that loads: it is held there while it is read. */
 	readonly isBrief?: true
 }
 
