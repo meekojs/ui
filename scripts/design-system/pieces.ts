@@ -121,7 +121,8 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Vacía, usa el snippet `empty` con un UIEmpty que diga qué hacer. No es lo mismo no tener nada que no encontrar nada.',
 			'`loading` reserva el sitio de las filas (`loadingRows`), así que nada salta al llegar.',
 			'Si el servidor ordena o pagina, pon `manual` y `total`.',
-			'En un teléfono se quedan a la vista el nombre de la fila (la primera columna o la que lleve `isRowHeader`) y lo de `rowEnd`. No la conviertas en tarjetas ni quites columnas.',
+			'En un teléfono se quedan a la vista el nombre de la fila (la primera columna o la que lleve `isRowHeader`) y lo de `rowEnd`. No la conviertas en tarjetas ni quites columnas. Si una ocupa demasiado ahí, su `width` puede ser `{ narrow, wide }`.',
+			'Lo de `rowEnd` lleva título, con `headerEnd`, solo si no se entiende sin él: un interruptor, un precio.',
 		],
 		example: `<UITable
 	label="Proyectos"
@@ -144,7 +145,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'El título pregunta o dice qué se hace, y el botón repite el verbo: «¿Archivar el diagnóstico?» → «Archivar».',
 			'Una pregunta de sí o no se hace con `useConfirm`, no con un modal escrito a mano.',
 			'Con `form` tiene los botones del formulario, se cierra al guardar y avisa antes de perder lo escrito. `danger` pone en rojo su botón.',
-			'`closeOnBackdrop={false}` si un toque de más hace perder algo, como un pago.',
+			'`closeOnBackdrop={false}` si un toque de más hace perder algo, como un pago. `closable={false}` si hay que responder antes de seguir: sin equis ni Escape, solo sus botones lo cierran.',
 			'`size="sm"` para una pregunta y `lg` para una tabla o dos columnas. Para el detalle de algo o unos filtros, sin perder de vista la página, UIDrawer.',
 		],
 		example: `<UIButton command="show-modal" commandfor="archive">Archivar</UIButton>
@@ -222,12 +223,12 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	},
 	UIBadge: {
 		page: 'badge',
-		sections: ['estados', 'con-icono', 'contadores', 'junto-a-otros-controles'],
+		sections: ['estados', 'con-icono', 'contadores', 'del-color-de-su-estado', 'junto-a-otros-controles'],
 		summary: 'Cómo está algo, o cuántos hay. Se lee y no se pulsa.',
 		rules: [
 			'El color va en el punto o en el icono, y el texto dice lo mismo: no todo el mundo distingue los colores.',
 			'Con `status` hay punto. Sin él no: es una categoría o una cuenta.',
-			'`inverted` solo para una cuenta que pide atención.',
+			'`inverted` solo para una cuenta que pide atención. Con `status` se rellena de su color: para una cifra que se mira de lejos, con un texto al lado que diga de qué es.',
 			'Dos o tres palabras. En una tabla, `truncate` lo deja en una línea; con muchas filas seguidas, `variant="ghost"` y `border="none"`.',
 			'Si hace algo, es un UIButton.',
 		],

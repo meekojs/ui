@@ -9,7 +9,7 @@
 
 	const { remove } = useToast()
 
-	const { drop, shown } = useToastHost()
+	const { drop, place, shown } = useToastHost()
 
 	const hasToasts = computed(() => shown.value.length > 0)
 
@@ -77,6 +77,8 @@
 			if="hasToasts.value"
 			class="ui-toasts"
 			popover="manual"
+			bind:data-narrow="place.value.narrow"
+			bind:data-wide="place.value.wide"
 		>
 			<UIToastItem
 				each:of="shown.value"

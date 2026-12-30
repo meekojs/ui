@@ -147,6 +147,43 @@
 	</UISection>
 
 	<UISection
+		id="solo-con-sus-botones"
+		description="Con closable en false no hay equis, y ni Escape ni un toque fuera lo cierran: para lo que hay que responder antes de seguir. Tiene que llevar algún botón que lo cierre."
+		title="Solo con sus botones"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="printed"
+			>
+				Imprimir
+			</UIButton>
+		</div>
+		<UIModal
+			id="printed"
+			size="sm"
+			title="¿Ha salido el recibo?"
+			bind:closable="false"
+		>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					command="close"
+					commandfor="printed"
+				>
+					Sí, ha salido
+				</UIButton>
+				<UIButton
+					command="close"
+					commandfor="printed"
+				>
+					No, imprimir otra vez
+				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
 		id="abierto-despues-de-guardar"
 		description="Con closeOnSubmit en false sigue abierto: para enseñar lo que salió, o para añadir varios seguidos."
 		title="Abierto después de guardar"

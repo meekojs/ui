@@ -30,6 +30,7 @@
 		busy = false,
 		cardClass,
 		class: ownClass,
+		closable = true,
 		closeOnBackdrop = true,
 		closeOnSubmit = true,
 		danger,
@@ -48,6 +49,8 @@
 			busy?: boolean
 			/** `class` is for the dialog, and this one for its card. */
 			cardClass?: string
+			/** With `false`, only its own buttons close it: for a question that has to be answered, such as whether the paper came out of the printer. It has to have one. */
+			closable?: boolean
 			/** With `false`, pressing outside does nothing, and its button and Escape still close it: for what is lost with a wrong touch, such as a payment. */
 			closeOnBackdrop?: boolean
 			/** With `false`, it stays after the `form` is saved: to add one after another, or to show what came out of it. */
@@ -110,6 +113,9 @@
 
 	const isAsking = signal(false)
 
+	/** By who does not press one of its buttons. While it loads, or if that failed, they are not there yet. */
+	const isClosable = computed(() => closable || !isReady.value)
+
 	const isBusy = computed(() => Boolean(busy || form?.pending.value))
 
 	const isKept = computed(() => Boolean(isBusy.value || form?.dirty.value))
@@ -132,9 +138,16 @@
 		dismiss()
 	}
 
+	/** With a key, by pressing outside or by going back in a phone. */
+	const dismissFromOutside = () => {
+		if (isClosable.value) dismiss()
+	}
+
 	// Pressing outside, or going back in a phone. A file field has an event with the same name, and that one bubbles.
 	const cancel = (event: Event) => {
-		if (event.target === event.currentTarget) close(event)
+		if (event.target !== event.currentTarget) return
+		event.preventDefault()
+		dismissFromOutside()
 	}
 
 	const command = (event: CommandEvent) => {
@@ -192,6 +205,8 @@
 	// The others are for the browser, which knows better what is on top. What is open over it, a list or a dialog, closes first.
 	const keydown = useKeydown([
 		{ handler: () => {}, keys: ({ key, repeat }) => key === 'Escape' && repeat && Boolean(dialog.value?.open) },
+		// Safari does not know `closedby`, which is what stops it in the others.
+		{ handler: () => {}, keys: ({ key }) => key === 'Escape' && open.value && !isClosable.value && isOnTop() && !hasOpenList() },
 		{
 			handler: () => dialog.value?.dispatchEvent(new Event('cancel', { cancelable: true })),
 			keys: ({ key }) => key === 'Escape' && open.value && !isLocked() && (isKept.value || isOneLeaving() || (isCancelSpent && !isOtherOpen())) && isOnTop() && !hasOpenList(),
@@ -231,7 +246,7 @@
 
 	// Safari does not know `closedby` yet. In the others it is already going out by now, or asking.
 	const release = (event: MouseEvent) => {
-		if (isPressedOutside && event.target === event.currentTarget && open.value) dismiss()
+		if (isPressedOutside && event.target === event.currentTarget && open.value) dismissFromOutside()
 	}
 
 	const discard = () => {
@@ -300,10 +315,15 @@
 		target.value = value
 	}
 
+	const warnIfLocked = () => {
+		if (!closable && !dialog.value?.querySelector('.ui-card :is(button, a[href])')) console.error(`The dialog "${title}" has closable={false} and no button: nobody can get out of it`)
+	}
+
 	const enter = async () => {
 		if (!load) {
 			// Of any other, only if the browser chose the one that closes it: it knows about `autofocus`, and a visitor may already be inside.
-			if (form || document.activeElement?.closest('.ui-card-close')) focusContent()
+			if (form || !closable || document.activeElement?.closest('.ui-card-close')) focusContent()
+			warnIfLocked()
 			return
 		}
 		const controller = new AbortController()
@@ -320,6 +340,7 @@
 				data.value = loaded
 				state.value = 'ready'
 				focusContent()
+				warnIfLocked()
 			})
 		} catch (error) {
 			if (controller.signal.aborted) return
@@ -419,7 +440,7 @@
 		bind:aria-describedby="description || !isReady.value ? `${dialogId.value}-description` : undefined"
 		bind:aria-label="isReady.value ? undefined : title"
 		bind:aria-labelledby="isReady.value ? `${dialogId.value}-title` : undefined"
-		bind:closedby="state.value === 'loading' || !closeOnBackdrop ? 'closerequest' : 'any'"
+		bind:closedby="!isClosable.value ? 'none' : state.value === 'loading' || !closeOnBackdrop ? 'closerequest' : 'any'"
 		bind:data-follows="waited === undefined ? undefined : ''"
 		bind:style="waited === undefined ? undefined : `--_waited: ${Math.round(waited)}ms`"
 		on:cancel="cancel"
@@ -486,7 +507,10 @@
 			bind:titleId="`${dialogId.value}-title`"
 			bind="rest"
 		>
-			<snippet name="actions">
+			<snippet
+				if="closable"
+				name="actions"
+			>
 				<UIDialogClose
 					bind:for="dialogId.value"
 					bind:unavailable="isBusy.value"

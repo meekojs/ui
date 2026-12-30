@@ -6,6 +6,7 @@
 	const {
 		border = 'all',
 		class: ownClass,
+		end = false,
 		status,
 		truncate = false,
 		variant = 'default',
@@ -14,6 +15,8 @@
 		Omit<ElementAttributes<'span'>, 'class'> & {
 			border?: UIDataBorder
 			class?: string
+			/** It is the last thing of a button or of an option: as far from its side as the text is from the other one. In a UISegmentedControl that is a column, it goes to its other side. */
+			end?: boolean
 			/** Its color, in a dot or, if it has one, in its icon. The text has to say it too: not everybody tells the colors. */
 			status?: UIStatus | undefined
 			/** In one line, for where all have to be as tall, such as a table. UITooltip shows what is cut, but not on a phone. */
@@ -29,6 +32,7 @@
 	<span
 		bind:class="['ui-badge', ownClass]"
 		bind:data-border="border"
+		bind:data-end="end ? '' : undefined"
 		bind:data-status="status"
 		bind:data-truncate="truncate ? '' : undefined"
 		bind:data-variant="variant"

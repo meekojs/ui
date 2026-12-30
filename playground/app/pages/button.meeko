@@ -183,7 +183,7 @@
 			</UIButton>
 			<UIButton rounded>
 				Filtros
-				<UIBadge>2</UIBadge>
+				<UIBadge end>2</UIBadge>
 			</UIButton>
 		</div>
 	</UISection>

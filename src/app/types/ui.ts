@@ -184,6 +184,12 @@ export interface UITableOfContentsItem {
 	level?: UIHeadingLevel
 }
 
+/** One value in a narrow screen, such as that of a phone, and another from 48rem on. */
+export interface UIByWidth<T> {
+	narrow: T
+	wide: T
+}
+
 /** One of `UITable`, for a property of its rows. */
 export type UITableColumn<T extends object> = {
 	[K in Extract<keyof T, string>]: {
@@ -197,8 +203,8 @@ export type UITableColumn<T extends object> = {
 		numeric?: boolean
 		/** With a function, by what it gives: the order of a state is not that of its name. */
 		sortable?: ((row: T) => UITableValue) | boolean
-		/** Any length of CSS. It never gets narrower, and the same while it loads. */
-		width?: string
+		/** Any length of CSS, or one for a phone and another from 48rem on. It never gets narrower, and the same while it loads. */
+		width?: string | UIByWidth<string>
 	}
 }[Extract<keyof T, string>]
 
@@ -235,6 +241,9 @@ export interface UIToastEntry extends UIToastOptions {
 	/** From the page to a dialog, or back. */
 	isMoved: boolean
 }
+
+/** Where the notices of `useToast` come out. */
+export type UIToastPlace = 'bottom' | 'bottom-left' | 'bottom-right' | 'top' | 'top-left' | 'top-right'
 
 /** What `useToast().add` takes. */
 export interface UIToastOptions {

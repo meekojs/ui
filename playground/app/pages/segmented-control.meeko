@@ -5,7 +5,7 @@
 </script>
 
 <script lang="ts">
-	import type { UIOption, UIVariant } from '@meekojs/ui/runtime'
+	import type { UIOption, UIStatus, UIVariant } from '@meekojs/ui/runtime'
 	const surfaces: { title: string; variant: UIVariant }[] = [
 		{ title: 'En una tarjeta', variant: 'default' },
 		{ title: 'Del color de la página', variant: 'page' },
@@ -33,6 +33,32 @@
 	const perPage = signal(25)
 
 	const manyStates = ['Todas', 'Sin empezar', 'En curso', 'En revisión', 'Terminadas', 'Canceladas', 'Archivadas'].map((label) => ({ label, value: label }))
+
+	const categories = ['Todo', 'Cafés', 'Desayunos', 'Sándwiches', 'Ensaladas', 'Postres', 'Jugos', 'Té y mate', 'Para llevar'].map((label) => ({ label, value: label }))
+
+	const category = signal('Cafés')
+
+	const dishes: Record<string, number> = { Cafés: 14, Desayunos: 9, Ensaladas: 6, Jugos: 11, 'Para llevar': 5, Postres: 12, Sándwiches: 8, Todo: 72, 'Té y mate': 7 }
+
+	type Room = 'busy' | 'free' | 'late'
+
+	const rooms = [
+		{ label: 'Libres', value: 'free' },
+		{ label: 'Ocupadas', value: 'busy' },
+		{ label: 'Por cobrar', value: 'late' },
+	] satisfies UIOption<Room>[]
+
+	const roomCounts: Record<Room, { count: number; status: UIStatus }> = {
+		busy: { count: 7, status: 'danger' },
+		free: { count: 4, status: 'success' },
+		late: { count: 12, status: 'warning' },
+	}
+
+	const orders = [
+		{ label: 'Nuevos', value: 'new' },
+		{ label: 'En preparación', value: 'cooking' },
+		{ label: 'Listos', value: 'ready' },
+	]
 
 	type View = 'board' | 'calendar' | 'list'
 
@@ -182,7 +208,11 @@
 					params="option"
 				>
 					{option.label}
-					<UIBadge if="counts[option.value]">{counts[option.value]}</UIBadge>
+					<UIBadge
+						if="counts[option.value]"
+						end
+						>{counts[option.value]}</UIBadge
+					>
 				</snippet>
 			</UISegmentedControl>
 			<UISegmentedControl
@@ -201,6 +231,25 @@
 			</UISegmentedControl>
 		</div>
 		<p>Has elegido: {views.find(({ value }) => value === view.value)?.label}. Los tres comparten el valor.</p>
+		<UISegmentedControl
+			label="Mesas, con la cifra del color de su estado"
+			modelValue="free"
+			bind:options="rooms"
+		>
+			<snippet
+				name="option"
+				params="option"
+			>
+				{option.label}
+				<UIBadge
+					end
+					variant="inverted"
+					bind:status="roomCounts[option.value].status"
+				>
+					{roomCounts[option.value].count}
+				</UIBadge>
+			</snippet>
+		</UISegmentedControl>
 	</UISection>
 
 	<UISection
@@ -218,7 +267,7 @@
 
 	<UISection
 		id="muchas-opciones"
-		description="Las que no caben bajan a la línea siguiente, así están siempre todas a la vista."
+		description="Las que no caben se deslizan, y la fila se difumina por donde sigue. La elegida queda siempre a la vista."
 		title="Muchas opciones"
 	>
 		<UISegmentedControl
@@ -226,6 +275,71 @@
 			modelValue="En curso"
 			bind:options="manyStates"
 		/>
+	</UISection>
+
+	<UISection
+		id="con-linea"
+		description="Las categorías de una lista, con una línea en la elegida, como UITabs. Es una elección: no lleva un panel por opción ni cambia de página."
+		title="Con línea"
+	>
+		<UISegmentedControl
+			border="bottom"
+			label="Categoría"
+			hideLabel
+			model="category"
+			bind:options="categories"
+		/>
+	</UISection>
+
+	<UISection
+		id="en-columna"
+		description="El filtro del lado de la pantalla. Cada opción ocupa todo el ancho, con su cifra al otro lado, y un texto largo baja de línea."
+		title="En columna"
+	>
+		<div class="lab-side">
+			<UISegmentedControl
+				label="Carta"
+				orientation="vertical"
+				model="category"
+				bind:options="categories"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					{option.label}
+					<UIBadge end>{dishes[option.value]}</UIBadge>
+				</snippet>
+			</UISegmentedControl>
+		</div>
+	</UISection>
+
+	<UISection
+		id="a-todo-el-ancho"
+		description="Con block, todas miden lo mismo: las partes de una pantalla en el móvil. Lo que no cabe se corta; si pintas tú la opción, pon su texto en un span y la cifra se sigue viendo."
+		title="A todo el ancho"
+	>
+		<UISegmentedControl
+			label="Pedidos"
+			block
+			modelValue="new"
+			bind:options="orders"
+		/>
+		<UISegmentedControl
+			label="Pedidos, con línea y su cifra"
+			block
+			border="bottom"
+			modelValue="new"
+			bind:options="orders"
+		>
+			<snippet
+				name="option"
+				params="option"
+			>
+				<span>{option.label}</span>
+				<UIBadge if="option.value === 'cooking'">17</UIBadge>
+			</snippet>
+		</UISegmentedControl>
 	</UISection>
 
 	<UISection
@@ -399,3 +513,9 @@
 		<p role="status">{pageForm.submitted.value ? 'Gasto guardado.' : ''}</p>
 	</UISection>
 </template>
+
+<style scoped>
+	.lab-side {
+		max-width: 15rem;
+	}
+</style>

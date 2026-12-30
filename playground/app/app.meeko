@@ -1,5 +1,9 @@
+<script lang="ts">
+	const place = useLabToastPlace()
+</script>
+
 <template>
-	<UIApp>
+	<UIApp bind:toasts="place.value">
 		<MeekoOutlet />
 	</UIApp>
 </template>

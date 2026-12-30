@@ -111,11 +111,17 @@
 			z-index: 2;
 			inset-block-start: 0;
 			background-color: var(--_surface, var(--color-bg-level-0));
-			width: var(--table-column, auto);
-			min-width: var(--table-column);
+			--_column: var(--table-column, var(--_narrow));
+
+			width: var(--_column, auto);
+			min-width: var(--_column);
 			color: var(--color-text-muted);
 			font-weight: 500;
 			white-space: nowrap;
+
+			@media (width >= 48rem) {
+				--_column: var(--table-column, var(--_wide));
+			}
 		}
 
 		tbody th {

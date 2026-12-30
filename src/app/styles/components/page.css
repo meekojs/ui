@@ -54,12 +54,12 @@
 		}
 	}
 
-	:root:has(.ui-navbar) .ui-page[data-fill] {
+	:root:has(.ui-navbar) :is(.ui-page[data-fill], .ui-toasts) {
 		--_bar: calc(var(--size-bar) + var(--inset-top));
 	}
 
 	/* The bar of a sidebar is only there without it. */
-	:root:not(:has(.ui-navbar:not(.ui-sidebar-bar))) .ui-page[data-fill] {
+	:root:not(:has(.ui-navbar:not(.ui-sidebar-bar))) :is(.ui-page[data-fill], .ui-toasts) {
 		@media (width >= 48rem) {
 			--_bar: 0px;
 		}

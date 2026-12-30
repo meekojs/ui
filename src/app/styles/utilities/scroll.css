@@ -3,9 +3,34 @@
  * touch screen it only gets the color: there it floats over the content, and drawing it would make it take room.
  */
 @layer ui.utilities {
+	/*
+	 * A row of options in which what does not fit scrolls: it fades where there is more, in fade.css, and the chosen one is
+	 * always in sight. It has no scrollbar, which would make it taller.
+	 */
+	[data-slide] {
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+
+		@media (prefers-reduced-motion: no-preference) {
+			scroll-behavior: smooth;
+		}
+
+		/* From the first paint, where the browser knows it. */
+		> :is([aria-current], [aria-selected='true'], label:has(> :checked)) {
+			scroll-initial-target: nearest;
+			scroll-snap-align: center;
+		}
+	}
+
 	/* A page that fits and one that does not are as wide, so nothing moves from one to the other. */
 	:root {
 		scrollbar-gutter: stable;
+
+		/* One as tall as the screen never has a scrollbar: its room would be an empty strip. One inside another page is a part of it. */
+		&:has(.ui-page[data-fill]:not(.ui-page *)) {
+			scrollbar-gutter: auto;
+		}
 	}
 
 	@media (hover: none), not (pointer: fine) {

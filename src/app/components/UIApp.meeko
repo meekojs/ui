@@ -2,7 +2,10 @@
 	import { effect } from '@meekojs/meeko'
 	import { useRoute } from '@meekojs/meeko/framework'
 
+	import type { UIByWidth, UIToastPlace } from '../types/ui'
+
 	import { useCommands } from '../composables/useCommands'
+	import { provideToastPlace } from '../composables/useToast'
 	import { useUIMessages } from '../composables/useUIMessages'
 	import * as UIModalHost from './internal/UIModalHost.meeko'
 	import * as UIToast from './internal/UIToast.meeko'
@@ -13,10 +16,14 @@
 	// each button with only an icon.
 	const { messages } = useUIMessages()
 
-	const { skipLabel } = defineProps<{
+	const { skipLabel, toasts = 'bottom-right' } = defineProps<{
 		/** The first thing that Tab reaches, for who uses the keyboard: to the UIPage, without going through all the menu. */
 		skipLabel?: string
+		/** Where the notices of `useToast` come out: away from the buttons that are pressed one after another. One for a phone, where they are as wide as the screen, and another from 48rem on, with `{ narrow: 'top', wide: 'bottom-left' }`. */
+		toasts?: UIByWidth<UIToastPlace> | UIToastPlace
 	}>()
+
+	provideToastPlace(() => toasts)
 
 	useCommands()
 

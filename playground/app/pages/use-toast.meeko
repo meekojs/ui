@@ -5,7 +5,20 @@
 </script>
 
 <script lang="ts">
+	import type { UIOption, UIToastPlace } from '@meekojs/ui/runtime'
+
 	const { add, remove } = useToast()
+
+	const place = useLabToastPlace()
+
+	const places = [
+		{ label: 'Arriba a la izquierda', value: 'top-left' },
+		{ label: 'Arriba', value: 'top' },
+		{ label: 'Arriba a la derecha', value: 'top-right' },
+		{ label: 'Abajo a la izquierda', value: 'bottom-left' },
+		{ label: 'Abajo', value: 'bottom' },
+		{ label: 'Abajo a la derecha', value: 'bottom-right' },
+	] satisfies UIOption<UIToastPlace>[]
 
 	const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
 
@@ -136,8 +149,25 @@ remove(id)`
 	</UISection>
 
 	<UISection
+		id="donde-salen"
+		description="Lejos de los botones que se pulsan seguidos, como los de una caja. Lo dice UIApp con toasts, uno para todas las pantallas o { narrow, wide } si en el teléfono van en otro sitio."
+		title="Dónde salen"
+	>
+		<div class="lab-row">
+			<UISelect
+				label="Sitio"
+				model="place"
+				bind:options="places"
+			/>
+		</div>
+		<div class="lab-row">
+			<UIButton on:click="() => add({ status: 'success', title: 'Venta cobrada' })">Cobrar</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
 		id="desde-un-modal-o-un-panel"
-		description="Con el modal abierto también se puede pulsar. Si el modal se cierra, el aviso sigue en la página."
+		description="Con el modal abierto también se puede pulsar, y en un panel sale por encima de su pie. Si se cierra, el aviso sigue en la página."
 		title="Desde un modal o un panel"
 	>
 		<div class="lab-row">
@@ -198,9 +228,21 @@ remove(id)`
 			title="Ajustes"
 		>
 			<snippet name="default">
-				<div class="lab-row">
-					<UIButton on:click="() => add({ status: 'success', title: 'Ajustes guardados' })">Guardar</UIButton>
-				</div>
+				<p>Los cambios se guardan sin cerrar el panel.</p>
+			</snippet>
+			<snippet name="footer">
+				<UIButton
+					variant="inverted"
+					on:click="() => add({ status: 'success', title: 'Ajustes guardados' })"
+				>
+					Guardar
+				</UIButton>
+				<UIButton
+					command="close"
+					commandfor="settings"
+				>
+					Cerrar
+				</UIButton>
 			</snippet>
 		</UIDrawer>
 	</UISection>

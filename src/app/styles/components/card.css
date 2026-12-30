@@ -99,6 +99,13 @@
 		}
 	}
 
+	/* As big as a finger needs, it is almost at the edge: outside there is no room for the line of the focus. */
+	@media (pointer: coarse) {
+		.ui-card-close:focus-visible {
+			outline-offset: -4px;
+		}
+	}
+
 	.ui-card-body {
 		display: flex;
 		flex: 1 1 auto;

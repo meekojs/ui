@@ -71,6 +71,7 @@
 			if="isLinked.value"
 			data-border="all"
 			data-marker
+			data-slide
 			bind:aria-label="label ?? messages.localeSwitcher.label"
 			bind:class="['ui-segmented', ownClass]"
 		>

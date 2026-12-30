@@ -1,4 +1,4 @@
-/* In a corner, over everything. Each notice is a UIAlert, and the newest is the nearest to the edge. */
+/* On an edge, over everything, where UIApp says. Each notice is a UIAlert, and the newest is the last one. */
 @layer ui.components {
 	/* Out of the flow: with nothing in it, it would still take a gap of what it is in. */
 	.ui-toast-log {
@@ -6,8 +6,14 @@
 	}
 
 	.ui-toasts {
+		--_bar: 0px;
+		--_bottom: max(1rem, var(--inset-bottom));
+		/* Under the bar of the page. Each one already has some space over it. */
+		--_top: max(0.5rem, var(--_bar), var(--inset-top));
+
 		position: fixed;
-		inset: auto max(1rem, var(--inset-right)) max(1rem, var(--inset-bottom)) auto;
+		margin: 0 auto;
+		inset: auto max(1rem, var(--inset-right)) var(--_bottom) auto;
 		border: 0;
 		background: none;
 		padding: 0;
@@ -17,9 +23,47 @@
 		pointer-events: none;
 		color: inherit;
 
+		@media (width < 48rem) {
+			&[data-narrow^='top'] {
+				inset-block: var(--_top) auto;
+			}
+
+			&[data-narrow$='left'] {
+				inset-inline: max(1rem, var(--inset-left)) auto;
+			}
+
+			&:is([data-narrow='bottom'], [data-narrow='top']) {
+				inset-inline: 0;
+			}
+		}
+
+		@media (width >= 48rem) {
+			&[data-wide^='top'] {
+				inset-block: var(--_top) auto;
+			}
+
+			&[data-wide$='left'] {
+				inset-inline: max(1rem, var(--inset-left)) auto;
+			}
+
+			&:is([data-wide='bottom'], [data-wide='top']) {
+				inset-inline: 0;
+			}
+		}
+
 		@media (width < 30rem) {
-			inset-inline: 0.5rem;
-			width: auto;
+			&[data-narrow] {
+				inset-inline: 0.5rem;
+				width: auto;
+			}
+		}
+
+		/* Between the header and the footer of the drawer that it is in, whose buttons it would cover. */
+		@supports (bottom: anchor(--drawer-footer top)) {
+			.ui-drawer > * > & {
+				--_top: max(0.5rem, var(--inset-top), anchor(--drawer-header bottom, 0px));
+				--_bottom: max(1rem, var(--inset-bottom), anchor(--drawer-footer top, 0px) + 0.5rem);
+			}
 		}
 	}
 
