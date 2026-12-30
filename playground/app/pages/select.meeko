@@ -66,6 +66,16 @@
 		},
 	})
 
+	/** As `v.nullable(v.string())`. The second one starts with a value: `nullable` says what its schema expects. */
+	const optional = useForm({
+		initial: { day: null as null | string, plan: 'team' as null | string },
+		schema: labSchema({ day: labNullable(), plan: labNullable() }),
+		submit: () => undefined,
+	})
+
+	/** What was chosen last, also in a form: `update:modelValue` says it once the field has it. */
+	const news = signal('Todavía no has elegido ninguno.')
+
 	const open = signal<readonly (typeof days)[number]['value'][]>(['mon', 'wed'])
 
 	const form = useForm({
@@ -302,6 +312,32 @@
 	</UISection>
 
 	<UISection
+		id="que-puede-ser-null"
+		description="Un campo de v.nullable vale tal cual, y al quitar lo elegido vuelve a null. Si empieza con un valor, dilo con nullable: el control no conoce el esquema."
+		title="Que puede ser null"
+	>
+		<UIForm
+			class="lab-form"
+			bind:form="optional"
+		>
+			<UIDateInput
+				label="Día de entrega"
+				bind:description="`Se guarda como ${JSON.stringify(optional.fields.day.value)}`"
+				bind:field="optional.field('day')"
+			/>
+			<UISelect
+				clearable
+				label="Plan contratado"
+				nullable
+				placeholder="Ninguno"
+				bind:description="`Se guarda como ${JSON.stringify(optional.fields.plan.value)}`"
+				bind:field="optional.field('plan')"
+				bind:options="plans"
+			/>
+		</UIForm>
+	</UISection>
+
+	<UISection
 		id="en-un-formulario"
 		title="En un formulario"
 	>
@@ -316,7 +352,9 @@
 				required
 				bind:field="form.field('plan')"
 				bind:options="plans"
+				on:update:modelValue="(plan) => (news.value = `El plan ahora es «${plan}», y el del formulario, «${form.fields.plan.value}».`)"
 			/>
+			<p role="status">{news.value}</p>
 			<UISelect
 				label="Días de reparto"
 				multiple

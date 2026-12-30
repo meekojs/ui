@@ -658,6 +658,53 @@ test('a message without a bubble has no background, also one of ours', async () 
 	await context.close()
 })
 
+test('a message that arrived is told from one that was only sent and from one that was read', async () => {
+	const context = await browser.newContext()
+	const { page, problems } = await open(context, '/message')
+	const looks = await page.locator('.ui-message-status').evaluateAll((all) => Object.fromEntries(all.map((element) => [element.innerText.trim() || element.textContent.trim(), [element.querySelector('svg').innerHTML, getComputedStyle(element).color]])))
+	const { Entregado: delivered, Enviado: sent, Leído: read } = looks
+
+	assert.deepEqual([delivered[0] === read[0], delivered[1] === sent[1]], [true, true], 'the two marks of read, in the color of sent')
+	assert.notDeepEqual(delivered, sent)
+	assert.notDeepEqual(delivered, read)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a field that can be null is null again once it is emptied', async () => {
+	const context = await browser.newContext()
+	const { page, problems } = await open(context, '/select')
+	const section = page.locator('#que-puede-ser-null')
+	const day = section.getByRole('textbox', { name: 'Día de entrega' })
+	const plan = section.getByRole('combobox', { name: 'Plan contratado' })
+	const saved = async (control) => (await control.evaluate((element) => document.getElementById(element.getAttribute('aria-describedby')).innerText)).replace('Se guarda como ', '')
+
+	assert.deepEqual([await saved(day), await saved(plan)], ['null', '"team"'])
+	await day.fill('27/12/2026')
+	assert.equal(await saved(day), '"2026-12-27"')
+
+	await day.fill('')
+	await plan.press('Delete')
+
+	assert.deepEqual([await saved(day), await saved(plan)], ['null', 'null'])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a control in a form tells what is chosen, once the form has it', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/select')
+	const section = page.locator('#en-un-formulario')
+	const plan = section.getByRole('combobox', { name: 'Plan' })
+
+	await plan.press('Enter')
+	await page.getByRole('option', { name: /^Equipo/ }).click()
+
+	await section.getByText('El plan ahora es «team», y el del formulario, «team».').waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')

@@ -41,7 +41,8 @@
 			"1.8.0": ["snippet:default"]
 		} },
 		"UIAutoField": { "since": "2.0.0", "props": {
-			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"]
+			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"],
+			"unreleased": ["nullable"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
@@ -111,7 +112,8 @@
 		"UICombobox": { "since": "1.8.0", "props": {
 			"1.8.0": ["clearable","disabled","field","id","label","multiple","name","options","placeholder","required"],
 			"1.16.0": ["variant"],
-			"5.0.0": ["border","description","error","hideLabel","minLength","search"]
+			"5.0.0": ["border","description","error","hideLabel","minLength","search"],
+			"unreleased": ["nullable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:option"],
 			"5.0.0": ["snippet:chosen","snippet:icon"]
@@ -141,12 +143,14 @@
 			"5.0.0": ["snippet:default","snippet:icon"]
 		} },
 		"UICountrySelect": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","callingCode","clearable","description","disabled","error","field","hideLabel","id","label","multiple","name","only","placeholder","required","variant"]
+			"5.0.0": ["border","callingCode","clearable","description","disabled","error","field","hideLabel","id","label","multiple","name","only","placeholder","required","variant"],
+			"unreleased": ["nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
 		"UIDateInput": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","isUnavailable","label","max","min","mode","months","name","shortcuts","step","variant"]
+			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","isUnavailable","label","max","min","mode","months","name","shortcuts","step","variant"],
+			"unreleased": ["nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
@@ -396,7 +400,8 @@
 		"UISelect": { "since": "1.8.0", "props": {
 			"1.8.0": ["clearable","disabled","field","id","label","multiple","name","options","placeholder","required"],
 			"1.16.0": ["variant"],
-			"5.0.0": ["border","description","error","hideLabel"]
+			"5.0.0": ["border","description","error","hideLabel"],
+			"unreleased": ["nullable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:option"],
 			"5.0.0": ["on:opening","snippet:chosen","snippet:icon","snippet:list"]
@@ -486,7 +491,8 @@
 			"5.0.0": ["snippet:default"]
 		} },
 		"UITimeInput": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"]
+			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"],
+			"unreleased": ["nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} }
