@@ -169,6 +169,8 @@ export type UIPopoverSide = 'bottom' | 'left' | 'right' | 'top'
 export interface UINavItem {
 	/** Something short at its end, in a UISidebar and in the drawer: `Nuevo`, or how many there are. */
 	badge?: string
+	/** It is marked only in its own page, and not in those that are under it: for the start of a dashboard, which has all the others under it. */
+	exact?: boolean
 	href?: never
 	/** For a UISidebar and its drawer. Its name goes also in `icon.include` of `meeko.config.ts`, because it is not written in a template. */
 	icon?: IconName

@@ -22,6 +22,9 @@ export const markOfAddress = (address: string, url: string) => {
 	return target && `${here}/`.startsWith(`${target}/`) ? 'true' : undefined
 }
 
+/** The mark of a link: one with `exact` has it only in its own page. */
+export const exactly = <Mark>(link: UILinkItem, mark: Mark) => (link.exact && mark !== 'page' ? undefined : mark)
+
 /** What tells a link from the others. */
 export const keyOfLink = (link: UILinkItem) => link.to ?? link.href
 
