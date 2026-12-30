@@ -227,7 +227,7 @@ describe('what opens', () => {
 		assert.deepEqual(problems, [])
 	})
 
-	test('a notice of a drawer comes out over its footer', async () => {
+	test('a notice of a drawer comes out between its header and its footer', async () => {
 		const { page, problems } = await open(context, '/use-toast')
 
 		await page.getByRole('button', { exact: true, name: 'Ajustes' }).click()
@@ -240,6 +240,11 @@ describe('what opens', () => {
 		const [end, start] = await Promise.all([drawer.locator('.ui-toasts').boundingBox(), drawer.locator('.ui-card-footer').boundingBox()])
 
 		assert.ok(end.y + end.height <= start.y, `it ends at ${end.y + end.height}, and the footer starts at ${start.y}`)
+
+		// As UIApp does with a place at the top.
+		await drawer.locator('.ui-toasts').evaluate((layer) => (layer.dataset.wide = 'top-right'))
+		const [top, header] = await Promise.all([drawer.locator('.ui-toasts').boundingBox(), drawer.locator('.ui-drawer-card > .ui-card-header').boundingBox()])
+		assert.ok(top.y >= header.y + header.height, `it starts at ${top.y}, and the header ends at ${header.y + header.height}`)
 		assert.deepEqual(problems, [])
 		await page.close()
 	})
@@ -1142,6 +1147,29 @@ test('a dialog with closeOnBackdrop off is not closed by pressing outside, and i
 
 	await page.keyboard.press('Escape')
 	await noDialogs(page)
+	await context.close()
+})
+
+test('a dialog with closable off is only closed by its buttons', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/modal')
+	const dialog = page.getByRole('dialog', { name: '¿Ha salido el recibo?' })
+
+	await page.getByRole('button', { exact: true, name: 'Imprimir' }).click()
+	await dialog.waitFor()
+	assert.equal(await dialog.getByRole('button', { name: 'Cerrar' }).count(), 0)
+	assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Sí, ha salido')
+
+	// Twice: the browser lets the first one be stopped, and not always the second.
+	await page.keyboard.press('Escape')
+	await page.keyboard.press('Escape')
+	await page.mouse.click(5, 5)
+	await page.waitForTimeout(300)
+	assert.ok(await dialog.isVisible())
+
+	await dialog.getByRole('button', { name: 'Sí, ha salido' }).click()
+	await noDialogs(page)
+	assert.deepEqual(problems, [])
 	await context.close()
 })
 

@@ -145,7 +145,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'El título pregunta o dice qué se hace, y el botón repite el verbo: «¿Archivar el diagnóstico?» → «Archivar».',
 			'Una pregunta de sí o no se hace con `useConfirm`, no con un modal escrito a mano.',
 			'Con `form` tiene los botones del formulario, se cierra al guardar y avisa antes de perder lo escrito. `danger` pone en rojo su botón.',
-			'`closeOnBackdrop={false}` si un toque de más hace perder algo, como un pago.',
+			'`closeOnBackdrop={false}` si un toque de más hace perder algo, como un pago. `closable={false}` si hay que responder antes de seguir: sin equis ni Escape, solo sus botones lo cierran.',
 			'`size="sm"` para una pregunta y `lg` para una tabla o dos columnas. Para el detalle de algo o unos filtros, sin perder de vista la página, UIDrawer.',
 		],
 		example: `<UIButton command="show-modal" commandfor="archive">Archivar</UIButton>

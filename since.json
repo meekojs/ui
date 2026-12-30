@@ -48,7 +48,8 @@
 		} },
 		"UIBadge": { "since": "1.8.0", "props": {
 			"1.12.0": ["variant"],
-			"5.0.0": ["border","status","truncate"]
+			"5.0.0": ["border","status","truncate"],
+			"unreleased": ["end"]
 		}, "members": {
 			"1.8.0": ["snippet:default"]
 		} },
@@ -161,7 +162,8 @@
 		"UIDrawer": { "since": "1.8.0", "props": {
 			"1.8.0": ["id","side","title"],
 			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"],
-			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"]
+			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"],
+			"unreleased": ["closable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -286,7 +288,8 @@
 		"UIModal": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","size","title"],
 			"5.0.0": ["border","busy","danger","divide","form","id","load","submitLabel","variant"],
-			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"]
+			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"],
+			"unreleased": ["closable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
