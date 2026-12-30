@@ -114,6 +114,15 @@
 		wasTouched = isTouched
 	})
 
+	/** Where it was pressed, in a text that is all selected: under a finger, the browser leaves it selected. */
+	const placeCursor = (input: HTMLInputElement, { clientX, clientY }: MouseEvent) => {
+		const { length } = input.value
+		if (length === 0 || input.selectionStart !== 0 || input.selectionEnd !== length) return
+		const pressed = document.caretPositionFromPoint?.(clientX, clientY)
+		const place = pressed?.offsetNode === input ? pressed.offset : length
+		input.setSelectionRange(place, place)
+	}
+
 	// What is written goes in place of what there was: after `50,00`, a `5` would be `50,005`. A second click is to correct a
 	// digit, except in a zero.
 	onMounted(() => {
@@ -124,11 +133,14 @@
 		input.addEventListener('focus', () => {
 			if (value.value === 0 && !isLocked.value) input.select()
 		})
-		input.addEventListener('click', () => {
+		input.addEventListener('click', (event) => {
 			const hasPart = input.selectionStart !== input.selectionEnd
 			const isAll = value.value === 0 || (isEntering && !hasPart)
+			const isCorrecting = !isAll && !isEntering
 			isEntering = false
-			if (!isAll || isLocked.value) return
+			if (isLocked.value) return
+			if (isCorrecting) placeCursor(input, event)
+			if (!isAll) return
 			const written = input.value
 			input.select()
 			// Safari takes the selection away once it has told the click.

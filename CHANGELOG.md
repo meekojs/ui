@@ -13,6 +13,7 @@
 - **`UIFileInput` emite `reject`** con los archivos que deja fuera y el mensaje que enseña, para registrarlo u ofrecer otra vía ([#84](https://github.com/meekojs/ui/issues/84)).
 - **`UINumberInput` acepta `steps={false}`:** sin los botones de sumar y restar, ni su hueco, para un importe que se escribe. Las flechas del teclado siguen sumando ([#139](https://github.com/meekojs/ui/issues/139)).
 - **Un diálogo lleva el foco al campo de su pie** si en su cuerpo no hay ninguno: por ejemplo, a un `UIComposer`. En una pantalla táctil no, para no abrir el teclado sobre lo que se lee ([#129](https://github.com/meekojs/ui/issues/129)).
+- **En una pantalla táctil, el segundo toque en un `UINumberInput` deja el cursor donde se toca,** para corregir una cifra. Seguía todo seleccionado, y escribir borraba el importe ([#83](https://github.com/meekojs/ui/issues/83)).
 
 ## 5.6.0 — 2026-12-30
 
