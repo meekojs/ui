@@ -724,6 +724,23 @@ test('a code that is rejected and emptied is written again from the first box', 
 	await context.close()
 })
 
+test('a drawing keeps its size where its container has none', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/site')
+
+	const width = await page.evaluate(() => {
+		const container = document.createElement('div')
+		container.style.width = '0'
+		container.innerHTML = '<svg style="overflow: visible; width: 1px; height: 1px"></svg>'
+		document.body.append(container)
+		return container.firstElementChild.getBoundingClientRect().width
+	})
+
+	assert.equal(width, 1)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
