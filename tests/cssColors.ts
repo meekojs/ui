@@ -72,14 +72,16 @@ const channels = (space: string, [red, green, blue]: Color): Record<string, numb
 	const long = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
 	const medium = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
 	const short = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
-	const across = 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short
-	const along = 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short
-	return { c: Math.hypot(across, along), h: (Math.atan2(along, across) * 180) / Math.PI, l: 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short }
+	return {
+		a: 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short,
+		b: 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short,
+		l: 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short,
+	}
 }
 
 /** `calc()` and the like, with the channels already in their place. */
 const calculate = (text: string, names: Record<string, number>) => {
-	const known = { ...names, calc: (value: number) => value, clamp: (low: number, value: number, high: number) => Math.max(low, Math.min(value, high)), max: Math.max, min: Math.min }
+	const known = { ...names, calc: (value: number) => value, clamp: (low: number, value: number, high: number) => Math.max(low, Math.min(value, high)), hypot: Math.hypot, max: Math.max, min: Math.min }
 	return Number(new Function(...Object.keys(known), `return ${text}`)(...Object.values(known)))
 }
 
@@ -105,13 +107,13 @@ export const resolveColor = (value: string, scheme: Scheme, given: Record<string
 		return found
 	})
 	text = replaceCalls(text, 'light-dark', (inside) => parts(inside)[scheme === 'light' ? 0 : 1] ?? '')
-	const relative = /^(color|oklch)\(from /.exec(text)
+	const relative = /^(color|oklab)\(from /.exec(text)
 	if (!relative) return literal(text)
 	const [origin = '', ...rest] = words(text.slice(relative[0].length, -1))
-	const space = relative[1] === 'color' ? (rest.shift() ?? '') : 'oklch'
+	const space = relative[1] === 'color' ? (rest.shift() ?? '') : 'oklab'
 	const names = channels(space, resolveColor(origin, scheme, given))
 	const numbers = rest.map((part) => calculate(part, names)).join(' ')
-	return literal(space === 'oklch' ? `oklch(${numbers})` : `color(${space} ${numbers})`)
+	return literal(space === 'oklab' ? `oklab(${numbers})` : `color(${space} ${numbers})`)
 }
 
 /** `over`, painted on something that is not transparent. */
