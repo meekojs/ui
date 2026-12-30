@@ -8,6 +8,7 @@
 - **`UISelect`, `UICombobox`, `UICountrySelect`, `UIDateInput` y `UITimeInput` aceptan un campo que puede ser `null`,** como `v.nullable(v.string())`, sin `as FormField<string>`, y al vaciarlo guardan `null`. Si el campo empieza con un valor, dilo con `nullable`: el control no conoce el esquema. `UIInput`, `UITextarea`, `UICheckbox` y los demás también lo aceptan, y `useFieldValue` tiene la misma opción ([#127](https://github.com/meekojs/ui/issues/127)).
 - **Un control con `field` también emite `update:modelValue`.** Antes el escuchador no se ejecutaba nunca, y nada lo decía: ahora sirve para cargar algo al elegir una opción. El campo ya tiene el valor nuevo cuando se emite ([#93](https://github.com/meekojs/ui/issues/93)).
 - **`UIInputOTP` vuelve a la primera casilla al vaciarse desde fuera,** como tras un código rechazado. Seguía marcada la última, aunque se escribiera desde el principio ([#190](https://github.com/meekojs/ui/issues/190)).
+- **El reset ya no limita el ancho de los `svg`.** Uno de coordenadas, con `overflow: visible` en un contenedor sin tamaño, medía 0 y no se veía. Si contabas con ese límite en un dibujo tuyo, dale `max-width: 100%` ([#81](https://github.com/meekojs/ui/issues/81)).
 
 ## 5.6.0 — 2026-12-30
 
