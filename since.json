@@ -378,9 +378,10 @@
 			"1.15.0": ["field"],
 			"2.1.0": ["description","error"],
 			"5.0.0": ["disabled","hideLabel","id","label","row"],
-			"unreleased": ["hideDescription"]
+			"unreleased": ["cards","hideDescription"]
 		}, "members": {
-			"1.8.0": ["model"]
+			"1.8.0": ["model"],
+			"unreleased": ["snippet:option"]
 		} },
 		"UIReorderGrip": { "since": "5.0.0", "props": {
 			"5.0.0": ["count","first","name","place","reason","unavailable"]

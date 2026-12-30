@@ -147,6 +147,18 @@
 		height: 0.875rem;
 	}
 
+	/* What it has at its end goes to the other side of the card. */
+	.lab-delivery {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+
+		> :last-child {
+			margin-inline-start: auto;
+			color: var(--color-text-muted);
+		}
+	}
+
 	.lab-row {
 		display: flex;
 		flex-wrap: wrap;
