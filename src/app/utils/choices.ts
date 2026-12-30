@@ -26,5 +26,11 @@ export const splitChosen = <T extends UIOptionValue, Option extends UIOption<T>>
 /** It takes away an item that was there, or adds one that was not. */
 export const toggleItem = <T>(items: readonly T[], item: T): readonly T[] => (items.includes(item) ? items.filter((other) => other !== item) : [...items, item])
 
+/** Those from one to another, both included, whichever comes first. If the one it starts from is no longer there, only the other. */
+export const itemsBetween = <T>(items: readonly T[], from: T, to: T): readonly T[] => {
+	const [first, last] = [items.indexOf(from), items.indexOf(to)].sort((a, b) => a - b) as [number, number]
+	return first < 0 ? [to] : items.slice(first, last + 1)
+}
+
 /** It adds all of some items, or takes them away, and leaves the others as they are. */
 export const setItems = <T>(items: readonly T[], some: readonly T[], isIn: boolean): readonly T[] => [...items.filter((item) => !some.includes(item)), ...(isIn ? some : [])]

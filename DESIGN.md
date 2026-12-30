@@ -53,6 +53,12 @@ El anillo de carga lleva la marca. Alrededor de lo que está relleno de ella dej
 - Los espacios son múltiplos de `--spacing` (4 px). Los radios, `--radius-md` para un control y `--radius-lg` para una card.
 - Los números que cambian llevan `font-variant-numeric: tabular-nums`.
 
+## Lo que no cabe
+
+- Lo que se desplaza de lado se difumina por donde sigue, con `data-fade`: cortado justo entre dos columnas o dos pestañas, parecería entero.
+- En una tabla se quedan a la vista el nombre de la fila y sus acciones, mientras las demás columnas tengan sitio para leerse. No se convierte en tarjetas: se perdería comparar unas filas con otras.
+- Sólo recibe el foco si hay algo que desplazar.
+
 ## Movimiento
 
 - Los estados cambian de color en 120 ms. Al pulsar, de golpe: un toque rápido acabaría antes de verse.

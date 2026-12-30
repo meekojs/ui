@@ -848,6 +848,8 @@ test('a row of a table with something stretched is pressed whole, and what is pr
 	/** At the end of each cell that is not of controls, away from any text. */
 	const pressCells = async (row) => {
 		const cells = await row.locator(':is(th, td):not(.ui-table-side)').all()
+		// The last column would be under the one of the actions, which stays.
+		await table.evaluate((element) => (element.parentElement.scrollLeft = element.offsetWidth))
 		for (const cell of cells) {
 			const { height, width, x, y } = await cell.boundingBox()
 			await page.mouse.click(x + width - 3, y + height / 2)
@@ -868,6 +870,75 @@ test('a row of a table with something stretched is pressed whole, and what is pr
 
 	assert.deepEqual(problems, [])
 	await context.close()
+})
+
+describe('a table', () => {
+	const openTable = async (options, name) => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', ...options })
+		const { page, problems } = await open(context, '/table')
+		const region = page.getByRole('region', { exact: true, name })
+		await region.scrollIntoViewIfNeeded()
+		return { context, page, problems, region }
+	}
+
+	test('on a phone, the name of a row and its actions stay in sight, and it is still pressed whole', async () => {
+		const { context, page, problems, region } = await openTable({ viewport: { height: 800, width: 375 } }, 'Proyectos que se abren')
+		const row = region.getByRole('row').filter({ hasText: 'Tienda' })
+		await region.evaluate((element) => {
+			element.dataset.opened = '0'
+			element.addEventListener('click', ({ target }) => target.closest('[data-stretched]') && (element.dataset.opened = String(Number(element.dataset.opened) + 1)))
+		})
+
+		for (const scrolled of [0, 200, 9999]) {
+			await region.evaluate((element, left) => (element.scrollLeft = left), scrolled)
+			const box = await region.boundingBox()
+			const name = await row.getByRole('rowheader').boundingBox()
+			const edit = await row.getByRole('button', { name: 'Editar Tienda' }).boundingBox()
+			assert.ok(name.x >= box.x - 1 && name.x + name.width < edit.x, `the name goes from ${name.x} to ${name.x + name.width}`)
+			assert.ok(edit.x + edit.width <= box.x + box.width + 1, `the button ends at ${edit.x + edit.width}`)
+			// Between them, over a column that scrolls.
+			await page.mouse.click((name.x + name.width + edit.x) / 2, name.y + name.height / 2)
+		}
+		assert.equal(await region.evaluate((element) => element.dataset.opened), '3')
+		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'the page is wider than the screen')
+
+		await row.getByRole('button', { name: 'Editar Tienda' }).click()
+		assert.equal(await region.evaluate((element) => element.dataset.opened), '3', 'its own button does not open it')
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('Shift chooses or takes away all the rows from the last one that was pressed, without those that cannot be chosen', async () => {
+		const { context, page, problems } = await openTable({ viewport: { height: 900, width: 1440 } }, 'Facturas por páginas')
+		const table = page.locator('#elegir-filas').getByRole('table').first()
+		const chosen = () => table.locator('tbody tr[data-selected] th').allTextContents()
+		const boxOf = (name) => table.getByRole('row').filter({ hasText: name }).getByRole('checkbox')
+
+		await boxOf('Panel de control').click()
+		await boxOf('Aplicación 2').click({ modifiers: ['Shift'] })
+		assert.deepEqual(await chosen(), ['Tienda', 'Panel de control', 'Aplicación 10', 'Aplicación 2'])
+
+		await boxOf('Tienda').focus()
+		await page.keyboard.press('Shift+Space')
+		assert.deepEqual(await chosen(), [], 'the finished one is between them, and is not chosen')
+		assert.equal(await page.evaluate(() => String(window.getSelection())), '')
+
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('the headers of one that fits stay under the bar of the page, and only what scrolls takes the focus', async () => {
+		const { context, page, problems, region } = await openTable({ viewport: { height: 500, width: 1440 } }, 'Facturas por páginas')
+		await region.evaluate((element) => window.scrollBy({ behavior: 'instant', top: element.getBoundingClientRect().top + 100 }))
+		const header = await region.getByRole('columnheader').first().boundingBox()
+		const bar = await page.locator('.ui-navbar').boundingBox()
+		assert.ok(Math.abs(header.y - bar.y - bar.height) < 1, `the header is at ${header.y}, and the bar ends at ${bar.y + bar.height}`)
+
+		const wrong = await page.locator('.ui-table-scroll').evaluateAll((boxes) => boxes.filter((box) => box.checkVisibility() && (box.tabIndex === 0) !== (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight)).map((box) => box.ariaLabel))
+		assert.deepEqual(wrong, [])
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
 })
 
 test('the ring of what is filled with the brand is told from it, also with the focus', async () => {

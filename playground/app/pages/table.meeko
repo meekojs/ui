@@ -167,7 +167,7 @@
 <template>
 	<UISection
 		id="con-orden"
-		description="Pulsa una cabecera: de menor a mayor, al revés y como estaba. El estado va por su orden y no por su nombre, y lo que no tiene valor queda siempre al final."
+		description="Pulsa una cabecera: de menor a mayor, al revés y como estaba. El estado va por su orden y no por su nombre, y lo que no tiene valor queda siempre al final. Con ratón, el icono solo se ve en la que ordena y en la que se señala."
 		title="Con orden"
 	>
 		<UITable
@@ -300,7 +300,7 @@
 
 	<UISection
 		id="elegir-filas"
-		description="Con selectable, y las elegidas en selected. Es una tarjeta: tiene su título, sus acciones y su pie. Una fila puede no dejarse elegir, como la terminada."
+		description="Con selectable, y las elegidas en selected. Es una tarjeta: tiene su título, sus acciones y su pie. Una fila puede no dejarse elegir, como la terminada. Con Mayús, todas desde la última que se pulsó. En un teléfono, el nombre y las acciones se quedan a la vista al desplazarla de lado."
 		title="Elegir filas"
 	>
 		<UITable
@@ -499,7 +499,7 @@
 
 	<UISection
 		id="por-paginas"
-		description="Con pageSize. Ordena todas las filas y no solo las que se ven. Los demás casos, en la página de UIPagination."
+		description="Con pageSize. Ordena todas las filas y no solo las que se ven. Los demás casos, en la página de UIPagination. Si cabe a lo ancho, sus cabeceras se quedan arriba al bajar por la página."
 		title="Por páginas"
 	>
 		<UITable
