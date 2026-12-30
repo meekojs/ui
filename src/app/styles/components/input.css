@@ -10,6 +10,11 @@
 		&:has(> .ui-input-action .ui-button ~ .ui-button) {
 			--_actions: 2;
 		}
+
+		/* Only a text, such as the unit of a number. */
+		&:not(:has(> .ui-input-action .ui-button)) {
+			--_actions: 0;
+		}
 	}
 
 	.ui-input {

@@ -741,6 +741,49 @@ test('a drawing keeps its size where its container has none', async () => {
 	await context.close()
 })
 
+test('a help that is hidden still describes its control, and takes no room', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/checkbox')
+	const section = page.locator('#junto-a-otros-controles')
+	const heightOf = async (name) => (await section.locator('.ui-field', { has: page.getByRole('switch', { name }) }).boundingBox()).height
+
+	await section.getByRole('switch', { description: 'Avisa cuando llega un pedido.', name: 'Sonido' }).waitFor()
+
+	assert.equal(await heightOf('Sonido'), await heightOf('Archivados'))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a file that is left out is told to who has the field', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/file-input')
+	const section = page.locator('#varios')
+
+	await section.getByLabel('Documentos').setInputFiles([
+		{ buffer: Buffer.from('a'), mimeType: 'application/pdf', name: 'acta.pdf' },
+		{ buffer: Buffer.from('b'), mimeType: 'video/quicktime', name: 'video.mov' },
+	])
+
+	await section.getByText('Envíanos por correo: video.mov.').waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a number without its buttons leaves no room for them, and the arrows still add', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/number-input')
+	const section = page.locator('#sin-botones')
+	const table = section.getByRole('spinbutton', { name: 'Mesa' })
+
+	await table.press('ArrowUp')
+
+	assert.equal(await table.inputValue(), '13')
+	assert.equal(await section.getByRole('button').count(), 0)
+	assert.ok(await table.evaluate((input) => getComputedStyle(input).paddingInlineEnd === getComputedStyle(input).paddingInlineStart))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')

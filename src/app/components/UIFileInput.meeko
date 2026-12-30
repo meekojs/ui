@@ -33,6 +33,7 @@
 		error,
 		field,
 		first,
+		hideDescription,
 		hideLabel,
 		label,
 		max,
@@ -76,6 +77,8 @@
 	>()
 
 	const emit = defineEmits<{
+		/** What was left out for its type, for its size or for how many there are, and what the field says of it. */
+		reject: [files: readonly File[], message: string]
 		/** It is no longer in the value, taken away or changed for another: the time to stop sending it. */
 		remove: [file: File | T]
 		retry: [file: File | T]
@@ -113,11 +116,12 @@
 		// Some browsers empty it when nobody chooses anything.
 		if (chosen.length > 0) {
 			const rules = { accept, max: multiple ? max : 1, maxSize }
-			const { files, message } = addFiles(multiple ? value.value : [], chosen, rules, texts)
+			const { files, message, rejected: left } = addFiles(multiple ? value.value : [], chosen, rules, texts)
 			const before = value.value
 			if (files.length > 0) value.value = files
 			for (const file of before) if (!value.value.includes(file)) emit('remove', file)
 			rejection.value = message ? { files: value.value, message } : undefined
+			if (message) emit('reject', left, message)
 			news.value = [message, value.value.map((file) => file.name).join(', ')].filter(Boolean).join(' ')
 		}
 		sync()
@@ -153,6 +157,7 @@
 			bind:description="description"
 			bind:error="error ?? rejected.value"
 			bind:field="field"
+			bind:hideDescription="hideDescription"
 			bind:hideLabel="hideLabel"
 			bind:label="label"
 			bind:name="name"

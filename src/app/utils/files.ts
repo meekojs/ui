@@ -87,7 +87,7 @@ export const addFiles = <T extends UIFile, F extends File>(current: readonly T[]
 		files.push(file)
 	}
 	const [first] = rejected
-	if (!first) return { files, message: undefined }
+	if (!first) return { files, message: undefined, rejected }
 	const subject = plural(fileRules.rejected, rejected.length, { name: first.name })
-	return { files, message: `${subject}: ${listFormat(locale, { type: 'conjunction' }).format(reasons)}.` }
+	return { files, message: `${subject}: ${listFormat(locale, { type: 'conjunction' }).format(reasons)}.`, rejected }
 }
