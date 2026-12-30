@@ -34,4 +34,21 @@
 			--_status: #ffffff;
 		}
 	}
+
+	/* Filled in with it, in the scheme of what is around. Each color is read on the background, and the background on it. */
+	.ui-badge[data-status][data-variant='inverted'] {
+		--_background: var(--_status);
+
+		border-color: transparent;
+		color: var(--color-bg-level-0);
+		color-scheme: inherit;
+
+		> svg {
+			color: inherit;
+		}
+
+		&::before {
+			content: none;
+		}
+	}
 }

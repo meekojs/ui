@@ -72,6 +72,11 @@
 			margin-block: -2px;
 		}
 
+		/* The last of a button: the eye measures up to its text, so its side would seem wider than the other. Over a line, the line ends where it does. */
+		.ui-button:not([data-marker='line'] > *) > &:last-child {
+			margin-inline-end: -0.25rem;
+		}
+
 		/* Only an icon: a circle. */
 		&:where([aria-label]) {
 			padding-inline: 0;

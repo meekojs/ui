@@ -7,13 +7,16 @@
 	import type { UIOption, UIOptionValue } from '../types/ui'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
 
+	import { useKeepInSight } from '../composables/useKeepInSight'
 	import { useRadioGroup } from '../composables/useRadioGroup'
 	import { textOfValue } from '../utils/choices'
 	import * as UIField from './UIField.meeko'
 	// A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the
-	// browser, with its keyboard: Tab goes in and out, and the arrows choose.
+	// browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls.
 	const {
 		id,
+		block = false,
+		border = 'all',
 		class: ownClass,
 		description,
 		disabled,
@@ -24,15 +27,22 @@
 		name,
 		onlyIcons,
 		options,
+		orientation = 'horizontal',
 		required,
 	} = defineProps<
 		Omit<UIFieldProps, 'field' | 'group'> & {
+			/** As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut. */
+			block?: boolean
+			/** `bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row. */
+			border?: 'all' | 'bottom'
 			disabled?: boolean
 			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
 			field?: FormField<T>
 			/** What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip. */
 			onlyIcons?: boolean
 			options: readonly UIOption<T>[]
+			/** `vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge at the end of an option goes to its other side. */
+			orientation?: 'horizontal' | 'vertical'
 			/** It only says so: the one that checks it is the schema of the form. */
 			required?: boolean
 		}
@@ -47,11 +57,20 @@
 
 	const root = useElementRef('root')
 
+	const isColumn = computed(() => orientation === 'vertical')
+
+	const isLine = computed(() => border === 'bottom' && !isColumn.value)
+
 	const { focus, keepValue, text } = useRadioGroup(root, {
 		field: () => field,
 		model,
 		options: () => options,
 	})
+
+	useKeepInSight(
+		computed(() => root.value?.find() ?? null),
+		() => options.findIndex(({ value }) => textOfValue(value) === text.value),
+	)
 
 	defineExpose({ focus })
 </script>
@@ -74,24 +93,29 @@
 			params="control"
 		>
 			<div
-				class="ui-segmented"
-				data-border="all"
-				data-marker
 				role="radiogroup"
 				bind:id="control.id"
+				bind:class="isLine.value ? 'ui-tabs-list' : 'ui-segmented'"
 				bind:aria-describedby="control['aria-describedby']"
 				bind:aria-invalid="control['aria-invalid']"
 				bind:aria-label="control['aria-label']"
 				bind:aria-labelledby="control['aria-labelledby']"
+				bind:aria-orientation="isColumn.value ? 'vertical' : undefined"
 				bind:aria-required="required ? 'true' : undefined"
+				bind:data-block="block ? '' : undefined"
+				bind:data-border="isLine.value ? undefined : 'all'"
+				bind:data-marker="isLine.value ? 'line' : ''"
+				bind:data-orientation="orientation"
+				bind:data-slide="isColumn.value || block ? undefined : ''"
 				on:change="keepValue"
 			>
 				<label
 					each:of="options"
 					each:as="option"
 					each:key="textOfValue(option.value)"
-					class="ui-button"
+					class="ui-button ui-segment"
 					data-variant="ghost"
+					bind:data-border="isLine.value ? 'none' : undefined"
 					bind:data-tooltip="onlyIcons ? option.label : undefined"
 				>
 					<input
@@ -107,7 +131,11 @@
 						snippet="snippets.option"
 						args="option"
 					/>
-					<template else>{option.label}</template>
+					<span
+						else
+						bind:data-truncate="block && !isColumn.value ? '' : undefined"
+						>{option.label}</span
+					>
 				</label>
 			</div>
 		</snippet>

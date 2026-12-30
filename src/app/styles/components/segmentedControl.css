@@ -1,4 +1,4 @@
-/* The box of UISegmentedControl, as tall as a button, and what is pressed in it: each segment is a button that is the label of its radio. */
+/* The box of UISegmentedControl, as tall as a button, and what is pressed in it: each segment is a button that is the label of its radio. Without the box, with a line, it is a row of tabs.css. */
 @layer ui.components {
 	.ui-segmented {
 		--_radius: var(--radius-md);
@@ -8,9 +8,8 @@
 		--_around: calc(var(--_gap) + 1px);
 		--marker-radius: calc(var(--_radius) - var(--_around));
 
-		/* What does not fit goes to the next line: with a scroll, there would be options that nobody sees. */
+		/* What does not fit scrolls, as in a row of tabs. */
 		display: flex;
-		flex-wrap: wrap;
 		justify-self: start;
 		gap: var(--_gap);
 		border-radius: var(--_radius);
@@ -22,9 +21,7 @@
 			--size-control: calc(var(--_height) - 2 * var(--_around));
 			--_radius: var(--marker-radius);
 
-			position: relative;
 			flex-grow: 1;
-			cursor: pointer;
 
 			/* An icon alone is a square, as in a button. */
 			&[data-tooltip] {
@@ -32,22 +29,70 @@
 			}
 
 			&:has(> :focus-visible) {
-				outline: 2px solid var(--color-text);
 				outline-offset: 0;
 			}
+		}
 
-			&:has(> :disabled) {
-				opacity: var(--opacity-disabled);
-				cursor: not-allowed;
+		/* One over another: each one is as tall as a control, and a long text takes more lines. */
+		&[data-orientation='vertical'] {
+			flex-direction: column;
+			justify-self: stretch;
+
+			> .ui-button {
+				--size-control: var(--_height);
+
+				justify-content: start;
+				padding-block: 0.25rem;
+				height: auto;
+				min-height: var(--size-control);
+				line-height: 1.4;
+				text-align: start;
+				white-space: normal;
+
+				> .ui-badge:last-child {
+					margin-inline-start: auto;
+				}
 			}
+		}
+	}
 
-			/* Over all of it and up to the line, so it is as tall to press as any control. What is seen is the segment. */
-			> input {
-				position: absolute;
-				appearance: none;
-				opacity: 0;
-				cursor: inherit;
-				inset: calc(-1 * var(--_around)) 0;
+	/* In the box and over the line. */
+	.ui-segment {
+		position: relative;
+		cursor: pointer;
+
+		&:has(> :focus-visible) {
+			outline: 2px solid var(--color-text);
+			outline-offset: -2px;
+		}
+
+		&:has(> :disabled) {
+			opacity: var(--opacity-disabled);
+			cursor: not-allowed;
+		}
+
+		/* Over all of it and up to the line of the box, so it is as tall to press as any control. What is seen is the segment. */
+		> input {
+			position: absolute;
+			appearance: none;
+			opacity: 0;
+			cursor: inherit;
+			inset: calc(-1 * var(--_gap, 0px)) 0;
+		}
+	}
+
+	[role='radiogroup'][data-block] {
+		justify-self: stretch;
+
+		> .ui-segment {
+			flex: 1 1 0;
+			min-width: 0;
+			/* What a snippet shows does not go over the next one. */
+			overflow-x: clip;
+
+			/* It cuts what is over and under its line too. */
+			> [data-truncate] {
+				line-height: 1.4;
 			}
 		}
 	}

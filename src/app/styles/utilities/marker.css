@@ -20,7 +20,7 @@
 		}
 
 		@supports not (anchor-scope: --marker) {
-			> :is([aria-current='page'], [aria-current='true'], [aria-selected='true']) {
+			> :is([aria-current='page'], [aria-current='true'], [aria-selected='true'], label:has(> :checked)) {
 				position: relative;
 
 				&::after {

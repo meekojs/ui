@@ -21,13 +21,6 @@
 			gap: 0;
 			margin-inline: calc(-1 * var(--_marker-inset));
 			background: linear-gradient(var(--color-border) 0 0) center bottom / calc(100% - 2 * var(--_marker-inset)) 1px no-repeat;
-			overflow-x: auto;
-			overscroll-behavior-x: contain;
-			scrollbar-width: none;
-
-			@media (prefers-reduced-motion: no-preference) {
-				scroll-behavior: smooth;
-			}
 
 			> .ui-button {
 				/* With its border, which is there even if it is not seen. */
@@ -36,12 +29,6 @@
 				/* Inside it: outside, the row would cut it. */
 				&:focus-visible {
 					outline-offset: -2px;
-				}
-
-				/* From the first paint, where the browser knows it. */
-				&:is([aria-current], [aria-selected='true']) {
-					scroll-initial-target: nearest;
-					scroll-snap-align: center;
 				}
 			}
 		}

@@ -17,7 +17,7 @@
 }
 
 @layer ui.utilities {
-	:is([data-fade], .ui-tabs-list[data-marker='line']) {
+	:is([data-fade], [data-slide]) {
 		--_mask: linear-gradient(to right, transparent, #000 var(--_fade-start), #000 calc(100% - var(--_fade-end)), transparent);
 
 		@supports (animation-timeline: scroll(self inline)) {

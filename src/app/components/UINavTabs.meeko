@@ -44,6 +44,7 @@
 		bind:class="['ui-tabs-list', ownClass]"
 		bind:aria-label="label"
 		bind:data-marker="border === 'bottom' ? 'line' : ''"
+		bind:data-slide="border === 'bottom' ? '' : undefined"
 	>
 		<UINavLink
 			each:of="items"
