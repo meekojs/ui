@@ -208,7 +208,11 @@
 					params="option"
 				>
 					{option.label}
-					<UIBadge if="counts[option.value]">{counts[option.value]}</UIBadge>
+					<UIBadge
+						if="counts[option.value]"
+						end
+						>{counts[option.value]}</UIBadge
+					>
 				</snippet>
 			</UISegmentedControl>
 			<UISegmentedControl
@@ -238,6 +242,7 @@
 			>
 				{option.label}
 				<UIBadge
+					end
 					variant="inverted"
 					bind:status="roomCounts[option.value].status"
 				>
@@ -303,7 +308,7 @@
 					params="option"
 				>
 					{option.label}
-					<UIBadge>{dishes[option.value]}</UIBadge>
+					<UIBadge end>{dishes[option.value]}</UIBadge>
 				</snippet>
 			</UISegmentedControl>
 		</div>
@@ -311,7 +316,7 @@
 
 	<UISection
 		id="a-todo-el-ancho"
-		description="Con block, todas miden lo mismo: las partes de una pantalla en el móvil. Lo que no cabe se corta."
+		description="Con block, todas miden lo mismo: las partes de una pantalla en el móvil. Lo que no cabe se corta; si pintas tú la opción, pon su texto en un span y la cifra se sigue viendo."
 		title="A todo el ancho"
 	>
 		<UISegmentedControl
@@ -321,12 +326,20 @@
 			bind:options="orders"
 		/>
 		<UISegmentedControl
-			label="Pedidos, con línea"
+			label="Pedidos, con línea y su cifra"
 			block
 			border="bottom"
 			modelValue="new"
 			bind:options="orders"
-		/>
+		>
+			<snippet
+				name="option"
+				params="option"
+			>
+				<span>{option.label}</span>
+				<UIBadge if="option.value === 'cooking'">17</UIBadge>
+			</snippet>
+		</UISegmentedControl>
 	</UISection>
 
 	<UISection

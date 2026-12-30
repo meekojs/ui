@@ -49,7 +49,7 @@
 				text-align: start;
 				white-space: normal;
 
-				> .ui-badge:last-child {
+				> .ui-badge[data-end] {
 					margin-inline-start: auto;
 				}
 			}
@@ -86,13 +86,21 @@
 
 		> .ui-segment {
 			flex: 1 1 0;
+			/* What a snippet shows does not go over the next one, and it is read from its start. */
+			justify-content: safe center;
 			min-width: 0;
-			/* What a snippet shows does not go over the next one. */
 			overflow-x: clip;
 
-			/* It cuts what is over and under its line too. */
-			> [data-truncate] {
+			/* Its text, cut so that what is beside it is still seen. */
+			> span:not([class]) {
+				overflow: hidden;
+				/* It cuts what is over and under its line too. */
 				line-height: 1.4;
+				text-overflow: ellipsis;
+			}
+
+			> :is(svg, .ui-badge) {
+				flex-shrink: 0;
 			}
 		}
 	}

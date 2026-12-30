@@ -73,7 +73,7 @@
 		}
 
 		/* The last of a button: the eye measures up to its text, so its side would seem wider than the other. Over a line, the line ends where it does. */
-		.ui-button:not([data-marker='line'] > *) > &:last-child {
+		.ui-button:not([data-marker='line'] > *) > &[data-end] {
 			margin-inline-end: -0.25rem;
 		}
 

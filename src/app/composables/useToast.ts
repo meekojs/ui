@@ -55,6 +55,17 @@ const move = (next: readonly string[]) => {
 // Not a plain symbol: a reload of this file while developing would leave the notices without theirs.
 const placeKey = Symbol.for('ui-toast-place') as ContextKey<() => UIByWidth<UIToastPlace>>
 
+const defaultPlace: UIByWidth<UIToastPlace> = { narrow: 'bottom-right', wide: 'bottom-right' }
+
+/** A dialog that is not in UIApp also has its notices. */
+const injectToastPlace = () => {
+	try {
+		return inject(placeKey)
+	} catch {
+		return () => defaultPlace
+	}
+}
+
 /** For UIApp: where they come out, also in the dialogs. */
 export const provideToastPlace = (place: () => UIByWidth<UIToastPlace> | UIToastPlace) =>
 	provide(placeKey, () => {
@@ -69,7 +80,7 @@ export const provideToastPlace = (place: () => UIByWidth<UIToastPlace> | UIToast
 export const useToastHost = () => {
 	const id = useId()
 
-	const place = computed(inject(placeKey))
+	const place = computed(injectToastPlace())
 
 	onMounted(() => {
 		move([...hosts.value, id])

@@ -3,7 +3,7 @@
 	.ui-drawer {
 		--_duration: 200ms;
 
-		anchor-scope: --drawer-footer;
+		anchor-scope: --drawer-header, --drawer-footer;
 		max-width: calc(100% - 3rem);
 		height: 100dvh;
 		max-height: none;
@@ -45,6 +45,10 @@
 		padding-block: var(--inset-top) var(--inset-bottom);
 		width: 24rem;
 		max-width: 100%;
+
+		> .ui-card-header {
+			anchor-name: --drawer-header;
+		}
 
 		> .ui-card-footer {
 			anchor-name: --drawer-footer;

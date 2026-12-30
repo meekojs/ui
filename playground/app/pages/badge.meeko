@@ -236,15 +236,17 @@
 			<UIButton>
 				<UIIcon name="lucide:list-filter" />
 				Filtros
-				<UIBadge variant="inverted">2</UIBadge>
+				<UIBadge
+					end
+					variant="inverted">2</UIBadge>
 			</UIButton>
 			<UIButton variant="inverted">
 				Avisos
-				<UIBadge>3</UIBadge>
+				<UIBadge end>3</UIBadge>
 			</UIButton>
 			<UIButton variant="ghost">
 				Comentarios
-				<UIBadge>12</UIBadge>
+				<UIBadge end>12</UIBadge>
 			</UIButton>
 			<UIButton size="sm">Pequeño</UIButton>
 			<UIBadge status="warning">En revisión</UIBadge>

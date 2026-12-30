@@ -58,9 +58,10 @@
 			}
 		}
 
-		/* Over the footer of the drawer that it is in, whose buttons it would cover. */
+		/* Between the header and the footer of the drawer that it is in, whose buttons it would cover. */
 		@supports (bottom: anchor(--drawer-footer top)) {
 			.ui-drawer > * > & {
+				--_top: max(0.5rem, var(--inset-top), anchor(--drawer-header bottom, 0px));
 				--_bottom: max(1rem, var(--inset-bottom), anchor(--drawer-footer top, 0px) + 0.5rem);
 			}
 		}

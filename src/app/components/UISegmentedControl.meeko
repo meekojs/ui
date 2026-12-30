@@ -31,7 +31,7 @@
 		required,
 	} = defineProps<
 		Omit<UIFieldProps, 'field' | 'group'> & {
-			/** As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut. */
+			/** As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut: with the `option` snippet, its text goes in a `<span>` for that. */
 			block?: boolean
 			/** `bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row. */
 			border?: 'all' | 'bottom'
@@ -41,7 +41,7 @@
 			/** What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip. */
 			onlyIcons?: boolean
 			options: readonly UIOption<T>[]
-			/** `vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge at the end of an option goes to its other side. */
+			/** `vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option. */
 			orientation?: 'horizontal' | 'vertical'
 			/** It only says so: the one that checks it is the schema of the form. */
 			required?: boolean
@@ -58,6 +58,9 @@
 	const root = useElementRef('root')
 
 	const isColumn = computed(() => orientation === 'vertical')
+
+	/** A column already is. */
+	const isBlock = computed(() => block && !isColumn.value)
 
 	const isLine = computed(() => border === 'bottom' && !isColumn.value)
 
@@ -102,11 +105,11 @@
 				bind:aria-labelledby="control['aria-labelledby']"
 				bind:aria-orientation="isColumn.value ? 'vertical' : undefined"
 				bind:aria-required="required ? 'true' : undefined"
-				bind:data-block="block ? '' : undefined"
+				bind:data-block="isBlock.value ? '' : undefined"
 				bind:data-border="isLine.value ? undefined : 'all'"
 				bind:data-marker="isLine.value ? 'line' : ''"
 				bind:data-orientation="orientation"
-				bind:data-slide="isColumn.value || block ? undefined : ''"
+				bind:data-slide="isColumn.value || isBlock.value ? undefined : ''"
 				on:change="keepValue"
 			>
 				<label
@@ -131,11 +134,8 @@
 						snippet="snippets.option"
 						args="option"
 					/>
-					<span
-						else
-						bind:data-truncate="block && !isColumn.value ? '' : undefined"
-						>{option.label}</span
-					>
+					<span else-if="isBlock.value">{option.label}</span>
+					<template else>{option.label}</template>
 				</label>
 			</div>
 		</snippet>
