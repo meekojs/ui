@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## 5.4.1 — 2026-12-29
+
+- **`UISurface` ya no vuelve rosado un color muy suave,** como un crema o un marrón casi negro. El navegador da por perdido el tono de un color que es casi un gris, y las cuentas salían de otro. Lo mismo con una marca (`--color-primary`) así de suave ([#156](https://github.com/meekojs/ui/issues/156)).
+
 ## 5.4.0 — 2026-12-29
 
 - **`UISurface`:** una parte de la página, o toda, con su color de fondo, como el de un producto o una colección. Con un solo `color` tiene un tono claro en el tema claro y uno oscuro en el oscuro, y los textos, las cards y los avisos de dentro se ajustan para leerse. Así el cambio de tema se ve también ahí ([#144](https://github.com/meekojs/ui/issues/144)).
