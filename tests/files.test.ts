@@ -55,18 +55,18 @@ test('adds what fits and says what does not', () => {
 	const big = file('big.pdf', { size: 11_000_000 })
 	const video = file('video.mov', { type: 'video/quicktime' })
 	const rules = { accept: '.pdf', max: 2, maxSize: 10_000_000 }
-	const cases: [current: File[], chosen: File[], names: string[], message: string | undefined][] = [
+	const cases: [current: File[], chosen: File[], names: string[], message: string | undefined, rejected?: string[]][] = [
 		[[], [a, b], ['a.pdf', 'b.pdf'], undefined],
 		[[a], [file('a.pdf')], ['a.pdf'], undefined],
-		[[a], [big], ['a.pdf'], '«big.pdf» no se ha añadido: el máximo es 10 MB.'],
-		[[a], [video, b], ['a.pdf', 'b.pdf'], '«video.mov» no se ha añadido: ese tipo de archivo no se admite.'],
-		[[a, b], [file('c.pdf')], ['a.pdf', 'b.pdf'], '«c.pdf» no se ha añadido: solo caben 2.'],
-		[[], [big, video], [], '2 archivos no se han añadido: el máximo es 10 MB y ese tipo de archivo no se admite.'],
+		[[a], [big], ['a.pdf'], '«big.pdf» no se ha añadido: el máximo es 10 MB.', ['big.pdf']],
+		[[a], [video, b], ['a.pdf', 'b.pdf'], '«video.mov» no se ha añadido: ese tipo de archivo no se admite.', ['video.mov']],
+		[[a, b], [file('c.pdf')], ['a.pdf', 'b.pdf'], '«c.pdf» no se ha añadido: solo caben 2.', ['c.pdf']],
+		[[], [big, video], [], '2 archivos no se han añadido: el máximo es 10 MB y ese tipo de archivo no se admite.', ['big.pdf', 'video.mov']],
 	]
 
-	for (const [current, chosen, names, message] of cases) {
+	for (const [current, chosen, names, message, rejected = []] of cases) {
 		const result = addFiles(current, chosen, rules, createTexts())
-		assert.deepEqual({ message: result.message, names: result.files.map(({ name }) => name) }, { message, names })
+		assert.deepEqual({ message: result.message, names: result.files.map(({ name }) => name), rejected: result.rejected.map(({ name }) => name) }, { message, names, rejected })
 	}
 })
 

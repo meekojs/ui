@@ -28,6 +28,7 @@
 		min,
 		name,
 		step = 1,
+		steps = true,
 		unit,
 		...rest
 	} = defineProps<
@@ -41,6 +42,8 @@
 			min?: number
 			/** How much each press adds. What is written does not have to follow it. */
 			step?: number
+			/** `false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it. */
+			steps?: boolean
 			/** What it counts, such as `€` or `kg`. */
 			unit?: string
 		} & Omit<UIInputProps, 'clearable' | 'clearLabel' | 'counter' | 'field' | 'formField' | 'inputmode' | 'max' | 'min' | 'modelValue' | 'step' | 'style' | 'type'>
@@ -71,10 +74,12 @@
 
 	const isLocked = computed(() => Boolean(rest.disabled || rest.readonly))
 
-	const add = (steps: number) => {
+	const hasButtons = computed(() => steps && !isLocked.value)
+
+	const add = (times: number) => {
 		if (isLocked.value) return
 		finish()
-		value.value = stepNumber(value.value, steps, { max, min, step })
+		value.value = stepNumber(value.value, times, { max, min, step })
 	}
 
 	const keydown = useKeydown([
@@ -109,6 +114,15 @@
 		wasTouched = isTouched
 	})
 
+	/** Where it was pressed, in a text that is all selected: under a finger, the browser leaves it selected. */
+	const placeCursor = (input: HTMLInputElement, { clientX, clientY }: MouseEvent) => {
+		const { length } = input.value
+		if (length === 0 || input.selectionStart !== 0 || input.selectionEnd !== length) return
+		const pressed = document.caretPositionFromPoint?.(clientX, clientY)
+		const place = pressed?.offsetNode === input ? pressed.offset : length
+		input.setSelectionRange(place, place)
+	}
+
 	// What is written goes in place of what there was: after `50,00`, a `5` would be `50,005`. A second click is to correct a
 	// digit, except in a zero.
 	onMounted(() => {
@@ -119,11 +133,14 @@
 		input.addEventListener('focus', () => {
 			if (value.value === 0 && !isLocked.value) input.select()
 		})
-		input.addEventListener('click', () => {
+		input.addEventListener('click', (event) => {
 			const hasPart = input.selectionStart !== input.selectionEnd
 			const isAll = value.value === 0 || (isEntering && !hasPart)
+			const isCorrecting = !isAll && !isEntering
 			isEntering = false
-			if (!isAll || isLocked.value) return
+			if (isLocked.value) return
+			if (isCorrecting) placeCursor(input, event)
+			if (!isAll) return
 			const written = input.value
 			input.select()
 			// Safari takes the selection away once it has told the click.
@@ -156,7 +173,10 @@
 		on:keydown="keydown"
 		on:leave="finish"
 	>
-		<snippet name="action">
+		<snippet
+			if="unit || hasButtons.value"
+			name="action"
+		>
 			<span
 				if="unit"
 				aria-hidden="true"
@@ -166,7 +186,7 @@
 			</span>
 			<!-- The keyboard has the arrows, so they are not a stop of Tab. -->
 			<span
-				if="!isLocked.value"
+				if="hasButtons.value"
 				class="ui-number-steps"
 				on:pointerdown="press"
 			>

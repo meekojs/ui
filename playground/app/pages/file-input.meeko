@@ -112,6 +112,9 @@
 		}),
 		submit: () => wait(1500),
 	})
+
+	/** What did not go in, for the note under the field. */
+	const leftOut = signal('')
 </script>
 
 <template>
@@ -132,7 +135,7 @@
 
 	<UISection
 		id="varios"
-		description="Lo que se elige se suma a lo que había. Lo que no cabe o no se admite se queda fuera, y dice por qué."
+		description="Lo que se elige se suma a lo que había. Lo que no cabe o no se admite se queda fuera, y dice por qué. Con reject te enteras tú también: aquí, para ofrecer otra vía."
 		title="Varios"
 	>
 		<div class="lab-form">
@@ -143,7 +146,9 @@
 				multiple
 				bind:max="3"
 				bind:maxSize="2 * MEGABYTE"
+				on:reject="(files) => (leftOut.value = files.map(({ name }) => name).join(', '))"
 			/>
+			<p if="leftOut.value">Envíanos por correo: {leftOut.value}.</p>
 		</div>
 	</UISection>
 

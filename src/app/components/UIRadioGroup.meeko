@@ -15,6 +15,7 @@
 	// the arrows choose.
 	const {
 		id,
+		cards,
 		class: ownClass,
 		description,
 		disabled,
@@ -29,6 +30,8 @@
 		row,
 	} = defineProps<
 		Omit<UIFieldProps, 'field' | 'group'> & {
+			/** Each one in its own card, in as many columns as fit, and all of it can be pressed: for a few that need a description, an icon or a price. */
+			cards?: boolean
 			disabled?: boolean
 			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
 			field?: FormField<UIChosen<T>>
@@ -41,6 +44,11 @@
 	>()
 
 	const model = defineModel<UIChosen<T>>({ default: '' as UIChosen<T> })
+
+	const snippets = defineSnippets<{
+		/** What an option shows in place of its label and its description, that a screen reader still says. It has no links or buttons: all of it chooses. */
+		option?: [option: UIDescribedOption<T>]
+	}>()
 
 	const root = useElementRef('root')
 
@@ -74,7 +82,7 @@
 			<div
 				role="radiogroup"
 				bind:id="control.id"
-				bind:class="['ui-choice-group', row && 'ui-choice-group-row']"
+				bind:class="['ui-choice-group', cards ? 'ui-choice-group-cards' : row && 'ui-choice-group-row']"
 				bind:aria-describedby="control['aria-describedby']"
 				bind:aria-invalid="control['aria-invalid']"
 				bind:aria-label="control['aria-label']"
@@ -89,6 +97,8 @@
 					each:key="textOfValue(option.value)"
 					bind:id="`${control.id}-${index}`"
 					bind:description="option.description"
+					bind:hideDescription="Boolean(snippets.option)"
+					bind:hideLabel="Boolean(snippets.option)"
 					bind:label="option.label"
 				>
 					<snippet
@@ -101,6 +111,7 @@
 								model="text"
 								bind:id="item.id"
 								bind:aria-describedby="item['aria-describedby']"
+								bind:aria-label="item['aria-label']"
 								bind:disabled="disabled || option.disabled"
 								bind:name="control.name ?? control.id"
 								bind:value="textOfValue(option.value)"
@@ -114,6 +125,16 @@
 								name="lucide:circle"
 							/>
 						</span>
+						<label
+							if="snippets.option"
+							class="ui-choice-content"
+							bind:for="item.id"
+						>
+							<render
+								snippet="snippets.option"
+								args="option"
+							/>
+						</label>
 					</snippet>
 				</UIField>
 			</div>

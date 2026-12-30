@@ -31,6 +31,14 @@
 		{ description: 'Habla con nosotros para contratarlo.', disabled: true, label: 'Empresa', value: 'company' },
 	] as const
 
+	const deliveries = [
+		{ description: 'De 3 a 5 días. Gratis.', icon: 'lucide:truck', label: 'A domicilio', price: 'Gratis', value: 'home' },
+		{ description: 'Mañana antes de las 14:00. 6,90 €.', icon: 'lucide:zap', label: 'Urgente', price: '6,90 €', value: 'fast' },
+		{ description: 'En un par de horas. Gratis.', icon: 'lucide:store', label: 'En la tienda', price: 'Gratis', value: 'shop' },
+	] as const
+
+	const iconOf = (value: string) => deliveries.find((delivery) => delivery.value === value)
+
 	const longOptions = [
 		{ label: 'Avisarme solo cuando alguien me mencione o me asigne algo', value: 'mentions' },
 		{
@@ -131,6 +139,42 @@
 				bind:options="longOptions"
 			/>
 		</div>
+	</UISection>
+
+	<UISection
+		id="en-tarjetas"
+		description="Para una elección que pesa: un plan, un envío. Se pulsa toda la tarjeta, y caben las columnas que quepan. Con el snippet option pintas tú lo de dentro."
+		title="En tarjetas"
+	>
+		<UIRadioGroup
+			cards
+			label="Plan"
+			modelValue="team"
+			bind:options="plans"
+		/>
+		<UIRadioGroup
+			cards
+			label="Envío"
+			modelValue="home"
+			bind:options="deliveries"
+		>
+			<snippet
+				name="option"
+				params="option"
+			>
+				<span class="lab-delivery">
+					<UIIcon bind:name="iconOf(option.value)?.icon ?? 'lucide:truck'" />
+					<strong>{option.label}</strong>
+					<span>{iconOf(option.value)?.price}</span>
+				</span>
+			</snippet>
+		</UIRadioGroup>
+		<UIRadioGroup
+			cards
+			label="Con error"
+			error="Elige un plan."
+			bind:options="plans"
+		/>
 	</UISection>
 
 	<UISection

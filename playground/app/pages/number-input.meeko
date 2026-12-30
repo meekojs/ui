@@ -101,6 +101,29 @@
 	</UISection>
 
 	<UISection
+		id="sin-botones"
+		description="Un importe se escribe: nadie llega a 1250,50 de uno en uno. Con steps en false no hay botones ni su hueco, y las flechas del teclado siguen sumando."
+		title="Sin botones"
+	>
+		<div class="lab-grid">
+			<UINumberInput
+				label="Efectivo contado"
+				unit="€"
+				bind:decimals="2"
+				bind:min="0"
+				bind:modelValue="1250.5"
+				bind:steps="false"
+			/>
+			<UINumberInput
+				label="Mesa"
+				bind:decimals="0"
+				bind:modelValue="12"
+				bind:steps="false"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
 		id="estados"
 		description="Fuera de los límites no cambia lo que escribiste: lo dice."
 		title="Estados"
