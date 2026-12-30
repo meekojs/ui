@@ -187,7 +187,9 @@ describe('what opens', () => {
 		await page.keyboard.press('Escape')
 		await noDialogs(page)
 
-		assert.ok(await opener.evaluate((button) => button === document.activeElement), 'the focus goes back to its button')
+		// The browser says that it closed a little later than it closes it, and only then does the focus go back to its button.
+		const button = await opener.elementHandle()
+		await page.waitForFunction((element) => element === document.activeElement, button, { timeout: 5000 })
 		assert.deepEqual(problems, [])
 	})
 
@@ -223,6 +225,49 @@ describe('what opens', () => {
 
 		assert.ok(await page.locator('[role="log"]:not(dialog *)').getByText('Enlace copiado').isVisible())
 		assert.deepEqual(problems, [])
+	})
+
+	test('a notice of a drawer comes out over its footer', async () => {
+		const { page, problems } = await open(context, '/use-toast')
+
+		await page.getByRole('button', { exact: true, name: 'Ajustes' }).click()
+		const drawer = page.getByRole('dialog', { name: 'Ajustes' })
+		await drawer.getByRole('button', { name: 'Guardar' }).click()
+		const notice = drawer.getByRole('log').getByText('Ajustes guardados')
+		await notice.waitFor()
+		// It makes its room little by little.
+		await page.waitForTimeout(400)
+		const [end, start] = await Promise.all([drawer.locator('.ui-toasts').boundingBox(), drawer.locator('.ui-card-footer').boundingBox()])
+
+		assert.ok(end.y + end.height <= start.y, `it ends at ${end.y + end.height}, and the footer starts at ${start.y}`)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('the notices come out where the app says', async () => {
+		const { page, problems } = await open(context, '/use-toast')
+
+		for (const [name, isAt] of [
+			['Arriba a la izquierda', ({ x, y }) => x < 100 && y < 200],
+			['Arriba', ({ width, x, y }) => Math.abs(x + width / 2 - 720) < 10 && y < 200],
+			['Abajo a la derecha', ({ width, x, y }) => x + width > 1400 && y > 700],
+		]) {
+			await page.locator('#donde-salen').getByRole('combobox').click()
+			await page.getByRole('option', { exact: true, name }).click()
+			await page.getByRole('button', { exact: true, name: 'Cobrar' }).click()
+			const notice = page.locator('.ui-toasts')
+			await notice.waitFor()
+			await page.waitForTimeout(400)
+			const box = await notice.boundingBox()
+			const bar = await page.locator('.ui-navbar').boundingBox()
+
+			assert.ok(isAt(box), `${name}: ${JSON.stringify(box)}`)
+			assert.ok(box.y >= bar.y + bar.height, 'it does not cover the bar of the page')
+			await notice.getByRole('button', { name: 'Cerrar' }).click()
+			await notice.waitFor({ state: 'detached' })
+		}
+		assert.deepEqual(problems, [])
+		await page.close()
 	})
 
 	test('a dialog that only the code opens is not in the page until then, and keeps what was written in it', async () => {
@@ -763,6 +808,61 @@ test('tabs over a line start where their content does, stay in one row and keep 
 	await context.close()
 })
 
+test('the options of a segmented control that do not fit stay in one row, with the chosen one in sight', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })
+	const { page, problems } = await open(context, '/segmented-control')
+	const measure = (group) =>
+		group.evaluate((row) => {
+			const options = [...row.children]
+			const [place, seen] = [row.querySelector(':scope > :has(> :checked)'), row].map((element) => element.getBoundingClientRect())
+			return {
+				isInSight: place.left >= seen.left - 1 && place.right <= seen.right + 1,
+				isScrolled: row.scrollWidth > row.clientWidth,
+				rows: new Set(options.map((option) => Math.round(option.getBoundingClientRect().top))).size,
+			}
+		})
+
+	for (const [name, last] of [
+		['Estado', 'Archivadas'],
+		['Categoría', 'Té y mate'],
+	]) {
+		const group = page.getByRole('radiogroup', { exact: true, name })
+		await group.scrollIntoViewIfNeeded()
+		assert.deepEqual(await measure(group), { isInSight: true, isScrolled: true, rows: 1 }, name)
+
+		await group.getByRole('radio', { checked: true }).focus()
+		await page.keyboard.press('ArrowLeft')
+		await page.keyboard.press('ArrowLeft')
+		await page.keyboard.press('ArrowLeft')
+		assert.deepEqual(await measure(group), { isInSight: true, isScrolled: true, rows: 1 }, `${name}, with the keyboard`)
+		assert.ok(await group.getByRole('radio', { name: last }).isChecked(), `the arrows go around to ${last}`)
+	}
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a segmented control fills its width in a column, with the counts at the end, and with block, in equal parts', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })
+	const { page, problems } = await open(context, '/segmented-control')
+	const edges = (group, inside = '') =>
+		group.evaluate((row, selector) => {
+			const box = row.getBoundingClientRect()
+			return [...row.children].map((option) => {
+				const place = (selector ? option.querySelector(selector) : option).getBoundingClientRect()
+				return { toEnd: Math.round(box.right - place.right), width: Math.round(place.width) }
+			})
+		}, inside)
+
+	const column = page.getByRole('radiogroup', { exact: true, name: 'Carta' })
+	assert.equal(new Set((await edges(column)).map(({ width }) => width)).size, 1, 'the options are as wide as the widest')
+	assert.equal(new Set((await edges(column, '.ui-badge')).map(({ toEnd }) => toEnd)).size, 1, 'the counts end in the same place')
+
+	const parts = await edges(page.getByRole('radiogroup', { exact: true, name: 'Pedidos' }))
+	assert.ok(Math.max(...parts.map(({ width }) => width)) - Math.min(...parts.map(({ width }) => width)) <= 1, JSON.stringify(parts))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('the tabs that are pages are as dim as the others when they are not the chosen one', async () => {
 	const context = await browser.newContext()
 	const { page, problems } = await open(context, '/nav-tabs')
@@ -937,6 +1037,21 @@ describe('a table', () => {
 		assert.equal(await region.evaluate((element) => element.dataset.opened), '3', 'its own button does not open it')
 		assert.deepEqual(problems, [])
 		await context.close()
+	})
+
+	test('a column can be narrower on a phone, and what is at the end of the rows can have its title', async () => {
+		for (const [width, expected] of [
+			[375, '160px'],
+			[1440, '320px'],
+		]) {
+			const { context, problems, region } = await openTable({ viewport: { height: 800, width } }, 'Permisos')
+			const header = region.getByRole('columnheader', { name: 'Permiso' })
+
+			assert.equal(await header.evaluate((cell) => getComputedStyle(cell).minWidth), expected)
+			assert.ok(await region.getByRole('columnheader', { name: 'Activo' }).isVisible())
+			assert.deepEqual(problems, [])
+			await context.close()
+		}
 	})
 
 	test('Shift chooses or takes away all the rows from the last one that was pressed, without those that cannot be chosen', async () => {
@@ -1221,13 +1336,15 @@ test('a page with fill is as tall as what its bar leaves, with a sidebar and on 
 		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
 		const { page } = await open(context, '/demo/dashboard/whatsapp')
 
-		const { bottom, overflow } = await page.locator('.ui-page[data-fill]').evaluate((element) => ({
+		const { bottom, gutter, overflow } = await page.locator('.ui-page[data-fill]').evaluate((element) => ({
 			bottom: element.getBoundingClientRect().bottom,
+			gutter: getComputedStyle(document.documentElement).scrollbarGutter ?? 'auto',
 			overflow: document.documentElement.scrollHeight - document.documentElement.clientHeight,
 		}))
 
 		assert.equal(Math.round(bottom), viewport.height)
 		assert.equal(overflow, 0)
+		assert.equal(gutter, 'auto', 'there is no room for a scrollbar that never comes')
 		await context.close()
 	}
 })
@@ -1418,6 +1535,26 @@ describe('on a phone that is touched', () => {
 
 		await openDialog(page, 'key')
 		assert.ok(await page.evaluate(() => document.activeElement.matches('#key input')), 'the field of the form has the focus')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('the line of the focus of what closes a dialog is inside of its card', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await openDialog(page, 'payment')
+		await page.keyboard.press('Shift+Tab')
+		await page.keyboard.press('Tab')
+
+		const out = await page.locator('#payment .ui-card-close').evaluate((button) => {
+			const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(button)
+			const card = button.closest('.ui-card').getBoundingClientRect()
+			const { right, top } = button.getBoundingClientRect()
+			const line = parseFloat(outlineOffset) + parseFloat(outlineWidth)
+			return { isShown: outlineStyle !== 'none', right: right + line - card.right, top: card.top - (top - line) }
+		})
+
+		assert.ok(out.isShown)
+		assert.ok(out.right <= 0 && out.top <= 0, JSON.stringify(out))
 		assert.deepEqual(problems, [])
 		await page.close()
 	})
