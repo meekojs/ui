@@ -46,6 +46,11 @@ const freePort = () =>
 		})
 	})
 
+const launch = () => {
+	const executablePath = process.env.MEEKO_CHROME_PATH
+	return engine === 'chromium' ? chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' }) : { firefox, webkit }[engine].launch()
+}
+
 before(async () => {
 	const port = await freePort()
 	origin = `http://localhost:${port}`
@@ -54,8 +59,7 @@ before(async () => {
 		server.stdout.once('data', ready)
 		server.once('exit', () => fail(new Error('The playground did not start: build it first')))
 	})
-	const executablePath = process.env.MEEKO_CHROME_PATH
-	browser = engine === 'chromium' ? await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' }) : await { firefox, webkit }[engine].launch()
+	browser = await launch()
 })
 
 after(async () => {
@@ -86,7 +90,9 @@ const noDialogs = (page) => page.waitForFunction(() => !document.querySelector('
 
 for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
 	test(`every page loads on a ${device} without an error, without going out of the screen, with its classes and no loose code`, { timeout: 180_000 }, async () => {
-		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		// Its own browser: Firefox stops for seconds to clean up after so many pages, and the next tests would wait for it.
+		await using ownBrowser = await launch()
+		const context = await ownBrowser.newContext({ reducedMotion: 'reduce', viewport })
 		const found = []
 		const queue = [...routes]
 		await Promise.all(
@@ -111,7 +117,6 @@ for (const [device, viewport] of Object.entries({ desktop: { height: 900, width:
 				}
 			}),
 		)
-		await context.close()
 
 		assert.ok(routes.length > 100)
 		// The example of an image that does not load.
