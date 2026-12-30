@@ -536,12 +536,13 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	},
 	UIStat: {
 		page: 'stat',
-		sections: ['en-un-panel', 'con-su-evolucion', 'con-menos-y-sin-datos', 'que-llevan-a-su-detalle', 'varias-en-una-tarjeta'],
+		sections: ['en-un-panel', 'con-su-evolucion', 'con-menos-y-sin-datos', 'que-llevan-a-su-detalle', 'varias-en-una-tarjeta', 'con-su-estado'],
 		summary: 'Una cifra que importa, y cuánto ha cambiado.',
 		rules: [
 			'Dale el valor y el de antes (`previous`): el cambio lo calcula ella. `description` dice con qué se compara.',
 			'La flecha dice si sube o baja, y el color, si es bueno. Con `better="lower"`, bajar es lo bueno: devoluciones, errores, esperas.',
 			'La unidad y la moneda, con `format`. La cifra nunca se corta: si no cabe, baja de línea.',
+			'`status` da color a la cifra cuando ella sola ya dice cómo está algo, como una deuda. El motivo va también en `description`: un color no se oye.',
 			'Al cargar mide lo mismo. Si ya había una cifra, se queda hasta que llega la nueva.',
 			'Con `href` se pulsa la tarjeta entera, y lleva a su detalle.',
 			'Varios datos de una misma cosa van en UIDescriptionList.',

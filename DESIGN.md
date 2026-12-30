@@ -36,8 +36,23 @@ La elegida de varias lleva un fondo, que se desliza de una a otra (`data-marker`
 | `--color-danger`, `--color-warning`, `--color-success`, `--color-info` | Cómo está algo. Se leen como texto sobre los dos fondos              |
 | `--color-series-1` a `--color-series-6`                                | Las series de una gráfica, en ese orden. No son colores de estado    |
 | `--color-primary`                                                      | La marca. Opcional                                                   |
+| `--color-selected`, `--color-on-selected`                              | El fondo y el texto de la elegida de varias. Opcionales              |
+| `--color-nav-icon`                                                     | Los iconos de un menú. Opcional                                      |
+| `--color-focus`                                                        | La línea del foco. Opcional                                          |
 
 De la marca salen `--color-on-primary` (blanco mientras se lea; si no, negro) y `--color-primary-text`, que la oscurece o la aclara sólo lo necesario para leerse. Cualquier color sirve. `data-brand` en un elemento da a esa parte de la página la suya.
+
+Lo elegido es gris, también con marca: si todo fuera de su color, nada destacaría. Una app que quiera llevarla ahí lo dice en su hoja, y le vale para el menú, las pestañas, los segmentos y un botón pulsado a la vez:
+
+```css
+:root {
+	--color-selected: color-mix(in srgb, var(--color-primary-text) 14%, transparent);
+	--color-nav-icon: var(--color-primary-text);
+	--color-focus: var(--color-primary-text);
+}
+```
+
+El texto se queda en `--color-text`: sobre ese fondo, el de la marca no llega a 4,5 con cualquier color. Las opcionales no tienen valor hasta que se lo das. Una fila elegida de una lista o de una tabla sigue en gris, porque lleva varios textos y estados encima, y lo que ya tiene color propio lo conserva. Con una línea en vez de fondo, la línea ya es de la marca.
 
 `UISurface` da a una parte de la página un color de fondo, con `--color-surface`: un tono claro en claro y uno oscuro en oscuro, del mismo matiz. De él salen los dos fondos, el texto y el secundario, y los de estado y la marca se oscurecen o se aclaran hasta leerse. No fijes un fondo que sea igual en los dos temas: al cambiar de uno a otro, ahí no se vería nada.
 
@@ -50,8 +65,22 @@ El anillo de carga lleva la marca. Alrededor de lo que está relleno de ella dej
 - `--text-md` (14 px) en las piezas y `--text-lg` (15 px) en el texto de la página. Los títulos, `--text-page` y `--text-section`; una cifra sola, `--text-figure`.
 - Donde se escribe, `--text-input`: 16 px en un teléfono, porque Safari amplía la página en un campo con letra menor.
 - Lo que se pulsa mide `--size-control`: 32 px con ratón y 44 px con el dedo.
-- Los espacios son múltiplos de `--spacing` (4 px). Los radios, `--radius-md` para un control y `--radius-lg` para una card.
+- Los radios, `--radius-md` para un control y `--radius-lg` para una card.
 - Los números que cambian llevan `font-variant-numeric: tabular-nums`.
+
+## Espacios
+
+Todos son múltiplos de `--spacing` (0.25rem), y crecen con la letra de quien mira. Elige por lo que separa, no por lo que mide:
+
+| Variable          | Separa                                                          | Mide                        |
+| ----------------- | --------------------------------------------------------------- | --------------------------- |
+| `--space-section` | Las partes de una página                                        | 40 px; 32 px en un teléfono |
+| `--space-card`    | El borde de una card o de un diálogo de lo que tiene            | 20 px; 16 px en un teléfono |
+| `--space-stack`   | Los bloques de una misma parte, uno sobre otro                  | 16 px                       |
+| `--space-row`     | Cada fila de una lista de la siguiente, por encima y por debajo | 12 px                       |
+| `--space-inline`  | Lo que va uno al lado de otro, como dos botones                 | 8 px                        |
+
+Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte de la página, las cambia todas a la vez, y lo que escribe ella con su nombre va al mismo ritmo. `--card-padding` cambia una sola card. Para lo demás está la escala, `--space-1` a `--space-6`, `--space-8` y `--space-10`, donde el número dice cuántas veces `--spacing`. Dentro de una pieza pequeña, como un botón, su hoja pone sus propias medidas.
 
 ## Lo que no cabe
 
@@ -69,7 +98,7 @@ El anillo de carga lleva la marca. Alrededor de lo que está relleno de ella dej
 ## Hojas y clases
 
 - Una hoja por pieza en `styles/components/`, con el nombre de la pieza en camelCase. `styles/ui.css` las ordena.
-- Cada clase empieza por `ui-` y es interna, salvo las de `scripts/generate/classes.ts`: esas las puede nombrar una app, y quitarlas o cambiarles el nombre pide una versión mayor. Los atributos `data-*` dicen el estado y la variante.
+- Cada clase empieza por `ui-` y es interna, salvo las de `scripts/generate/classes.ts`: esas las puede nombrar una app, y quitarlas o cambiarles el nombre pide una versión mayor. `ui-visually-hidden` también: es para los textos que sólo oye un lector de pantalla, en el HTML de la app. Los atributos `data-*` dicen el estado y la variante.
 - Una variable que sólo usa su hoja empieza por `--_`.
 - Todo va en una capa: `ui.reset`, `ui.tokens`, `ui.themes`, `ui.base`, `ui.components` o `ui.utilities`. Todas quedan por debajo de `components` y `utilities` de la app, y una regla suya sin capa gana siempre.
 - Los selectores que una app puede querer cambiar van en `:where()`, sin especificidad.

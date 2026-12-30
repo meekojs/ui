@@ -66,11 +66,11 @@ Se versionan y los escribe `bun run generate`; no los edites a mano. Ejecútalo 
 
 ### Forma de `api.json`
 
-`{ version, components: { UIButton: { … } } }`. Sale de las declaraciones que escribe `meeko types`. Cada pieza tiene:
+`{ version, utilities, components: { UIButton: { … } } }`. `utilities` son las clases que una app escribe en su propio HTML, con lo que hace cada una. Lo demás sale de las declaraciones que escribe `meeko types`. Cada pieza tiene:
 
 - `group`, `summary` y `since`; `notes`, el comentario que abre su script. Todo en inglés.
 - `attributes: true` si admite además los atributos de su elemento de HTML, que no salen en `props`.
-- `classes`: las clases que una app puede nombrar en su hoja, por parte: `root` y el nombre de la prop o el snippet que muestra. Falta si no tiene.
+- `classes`: las clases que una app puede nombrar en su hoja, por parte: `root`, el nombre de la prop o el snippet que muestra, o uno de `ownParts` si la pinta la pieza por su cuenta. Falta si no tiene.
 - `props`: `{ name, type, description?, default?, required?, since? }`.
 - `models`: `{ name, type, since? }`. `name` es como se enlaza: `model` o `model:page`.
 - `snippets` y `events`: `{ name, description?, params, since? }`.
