@@ -67,21 +67,37 @@ after(async () => {
 	server?.kill()
 })
 
+/** What a page was waiting for when its time ran out. One that does not even answer is stuck, and says that. */
+async function whyNotLoaded(page, pending) {
+	const state = page.evaluate(() => `${document.readyState}, ${'meekoHydrated' in document.documentElement.dataset ? 'hydrated' : 'not hydrated'}`)
+	const answer = await Promise.race([state.catch((error) => error.message), new Promise((done) => setTimeout(done, 2000, 'it does not answer'))])
+	const requests = [...pending].map((request) => `${request.resourceType()} ${request.url()}`)
+	return `${answer}; requests without an end: ${requests.join(', ') || 'none'}`
+}
+
 /** A page that keeps what goes wrong in it. */
 async function open(context, route) {
 	const page = await context.newPage()
 	const problems = []
 	page.on('pageerror', (error) => problems.push(String(error)))
 	page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !isKnown(message.text()) && problems.push(message.text()))
+	const pending = new Set()
+	page.on('request', (request) => pending.add(request))
+	for (const end of ['requestfinished', 'requestfailed']) page.on(end, (request) => pending.delete(request))
 	page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
 	// With the machine busy, WebKit sometimes leaves a page without even asking for it, and the server answers meanwhile:
 	// only then it is asked again. A page that arrived and does not finish is still a failure.
-	await page.goto(origin + route, { timeout: 15_000 }).catch((error) => {
-		if (page.url() !== 'about:blank') throw error
-		return page.goto(origin + route)
+	const load = async () => {
+		await page.goto(origin + route, { timeout: 15_000 }).catch((error) => {
+			if (page.url() !== 'about:blank') throw error
+			return page.goto(origin + route)
+		})
+		// A key that is pressed before the page has its JavaScript is lost.
+		await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
+	}
+	await load().catch(async (error) => {
+		throw new Error(`${route} did not load: ${await whyNotLoaded(page, pending)}`, { cause: error })
 	})
-	// A key that is pressed before the page has its JavaScript is lost.
-	await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
 	return { page, problems }
 }
 
@@ -152,6 +168,17 @@ describe('what opens', () => {
 			await page.close()
 		})
 	}
+
+	test('a dialog with nothing to fill in but a chat in its footer gives it the focus', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await page.locator('[commandfor="talk"][command="show-modal"]').click()
+
+		const text = page.getByRole('dialog', { name: 'Marta Ruiz' }).getByRole('textbox')
+		await page.waitForFunction((element) => element === document.activeElement, await text.elementHandle())
+
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
 
 	test('a file that was chosen is still there after opening its dialog again', async () => {
 		const { page, problems } = await open(context, '/modal')
@@ -780,6 +807,44 @@ test('a number without its buttons leaves no room for them, and the arrows still
 	assert.equal(await table.inputValue(), '13')
 	assert.equal(await section.getByRole('button').count(), 0)
 	assert.ok(await table.evaluate((input) => getComputedStyle(input).paddingInlineEnd === getComputedStyle(input).paddingInlineStart))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a second tap on a number leaves the cursor where it is, to correct a digit', async () => {
+	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
+	const { page, problems } = await open(context, '/number-input')
+	const price = page.getByRole('spinbutton', { name: 'Precio' })
+	const selection = () => price.evaluate((input) => [input.selectionStart, input.selectionEnd])
+	await price.tap({ position: { x: 14, y: 10 } })
+	const all = await selection()
+
+	await price.tap({ position: { x: 14, y: 10 } })
+
+	assert.deepEqual(
+		[all, await selection()],
+		[
+			[0, 7],
+			[0, 0],
+		],
+	)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('an option in a card is chosen wherever it is pressed, and has its name with a content of its own', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/radio-group')
+	const group = page.locator('#en-tarjetas').getByRole('radiogroup', { name: 'Envío' })
+	const fast = group.getByRole('radio', { description: 'Mañana antes de las 14:00. 6,90 €.', exact: true, name: 'Urgente' })
+	const card = group.locator('.ui-field', { has: page.getByRole('radio', { exact: true, name: 'Urgente' }) })
+	const { height, width } = await card.boundingBox()
+
+	await card.click({ position: { x: width - 4, y: height - 4 } })
+	assert.ok(await fast.isChecked(), 'in its corner')
+
+	await page.keyboard.press('ArrowRight')
+	assert.ok(await group.getByRole('radio', { name: 'En la tienda' }).isChecked(), 'with the arrows')
 	assert.deepEqual(problems, [])
 	await context.close()
 })

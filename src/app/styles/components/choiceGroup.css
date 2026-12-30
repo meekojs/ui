@@ -21,4 +21,61 @@
 		column-gap: 1.25rem;
 		flex-wrap: wrap;
 	}
+
+	/* What the snippet shows, in the place of the label. */
+	.ui-choice-content {
+		grid-area: 1 / 2;
+		align-self: center;
+		min-width: 0;
+
+		.ui-field:has(:enabled) > & {
+			cursor: pointer;
+		}
+
+		.ui-field:has(:disabled) > & {
+			color: var(--color-text-muted);
+		}
+	}
+
+	/* Each option is a card, and those of a row are as tall. The line is that of a field: there is something to choose. */
+	.ui-choice-group-cards {
+		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+		gap: 0.75rem;
+
+		> .ui-field {
+			position: relative;
+			border: 1px solid var(--color-border-strong);
+			border-radius: var(--radius-lg);
+			padding: 0.375rem 0.875rem;
+
+			&:has(:checked) {
+				border-color: var(--color-text);
+				background-color: var(--color-selected, color-mix(in srgb, var(--color-text) 8%, transparent));
+				color: var(--color-on-selected, inherit);
+			}
+
+			&:has(:focus-visible) {
+				outline: 2px solid var(--color-focus, var(--color-text));
+				outline-offset: 2px;
+			}
+
+			.ui-field-label {
+				font-weight: 500;
+			}
+
+			/* All of the card is what is pressed. */
+			> .ui-choice > input {
+				position: static;
+				outline: none;
+
+				&::after {
+					inset: 0;
+				}
+			}
+		}
+
+		&[aria-invalid='true'] > .ui-field {
+			border-color: var(--color-danger);
+		}
+	}
 }

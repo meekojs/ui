@@ -6,13 +6,13 @@
 
 <script lang="ts">
 	const colors = [
-		{ color: '#f4cdd6', name: 'Rosa' },
-		{ color: '#e9dccb', name: 'Arena' },
-		{ color: '#f3ece1', name: 'Crema' },
-		{ color: '#ffc53d', name: 'Amarillo' },
-		{ color: '#14806a', name: 'Verde' },
-		{ color: '#101b2e', name: 'Marino' },
-		{ color: '#2a1440', name: 'Morado' },
+		{ accent: '#a8102a', color: '#f4cdd6', name: 'Rosa' },
+		{ accent: '#a05a2c', color: '#e9dccb', name: 'Arena' },
+		{ accent: '#14806a', color: '#f3ece1', name: 'Crema' },
+		{ accent: '#7c3268', color: '#ffc53d', name: 'Amarillo' },
+		{ accent: '#ffc53d', color: '#14806a', name: 'Verde' },
+		{ accent: '#ff9466', color: '#101b2e', name: 'Marino' },
+		{ accent: '#ffd9f2', color: '#2a1440', name: 'Morado' },
 	]
 
 	const schemes = [
@@ -32,6 +32,7 @@
 
 	const code = `<UISurface
 	as="article"
+	bind:accent="product.accent"
 	bind:color="product.color"
 >
 	<h1>{product.name}</h1>
@@ -148,6 +149,34 @@
 					<strong>{one.name}</strong>
 					<span class="lab-surface-from">{item.name}, desde {one.color}</span>
 					<UIBadge>Etiqueta</UIBadge>
+				</UISurface>
+			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-un-acento"
+		description="Una colección suele tener dos colores: el del fondo y otro para un detalle. Con accent, en tu hoja es var(--color-accent), y se lee en los dos temas."
+		title="Con un acento"
+	>
+		<div class="lab-grid">
+			<div
+				each:of="schemes"
+				each:as="item"
+				each:key="item.scheme"
+				class="lab-surface-parts"
+				bind:style="{ '--scheme': item.scheme, '--scheme-opposite': item.opposite, colorScheme: item.scheme }"
+			>
+				<UISurface
+					each:of="colors"
+					each:as="one"
+					each:key="one.color"
+					class="lab-surface-tone"
+					bind:accent="one.accent"
+					bind:color="one.color"
+				>
+					<strong class="lab-surface-accent">Colección {one.name}</strong>
+					<span class="lab-surface-from">{item.name}, desde {one.accent}</span>
 				</UISurface>
 			</div>
 		</div>

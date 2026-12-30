@@ -3,12 +3,18 @@
 	// A part of the page, or all of it, with the color of what it shows: a product, a collection, a campaign. The pieces in it
 	// need nothing: what they read their colors from is what changes. Its space is that of whoever uses it.
 	const {
+		accent,
 		as = 'div',
 		class: ownClass,
 		color,
 		...rest
 	} = defineProps<
 		Omit<ElementAttributes<'div'>, 'class' | 'style'> & {
+			/**
+			 * Another color of the same thing, for a detail such as a line, an icon or a small text: in your CSS, `var(--color-accent)`. It is
+			 * darker in light and lighter in dark, only as much as it takes to be read. Without it, it is that of the text.
+			 */
+			accent?: string
 			/** `main` when it is all the page, and there is no UIPage inside. */
 			as?: 'article' | 'div' | 'main' | 'section'
 			class?: string
@@ -29,7 +35,7 @@
 		data-surface
 		data-variant="page"
 		bind:class="['ui-surface', ownClass]"
-		bind:style="{ '--color-surface': color }"
+		bind:style="{ '--_accent': accent, '--color-surface': color }"
 		bind="rest"
 	>
 		<render snippet="snippets.default" />
