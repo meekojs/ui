@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { anchorOf, closestLink, linksOf, markOfAddress } from '../src/app/utils/links.ts'
+import { anchorOf, closestLink, exactly, linksOf, markOfAddress } from '../src/app/utils/links.ts'
 
 const current = (addresses: string[], path: string) =>
 	closestLink(
@@ -23,6 +23,20 @@ test('the current link is that of the page, or the closest one that it is under'
 
 	for (const [path, expected] of cases) assert.equal(current(links, path), expected, path)
 	assert.equal(current(['/', '/blog'], '/blog/first'), '/blog')
+})
+
+test('a link with exact is the current one in its page, and not in those that are under it', () => {
+	const links = [
+		{ exact: true, href: '/panel', label: 'Home' },
+		{ href: '/panel/sales', label: 'Sales' },
+	]
+	const cases: [path: string, current: string | undefined][] = [
+		['/panel', '/panel'],
+		['/panel/account', undefined],
+		['/panel/sales/1042', '/panel/sales'],
+	]
+
+	for (const [path, expected] of cases) assert.equal(closestLink(links, (link) => exactly(link, markOfAddress(link.href!, path)))?.href, expected, path)
 })
 
 test('the links of a submenu count as those of its menu, in their order', () => {

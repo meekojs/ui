@@ -12,7 +12,7 @@
 	const groups: UINavGroup[] = [
 		{
 			items: [
-				{ icon: 'lucide:layout-dashboard', label: 'Resumen', to: '/demo/dashboard' },
+				{ exact: true, icon: 'lucide:layout-dashboard', label: 'Resumen', to: '/demo/dashboard' },
 				{
 					children: [
 						{ label: 'Punto de venta', to: '/demo/dashboard/pos' },
