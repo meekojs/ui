@@ -2,11 +2,9 @@
 	lang="ts"
 	generic="T extends UIOptionValue, M extends boolean = false"
 >
-	import type { FormField } from '@meekojs/meeko/framework'
-
 	import { computed, signal, writableComputed } from '@meekojs/meeko'
 
-	import type { UIChoice, UIDataBorder, UIOption, UIOptionValue, UIVariant } from '../types/ui'
+	import type { UIChoice, UIDataBorder, UIFormField, UIOption, UIOptionValue, UIVariant } from '../types/ui'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
 
 	import { useFieldValue } from '../composables/useFieldValue'
@@ -35,6 +33,7 @@
 		label,
 		multiple,
 		name,
+		nullable,
 		options,
 		placeholder = '',
 		required,
@@ -46,9 +45,11 @@
 			clearable?: boolean
 			disabled?: boolean
 			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
-			field?: FormField<UIChoice<T, M>>
+			field?: UIFormField<UIChoice<T, M>>
 			/** Several options: its value is a list, and the popover stays open while they are chosen. */
 			multiple?: M
+			/** An empty value is saved in `field` as `null`, and not as `''`: for `v.nullable`. A field that was already `null` does not need it. */
+			nullable?: boolean
 			options: readonly UIOption<T>[]
 			/** What it says until something is chosen, while its value is `''`, `null` or an empty list. */
 			placeholder?: string
@@ -73,7 +74,11 @@
 		option?: [option: UIOption<T>]
 	}>()
 
-	const value = useFieldValue(() => field, model)
+	const value = useFieldValue(
+		() => field,
+		model,
+		() => nullable,
+	)
 
 	const values = computed(() => choicesOf<T>(value.value, multiple))
 

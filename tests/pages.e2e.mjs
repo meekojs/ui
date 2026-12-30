@@ -671,6 +671,26 @@ test('a message that arrived is told from one that was only sent and from one th
 	await context.close()
 })
 
+test('a field that can be null is null again once it is emptied', async () => {
+	const context = await browser.newContext()
+	const { page, problems } = await open(context, '/select')
+	const section = page.locator('#que-puede-ser-null')
+	const day = section.getByRole('textbox', { name: 'Día de entrega' })
+	const plan = section.getByRole('combobox', { name: 'Plan contratado' })
+	const saved = async (control) => (await control.evaluate((element) => document.getElementById(element.getAttribute('aria-describedby')).innerText)).replace('Se guarda como ', '')
+
+	assert.deepEqual([await saved(day), await saved(plan)], ['null', '"team"'])
+	await day.fill('27/12/2026')
+	assert.equal(await saved(day), '"2026-12-27"')
+
+	await day.fill('')
+	await plan.press('Delete')
+
+	assert.deepEqual([await saved(day), await saved(plan)], ['null', 'null'])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
