@@ -16,4 +16,14 @@ export default defineMeekoConfig({
 	imports: { serverDirs: [] },
 	server: { adapter: 'bun', port: 4180, secureDefaults: true },
 	theme: true,
+	// An app checks the pieces with its own options: with these here, none of them can break its check nor its build.
+	// `noUnusedLocals` and `noUnusedParameters` are missing because what Meeko generates does not pass them.
+	typescript: {
+		compilerOptions: {
+			noFallthroughCasesInSwitch: true,
+			noImplicitOverride: true,
+			noImplicitReturns: true,
+			noPropertyAccessFromIndexSignature: true,
+		},
+	},
 })

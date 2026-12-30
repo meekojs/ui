@@ -29,7 +29,7 @@
 	/** From the page of a client, theirs is already chosen. */
 	const { search } = useRoute()
 
-	const first = clients.find(({ id }) => id === search.value.client)
+	const first = clients.find(({ id }) => id === search.value['client'])
 
 	const form = useForm({
 		errorMessage: () => 'No se ha podido crear. Inténtalo otra vez.',

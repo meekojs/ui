@@ -178,7 +178,7 @@
 	// The browser does not say which is over which, and the document does not keep the order in which they were opened. Those
 	// that are not of the package, and two opened at once, go by the document.
 	const isOver = (other: HTMLElement, element: HTMLElement) => {
-		const later = Number(other.dataset.opened) - Number(element.dataset.opened)
+		const later = Number(other.dataset['opened']) - Number(element.dataset['opened'])
 		return later ? later > 0 : Boolean(element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
 	}
 
@@ -220,7 +220,10 @@
 		const options = { capture: true, signal: controller.signal }
 		const act = () => (isCancelSpent = false)
 		const press = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') return act()
+			if (event.key !== 'Escape') {
+				act()
+				return
+			}
 			// After those of the app, whenever it added them: the key is theirs first.
 			window.removeEventListener('keydown', keydown)
 			window.addEventListener('keydown', keydown, { signal: controller.signal })
@@ -270,10 +273,10 @@
 			update()
 			return
 		}
-		element.dataset.growing = ''
+		element.dataset['growing'] = ''
 		growth = withViewTransition(update)
 		isEntering.value = !growth
-		const settle = () => delete element.dataset.growing
+		const settle = () => delete element.dataset['growing']
 		if (growth) void growth.finished.then(settle, settle)
 		else settle()
 	}
@@ -367,7 +370,7 @@
 		for (const popover of openPopovers(element)) popover.hidePopover()
 		// And the dialogs, which would keep the page blocked.
 		for (const inner of [...element.querySelectorAll<HTMLDialogElement>('dialog[open]:not([data-leaving])')].reverse()) inner.close()
-		if (element.open) element.dataset.leaving = ''
+		if (element.open) element.dataset['leaving'] = ''
 		// Those over it that are also going out close before: closed under one that is still modal, the focus would not go back
 		// to what opened it.
 		const above = [...document.querySelectorAll<HTMLElement>('dialog:modal[data-leaving]')].filter((other) => isOver(other, element))
@@ -403,12 +406,12 @@
 			if (isOpen !== wasOpen) {
 				wasOpen = isOpen
 				if (isOpen) {
-					delete element.dataset.leaving
+					delete element.dataset['leaving']
 					if (element.open) {
 						// It was going out and keeps its place, or a button opened it before the JavaScript: those go by the document.
-						element.dataset.opened ??= '0'
+						element.dataset['opened'] ??= '0'
 					} else {
-						element.dataset.opened = String(performance.now())
+						element.dataset['opened'] = String(performance.now())
 						element.showModal()
 					}
 					popoversBelow = openPopovers(document).filter((popover) => !element.contains(popover))
@@ -452,7 +455,7 @@
 		on:command="command"
 		on:mousedown="keepFocus"
 		on:pointerdown="press"
-		on:toggle="(event) => (open.value = event.currentTarget.open && event.currentTarget.dataset.leaving === undefined)"
+		on:toggle="(event) => (open.value = event.currentTarget.open && event.currentTarget.dataset['leaving'] === undefined)"
 	>
 		<div
 			if="!isReady.value"

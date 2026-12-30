@@ -54,8 +54,8 @@
 	onMounted(() =>
 		effect(() => {
 			if (!isNarrow.value) return
-			document.documentElement.dataset.sidebar = 'icons'
-			return () => delete document.documentElement.dataset.sidebar
+			document.documentElement.dataset['sidebar'] = 'icons'
+			return () => delete document.documentElement.dataset['sidebar']
 		}),
 	)
 </script>

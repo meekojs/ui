@@ -48,7 +48,7 @@
 
 	const location = useRoute()
 
-	const linkedPage = computed(() => Number(location.search.value.page ?? 1))
+	const linkedPage = computed(() => Number(location.search.value['page'] ?? 1))
 
 	// To its section, or each link would go to the top of the laboratory.
 	const pageHref = (target: number) => `${href('/pagination', { search: { page: target } })}#links`
