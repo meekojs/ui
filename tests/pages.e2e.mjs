@@ -811,6 +811,27 @@ test('a number without its buttons leaves no room for them, and the arrows still
 	await context.close()
 })
 
+test('a second tap on a number leaves the cursor where it is, to correct a digit', async () => {
+	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
+	const { page, problems } = await open(context, '/number-input')
+	const price = page.getByRole('spinbutton', { name: 'Precio' })
+	const selection = () => price.evaluate((input) => [input.selectionStart, input.selectionEnd])
+	await price.tap({ position: { x: 14, y: 10 } })
+	const all = await selection()
+
+	await price.tap({ position: { x: 14, y: 10 } })
+
+	assert.deepEqual(
+		[all, await selection()],
+		[
+			[0, 7],
+			[0, 0],
+		],
+	)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
