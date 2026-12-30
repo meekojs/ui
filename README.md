@@ -105,7 +105,7 @@ alias: { '#ui/': 'node_modules/@meekojs/ui/dist/app/components/' }
 
 Los eventos, modelos y snippets de la pieza se declaran y se pasan uno a uno. Si falta un evento que usas, `meeko check` lo señala.
 
-**Otra fuente:** instala su paquete de [Fontsource](https://fontsource.org), que tiene las de Google Fonts, y nómbralo en `ui.fonts`. El módulo la declara, la sirve desde tu web y precarga sólo su alfabeto principal.
+**Otra fuente:** instala su paquete de [Fontsource](https://fontsource.org), que tiene las de Google Fonts, y nómbralo en `ui.fonts`. El módulo la declara, la sirve desde tu web y precarga sólo su alfabeto principal. Geist, la del paquete, deja de copiarse.
 
 ```ts
 ui: { fonts: { sans: '@fontsource-variable/open-sans', mono: '@fontsource-variable/jetbrains-mono' } }

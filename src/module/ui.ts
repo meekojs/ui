@@ -33,6 +33,9 @@ const iconsId = '\0meeko-ui:icons'
 /** Public: a page or a layout with another font puts its own link in the place of this one, with the same key. */
 const FONT_PRELOAD_KEY = 'meeko-ui-font'
 
+/** In `ui.css`, what declares Geist. */
+const GEIST_IMPORT = /@import\s+['"]\.\/fonts\.css['"];?/
+
 export default defineMeekoModule<UIOptions>({
 	meta: {
 		name: '@meekojs/ui',
@@ -78,7 +81,7 @@ export default defineMeekoModule<UIOptions>({
 		meeko.addVitePlugin(tailwindWarning(meeko.rootDir, (message) => meeko.warn(message)))
 
 		const custom = fonts.css + tokenStyles(options.tokens)
-		if (custom)
+		if (custom || !fonts.hasGeist)
 			meeko.addVitePlugin({
 				name: 'meeko-ui:tokens',
 				enforce: 'pre',
@@ -86,7 +89,7 @@ export default defineMeekoModule<UIOptions>({
 					order: 'pre',
 					handler(code: string, id: string) {
 						const file = id.replace(/[?#].*$/, '')
-						if (basename(file) === 'ui.css' && realFile(file) === realFile(fileURLToPath(styles))) return { code: `${code}\n${custom}`, map: null }
+						if (basename(file) === 'ui.css' && realFile(file) === realFile(fileURLToPath(styles))) return { code: `${fonts.hasGeist ? code : code.replace(GEIST_IMPORT, '')}\n${custom}`, map: null }
 					},
 				},
 			})

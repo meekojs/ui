@@ -26,5 +26,6 @@ export function install(options = {}, { dev = false, module = ui, rootDir = root
 		warn: (message) => asked.warnings.push(message),
 	})
 	const tokens = asked.vite.find(({ name }) => name === 'meeko-ui:tokens')
-	return { ...asked, css: tokens?.transform.handler('', uiSheet)?.code ?? '' }
+	const sheetOf = (code) => tokens?.transform.handler(code, uiSheet)?.code ?? code
+	return { ...asked, css: sheetOf(''), sheetOf }
 }

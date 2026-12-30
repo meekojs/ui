@@ -17,6 +17,7 @@
 - **`UIRadioGroup` acepta `cards`:** cada opción en su tarjeta, en las columnas que quepan, y se pulsa entera. El snippet `option` pinta lo de dentro, como un icono o un precio; un lector de pantalla sigue diciendo su etiqueta y su ayuda ([#128](https://github.com/meekojs/ui/issues/128)).
 - **`UISurface` acepta `accent`:** un segundo color para un detalle, como una línea o un antetítulo. Dentro es `var(--color-accent)`, oscurecido en claro y aclarado en oscuro solo lo justo para leerse ([#158](https://github.com/meekojs/ui/issues/158)).
 - **`UISplitView` acepta `minWidth`,** una medida de CSS como `18rem` que manda sobre el porcentaje, también al arrastrar y con el teclado: la lista no se queda sin sitio en una vista estrecha ([#77](https://github.com/meekojs/ui/issues/77)).
+- **Geist no se copia ni se declara si la app usa otra letra,** con `ui.fonts.sans` o `ui.tokens.font`: son 146 KB menos, que en una extensión del navegador sí cuentan. Si aun así nombras `Geist Variable` en tu hoja, instala `@fontsource-variable/geist` ([#102](https://github.com/meekojs/ui/issues/102)).
 
 ## 5.6.0 — 2026-12-30
 

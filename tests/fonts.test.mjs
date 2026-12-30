@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { validateOptions } from '../dist/module/options.js'
-import { install } from './helpers.mjs'
+import { install, uiSheet } from './helpers.mjs'
 
 const openSans = '@fontsource-variable/open-sans'
 const lora = '@fontsource/lora'
@@ -24,6 +25,24 @@ test('only the font of the interface is preloaded', () => {
 		const hrefs = install(options).preloads.map(({ href }) => href)
 		assert.equal(hrefs.length, expected ? 1 : 0, name)
 		if (expected) assert.match(hrefs[0], expected, name)
+	}
+})
+
+test('Geist is declared and copied only if the app uses it', () => {
+	const sheet = readFileSync(uiSheet, 'utf8')
+	const cases = [
+		['by default', {}, true],
+		['named by the app', { tokens: { font: "'Geist Variable', sans-serif" } }, true],
+		['only for the code', { tokens: { font: 'Inter, sans-serif', fontMono: 'Geist, monospace' } }, true],
+		['with another font only for the code', { fonts: { mono: lora } }, true],
+		['with another font', { tokens: { font: 'Inter, sans-serif' } }, false],
+		['with another one of Fontsource', { fonts: { sans: openSans } }, false],
+	]
+	for (const [name, options, expected] of cases) {
+		const { publicFiles, sheetOf } = install(options)
+		assert.equal(sheetOf(sheet).includes('./fonts.css'), expected, name)
+		assert.equal([...publicFiles.keys()].filter((path) => path.includes('/geist-')).length, expected ? 6 : 0, name)
+		assert.ok(sheetOf(sheet).includes('./reset.css'), name)
 	}
 })
 

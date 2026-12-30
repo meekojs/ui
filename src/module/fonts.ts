@@ -106,21 +106,23 @@ function fontPackage(name: string, role: string, rootDir: string): FontPackage {
 }
 
 /**
- * The files to serve and the CSS of `ui.fonts`. Only the main subset of the interface font is preloaded, and none when
+ * The files to serve and the CSS of `ui.fonts`, and whether `fonts.css`, which declares Geist, is of use: an app with
+ * another font does not copy its files, which in an extension of a browser would be half of it. Only the main subset of the interface font is preloaded, and none when
  * `ui.tokens.font` names a font that UI does not serve: the rest loads when a page uses it.
  */
-export function resolveFonts({ fonts = {}, tokens }: UIOptions, rootDir: string): { readonly css: string; readonly files: readonly FontFile[] } {
+export function resolveFonts({ fonts = {}, tokens }: UIOptions, rootDir: string): { readonly css: string; readonly files: readonly FontFile[]; readonly hasGeist: boolean } {
 	const roles = Object.entries(fonts) as Array<[keyof UIFonts, string]>
 	const packages = new Map<string, FontPackage>()
 	for (const [role, name] of roles) if (!packages.has(name)) packages.set(name, fontPackage(name, role, rootDir))
 
-	const geistIsUsed = tokens?.font === undefined || namesGeist.test(tokens.font)
-	const preloaded = fonts.sans ? packages.get(fonts.sans)?.main : geistIsUsed ? geistMain : undefined
-	const geist = geistFiles.map((name) => ({ path: `${publicFolder}/${name}`, file: fileURLToPath(new URL(`app/styles/fonts/${name}`, sourceDir)) }))
+	const isForText = !fonts.sans && (tokens?.font === undefined || namesGeist.test(tokens.font))
+	const hasGeist = isForText || namesGeist.test(tokens?.fontMono ?? '')
+	const preloaded = fonts.sans ? packages.get(fonts.sans)?.main : isForText ? geistMain : undefined
+	const geist = (hasGeist ? geistFiles : []).map((name) => ({ path: `${publicFolder}/${name}`, file: fileURLToPath(new URL(`app/styles/fonts/${name}`, sourceDir)) }))
 	const files = [...geist, ...[...packages.values()].flatMap((font) => font.files)].map((font) => ({ ...font, preload: font.path === preloaded }))
-	if (!roles.length) return { css: '', files }
+	if (!roles.length) return { css: '', files, hasGeist }
 
 	const variables = roles.map(([role, name]) => `\t${fontVariables[role]}: ${packages.get(name)!.family};`)
 	const faces = [...packages.values()].map(({ css }) => css)
-	return { css: `\n${faces.join('\n')}\n:root {\n${variables.join('\n')}\n}\n`, files }
+	return { css: `\n${faces.join('\n')}\n:root {\n${variables.join('\n')}\n}\n`, files, hasGeist }
 }
