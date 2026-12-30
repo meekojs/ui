@@ -289,7 +289,10 @@
 		const card = dialog.value?.querySelector('.ui-card')
 		// Another dialog inside, or what opens from a button, is there and not in sight.
 		const list = (selector: string) => [...(card?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((element) => element.checkVisibility())
-		const all = list('.ui-card-body :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled')
+		const fieldsOf = (part: string) => list(`.ui-card-${part} :is(input:not([type="hidden"]), textarea, [role="combobox"]):enabled`)
+		const inBody = fieldsOf('body')
+		// Under it, only one to write in, such as that of a chat: a checkbox there is not what it was opened for.
+		const all = inBody.length > 0 ? inBody : fieldsOf('footer').filter(opensKeyboard)
 		// Under a finger, and without a form, the keyboard would cover what has to be read first.
 		const isTouched = !form && matchMedia('(pointer: coarse)').matches
 		const fields = isTouched ? all.filter((field) => !opensKeyboard(field)) : all

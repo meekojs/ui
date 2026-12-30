@@ -12,6 +12,7 @@
 - **`hideDescription`, en todos los controles.** La ayuda no ocupa sitio y sigue enlazada con su control, para un lector de pantalla: por ejemplo, en una barra de herramientas. Un error se ve siempre ([#142](https://github.com/meekojs/ui/issues/142)).
 - **`UIFileInput` emite `reject`** con los archivos que deja fuera y el mensaje que enseña, para registrarlo u ofrecer otra vía ([#84](https://github.com/meekojs/ui/issues/84)).
 - **`UINumberInput` acepta `steps={false}`:** sin los botones de sumar y restar, ni su hueco, para un importe que se escribe. Las flechas del teclado siguen sumando ([#139](https://github.com/meekojs/ui/issues/139)).
+- **Un diálogo lleva el foco al campo de su pie** si en su cuerpo no hay ninguno: por ejemplo, a un `UIComposer`. En una pantalla táctil no, para no abrir el teclado sobre lo que se lee ([#129](https://github.com/meekojs/ui/issues/129)).
 
 ## 5.6.0 — 2026-12-30
 

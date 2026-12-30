@@ -5,6 +5,8 @@
 </script>
 
 <script lang="ts">
+	import type { UIComposerMessage } from '@meekojs/ui/runtime'
+
 	const loadSummary = async () => {
 		await new Promise((resolve) => setTimeout(resolve, 1500))
 		return { open: 12, total: 128 }
@@ -13,6 +15,13 @@
 	const loadMessage = async () => {
 		await new Promise((resolve) => setTimeout(resolve, 600))
 		return '¿Podéis pasar a recoger el pedido el viernes por la tarde?'
+	}
+
+	const talk = signal<readonly string[]>(['¿Podéis pasar a recoger el pedido el viernes por la tarde?'])
+
+	const answer = ({ text }: UIComposerMessage, accept: () => void) => {
+		talk.value = [...talk.value, text]
+		accept()
 	}
 
 	const rows = Array.from({ length: 24 }, (_, index) => index + 1)
@@ -310,6 +319,36 @@
 				>
 					Enviar
 				</UIButton>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="con-un-chat"
+		description="El campo para escribir va en el pie, siempre a la vista. Si arriba no hay nada que rellenar, el foco entra en él."
+		title="Con un chat"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="talk"
+			>
+				Abrir la conversación
+			</UIButton>
+		</div>
+		<UIModal
+			id="talk"
+			title="Marta Ruiz"
+		>
+			<p
+				each:of="talk.value"
+				each:as="text"
+				each:key="text"
+			>
+				{text}
+			</p>
+			<snippet name="footer">
+				<UIComposer on:send="answer" />
 			</snippet>
 		</UIModal>
 	</UISection>
