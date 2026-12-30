@@ -64,6 +64,11 @@
 				height: var(--_marker-size);
 			}
 
+			/* What is over it, also in one that cannot be used: the marker is there too. */
+			> :where([aria-current='page'], [aria-current='true'], [aria-selected='true'], label:has(> :checked)):where(:not([data-status])) {
+				color: var(--color-on-selected, var(--color-text));
+			}
+
 			/* Not that of a menu that it opens, which is over the page. */
 			:is([aria-current='page'], [aria-current='true'], [aria-selected='true'], label:has(> :checked)):not([role='menuitem']) {
 				anchor-name: --marker;

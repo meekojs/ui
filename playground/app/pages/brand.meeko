@@ -35,7 +35,9 @@
 		{ icon: 'lucide:users', label: 'Clientes', to: '/item' },
 	] as const
 
-	const chosenCode = `:root {
+	const chosenCode = `:root,
+[data-brand],
+[data-surface] {
 	--color-selected: color-mix(in srgb, var(--color-primary-text) 14%, transparent);
 	--color-nav-icon: var(--color-primary-text);
 	--color-focus: var(--color-primary-text);

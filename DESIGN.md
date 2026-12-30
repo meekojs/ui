@@ -45,14 +45,16 @@ De la marca salen `--color-on-primary` (blanco mientras se lea; si no, negro) y 
 Lo elegido es gris, también con marca: si todo fuera de su color, nada destacaría. Una app que quiera llevarla ahí lo dice en su hoja, y le vale para el menú, las pestañas, los segmentos y un botón pulsado a la vez:
 
 ```css
-:root {
+:root,
+[data-brand],
+[data-surface] {
 	--color-selected: color-mix(in srgb, var(--color-primary-text) 14%, transparent);
 	--color-nav-icon: var(--color-primary-text);
 	--color-focus: var(--color-primary-text);
 }
 ```
 
-El texto se queda en `--color-text`: sobre ese fondo, el de la marca no llega a 4,5 con cualquier color. Las opcionales no tienen valor hasta que se lo das. Una fila elegida de una lista o de una tabla sigue en gris, porque lleva varios textos y estados encima, y lo que ya tiene color propio lo conserva. Con una línea en vez de fondo, la línea ya es de la marca.
+Con los tres selectores, una parte con su propia marca o su propio fondo (`UISurface`) la lleva en su tono; sólo con `:root`, heredaría el de la página. El texto se queda en `--color-text`: sobre ese fondo, el de la marca no llega a 4,5 con cualquier color. Las opcionales no tienen valor hasta que se lo das. Una fila elegida de una lista o de una tabla sigue en gris, porque lleva varios textos y estados encima, y lo que ya tiene color propio lo conserva. Con una línea en vez de fondo, la línea ya es de la marca.
 
 `UISurface` da a una parte de la página un color de fondo, con `--color-surface`: un tono claro en claro y uno oscuro en oscuro, del mismo matiz. De él salen los dos fondos, el texto y el secundario, y los de estado y la marca se oscurecen o se aclaran hasta leerse. No fijes un fondo que sea igual en los dos temas: al cambiar de uno a otro, ahí no se vería nada.
 
@@ -80,7 +82,7 @@ Todos son múltiplos de `--spacing` (0.25rem), y crecen con la letra de quien mi
 | `--space-row`     | Cada fila de una lista de la siguiente, por encima y por debajo | 12 px                       |
 | `--space-inline`  | Lo que va uno al lado de otro, como dos botones                 | 8 px                        |
 
-Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte de la página, las cambia todas a la vez, y lo que escribe ella con su nombre va al mismo ritmo. `--card-padding` cambia una sola card. Para lo demás está la escala, `--space-1` a `--space-6`, `--space-8` y `--space-10`, donde el número dice cuántas veces `--spacing`. Dentro de una pieza pequeña, como un botón, su hoja pone sus propias medidas.
+Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte de la página, las cambia todas a la vez, y lo que escribe ella con su nombre va al mismo ritmo. `--card-padding` cambia una sola card, y ya lo traen puesto el menú lateral, un `UIAlert` y lo que flota: un popover, un menú. Para lo demás está la escala, `--space-1` a `--space-8` y `--space-10`, donde el número dice cuántas veces `--spacing`. Dentro de una pieza pequeña, como un botón, su hoja pone sus propias medidas.
 
 ## Lo que no cabe
 

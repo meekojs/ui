@@ -103,7 +103,7 @@ test('any color can be that of what is chosen: its text, its icon and its shape 
 test('the line of the focus can be told around what is inverted, which has the opposite scheme, with a color of the app and without it', () => {
 	const sheet = readFileSync(new URL('../src/app/styles/utilities/variant.css', import.meta.url), 'utf8')
 	const [, from = ''] = /--_outline: ([^;]+);/.exec(sheet) ?? []
-	const [, line = ''] = /outline-color: ([^;]+);/.exec(sheet) ?? []
+	const [, line = ''] = /--_outline-color: ([^;]+);/.exec(sheet) ?? []
 
 	for (const surface of places)
 		for (const brand of brands)

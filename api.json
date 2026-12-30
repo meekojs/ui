@@ -181,7 +181,7 @@
 			"since": "1.8.0",
 			"notes": "Where this page is, and the way back up. Always in one line: long names are cut, and the levels in between go to a menu when there are many, or when it is narrow. CSS decides it, so it is right before the JavaScript loads.",
 			"attributes": true,
-			"classes": {"root":"ui-breadcrumb","item":"ui-breadcrumb-label"},
+			"classes": {"root":"ui-breadcrumb","name":"ui-breadcrumb-label"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"items","type":"readonly UIBreadcrumbItem[]","description":"From the top to this page. The last one is where you are, and is not a link even with an address.","required":true,"since":"5.0.0"},
@@ -794,7 +794,7 @@
 			"since": "1.8.0",
 			"notes": "What ends a site: its name, where to go from here, and what the law asks for. Each part is only there if it is given.",
 			"attributes": true,
-			"classes": {"root":"ui-footer","actions":"ui-footer-actions","description":"ui-footer-description"},
+			"classes": {"root":"ui-footer","title":"ui-brand","actions":"ui-footer-actions","description":"ui-footer-description"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"What the site is, in a sentence."},

@@ -18,6 +18,10 @@
 		outline-offset: var(--_outline-offset, 2px);
 	}
 
+	[data-pressable][data-variant='inverted']:has([data-stretched]:focus-visible) {
+		outline-color: var(--_outline-color);
+	}
+
 	.ui-table tbody tr:has([data-stretched]:focus-visible)::after {
 		position: absolute;
 		z-index: 3;

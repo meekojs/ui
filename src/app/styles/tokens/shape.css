@@ -8,12 +8,13 @@
 		--space-4: calc(var(--spacing) * 4);
 		--space-5: calc(var(--spacing) * 5);
 		--space-6: calc(var(--spacing) * 6);
+		--space-7: calc(var(--spacing) * 7);
 		--space-8: calc(var(--spacing) * 8);
 		--space-10: calc(var(--spacing) * 10);
 
 		/*
 		 * What each space is for. The pieces read these ones, so an app that changes one, in `:root` or in a part of the page,
-		 * changes them all, and what it writes itself with them goes at the same pace.
+		 * changes them together, and what it writes itself with them goes at the same pace.
 		 */
 		/* Between the parts of a page. */
 		--space-section: var(--space-10);

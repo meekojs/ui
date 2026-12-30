@@ -68,7 +68,8 @@
 
 	/*
 	 * Colors that have no value until an app gives them one, in its `:root` or in a part of the page. Each place that reads
-	 * them says what it is without them, because it depends on what is around, and a value here would be that of the page:
+	 * them says what it is without them, because it depends on what is around, and a value here would be that of the page. For
+	 * the same reason, an app that takes them from its brand sets them also where the brand or the background changes:
 	 *
 	 * - `--color-selected` and `--color-on-selected`: the background and the text of the chosen one of several.
 	 * - `--color-nav-icon`: the icons of UINavList.

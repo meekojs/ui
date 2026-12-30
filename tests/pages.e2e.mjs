@@ -883,6 +883,55 @@ test('the brand reaches what is chosen, also with the pointer over it, and not w
 	await context.close()
 })
 
+test('what DESIGN.md says to write for the brand is that of each part of the page, and its text is on it also when it cannot be used', async () => {
+	const [, recipe = ''] = /```css\n(:root,[^`]+)```/.exec(readFileSync('DESIGN.md', 'utf8')) ?? []
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/segmented-control')
+	await page.addStyleTag({ content: `:root { --color-primary: #3d63dd }\n${recipe}` })
+	const [ofPage, ofPart, sameAsPage] = await page.evaluate(() =>
+		['', '#c2410c', '#3d63dd'].map((brand) => {
+			const [part, probe] = [document.createElement('div'), document.createElement('i')]
+			if (brand) part.dataset.brand = ''
+			part.style.setProperty(brand ? '--color-primary' : '--none', brand)
+			probe.style.backgroundColor = 'var(--color-selected)'
+			part.append(probe)
+			document.body.append(part)
+			const { backgroundColor } = getComputedStyle(probe)
+			part.remove()
+			return backgroundColor
+		}),
+	)
+	assert.equal(ofPage, sameAsPage)
+	assert.notEqual(ofPart, ofPage)
+
+	await page.addStyleTag({ content: ':root { --color-selected: rgb(0, 0, 255); --color-on-selected: rgb(255, 255, 255) }' })
+	const chosen = await page.locator('[data-marker]:not([data-marker="line"]) > label:has(> :checked:disabled)').evaluateAll((labels) => labels.map((label) => getComputedStyle(label).color))
+	assert.ok(chosen.length > 0)
+	assert.deepEqual([...new Set(chosen)], ['rgb(255, 255, 255)'])
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('the line of the focus is seen around an inverted card that is pressed whole', async () => {
+	const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
+	const { page, problems } = await open(context, '/stat')
+	const card = page.locator('.ui-card[data-pressable][data-variant="inverted"]').first()
+	await card.locator('[data-stretched]').focus()
+	const [line, inside] = await card.evaluate((element) => [getComputedStyle(element).outlineColor, getComputedStyle(element).backgroundColor])
+	const light = (color) =>
+		Math.max(
+			...color
+				.match(/[\d.]+/g)
+				.slice(0, 3)
+				.map(Number),
+		)
+
+	assert.ok(light(line) < 100 && light(inside) < 100, `the line is ${line}, around ${inside}`)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('the spaces of an app reach every piece in that part of the page', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
 	const { page, problems } = await open(context, '/page')
