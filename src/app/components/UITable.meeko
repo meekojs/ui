@@ -241,8 +241,8 @@
 			update()
 			return
 		}
-		scroller.dataset.sorting = ''
-		const settle = () => delete scroller.dataset.sorting
+		scroller.dataset['sorting'] = ''
+		const settle = () => delete scroller.dataset['sorting']
 		const transition = withViewTransition(update, 'sort')
 		if (transition) void transition.finished.then(settle, settle)
 		else settle()

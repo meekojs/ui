@@ -50,7 +50,7 @@
 	let timer: ReturnType<typeof setTimeout> | undefined
 
 	/** A text in one line that fits has nothing else to show. */
-	const isWhole = ({ clientWidth, dataset, scrollWidth }: HTMLElement) => dataset.truncate !== undefined && scrollWidth <= clientWidth
+	const isWhole = ({ clientWidth, dataset, scrollWidth }: HTMLElement) => dataset['truncate'] !== undefined && scrollWidth <= clientWidth
 
 	const targetOf = (event: Event) => {
 		const target = event.target instanceof Element ? event.target.closest<HTMLElement>(TARGET) : undefined
@@ -69,8 +69,8 @@
 		hide()
 		// While it waited, the button may have gone.
 		if (!target.checkVisibility()) return
-		text.value = target.dataset.tooltip ?? target.ariaLabel ?? target.textContent.trim()
-		side.value = target.dataset.tooltipSide === 'right' ? 'right' : 'top'
+		text.value = target.dataset['tooltip'] ?? target.ariaLabel ?? target.textContent.trim()
+		side.value = target.dataset['tooltipSide'] === 'right' ? 'right' : 'top'
 		isNeeded.value = true
 		tooltip.value?.showPopover({ source: target })
 		shown = target
