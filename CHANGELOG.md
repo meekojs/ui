@@ -16,6 +16,7 @@
 - **El foco de la equis de un diálogo se ve entero en una pantalla táctil.** El borde de la tarjeta lo cortaba ([#172](https://github.com/meekojs/ui/issues/172)).
 - **Un segundo Escape seguido ya no cierra el diálogo de golpe.** Con el de arriba ya cerrado, el de debajo desaparecía sin su animación de salida ([#165](https://github.com/meekojs/ui/issues/165)).
 - **Escape cierra antes lo que está abierto sobre un diálogo con cambios sin guardar.** Con un `popover` sin valor, un `popover="hint"`, un popover de la página o un `<select>` con `appearance: base-select`, el diálogo preguntaba si querías descartar los cambios ([#166](https://github.com/meekojs/ui/issues/166)).
+- **Escape respeta lo que bloquea tu app, también con cambios sin guardar.** Un diálogo con `closedby="none"`, o cuyo `cancel` detienes, ya no pregunta ni se cierra.
 
 ## 5.5.0 — 2026-12-30
 
