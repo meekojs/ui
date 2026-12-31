@@ -1,5 +1,5 @@
 {
-	"version": "5.6.0",
+	"version": "5.7.0",
 	"exports": {
 		"1.8.0": ["UIAlertProps","UIBadgeProps","UIBreadcrumbProps","UIButtonProps","UICardProps","UICheckboxProps","UICodeBlockProps","UIComboboxProps","UICommandPaletteProps","UIDescriptionListProps","UIDiffProps","UIDrawerProps","UIEmptyProps","UIFieldProps","UIFooterProps","UIInputProps","UILocaleSwitcherProps","UIMessageOverrides","UIMessages","UIOptions","UIPageHeaderProps","UIPageProps","UIPaginationProps","UIPopoverProps","UIProseProps","UIRadioGroupProps","UISelectProps","UISkeletonProps","UISliderProps","UIStatProps","UITableOfContentsProps","UITableProps","UITabsProps","UITextareaProps","UITokens","useModal","useModalInstance","useToast"],
 		"1.10.0": ["UIAvatarProps","UICopyButtonProps","UIMenuProps","UIModalProps","UISegmentedControlProps","UISparklineProps"],
@@ -42,7 +42,7 @@
 		} },
 		"UIAutoField": { "since": "2.0.0", "props": {
 			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"],
-			"unreleased": ["hideDescription","nullable","steps"]
+			"5.7.0": ["hideDescription","nullable","steps"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
@@ -94,13 +94,13 @@
 			"1.16.0": ["hideLabel","indeterminate"],
 			"2.1.0": ["error"],
 			"5.0.0": ["id","name","type"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
 		"UICheckboxGroup": { "since": "5.0.0", "props": {
 			"5.0.0": ["allLabel","description","disabled","error","field","hideLabel","id","label","name","options","required","row"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
@@ -115,7 +115,7 @@
 			"1.8.0": ["clearable","disabled","field","id","label","multiple","name","options","placeholder","required"],
 			"1.16.0": ["variant"],
 			"5.0.0": ["border","description","error","hideLabel","minLength","search"],
-			"unreleased": ["hideDescription","nullable"]
+			"5.7.0": ["hideDescription","nullable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:option"],
 			"5.0.0": ["snippet:chosen","snippet:icon"]
@@ -146,13 +146,13 @@
 		} },
 		"UICountrySelect": { "since": "5.0.0", "props": {
 			"5.0.0": ["border","callingCode","clearable","description","disabled","error","field","hideLabel","id","label","multiple","name","only","placeholder","required","variant"],
-			"unreleased": ["hideDescription","nullable"]
+			"5.7.0": ["hideDescription","nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
 		"UIDateInput": { "since": "5.0.0", "props": {
 			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","isUnavailable","label","max","min","mode","months","name","shortcuts","step","variant"],
-			"unreleased": ["hideDescription","nullable"]
+			"5.7.0": ["hideDescription","nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
@@ -182,7 +182,7 @@
 		} },
 		"UIField": { "since": "1.8.0", "props": {
 			"5.0.0": ["description","error","field","group","hideLabel","id","label","name"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.8.0": ["snippet:default"],
 			"5.0.0": ["snippet:aside"]
@@ -190,10 +190,10 @@
 		"UIFileInput": { "since": "2.2.0", "props": {
 			"2.2.0": ["accept","compact","description","error","field","label","max","multiple"],
 			"5.0.0": ["border","first","hideLabel","id","maxSize","name","reorderable","stateOf","variant"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"5.0.0": ["model","on:remove","on:retry"],
-			"unreleased": ["on:reject"]
+			"5.7.0": ["on:reject"]
 		} },
 		"UIFileList": { "since": "5.0.0", "props": {
 			"5.0.0": ["files","first","label","removable","reorderable","stateOf","tiles"]
@@ -230,7 +230,7 @@
 			"1.12.0": ["variant"],
 			"1.15.0": ["field"],
 			"5.0.0": ["border","clearLabel","clearable","counter","description","error","formField","id","label","name"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.8.0": ["model"],
 			"5.0.0": ["on:keydown","on:leave","snippet:action","snippet:icon","snippet:popover"]
@@ -238,7 +238,7 @@
 		"UIInputOTP": { "since": "1.15.0", "props": {
 			"1.15.0": ["field","length"],
 			"5.0.0": ["autoSubmit","border","description","error","groupSize","hideLabel","id","label","letters","name","variant"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.15.0": ["on:complete"],
 			"5.0.0": ["model"]
@@ -324,7 +324,7 @@
 		"UINumberInput": { "since": "1.16.0", "props": {
 			"1.16.0": ["field","max","min","step","variant"],
 			"5.0.0": ["border","decimals","description","error","hideLabel","id","label","name","unit"],
-			"unreleased": ["hideDescription","steps"]
+			"5.7.0": ["hideDescription","steps"]
 		}, "members": {
 			"1.16.0": ["model"]
 		} },
@@ -352,7 +352,7 @@
 		} },
 		"UIPhoneInput": { "since": "5.0.0", "props": {
 			"5.0.0": ["border","country","description","error","field","hideLabel","id","label","name","only","variant"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
@@ -378,10 +378,10 @@
 			"1.15.0": ["field"],
 			"2.1.0": ["description","error"],
 			"5.0.0": ["disabled","hideLabel","id","label","row"],
-			"unreleased": ["cards","hideDescription"]
+			"5.7.0": ["cards","hideDescription"]
 		}, "members": {
 			"1.8.0": ["model"],
-			"unreleased": ["snippet:option"]
+			"5.7.0": ["snippet:option"]
 		} },
 		"UIReorderGrip": { "since": "5.0.0", "props": {
 			"5.0.0": ["count","first","name","place","reason","unavailable"]
@@ -390,7 +390,7 @@
 		} },
 		"UISearchInput": { "since": "5.0.0", "props": {
 			"5.0.0": ["border","description","error","field","hideLabel","id","label","loading","name","variant"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} },
@@ -405,7 +405,7 @@
 			"1.15.0": ["field"],
 			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"],
 			"5.6.0": ["block","border","orientation"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.10.0": ["model"],
 			"5.0.0": ["snippet:option"]
@@ -414,7 +414,7 @@
 			"1.8.0": ["clearable","disabled","field","id","label","multiple","name","options","placeholder","required"],
 			"1.16.0": ["variant"],
 			"5.0.0": ["border","description","error","hideLabel"],
-			"unreleased": ["hideDescription","nullable"]
+			"5.7.0": ["hideDescription","nullable"]
 		}, "members": {
 			"1.8.0": ["model","snippet:option"],
 			"5.0.0": ["on:opening","snippet:chosen","snippet:icon","snippet:list"]
@@ -433,7 +433,7 @@
 			"1.8.0": ["label"],
 			"1.15.0": ["field"],
 			"5.0.0": ["description","disabled","error","format","hideLabel","id","max","min","name","range","step"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
@@ -446,7 +446,7 @@
 		} },
 		"UISplitView": { "since": "1.16.0", "props": {
 			"5.0.0": ["fixed","height","label","max","min","orientation","storageKey"],
-			"unreleased": ["minWidth"]
+			"5.7.0": ["minWidth"]
 		}, "members": {
 			"5.0.0": ["model:pane","model:size","snippet:end","snippet:start"]
 		} },
@@ -470,7 +470,7 @@
 		} },
 		"UISurface": { "since": "5.4.0", "props": {
 			"5.4.0": ["as","color"],
-			"unreleased": ["accent"]
+			"5.7.0": ["accent"]
 		}, "members": {
 			"5.4.0": ["snippet:default"]
 		} },
@@ -498,7 +498,7 @@
 			"1.15.0": ["field"],
 			"2.0.0": ["maxRows"],
 			"5.0.0": ["border","counter","description","error","hideLabel","id","label","name","rows"],
-			"unreleased": ["hideDescription"]
+			"5.7.0": ["hideDescription"]
 		}, "members": {
 			"1.8.0": ["model"]
 		} },
@@ -509,7 +509,7 @@
 		} },
 		"UITimeInput": { "since": "5.0.0", "props": {
 			"5.0.0": ["border","clearLabel","clearable","description","error","field","hideLabel","id","label","max","min","name","step","variant"],
-			"unreleased": ["hideDescription","nullable"]
+			"5.7.0": ["hideDescription","nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
 		} }
