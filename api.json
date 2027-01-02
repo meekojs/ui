@@ -2067,6 +2067,29 @@
 			],
 			"snippets": [],
 			"events": []
+		},
+		"UIWeekCalendar": {
+			"group": "content",
+			"summary": "A week, to choose one of its days and see what it has: an agenda",
+			"since": "unreleased",
+			"notes": "A week, to choose one of its days and see what it has: an agenda. The week that is seen is that of the chosen day, so going to another week chooses the same day of it. Its days are a group of radios: the arrows choose.",
+			"classes": {"root":"ui-week-calendar","day":"ui-week-panel"},
+			"props": [
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"countText","type":"((count: number) => string)","description":"How a screen reader says the count of a day, such as «3 citas». Without it, «3 elementos»."},
+				{"name":"counts","type":"Readonly<Record<string, number>>","description":"How many things each day has, by its day: `{ '2027-01-05': 3 }`. One without any says nothing.","default":"{}"},
+				{"name":"label","type":"string","description":"Its name for a screen reader.","required":true},
+				{"name":"max","type":"string","description":"The last value it admits."},
+				{"name":"min","type":"string","description":"The first value it admits."},
+				{"name":"today","type":"string","description":"The day of today where the app knows it better, such as in the time zone of a business. Without it, that of the clock of who looks."}
+			],
+			"models": [
+				{"name":"model","type":"string"}
+			],
+			"snippets": [
+				{"name":"day","description":"What the chosen day has, under the week. When it has nothing, it says so itself.","params":["date"]}
+			],
+			"events": []
 		}
 	}
 }

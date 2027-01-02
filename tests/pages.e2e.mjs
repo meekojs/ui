@@ -946,6 +946,78 @@ test('a calendar is moved by the keyboard from day to day and month to month, an
 	await context.close()
 })
 
+test('a week is moved by the keyboard into the ones beside it, and what is under it is that of the chosen day', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/week-calendar')
+	const week = page.getByRole('group', { exact: true, name: 'Citas de la semana' })
+	const focused = () => page.evaluate(() => document.activeElement.value)
+	const panel = week.locator('.ui-week-panel')
+
+	await week.getByRole('radio', { checked: true, name: 'martes, 5 de enero de 2027, 3 citas' }).focus()
+	await page.getByRole('group', { name: 'martes, 5 de enero de 2027, 3 citas' }).getByText('Nora Vidal').waitFor()
+	for (const [key, day] of [
+		['ArrowRight', '2027-01-06'],
+		['End', '2027-01-10'],
+		['ArrowRight', '2027-01-11'],
+		['ArrowDown', '2027-01-12'],
+		['PageDown', '2027-01-19'],
+		['PageUp', '2027-01-12'],
+		['Home', '2027-01-11'],
+		['ArrowUp', '2027-01-10'],
+		['ArrowRight', '2027-01-11'],
+		['ArrowRight', '2027-01-12'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await focused(), day, key)
+		assert.equal(await week.getByRole('radio', { checked: true }).getAttribute('value'), day, key)
+	}
+	await panel.getByText('Sara Quiroga').waitFor()
+
+	await week.getByRole('button', { name: 'Semana siguiente' }).click()
+	await week.getByRole('radio', { checked: true, name: 'martes, 19 de enero de 2027' }).waitFor()
+	await panel.getByText('Sin citas este día').waitFor()
+	await week.getByRole('button', { name: 'Hoy' }).click()
+	await panel.getByText('Nora Vidal').waitFor()
+
+	const limited = page.getByRole('group', { exact: true, name: 'Reservas abiertas' })
+	for (const name of ['Semana anterior', 'Hoy']) assert.equal(await limited.getByRole('button', { name }).getAttribute('aria-disabled'), 'true', name)
+	await limited.getByRole('radio', { checked: true }).focus()
+	for (const [key, day] of [
+		['PageUp', '2027-01-06'],
+		['ArrowLeft', '2027-01-06'],
+		['PageDown', '2027-01-13'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await focused(), day, key)
+	}
+
+	await page.getByRole('radiogroup', { name: 'dic 2026 – ene 2027' }).first().waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a week has days as big as a finger, and keeps its height whatever they count', async () => {
+	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 360 } })
+	// Another day than that of the server: it is what the page marks once it starts.
+	await context.clock.setFixedTime(new Date(2027, 2, 10, 12))
+	const { page, problems } = await open(context, '/week-calendar')
+
+	await page.getByRole('group', { exact: true, name: 'Esta semana' }).locator('[aria-current="date"][value="2027-03-10"]').waitFor()
+
+	const week = page.getByRole('group', { exact: true, name: 'Semana en un teléfono' })
+	const strip = week.getByRole('radiogroup')
+	const heightOf = () => week.evaluate((element) => element.offsetHeight)
+	const days = () => strip.getByRole('radio').evaluateAll((all) => all.map((day) => [day.offsetWidth, day.offsetHeight]))
+	const withCounts = await heightOf()
+	for (const [width, height] of await days()) assert.ok(width >= 44 && height >= 44, `${width} x ${height}`)
+	await week.getByRole('button', { name: 'Semana siguiente' }).click()
+	await week.getByRole('radiogroup', { name: 'enero de 2027' }).waitFor()
+	assert.equal(await heightOf(), withCounts)
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a month is written or chosen in a year, within its limits', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/date-input')

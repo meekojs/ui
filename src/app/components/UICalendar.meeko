@@ -3,7 +3,7 @@
 
 	import { useKeydown } from '../composables/useKeydown'
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { addDays, addMonths, daysOf, describeDay, getToday, isDay, keepBetween, listWeeks, startOfMonth } from '../utils/date'
+	import { addDays, addMonths, daysOf, describeDay, getToday, isDay, keepBetween, listWeeks, startOfMonth, weekdayLetters } from '../utils/date'
 	import { dayKeys } from '../utils/dayKeys'
 	import * as UICalendarTurn from './internal/UICalendarTurn.meeko'
 	import * as UIButton from './UIButton.meeko'
@@ -233,7 +233,7 @@
 								each:key="place"
 								scope="col"
 							>
-								<span aria-hidden="true">{describeDay(day, 'weekday', locale).slice(0, 2)}</span>
+								<span aria-hidden="true">{weekdayLetters(day, locale)}</span>
 								<span class="ui-visually-hidden">{describeDay(day, 'weekday', locale)}</span>
 							</th>
 						</tr>

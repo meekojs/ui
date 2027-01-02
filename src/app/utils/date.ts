@@ -65,11 +65,18 @@ const formats = {
 	day: { dateStyle: 'full', timeZone: 'UTC' },
 	month: { month: 'long', timeZone: 'UTC', year: 'numeric' },
 	monthName: { month: 'long', timeZone: 'UTC' },
+	shortMonth: { month: 'short', timeZone: 'UTC', year: 'numeric' },
 	weekday: { timeZone: 'UTC', weekday: 'long' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>
 
 /** `domingo, 27 de diciembre de 2026`, `diciembre de 2026`, `diciembre` or `domingo`. */
 export const describeDay = (day: string, part: keyof typeof formats = 'day', locale: string = DEFAULT_LOCALE) => dateFormat(locale, formats[part]).format(toDate(day))
+
+/** The two letters over a column of days: `lu`. */
+export const weekdayLetters = (day: string, locale?: string) => describeDay(day, 'weekday', locale).slice(0, 2)
+
+/** The month of a week, `enero de 2027`, or the two that it goes through: `dic 2026 – ene 2027`. Joined here and not with `formatRange`: its spaces are not the same in the server as in every browser. */
+export const describeWeek = (first: string, last: string, locale?: string) => (first.slice(0, 7) === last.slice(0, 7) ? describeDay(first, 'month', locale) : [first, last].map((day) => describeDay(day, 'shortMonth', locale)).join(RANGE_SEPARATOR))
 
 /** The days that a value has: one, or both ends of a range. */
 export const daysOf = (value: string) => value.split(/[T/]/).filter(isDay)

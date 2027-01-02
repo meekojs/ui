@@ -55,6 +55,7 @@ export const stableClasses: Readonly<Record<string, Readonly<Record<string, stri
 	UITable: { root: 'ui-table-card' },
 	UITableOfContents: { root: 'ui-toc', label: 'ui-toc-title' },
 	UITabs: { panel: 'ui-tabs-panel' },
+	UIWeekCalendar: { root: 'ui-week-calendar', day: 'ui-week-panel' },
 }
 
 /** The parts that are not a prop nor a snippet of their piece: what it paints by itself, and `back`, which an app writes. */

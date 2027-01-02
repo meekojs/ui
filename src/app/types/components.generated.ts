@@ -77,3 +77,4 @@ export type { __MeekoPropsOnly as UITabsProps } from '../components/UITabs.meeko
 export type { __MeekoPropsOnly as UITextareaProps } from '../components/UITextarea.meeko'
 export type { __MeekoPropsOnly as UIThemeProps } from '../components/UITheme.meeko'
 export type { __MeekoPropsOnly as UITimeInputProps } from '../components/UITimeInput.meeko'
+export type { __MeekoPropsOnly as UIWeekCalendarProps } from '../components/UIWeekCalendar.meeko'
