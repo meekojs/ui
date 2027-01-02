@@ -51,6 +51,8 @@ function readSections({ ids, isWhole }: { ids: readonly string[]; isWhole: boole
 			}
 			if (source instanceof HTMLTextAreaElement) element.textContent = source.value
 			for (const { name } of [...element.attributes]) if (/^data-(?:meeko(?:-h|-hydrated)?|opened)$/.test(name)) element.removeAttribute(name)
+			// Whether they fit was decided with the width of the playground, and the card has another one.
+			if (source.matches('.ui-navbar-links')) element.removeAttribute('inert')
 			if (!source.matches(':popover-open, dialog[open]') || source.matches('.ui-toasts')) continue
 			// Shown open without being it, or it would take the focus of who reads the card.
 			element.setAttribute('open', '')
