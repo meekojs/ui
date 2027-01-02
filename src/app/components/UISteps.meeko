@@ -53,6 +53,12 @@
 	const isDone = (place: number) => place < reached.value
 
 	const isCurrent = (place: number) => place === model.value
+
+	/** What only a screen reader is told of it. The current one is said by `aria-current`. */
+	const stateOf = (place: number) => {
+		if (isDone(place)) return messages.steps.done
+		return place > model.value ? messages.steps.pending : undefined
+	}
 </script>
 
 <template>
@@ -109,10 +115,10 @@
 					>
 						{item.label}
 						<span
-							if="isDone(place)"
+							if="stateOf(place)"
 							class="ui-visually-hidden"
 						>
-							{messages.steps.done}
+							{stateOf(place)}
 						</span>
 					</component>
 					<p

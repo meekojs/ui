@@ -131,6 +131,7 @@
 				{"name":"search","type":"UIOptionSearch<T> | never","description":"It waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"5.0.0"},
 				{"name":"shortcuts","type":"readonly UIDateShortcut[]","description":"What is chosen by its name, beside the calendar, such as those of `useDateShortcuts`. Of a range that is partly out of `min` and `max`, it takes what is left.","since":"5.0.0"},
 				{"name":"step","type":"AttributeValueOf<\"input\", \"step\"> | number","description":"How much each press adds. What is written does not have to follow it.","since":"5.0.0"},
+				{"name":"stepFrom","type":"number","description":"Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero.","since":"unreleased"},
 				{"name":"steps","type":"boolean","description":"`false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it.","since":"5.7.0"},
 				{"name":"type","type":"UIInputProps['type']","description":"As in its HTML element.","since":"5.0.0"},
 				{"name":"unit","type":"string","description":"What it counts, such as `€` or `kg`.","since":"5.0.0"},
@@ -1338,6 +1339,7 @@
 				{"name":"min","type":"number","description":"With a negative one, a phone opens the whole keyboard: the numeric one does not have the sign."},
 				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"step","type":"number","description":"How much each press adds. What is written does not have to follow it.","default":"1"},
+				{"name":"stepFrom","type":"number","description":"Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero.","since":"unreleased"},
 				{"name":"steps","type":"boolean","description":"`false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it.","default":"true","since":"5.7.0"},
 				{"name":"unit","type":"string","description":"What it counts, such as `€` or `kg`.","since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
@@ -1785,7 +1787,7 @@
 			"group": "content",
 			"summary": "Two panels, whose sizes the visitor chooses",
 			"since": "1.16.0",
-			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `ui-split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
+			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `ui-split-back` or in an element with it, belongs to whoever uses it, and `model:stacked` says when it is so. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
 			"classes": {"root":"ui-split","back":"ui-split-back","end":"ui-split-end","start":"ui-split-start"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1800,7 +1802,8 @@
 			],
 			"models": [
 				{"name":"model:size","type":"number","since":"5.0.0"},
-				{"name":"model:pane","type":"UIPane","since":"5.0.0"}
+				{"name":"model:pane","type":"UIPane","since":"5.0.0"},
+				{"name":"model:stacked","type":"boolean","since":"unreleased"}
 			],
 			"snippets": [
 				{"name":"end","description":"The second pane.","params":[],"since":"5.0.0"},

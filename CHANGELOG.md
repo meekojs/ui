@@ -1,5 +1,13 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UINumberInput` acepta `stepFrom`:** desde dónde empiezan «+», «−» y las flechas cuando está vacío, como el año actual en un año. Sin ella sigue empezando en `min` o a un paso de cero ([#224](https://github.com/meekojs/ui/issues/224)).
+- **`UISteps` dice a un lector de pantalla los pasos que faltan,** con «(pendiente)», como ya decía «(hecho)». Si lo añadías tú en el snippet `content`, quítalo ([#226](https://github.com/meekojs/ui/issues/226)).
+- **`useConfirm` ya no registra como error un rechazo del servidor:** cuando `run` falla con un `ClientError` 4xx de `api` o `rpc`, se dice en la pregunta y no va a `reportError`. Un 5xx, un fallo de red o cualquier otro se siguen registrando, con `errorText` o sin él ([#233](https://github.com/meekojs/ui/issues/233)).
+- **`UISplitView` dice si solo se ve un panel,** con `model:stacked`, de solo lectura y según su propio ancho: por ejemplo, para marcar la primera fila de la lista solo cuando su detalle está al lado. Es `false` hasta que la página arranca ([#234](https://github.com/meekojs/ui/issues/234)).
+- **Comprobar `open` de `useModal` cuesta menos en una app grande:** TypeScript ya solo lee las props de sus modales y drawers, no las de todos sus componentes. Los nombres que sugiere y sus errores no cambian ([#213](https://github.com/meekojs/ui/issues/213)).
+
 ## 5.7.0 — 2026-12-31
 
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).

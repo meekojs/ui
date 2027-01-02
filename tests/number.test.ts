@@ -50,6 +50,13 @@ test('goes to the next step without leaving the limits', () => {
 		[3, -10, { min: 1 }, 1],
 		[null, 1, {}, 1],
 		[null, 1, { min: 18 }, 18],
+		[null, 1, { stepFrom: 2026 }, 2026],
+		[null, -1, { stepFrom: 2026 }, 2026],
+		[null, -10, { step: 5, stepFrom: 120 }, 120],
+		[null, 1, { min: 1900, stepFrom: 2026 }, 2026],
+		[null, -1, { min: 18, stepFrom: 5 }, 18],
+		[null, 1, { max: 10, stepFrom: 50 }, 10],
+		[2026, 1, { stepFrom: 2000 }, 2027],
 	]
 
 	for (const [value, steps, rules, next] of cases) assert.equal(stepNumber(value, steps, rules), next, `${value} ${steps}`)

@@ -1,4 +1,4 @@
-import type { ComponentArgs, ComponentName, ResolvedComponent } from '@meekojs/meeko'
+import type { ComponentName, ComponentProps, ResolvedComponent } from '@meekojs/meeko'
 import type { ContextKey, Signal } from '@meekojs/meeko'
 
 import { effect, inject, onCleanup, onMounted, provide, signal, untrack } from '@meekojs/meeko'
@@ -12,7 +12,8 @@ import { resolveComponent } from '../utils/resolveComponent'
 /** What can be opened from the code: the modals and drawers of the app, by the name of their file. */
 export type ModalName = Exclude<Extract<ComponentName, `${'Drawer' | 'Modal'}${string}` | `${string}${'Drawer' | 'Modal'}`>, `UI${string}`>
 
-type ModalArgs = Extract<ComponentArgs, [name: ModalName, props: unknown]>
+// Not taken out of `ComponentArgs`: that reads the props of every component of the app to check one call.
+type ModalArgs = { [Name in ModalName]: [name: Name, props: ComponentProps<Name>] }[ModalName]
 
 type ModalContent =
 	/** What `useConfirm` asks. */

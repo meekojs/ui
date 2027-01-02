@@ -338,7 +338,7 @@ describe('what opens', () => {
 	})
 
 	test('a question that fails says why, and can be answered again', async () => {
-		const { page } = await open(context, '/use-confirm')
+		const { page, problems } = await open(context, '/use-confirm')
 
 		await page.getByRole('button', { name: 'Archivar un insumo' }).click()
 		const dialog = page.getByRole('dialog', { name: '¿Archivar «Harina de trigo»?' })
@@ -347,6 +347,22 @@ describe('what opens', () => {
 		await dialog.getByRole('alert').getByText('No se ha podido archivar: lo usan 3 recetas.').waitFor()
 
 		assert.equal(await accept.getAttribute('aria-busy'), null)
+		assert.deepEqual(problems, [], 'the server said no: there is nothing to report')
+		await page.close()
+	})
+
+	test('a question that fails without being expected to is also reported', async () => {
+		const { page, problems } = await open(context, '/use-confirm')
+
+		await page.getByRole('button', { name: 'Enviar el boletín' }).click()
+		const dialog = page.getByRole('dialog', { name: '¿Enviar el boletín?' })
+		await dialog.getByRole('button', { exact: true, name: 'Enviar' }).click()
+		await dialog.getByRole('alert').waitFor()
+
+		assert.ok(
+			problems.some((problem) => problem.includes('The first one fails')),
+			String(problems),
+		)
 		await page.close()
 	})
 
@@ -827,6 +843,43 @@ test('a number without its buttons leaves no room for them, and the arrows still
 	await context.close()
 })
 
+test('each step says to a screen reader whether it is done or pending', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/steps')
+	const steps = page.locator('#volver-a-uno-hecho').getByRole('list', { name: 'Alta' }).getByRole('listitem')
+	const said = async () => (await steps.locator('.ui-step-label').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim())
+	const next = page.locator('#volver-a-uno-hecho').getByRole('button', { name: 'Continuar' })
+
+	assert.deepEqual(await said(), ['Tienda', 'Envíos (pendiente)', 'Revisar (pendiente)'])
+
+	await next.click()
+	await page.locator('#volver-a-uno-hecho').getByRole('button', { name: 'Atrás' }).click()
+
+	// Back at the first one: the second was reached, not done.
+	assert.deepEqual(await said(), ['Tienda (hecho)', 'Envíos (pendiente)', 'Revisar (pendiente)'])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('an empty number starts where it is told to, with its buttons and with the arrows', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/number-input')
+	const section = page.locator('#desde-donde-empieza')
+	const year = section.getByRole('spinbutton', { name: 'Año de fabricación' })
+	const written = async () => (await year.inputValue()).replace('.', '')
+
+	await section.getByRole('button', { name: 'Restar' }).first().click()
+	assert.equal(await written(), '2026', 'with a button')
+	await year.press('ArrowUp')
+	assert.equal(await written(), '2027')
+
+	await year.fill('')
+	await year.press('PageUp')
+	assert.equal(await written(), '2026', 'with the keyboard')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a second tap on a number leaves the cursor where it is, to correct a digit', async () => {
 	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
 	const { page, problems } = await open(context, '/number-input')
@@ -923,6 +976,26 @@ test('the first pane of a split is never narrower than its least width, however 
 	await page.mouse.move(x - 200, y + height / 2)
 	await page.mouse.up()
 	assert.deepEqual(await state(), least, 'dragging it')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a split says whether only one of its panes is seen, by its own width', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/split-view')
+	const section = page.locator('#lista-y-detalle')
+	const marked = section.locator('[data-selected]')
+	const first = section.getByRole('heading', { name: 'Fecha de entrega' })
+
+	await first.waitFor()
+	assert.equal(await marked.count(), 1, 'side by side, the first one is open')
+
+	await page.setViewportSize({ height: 900, width: 500 })
+	// Alone, nothing is open.
+	await marked.waitFor({ state: 'detached' })
+
+	await page.setViewportSize({ height: 900, width: 1440 })
+	await first.waitFor()
 	assert.deepEqual(problems, [])
 	await context.close()
 })

@@ -92,7 +92,7 @@ export const spanish = {
 	slider: { from: 'Desde', to: 'Hasta' },
 	splitView: { label: 'Tamaño de los paneles' },
 	stat: { down: 'Baja', same: 'Sin cambios:', trend: 'Evolución de {label}', up: 'Sube' },
-	steps: { done: '(hecho)' },
+	steps: { done: '(hecho)', pending: '(pendiente)' },
 	table: { actions: 'Acciones', choose: 'Elegir {name}', chooseAll: 'Elegir todas las filas', choosePage: 'Elegir todas las filas de esta página', pages: 'Páginas de {name}', sorted: 'Para mover las filas, quita el orden por columna.' },
 	tableOfContents: { label: 'En esta página' },
 	theme: { label: 'Cambiar entre tema claro y oscuro' },
