@@ -1,16 +1,16 @@
 {
-	"version": "5.7.0",
+	"version": "5.8.0",
 	"pieces": [
 		{ "id": "@meekojs/ui", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.", "guide": "tooling#@meekojs/ui" },
 		{ "id": "@meekojs/ui/runtime", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `useDragScroll`, `useFullscreen`, `sortRows` and the `UI<Name>Props` of each component." },
-		{ "id": "@meekojs/ui/components/*.meeko", "kind": "module", "audience": "app", "since": "unreleased", "summary": "Each component with its types, for who writes their own version of one around it: `import * as Button from '@meekojs/ui/components/UIButton.meeko'`." },
+		{ "id": "@meekojs/ui/components/*.meeko", "kind": "module", "audience": "app", "since": "5.8.0", "summary": "Each component with its types, for who writes their own version of one around it: `import * as Button from '@meekojs/ui/components/UIButton.meeko'`." },
 		{ "id": "@meekojs/ui/styles/layers.css", "kind": "module", "audience": "app", "since": "3.1.0", "summary": "The order of the CSS layers of UI, for the sheet of a package whose components go on top of it." },
 		{ "id": "UIAccordion", "kind": "component", "audience": "app", "since": "1.15.0", "summary": "Sections that open and close, one at a time or several", "guide": "ui-components#UIAccordion" },
 		{ "id": "UIAccordionItem", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A section of `UIAccordion`, or one on its own", "guide": "ui-components#UIAccordionItem" },
 		{ "id": "UIAlert", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A notice that stays in the page", "guide": "ui-components#UIAlert" },
 		{ "id": "UIApp", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "What goes around the app: toasts, modals, tooltips and the link to the content", "guide": "ui-components#UIApp" },
 		{ "id": "UIAutoField", "kind": "component", "audience": "app", "since": "2.0.0", "summary": "The control that suits each value of a form, without choosing it", "guide": "ui-components#UIAutoField" },
-		{ "id": "UIAutocomplete", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A free text with suggestions, its own or from the server", "guide": "ui-components#UIAutocomplete" },
+		{ "id": "UIAutocomplete", "kind": "component", "audience": "app", "since": "5.8.0", "summary": "A free text with suggestions, its own or from the server", "guide": "ui-components#UIAutocomplete" },
 		{ "id": "UIAvatar", "kind": "component", "audience": "app", "since": "1.10.0", "summary": "The photo or the initials of a person", "guide": "ui-components#UIAvatar" },
 		{ "id": "UIBadge", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "How something is, or how many there are", "guide": "ui-components#UIBadge" },
 		{ "id": "UIBreadcrumb", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "Where this page is, and how to go up", "guide": "ui-components#UIBreadcrumb" },
@@ -35,7 +35,7 @@
 		{ "id": "UIFileInput", "kind": "component", "audience": "app", "since": "2.2.0", "summary": "Files that are chosen or dropped, with their progress and their order", "guide": "ui-components#UIFileInput" },
 		{ "id": "UIFileList", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The files that are already there, to see them, take them away or put them in order", "guide": "ui-components#UIFileList" },
 		{ "id": "UIFlag", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The flag of a country", "guide": "ui-components#UIFlag" },
-		{ "id": "UIFlowCanvas", "kind": "component", "audience": "app", "since": "unreleased", "summary": "Cards on a canvas that is dragged and zoomed, with lines between them", "guide": "ui-components#UIFlowCanvas" },
+		{ "id": "UIFlowCanvas", "kind": "component", "audience": "app", "since": "5.8.0", "summary": "Cards on a canvas that is dragged and zoomed, with lines between them", "guide": "ui-components#UIFlowCanvas" },
 		{ "id": "UIFooter", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "What closes a site: where to go and what the law asks for", "guide": "ui-components#UIFooter" },
 		{ "id": "UIForm", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A card that validates, also in a modal that waits for its data", "guide": "ui-components#UIForm" },
 		{ "id": "UIFormErrors", "kind": "component", "audience": "app", "since": "2.1.0", "summary": "Everything to correct in a long form, and how to go to it", "guide": "ui-components#UIFormErrors" },
@@ -55,7 +55,7 @@
 		{ "id": "UINavList", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The links of a sidebar, in groups", "guide": "ui-components#UINavList" },
 		{ "id": "UINavTabs", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "Tabs that are pages, each one with its address", "guide": "ui-components#UINavTabs" },
 		{ "id": "UINavbar", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The bar at the top: the name, the links and the actions", "guide": "ui-components#UINavbar" },
-		{ "id": "UINotifications", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A bell with how many are unread, and the notices of the app", "guide": "ui-components#UINotifications" },
+		{ "id": "UINotifications", "kind": "component", "audience": "app", "since": "5.8.0", "summary": "A bell with how many are unread, and the notices of the app", "guide": "ui-components#UINotifications" },
 		{ "id": "UINumberInput", "kind": "component", "audience": "app", "since": "1.16.0", "summary": "A number with its unit, its limits and its buttons", "guide": "ui-components#UINumberInput" },
 		{ "id": "UIPage", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "The content of a page: its width, its margins and the space between its parts", "guide": "ui-components#UIPage" },
 		{ "id": "UIPageHeader", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "The title of a page or of a section, with what can be done in it", "guide": "ui-components#UIPageHeader" },
@@ -86,6 +86,6 @@
 		{ "id": "UITextarea", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A text of several lines, that grows as it is written", "guide": "ui-components#UITextarea" },
 		{ "id": "UITheme", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "Changes between light and dark", "guide": "ui-components#UITheme" },
 		{ "id": "UITimeInput", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A time, written or from a list", "guide": "ui-components#UITimeInput" },
-		{ "id": "UIWeekCalendar", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A week, to choose one of its days and see what it has: an agenda", "guide": "ui-components#UIWeekCalendar" }
+		{ "id": "UIWeekCalendar", "kind": "component", "audience": "app", "since": "5.8.0", "summary": "A week, to choose one of its days and see what it has: an agenda", "guide": "ui-components#UIWeekCalendar" }
 	]
 }
