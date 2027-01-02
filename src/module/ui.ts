@@ -18,7 +18,7 @@ declare module '@meekojs/meeko/framework' {
 }
 
 /** Las funciones de `@meekojs/ui/runtime` que una página usa sin importarlas. */
-const composables = ['useConfirm', 'useDateShortcuts', 'useDragScroll', 'useFieldValue', 'useKeydown', 'useLocalZone', 'useModal', 'useModalInstance', 'useReorder', 'useRowFocus', 'useSearchFilters', 'useToast', 'useUIMessages']
+const composables = ['useConfirm', 'useDateShortcuts', 'useDragScroll', 'useFieldValue', 'useFullscreen', 'useKeydown', 'useLocalZone', 'useModal', 'useModalInstance', 'useReorder', 'useRowFocus', 'useSearchFilters', 'useToast', 'useUIMessages']
 
 /** With CORS: a document with an opaque origin, such as a sandboxed preview, is another origin. */
 const publicHeaders = { 'Access-Control-Allow-Origin': '*' }

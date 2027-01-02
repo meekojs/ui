@@ -35,7 +35,7 @@ test('an app gets the public components and composables, and none of their parts
 	const composables = (await discoverAutoImports(app)).filter(({ file }) => file === '@meekojs/ui/runtime').map(({ name }) => name)
 
 	assert.deepEqual(components.toSorted(), Object.keys(publicComponents).toSorted())
-	assert.equal(composables.length, 13)
+	assert.equal(composables.length, 14)
 	for (const name of composables) assert.equal(typeof runtime[name], 'function', name)
 })
 

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **`useFullscreen`: una parte de la página a pantalla completa,** como un editor o un mapa, también dentro de `UISplitView`, sin moverla de su sitio: conserva lo que tiene. Escape la deja, después de cerrar lo que haya abierto sobre ella; la página de detrás no se desplaza ni recibe el foco, y los diálogos, los avisos y los tooltips quedan por encima ([#79](https://github.com/meekojs/ui/issues/79)).
 - **`useDragScroll`: una fila que se desborda también se arrastra con el ratón,** con impulso al soltarla, y se mueve con la rueda sin quitársela a la página al llegar al final. El dedo y el lápiz siguen como siempre, y no se rompe seleccionar en un campo. `UITabs` y `UINavTabs` con `border="bottom"` y `UISegmentedControl` ya lo traen ([#215](https://github.com/meekojs/ui/issues/215)).
 - **Necesita `@meekojs/meeko` 2.18.** Exige `>=2.18 <3`: actualiza los dos paquetes a la vez ([#198](https://github.com/meekojs/ui/issues/198)).
 - **Las animaciones de página usan `withViewTransition` de `@meekojs/meeko`,** en lugar de una copia. Un cambio que deja la página demasiado grande ya no la congela. Si la importabas de `@meekojs/ui/runtime` en la 4, ahora sale de `@meekojs/meeko` ([#198](https://github.com/meekojs/ui/issues/198)).

@@ -112,7 +112,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 /** The entries of `exports`, in reading order. */
 export const modules: Readonly<Record<string, ModuleMetadata>> = {
 	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
-	'./runtime': { summary: 'Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `useDragScroll`, `sortRows` and the `UI<Name>Props` of each component.' },
+	'./runtime': { summary: 'Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `useDragScroll`, `useFullscreen`, `sortRows` and the `UI<Name>Props` of each component.' },
 	'./components/*.meeko': { summary: "Each component with its types, for who writes their own version of one around it: `import * as Button from '@meekojs/ui/components/UIButton.meeko'`." },
 	'./styles/layers.css': { summary: 'The order of the CSS layers of UI, for the sheet of a package whose components go on top of it.' },
 }

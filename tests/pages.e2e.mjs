@@ -2711,3 +2711,245 @@ describe('a row that is dragged', () => {
 		await context.close()
 	})
 })
+
+describe('a part in full screen', () => {
+	const viewport = { height: 600, width: 1280 }
+
+	/** The editor of /use-fullscreen with that name, in full screen. */
+	const enter = async (context, name = 'Ficha de la mesa') => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name })
+		const button = editor.getByRole('button', { name: 'Pantalla completa' })
+		await button.click()
+		await page.locator('[data-fullscreen]').waitFor()
+		return { button, editor, page, problems }
+	}
+
+	const isWhole = async (locator) => assert.deepEqual(await locator.boundingBox(), { ...viewport, x: 0, y: 0 })
+
+	/** What a click in the middle of `locator` would reach is in it. */
+	const isOnTop = (locator) =>
+		locator.evaluate((element) => {
+			const { height, width, x, y } = element.getBoundingClientRect()
+			return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+		})
+
+	const leftFull = (page) => page.waitForFunction(() => !document.querySelector('[data-fullscreen], [inert]'))
+
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport })))
+	after(() => context.close())
+
+	test('covers the screen from inside a split view, where it is in the page, and keeps what it has', async () => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name: 'Ficha de la silla' })
+		await editor.getByRole('textbox').fill('Silla de comedor')
+		const list = editor.getByRole('list', { name: 'Cambios' })
+		await list.evaluate((element) => (element.scrollTop = 60))
+		await editor.evaluate((element) => (element.dataset.same = ''))
+		const parent = await editor.evaluate((element) => element.parentElement.className)
+
+		await editor.getByRole('button', { name: 'Pantalla completa' }).click()
+		await isWhole(editor)
+
+		assert.equal(await editor.evaluate((element) => element.parentElement.className), parent)
+		assert.equal(await editor.getAttribute('data-same'), '')
+		assert.equal(await editor.getByRole('textbox').inputValue(), 'Silla de comedor')
+		assert.equal(await list.evaluate((element) => element.scrollTop), 60)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('stays in sight when the panel it is in goes out of it, as on turning a phone', async () => {
+		const { editor, page } = await enter(context, 'Ficha de la silla')
+
+		await page.setViewportSize({ height: 600, width: 500 })
+
+		await page.waitForFunction(() => getComputedStyle(document.querySelector('.ui-split-panes')).getPropertyValue('--_stacked').trim() === '1')
+		assert.ok(await editor.isVisible())
+		await page.setViewportSize(viewport)
+		await page.close()
+	})
+
+	test('is left with Escape, and what opened it gets the focus back, with the page where it was', async () => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		const button = page.getByRole('button', { name: 'Ver el plano en grande' })
+		await button.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+		const scrolled = await page.evaluate(() => window.scrollY)
+		await button.press('Enter')
+		const plan = page.getByRole('group', { name: 'Plano del local' })
+		await isWhole(plan)
+		assert.ok(await plan.evaluate((element) => element.contains(document.activeElement)))
+
+		await page.keyboard.press('Escape')
+
+		await leftFull(page)
+		assert.ok(await button.evaluate((element) => element === document.activeElement))
+		assert.equal(await page.evaluate(() => window.scrollY), scrolled)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('leaves the page behind without scroll or focus', async () => {
+		const { editor, page } = await enter(context)
+		const scrolled = await page.evaluate(() => window.scrollY)
+
+		await page.mouse.move(viewport.width / 2, viewport.height - 20)
+		await page.mouse.wheel(0, 2000)
+		await page.keyboard.press('PageDown')
+		for (let step = 0; step < 8; step++) {
+			await page.keyboard.press('Tab')
+			// Or out of the page, to the browser.
+			assert.ok(await editor.evaluate((element) => element.contains(document.activeElement) || document.activeElement === document.body))
+		}
+
+		assert.equal(await page.evaluate(() => window.scrollY), scrolled)
+		// Nor does any control behind take it from the code, but those of what opens over the page.
+		const reached = await editor.evaluate((element) =>
+			[...document.querySelectorAll('a[href], button, input, textarea, [tabindex="0"]')]
+				.filter((other) => !element.contains(other) && !other.closest('dialog, [popover], .ui-toast-log'))
+				.filter((other) => (other.focus(), document.activeElement === other))
+				.map((other) => other.outerHTML.slice(0, 80)),
+		)
+		assert.deepEqual(reached, [])
+		await page.close()
+	})
+
+	test('has the notices over it, those from before and those from after', async () => {
+		const { page } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name: 'Ficha de la mesa' })
+		await editor.getByRole('button', { name: 'Guardar' }).click()
+		const notices = page.locator('.ui-toast-card')
+		await notices.waitFor()
+
+		await editor.getByRole('button', { name: 'Pantalla completa' }).click()
+
+		assert.ok(await isOnTop(notices.first()))
+		await editor.getByRole('button', { name: 'Guardar' }).click()
+		await notices.nth(1).waitFor()
+		assert.ok(await isOnTop(notices.nth(1)))
+		// And they can be pressed.
+		await notices.first().getByRole('button', { name: 'Deshacer' }).click()
+		await page.getByText('Deshecho').waitFor()
+		await page.close()
+	})
+
+	test('has the tooltips over it', async () => {
+		const { button, page } = await enter(context)
+
+		await page.mouse.move(0, viewport.height - 1)
+		await button.hover()
+
+		const tooltip = page.getByRole('tooltip')
+		await tooltip.waitFor()
+		assert.ok(await isOnTop(tooltip))
+		await page.close()
+	})
+
+	// What opens over it, and how: Escape closes it first, and only the next one leaves the full screen.
+	const layers = [
+		['its dialog', async (editor) => editor.getByRole('button', { name: 'Ayuda' }).click(), 'dialog', 'Ayuda del editor'],
+		['its menu', async (editor) => editor.getByRole('button', { name: 'Más acciones' }).click(), 'menu', 'Más acciones'],
+		[
+			'a question of the app',
+			async (editor, page) => {
+				await editor.getByRole('button', { name: 'Más acciones' }).click()
+				await page.getByRole('menuitem', { name: 'Vaciar' }).click()
+			},
+			'dialog',
+			'¿Vaciar la descripción?',
+		],
+	]
+
+	for (const [what, show, role, name] of layers) {
+		test(`has ${what} over it, which Escape closes before leaving`, async () => {
+			const { editor, page, problems } = await enter(context)
+
+			await show(editor, page)
+			const layer = page.getByRole(role, { name })
+			await layer.waitFor()
+			assert.ok(await isOnTop(layer))
+			await pressEscape(page)
+			await layer.waitFor({ state: 'hidden' })
+			await noDialogs(page)
+			assert.equal(await page.locator('[data-fullscreen]').count(), 1)
+
+			await pressEscape(page)
+			await leftFull(page)
+			assert.deepEqual(problems, [])
+			await page.close()
+		})
+	}
+
+	test('in a dialog is left with an Escape, and the dialog stays', async () => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		await page.getByRole('button', { name: 'Abrir la ficha' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Ficha del banco' })
+		const editor = dialog.getByRole('group', { name: 'Ficha del banco' })
+		const button = editor.getByRole('button', { name: 'Pantalla completa' })
+		await button.click()
+		await isWhole(editor)
+
+		await pressEscape(page)
+
+		await leftFull(page)
+		assert.ok(await dialog.isVisible())
+		assert.ok(await button.evaluate((element) => element === document.activeElement))
+		await pressEscape(page)
+		await noDialogs(page)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	// Without asking it to leave: the rest of the page cannot stay blocked.
+	const ends = [
+		['the dialog it is in closes on its own, as on saving a form', (editor) => editor.evaluate((element) => element.closest('dialog').close())],
+		['it is taken out of the page', (editor) => editor.evaluate((element) => element.remove())],
+	]
+
+	for (const [what, end] of ends) {
+		test(`gives the page back when ${what}`, async () => {
+			const { page } = await open(context, '/use-fullscreen')
+			await page.getByRole('button', { name: 'Abrir la ficha' }).click()
+			const editor = page.getByRole('dialog', { name: 'Ficha del banco' }).getByRole('group', { name: 'Ficha del banco' })
+			await editor.getByRole('button', { name: 'Pantalla completa' }).click()
+			await isWhole(editor)
+
+			await end(editor)
+
+			await leftFull(page)
+			await page.close()
+		})
+	}
+
+	test('is also entered and left from a menu', async () => {
+		const { page } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name: 'Ficha de la mesa' })
+		const resize = async () => {
+			await editor.getByRole('button', { name: 'Más acciones' }).click()
+			await page.getByRole('menuitem', { name: 'Cambiar el tamaño' }).click()
+		}
+
+		await resize()
+		await isWhole(editor)
+		await resize()
+
+		await leftFull(page)
+		await page.close()
+	})
+
+	test('leaves nothing behind on going back to the page before', async () => {
+		const { page, problems } = await open(context, '/')
+		await page.locator('a[href="/use-fullscreen"]').last().click()
+		await page.getByRole('button', { name: 'Ver el plano en grande' }).click()
+		await page.locator('[data-fullscreen]').waitFor()
+
+		await page.goBack()
+
+		await page.waitForURL(`${origin}/`)
+		await leftFull(page)
+		assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden'), false)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+})
