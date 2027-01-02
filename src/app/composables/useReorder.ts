@@ -145,12 +145,13 @@ export const useReorder = <T>(list: () => Element | null | undefined, { before =
 			frame = requestAnimationFrame(tick)
 		}
 
-		const finish = (isDropped: boolean) => {
+		/** Before the button is let go, `isHeld`: its click is still to come. */
+		const finish = (isDropped: boolean, isHeld = false) => {
 			listeners.abort()
 			cancelAnimationFrame(frame)
 			cancel = undefined
 			if (!isLifted) return
-			ignoreClick()
+			ignoreClick(isHeld)
 			element.removeAttribute('data-reordering')
 			// Some can come or go meanwhile, and the places are no longer those.
 			const isSame = rowsOf().every((row, place) => row === rows[place]) && element.children.length === rows.length
@@ -161,7 +162,7 @@ export const useReorder = <T>(list: () => Element | null | undefined, { before =
 			})
 		}
 
-		cancel = () => finish(false)
+		cancel = () => finish(false, true)
 
 		const on = <Type extends keyof WindowEventMap>(type: Type, run: (event: WindowEventMap[Type]) => void) => window.addEventListener(type, run, { capture: true, signal: listeners.signal })
 
@@ -178,13 +179,13 @@ export const useReorder = <T>(list: () => Element | null | undefined, { before =
 		})
 		on('pointercancel', () => finish(false))
 		// Another window comes in front. That of each element also goes through here.
-		on('blur', ({ target }) => target === window && finish(false))
+		on('blur', ({ target }) => target === window && finish(false, true))
 		on('keydown', (pressed) => {
 			if (pressed.key !== 'Escape' || !isLifted) return
 			// Nor does it close the dialog it is in.
 			pressed.preventDefault()
 			pressed.stopPropagation()
-			finish(false)
+			finish(false, true)
 		})
 	}
 

@@ -52,11 +52,11 @@ const listen = (element: Element, signal: AbortSignal) => {
 		const samples: PointerSample[] = [{ time: event.timeStamp, x: event.clientX }]
 		let isDragging = false
 
-		const finish = (isThrown: boolean, now = 0) => {
+		const finish = (isThrown: boolean, { isHeld = false, now = 0 } = {}) => {
 			listeners.abort()
 			if (!isDragging) return
 			element.removeAttribute('data-drag-scrolling')
-			ignoreClick()
+			ignoreClick(isHeld)
 			if (isThrown && !matchMedia('(prefers-reduced-motion: reduce)').matches) slide(-releaseSpeed(samples, now))
 		}
 
@@ -81,10 +81,10 @@ const listen = (element: Element, signal: AbortSignal) => {
 			},
 			options,
 		)
-		window.addEventListener('pointerup', (next) => next.pointerId === event.pointerId && finish(true, next.timeStamp), options)
+		window.addEventListener('pointerup', (next) => next.pointerId === event.pointerId && finish(true, { now: next.timeStamp }), options)
 		window.addEventListener('pointercancel', () => finish(false), options)
 		// Another window comes in front. That of each element also goes through here.
-		window.addEventListener('blur', ({ target }) => target === window && finish(false), options)
+		window.addEventListener('blur', ({ target }) => target === window && finish(false, { isHeld: true }), options)
 		// Nor is its text selected, nor its links and images carried away.
 		for (const type of ['dragstart', 'selectstart']) element.addEventListener(type, (start) => start.preventDefault(), { signal: listeners.signal })
 	}

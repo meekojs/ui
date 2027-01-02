@@ -3949,3 +3949,40 @@ describe('a canvas with cards', () => {
 		await phone.close()
 	})
 })
+
+test('a row that is dragged goes to its place, and with Escape stays where it was without opening its menu', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/use-reorder')
+	const list = page.getByRole('list', { name: 'Canciones' })
+	const grip = list.locator('[data-grip]').first()
+	const names = () => list.locator('p').allInnerTexts()
+	// Its menu takes a moment to open: what opens it is the click.
+	await grip.evaluate((element) => element.addEventListener('click', () => (element.dataset.pressed = '')))
+	const isPressed = () => grip.evaluate((element) => 'pressed' in element.dataset)
+	const dragDown = async (whileHeld = async () => {}) => {
+		const { height, width, x, y } = await grip.boundingBox()
+		await page.mouse.move(x + width / 2, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(x + width / 2, y + height / 2 + 60, { steps: 5 })
+		await whileHeld()
+		await page.mouse.up()
+	}
+
+	await dragDown(async () => {
+		await page.keyboard.press('Escape')
+		// Nobody lets go in the same turn of the browser.
+		await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)))
+	})
+	assert.equal((await names())[0], '1. La primera luz')
+	assert.equal(await isPressed(), false)
+
+	await dragDown()
+	assert.deepEqual((await names()).slice(0, 2), ['1. Calle sin nombre', '2. La primera luz'])
+	assert.equal(await isPressed(), false)
+
+	await grip.click()
+	await page.getByRole('menu').waitFor()
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
