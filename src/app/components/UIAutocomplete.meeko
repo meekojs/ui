@@ -1,0 +1,372 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import { computed, effect, onCleanup, onMounted, signal, untrack, useId, writableComputed } from '@meekojs/meeko'
+
+	import type { UIOptionSearch } from '../types/combobox'
+	import type { UIFormField, UIOption, UIOptionValue } from '../types/ui'
+	import type { RemoteSearchState } from '../utils/remoteSearch'
+	import type { __MeekoPropsOnly as UIInputProps } from './UIInput.meeko'
+
+	import { useFieldValue } from '../composables/useFieldValue'
+	import { useKeydown } from '../composables/useKeydown'
+	import { useMarkedOption } from '../composables/useMarkedOption'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { groupOptions } from '../utils/choices'
+	import { matchesText } from '../utils/matchesText'
+	import { createRemoteSearch } from '../utils/remoteSearch'
+	import * as UIOptionGroups from './internal/UIOptionGroups.meeko'
+	import * as UIInput from './UIInput.meeko'
+	import * as UIPopover from './UIPopover.meeko'
+	import * as UISpinner from './UISpinner.meeko'
+	// A UIInput for a free text, with suggestions. The value is what is written; choosing one writes its label and says which
+	// one it was. The focus stays in the field, and the arrows mark a suggestion. Without any, the list closes: the text is
+	// just as good. Without JavaScript, it is a plain field.
+	const { messages, plural } = useUIMessages()
+
+	const {
+		field,
+		label,
+		load,
+		minLength = 0,
+		options,
+		...rest
+	} = defineProps<
+		Omit<UIInputProps, 'autocomplete' | 'field' | 'formField' | 'list' | 'role' | 'type'> & {
+			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
+			field?: UIFormField<string>
+			/** What is written: it chooses the keyboard of a phone. */
+			type?: 'email' | 'tel' | 'text' | 'url'
+		} & (
+				| {
+						/** The server suggests, as the `search` of UICombobox: it waits for the last letter and cancels the request that is of no use. */
+						load: UIOptionSearch<T>
+						/** With fewer letters it does not ask the server. */
+						minLength?: number
+						/** What is suggested before writing. */
+						options?: readonly UIOption<T>[]
+				  }
+				| { load?: never; minLength?: never; options: readonly UIOption<T>[] }
+			)
+	>()
+
+	const emit = defineEmits<{
+		keydown: [event: KeyboardEvent]
+		/** The focus went out of it. */
+		leave: []
+		/** A suggestion was chosen. Its label is already the value. */
+		select: [option: UIOption<T>]
+	}>()
+
+	const model = defineModel<string>({ default: '' })
+
+	const snippets = defineSnippets<{
+		icon?: []
+		/** A suggestion in the list, when it is more than its label. */
+		option?: [option: UIOption<T>]
+	}>()
+
+	const value = useFieldValue(() => field, model)
+
+	const answer = signal<RemoteSearchState<UIOption<T>>>({ more: false, status: 'idle' })
+
+	const remote = createRemoteSearch<UIOption<T>>({
+		minLength: untrack(() => minLength),
+		onChange: (next) => (answer.value = next),
+		search: (query, signal) => load!(query, signal),
+	})
+
+	onCleanup(remote.stop)
+
+	/** What the field wrote by itself: any other value came from outside. */
+	let written = untrack(() => value.value)
+
+	/** It was written in or asked for: the list is open while there is something to suggest. */
+	const isWanted = signal(false)
+
+	const text = writableComputed(
+		() => value.value,
+		(next) => {
+			written = next
+			value.value = next
+			if (!next) remote.reset()
+		},
+	)
+
+	// Emptied or changed by the app, as a form that is reset: what was suggested was for the text from before.
+	effect(() => {
+		const next = value.value
+		if (next === written) return
+		written = next
+		untrack(() => {
+			isWanted.value = false
+			remote.reset()
+		})
+	})
+
+	const matching = (list: readonly UIOption<T>[] = []) => list.filter((option) => matchesText([option.label, option.keywords].join(' '), value.value))
+
+	// Until the server answers about what is written, those of `options` that match it.
+	const found = computed(() => (load && answer.value.options) || matching(options))
+
+	/** The only one, when it is already written, suggests nothing. */
+	const suggestions = computed(() => (found.value.length === 1 && found.value[0]?.label === value.value ? [] : found.value))
+
+	const isOpen = computed(() => isWanted.value && suggestions.value.length > 0 && !rest.disabled && !rest.readonly)
+
+	let last: readonly UIOption<T>[] = []
+
+	/** Those of the last time it was open, so they stay while it goes out. Before the first, none: they would only make the page heavier. */
+	const shown = computed(() => (last = isOpen.value ? suggestions.value : last))
+
+	const groups = computed(() => groupOptions(shown.value))
+
+	const enabled = computed(() => (isOpen.value ? groups.value.flatMap(({ items }) => items.filter((option) => !option.disabled)) : []))
+
+	const id = useId()
+
+	const idOf = (option: UIOption<T>) => `${id}-${shown.value.indexOf(option)}`
+
+	// None is marked until the arrows or the pointer go to one: Enter sends the form with what is written.
+	const { active, activeElement, activeId, move, point, pointed } = useMarkedOption(enabled, idOf)
+
+	const close = () => {
+		isWanted.value = false
+		pointed.value = undefined
+	}
+
+	const ask = (query: string) => {
+		if (load) remote.write(query)
+	}
+
+	const open = () => {
+		if (rest.disabled || rest.readonly) return
+		isWanted.value = true
+		ask(value.value)
+	}
+
+	const choose = (option: UIOption<T>) => {
+		close()
+		remote.reset()
+		text.value = option.label
+		emit('select', option)
+	}
+
+	const keys = useKeydown([
+		{ handler: () => (isOpen.value ? move(1) : open()), keys: ['ArrowDown'] },
+		{ handler: () => move(-1), keys: (event) => event.key === 'ArrowUp' && isOpen.value },
+		{ handler: () => activeElement()?.click(), keys: (event) => event.key === 'Enter' && active.value !== undefined },
+		// Only the list: the text stays, and so does the dialog that the field is in.
+		{ handler: close, keys: (event) => event.key === 'Escape' && isOpen.value },
+		// The form is sent, or the focus moves on.
+		{ handler: close, keys: ['Enter', 'Tab'], preventDefault: false },
+		// The cursor moves in the text: no suggestion is marked.
+		{ handler: () => (pointed.value = undefined), keys: ['ArrowLeft', 'ArrowRight', 'Home', 'End'], preventDefault: false },
+	])
+
+	const keydown = (event: KeyboardEvent) => {
+		keys(event)
+		emit('keydown', event)
+	}
+
+	const leave = () => {
+		close()
+		emit('leave')
+	}
+
+	const root = useElementRef('root')
+
+	// Typing and pasting, which a value that is set from code does not do.
+	const typed = (event: Event) => {
+		pointed.value = undefined
+		document.getElementById(`${id}-list`)?.scrollTo({ top: 0 })
+		isWanted.value = true
+		ask((event.target as HTMLInputElement).value)
+	}
+
+	const press = () => {
+		if (!isOpen.value) open()
+	}
+
+	onMounted(() => {
+		const input = root.value?.find()
+		input?.addEventListener('input', typed)
+		input?.addEventListener('click', press)
+		return () => {
+			input?.removeEventListener('input', typed)
+			input?.removeEventListener('click', press)
+		}
+	})
+
+	/** With this much under the field, the list stays there. */
+	const ENOUGH = 220
+
+	/** From the list to the field and to the edge of the screen. */
+	const MARGIN = 16
+
+	/** Two options, even if they do not fit. */
+	const LEAST = 96
+
+	const side = signal<'bottom' | 'top'>('bottom')
+
+	/** How tall the list can be. */
+	const room = signal<number | undefined>(undefined)
+
+	/** What the popover is told, which can close it and open it again while a dialog comes in. */
+	const popup = signal(false)
+
+	effect(() => {
+		popup.value = isOpen.value
+	})
+
+	// A keyboard covers the page without making it shorter for CSS: the list goes in what is still seen, over the field if
+	// there is more room there.
+	effect(() => {
+		if (!isOpen.value) return
+		const input = untrack(() => root.value?.find())
+		if (!input) return
+		const view = window.visualViewport
+		const controller = new AbortController()
+		const options = { capture: true, passive: true, signal: controller.signal }
+
+		const measure = () => {
+			const box = input.getBoundingClientRect()
+			const top = view?.offsetTop ?? 0
+			const above = box.top - top
+			const below = top + (view?.height ?? window.innerHeight) - box.bottom
+			const isOver = below < ENOUGH && above > below
+			side.value = isOver ? 'top' : 'bottom'
+			room.value = Math.floor(Math.max((isOver ? above : below) - MARGIN, LEAST))
+		}
+
+		measure()
+		view?.addEventListener('resize', measure, options)
+		view?.addEventListener('scroll', measure, options)
+		window.addEventListener('scroll', measure, options)
+		// Pressing outside closes it at once: on iOS the field can keep the focus.
+		document.addEventListener('pointerdown', (event) => !input.closest('.ui-field')?.contains(event.target as Node) && close(), options)
+		return () => controller.abort()
+	})
+
+	const isLoading = computed(() => isWanted.value && answer.value.status === 'loading')
+
+	/** What is listed is the answer about the text from before. Those of `options` that match are not. */
+	const isStale = computed(() => isLoading.value && answer.value.options !== undefined)
+
+	let wasMore = false
+
+	/** While it asks, the note of the ones left out stays as it was, so the list does not change its height twice. */
+	const hasMore = computed(() => (wasMore = answer.value.status === 'loading' ? wasMore && isStale.value : answer.value.more))
+
+	/** What only a screen reader hears of the list. */
+	const status = computed(() => {
+		const { more, status } = answer.value
+		if (!isWanted.value || status === 'loading' || status === 'short') return ''
+		if (status === 'error') return messages.autocomplete.failed
+		const { length } = suggestions.value
+		if (length === 0) return value.value && found.value.length === 0 ? messages.autocomplete.none : ''
+		return [plural(messages.autocomplete.found, length), more ? messages.searchList.more : ''].join(' ').trim()
+	})
+
+	defineExpose({ focus: () => root.value?.focus() })
+</script>
+
+<template>
+	<UIInput
+		ref:root
+		aria-autocomplete="list"
+		autocomplete="off"
+		role="combobox"
+		model="text"
+		bind:aria-activedescendant="activeId.value"
+		bind:aria-controls="`${id}-list`"
+		bind:aria-expanded="isOpen.value ? 'true' : 'false'"
+		bind:formField="field"
+		bind:label="label"
+		bind="rest"
+		on:keydown="keydown"
+		on:leave="leave"
+	>
+		<snippet
+			if="snippets.icon"
+			name="icon"
+		>
+			<render snippet="snippets.icon" />
+		</snippet>
+		<snippet
+			if="load"
+			name="action"
+		>
+			<span class="ui-autocomplete-busy">
+				<UISpinner
+					if="isLoading.value"
+					size="sm"
+					bind:label="messages.searchList.loading"
+				/>
+			</span>
+		</snippet>
+		<snippet name="popover">
+			<UIPopover
+				class="ui-menu-card ui-autocomplete-card"
+				manual
+				model="popup"
+				bind:id="`${id}-popover`"
+				bind:side="side.value"
+			>
+				<snippet name="default">
+					<!-- The focus stays in the field: also on dragging the scrollbar of the list. -->
+					<div
+						class="ui-autocomplete"
+						bind:style="room.value === undefined ? undefined : `--_room: ${room.value}px`"
+						on:mousedown="(event) => event.preventDefault()"
+					>
+						<div
+							class="ui-menu"
+							data-scroll
+							role="listbox"
+							tabindex="-1"
+							bind:id="`${id}-list`"
+							bind:aria-label="label"
+							bind:data-stale="isStale.value ? '' : undefined"
+							on:pointermove="point"
+						>
+							<UIOptionGroups
+								bind:active="active.value"
+								bind:groups="groups.value"
+								bind:id="id"
+								bind:idOf="idOf"
+								on:choose="choose"
+							>
+								<snippet
+									if="snippets.option"
+									name="option"
+									params="option"
+								>
+									<render
+										snippet="snippets.option"
+										args="option"
+									/>
+								</snippet>
+							</UIOptionGroups>
+						</div>
+						<!-- A screen reader already got it with the count. -->
+						<p
+							if="hasMore.value"
+							aria-hidden="true"
+							class="ui-field-message ui-autocomplete-more"
+						>
+							{messages.searchList.more}
+						</p>
+					</div>
+				</snippet>
+			</UIPopover>
+			<p
+				class="ui-visually-hidden"
+				role="status"
+			>
+				{status.value}
+			</p>
+		</snippet>
+	</UIInput>
+</template>

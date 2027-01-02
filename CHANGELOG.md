@@ -1,5 +1,10 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UIAutocomplete`, una pieza nueva:** un campo de texto libre con sugerencias, propias (`options`) o del servidor (`load`, con la firma de `search` de `UICombobox`). El valor es lo que se escribe; elegir una sugerencia lo rellena y emite `select` con la opción entera. Sin coincidencias la lista se cierra, Intro sin ninguna marcada envía el formulario y Escape cierra solo la lista, también en un diálogo. En un teléfono, la lista se queda en lo que el teclado deja ver ([#228](https://github.com/meekojs/ui/issues/228)).
+- **`UIPopover` acepta `manual`:** pulsar fuera, Escape y otros popovers lo dejan abierto, y solo su botón o el código lo cierran ([#228](https://github.com/meekojs/ui/issues/228)).
+
 ## 5.7.0 — 2026-12-31
 
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).

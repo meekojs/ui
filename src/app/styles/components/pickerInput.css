@@ -1,18 +1,9 @@
 /* Where a date or an hour is chosen: a calendar, a list, or one beside the other. */
 @layer ui.components {
 	/* Beside the whole box and not beside its button, which is only at its end. */
-	.ui-input-box:has(> .ui-popover .ui-picker-card) {
-		anchor-scope: --picker;
-
-		> .ui-input {
-			anchor-name: --picker;
-		}
-
-		> .ui-popover {
-			position-anchor: --picker;
-			min-width: 0;
-			max-width: none;
-		}
+	.ui-input-box:has(> .ui-popover .ui-picker-card) > .ui-popover {
+		min-width: 0;
+		max-width: none;
 	}
 
 	.ui-picker-card {

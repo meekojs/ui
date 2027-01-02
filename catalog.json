@@ -9,6 +9,7 @@
 		{ "id": "UIAlert", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A notice that stays in the page", "guide": "ui-components#UIAlert" },
 		{ "id": "UIApp", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "What goes around the app: toasts, modals, tooltips and the link to the content", "guide": "ui-components#UIApp" },
 		{ "id": "UIAutoField", "kind": "component", "audience": "app", "since": "2.0.0", "summary": "The control that suits each value of a form, without choosing it", "guide": "ui-components#UIAutoField" },
+		{ "id": "UIAutocomplete", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A free text with suggestions, its own or from the server", "guide": "ui-components#UIAutocomplete" },
 		{ "id": "UIAvatar", "kind": "component", "audience": "app", "since": "1.10.0", "summary": "The photo or the initials of a person", "guide": "ui-components#UIAvatar" },
 		{ "id": "UIBadge", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "How something is, or how many there are", "guide": "ui-components#UIBadge" },
 		{ "id": "UIBreadcrumb", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "Where this page is, and how to go up", "guide": "ui-components#UIBreadcrumb" },

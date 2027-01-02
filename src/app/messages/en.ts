@@ -1,6 +1,7 @@
 import type { UIMessages } from '../types/messages'
 export const english: UIMessages = {
 	app: { skip: 'Skip to content' },
+	autocomplete: { failed: 'The suggestions could not be loaded.', found: { one: '{count} suggestion.', other: '{count} suggestions.' }, none: 'No suggestions.' },
 	breadcrumb: { label: 'Breadcrumb', levels: 'Levels in between', showLevels: 'Show the levels in between' },
 	calendar: { next: 'Next month', nextYear: 'Next year', previous: 'Previous month', previousYear: 'Previous year' },
 	characterCount: {

@@ -455,6 +455,32 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	bind:loading="isSearching.value"
 />`,
 	},
+	UIAutocomplete: {
+		page: 'autocomplete',
+		sections: ['estados', { id: 'con-algo-mas', press: '[role=combobox]' }, 'desde-el-servidor'],
+		hasLists: true,
+		notes: 'La lista de «Producto» se enseña abierta. Las demás se abren al escribir o al pulsar su campo.',
+		summary: 'Un texto libre con sugerencias debajo: vale lo que se escribe, esté o no en la lista.',
+		rules: [
+			'Si solo vale una opción de la lista, UICombobox. Aquí las sugerencias ahorran escribir, y nada obliga a usarlas.',
+			'El valor es el texto. Al elegir se escribe su nombre, y `select` trae la opción entera, para guardar su id aparte.',
+			'Con las opciones en el servidor, `load`: la misma función que `search` de UICombobox. `minLength` pide un mínimo de letras, y `options` es lo que se ve antes de escribir.',
+			'Sin coincidencias la lista se cierra, y no es un error. Si `load` falla, se sigue escribiendo.',
+			'Intro elige solo la sugerencia marcada con las flechas; sin ninguna, envía el formulario. Escape cierra la lista sin borrar nada.',
+		],
+		example: `<UIAutocomplete
+	label="Oficio"
+	bind:field="form.field('job')"
+	bind:options="jobs"
+/>
+
+<UIAutocomplete
+	label="Cliente"
+	model="client"
+	bind:load="findClients"
+	on:select="(option) => (clientId = option.value)"
+/>`,
+	},
 	UIDateInput: {
 		page: 'date-input',
 		sections: ['estados', 'que-se-puede-quitar', { id: 'un-dia-un-rango-o-un-dia-con-su-hora', press: '.ui-field:nth-child(3) [popovertarget]' }, { id: 'con-dos-meses', press: '[popovertarget]' }, { id: 'con-atajos', press: '[popovertarget]' }],

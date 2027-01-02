@@ -57,6 +57,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UITheme: 'Changes between light and dark',
 	}),
 	...inGroup('form', {
+		UIAutocomplete: 'A free text with suggestions, its own or from the server',
 		UIAutoField: 'The control that suits each value of a form, without choosing it',
 		UICalendar: 'A month, to choose a day or a range',
 		UICheckbox: 'A checkbox, or a switch for what applies at once',

@@ -4,6 +4,7 @@ export type { __MeekoPropsOnly as UIAccordionItemProps } from '../components/UIA
 export type { __MeekoPropsOnly as UIAlertProps } from '../components/UIAlert.meeko'
 export type { __MeekoPropsOnly as UIAppProps } from '../components/UIApp.meeko'
 export type { __MeekoPropsOnly as UIAutoFieldProps } from '../components/UIAutoField.meeko'
+export type { __MeekoPropsOnly as UIAutocompleteProps } from '../components/UIAutocomplete.meeko'
 export type { __MeekoPropsOnly as UIAvatarProps } from '../components/UIAvatar.meeko'
 export type { __MeekoPropsOnly as UIBadgeProps } from '../components/UIBadge.meeko'
 export type { __MeekoPropsOnly as UIBreadcrumbProps } from '../components/UIBreadcrumb.meeko'

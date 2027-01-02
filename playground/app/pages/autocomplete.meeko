@@ -1,0 +1,259 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIAutocomplete' }
+</script>
+
+<script lang="ts">
+	import type { UIOption, UIVariant } from '@meekojs/ui/runtime'
+
+	const variants: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	const jobs = ['Albañil', 'Arquitecta', 'Carpintero', 'Contadora', 'Diseñadora', 'Electricista', 'Enfermero', 'Fontanera', 'Fotógrafo', 'Ingeniera', 'Jardinero', 'Panadera', 'Pintor', 'Programadora', 'Traductor', 'Veterinaria'].map((label) => ({ label, value: label }))
+
+	const products = [
+		{ group: 'Bebidas', label: 'Café molido', price: '6,90 €', value: 101 },
+		{ group: 'Bebidas', label: 'Café en grano', price: '12,50 €', value: 102 },
+		{ group: 'Bebidas', label: 'Té verde', price: '4,20 €', value: 103 },
+		{ disabled: true, group: 'Despensa', label: 'Azúcar moreno (agotado)', price: '2,10 €', value: 201 },
+		{ group: 'Despensa', keywords: 'dulce', label: 'Miel de la sierra', price: '8,00 €', value: 202 },
+	]
+
+	const priceOf = (value: number) => products.find((product) => product.value === value)?.price
+
+	const job = signal('')
+
+	const chosen = signal<null | UIOption>(null)
+
+	const product = signal('')
+
+	const productId = signal<null | number>(null)
+
+	const client = signal('')
+
+	const clientId = signal('')
+
+	const badly = signal('')
+
+	let tries = 0
+
+	/** One time no and one time yes, to see both. */
+	const findBadly = async (query: string, signal: AbortSignal) => {
+		const answer = await findLabClients(query, signal)
+		tries += 1
+		if (tries % 2 === 1) throw new Error('offline')
+		return answer
+	}
+
+	const recent = labClients.slice(0, 3)
+
+	const sent = signal('')
+
+	const formOptions = {
+		focusInvalid: true,
+		initial: { job: '', name: '' },
+		schema: labSchema({
+			job: labText((job) => !job.trim() && 'Escribe un oficio.'),
+			name: labText((name) => !name.trim() && 'Escribe un nombre.'),
+		}),
+		submit: (values: { job: string; name: string }) => (sent.value = `Enviado: ${values.name}, ${values.job}.`),
+	}
+
+	const pageForm = useForm(formOptions)
+
+	const modalForm = useForm(formOptions)
+</script>
+
+<template>
+	<UISection
+		id="estados"
+		description="Un UIInput con sugerencias. El valor es lo que se escribe, esté o no en la lista."
+		title="Estados"
+	>
+		<div class="lab-grid">
+			<UIAutocomplete
+				label="Oficio"
+				placeholder="Escribe o elige"
+				model="job"
+				bind:description="chosen.value?.label === job.value ? `Elegido de la lista: ${job.value}.` : job.value ? `Has escrito «${job.value}».` : 'Vale lo que escribas.'"
+				bind:options="jobs"
+				on:select="(option) => (chosen.value = option)"
+			/>
+			<UIAutocomplete
+				clearable
+				label="Con algo escrito, que se vacía"
+				modelValue="Panadera"
+				bind:options="jobs"
+			/>
+			<UIAutocomplete
+				label="Obligatorio, sin escribir"
+				required
+				bind:options="jobs"
+			/>
+			<UIAutocomplete
+				label="Con error"
+				error="Escribe un oficio."
+				bind:options="jobs"
+			/>
+			<UIAutocomplete
+				label="Deshabilitado"
+				disabled
+				modelValue="Pintor"
+				bind:options="jobs"
+			/>
+			<UIAutocomplete
+				label="De solo lectura"
+				modelValue="Pintor"
+				readonly
+				bind:options="jobs"
+			/>
+			<UIAutocomplete
+				hideLabel
+				label="Buscar un oficio"
+				placeholder="Un oficio"
+				bind:options="jobs"
+			>
+				<snippet name="icon"><UIIcon name="lucide:briefcase" /></snippet>
+			</UIAutocomplete>
+		</div>
+		<div class="lab-row">
+			<UIButton
+				size="sm"
+				on:click="() => (job.value = '')"
+			>
+				Vaciar el oficio desde fuera
+			</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-algo-mas"
+		description="Con grupos, palabras por las que también se encuentra y el snippet option. Al elegir, «select» trae la opción entera: aquí, su id."
+		title="Con algo más que su nombre"
+	>
+		<div class="lab-grid">
+			<UIAutocomplete
+				label="Producto"
+				placeholder="Café, té, dulce…"
+				model="product"
+				bind:description="productId.value === null ? 'Ninguno elegido.' : `Su id es ${productId.value}.`"
+				bind:options="products"
+				on:select="(option) => (productId.value = option.value)"
+			>
+				<snippet
+					name="option"
+					params="option"
+				>
+					{option.label}
+					<span class="lab-end">{priceOf(option.value)}</span>
+				</snippet>
+			</UIAutocomplete>
+		</div>
+	</UISection>
+
+	<UISection
+		id="desde-el-servidor"
+		description="Con load espera a la última letra y cancela lo que ya no sirve. Aquí el servidor tarda 700 ms y, sin escribir, se ven los últimos clientes. Si falla, se sigue escribiendo."
+		title="Desde el servidor"
+	>
+		<div class="lab-grid">
+			<UIAutocomplete
+				label="Cliente"
+				placeholder="Escribe un nombre"
+				model="client"
+				bind:description="clientId.value ? `El último elegido: ${clientId.value}.` : 'Ninguno elegido.'"
+				bind:load="findLabClients"
+				bind:options="recent"
+				on:select="(option) => (clientId.value = option.value)"
+			/>
+			<UIAutocomplete
+				label="A partir de tres letras"
+				bind:load="findLabClients"
+				bind:minLength="3"
+			/>
+			<UIAutocomplete
+				label="Falla una vez de cada dos"
+				model="badly"
+				bind:load="findBadly"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="variantes"
+		description="Las de cualquier campo."
+		title="Variantes"
+	>
+		<div class="lab-grid">
+			<UIAutocomplete
+				each:of="variants"
+				each:as="variant"
+				each:key="variant"
+				bind:label="variant"
+				bind:options="jobs"
+				bind:variant="variant"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-un-modal"
+		description="La lista se abre encima, y Escape cierra solo la lista."
+		title="En un modal"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="new-contact"
+			>
+				Nuevo contacto
+			</UIButton>
+		</div>
+		<UIModal
+			id="new-contact"
+			title="Nuevo contacto"
+			submitLabel="Crear"
+			bind:form="modalForm"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="modalForm.field('name')"
+			/>
+			<UIAutocomplete
+				label="Oficio"
+				required
+				bind:field="modalForm.field('job')"
+				bind:options="jobs"
+			/>
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="en-un-formulario"
+		description="Intro elige la sugerencia marcada con las flechas. Sin ninguna marcada, envía el formulario con lo escrito."
+		title="En un formulario"
+	>
+		<UIForm
+			class="lab-form"
+			title="Nuevo contacto"
+			submitLabel="Crear"
+			bind:form="pageForm"
+			bind:headingLevel="3"
+		>
+			<UIInput
+				label="Nombre"
+				required
+				bind:field="pageForm.field('name')"
+			/>
+			<UIAutocomplete
+				label="Oficio"
+				description="Cualquiera vale, esté o no en la lista."
+				required
+				bind:field="pageForm.field('job')"
+				bind:options="jobs"
+			/>
+		</UIForm>
+		<p role="status">{sent.value}</p>
+	</UISection>
+</template>

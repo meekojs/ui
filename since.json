@@ -12,7 +12,8 @@
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
 		"5.2.0": ["UIMessageQuoteProps"],
 		"5.4.0": ["UISurfaceProps"],
-		"5.6.0": ["UIImageProps"]
+		"5.6.0": ["UIImageProps"],
+		"unreleased": ["UIAutocompleteProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -43,6 +44,11 @@
 		"UIAutoField": { "since": "2.0.0", "props": {
 			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"],
 			"5.7.0": ["hideDescription","nullable","steps"]
+		} },
+		"UIAutocomplete": { "since": "unreleased", "props": {
+			"unreleased": ["border","clearLabel","clearable","counter","description","error","field","hideDescription","hideLabel","id","label","load","minLength","name","options","type","variant"]
+		}, "members": {
+			"unreleased": ["model","on:keydown","on:leave","on:select","snippet:icon","snippet:option"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
@@ -358,7 +364,8 @@
 		} },
 		"UIPopover": { "since": "1.8.0", "props": {
 			"5.0.0": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"],
-			"5.2.0": ["flush"]
+			"5.2.0": ["flush"],
+			"unreleased": ["manual"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default"],
 			"5.0.0": ["on:opening","snippet:footer"]

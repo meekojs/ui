@@ -140,6 +140,45 @@
 			"snippets": [],
 			"events": []
 		},
+		"UIAutocomplete": {
+			"group": "form",
+			"summary": "A free text with suggestions, its own or from the server",
+			"since": "unreleased",
+			"notes": "A UIInput for a free text, with suggestions. The value is what is written; choosing one writes its label and says which one it was. The focus stays in the field, and the arrows mark a suggestion. Without any, the list closes: the text is just as good. Without JavaScript, it is a plain field.",
+			"attributes": true,
+			"props": [
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"clearLabel","type":"string","description":"The name of that button."},
+				{"name":"clearable","type":"boolean","description":"With something written, a button empties it."},
+				{"name":"counter","type":"number","description":"How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it."},
+				{"name":"description","type":"string","description":"The help under the control."},
+				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
+				{"name":"field","type":"UIFormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
+				{"name":"hideDescription","type":"boolean","description":"Only a screen reader gets the help: for a toolbar, where there is no room for it. An error is always seen."},
+				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"load","type":"UIOptionSearch<T> | never","description":"The server suggests, as the `search` of UICombobox: it waits for the last letter and cancels the request that is of no use."},
+				{"name":"minLength","type":"number | never","description":"With fewer letters it does not ask the server.","default":"0"},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What is suggested before writing."},
+				{"name":"type","type":"'email' | 'tel' | 'text' | 'url'","description":"What is written: it chooses the keyboard of a phone."},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
+			],
+			"models": [
+				{"name":"model","type":"string"}
+			],
+			"snippets": [
+				{"name":"icon","description":"Its icon, before the text.","params":[]},
+				{"name":"option","description":"A suggestion in the list, when it is more than its label.","params":["option"]}
+			],
+			"events": [
+				{"name":"keydown","description":"A key is pressed in it.","params":["event"]},
+				{"name":"leave","description":"The focus went out of it.","params":[]},
+				{"name":"select","description":"A suggestion was chosen. Its label is already the value.","params":["option"]}
+			]
+		},
 		"UIAvatar": {
 			"group": "content",
 			"summary": "The photo or the initials of a person",
@@ -1459,6 +1498,7 @@
 				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","since":"5.0.0"},
 				{"name":"id","type":"string","description":"The button that opens it says it in `popovertarget`, and is the one it stays next to.","required":true,"since":"5.0.0"},
 				{"name":"locked","type":"boolean","description":"Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves.","since":"5.0.0"},
+				{"name":"manual","type":"boolean","description":"Pressing outside, Escape and other popovers leave it open: only its button or the code close it. For the list of a field that is being written.","default":"false","since":"unreleased"},
 				{"name":"side","type":"UIPopoverSide","description":"The side of the button it is on, if it fits.","default":"'bottom'","since":"5.0.0"},
 				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
