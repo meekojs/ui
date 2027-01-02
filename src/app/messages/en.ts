@@ -87,7 +87,7 @@ export const english: UIMessages = {
 	slider: { from: 'From', to: 'To' },
 	splitView: { label: 'Size of the panels' },
 	stat: { down: 'Down', same: 'No change:', trend: 'Trend of {label}', up: 'Up' },
-	steps: { done: '(done)' },
+	steps: { done: '(done)', pending: '(pending)' },
 	table: { actions: 'Actions', choose: 'Select {name}', chooseAll: 'Select all rows', choosePage: 'Select all rows on this page', pages: 'Pages of {name}', sorted: 'To move the rows, stop sorting by a column.' },
 	tableOfContents: { label: 'On this page' },
 	theme: { label: 'Switch between light and dark theme' },

@@ -2,7 +2,7 @@
 	lang="ts"
 	generic="T extends object"
 >
-	import { computed, effect, onMounted, signal, untrack, useId } from '@meekojs/meeko'
+	import { computed, effect, onMounted, signal, untrack, useId, withViewTransition } from '@meekojs/meeko'
 	import { batch, type Snippet } from '@meekojs/meeko'
 
 	import type { UITableColumn, UITableSort, UITableValue } from '../types/ui'
@@ -15,7 +15,6 @@
 	import { itemsBetween, setItems } from '../utils/choices'
 	import { clampPage, countPages, toPageSize } from '../utils/pages'
 	import { sortRows } from '../utils/sortRows'
-	import { withViewTransition } from '../utils/withViewTransition'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UILoadMore from './internal/UILoadMore.meeko'
 	import * as UIMoreMark from './internal/UIMoreMark.meeko'
@@ -243,7 +242,7 @@
 		}
 		scroller.dataset['sorting'] = ''
 		const settle = () => delete scroller.dataset['sorting']
-		const transition = withViewTransition(update, 'sort')
+		const transition = withViewTransition(update, { types: ['sort'] })
 		if (transition) void transition.finished.then(settle, settle)
 		else settle()
 	}

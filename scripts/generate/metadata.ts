@@ -114,14 +114,15 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 export const modules: Readonly<Record<string, ModuleMetadata>> = {
 	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
 	'./runtime': { summary: 'Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `sortRows` and the `UI<Name>Props` of each component.' },
+	'./components/*.meeko': { summary: "Each component with its types, for who writes their own version of one around it: `import * as Button from '@meekojs/ui/components/UIButton.meeko'`." },
 	'./styles/layers.css': { summary: 'The order of the CSS layers of UI, for the sheet of a package whose components go on top of it.' },
 }
 
 /** The entries of `exports` that no application imports: data about the package. */
-const dataEntries = new Set(['./api.json', './package.json'])
+const dataEntries = new Set(['./api.json', './catalog.json', './package.json'])
 
-/** The entries of `exports` that need a description. */
-export const publicEntries = (exports: Readonly<Record<string, unknown>>): string[] => Object.keys(exports).filter((entry) => !dataEntries.has(entry))
+/** The entries of `exports` that need a description: one that is `null` is closed. */
+export const publicEntries = (exports: Readonly<Record<string, unknown>>): string[] => Object.keys(exports).filter((entry) => !dataEntries.has(entry) && exports[entry] !== null)
 
 /** The disagreements between a list of names and what is written by hand about them, one sentence each. */
 export function metadataProblems(names: readonly string[], metadata: Readonly<Record<string, { readonly summary: string }>>): string[] {
