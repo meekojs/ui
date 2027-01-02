@@ -14,7 +14,7 @@
 	 * A card inside another one, whatever is between them, has the color of the page: with the same one, only a line would tell
 	 * them apart. The one inside that stands out again. What floats starts over: it is not really in the card.
 	 */
-	:where(.ui-card[data-variant='default']) {
+	:where(:is(.ui-card, .ui-flow-card)[data-variant='default']) {
 		--_background: var(--_inner-card, var(--color-bg-level-1));
 	}
 

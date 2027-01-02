@@ -12,7 +12,8 @@
 		"5.0.0": ["CountryCode","KeyBinding","ModalInstance","ModalName","ReorderOptions","UIAccordionItemProps","UIAppProps","UICheckboxGroupProps","UICountrySelectProps","UIDateInputProps","UIFileListProps","UIFlagProps","UIFormProps","UIItemListProps","UILeaveGuardProps","UIMenuItemProps","UIMessageListProps","UINavListProps","UINavTabsProps","UINavbarProps","UIPhoneInputProps","UIReorderGripProps","UISearchInputProps","UISubmenuProps","UIThemeProps","UITimeInputProps","addDays","addMonths","clampNumber","clampPage","countPages","countryCodes","countryName","daysOf","fileKey","focusField","formatDate","formatNumber","formatPercent","formatPhone","getToday","isDateValue","isPhone","isTime","matchesText","parseCode","parseNumber","parsePhone","sortRows","startOfWeek","toggleItem","uiMessagesKey","useConfirm","useDateShortcuts","useFieldValue","useKeydown","useLocalZone","useReorder","useRowFocus","useSearchFilters","useUIMessages"],
 		"5.2.0": ["UIMessageQuoteProps"],
 		"5.4.0": ["UISurfaceProps"],
-		"5.6.0": ["UIImageProps"]
+		"5.6.0": ["UIImageProps"],
+		"unreleased": ["UIFlowCanvasProps"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -203,6 +204,11 @@
 		} },
 		"UIFlag": { "since": "5.0.0", "props": {
 			"5.0.0": ["country","label","loading","size"]
+		} },
+		"UIFlowCanvas": { "since": "unreleased", "props": {
+			"unreleased": ["area","bare","cards","connectable","height","label","links","maxScale","minScale","movable","snap"]
+		}, "members": {
+			"unreleased": ["model:selected","on:connect","on:move","snippet:background","snippet:card","snippet:empty"]
 		} },
 		"UIFooter": { "since": "1.8.0", "props": {
 			"1.8.0": ["description","groups","label"],

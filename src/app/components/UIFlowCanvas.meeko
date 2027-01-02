@@ -1,0 +1,647 @@
+<script
+	lang="ts"
+	generic="T extends UIFlowCard"
+>
+	import { batch, computed, onMounted, signal, useId } from '@meekojs/meeko'
+
+	import type { FlowGrab } from '../composables/useFlowGestures'
+	import type { UIFlowBox, UIFlowCard, UIFlowLink, UIFlowPosition } from '../types/flow'
+	import type { FlowPoint, FlowView } from '../utils/flow'
+
+	import { useFlowGestures } from '../composables/useFlowGestures'
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { flowBounds, flowCenter, flowFit, flowKeep, flowLimit, flowPath, flowPoint, flowReveal, flowSeen, flowSnap, flowTouch, flowZoom } from '../utils/flow'
+	import { listFormat } from '../utils/intl'
+	import { clampNumber } from '../utils/number'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	import * as UIPopover from './UIPopover.meeko'
+	// Cards on a canvas that is dragged and zoomed, with lines between them: a process, a map, a floor plan. It only keeps
+	// how it is seen: where each card is and what a line means belong to whoever uses it, which hears `move` and `connect`.
+	// Until somebody moves it, all of it is in sight, and the sheet is who frames it: the server paints it right without
+	// knowing the size, and so does a tab that opens later. It has no surface: it goes in a card, with `flush`, or in the page.
+	const { fill, locale, messages, number } = useUIMessages()
+
+	const {
+		area,
+		bare = false,
+		cards,
+		class: ownClass,
+		connectable = false,
+		height,
+		label,
+		links = [],
+		maxScale = 2,
+		minScale = 0.5,
+		movable = false,
+		snap,
+	} = defineProps<{
+		/** What is framed besides the cards, such as the room of a floor plan, which `background` paints. */
+		area?: UIFlowBox | undefined
+		/** The cards have no surface, line or padding: the snippet draws them whole, such as a round table. */
+		bare?: boolean
+		/** In the order in which Tab goes through them. Each one is over those before it. */
+		cards: readonly T[]
+		class?: string
+		/** A card can be joined to another one: by dragging from its side, with its button or with the C key. */
+		connectable?: boolean
+		/** Any length of CSS; `100%` fills its owner. By default, 24rem. */
+		height?: string | undefined
+		/** What a screen reader calls it. */
+		label: string
+		/** The lines between the cards. One whose card is missing is not painted. */
+		links?: readonly UIFlowLink[]
+		/** The nearest that it is seen. At 1, a card measures what it says. */
+		maxScale?: number
+		/** The furthest, also to frame it. What does not fit even so is cut, and is seen by dragging: a text that shrinks cannot be read on a phone. For a big map, less. */
+		minScale?: number
+		/** The cards can be moved: by dragging, with the arrows or with its button. Without it they are only looked at and pressed. */
+		movable?: boolean
+		/** They go from line to line of a grid of this size. */
+		snap?: number | undefined
+	}>()
+
+	const emit = defineEmits<{
+		/** Somebody joined two cards: add the link, if it makes sense. */
+		connect: [from: string, to: string]
+		/** Somebody moved something, and has let go of it: these are the new places. Until `cards` has them, it goes back. */
+		move: [positions: UIFlowPosition[]]
+	}>()
+
+	/** The `id` of the card that is chosen, or nothing. */
+	const selected = defineModel<string>('selected', { default: '' })
+
+	const snippets = defineSnippets<{
+		/** Behind the cards, and not pressed: the zones of a plan. Its corner is the point 0, 0, and it can go out of it. */
+		background?: []
+		/** What is in a card. By default, its `label`. */
+		card?: [card: T]
+		/** Without cards: a UIEmpty that says what to do. */
+		empty?: []
+	}>()
+
+	const texts = messages.flowCanvas
+
+	const NOWHERE: FlowPoint = { x: 0, y: 0 }
+
+	/** How far apart its dots are, and how far its buttons move a card, without `snap`. */
+	const DOTS = 24
+
+	/** How far an arrow moves a card without `snap`, and how many times further with Shift. */
+	const STEP = 8
+	const FAR = 4
+
+	/** How far its dots go around the cards: more than what fits on a screen from far away. */
+	const AROUND = 8192
+
+	/** What each of its buttons does to the scale. */
+	const ZOOM = 1.25
+
+	const id = useId()
+
+	const viewport = useElementRef('viewport')
+
+	const size = signal({ height: 0, width: 0 })
+
+	/** How somebody left it. Until then, the sheet frames it. */
+	const kept = signal<FlowView | null>(null)
+
+	/** The ones that are framed, by their `id`. Without any, all of them. */
+	const framed = signal<readonly string[]>([])
+
+	/** It goes little by little to where it was told. */
+	const isGliding = signal(false)
+
+	/** The card that is being moved, and how far it has gone. Apart, so that only what has to move hears each step. */
+	const moved = signal('')
+	const offset = signal(NOWHERE)
+
+	/** The line that is being drawn. */
+	const drawn = signal<null | { at: FlowPoint; from: string; to: string }>(null)
+
+	/** The card that waits for the one it is joined to. */
+	const joining = signal('')
+
+	/** The keyboard is on a card. */
+	const isKeyed = signal(false)
+
+	const news = signal('')
+
+	const byId = computed(() => new Map(cards.map((card) => [card.id, card])))
+
+	const nameOf = (card: string) => byId.value.get(card)?.label ?? ''
+
+	const boxOf = (card: T): UIFlowBox => (card.id === moved.value ? { height: card.height, width: card.width, x: card.x + offset.value.x, y: card.y + offset.value.y } : card)
+
+	const lines = computed(() =>
+		links.flatMap((link) => {
+			const [from, to] = [byId.value.get(link.from), byId.value.get(link.to)]
+			return from && to && from !== to ? [{ from, link, to }] : []
+		}),
+	)
+
+	/** What the lines say, for who cannot see them. */
+	const relations = computed(() => {
+		const names = new Map<string, { from: string[]; to: string[] }>()
+		const add = (card: string, way: 'from' | 'to', name: string, text: string | undefined) => {
+			const known = names.get(card) ?? { from: [], to: [] }
+			known[way].push(text ? `${name} (${text})` : name)
+			names.set(card, known)
+		}
+		for (const { from, link, to } of lines.value) {
+			add(from.id, 'to', to.label, link.label)
+			add(to.id, 'from', from.label, link.label)
+		}
+		const join = (list: string[]) => listFormat(locale, { type: 'conjunction' }).format(list)
+		return new Map([...names].map(([card, { from, to }]) => [card, [to.length ? fill(texts.to, { names: join(to) }) : '', from.length ? fill(texts.from, { names: join(from) }) : ''].filter(Boolean).join(' ')]))
+	})
+
+	const limits = () => ({ max: maxScale, min: minScale })
+
+	const everything = () => flowBounds([...cards.map(boxOf), ...(area ? [area] : [])])
+
+	/** What is seen until somebody moves it. */
+	const frame = computed(() => {
+		const some = framed.value.flatMap((card) => byId.value.get(card) ?? [])
+		return some.length > 0 ? flowBounds(some) : flowBounds([...cards, ...(area ? [area] : [])])
+	})
+
+	/** How it is seen now. Out of sight, as in a closed dialog, nobody knows. */
+	const view = computed(() => kept.value ?? (size.value.width > 0 ? flowFit(frame.value, size.value, limits()) : undefined))
+
+	const look = (next: FlowView, glides = false) =>
+		batch(() => {
+			isGliding.value = glides
+			kept.value = next
+		})
+
+	const pan = (by: FlowPoint, isScroll: boolean): FlowPoint => {
+		const now = view.value
+		if (!now) return NOWHERE
+		const box = everything()
+		const isSeen = isScroll ? flowSeen(now, box, size.value) : { x: false, y: false }
+		const next = flowLimit({ scale: now.scale, x: now.x + (isSeen.x ? 0 : by.x), y: now.y + (isSeen.y ? 0 : by.y) }, box, size.value, now)
+		if (next.x !== now.x || next.y !== now.y) look(next)
+		return { x: next.x - now.x, y: next.y - now.y }
+	}
+
+	const zoom = (at: FlowPoint, times: number, glides = false) => {
+		const now = view.value
+		if (!now) return
+		look(flowKeep(flowZoom(now, at, clampNumber(now.scale * times, limits())), everything(), size.value), glides)
+	}
+
+	const zoomBy = (times: number) => zoom({ x: size.value.width / 2, y: size.value.height / 2 }, times, true)
+
+	/** With all of it in sight, or only some of them. It stays so if its size changes, until somebody moves it. */
+	const fit = (ids: readonly string[] = []) =>
+		batch(() => {
+			isGliding.value = true
+			framed.value = ids
+			kept.value = null
+		})
+
+	const center = () => {
+		const now = view.value
+		if (now) look(flowCenter(now, everything(), size.value), true)
+		else fit()
+	}
+
+	/** Moves only as much as it takes to see it. */
+	const reveal = (card: string) => {
+		const [now, found] = [view.value, byId.value.get(card)]
+		if (!found) return
+		if (!now) return fit([card])
+		const next = flowReveal(now, boxOf(found), size.value)
+		if (next.x !== now.x || next.y !== now.y) look(next, true)
+	}
+
+	/** What moves a card is over: whoever uses it says where it is from now on. */
+	const settle = () => {
+		const card = byId.value.get(moved.value)
+		const { x, y } = offset.value
+		batch(() => {
+			if (card && (x || y)) emit('move', [{ id: card.id, x: card.x + x, y: card.y + y }])
+			moved.value = ''
+			offset.value = NOWHERE
+		})
+		const now = card && (x || y) ? byId.value.get(card.id) : undefined
+		if (now) news.value = fill(texts.moved, { name: now.label, x: number(now.x), y: number(now.y) })
+	}
+
+	const startMoving = (card: string) =>
+		batch(() => {
+			// Framed by the sheet, all of it would move to make room for the one that goes.
+			if (view.value) look(view.value)
+			offset.value = NOWHERE
+			moved.value = card
+		})
+
+	const grabCard = (card: T, from: FlowPoint): FlowGrab => {
+		startMoving(card.id)
+		return {
+			cancel: () => {
+				offset.value = NOWHERE
+				moved.value = ''
+			},
+			drop: settle,
+			move: ({ x, y }) => (offset.value = { x: flowSnap(card.x + x - from.x, snap) - card.x, y: flowSnap(card.y + y - from.y, snap) - card.y }),
+		}
+	}
+
+	const join = (from: string, to: string) => {
+		emit('connect', from, to)
+		if (links.some((link) => link.from === from && link.to === to)) news.value = fill(texts.connected, { from: nameOf(from), to: nameOf(to) })
+	}
+
+	const grabLine = (card: T): FlowGrab => {
+		/** The one that is over the others, at this point. */
+		const findCard = ({ x, y }: FlowPoint) => cards.filter((other) => other !== card && x >= other.x && x <= other.x + other.width && y >= other.y && y <= other.y + other.height).at(-1)
+		joining.value = ''
+		return {
+			cancel: () => (drawn.value = null),
+			drop: () => {
+				const to = drawn.value?.to
+				drawn.value = null
+				if (to) join(card.id, to)
+			},
+			move: (at) => (drawn.value = { at, from: card.id, to: findCard(at)?.id ?? '' }),
+		}
+	}
+
+	const cardAt = (target: EventTarget | null) => {
+		const element = (target as Element).closest('[data-card]')
+		return byId.value.get(element?.getAttribute('data-card') ?? '')
+	}
+
+	const isPort = (target: EventTarget | null) => (target as Element).closest('.ui-flow-port') !== null
+
+	const gesture = useFlowGestures(() => viewport.value, {
+		grab: (target, at) => {
+			const card = cardAt(target)
+			if (!card) return undefined
+			if (connectable && isPort(target)) return grabLine(card)
+			return movable ? grabCard(card, at) : undefined
+		},
+		locate: (at) => (view.value ? flowPoint(view.value, at) : at),
+		pan,
+		zoom,
+	})
+
+	const startJoining = (card: string) => {
+		joining.value = card
+		news.value = fill(texts.choose, { name: nameOf(card) })
+	}
+
+	const stopJoining = () => {
+		joining.value = ''
+		news.value = ''
+	}
+
+	const click = (event: MouseEvent) => {
+		const card = cardAt(event.target)
+		const from = joining.value
+		if (from) {
+			stopJoining()
+			if (card && card.id !== from) join(from, card.id)
+		} else if (card && connectable && isPort(event.target)) startJoining(card.id)
+		// Something of a card that is pressed by itself does not choose it.
+		else if (!card || (event.target as Element).closest('[data-stretched]')) selected.value = card?.id ?? ''
+	}
+
+	/** One step, along one axis: the other one stays, also out of the grid. */
+	const step = (card: T, { x, y }: FlowPoint) => {
+		if (moved.value !== card.id) startMoving(card.id)
+		const box = boxOf(card)
+		offset.value = { x: x ? flowSnap(box.x + x, snap) - card.x : offset.value.x, y: y ? flowSnap(box.y + y, snap) - card.y : offset.value.y }
+		if (view.value) look(flowReveal(view.value, boxOf(card), size.value))
+	}
+
+	const ARROWS: Readonly<Record<string, FlowPoint>> = { ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 } }
+
+	/** The card whose button has the focus, and not something in it. */
+	const focusedCard = ({ target }: Event) => ((target as Element).matches('[data-stretched]') ? cardAt(target) : undefined)
+
+	const keydown = useKeydown([
+		{
+			handler: (event) => {
+				const [card, way] = [focusedCard(event), ARROWS[event.key]]
+				const far = (snap || STEP) * (event.shiftKey ? FAR : 1)
+				if (card && way) step(card, { x: way.x * far, y: way.y * far })
+			},
+			keys: (event) => movable && event.key in ARROWS && focusedCard(event) !== undefined,
+		},
+		{
+			handler: (event) => startJoining(focusedCard(event)?.id ?? ''),
+			keys: (event) => connectable && event.key.toLowerCase() === 'c' && focusedCard(event) !== undefined,
+		},
+		{ handler: stopJoining, keys: (event) => event.key === 'Escape' && joining.value !== '' },
+		{ handler: () => (selected.value = ''), keys: (event) => event.key === 'Escape' && selected.value !== '' && focusedCard(event) !== undefined },
+	])
+
+	/** Only once for a key that is held down. */
+	const keyup = (event: KeyboardEvent) => {
+		if (event.key in ARROWS && moved.value) settle()
+	}
+
+	/** The browser scrolls what has the focus, or what it finds, into sight: here it is the canvas that moves. */
+	const unscroll = () => {
+		const element = viewport.value
+		if (!element || (!element.scrollLeft && !element.scrollTop)) return
+		const by = { x: -element.scrollLeft, y: -element.scrollTop }
+		element.scrollTo({ behavior: 'instant', left: 0, top: 0 })
+		if (view.value) look({ scale: view.value.scale, x: view.value.x + by.x, y: view.value.y + by.y })
+	}
+
+	const enter = (event: FocusEvent) => {
+		const element = event.target as Element
+		const card = cardAt(element)
+		if (!card || !element.matches(':focus-visible')) return
+		isKeyed.value = true
+		// The browser may already have moved it, and would do it twice.
+		viewport.value?.scrollTo({ behavior: 'instant', left: 0, top: 0 })
+		reveal(card.id)
+	}
+
+	const leave = () => {
+		isKeyed.value = false
+		if (moved.value && gesture.value !== 'drag') settle()
+	}
+
+	const chosen = computed(() => byId.value.get(selected.value))
+
+	const shift = (way: string) => {
+		const card = chosen.value
+		const { x, y } = ARROWS[way] ?? NOWHERE
+		if (!card) return
+		step(card, { x: x * (snap || DOTS), y: y * (snap || DOTS) })
+		settle()
+	}
+
+	/** At the same pace as the grid, but never so close that they are a gray, and as far as the canvas can be dragged. */
+	const dots = computed(() => {
+		const pace = snap ? snap * Math.ceil(16 / snap) : DOTS
+		const { height, width, x, y } = frame.value
+		const startOf = (start: number) => Math.floor((start - AROUND) / pace) * pace
+		return { '--_dots': `${pace}px`, height: `${height + 2 * AROUND}px`, left: `${startOf(x)}px`, top: `${startOf(y)}px`, width: `${width + 2 * AROUND}px` }
+	})
+
+	// What the sheet needs to frame it by itself.
+	const style = computed(() => ({
+		'--_height': String(frame.value.height),
+		'--_nearest': String(maxScale),
+		'--_furthest': String(minScale),
+		'--_width': String(frame.value.width),
+		'--_x': String(frame.value.x),
+		'--_y': String(frame.value.y),
+	}))
+
+	const place = computed(() => (kept.value ? { transform: `translate(${kept.value.x}px, ${kept.value.y}px) scale(${kept.value.scale})` } : {}))
+
+	const touch = computed(() => (view.value ? flowTouch(view.value, everything(), size.value) : 'pan-y'))
+
+	const line = computed(() => {
+		const from = drawn.value && byId.value.get(drawn.value.from)
+		if (!drawn.value || !from) return undefined
+		return flowPath(from, byId.value.get(drawn.value.to) ?? { ...drawn.value.at, height: 0, width: 0 }).d
+	})
+
+	const hint = computed(() => [movable ? texts.keysMove : '', connectable ? texts.keysConnect : ''].filter(Boolean).join(' '))
+
+	onMounted(() => {
+		const element = viewport.value
+		if (!element) return
+		const observer = new ResizeObserver(([entry]) => {
+			if (entry) size.value = { height: entry.contentRect.height, width: entry.contentRect.width }
+		})
+		observer.observe(element)
+		return () => observer.disconnect()
+	})
+
+	defineExpose({ center, fit, reveal })
+</script>
+
+<template>
+	<div
+		role="group"
+		bind:class="['ui-flow', ownClass]"
+		bind:aria-describedby="cards.length > 0 && hint.value ? `${id}-hint` : undefined"
+		bind:aria-label="label"
+		bind:style="{ height }"
+		on:keydown="keydown"
+	>
+		<div
+			if="cards.length > 0"
+			class="ui-flow-tools"
+		>
+			<template if="movable">
+				<UIButton
+					aria-haspopup="dialog"
+					bind:label="chosen.value ? fill(texts.move, { name: chosen.value.label }) : texts.moveAny"
+					bind:popovertarget="`${id}-move`"
+					bind:tooltip="chosen.value ? undefined : texts.chooseFirst"
+					bind:unavailable="!chosen.value"
+				>
+					<Icon name="lucide:move" />
+				</UIButton>
+				<UIPopover
+					align="end"
+					class="ui-flow-arrows"
+					side="top"
+					bind:id="`${id}-move`"
+					bind:title="chosen.value ? fill(texts.move, { name: chosen.value.label }) : texts.moveAny"
+				>
+					<UIButton
+						bind:label="texts.left"
+						on:click="() => shift('ArrowLeft')"
+					>
+						<Icon name="lucide:arrow-left" />
+					</UIButton>
+					<UIButton
+						bind:label="texts.up"
+						on:click="() => shift('ArrowUp')"
+					>
+						<Icon name="lucide:arrow-up" />
+					</UIButton>
+					<UIButton
+						bind:label="texts.down"
+						on:click="() => shift('ArrowDown')"
+					>
+						<Icon name="lucide:arrow-down" />
+					</UIButton>
+					<UIButton
+						bind:label="texts.right"
+						on:click="() => shift('ArrowRight')"
+					>
+						<Icon name="lucide:arrow-right" />
+					</UIButton>
+				</UIPopover>
+			</template>
+			<UIButton
+				if="connectable"
+				bind:aria-pressed="joining.value ? 'true' : 'false'"
+				bind:label="chosen.value ? fill(texts.connect, { name: chosen.value.label }) : texts.connectAny"
+				bind:tooltip="chosen.value ? undefined : texts.chooseFirst"
+				bind:unavailable="!chosen.value && !joining.value"
+				on:click="() => (joining.value ? stopJoining() : startJoining(selected.value))"
+			>
+				<Icon name="lucide:spline" />
+			</UIButton>
+			<UIButton
+				bind:label="texts.zoomOut"
+				bind:unavailable="view.value !== undefined && view.value.scale <= minScale"
+				on:click="() => zoomBy(1 / ZOOM)"
+			>
+				<Icon name="lucide:minus" />
+			</UIButton>
+			<UIButton
+				bind:label="texts.zoomIn"
+				bind:unavailable="view.value !== undefined && view.value.scale >= maxScale"
+				on:click="() => zoomBy(ZOOM)"
+			>
+				<Icon name="lucide:plus" />
+			</UIButton>
+			<UIButton
+				bind:label="texts.fit"
+				on:click="() => fit()"
+			>
+				<Icon name="lucide:maximize" />
+			</UIButton>
+		</div>
+		<p
+			if="cards.length > 0 && hint.value"
+			bind:id="`${id}-hint`"
+			bind:class="isKeyed.value && !joining.value ? 'ui-flow-note' : 'ui-visually-hidden'"
+		>
+			{hint.value}
+		</p>
+		<p
+			role="status"
+			bind:class="joining.value ? 'ui-flow-note' : 'ui-visually-hidden'"
+		>
+			{news.value}
+		</p>
+		<div
+			ref:viewport
+			class="ui-flow-view"
+			bind:data-gesture="gesture.value || undefined"
+			bind:data-gliding="isGliding.value ? '' : undefined"
+			bind:data-joining="joining.value ? '' : undefined"
+			bind:data-movable="movable ? '' : undefined"
+			bind:data-touch="touch.value"
+			bind:style="style.value"
+			on:click="click"
+			on:focusin="enter"
+			on:focusout="leave"
+			on:keyup="keyup"
+			on:scroll="unscroll"
+		>
+			<div
+				class="ui-flow-world"
+				bind:style="place.value"
+			>
+				<div
+					if="cards.length > 0"
+					class="ui-flow-dots"
+					bind:style="dots.value"
+				/>
+				<div
+					if="snippets.background"
+					class="ui-flow-background"
+				>
+					<render snippet="snippets.background" />
+				</div>
+				<svg
+					aria-hidden="true"
+					class="ui-flow-lines"
+				>
+					<g
+						each:of="lines.value"
+						each:as="item"
+						each:key="item.link.id"
+						bind:data-active="selected.value !== '' && (item.from.id === selected.value || item.to.id === selected.value) ? '' : undefined"
+					>
+						<path bind:d="flowPath(boxOf(item.from), boxOf(item.to)).d" />
+						<text
+							if="item.link.label"
+							bind:x="flowPath(boxOf(item.from), boxOf(item.to)).middle.x"
+							bind:y="flowPath(boxOf(item.from), boxOf(item.to)).middle.y"
+						>
+							{item.link.label}
+						</text>
+					</g>
+					<path
+						if="line.value"
+						class="ui-flow-drawn"
+						bind:d="line.value"
+					/>
+				</svg>
+				<ul
+					class="ui-flow-cards"
+					role="list"
+				>
+					<li
+						each:of="cards"
+						each:as="card"
+						each:key="card.id"
+						class="ui-flow-card"
+						data-pressable
+						bind:data-bare="bare ? '' : undefined"
+						bind:data-border="bare ? 'none' : 'all'"
+						bind:data-card="card.id"
+						bind:data-moving="moved.value === card.id ? '' : undefined"
+						bind:data-selected="selected.value === card.id ? '' : undefined"
+						bind:data-target="drawn.value?.to === card.id || joining.value === card.id ? '' : undefined"
+						bind:data-variant="bare ? 'ghost' : 'default'"
+						bind:style="{ height: `${card.height}px`, left: `${card.x}px`, top: `${card.y}px`, translate: moved.value === card.id ? `${offset.value.x}px ${offset.value.y}px` : undefined, width: `${card.width}px` }"
+					>
+						<button
+							class="ui-flow-button"
+							data-stretched
+							type="button"
+							bind:aria-current="selected.value === card.id ? 'true' : undefined"
+							bind:aria-description="relations.value.get(card.id)"
+							bind:aria-label="card.label"
+						/>
+						<div
+							class="ui-flow-content"
+							bind:aria-hidden="snippets.card ? undefined : 'true'"
+						>
+							<render
+								if="snippets.card"
+								snippet="snippets.card"
+								args="card"
+							/>
+							<p
+								else
+								class="ui-flow-label"
+							>
+								{card.label}
+							</p>
+						</div>
+						<span
+							if="connectable"
+							class="ui-flow-port"
+							aria-hidden="true"
+						/>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<div
+			if="cards.length === 0"
+			class="ui-flow-empty"
+		>
+			<render
+				if="snippets.empty"
+				snippet="snippets.empty"
+			/>
+			<UIEmpty
+				else
+				bind:description="messages.common.empty"
+			/>
+		</div>
+	</div>
+</template>

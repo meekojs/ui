@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **`UIFlowCanvas`, un lienzo con tarjetas y líneas que las unen:** un proceso, un mapa o el plano de un local. Se desliza, se acerca con dos dedos o con Ctrl y la rueda, y el servidor ya lo pinta encuadrado. Con `movable` las tarjetas se mueven y con `connectable` se unen, arrastrando, con el teclado o con sus botones; sin ellas solo se mira y se pulsa. Las posiciones son tuyas: `on:move` dice las nuevas al soltar, y `on:connect`, qué dos se han unido ([#112](https://github.com/meekojs/ui/issues/112)).
 - **Necesita `@meekojs/meeko` 2.18.** Exige `>=2.18 <3`: actualiza los dos paquetes a la vez ([#198](https://github.com/meekojs/ui/issues/198)).
 - **Las animaciones de página usan `withViewTransition` de `@meekojs/meeko`,** en lugar de una copia. Un cambio que deja la página demasiado grande ya no la congela. Si la importabas de `@meekojs/ui/runtime` en la 4, ahora sale de `@meekojs/meeko` ([#198](https://github.com/meekojs/ui/issues/198)).
 - **`catalog.json` se puede importar:** `import catalog from '@meekojs/ui/catalog.json'`, una línea por pieza con lo que resuelve. Leerlo de `node_modules` fallaba en producción con una salida autónoma, que no lleva esa carpeta ([#197](https://github.com/meekojs/ui/issues/197)).

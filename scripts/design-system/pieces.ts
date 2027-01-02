@@ -611,6 +611,37 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	bind:src="product.photo"
 />`,
 	},
+	UIFlowCanvas: {
+		page: 'flow-canvas',
+		sections: ['un-proceso', 'un-plano', 'en-una-tarjeta-y-sin-snippets', 'vacio'],
+		isWide: true,
+		summary: 'Un lienzo con tarjetas que se mueven y líneas que las unen: un proceso, un mapa, el plano de un local.',
+		rules: [
+			'Solo para lo que se entiende por su posición o por sus uniones. Una lista que se ordena es UIItemList; unos pasos en fila, UISteps.',
+			'No tiene superficie: va en una UICard con `flush` o sobre la página.',
+			'Sin `movable` solo se mira y se pulsa. Si mover algo sin querer molesta, como una mesa, ponlo detrás de un interruptor.',
+			'Las tarjetas son pequeñas: un título y una línea. Lo demás se ve al lado, o en un UIDrawer, al elegir una.',
+			'`bare` quita la superficie de las tarjetas, para dibujarlas enteras: una mesa redonda. Lo que va detrás, como las paredes, en el snippet `background`, y `area` lo encuadra.',
+			'Empieza con todo a la vista. `minScale` dice hasta dónde encoge para conseguirlo: 0.7 para que se lea en un teléfono, donde se corta y se desliza.',
+			'Sus botones van abajo a la derecha: no pongas nada encima. Lo que añade o quita tarjetas va fuera.',
+		],
+		example: `<UIFlowCanvas
+	connectable
+	label="Del pedido a la entrega"
+	movable
+	model:selected="step"
+	bind:cards="steps.value"
+	bind:links="links.value"
+	bind:snap="24"
+	on:connect="connect"
+	on:move="place"
+>
+	<snippet name="card" params="card">
+		<p>{card.label}</p>
+		<p>{card.detail}</p>
+	</snippet>
+</UIFlowCanvas>`,
+	},
 	UISkeleton: {
 		page: 'skeleton',
 		sections: ['un-texto', 'varias-lineas', 'lo-que-no-es-texto', 'sobre-cada-superficie', { id: 'nada-se-mueve-al-llegar', press: '.lab-row button', isBrief: true }],
