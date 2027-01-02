@@ -1,5 +1,5 @@
 .env
-.dist-building/
+.dist-building-*/
 .meeko/
 .serena/
 *.d.meeko.ts
