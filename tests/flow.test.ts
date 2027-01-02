@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { UIFlowBox } from '../src/app/types/flow.ts'
-import type { FlowView } from '../src/app/utils/flow.ts'
+import type { FlowMove, FlowView } from '../src/app/utils/flow.ts'
 
-import { flowBounds, flowCenter, flowFit, flowKeep, flowLimit, flowPath, flowPoint, flowReveal, flowSnap, flowTouch, flowZoom } from '../src/app/utils/flow.ts'
+import { flowBounds, flowCenter, flowFit, flowKeep, flowLimit, flowPan, flowPath, flowPoint, flowReveal, flowSnap, flowTouch, flowZoom } from '../src/app/utils/flow.ts'
 
 const box = (x: number, y: number, width: number, height: number): UIFlowBox => ({ height, width, x, y })
 const view = (x: number, y: number, scale = 1): FlowView => ({ scale, x, y })
@@ -63,6 +63,21 @@ test('what there is cannot be lost out of sight, and what was already further is
 	]
 
 	for (const [what, content, next, now, expected] of cases) assert.deepEqual(flowLimit(next, content, size, now), expected, what)
+})
+
+test('what is whole in sight is left to the page, and a wheel goes where it goes most', () => {
+	/** Too wide, and whole in sight from top to bottom. */
+	const wide = box(0, 0, 1000, 100)
+	const cases: [what: string, by: [x: number, y: number], move: FlowMove, expected: [x: number, y: number]][] = [
+		['dragged, all ways', [-10, 20], 'drag', [-10, 20]],
+		['with a finger, only what does not fit', [-10, 20], 'touch', [-10, 0]],
+		['a wheel that goes up or down is for the page', [-2, 40], 'wheel', [0, 0]],
+		['and also when it goes both ways alike', [-20, -20], 'wheel', [0, 0]],
+		['one that goes across is not', [-40, 2], 'wheel', [-40, 0]],
+		['unless there is no more that way', [40, 2], 'wheel', [0, 0]],
+	]
+
+	for (const [what, [x, y], move, [left, top]] of cases) assert.deepEqual(flowPan(view(24, 100), { x, y }, wide, size, move), view(24 + left, 100 + top), what)
 })
 
 test('a zoom only moves what would go away whole', () => {

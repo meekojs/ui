@@ -22,6 +22,8 @@
 
 	const step = signal('payment')
 
+	const isEditing = signal(true)
+
 	const process = useElementRef('process')
 
 	const connect = (from: string, to: string) => {
@@ -53,6 +55,11 @@
 <template>
 	<div class="lab-list">
 		<div class="lab-row">
+			<UICheckbox
+				label="Editar"
+				type="switch"
+				model="isEditing"
+			/>
 			<UIButton on:click="add">
 				<UIIcon name="lucide:plus" />
 				Añadir paso
@@ -68,14 +75,14 @@
 		<div class="lab-bar">
 			<UIFlowCanvas
 				ref:process
-				connectable
 				height="26rem"
 				label="Del pedido a la entrega"
-				movable
 				model:selected="step"
 				bind:cards="steps.value"
+				bind:connectable="isEditing.value"
 				bind:links="links.value"
 				bind:minScale="0.7"
+				bind:movable="isEditing.value"
 				bind:snap="24"
 				on:connect="connect"
 				on:move="(positions) => (steps.value = placeCards(steps.value, positions))"

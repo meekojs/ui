@@ -106,6 +106,20 @@ export const flowSeen = (view: FlowView, box: UIFlowBox, size: FlowSize) => {
 	return { x: isIn(view.x, x), y: isIn(view.y, y) }
 }
 
+/** What moves it: a pointer that holds it, a finger that also scrolls the page, or a wheel. */
+export type FlowMove = 'drag' | 'touch' | 'wheel'
+
+/**
+ * How it is seen after moving it. One that also scrolls the page does not move what is already whole in sight that way. A
+ * wheel is never quite straight: where it goes most says whose it is, and when that is the page nothing moves here.
+ */
+export const flowPan = (view: FlowView, by: FlowPoint, box: UIFlowBox, size: FlowSize, move: FlowMove): FlowView => {
+	const isSeen = move === 'drag' ? { x: false, y: false } : flowSeen(view, box, size)
+	const next = flowLimit({ scale: view.scale, x: view.x + (isSeen.x ? 0 : by.x), y: view.y + (isSeen.y ? 0 : by.y) }, box, size, view)
+	const main = Math.abs(by.x) > Math.abs(by.y) ? 'x' : 'y'
+	return move === 'wheel' && next[main] === view[main] ? view : next
+}
+
 /** Only as much as it takes to see it whole. What does not fit is seen from its start. */
 export const flowReveal = (view: FlowView, box: UIFlowBox, size: FlowSize): FlowView => {
 	const { x, y } = rangesOf(box, size, view.scale)

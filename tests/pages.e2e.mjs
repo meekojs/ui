@@ -2774,4 +2774,185 @@ describe('a canvas with cards', () => {
 		await page.waitForFunction((top) => window.scrollY > top + 30, before)
 		await phone.close()
 	})
+
+	test('a wheel that is not quite straight goes where it goes most: to the page, or along the canvas', async () => {
+		const { page, section } = await openProcess()
+		await section.getByRole('button', { name: 'Acercar' }).click()
+		const card = cardIn(section, 'Cobro')
+		// Where it is in the canvas: the page also scrolls.
+		const state = () => card.evaluate((element) => ({ canvas: element.getBoundingClientRect().x, page: window.scrollY }))
+		const { x, y } = await centerOf(section.locator('.ui-flow'))
+		await page.mouse.move(x, y)
+
+		const before = await state()
+		await page.mouse.wheel(2, 40)
+		await page.waitForFunction((top) => window.scrollY > top, before.page, { timeout: 3000 })
+		assert.equal((await state()).canvas, before.canvas)
+
+		const { page: top } = await state()
+		await page.mouse.wheel(40, 2)
+		await page.waitForFunction(([element, left]) => element.getBoundingClientRect().x < left, [await card.elementHandle(), before.canvas], { timeout: 3000 })
+		assert.equal((await state()).page, top)
+		await page.close()
+	})
+
+	test('the wheel moves what scrolls in a card while it can', async () => {
+		const { card, page, section } = await openProcess()
+		for (let times = 0; times < 3; times++) await section.getByRole('button', { name: 'Acercar' }).click()
+		const list = await card.evaluateHandle((element) => {
+			const list = document.createElement('div')
+			list.style.cssText = 'height: 2rem; overflow: auto; position: relative; z-index: 1'
+			list.innerHTML = '<div style="height: 4rem"></div>'
+			element.querySelector('.ui-flow-content').replaceChildren(list)
+			return list
+		})
+		await page.evaluate((element) => element.closest('.ui-flow').scrollIntoView({ block: 'center' }), list)
+		const { x, y } = await centerOf(list)
+		await page.mouse.move(x, y)
+		await list.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+		const state = () => card.evaluate((element) => ({ canvas: element.getBoundingClientRect().y, page: window.scrollY }))
+		const before = await state()
+		await page.mouse.wheel(0, -20)
+		await page.waitForFunction((element) => element.scrollTop + element.clientHeight < element.scrollHeight, list, { timeout: 3000 })
+		assert.deepEqual(await state(), before)
+
+		await list.evaluate((element) => element.scrollTo(0, 0))
+		await page.mouse.wheel(0, -20)
+		await page.waitForFunction(([element, top]) => element.getBoundingClientRect().y > top, [await card.elementHandle(), before.canvas], { timeout: 3000 })
+		assert.equal((await state()).page, before.page, 'then it is the canvas that moves')
+		await page.close()
+	})
+
+	test('a drag that is cancelled with Escape is not a press when the button is let go', async () => {
+		const { card, page, section } = await openProcess()
+		await drag(page, await centerOf(card), { x: 60, y: 0 }, async () => {
+			await page.keyboard.press('Escape')
+			// A hand takes longer than this to let go.
+			await page.evaluate(() => new Promise((done) => setTimeout(done)))
+		})
+		assert.equal(await cardIn(section, 'Cobro').getAttribute('data-selected'), '', 'the one that was chosen still is')
+		await card.click()
+		assert.equal(await card.getAttribute('data-selected'), '', 'the next press is heard')
+		await page.close()
+	})
+
+	test('a drag ends, and nothing moves, when the button was let go without the page knowing', async () => {
+		const { card, page } = await openProcess()
+		const [before, middle] = [await placeOf(card), await centerOf(card)]
+		await page.evaluate(() => window.addEventListener('pointerdown', ({ pointerId }) => (globalThis.pointer = pointerId), { capture: true, once: true }))
+		await drag(page, middle, { x: 60, y: 0 }, async () => {
+			await card.evaluate((element, { x, y }) => element.dispatchEvent(new globalThis.PointerEvent('pointermove', { bubbles: true, buttons: 0, clientX: x + 90, clientY: y, pointerId: globalThis.pointer })), middle)
+			await page.mouse.move(middle.x + 120, middle.y)
+			assert.deepEqual(await centerOf(card), middle)
+		})
+		assert.deepEqual(await placeOf(card), before)
+		await page.close()
+	})
+
+	test('an arrow does not drop the card that the pointer is dragging', async () => {
+		const { card, page } = await openProcess()
+		const [before, middle] = [await placeOf(card), await centerOf(card)]
+		await drag(page, middle, { x: 60, y: 0 }, async () => {
+			await page.keyboard.press('ArrowDown')
+			assert.deepEqual(await placeOf(card), before)
+			await page.mouse.move(middle.x + 100, middle.y)
+			assert.ok((await centerOf(card)).x > middle.x + 60, 'it still goes with the pointer')
+		})
+		const [x, y] = await placeOf(card)
+		assert.ok(x > before[0] && y === before[1], `${x}, ${y}`)
+		await page.close()
+	})
+
+	const stopEditing = (section) => section.getByRole('switch', { name: 'Editar' }).evaluate((element) => element.click())
+
+	for (const [what, stop] of Object.entries({
+		'its card goes away': (section) => section.getByRole('button', { name: 'Quitar «Recordatorio»' }).click(),
+		'nothing can be joined any more': stopEditing,
+	})) {
+		test(`a card that waits to be joined stops waiting when ${what}`, async () => {
+			const { card, page, section } = await openProcess()
+			await card.click()
+			await section.getByRole('button', { name: 'Unir «Recordatorio» con otro' }).click()
+			const note = section.getByText('Elige con cuál unir')
+			await note.waitFor()
+			await stop(section)
+			assert.equal(await note.count(), 0)
+			const other = cardIn(section, 'Entrega')
+			await other.click()
+			assert.equal(await other.getAttribute('data-selected'), '', 'it is only pressed')
+			assert.equal(await section.getByRole('button', { name: /^Quitar la línea de .* a Entrega$/ }).count(), 1, 'the one it already had')
+			await page.close()
+		})
+	}
+
+	test('what is being dragged goes back when it cannot be edited any more', async () => {
+		const { card, page, section } = await openProcess()
+		const [before, middle] = [await placeOf(card), await centerOf(card)]
+		await drag(page, middle, { x: 60, y: 0 }, async () => {
+			await stopEditing(section)
+			assert.deepEqual(await centerOf(card), middle)
+		})
+		assert.deepEqual(await placeOf(card), before)
+
+		await stopEditing(section)
+		await card.click()
+		const port = await centerOf(card.locator('.ui-flow-port'))
+		const to = await centerOf(cardIn(section, 'Entrega'))
+		await drag(page, port, { x: to.x - port.x, y: to.y - port.y }, async () => {
+			await stopEditing(section)
+			assert.equal(await section.locator('.ui-flow-drawn').count(), 0)
+		})
+		assert.equal(await section.getByRole('button', { name: 'Quitar la línea de Recordatorio a Entrega' }).count(), 0)
+		await page.close()
+	})
+
+	test('a card is not joined to itself, also when the cards are others with the same id', async () => {
+		const { card, page, section } = await openProcess()
+		await card.click()
+		const port = await centerOf(card.locator('.ui-flow-port'))
+		await page.mouse.move(port.x, port.y)
+		await page.mouse.down()
+		await page.mouse.move(port.x + 40, port.y)
+		// Its owner makes all of them again to move one.
+		await section.getByRole('button', { includeHidden: true, name: 'Abajo' }).evaluate((element) => element.click())
+		const { x, y } = await centerOf(card)
+		await page.mouse.move(x, y)
+		await page.mouse.up()
+		assert.equal(await section.getByRole('button', { name: 'Quitar la línea de Recordatorio a Recordatorio' }).count(), 0)
+		assert.equal(await section.getByRole('button', { name: /^Quitar la línea/ }).count(), 1)
+		await page.close()
+	})
+
+	test('a finger that reaches the end of the canvas takes the page along, at its own pace', async (t) => {
+		if (engine !== 'chromium') return t.skip('only Chromium can be touched from here')
+		const phone = await browser.newContext({ hasTouch: true, isMobile: true, reducedMotion: 'reduce', viewport: { height: 800, width: 375 } })
+		const { page } = await open(phone, '/flow-canvas')
+		const section = page.locator('#en-una-tarjeta-y-sin-snippets')
+		for (let times = 0; times < 6; times++) await section.getByRole('button', { name: 'Acercar' }).click()
+		await section.locator('.ui-flow').evaluate((element) => element.scrollIntoView({ block: 'center' }))
+		const client = await phone.newCDPSession(page)
+		const touch = (type, ...points) => client.send('Input.dispatchTouchEvent', { touchPoints: points.map(([x, y]) => ({ x, y })), type })
+		const card = cardIn(section, 'Pino')
+		const topOf = async () => (await card.boundingBox()).y
+		const { x, y } = await centerOf(section.locator('.ui-flow'))
+		const [before, scrolled] = [await topOf(), await page.evaluate(() => window.scrollY)]
+
+		const STEP = 10
+		const behind = []
+		const lag = async (far) => far - (before - (await topOf()))
+		await touch('touchStart', [x, y + 100])
+		for (let far = STEP; far <= 300; far += STEP) {
+			await touch('touchMove', [x, y + 100 - far])
+			behind.push(await lag(far))
+		}
+		await touch('touchEnd')
+		assert.ok((await page.evaluate(() => window.scrollY)) > scrolled + 50, 'the page has moved')
+		// The browser can keep the last step until the next frame, or until the finger goes.
+		assert.ok(
+			behind.every((lost) => lost > -1 && lost < STEP + 1),
+			`what is under the finger stays there: ${behind.map(Math.round)}`,
+		)
+		assert.ok(Math.abs(await lag(300)) < 1, `${await lag(300)} px behind`)
+		await phone.close()
+	})
 })

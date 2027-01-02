@@ -1,7 +1,8 @@
 import { onMounted, signal } from '@meekojs/meeko'
 
-import type { FlowPoint } from '../utils/flow'
+import type { FlowMove, FlowPoint } from '../utils/flow'
 
+import { canScroll } from '../utils/canScroll'
 import { findScroller } from '../utils/findScroller'
 import { ignoreClick } from '../utils/ignoreClick'
 import { clampNumber } from '../utils/number'
@@ -36,8 +37,8 @@ export interface FlowGestureOptions {
 	grab: (target: Element, at: FlowPoint) => FlowGrab | undefined
 	/** What is there, at this point of what is in sight. */
 	locate: (at: FlowPoint) => FlowPoint
-	/** Returns how far it went. One that scrolls does not move what is already whole in sight. */
-	pan: (by: FlowPoint, isScroll: boolean) => FlowPoint
+	/** Returns how far it went. */
+	pan: (by: FlowPoint, move: FlowMove) => FlowPoint
 	/** This many times nearer, around this point of what is in sight. */
 	zoom: (at: FlowPoint, times: number) => void
 }
@@ -53,15 +54,20 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 		const view = element()
 		if (!view) return
 
-		const pointOf = ({ clientX, clientY }: MouseEvent): FlowPoint => {
+		/** In the window, and not in the canvas, which also moves when a finger takes the page along. */
+		const pointOf = ({ clientX, clientY }: MouseEvent): FlowPoint => ({ x: clientX, y: clientY })
+
+		/** The same point, from the corner of what is in sight. */
+		const inside = ({ x, y }: FlowPoint): FlowPoint => {
 			const { left, top } = view.getBoundingClientRect()
-			return { x: clientX - left, y: clientY - top }
+			return { x: x - left, y: y - top }
 		}
 
 		/** Each finger that is on it, or the mouse, and where it was last. */
 		const pointers = new Map<number, FlowPoint>()
 
-		let end: ((isDropped: boolean) => void) | undefined
+		/** Before the button is let go, `isHeld`: its click is still to come. */
+		let end: ((isDropped: boolean, isHeld?: boolean) => void) | undefined
 
 		const start = (first: PointerEvent) => {
 			const listeners = new AbortController()
@@ -77,16 +83,17 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 			// Near an edge, what is out of sight comes in: only the one it is being taken to.
 			const tick = (now: number) => {
 				const size = { x: view.clientWidth, y: view.clientHeight }
+				const place = inside(at)
 				const wayOf = (axis: 'x' | 'y') => {
-					const way = at[axis] < EDGE ? -1 : at[axis] > size[axis] - EDGE ? 1 : 0
+					const way = place[axis] < EDGE ? -1 : place[axis] > size[axis] - EDGE ? 1 : 0
 					return way === Math.sign(at[axis] - origin[axis]) ? way : 0
 				}
 				const far = last ? (now - last) * SPEED : 0
 				last = now
 				const by = { x: -wayOf('x') * far, y: -wayOf('y') * far }
 				if (by.x || by.y) {
-					pan(by, false)
-					taken?.move(locate(at))
+					pan(by, 'drag')
+					taken?.move(locate(place))
 				}
 				frame = requestAnimationFrame(tick)
 			}
@@ -97,7 +104,7 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 				// Only now: with it from the start, the click would be of the canvas, and not of what was pressed.
 				view.setPointerCapture(event.pointerId)
 				if (pointers.size > 1) return
-				taken = grab(target, locate(origin))
+				taken = grab(target, locate(inside(origin)))
 				if (taken) frame = requestAnimationFrame(tick)
 			}
 
@@ -108,12 +115,12 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 				taken = undefined
 			}
 
-			end = (isDropped) => {
+			end = (isDropped, isHeld = false) => {
 				listeners.abort()
 				pointers.clear()
 				end = undefined
 				if (!isLifted) return
-				ignoreClick()
+				ignoreClick(isHeld)
 				state.value = ''
 				leave(isDropped)
 			}
@@ -121,22 +128,24 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 			const move = (event: PointerEvent) => {
 				const before = pointers.get(event.pointerId)
 				if (!before) return
+				// Let go where the page could not hear it, as over a menu of the browser.
+				if (!(event.buttons & 1)) return end?.(false)
 				at = pointOf(event)
 				if (!isLifted) {
 					if (Math.hypot(at.x - before.x, at.y - before.y) < THRESHOLD) return
 					lift(event)
 				}
 				pointers.set(event.pointerId, at)
-				if (taken) return taken.move(locate(at))
+				if (taken) return taken.move(locate(inside(at)))
 				const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1]
 				if (other) {
 					const apart = (point: FlowPoint) => Math.max(Math.hypot(point.x - other.x, point.y - other.y), 1)
-					pan({ x: (at.x - before.x) / 2, y: (at.y - before.y) / 2 }, false)
-					zoom({ x: (at.x + other.x) / 2, y: (at.y + other.y) / 2 }, apart(at) / apart(before))
+					pan({ x: (at.x - before.x) / 2, y: (at.y - before.y) / 2 }, 'drag')
+					zoom(inside({ x: (at.x + other.x) / 2, y: (at.y + other.y) / 2 }), apart(at) / apart(before))
 					return
 				}
 				const by = { x: at.x - before.x, y: at.y - before.y }
-				const gone = pan(by, isFinger)
+				const gone = pan(by, isFinger ? 'touch' : 'drag')
 				// The page takes over where there is no more canvas, as with anything that scrolls inside another.
 				if (isFinger && gone.y !== by.y) findScroller(view).scrollBy({ behavior: 'instant', top: gone.y - by.y })
 			}
@@ -152,13 +161,13 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 			on('pointerup', release(true))
 			on('pointercancel', release(false))
 			// Another window comes in front. That of each element also goes through here.
-			on('blur', ({ target: left }) => left === window && end?.(false))
+			on('blur', ({ target: left }) => left === window && end?.(false, true))
 			on('keydown', (event) => {
 				if (event.key !== 'Escape' || !taken) return
 				// Nor does it close the dialog it is in.
 				event.preventDefault()
 				event.stopPropagation()
-				end?.(false)
+				end?.(false, true)
 			})
 			// A second finger: whatever the first one was dragging goes back, and the two of them zoom.
 			on('pointerdown', (event) => {
@@ -193,10 +202,13 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 			// Two fingers on a trackpad also come as a wheel with Ctrl. Never to the page, which would be the one to grow.
 			if (event.ctrlKey || event.metaKey) {
 				event.preventDefault()
-				zoom(pointOf(event), 2 ** (-clampNumber(y, { max: NOTCH, min: -NOTCH }) / DOUBLE))
+				zoom(inside(pointOf(event)), 2 ** (-clampNumber(y, { max: NOTCH, min: -NOTCH }) / DOUBLE))
 				return rest()
 			}
-			const gone = pan(event.shiftKey && x === 0 ? { x: -y, y: 0 } : { x: -x, y: -y }, true)
+			const by = event.shiftKey && x === 0 ? { x: y, y: 0 } : { x, y }
+			// A list or a field of a card goes first, while it has more to show.
+			for (let inner = event.target as Element | null; inner && inner !== view; inner = inner.parentElement) if (canScroll(inner, by)) return
+			const gone = pan({ x: -by.x, y: -by.y }, 'wheel')
 			// When there is no more canvas that way, the page goes on.
 			if (!gone.x && !gone.y) return
 			event.preventDefault()
@@ -211,7 +223,7 @@ export const useFlowGestures = (element: () => HTMLElement | null | undefined, {
 		view.addEventListener('dragstart', keep)
 		return () => {
 			clearTimeout(resting)
-			end?.(false)
+			end?.(false, true)
 			view.removeEventListener('pointerdown', press)
 			view.removeEventListener('wheel', wheel)
 			view.removeEventListener('dragstart', keep)

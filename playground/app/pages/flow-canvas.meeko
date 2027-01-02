@@ -19,7 +19,7 @@
 <template>
 	<UISection
 		id="un-proceso"
-		description="Arrastra una tarjeta para moverla, o el fondo para desplazarte; con la rueda también, y con Ctrl o dos dedos te acercas. Une dos desde el punto de su lado. Con el teclado: Tab llega a cada tarjeta, las flechas la mueven y C la une con otra. Sin arrastrar, los botones de la esquina hacen lo mismo con la elegida."
+		description="Arrastra una tarjeta para moverla, o el fondo para desplazarte; con la rueda también, y con Ctrl o dos dedos te acercas. Une dos desde el punto de su lado. Con el teclado: Tab llega a cada tarjeta, las flechas la mueven y C la une con otra. Sin arrastrar, los botones de la esquina hacen lo mismo con la elegida. Sin Editar solo se mira."
 		title="Un proceso"
 	>
 		<LabProcess />

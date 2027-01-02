@@ -6,12 +6,12 @@
 
 	import type { FlowGrab } from '../composables/useFlowGestures'
 	import type { UIFlowBox, UIFlowCard, UIFlowLink, UIFlowPosition } from '../types/flow'
-	import type { FlowPoint, FlowView } from '../utils/flow'
+	import type { FlowMove, FlowPoint, FlowView } from '../utils/flow'
 
 	import { useFlowGestures } from '../composables/useFlowGestures'
 	import { useKeydown } from '../composables/useKeydown'
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { flowBounds, flowCenter, flowFit, flowKeep, flowLimit, flowPath, flowPoint, flowReveal, flowSeen, flowSnap, flowTouch, flowZoom } from '../utils/flow'
+	import { flowBounds, flowCenter, flowFit, flowKeep, flowPan, flowPath, flowPoint, flowReveal, flowSnap, flowTouch, flowZoom } from '../utils/flow'
 	import { listFormat } from '../utils/intl'
 	import { clampNumber } from '../utils/number'
 	import * as Icon from './internal/Icon.meeko'
@@ -133,7 +133,12 @@
 
 	const nameOf = (card: string) => byId.value.get(card)?.label ?? ''
 
-	const boxOf = (card: T): UIFlowBox => (card.id === moved.value ? { height: card.height, width: card.width, x: card.x + offset.value.x, y: card.y + offset.value.y } : card)
+	// What was going on does not count when it can no longer be done, or its card is gone.
+	const held = computed(() => (movable ? moved.value : ''))
+	const waiting = computed(() => (connectable && byId.value.has(joining.value) ? joining.value : ''))
+	const drawing = computed(() => (connectable && drawn.value && byId.value.has(drawn.value.from) ? drawn.value : null))
+
+	const boxOf = (card: T): UIFlowBox => (card.id === held.value ? { height: card.height, width: card.width, x: card.x + offset.value.x, y: card.y + offset.value.y } : card)
 
 	const lines = computed(() =>
 		links.flatMap((link) => {
@@ -177,12 +182,10 @@
 			kept.value = next
 		})
 
-	const pan = (by: FlowPoint, isScroll: boolean): FlowPoint => {
+	const pan = (by: FlowPoint, move: FlowMove): FlowPoint => {
 		const now = view.value
 		if (!now) return NOWHERE
-		const box = everything()
-		const isSeen = isScroll ? flowSeen(now, box, size.value) : { x: false, y: false }
-		const next = flowLimit({ scale: now.scale, x: now.x + (isSeen.x ? 0 : by.x), y: now.y + (isSeen.y ? 0 : by.y) }, box, size.value, now)
+		const next = flowPan(now, by, everything(), size.value, move)
 		if (next.x !== now.x || next.y !== now.y) look(next)
 		return { x: next.x - now.x, y: next.y - now.y }
 	}
@@ -220,7 +223,7 @@
 
 	/** What moves a card is over: whoever uses it says where it is from now on. */
 	const settle = () => {
-		const card = byId.value.get(moved.value)
+		const card = byId.value.get(held.value)
 		const { x, y } = offset.value
 		batch(() => {
 			if (card && (x || y)) emit('move', [{ id: card.id, x: card.x + x, y: card.y + y }])
@@ -247,7 +250,11 @@
 				moved.value = ''
 			},
 			drop: settle,
-			move: ({ x, y }) => (offset.value = { x: flowSnap(card.x + x - from.x, snap) - card.x, y: flowSnap(card.y + y - from.y, snap) - card.y }),
+			move: ({ x, y }) => {
+				// Its owner can place it somewhere else meanwhile.
+				const now = byId.value.get(card.id) ?? card
+				offset.value = { x: flowSnap(card.x + x - from.x, snap) - now.x, y: flowSnap(card.y + y - from.y, snap) - now.y }
+			},
 		}
 	}
 
@@ -258,12 +265,12 @@
 
 	const grabLine = (card: T): FlowGrab => {
 		/** The one that is over the others, at this point. */
-		const findCard = ({ x, y }: FlowPoint) => cards.filter((other) => other !== card && x >= other.x && x <= other.x + other.width && y >= other.y && y <= other.y + other.height).at(-1)
+		const findCard = ({ x, y }: FlowPoint) => cards.filter((other) => other.id !== card.id && x >= other.x && x <= other.x + other.width && y >= other.y && y <= other.y + other.height).at(-1)
 		joining.value = ''
 		return {
 			cancel: () => (drawn.value = null),
 			drop: () => {
-				const to = drawn.value?.to
+				const to = drawing.value?.to
 				drawn.value = null
 				if (to) join(card.id, to)
 			},
@@ -292,19 +299,16 @@
 
 	const startJoining = (card: string) => {
 		joining.value = card
-		news.value = fill(texts.choose, { name: nameOf(card) })
-	}
-
-	const stopJoining = () => {
-		joining.value = ''
 		news.value = ''
 	}
 
+	const stopJoining = () => (joining.value = '')
+
 	const click = (event: MouseEvent) => {
 		const card = cardAt(event.target)
-		const from = joining.value
+		const from = waiting.value
+		stopJoining()
 		if (from) {
-			stopJoining()
 			if (card && card.id !== from) join(from, card.id)
 		} else if (card && connectable && isPort(event.target)) startJoining(card.id)
 		// Something of a card that is pressed by itself does not choose it.
@@ -329,7 +333,7 @@
 			handler: (event) => {
 				const [card, way] = [focusedCard(event), ARROWS[event.key]]
 				const far = (snap || STEP) * (event.shiftKey ? FAR : 1)
-				if (card && way) step(card, { x: way.x * far, y: way.y * far })
+				if (card && way && gesture.value !== 'drag') step(card, { x: way.x * far, y: way.y * far })
 			},
 			keys: (event) => movable && event.key in ARROWS && focusedCard(event) !== undefined,
 		},
@@ -337,13 +341,13 @@
 			handler: (event) => startJoining(focusedCard(event)?.id ?? ''),
 			keys: (event) => connectable && event.key.toLowerCase() === 'c' && focusedCard(event) !== undefined,
 		},
-		{ handler: stopJoining, keys: (event) => event.key === 'Escape' && joining.value !== '' },
+		{ handler: stopJoining, keys: (event) => event.key === 'Escape' && waiting.value !== '' },
 		{ handler: () => (selected.value = ''), keys: (event) => event.key === 'Escape' && selected.value !== '' && focusedCard(event) !== undefined },
 	])
 
 	/** Only once for a key that is held down. */
 	const keyup = (event: KeyboardEvent) => {
-		if (event.key in ARROWS && moved.value) settle()
+		if (event.key in ARROWS && moved.value && gesture.value !== 'drag') settle()
 	}
 
 	/** The browser scrolls what has the focus, or what it finds, into sight: here it is the canvas that moves. */
@@ -375,7 +379,7 @@
 	const shift = (way: string) => {
 		const card = chosen.value
 		const { x, y } = ARROWS[way] ?? NOWHERE
-		if (!card) return
+		if (!card || moved.value) return
 		step(card, { x: x * (snap || DOTS), y: y * (snap || DOTS) })
 		settle()
 	}
@@ -403,9 +407,9 @@
 	const touch = computed(() => (view.value ? flowTouch(view.value, everything(), size.value) : 'pan-y'))
 
 	const line = computed(() => {
-		const from = drawn.value && byId.value.get(drawn.value.from)
-		if (!drawn.value || !from) return undefined
-		return flowPath(from, byId.value.get(drawn.value.to) ?? { ...drawn.value.at, height: 0, width: 0 }).d
+		const from = drawing.value && byId.value.get(drawing.value.from)
+		if (!drawing.value || !from) return undefined
+		return flowPath(from, byId.value.get(drawing.value.to) ?? { ...drawing.value.at, height: 0, width: 0 }).d
 	})
 
 	const hint = computed(() => [movable ? texts.keysMove : '', connectable ? texts.keysConnect : ''].filter(Boolean).join(' '))
@@ -481,11 +485,11 @@
 			</template>
 			<UIButton
 				if="connectable"
-				bind:aria-pressed="joining.value ? 'true' : 'false'"
+				bind:aria-pressed="waiting.value ? 'true' : 'false'"
 				bind:label="chosen.value ? fill(texts.connect, { name: chosen.value.label }) : texts.connectAny"
 				bind:tooltip="chosen.value ? undefined : texts.chooseFirst"
-				bind:unavailable="!chosen.value && !joining.value"
-				on:click="() => (joining.value ? stopJoining() : startJoining(selected.value))"
+				bind:unavailable="!chosen.value && !waiting.value"
+				on:click="() => (waiting.value ? stopJoining() : startJoining(selected.value))"
 			>
 				<Icon name="lucide:spline" />
 			</UIButton>
@@ -513,22 +517,22 @@
 		<p
 			if="cards.length > 0 && hint.value"
 			bind:id="`${id}-hint`"
-			bind:class="isKeyed.value && !joining.value ? 'ui-flow-note' : 'ui-visually-hidden'"
+			bind:class="isKeyed.value && !waiting.value ? 'ui-flow-note' : 'ui-visually-hidden'"
 		>
 			{hint.value}
 		</p>
 		<p
 			role="status"
-			bind:class="joining.value ? 'ui-flow-note' : 'ui-visually-hidden'"
+			bind:class="waiting.value ? 'ui-flow-note' : 'ui-visually-hidden'"
 		>
-			{news.value}
+			{waiting.value ? fill(texts.choose, { name: nameOf(waiting.value) }) : news.value}
 		</p>
 		<div
 			ref:viewport
 			class="ui-flow-view"
 			bind:data-gesture="gesture.value || undefined"
 			bind:data-gliding="isGliding.value ? '' : undefined"
-			bind:data-joining="joining.value ? '' : undefined"
+			bind:data-joining="waiting.value ? '' : undefined"
 			bind:data-movable="movable ? '' : undefined"
 			bind:data-touch="touch.value"
 			bind:style="style.value"
@@ -591,11 +595,11 @@
 						bind:data-bare="bare ? '' : undefined"
 						bind:data-border="bare ? 'none' : 'all'"
 						bind:data-card="card.id"
-						bind:data-moving="moved.value === card.id ? '' : undefined"
+						bind:data-moving="held.value === card.id ? '' : undefined"
 						bind:data-selected="selected.value === card.id ? '' : undefined"
-						bind:data-target="drawn.value?.to === card.id || joining.value === card.id ? '' : undefined"
+						bind:data-target="drawing.value?.to === card.id || waiting.value === card.id ? '' : undefined"
 						bind:data-variant="bare ? 'ghost' : 'default'"
-						bind:style="{ height: `${card.height}px`, left: `${card.x}px`, top: `${card.y}px`, translate: moved.value === card.id ? `${offset.value.x}px ${offset.value.y}px` : undefined, width: `${card.width}px` }"
+						bind:style="{ height: `${card.height}px`, left: `${card.x}px`, top: `${card.y}px`, translate: held.value === card.id ? `${offset.value.x}px ${offset.value.y}px` : undefined, width: `${card.width}px` }"
 					>
 						<button
 							class="ui-flow-button"
