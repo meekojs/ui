@@ -68,6 +68,15 @@
 			title="Diagnósticos"
 			divide
 		>
+			<snippet name="actions">
+				<UIButton
+					border="none"
+					size="sm"
+					variant="ghost"
+				>
+					Exportar
+				</UIButton>
+			</snippet>
 			<snippet name="default">
 				<p
 					each:of="rows"

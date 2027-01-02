@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **`UINotifications`, la campana con los avisos de tu aplicación:** cuántos quedan sin leer (en su nombre, y «99+» a la vista) y un panel que los lista, con carga al abrir (`open`), vacío, error con reintento (`retry`), «Marcar todas como leídas» (`readAll`) y más páginas. Con `href`, un aviso es un enlace, y sin él, un botón; los dos emiten `select` y cierran el panel. Los datos y el guardado son tuyos ([#109](https://github.com/meekojs/ui/issues/109)).
+- **`UIPopover` acepta el snippet `actions`,** un botón junto a su título, como en `UICard` ([#109](https://github.com/meekojs/ui/issues/109)).
 - **El foco de teclado se ve sobre el día elegido** de `UICalendar` y del calendario de `UIDateInput`, también en los extremos de un rango y en los meses: la línea quedaba dentro del relleno, de su mismo color ([#111](https://github.com/meekojs/ui/issues/111)).
 - **`UIWeekCalendar`, una pieza nueva:** la semana a la vista para una agenda, con flechas a la semana anterior y a la siguiente, «Hoy», cuántas cosas tiene cada día (`counts`) y, debajo, lo del día elegido con el snippet `day`. Se elige con `model`, admite `min`, `max` y `today`, y `countText` dice qué se cuenta a un lector de pantalla ([#111](https://github.com/meekojs/ui/issues/111)).
 - **Un submenú cerrado de `UISidebar` o `UINavList` dice cuántos esperan en sus páginas:** la suma de su `count`, un número nuevo de cada enlace que se ve en lugar de `badge` y se lee como «3 pendientes». Un `badge` de texto no se suma, y con `sumCounts: false` el submenú no dice nada ([#232](https://github.com/meekojs/ui/issues/232)).

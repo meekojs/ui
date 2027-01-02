@@ -1,0 +1,348 @@
+<script
+	lang="ts"
+	generic="T extends UINotification"
+>
+	import { computed, effect, signal, untrack, useId } from '@meekojs/meeko'
+	import { useState } from '@meekojs/meeko/framework'
+
+	import type { UINotification, UIPopoverAlign, UIPopoverSide } from '../types/ui'
+
+	import { useLocalZone } from '../composables/useLocalZone'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { chatDayName, chatTime } from '../utils/chat'
+	import { STATUS_ICONS } from '../utils/statusIcons'
+	import * as Icon from './internal/Icon.meeko'
+	import * as UIAlert from './UIAlert.meeko'
+	import * as UIBadge from './UIBadge.meeko'
+	import * as UIButton from './UIButton.meeko'
+	import * as UIEmpty from './UIEmpty.meeko'
+	import * as UIItem from './UIItem.meeko'
+	import * as UIItemList from './UIItemList.meeko'
+	import * as UIPopover from './UIPopover.meeko'
+	import * as UISkeleton from './UISkeleton.meeko'
+	// A bell with how many are unread, and the panel with the notices. The app gets and keeps them: this shows them and says
+	// what was pressed. The bell is a UIButton, so it goes in the `actions` of a UINavbar.
+	const texts = useUIMessages()
+
+	const { locale, messages, number, plural } = texts
+
+	/** With more, the bell says so: its number would not fit. */
+	const MOST_SHOWN = 99
+
+	const {
+		align = 'end',
+		autoMore = false,
+		class: ownClass,
+		emptyText,
+		error,
+		hasMore = false,
+		items,
+		loading = false,
+		loadingMore = false,
+		loadingRows = 3,
+		side = 'bottom',
+		timeZone,
+		title,
+		total,
+		unread,
+	} = defineProps<{
+		/** The edge of the bell that the panel lines up with. */
+		align?: UIPopoverAlign
+		/** The next ones are also asked for on coming to the last one, without pressing. */
+		autoMore?: boolean
+		/** That of the bell. */
+		class?: string
+		/** What it says without notices. */
+		emptyText?: string
+		/** Why they could not be got. With somebody listening to `retry`, there is a button for it. The ones there are stay. */
+		error?: string | undefined
+		/** There are more than those given: a button at the end emits `more`, and whoever has them adds them to `items`. */
+		hasMore?: boolean
+		/** The newest one first. */
+		items: readonly T[]
+		/** Without any, there are others in their place; with them, they stay until the new ones come. */
+		loading?: boolean
+		/** The next ones are on their way. */
+		loadingMore?: boolean
+		/** How many are in their place: about as many as will come. */
+		loadingRows?: number
+		/** The side of the bell that the panel is on, if it fits. */
+		side?: UIPopoverSide
+		/** Where its times are read. Without it, where the browser is. */
+		timeZone?: string | undefined
+		/** The name of the panel and of the bell. */
+		title?: string
+		/** With `hasMore`, how many there are in all, if it is known. */
+		total?: number
+		/** How many are unread, also among those that are not given. Without it, those of `items`. */
+		unread?: number
+	}>()
+
+	const emit = defineEmits<{
+		more: []
+		/** The panel is opening: the moment to get them. */
+		open: []
+		/** Only if somebody listens, and with something unread, there is a button for it. */
+		readAll: []
+		retry: []
+		/** A notice was pressed: the panel closes. */
+		select: [item: T]
+	}>()
+
+	/** To close it from code. */
+	const open = defineModel<boolean>({ default: false })
+
+	const snippets = defineSnippets<{
+		/** In place of the row of a notice: a UIItem with `href` or `pressable`, which calls `select` on its `click`. */
+		row?: [item: T, select: () => void]
+	}>()
+
+	const id = useId()
+
+	const count = computed(() => Math.max(0, unread ?? items.filter((item) => !item.read).length))
+
+	// Every notice has it, which TypeScript does not see while it does not know which type they are.
+	const rowKey = 'id' as Extract<keyof T, string>
+
+	const heading = computed(() => title ?? messages.notifications.title)
+
+	const bellName = computed(() => (count.value === 0 ? heading.value : plural(messages.notifications.unread, count.value, { title: heading.value })))
+
+	const canReadAll = computed(() => count.value > 0 && emit.hasListener('readAll'))
+
+	const failure = computed(() => (loading ? undefined : error || undefined))
+
+	const localZone = useLocalZone()
+
+	// The «today» of the server goes with the page, which may be from another day, and the browser corrects it on opening.
+	const now = useState('notifications-now', () => Date.now())
+
+	const timeOf = ({ time }: T) => {
+		if (time === undefined) return ''
+		const zone = timeZone ?? localZone.value
+		return [chatDayName(time, now.value, zone, texts, true), chatTime(time, zone, locale)].filter(Boolean).join(', ')
+	}
+
+	const opening = () => {
+		now.value = Date.now()
+		emit('open')
+	}
+
+	/** What a screen reader is told when there are more unread ones than before. */
+	const news = signal('')
+
+	let known: number | undefined
+
+	effect(() => {
+		const next = count.value
+		untrack(() => {
+			if (known !== undefined && next !== known) news.value = next > known ? bellName.value : ''
+			known = next
+		})
+	})
+
+	/** The button that was pressed, which goes away with what it does. */
+	let pressed: 'readAll' | 'retry' | undefined
+
+	effect(() => {
+		const isThere = { readAll: canReadAll.value, retry: failure.value !== undefined }
+		if (!pressed || isThere[pressed]) return
+		pressed = undefined
+		// Once it is gone, unless somebody took the focus somewhere else meanwhile.
+		setTimeout(() => {
+			if (document.activeElement !== document.body) return
+			const target = document.getElementById(`${id}-title`)
+			target?.setAttribute('tabindex', '-1')
+			target?.focus({ preventScroll: true })
+		})
+	})
+
+	const readAll = () => {
+		pressed = 'readAll'
+		emit('readAll')
+	}
+
+	const retry = () => {
+		pressed = 'retry'
+		emit('retry')
+	}
+
+	/** One that goes to another tab leaves it open. */
+	const close = (event: MouseEvent) => {
+		if (event.ctrlKey || event.metaKey || event.shiftKey) return
+		if ((event.target as Element).closest('[data-stretched]')) open.value = false
+	}
+</script>
+
+<template>
+	<UIButton
+		aria-haspopup="dialog"
+		border="none"
+		variant="ghost"
+		bind:class="`ui-notifications ${ownClass ?? ''}`"
+		bind:label="bellName.value"
+		bind:popovertarget="id"
+	>
+		<Icon name="lucide:bell" />
+		<UIBadge
+			if="count.value > 0"
+			aria-hidden="true"
+			border="none"
+			class="ui-notifications-count"
+			variant="inverted"
+		>
+			{count.value > MOST_SHOWN ? `${number(MOST_SHOWN)}+` : number(count.value)}
+		</UIBadge>
+	</UIButton>
+	<!-- It is always there: a screen reader only says what comes into a place that already was. -->
+	<span
+		class="ui-visually-hidden"
+		role="status"
+	>
+		{news.value}
+	</span>
+	<UIPopover
+		divide
+		flush
+		class="ui-notifications-card"
+		model="open"
+		bind:align="align"
+		bind:id="id"
+		bind:side="side"
+		bind:title="heading.value"
+		on:opening="opening"
+	>
+		<snippet
+			if="canReadAll.value"
+			name="actions"
+		>
+			<UIButton
+				border="none"
+				class="ui-notifications-read-all"
+				size="sm"
+				variant="ghost"
+				on:click="readAll"
+			>
+				{messages.notifications.readAll}
+			</UIButton>
+		</snippet>
+		<snippet name="default">
+			<div
+				class="ui-notifications-body"
+				on:click="close"
+			>
+				<UIAlert
+					if="failure.value !== undefined"
+					class="ui-notifications-error"
+					role="alert"
+					status="danger"
+					bind:border="items.length > 0 ? 'bottom' : 'none'"
+					bind:variant="items.length > 0 ? 'default' : 'ghost'"
+					bind:action="emit.hasListener('retry') ? { label: messages.common.retry, run: retry } : undefined"
+					bind:title="failure.value"
+				/>
+				<!-- Without them and after failing, it would say that there are none, which is not known. -->
+				<UIItemList
+					if="failure.value === undefined || items.length > 0"
+					border="none"
+					class="ui-notifications-list"
+					variant="ghost"
+					bind:rowKey="rowKey"
+					bind:autoMore="autoMore"
+					bind:hasMore="hasMore"
+					bind:label="heading.value"
+					bind:loading="loading"
+					bind:loadingMore="loadingMore"
+					bind:loadingRows="loadingRows"
+					bind:rows="items"
+					bind:total="total"
+					on:more="() => emit('more')"
+				>
+					<snippet
+						name="row"
+						params="item"
+					>
+						<template if="snippets.row">
+							<render
+								snippet="snippets.row"
+								args="item, () => emit('select', item)"
+							/>
+							<span
+								if="!item.read"
+								class="ui-notifications-unread"
+							>
+								<span class="ui-visually-hidden">{messages.notifications.mark}</span>
+							</span>
+						</template>
+						<template else>
+							<UIItem
+								bind:data-status="item.status"
+								bind:href="item.href"
+								bind:pressable="item.href === undefined"
+								on:click="() => emit('select', item)"
+							>
+								<snippet name="media">
+									<Icon
+										if="item.icon"
+										bind:name="item.icon"
+									/>
+									<Icon
+										else
+										bind:name="item.status ? STATUS_ICONS[item.status] : 'lucide:bell'"
+									/>
+								</snippet>
+								<snippet name="title">
+									<span
+										if="!item.read"
+										class="ui-visually-hidden"
+									>
+										{messages.notifications.mark}:{' '}
+									</span>
+									{item.title}
+								</snippet>
+								<snippet name="description">
+									<p if="item.description">{item.description}</p>
+									<time
+										if="timeOf(item)"
+										bind:datetime="new Date(item.time ?? 0).toISOString()"
+									>
+										{timeOf(item)}
+									</time>
+								</snippet>
+							</UIItem>
+							<span
+								if="!item.read"
+								class="ui-notifications-unread"
+							/>
+						</template>
+					</snippet>
+					<snippet name="waiting">
+						<UIItem>
+							<snippet name="media">
+								<UISkeleton
+									height="2rem"
+									width="2rem"
+								/>
+							</snippet>
+							<snippet name="title"><UISkeleton width="10em" /></snippet>
+							<snippet name="description">
+								<p><UISkeleton width="14em" /></p>
+								<UISkeleton width="6em" />
+							</snippet>
+						</UIItem>
+					</snippet>
+					<snippet name="empty">
+						<UIEmpty bind:description="emptyText ?? messages.notifications.empty">
+							<snippet name="icon">
+								<Icon
+									name="lucide:bell"
+									size="24px"
+								/>
+							</snippet>
+						</UIEmpty>
+					</snippet>
+				</UIItemList>
+			</div>
+		</snippet>
+	</UIPopover>
+</template>

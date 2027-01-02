@@ -5,6 +5,7 @@
 	import type { __MeekoPropsOnly as UICardProps } from './UICard.meeko'
 
 	import { useUIMessages } from '../composables/useUIMessages'
+	import { STATUS_ICONS } from '../utils/statusIcons'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UIButton from './UIButton.meeko'
 	import * as UICard from './UICard.meeko'
@@ -55,29 +56,9 @@
 	>
 		<snippet name="header">
 			<Icon
-				if="status === 'success'"
+				if="status"
 				class="ui-alert-icon"
-				name="lucide:circle-check"
-			/>
-			<Icon
-				else-if="status === 'danger'"
-				class="ui-alert-icon"
-				name="lucide:circle-alert"
-			/>
-			<Icon
-				else-if="status === 'warning'"
-				class="ui-alert-icon"
-				name="lucide:triangle-alert"
-			/>
-			<Icon
-				else-if="status === 'info'"
-				class="ui-alert-icon"
-				name="lucide:info"
-			/>
-			<Icon
-				else-if="status === 'neutral'"
-				class="ui-alert-icon"
-				name="lucide:circle-dashed"
+				bind:name="STATUS_ICONS[status]"
 			/>
 			<div class="ui-card-heading">
 				<p

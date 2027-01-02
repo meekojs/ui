@@ -40,7 +40,12 @@
 	/** To close it from code. To open it, the button is enough. */
 	const open = defineModel<boolean>({ default: false })
 
-	const snippets = defineSnippets<{ default?: []; footer?: [] }>()
+	const snippets = defineSnippets<{
+		/** Beside its title, such as a button for all that it has. */
+		actions?: []
+		default?: []
+		footer?: []
+	}>()
 
 	const popover = useElementRef('popover')
 
@@ -144,6 +149,12 @@
 			bind:titleId="`${id}-title`"
 			bind="rest"
 		>
+			<snippet
+				if="snippets.actions"
+				name="actions"
+			>
+				<render snippet="snippets.actions" />
+			</snippet>
 			<snippet
 				if="snippets.default"
 				name="default"

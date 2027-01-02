@@ -20,6 +20,16 @@ test('a day is named from today, in the zone that is asked for', () => {
 	for (const [time, timeZone, name] of cases) assert.equal(chatDayName(time, now, timeZone, texts), name, `${time} in ${timeZone}`)
 })
 
+test('a short name of a day has no day of the week, and its month is cut', () => {
+	const cases: [time: string, name: string][] = [
+		['2026-12-28T00:30:00Z', 'Hoy'],
+		['2026-12-21T12:00:00Z', '21 dic'],
+		['2025-12-21T12:00:00Z', '21 dic 2025'],
+	]
+
+	for (const [time, name] of cases) assert.equal(chatDayName(time, now, 'UTC', texts, true), name, time)
+})
+
 test('an hour is written with 24 hours, and nothing for what is not a time', () => {
 	const cases: [time: string, timeZone: string, text: string][] = [
 		['2026-12-28T00:05:00Z', 'UTC', '00:05'],
