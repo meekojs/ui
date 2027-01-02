@@ -29,8 +29,14 @@
 			"types": "./dist/runtime.d.ts",
 			"default": "./dist/runtime.js"
 		},
+		"./components/*.meeko": {
+			"types": "./dist/app/components/*.d.meeko.ts",
+			"default": "./dist/app/components/*.meeko"
+		},
+		"./components/internal/*": null,
 		"./styles/layers.css": "./src/app/styles/layers.css",
 		"./api.json": "./api.json",
+		"./catalog.json": "./catalog.json",
 		"./package.json": "./package.json"
 	},
 	"types": "./dist/index.d.ts",
@@ -52,7 +58,7 @@
 		"playground"
 	],
 	"scripts": {
-		"build": "bun scripts/declare-components.mjs && bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
+		"build": "bun scripts/declare-components.mjs && meeko build-module --exclude \"app/flags/**\" --exclude \"app/styles/**\" --exclude app/types/virtual.d.ts",
 		"check": "bun scripts/declare-components.mjs && bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
 		"design-system": "bun run playground:build && bun scripts/design-system/index.ts",
 		"dev": "bun run build && bun run --cwd playground dev",
@@ -68,6 +74,9 @@
 		"test:e2e": "bun run playground:build && bun test --timeout 180000 ./tests/pages.e2e.mjs",
 		"test:unit": "bun test --parallel --timeout 120000"
 	},
+	"overrides": {
+		"ws": "^8.23.4"
+	},
 	"dependencies": {
 		"@meekojs/icon": "^2.9.0"
 	},
@@ -75,13 +84,12 @@
 		"@fontsource-variable/open-sans": "^5.3.1",
 		"@fontsource/lora": "^5.3.1",
 		"@iconify-json/lucide": "1.2.169",
-		"@meekojs/eslint-plugin": "^2.0.1",
+		"@meekojs/eslint-plugin": "^2.0.4",
 		"@meekojs/i18n": "^2.7.1",
-		"@meekojs/meeko": "^2.14.0",
-		"@meekojs/prettier-plugin": "^1.16.0",
+		"@meekojs/meeko": "^2.18.0",
+		"@meekojs/prettier-plugin": "^1.19.0",
 		"@types/node": "^24.19.2",
 		"@typescript/typescript6": "6.0.2",
-		"esbuild": "0.28.2",
 		"eslint": "10.15.0",
 		"jiti": "2.7.0",
 		"playwright-core": "1.65.1",
@@ -92,7 +100,7 @@
 		"vite": "8.3.8"
 	},
 	"peerDependencies": {
-		"@meekojs/meeko": ">=2.14 <3"
+		"@meekojs/meeko": ">=2.18 <3"
 	},
 	"packageManager": "bun@1.5.0",
 	"engines": {
@@ -101,8 +109,5 @@
 	"publishConfig": {
 		"access": "public",
 		"provenance": true
-	},
-	"trustedDependencies": [
-		"esbuild"
-	]
+	}
 }

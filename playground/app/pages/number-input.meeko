@@ -101,6 +101,27 @@
 	</UISection>
 
 	<UISection
+		id="desde-donde-empieza"
+		description="Vacío, los botones y las flechas empiezan en min o a un paso de cero. Donde eso no tiene sentido, como en un año o en un kilometraje, dilo con stepFrom: la primera pulsación escribe ese número."
+		title="Desde dónde empieza"
+	>
+		<div class="lab-grid">
+			<UINumberInput
+				label="Año de fabricación"
+				bind:decimals="0"
+				bind:stepFrom="2026"
+			/>
+			<UINumberInput
+				label="Kilometraje"
+				unit="km"
+				bind:min="0"
+				bind:step="1000"
+				bind:stepFrom="50000"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
 		id="sin-botones"
 		description="Un importe se escribe: nadie llega a 1250,50 de uno en uno. Con steps en false no hay botones ni su hueco, y las flechas del teclado siguen sumando."
 		title="Sin botones"

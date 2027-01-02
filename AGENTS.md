@@ -12,7 +12,7 @@ Componentes, temas y tokens de Meeko. Repositorio de un solo paquete publicado (
 - `src/module/`: lo que se ejecuta en Node al leer `meeko.config.ts`: el módulo (`ui.ts`), sus opciones y las fuentes. `paths.ts` es el único que sabe dónde están `src/` y `dist/`.
 - `src/index.ts` y `src/runtime.ts`: las entradas del paquete; sólo reexportan.
 - `playground/`: una app con una página por pieza y pantallas enteras para copiar. No se publica ni se despliega.
-- `scripts/`: la construcción de `dist/`, los generadores (`generate/`) y los archivos del Design System (`design-system/`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
+- `scripts/`: las declaraciones de las piezas (`declare-components.mjs`), que `tsc` necesita antes de que `meeko build-module` construya `dist/`; los generadores (`generate/`) y los archivos del Design System (`design-system/`). `meeko-package.mjs` es el único sitio que sabe dónde están los archivos del `@meekojs/meeko` instalado.
 - `tests/`: `*.test.ts` prueba las funciones; `*.test.mjs`, el paquete construido; `pages.e2e.mjs`, el playground en un navegador.
 
 ## Quién importa a quién

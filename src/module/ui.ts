@@ -41,7 +41,7 @@ export default defineMeekoModule<UIOptions>({
 		name: '@meekojs/ui',
 		configKey: 'ui',
 		compatibility: {
-			meeko: '>=2.14 <3',
+			meeko: '>=2.18 <3',
 		},
 	},
 	defaults: {},
@@ -54,7 +54,14 @@ export default defineMeekoModule<UIOptions>({
 		if (useSource)
 			meeko.addVitePlugin({
 				name: 'meeko-ui:source-runtime',
-				config: () => ({ resolve: { alias: [{ find: /^@meekojs\/ui\/runtime$/, replacement: fileURLToPath(new URL('runtime.ts', sourceDir)) }] } }),
+				config: () => ({
+					resolve: {
+						alias: [
+							{ find: /^@meekojs\/ui\/runtime$/, replacement: fileURLToPath(new URL('runtime.ts', sourceDir)) },
+							{ find: /^@meekojs\/ui\/components\/(?=\w+\.meeko$)/, replacement: fileURLToPath(new URL('app/components/', sourceDir)) },
+						],
+					},
+				}),
 			})
 
 		meeko.addComponentsDir(new URL('components', app), { exclude: ['internal/**'], generateTypesInDev: useSource })

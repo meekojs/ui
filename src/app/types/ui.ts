@@ -32,7 +32,8 @@ export interface UIConfirmOptions {
 	errorText?: string | ((failure: unknown) => string)
 	/**
 	 * It is done with the question still there, which says that it is busy. If it fails, it can be tried again. Going to
-	 * another page is for after the answer: until then it holds the page.
+	 * another page is for after the answer: until then it holds the page. A failure goes to `reportError`, except a 4xx of
+	 * `api` or `rpc`, which is the server saying no.
 	 */
 	run?: () => PromiseLike<unknown>
 	title: string

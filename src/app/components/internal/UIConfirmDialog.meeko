@@ -5,6 +5,7 @@
 
 	import { useModalInstance } from '../../composables/useModal'
 	import { useUIMessages } from '../../composables/useUIMessages'
+	import { isRefusal } from '../../utils/refusal'
 	import * as UIAlert from '../UIAlert.meeko'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UIModal from '../UIModal.meeko'
@@ -26,7 +27,7 @@
 		try {
 			await run?.()
 		} catch (error) {
-			reportError(error)
+			if (!isRefusal(error)) reportError(error)
 			problem.value = (typeof errorText === 'function' ? errorText(error) : errorText) ?? messages.confirm.failed
 			return
 		} finally {
