@@ -249,7 +249,7 @@
 	}
 
 	/* The walls and what is not pressed, in the units of its canvas. */
-	.lab-plan {
+	.lab-floor {
 		position: relative;
 		width: 760px;
 		height: 400px;

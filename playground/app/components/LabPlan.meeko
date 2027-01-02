@@ -56,7 +56,7 @@
 				on:move="(positions) => (tables.value = placeCards(tables.value, positions))"
 			>
 				<snippet name="background">
-					<div class="lab-plan">
+					<div class="lab-floor">
 						<div style="inset: 0 240px 0 0">Salón</div>
 						<div style="inset: 0 0 0 540px">Terraza</div>
 						<div style="inset: 340px 260px 20px 320px">Barra</div>
