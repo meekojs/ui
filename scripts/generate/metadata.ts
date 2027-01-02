@@ -117,7 +117,7 @@ export const modules: Readonly<Record<string, ModuleMetadata>> = {
 }
 
 /** The entries of `exports` that no application imports: data about the package. */
-const dataEntries = new Set(['./api.json', './package.json'])
+const dataEntries = new Set(['./api.json', './catalog.json', './package.json'])
 
 /** The entries of `exports` that need a description. */
 export const publicEntries = (exports: Readonly<Record<string, unknown>>): string[] => Object.keys(exports).filter((entry) => !dataEntries.has(entry))

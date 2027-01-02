@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`catalog.json` se puede importar:** `import catalog from '@meekojs/ui/catalog.json'`, una línea por pieza con lo que resuelve. Leerlo de `node_modules` fallaba en producción con una salida autónoma, que no lleva esa carpeta ([#197](https://github.com/meekojs/ui/issues/197)).
+
 ## 5.7.0 — 2026-12-31
 
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).

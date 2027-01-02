@@ -17,6 +17,14 @@ for (const entry of Object.keys(manifest.exports).filter((name) => !data(name)))
 	})
 }
 
+// A standalone build carries no `node_modules`: what a project reads of the package has to go through its bundler.
+test(`${manifest.name}/catalog.json has a line per piece`, async () => {
+	const { default: catalog } = await import(`${manifest.name}/catalog.json`, { with: { type: 'json' } })
+
+	assert.equal(catalog.version, manifest.version)
+	assert.ok(catalog.pieces.some(({ id }) => id === 'UIButton'))
+})
+
 // README.md tells an app to point an alias at this folder, to write its own piece around the one it replaces.
 test('each piece is published in dist/app/components, with its declaration', () => {
 	const root = new URL('../', import.meta.url)

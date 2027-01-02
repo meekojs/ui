@@ -31,6 +31,7 @@
 		},
 		"./styles/layers.css": "./src/app/styles/layers.css",
 		"./api.json": "./api.json",
+		"./catalog.json": "./catalog.json",
 		"./package.json": "./package.json"
 	},
 	"types": "./dist/index.d.ts",
