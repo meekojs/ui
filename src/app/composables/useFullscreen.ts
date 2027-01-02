@@ -85,12 +85,16 @@ const watch = (element: Element, end: () => void) => {
 	}
 }
 
+/** The page behind stops. Said on the root, as Firefox does not look again at a `:root:has()` when what it looks for comes in. */
+const markPage = () => document.documentElement.toggleAttribute('data-covered', document.querySelector('[data-fullscreen]') !== null)
+
 /** Puts it over the whole page, where it is in it. Gives the way back. */
 const cover = (element: HTMLElement, keydown: (event: KeyboardEvent) => void, leave: () => void) => {
 	const opener = document.activeElement
 	const restoreScroll = keepScroll(element)
 	element.setAttribute('popover', 'manual')
 	element.setAttribute('data-fullscreen', '')
+	markPage()
 	element.showPopover()
 	const enableOutside = disableOutside(element)
 	raiseToasts()
@@ -115,6 +119,7 @@ const cover = (element: HTMLElement, keydown: (event: KeyboardEvent) => void, le
 		if (element.isConnected) element.hidePopover()
 		element.removeAttribute('popover')
 		element.removeAttribute('data-fullscreen')
+		markPage()
 		if (!hadTabindex) element.removeAttribute('tabindex')
 		enableOutside()
 		restoreScroll()
