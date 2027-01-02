@@ -1,5 +1,7 @@
 import { onCleanup, signal } from '@meekojs/meeko'
 
+import { findScroller } from '../utils/findScroller'
+import { ignoreClick } from '../utils/ignoreClick'
 import { moveItem, placeAt } from '../utils/reorder'
 import { useKeydown } from './useKeydown'
 import { useUIMessages } from './useUIMessages'
@@ -13,13 +15,6 @@ const SPEED = 0.5
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
 
 const sum = (sizes: readonly number[]) => sizes.reduce((total, size) => total + size, 0)
-
-const findScroller = (element: Element) => {
-	for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-		if (/auto|scroll/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight) return parent
-	}
-	return document.documentElement
-}
 
 export interface ReorderOptions<T> {
 	/** How many come before those that are seen, such as those of the previous pages. */
@@ -155,13 +150,7 @@ export const useReorder = <T>(list: () => Element | null | undefined, { before =
 			cancelAnimationFrame(frame)
 			cancel = undefined
 			if (!isLifted) return
-			// The button that is dragged is not being pressed.
-			const ignore = (click: Event) => {
-				click.preventDefault()
-				click.stopPropagation()
-			}
-			window.addEventListener('click', ignore, { capture: true })
-			setTimeout(() => window.removeEventListener('click', ignore, { capture: true }))
+			ignoreClick()
 			element.removeAttribute('data-reordering')
 			// Some can come or go meanwhile, and the places are no longer those.
 			const isSame = rowsOf().every((row, place) => row === rows[place]) && element.children.length === rows.length
