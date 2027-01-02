@@ -811,6 +811,25 @@ test('a number without its buttons leaves no room for them, and the arrows still
 	await context.close()
 })
 
+test('an empty number starts where it is told to, with its buttons and with the arrows', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/number-input')
+	const section = page.locator('#desde-donde-empieza')
+	const year = section.getByRole('spinbutton', { name: 'Año de fabricación' })
+	const written = async () => (await year.inputValue()).replace('.', '')
+
+	await section.getByRole('button', { name: 'Restar' }).first().click()
+	assert.equal(await written(), '2026', 'with a button')
+	await year.press('ArrowUp')
+	assert.equal(await written(), '2027')
+
+	await year.fill('')
+	await year.press('PageUp')
+	assert.equal(await written(), '2026', 'with the keyboard')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a second tap on a number leaves the cursor where it is, to correct a digit', async () => {
 	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
 	const { page, problems } = await open(context, '/number-input')

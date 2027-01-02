@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **`UINumberInput` acepta `stepFrom`:** desde dónde empiezan «+», «−» y las flechas cuando está vacío, como el año actual en un año. Sin ella sigue empezando en `min` o a un paso de cero ([#224](https://github.com/meekojs/ui/issues/224)).
+
 ## 5.7.0 — 2026-12-31
 
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).
