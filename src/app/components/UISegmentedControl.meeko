@@ -7,6 +7,7 @@
 	import type { UIOption, UIOptionValue } from '../types/ui'
 	import type { __MeekoPropsOnly as UIFieldProps } from './UIField.meeko'
 
+	import { useDragScroll } from '../composables/useDragScroll'
 	import { useKeepInSight } from '../composables/useKeepInSight'
 	import { useRadioGroup } from '../composables/useRadioGroup'
 	import { textOfValue } from '../utils/choices'
@@ -97,6 +98,8 @@
 		computed(() => root.value?.find() ?? null),
 		() => options.findIndex(({ value }) => textOfValue(value) === text.value),
 	)
+
+	useDragScroll(() => root.value?.find())
 
 	defineExpose({ focus })
 </script>

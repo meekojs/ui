@@ -13,7 +13,7 @@
 		"5.2.0": ["UIMessageQuoteProps"],
 		"5.4.0": ["UISurfaceProps"],
 		"5.6.0": ["UIImageProps"],
-		"unreleased": ["UIAutocompleteProps","UINotificationsProps","UIWeekCalendarProps"]
+		"unreleased": ["Fullscreen","UIAutocompleteProps","UINotificationsProps","UIWeekCalendarProps","useDragScroll","useFullscreen"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {

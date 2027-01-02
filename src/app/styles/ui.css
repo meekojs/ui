@@ -101,6 +101,7 @@
 @import './utilities/fade.css';
 @import './utilities/fold.css';
 @import './utilities/forced.css';
+@import './utilities/fullscreen.css';
 @import './utilities/invalid.css';
 @import './utilities/loading.css';
 @import './utilities/marker.css';

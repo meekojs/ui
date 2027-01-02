@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **`useFullscreen`: una parte de la página a pantalla completa,** como un editor o un mapa, también dentro de `UISplitView`, sin moverla de su sitio: conserva lo que tiene. Escape la deja, después de cerrar lo que haya abierto sobre ella; la página de detrás no se desplaza ni recibe el foco, y los diálogos, los avisos y los tooltips quedan por encima ([#79](https://github.com/meekojs/ui/issues/79)).
+- **`useDragScroll`: una fila que se desborda también se arrastra con el ratón,** con impulso al soltarla, y se mueve con la rueda sin quitársela a la página al llegar al final. El dedo y el lápiz siguen como siempre, y no se rompe seleccionar en un campo. `UITabs` y `UINavTabs` con `border="bottom"` y `UISegmentedControl` ya lo traen ([#215](https://github.com/meekojs/ui/issues/215)).
 - **`UINotifications`, la campana con los avisos de tu aplicación:** cuántos quedan sin leer (en su nombre, y «99+» a la vista) y un panel que los lista, con carga al abrir (`open`), vacío, error con reintento (`retry`), «Marcar todas como leídas» (`readAll`) y más páginas. Con `href`, un aviso es un enlace, y sin él, un botón; los dos emiten `select` y cierran el panel. Los datos y el guardado son tuyos ([#109](https://github.com/meekojs/ui/issues/109)).
 - **`UIPopover` acepta el snippet `actions`,** un botón junto a su título, como en `UICard` ([#109](https://github.com/meekojs/ui/issues/109)).
 - **El foco de teclado se ve sobre el día elegido** de `UICalendar` y del calendario de `UIDateInput`, también en los extremos de un rango y en los meses: la línea quedaba dentro del relleno, de su mismo color ([#111](https://github.com/meekojs/ui/issues/111)).

@@ -3,6 +3,7 @@
 
 	import type { UILinkItem } from '../types/ui'
 
+	import { useDragScroll } from '../composables/useDragScroll'
 	import { useKeepInSight } from '../composables/useKeepInSight'
 	import { useLinks } from '../composables/useLinks'
 	import { keyOfLink } from '../utils/links'
@@ -36,6 +37,7 @@
 	const nav = useElementRef('nav')
 
 	useKeepInSight(nav, () => items.findIndex((item) => item === current.value))
+	useDragScroll(() => nav.value)
 </script>
 
 <template>

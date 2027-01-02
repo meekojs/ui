@@ -2,7 +2,7 @@
 	"version": "5.7.0",
 	"pieces": [
 		{ "id": "@meekojs/ui", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.", "guide": "tooling#@meekojs/ui" },
-		{ "id": "@meekojs/ui/runtime", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `sortRows` and the `UI<Name>Props` of each component." },
+		{ "id": "@meekojs/ui/runtime", "kind": "module", "audience": "app", "since": "1.8.0", "summary": "Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `useDragScroll`, `useFullscreen`, `sortRows` and the `UI<Name>Props` of each component." },
 		{ "id": "@meekojs/ui/components/*.meeko", "kind": "module", "audience": "app", "since": "unreleased", "summary": "Each component with its types, for who writes their own version of one around it: `import * as Button from '@meekojs/ui/components/UIButton.meeko'`." },
 		{ "id": "@meekojs/ui/styles/layers.css", "kind": "module", "audience": "app", "since": "3.1.0", "summary": "The order of the CSS layers of UI, for the sheet of a package whose components go on top of it." },
 		{ "id": "UIAccordion", "kind": "component", "audience": "app", "since": "1.15.0", "summary": "Sections that open and close, one at a time or several", "guide": "ui-components#UIAccordion" },

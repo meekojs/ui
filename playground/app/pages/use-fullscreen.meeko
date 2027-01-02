@@ -1,0 +1,176 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useFullscreen' }
+</script>
+
+<script lang="ts">
+	const plan = useFullscreen(() => document.getElementById('plan'))
+
+	const pane = signal<'end' | 'start'>('start')
+
+	const rooms = ['Taller', 'Barnizado', 'Almacén', 'Tienda']
+
+	const code = `<script lang="ts">
+	const box = useElementRef('box')
+
+	const full = useFullscreen(() => box.value)
+<${'/script'}>
+
+<template>
+	<div ref:box>
+		<UIButton on:click="full.toggle">
+			{full.isFull.value ? 'Salir' : 'Pantalla completa'}
+		</UIButton>
+		<!-- Un editor, un mapa o un vídeo: siguen como estaban. -->
+	</div>
+</template>`
+</script>
+
+<template>
+	<UISection
+		id="un-editor"
+		description="No se mueve de su sitio en la página, así que conserva lo escrito y por dónde iba. Dentro, los diálogos, los menús, los avisos y los tooltips siguen por encima. Escape cierra primero lo que haya abierto, y después la deja."
+		title="Un editor"
+	>
+		<LabEditor name="Ficha de la mesa" />
+	</UISection>
+
+	<UISection
+		id="dentro-de-un-split-view"
+		description="También desde un panel, que en su sitio recorta lo que tiene."
+		title="Dentro de un UISplitView"
+	>
+		<UICard
+			border="all"
+			flush
+		>
+			<UISplitView
+				height="22rem"
+				label="Ancho de la lista"
+				model:pane="pane"
+			>
+				<snippet name="start">
+					<div class="lab-pane">
+						<p>Lista de productos</p>
+						<UIButton
+							class="ui-split-back"
+							on:click="() => (pane.value = 'end')"
+						>
+							Ver la ficha
+						</UIButton>
+					</div>
+				</snippet>
+				<snippet name="end">
+					<div class="lab-pane ui-split-back">
+						<UIButton on:click="() => (pane.value = 'start')">Volver a la lista</UIButton>
+					</div>
+					<LabEditor name="Ficha de la silla" />
+				</snippet>
+			</UISplitView>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="dentro-de-un-dialogo"
+		description="Escape sale primero de la pantalla completa, y con otro se cierra el diálogo."
+		title="Dentro de un diálogo"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="editor-dialog"
+			>
+				Abrir la ficha
+			</UIButton>
+		</div>
+		<UIModal
+			id="editor-dialog"
+			size="lg"
+			title="Ficha del banco"
+		>
+			<LabEditor name="Ficha del banco" />
+		</UIModal>
+	</UISection>
+
+	<UISection
+		id="desde-fuera"
+		description="El botón puede estar fuera: al salir recibe otra vez el foco. Lo que se pone a pantalla completa lleva dentro su forma de salir, porque un teléfono no tiene Escape."
+		title="Desde fuera"
+	>
+		<div class="lab-row">
+			<UIButton on:click="plan.enter">Ver el plano en grande</UIButton>
+		</div>
+		<div
+			id="plan"
+			aria-label="Plano del local"
+			class="lab-plan"
+			data-border="all"
+			role="group"
+		>
+			<UIButton
+				if="plan.isFull.value"
+				on:click="plan.leave"
+			>
+				Salir del plano
+			</UIButton>
+			<ul>
+				<li
+					each:of="rooms"
+					each:as="room"
+					each:key="room"
+					data-border="all"
+				>
+					{room}
+				</li>
+			</ul>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="ref: no va dentro de otro componente: lo que crece va en el tuyo o se busca por su id, con document.getElementById."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useFullscreen"
+			bind:code="code"
+		/>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-pane {
+		padding: var(--space-card);
+		color: var(--color-text-muted);
+
+		> p {
+			margin-block-start: 0;
+		}
+	}
+
+	.lab-plan {
+		display: flex;
+		flex-direction: column;
+		align-items: start;
+		gap: var(--space-stack);
+		border-radius: var(--radius-lg);
+		padding: var(--space-card);
+
+		> ul {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			flex: 1;
+			align-self: stretch;
+			gap: var(--space-inline);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			> li {
+				border-radius: var(--radius-md);
+				padding: var(--space-card);
+			}
+		}
+	}
+</style>

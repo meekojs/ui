@@ -1,0 +1,127 @@
+<script lang="ts">
+	// An editor that goes full screen with useFullscreen. Its page cannot have it: a `ref:` does not go inside another component.
+	const props = defineProps<{ name: string }>()
+
+	const id = useId()
+
+	const text = signal('Mesa de roble macizo para seis personas, con las patas torneadas.')
+
+	const changes = Array.from({ length: 24 }, (_, place) => `Cambio ${24 - place}: se ajustó la medida del tablero`)
+
+	const box = useElementRef('box')
+
+	const full = useFullscreen(() => box.value)
+
+	const toast = useToast()
+
+	const confirm = useConfirm()
+
+	const save = () => {
+		toast.add({ action: { label: 'Deshacer', run: () => toast.add({ title: 'Deshecho' }) }, title: `${props.name}: guardado` })
+	}
+
+	const empty = async () => {
+		if (await confirm({ confirmLabel: 'Vaciar', title: '¿Vaciar la descripción?' })) text.value = ''
+	}
+</script>
+
+<template>
+	<div
+		ref:box
+		class="lab-editor"
+		data-border="all"
+		role="group"
+		bind:aria-label="props.name"
+	>
+		<div class="lab-row">
+			<strong>{props.name}</strong>
+			<!-- Together, so on a phone they all go under the name. -->
+			<div class="lab-row">
+				<UIButton on:click="save">Guardar</UIButton>
+				<UIButton
+					command="show-modal"
+					bind:commandfor="`${id}-help`"
+				>
+					Ayuda
+				</UIButton>
+				<UIButton
+					aria-haspopup="menu"
+					label="Más acciones"
+					bind:popovertarget="`${id}-menu`"
+				>
+					<UIIcon name="lucide:ellipsis" />
+				</UIButton>
+				<UIButton
+					label="Pantalla completa"
+					bind:aria-pressed="full.isFull.value ? 'true' : 'false'"
+					on:click="full.toggle"
+				>
+					<UIIcon bind:name="full.isFull.value ? 'lucide:minimize-2' : 'lucide:maximize-2'" />
+				</UIButton>
+			</div>
+		</div>
+		<UIMenu
+			label="Más acciones"
+			bind:id="`${id}-menu`"
+		>
+			<UIMenuItem on:click="full.toggle">Cambiar el tamaño</UIMenuItem>
+			<UIMenuItem on:click="empty">Vaciar</UIMenuItem>
+		</UIMenu>
+		<UITextarea
+			hideLabel
+			label="Descripción"
+			model="text"
+		/>
+		<ul
+			aria-label="Cambios"
+			class="lab-changes"
+			data-scroll
+			tabindex="0"
+		>
+			<li
+				each:of="changes"
+				each:as="change"
+				each:key="change"
+			>
+				{change}
+			</li>
+		</ul>
+		<UIModal
+			title="Ayuda del editor"
+			bind:id="`${id}-help`"
+		>
+			<p>Con Escape se cierra este diálogo, y con otro Escape se sale de la pantalla completa.</p>
+		</UIModal>
+	</div>
+</template>
+
+<style scoped>
+	.lab-editor {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-stack);
+		border-radius: var(--radius-lg);
+		padding: var(--space-card);
+
+		> .lab-row > strong {
+			margin-inline-end: auto;
+		}
+	}
+
+	.lab-changes {
+		margin: 0;
+		padding: 0;
+		max-height: 8rem;
+		overflow-y: auto;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+		list-style: none;
+
+		/* With the whole screen, it takes what is left. */
+		.lab-editor[data-fullscreen] > & {
+			flex: 1;
+			min-height: 0;
+			max-height: none;
+		}
+	}
+</style>

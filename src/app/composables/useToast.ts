@@ -31,6 +31,20 @@ const drop = (id: number) => {
 	toasts.value = toasts.value.filter((toast) => toast.id !== id)
 }
 
+/**
+ * What goes over everything after the notices, such as a part in full screen, would cover them: they go over it again,
+ * without coming in once more.
+ */
+export const raiseToasts = () => {
+	const layers = document.querySelectorAll<HTMLElement>('.ui-toasts:popover-open')
+	if (layers.length === 0) return
+	toasts.value = toasts.value.map((toast) => ({ ...toast, isMoved: true }))
+	for (const layer of layers) {
+		layer.hidePopover()
+		layer.showPopover()
+	}
+}
+
 const add = (options: UIToastOptions) => {
 	if (typeof window === 'undefined') throw new Error('A toast can only be added in the browser')
 	needsApp('useToast')

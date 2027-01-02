@@ -1,0 +1,59 @@
+/*
+ * A part of the page over all of it, with `useFullscreen`: in the top layer of the browser, without moving it in the page.
+ * It keeps its looks, and what it does not paint shows the color of the page.
+ */
+
+/* Instead of what the browser gives a popover. Under the pieces: what each one and the app say of it still wins. */
+@layer ui.base {
+	:where([data-fullscreen]) {
+		background-color: transparent;
+		padding: 0;
+		color: inherit;
+	}
+}
+
+/* Its place and its size win over any that the app gives it: only `!important` in a layer does. */
+@layer ui.utilities {
+	[data-fullscreen] {
+		position: fixed !important;
+		transform: none !important;
+		translate: none !important;
+		/* The panel it is in can go out of sight, as that of a UISplitView on turning a phone. */
+		visibility: visible !important;
+		animation: ui-fullscreen 150ms;
+		box-sizing: border-box !important;
+		margin: 0 !important;
+		inset: 0 !important;
+		/* What the screen of a phone cuts off is left out without touching its own padding. */
+		border: solid transparent !important;
+		border-width: var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left) !important;
+		border-radius: 0 !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		height: 100% !important;
+		min-height: 0 !important;
+		max-height: none !important;
+		overscroll-behavior: contain;
+
+		&::backdrop {
+			background-color: var(--color-bg-level-0);
+		}
+
+		&:focus {
+			outline: none;
+		}
+	}
+
+	/* The page behind does not scroll, and its scrollbar does not keep a strip beside it. */
+	:root[data-covered] {
+		overflow: hidden !important;
+		scrollbar-gutter: auto !important;
+	}
+}
+
+@keyframes ui-fullscreen {
+	from {
+		opacity: 0;
+	}
+}
