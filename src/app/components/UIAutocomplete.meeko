@@ -28,7 +28,7 @@
 	const {
 		field,
 		label,
-		load,
+		search,
 		minLength = 0,
 		options,
 		...rest
@@ -41,13 +41,13 @@
 		} & (
 				| {
 						/** The server suggests, as the `search` of UICombobox: it waits for the last letter and cancels the request that is of no use. */
-						load: UIOptionSearch<T>
+						search: UIOptionSearch<T>
 						/** With fewer letters it does not ask the server. */
 						minLength?: number
 						/** What is suggested before writing. */
 						options?: readonly UIOption<T>[]
 				  }
-				| { load?: never; minLength?: never; options: readonly UIOption<T>[] }
+				| { search?: never; minLength?: never; options: readonly UIOption<T>[] }
 			)
 	>()
 
@@ -74,7 +74,7 @@
 	const remote = createRemoteSearch<UIOption<T>>({
 		minLength: untrack(() => minLength),
 		onChange: (next) => (answer.value = next),
-		search: (query, signal) => load!(query, signal),
+		search: (query, signal) => search!(query, signal),
 	})
 
 	onCleanup(remote.stop)
@@ -108,7 +108,7 @@
 	const matching = (list: readonly UIOption<T>[] = []) => list.filter((option) => matchesText([option.label, option.keywords].join(' '), value.value))
 
 	// Until the server answers about what is written, those of `options` that match it.
-	const found = computed(() => (load && answer.value.options) || matching(options))
+	const found = computed(() => (search && answer.value.options) || matching(options))
 
 	/** The only one, when it is already written, suggests nothing. */
 	const suggestions = computed(() => (found.value.length === 1 && found.value[0]?.label === value.value ? [] : found.value))
@@ -137,7 +137,7 @@
 	}
 
 	const ask = (query: string) => {
-		if (load) remote.write(query)
+		if (search) remote.write(query)
 	}
 
 	const open = () => {
@@ -295,7 +295,7 @@
 			<render snippet="snippets.icon" />
 		</snippet>
 		<snippet
-			if="load"
+			if="search"
 			name="action"
 		>
 			<span class="ui-autocomplete-busy">

@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **`UIAutocomplete`, una pieza nueva:** un campo de texto libre con sugerencias, propias (`options`) o del servidor (`load`, con la firma de `search` de `UICombobox`). El valor es lo que se escribe; elegir una sugerencia lo rellena y emite `select` con la opción entera. Sin coincidencias la lista se cierra, Intro sin ninguna marcada envía el formulario y Escape cierra solo la lista, también en un diálogo. En un teléfono, la lista se queda en lo que el teclado deja ver ([#228](https://github.com/meekojs/ui/issues/228)).
+- **`UIAutocomplete`, una pieza nueva:** un campo de texto libre con sugerencias, propias (`options`) o del servidor (`search`, la misma función que en `UICombobox`). El valor es lo que se escribe; elegir una sugerencia lo rellena y emite `select` con la opción entera. Sin coincidencias la lista se cierra, Intro sin ninguna marcada envía el formulario y Escape cierra solo la lista, también en un diálogo. En un teléfono, la lista se queda en lo que el teclado deja ver ([#228](https://github.com/meekojs/ui/issues/228)).
 - **`UIPopover` acepta `manual`:** pulsar fuera, Escape y otros popovers lo dejan abierto, y solo su botón o el código lo cierran ([#228](https://github.com/meekojs/ui/issues/228)).
 
 ## 5.7.0 — 2026-12-31

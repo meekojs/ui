@@ -464,8 +464,8 @@ export const pieces: Readonly<Record<string, Piece>> = {
 		rules: [
 			'Si solo vale una opción de la lista, UICombobox. Aquí las sugerencias ahorran escribir, y nada obliga a usarlas.',
 			'El valor es el texto. Al elegir se escribe su nombre, y `select` trae la opción entera, para guardar su id aparte.',
-			'Con las opciones en el servidor, `load`: la misma función que `search` de UICombobox. `minLength` pide un mínimo de letras, y `options` es lo que se ve antes de escribir.',
-			'Sin coincidencias la lista se cierra, y no es un error. Si `load` falla, se sigue escribiendo.',
+			'Con las opciones en el servidor, `search`, la misma función que en UICombobox. `minLength` pide un mínimo de letras, y `options` es lo que se ve antes de escribir.',
+			'Sin coincidencias la lista se cierra, y no es un error. Si `search` falla, se sigue escribiendo.',
 			'Intro elige solo la sugerencia marcada con las flechas; sin ninguna, envía el formulario. Escape cierra la lista sin borrar nada.',
 		],
 		example: `<UIAutocomplete
@@ -477,7 +477,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 <UIAutocomplete
 	label="Cliente"
 	model="client"
-	bind:load="findClients"
+	bind:search="findClients"
 	on:select="(option) => (clientId = option.value)"
 />`,
 	},

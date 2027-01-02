@@ -153,7 +153,7 @@
 
 	<UISection
 		id="desde-el-servidor"
-		description="Con load espera a la última letra y cancela lo que ya no sirve. Aquí el servidor tarda 700 ms y, sin escribir, se ven los últimos clientes. Si falla, se sigue escribiendo."
+		description="Con search espera a la última letra y cancela lo que ya no sirve. Aquí el servidor tarda 700 ms y, sin escribir, se ven los últimos clientes. Si falla, se sigue escribiendo."
 		title="Desde el servidor"
 	>
 		<div class="lab-grid">
@@ -162,19 +162,19 @@
 				placeholder="Escribe un nombre"
 				model="client"
 				bind:description="clientId.value ? `El último elegido: ${clientId.value}.` : 'Ninguno elegido.'"
-				bind:load="findLabClients"
+				bind:search="findLabClients"
 				bind:options="recent"
 				on:select="(option) => (clientId.value = option.value)"
 			/>
 			<UIAutocomplete
 				label="A partir de tres letras"
-				bind:load="findLabClients"
+				bind:search="findLabClients"
 				bind:minLength="3"
 			/>
 			<UIAutocomplete
 				label="Falla una vez de cada dos"
 				model="badly"
-				bind:load="findBadly"
+				bind:search="findBadly"
 			/>
 		</div>
 	</UISection>
