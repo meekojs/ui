@@ -1,5 +1,6 @@
 export { useConfirm } from './app/composables/useConfirm'
 export { useDateShortcuts } from './app/composables/useDateShortcuts'
+export { useDragScroll } from './app/composables/useDragScroll'
 export { useFieldValue } from './app/composables/useFieldValue'
 export type { KeyBinding } from './app/composables/useKeydown'
 export { useKeydown } from './app/composables/useKeydown'

@@ -23,6 +23,16 @@
 		}
 	}
 
+	/* While `useDragScroll` drags it: the closed hand over all of it, and nothing snaps under the pointer. */
+	[data-drag-scrolling] {
+		scroll-snap-type: none;
+
+		&,
+		* {
+			cursor: grabbing;
+		}
+	}
+
 	/* A page that fits and one that does not are as wide, so nothing moves from one to the other. */
 	:root {
 		scrollbar-gutter: stable;

@@ -111,6 +111,7 @@ export const labGroups: readonly LabGroup[] = [
 	{
 		items: [
 			{ description: 'Pregunta antes de algo que no se puede deshacer.', label: 'useConfirm', to: '/use-confirm' },
+			{ description: 'Una fila que se desborda, arrastrada con el ratón y movida con la rueda.', label: 'useDragScroll', to: '/use-drag-scroll' },
 			{ description: 'Para que un control tuyo valga igual en un formulario y suelto.', label: 'useFieldValue', to: '/use-field-value' },
 			{ description: 'Qué hace cada tecla en un elemento, en una lista.', label: 'useKeydown', to: '/use-keydown' },
 			{ description: 'La zona horaria de quien mira la página.', label: 'useLocalZone', to: '/use-local-zone' },

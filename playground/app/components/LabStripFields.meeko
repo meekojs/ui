@@ -1,0 +1,33 @@
+<script lang="ts">
+	// Fields in a row with useDragScroll: the mouse still selects their text.
+	const note = signal('Barniz mate, como la mesa que ya tiene en casa.')
+
+	const row = useElementRef('row')
+
+	useDragScroll(() => row.value)
+</script>
+
+<template>
+	<div
+		ref:row
+		class="lab-strip"
+		data-fade
+	>
+		<UIInput
+			class="lab-wide"
+			label="Nota del pedido"
+			model="note"
+		/>
+		<UIInput
+			class="lab-wide"
+			label="Quién lo recibe"
+			placeholder="Nombre y apellido"
+		/>
+	</div>
+</template>
+
+<style scoped>
+	.lab-wide {
+		width: 20rem;
+	}
+</style>

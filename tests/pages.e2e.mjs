@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global CSS, document, getComputedStyle, localStorage, location, MutationObserver, window, XPathResult */
+/* global CSS, document, getComputedStyle, localStorage, location, MutationObserver, requestAnimationFrame, window, XPathResult */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -2571,5 +2571,143 @@ describe('a photo', () => {
 		assert.equal(await page.locator('#sobre-cada-superficie img.ui-image').count(), 8)
 		release()
 		await page.close()
+	})
+})
+
+describe('a row that is dragged', () => {
+	const viewport = { height: 500, width: 1440 }
+
+	/** Until it is at rest: the same place in two frames in a row. */
+	const rest = (row) =>
+		row.evaluate(
+			(element) =>
+				new Promise((done) => {
+					let last
+					const look = () => (element.scrollLeft === last ? done() : requestAnimationFrame(look), (last = element.scrollLeft))
+					requestAnimationFrame(look)
+				}),
+		)
+
+	const scrollOf = (row) => row.evaluate((element) => element.scrollLeft)
+
+	/** Holds the mouse on what is at the start of the row and takes it `distance` to the left. */
+	const drag = async (page, row, distance) => {
+		const { height, width, x, y } = await row.boundingBox()
+		const from = x + Math.min(width, 200) - 10
+		await page.mouse.move(from, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(from - distance, y + height / 2, { steps: 5 })
+		await page.mouse.up()
+	}
+
+	const pieces = [
+		['a row of the app', '[aria-label="Categorías"]', '[aria-pressed="true"]'],
+		['UITabs', '.lab-narrow [role="tablist"]', '[aria-selected="true"]'],
+		['UISegmentedControl', '.lab-narrow [role="radiogroup"]', 'label:has(> :checked)'],
+	]
+
+	for (const [what, selector, chosen] of pieces) {
+		test(`${what} scrolls with the mouse, without pressing what is under it`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+			const { page, problems } = await open(context, '/use-drag-scroll')
+			const row = page.locator(selector)
+			const before = await row.locator(chosen).textContent()
+			await row.scrollIntoViewIfNeeded()
+
+			await drag(page, row, 120)
+
+			assert.equal(await scrollOf(row), 120)
+			assert.equal(await row.locator(chosen).textContent(), before)
+			assert.equal(await row.getAttribute('data-drag-scrolling'), null)
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+
+	test('UINavTabs scrolls with the mouse, without going to the page of the link under it', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/nav-tabs')
+		const row = page.locator('nav.ui-tabs-list[data-slide]').first()
+		await row.evaluate((element) => (element.style.maxWidth = '10rem'))
+		await row.scrollIntoViewIfNeeded()
+		const address = page.url()
+		const start = await scrollOf(row)
+
+		await drag(page, row, 60)
+
+		assert.equal(await scrollOf(row), start + 60)
+		assert.equal(page.url(), address)
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('a press with an unsteady hand is still a click', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/use-drag-scroll')
+		const row = page.locator('[aria-label="Categorías"]')
+		const second = row.getByRole('button').nth(1)
+		const { height, width, x, y } = await second.boundingBox()
+
+		await page.mouse.move(x + width / 2, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(x + width / 2 - 3, y + height / 2)
+		await page.mouse.up()
+
+		assert.equal(await second.getAttribute('aria-pressed'), 'true')
+		assert.equal(await scrollOf(row), 0)
+		await context.close()
+	})
+
+	test('in a field the mouse selects its text, and the row stays', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/use-drag-scroll')
+		const field = page.getByRole('textbox', { name: 'Nota del pedido' })
+		await field.scrollIntoViewIfNeeded()
+		const { height, width, x, y } = await field.boundingBox()
+
+		await page.mouse.move(x + width - 10, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(x + 10, y + height / 2, { steps: 5 })
+		await page.mouse.up()
+
+		assert.ok(await field.evaluate((input) => input.selectionEnd > input.selectionStart))
+		assert.equal(await scrollOf(field.locator('xpath=ancestor::*[contains(@class, "lab-strip")]')), 0)
+		await context.close()
+	})
+
+	const releases = [
+		['goes on after letting go', 'no-preference', (after) => after > 100],
+		['stays where it is left with less motion', 'reduce', (after) => after === 100],
+	]
+
+	for (const [what, reducedMotion, expected] of releases) {
+		test(`a row that is thrown ${what}`, async () => {
+			const context = await browser.newContext({ reducedMotion, viewport })
+			const { page } = await open(context, '/use-drag-scroll')
+			const row = page.locator('[aria-label="Categorías"]')
+
+			await drag(page, row, 100)
+			await rest(row)
+
+			const after = await scrollOf(row)
+			assert.ok(expected(after), String(after))
+			await context.close()
+		})
+	}
+
+	test('the wheel moves a row sideways, and at its end goes on with the page', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/use-drag-scroll')
+		const row = page.locator('[aria-label="Categorías"]')
+		await row.hover()
+
+		await page.mouse.wheel(0, 100)
+		await page.waitForFunction((element) => element.scrollLeft === 100, await row.elementHandle())
+		assert.equal(await page.evaluate(() => window.scrollY), 0)
+
+		await row.evaluate((element) => element.scrollTo({ behavior: 'instant', left: element.scrollWidth }))
+		await page.mouse.wheel(0, 100)
+		await page.waitForFunction(() => window.scrollY > 0)
+		await context.close()
 	})
 })

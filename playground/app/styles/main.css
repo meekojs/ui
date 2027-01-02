@@ -165,6 +165,22 @@
 		}
 	}
 
+	/* A row of useDragScroll: narrow, so it also overflows on a wide screen. */
+	.lab-strip {
+		display: flex;
+		gap: 0.5rem;
+		/* Room for the outline of the focus, which the scroll would cut. */
+		padding: 0.25rem;
+		max-width: 32rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
 	.lab-row {
 		display: flex;
 		flex-wrap: wrap;

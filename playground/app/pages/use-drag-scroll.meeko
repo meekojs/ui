@@ -1,0 +1,99 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'useDragScroll' }
+</script>
+
+<script lang="ts">
+	const views = ['Resumen', 'Pedidos', 'Presupuestos', 'Pagos', 'Entregas', 'Garantías', 'Mensajes'].map((label) => ({ label, value: label }))
+
+	const view = signal('Resumen')
+
+	const period = signal('Resumen')
+
+	const code = `<script lang="ts">
+	const row = useElementRef('row')
+
+	useDragScroll(() => row.value)
+<${'/script'}>
+
+<template>
+	<div ref:row class="chips" data-fade>
+		<UIButton each:of="categories" each:as="name" each:key="name">{name}</UIButton>
+	</div>
+</template>
+
+<style scoped>
+	.chips {
+		display: flex;
+		gap: 0.5rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+</style>`
+</script>
+
+<template>
+	<UISection
+		id="una-fila-tuya"
+		description="Arrástrala con el ratón y suéltala en marcha, o pasa la rueda por encima: al llegar al final, la rueda sigue con la página. Al arrastrar no se pulsa nada de lo que hay debajo. Con el dedo es el desplazamiento de siempre."
+		title="Una fila tuya"
+	>
+		<LabCategories />
+	</UISection>
+
+	<UISection
+		id="con-un-campo"
+		description="Lo que se arrastra o se selecciona con el ratón por su cuenta sigue igual: el texto de un campo, un deslizador o algo con draggable."
+		title="Con un campo dentro"
+	>
+		<LabStripFields />
+	</UISection>
+
+	<UISection
+		id="en-las-piezas"
+		description='UITabs y UINavTabs con border="bottom" y UISegmentedControl ya lo traen cuando no caben.'
+		title="En las piezas"
+	>
+		<div class="lab-narrow">
+			<UITabs
+				border="bottom"
+				label="Secciones del cliente"
+				model="view"
+				bind:options="views"
+			>
+				<snippet
+					name="panel"
+					params="option"
+				>
+					<p>{option.label}</p>
+				</snippet>
+			</UITabs>
+			<UISegmentedControl
+				label="Qué se ve"
+				model="period"
+				bind:options="views"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="como-se-escribe"
+		description="La fila pone su overflow-x, y data-fade la difumina por donde sigue. ref: no va dentro de otro componente: la fila va en el tuyo o se busca por su id."
+		title="Cómo se escribe"
+	>
+		<UICodeBlock
+			label="useDragScroll"
+			bind:code="code"
+		/>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-narrow {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		max-width: 22rem;
+	}
+</style>

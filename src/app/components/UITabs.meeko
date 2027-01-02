@@ -6,6 +6,7 @@
 
 	import type { UIOption, UIOptionValue } from '../types/ui'
 
+	import { useDragScroll } from '../composables/useDragScroll'
 	import { useKeepInSight } from '../composables/useKeepInSight'
 	import { useKeydown } from '../composables/useKeydown'
 	import { useMoveFocus } from '../composables/useMoveFocus'
@@ -52,6 +53,7 @@
 	})
 
 	useKeepInSight(list, () => options.findIndex(({ value }) => value === selected.value))
+	useDragScroll(() => list.value)
 
 	// The panels are already there, so the arrows show each one as they go through its tab.
 	const { toFirst, toLast, toNext, toPrevious } = useMoveFocus(list, '[role="tab"]:enabled', (tab) => tab.click())
