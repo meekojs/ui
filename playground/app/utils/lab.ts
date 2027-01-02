@@ -82,6 +82,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Pregunta antes de salir de una página con algo sin guardar.', label: 'UILeaveGuard', to: '/leave-guard' },
 			{ description: 'Las acciones de un botón, con el teclado de un menú.', label: 'UIMenu', to: '/menu' },
 			{ description: 'Una tarjeta sobre un diálogo nativo.', label: 'UIModal', to: '/modal' },
+			{ description: 'La campana con cuántas quedan sin leer, y los avisos de la aplicación.', label: 'UINotifications', to: '/notifications' },
 			{ description: 'Una tarjeta junto al botón que la abre.', label: 'UIPopover', to: '/popover' },
 			{ description: 'El nombre de un botón de icono, al pasar o llegar con Tab.', label: 'UITooltip', to: '/tooltip' },
 		],

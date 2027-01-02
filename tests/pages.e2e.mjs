@@ -2573,3 +2573,97 @@ describe('a photo', () => {
 		await page.close()
 	})
 })
+
+describe('the notifications', () => {
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })))
+	after(() => context.close())
+
+	const bellOf = (page, section) => page.locator(`#${section} .ui-notifications`)
+	const panelOf = (page, section) => page.locator(`#${section} .ui-notifications-card`)
+	const hasFocusOnTitle = (page) => page.waitForFunction(() => document.activeElement.matches('.ui-notifications-card .ui-card-title'))
+
+	test('a bell says how many are unread, and shows no more than 99', async () => {
+		const { page, problems } = await open(context, '/notifications')
+
+		assert.equal(await bellOf(page, 'mas-de-99').getAttribute('aria-label'), 'Avisos, 128 sin leer')
+		assert.equal(await bellOf(page, 'mas-de-99').innerText(), '99+')
+		assert.equal(await bellOf(page, 'sin-avisos').getAttribute('aria-label'), 'Notificaciones')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('opening asks for them, and the panel is as big while they come as with them', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const panel = panelOf(page, 'cargando')
+
+		await bellOf(page, 'cargando').click()
+		await panel.locator('.ui-skeleton').first().waitFor()
+		const waiting = await panel.boundingBox()
+		await panel.getByRole('link', { name: 'Sin leer: Pedido nuevo' }).waitFor()
+
+		assert.deepEqual(await panel.boundingBox(), waiting)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('pressing a notice closes the panel, marking them all keeps the focus in it and a new one is said', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const [bell, panel] = [bellOf(page, 'en-la-barra'), panelOf(page, 'en-la-barra')]
+
+		await bell.click()
+		await panel.getByRole('button', { name: 'Sin leer: Producto agotado' }).click()
+		await panel.waitFor({ state: 'hidden' })
+		assert.equal(await bell.getAttribute('aria-label'), 'Notificaciones, 2 sin leer')
+
+		await bell.click()
+		await panel.getByRole('button', { name: 'Marcar todas como leídas' }).press('Enter')
+		await hasFocusOnTitle(page)
+		assert.equal(await bell.getAttribute('aria-label'), 'Notificaciones')
+		assert.equal(await panel.getByRole('button', { name: 'Marcar todas como leídas' }).count(), 0)
+
+		await page.keyboard.press('Escape')
+		await page.getByRole('button', { name: 'Llega un aviso' }).click()
+		await page.locator('#en-la-barra').getByRole('status').getByText('Notificaciones, 1 sin leer').waitFor()
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('after trying again the notices come, and the focus stays in the panel', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const panel = panelOf(page, 'con-error')
+
+		await bellOf(page, 'con-error').click()
+		await panel.getByRole('button', { name: 'Reintentar' }).press('Enter')
+		await hasFocusOnTitle(page)
+		await panel.getByRole('link', { name: 'Sin leer: Pedido nuevo' }).waitFor()
+
+		assert.equal(await panel.getByRole('alert').count(), 0)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('a row of the app closes the panel too', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const panel = panelOf(page, 'con-su-fila')
+
+		await bellOf(page, 'con-su-fila').click()
+		await panel.getByRole('button', { name: 'Marta Vidal' }).click()
+
+		await panel.waitFor({ state: 'hidden' })
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('on a phone the panel is as wide as the screen, without going out of it', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		await page.setViewportSize({ height: 800, width: 375 })
+
+		await bellOf(page, 'en-la-barra').click()
+		const { width, x } = await panelOf(page, 'en-la-barra').boundingBox()
+
+		assert.ok(width >= 355 && x >= 0 && x + width <= 375, `${x} + ${width}`)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+})

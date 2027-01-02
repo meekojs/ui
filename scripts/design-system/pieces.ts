@@ -279,6 +279,35 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	<UIButton>Importar</UIButton>
 </UIEmpty>`,
 	},
+	UINotifications: {
+		page: 'notifications',
+		sections: [
+			{ id: 'en-la-barra', press: '.ui-notifications' },
+			{ id: 'sin-avisos', press: '.ui-notifications' },
+			{ id: 'con-error', press: '.ui-notifications' },
+		],
+		summary: 'La campana con cuántos avisos quedan sin leer, y el panel que los lista.',
+		notes: 'Cada apartado se enseña con su panel abierto.',
+		rules: [
+			'Va en el snippet `actions` de UINavbar. Una por sitio.',
+			'Los datos y el guardado son de la aplicación: pídelos en `open` y márcalos en `select` y `readAll`.',
+			'Con `href`, un aviso es un enlace; sin él, un botón. Pulsarlo cierra el panel.',
+			'`unread` dice cuántos quedan en total cuando `items` es solo la primera página.',
+			'`status` da color al icono de un aviso; su texto también tiene que decir cómo está.',
+			'El nombre de `icon` va también en `icon.include` de `meeko.config.ts`.',
+			'Un aviso con botones propios se pinta con el snippet `row`: un UIItem que llama a `select`.',
+		],
+		example: `<UINotifications
+	bind:items="items.value"
+	bind:unread="unread.value"
+	bind:loading="loading.value"
+	bind:error="error.value"
+	on:open="load"
+	on:retry="load"
+	on:select="markRead"
+	on:readAll="markAllRead"
+/>`,
+	},
 	UINavbar: {
 		page: 'navbar',
 		sections: ['enlaces-un-menu-y-acciones', 'donde-no-cabe', 'dentro-de-una-aplicacion', 'con-otra-cosa-en-lugar-de-los-enlaces', 'siempre-recogida-y-sin-enlaces', 'variantes'],

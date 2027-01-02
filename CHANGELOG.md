@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **`UINotifications`, la campana con los avisos de tu aplicación:** cuántos quedan sin leer (en su nombre, y «99+» a la vista) y un panel que los lista, con carga al abrir (`open`), vacío, error con reintento (`retry`), «Marcar todas como leídas» (`readAll`) y más páginas. Con `href`, un aviso es un enlace, y sin él, un botón; los dos emiten `select` y cierran el panel. Los datos y el guardado son tuyos ([#109](https://github.com/meekojs/ui/issues/109)).
+- **`UIPopover` acepta el snippet `actions`,** un botón junto a su título, como en `UICard` ([#109](https://github.com/meekojs/ui/issues/109)).
 - **Necesita `@meekojs/meeko` 2.18.** Exige `>=2.18 <3`: actualiza los dos paquetes a la vez ([#198](https://github.com/meekojs/ui/issues/198)).
 - **Las animaciones de página usan `withViewTransition` de `@meekojs/meeko`,** en lugar de una copia. Un cambio que deja la página demasiado grande ya no la congela. Si la importabas de `@meekojs/ui/runtime` en la 4, ahora sale de `@meekojs/meeko` ([#198](https://github.com/meekojs/ui/issues/198)).
 - **`catalog.json` se puede importar:** `import catalog from '@meekojs/ui/catalog.json'`, una línea por pieza con lo que resuelve. Leerlo de `node_modules` fallaba en producción con una salida autónoma, que no lleva esa carpeta ([#197](https://github.com/meekojs/ui/issues/197)).

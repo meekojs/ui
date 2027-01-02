@@ -1318,6 +1318,43 @@
 			],
 			"events": []
 		},
+		"UINotifications": {
+			"group": "overlay",
+			"summary": "A bell with how many are unread, and the notices of the app",
+			"since": "unreleased",
+			"notes": "A bell with how many are unread, and the panel with the notices. The app gets and keeps them: this shows them and says what was pressed. The bell is a UIButton, so it goes in the `actions` of a UINavbar.",
+			"classes": {"root":"ui-notifications","items":"ui-notifications-list","panel":"ui-notifications-card"},
+			"props": [
+				{"name":"align","type":"UIPopoverAlign","description":"The edge of the bell that the panel lines up with.","default":"'end'"},
+				{"name":"autoMore","type":"boolean","description":"The next ones are also asked for on coming to the last one, without pressing.","default":"false"},
+				{"name":"class","type":"string","description":"That of the bell."},
+				{"name":"emptyText","type":"string","description":"What it says without notices."},
+				{"name":"error","type":"string","description":"Why they could not be got. With somebody listening to `retry`, there is a button for it. The ones there are stay."},
+				{"name":"hasMore","type":"boolean","description":"There are more than those given: a button at the end emits `more`, and whoever has them adds them to `items`.","default":"false"},
+				{"name":"items","type":"readonly T[]","description":"The newest one first.","required":true},
+				{"name":"loading","type":"boolean","description":"Without any, there are others in their place; with them, they stay until the new ones come.","default":"false"},
+				{"name":"loadingMore","type":"boolean","description":"The next ones are on their way.","default":"false"},
+				{"name":"loadingRows","type":"number","description":"How many are in their place: about as many as will come.","default":"3"},
+				{"name":"side","type":"UIPopoverSide","description":"The side of the bell that the panel is on, if it fits.","default":"'bottom'"},
+				{"name":"timeZone","type":"string","description":"Where its times are read. Without it, where the browser is."},
+				{"name":"title","type":"string","description":"The name of the panel and of the bell."},
+				{"name":"total","type":"number","description":"With `hasMore`, how many there are in all, if it is known."},
+				{"name":"unread","type":"number","description":"How many are unread, also among those that are not given. Without it, those of `items`."}
+			],
+			"models": [
+				{"name":"model","type":"boolean"}
+			],
+			"snippets": [
+				{"name":"row","description":"In place of the row of a notice: a UIItem with `href` or `pressable`, which calls `select` on its `click`.","params":["item","select"]}
+			],
+			"events": [
+				{"name":"more","description":"The end is near: it is the time to ask for more.","params":[]},
+				{"name":"open","description":"The panel is opening: the moment to get them.","params":[]},
+				{"name":"readAll","description":"Only if somebody listens, and with something unread, there is a button for it.","params":[]},
+				{"name":"retry","description":"What failed is asked for again.","params":[]},
+				{"name":"select","description":"A notice was pressed: the panel closes.","params":["item"]}
+			]
+		},
 		"UINumberInput": {
 			"group": "form",
 			"summary": "A number with its unit, its limits and its buttons",
@@ -1469,6 +1506,7 @@
 				{"name":"model","type":"boolean"}
 			],
 			"snippets": [
+				{"name":"actions","description":"Beside its title, such as a button for all that it has.","params":[],"since":"unreleased"},
 				{"name":"default","description":"Its content.","params":[]},
 				{"name":"footer","description":"What closes it: its buttons or a note.","params":[],"since":"5.0.0"}
 			],

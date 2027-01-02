@@ -88,6 +88,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UIMenu: 'The actions of a button, with the keyboard of a menu',
 		UIMenuItem: 'An action of a `UIMenu`: a button, a link, or one that is on or off',
 		UIModal: 'A card on a native dialog',
+		UINotifications: 'A bell with how many are unread, and the notices of the app',
 		UIPopover: 'A card beside the button that opens it',
 		UISubmenu: 'A `UIMenu` inside another one',
 	}),

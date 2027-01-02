@@ -167,6 +167,24 @@ export type UIPopoverAlign = 'center' | 'end' | 'start'
 
 export type UIPopoverSide = 'bottom' | 'left' | 'right' | 'top'
 
+/** One of `UINotifications`. */
+export interface UINotification {
+	/** Under its title. */
+	description?: string
+	/** It goes somewhere, and its row is then a link. Without it, its row is a button. */
+	href?: string
+	/** Its name goes also in `icon.include` of `meeko.config.ts`, because it is not written in a template. */
+	icon?: IconName
+	/** What tells it from the others. */
+	id: number | string
+	read: boolean
+	/** The color of its icon and, without `icon`, its drawing. Its text has to say it too. */
+	status?: UIStatus
+	/** When it happened: an ISO date or milliseconds. */
+	time?: number | string
+	title: string
+}
+
 export interface UINavItem {
 	/** Something short at its end, in a UISidebar and in the drawer: `Nuevo`, or how many there are. */
 	badge?: string

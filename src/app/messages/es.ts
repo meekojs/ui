@@ -70,6 +70,7 @@ export const spanish = {
 	message: { edited: 'Editado', failed: 'No se ha podido enviar el mensaje.', goTo: 'Ir al mensaje:', own: 'Tú', reaction: 'Reacción de {names}:', status: { delivered: 'Entregado', failed: 'No enviado', read: 'Leído', sending: 'Enviando', sent: 'Enviado' }, today: 'Hoy', writing: 'Escribiendo…', yesterday: 'Ayer' },
 	messageList: { empty: 'Todavía no hay mensajes.', end: 'Ir al final', label: 'Conversación', new: { one: '{count} nuevo', other: '{count} nuevos' }, older: 'Cargar anteriores' },
 	navbar: { open: 'Abrir el menú' },
+	notifications: { empty: 'No tienes notificaciones.', mark: 'Sin leer', readAll: 'Marcar todas como leídas', title: 'Notificaciones', unread: { one: '{title}, {count} sin leer', other: '{title}, {count} sin leer' } },
 	numberInput: { add: 'Sumar', max: 'El máximo es {value}.', min: 'El mínimo es {value}.', subtract: 'Restar', unreadable: 'No se entiende el número. Escríbelo otra vez.' },
 	pagination: { label: 'Páginas', next: 'Página siguiente', page: 'Página', previous: 'Página anterior', range: '{range} de {total}' },
 	phoneInput: { country: 'País', countryOf: 'País de {label}', noCountry: 'Elige el país del número.', wrong: 'Revisa el número: le faltan o le sobran cifras.' },

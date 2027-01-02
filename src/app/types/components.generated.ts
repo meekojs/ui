@@ -47,6 +47,7 @@ export type { __MeekoPropsOnly as UIModalProps } from '../components/UIModal.mee
 export type { __MeekoPropsOnly as UINavListProps } from '../components/UINavList.meeko'
 export type { __MeekoPropsOnly as UINavTabsProps } from '../components/UINavTabs.meeko'
 export type { __MeekoPropsOnly as UINavbarProps } from '../components/UINavbar.meeko'
+export type { __MeekoPropsOnly as UINotificationsProps } from '../components/UINotifications.meeko'
 export type { __MeekoPropsOnly as UINumberInputProps } from '../components/UINumberInput.meeko'
 export type { __MeekoPropsOnly as UIPageProps } from '../components/UIPage.meeko'
 export type { __MeekoPropsOnly as UIPageHeaderProps } from '../components/UIPageHeader.meeko'
