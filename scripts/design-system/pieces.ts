@@ -169,6 +169,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 		rules: [
 			'Su padre tiene que ser un contenedor `flex`. Por debajo de 48rem (768 px) se cambia solo por la barra: no escribas otro menú para el teléfono.',
 			'Los enlaces van en `groups`. Con `children`, uno abre y cierra sus páginas; solo hay un nivel.',
+			'`count` es cuántos esperan respuesta, y un submenú cerrado suma los de sus páginas. `badge` es para un texto, como `Nuevo`.',
 			'`collapsible` lo deja en iconos y lo recuerda: cada enlace necesita su `icon`, y el sitio, su logo.',
 			'Los iconos que salen de los datos se declaran en `icon.include` de `meeko.config.ts`.',
 			'Su variante es `page`: es parte de la página, no algo que está encima.',

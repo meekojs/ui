@@ -39,6 +39,9 @@ export const isSubmenu = (item: UILinkItem | UINavSubmenu<UILinkItem>): item is 
 /** All the links of a menu, also those in a submenu. */
 export const linksOf = (items: readonly (UILinkItem | UINavSubmenu<UILinkItem>)[]) => items.flatMap((item) => (isSubmenu(item) ? item.children : [item]))
 
+/** How many are waiting in all of them. */
+export const countOf = (links: readonly UILinkItem[]) => links.reduce((sum, { count = 0 }) => sum + count, 0)
+
 /** How far from the start a path goes: of those that have a page, the one that goes further is the closest. */
 const depthOf = (path: string) => path.split('/').filter(Boolean).length
 

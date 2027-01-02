@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { UILinkItem } from '../../types/ui'
 
-	import * as UIBadge from '../UIBadge.meeko'
 	import * as Icon from './Icon.meeko'
+	import * as UINavBadge from './UINavBadge.meeko'
 	import * as UINavLink from './UINavLink.meeko'
 	// A link of UINavList, alone or in a submenu: its icon, its name and its badge.
 	const {
@@ -41,11 +41,10 @@
 		>
 			{link.label}
 		</span>
-		<UIBadge
-			if="link.badge"
+		<UINavBadge
 			class="ui-nav-badge"
-		>
-			{link.badge}
-		</UIBadge>
+			bind:badge="link.badge"
+			bind:count="link.count"
+		/>
 	</UINavLink>
 </template>

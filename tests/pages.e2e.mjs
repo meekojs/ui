@@ -2579,3 +2579,22 @@ test('the drawer of a bar comes out of the side it says, and takes a whole phone
 	assert.deepEqual(problems, [])
 	await context.close()
 })
+
+test('a closed submenu says how many are waiting in its pages, and open it leaves it to them', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/sidebar')
+	const menu = page.locator('#con-submenus .ui-sidebar')
+	const summary = menu.locator('summary', { hasText: 'Formularios' })
+	const sum = summary.locator('.ui-nav-badge')
+
+	assert.equal(await sum.isVisible(), true)
+	assert.match(await summary.ariaSnapshot(), /Formularios 7 pendientes/)
+	assert.equal(await menu.locator('summary', { hasText: 'Sin suma' }).locator('.ui-nav-badge').count(), 0)
+
+	await summary.click()
+	await sum.waitFor({ state: 'hidden' })
+
+	assert.match(await menu.getByRole('link', { name: 'Texto' }).ariaSnapshot(), /Texto 2 pendientes/)
+	assert.deepEqual(problems, [])
+	await context.close()
+})

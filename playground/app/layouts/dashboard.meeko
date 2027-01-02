@@ -16,7 +16,7 @@
 				{
 					children: [
 						{ label: 'Punto de venta', to: '/demo/dashboard/pos' },
-						{ badge: '3', label: 'Pedidos', to: '/demo/dashboard/orders' },
+						{ count: 3, label: 'Pedidos', to: '/demo/dashboard/orders' },
 						{ label: 'Clientes', to: '/demo/dashboard/clients' },
 					],
 					icon: 'lucide:shopping-cart',

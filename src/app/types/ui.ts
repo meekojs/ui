@@ -159,6 +159,8 @@ export interface UINavSubmenu<T extends UILinkItem = UINavItem> {
 	/** As that of UINavItem. A UISidebar with `collapsible` needs it. */
 	icon?: IconName
 	label: string
+	/** With `false`, closed it does not say the sum of the `count` of its pages. */
+	sumCounts?: boolean
 }
 
 /** How UIPopover lines up with its button. */
@@ -169,6 +171,11 @@ export type UIPopoverSide = 'bottom' | 'left' | 'right' | 'top'
 export interface UINavItem {
 	/** Something short at its end, in a UISidebar and in the drawer: `Nuevo`, or how many there are. */
 	badge?: string
+	/**
+	 * How many of what it has are waiting for an answer, such as orders to confirm. While it is more than 0 it is seen in
+	 * place of `badge`, and a closed submenu says the sum of those of its pages.
+	 */
+	count?: number
 	/** It is marked only in its own page, and not in those that are under it: for the start of a dashboard, which has all the others under it. */
 	exact?: boolean
 	href?: never
