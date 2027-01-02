@@ -5,6 +5,7 @@
 - **Necesita `@meekojs/meeko` 2.18.** Exige `>=2.18 <3`: actualiza los dos paquetes a la vez ([#198](https://github.com/meekojs/ui/issues/198)).
 - **`withViewTransition` vuelve a `@meekojs/ui/runtime`,** de donde salió en la 5.0: es la de `@meekojs/meeko`, con la misma firma que en la 4. Las piezas usan también esa, y un cambio que deja la página demasiado grande ya no la congela al animarse ([#198](https://github.com/meekojs/ui/issues/198)).
 - **`catalog.json` se puede importar:** `import catalog from '@meekojs/ui/catalog.json'`, una línea por pieza con lo que resuelve. Leerlo de `node_modules` fallaba en producción con una salida autónoma, que no lleva esa carpeta ([#197](https://github.com/meekojs/ui/issues/197)).
+- **Una pieza se importa por su nombre, con sus tipos:** `import * as Original from '@meekojs/ui/components/UIButton.meeko'`, para escribir la tuya alrededor de la original. Ya no hace falta un alias a la carpeta interna del paquete, aunque el que tengas sigue funcionando. Las partes de `internal/` no se pueden importar ([#205](https://github.com/meekojs/ui/issues/205)).
 
 ## 5.7.0 — 2026-12-31
 

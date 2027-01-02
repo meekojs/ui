@@ -8,8 +8,8 @@ import test from 'node:test'
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 
 // A virtual module exists only inside a Meeko build: a public entry that imports one statically
-// breaks any tool that loads the package in plain Node, such as the tests of an app. A stylesheet is for the `@import` of a CSS file, not for Node, and the manifest is data.
-const data = (name) => name.endsWith('.css') || name.endsWith('.json')
+// breaks any tool that loads the package in plain Node, such as the tests of an app. A stylesheet is for the `@import` of a CSS file and a piece for a Meeko build, not for Node, and the manifest is data.
+const data = (name) => /\.(?:css|json|meeko)$/.test(name) || manifest.exports[name] === null
 for (const entry of Object.keys(manifest.exports).filter((name) => !data(name))) {
 	test(`${manifest.name}${entry.slice(1)} loads in plain Node`, async () => {
 		const specifier = manifest.name + entry.slice(1)
@@ -31,7 +31,18 @@ test('withViewTransition is the one of Meeko', async () => {
 	assert.equal(runtime.withViewTransition, meeko.withViewTransition)
 })
 
-// README.md tells an app to point an alias at this folder, to write its own piece around the one it replaces.
+test('each piece is imported by its name, and its parts are not', () => {
+	const pieces = globSync('src/app/components/*.meeko', { cwd: new URL('../', import.meta.url) }).map((file) => basename(file))
+	const piecesUrl = new URL('../dist/app/components/', import.meta.url).href
+
+	assert.deepEqual(
+		pieces.map((piece) => import.meta.resolve(`${manifest.name}/components/${piece}`)),
+		pieces.map((piece) => piecesUrl + piece),
+	)
+	assert.throws(() => createRequire(import.meta.url).resolve(`${manifest.name}/components/internal/Icon.meeko`))
+})
+
+// Before `exports` had the pieces, README.md told an app to point an alias at this folder.
 test('each piece is published in dist/app/components, with its declaration', () => {
 	const root = new URL('../', import.meta.url)
 	const pieces = globSync('src/app/components/*.meeko', { cwd: root }).map((file) => basename(file, '.meeko'))
