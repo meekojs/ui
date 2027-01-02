@@ -7,6 +7,7 @@
 - **`--color-overlay`: el color de lo que flota,** para que diálogos, popovers, menús y avisos se separen de una página muy oscura, con lo que hay en ellos. Sin ella nada cambia ([#206](https://github.com/meekojs/ui/issues/206)).
 - **`UISegmentedControl` acepta `wrap`:** las opciones que no caben pasan a otra línea en lugar de deslizarse, como las tallas de una prenda ([#206](https://github.com/meekojs/ui/issues/206)).
 - **Un `UIAccordionItem` sin aire a los lados,** con `--accordion-padding-inline: 0`, **y `--card-inset`,** el relleno de la card en la que estás, para lo que va de borde a borde. Un botón de otro color que la marca ya se podía con `data-brand`, y uno sin fondo, con `variant="ghost"`: ahora [DESIGN.md](DESIGN.md#color) lo dice ([#206](https://github.com/meekojs/ui/issues/206)).
+- **`UISegmentedControl` con `orientation="auto"`:** en fila donde caben y en columna donde no, como en un teléfono, sin JavaScript y sin saltos al cargar ([#227](https://github.com/meekojs/ui/issues/227)).
 
 ## 5.7.0 — 2026-12-31
 

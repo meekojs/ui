@@ -1296,21 +1296,27 @@ const rowsOf = (group) =>
 	})
 
 for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
-	test(`without JavaScript, on a ${device}, the options of a segmented control wrap`, async () => {
+	test(`without JavaScript, on a ${device}, the options of a segmented control wrap, or turn into a column where they do not fit`, async () => {
 		await using context = await browser.newContext({ javaScriptEnabled: false, viewport })
 		const page = await context.newPage()
 		await page.goto(`${origin}/segmented-control`)
 
 		const sizes = await rowsOf(page.getByRole('radiogroup', { name: 'Talla' }))
 		assert.ok(sizes.inSight && sizes.rows > 1 && sizes.rows < sizes.options, `sizes: ${JSON.stringify(sizes)}`)
+
+		const wide = await rowsOf(page.getByRole('radiogroup', { exact: true, name: 'Forma de entrega' }))
+		assert.deepEqual(wide, { inSight: true, options: 5, rows: device === 'desktop' ? 1 : 5 })
+
+		const narrow = await rowsOf(page.getByRole('radiogroup', { name: 'Forma de entrega, donde no caben' }))
+		assert.deepEqual(narrow, { inSight: true, options: 5, rows: 5 })
 	})
 }
 
-test('in a segmented control with several rows, the arrows choose and the marker goes with them', async () => {
+test('in a segmented control that is a column or has several rows, the arrows choose and the marker goes with them', async () => {
 	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
 	const { page, problems } = await open(context, '/segmented-control')
 
-	for (const name of ['Talla']) {
+	for (const name of ['Talla', 'Forma de entrega']) {
 		const group = page.getByRole('radiogroup', { exact: true, name })
 		await group.locator('input:checked').focus()
 		for (const key of ['ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
@@ -1326,7 +1332,7 @@ test('in a segmented control with several rows, the arrows choose and the marker
 				marker: [parseFloat(left) + parseFloat(borderLeftWidth) + around.x - x, parseFloat(top) + parseFloat(borderTopWidth) + around.y - y, parseFloat(width) - segment.getBoundingClientRect().width].map((difference) => Math.round(Math.abs(difference))),
 			}
 		})
-		assert.equal(chosen, 5, name)
+		assert.equal(chosen, name === 'Talla' ? 5 : 2, name)
 		assert.deepEqual(marker, [0, 0, 0], `${name}: the marker is not on the chosen one`)
 	}
 	assert.deepEqual(problems, [])

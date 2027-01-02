@@ -32,6 +32,14 @@
 
 	const sizes = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', 'Única'].map((label) => ({ label, value: label }))
 
+	const deliveries = [
+		{ label: 'A domicilio', value: 'home' },
+		{ label: 'Recogida en tienda', value: 'store' },
+		{ label: 'Punto de recogida', value: 'point' },
+		{ label: 'Taquilla', value: 'locker' },
+		{ label: 'En la oficina', value: 'office' },
+	]
+
 	const perPage = signal(25)
 
 	const manyStates = ['Todas', 'Sin empezar', 'En curso', 'En revisión', 'Terminadas', 'Canceladas', 'Archivadas'].map((label) => ({ label, value: label }))
@@ -290,6 +298,27 @@
 				wrap
 				modelValue="M"
 				bind:options="sizes"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="en-fila-o-en-columna"
+		description="Con orientation auto, en fila donde caben y una debajo de otra donde no, como en un teléfono. No hace falta JavaScript, y nada salta al cargar."
+		title="En fila o en columna, según el ancho"
+	>
+		<UISegmentedControl
+			label="Forma de entrega"
+			orientation="auto"
+			modelValue="home"
+			bind:options="deliveries"
+		/>
+		<div class="lab-side">
+			<UISegmentedControl
+				label="Forma de entrega, donde no caben"
+				orientation="auto"
+				modelValue="home"
+				bind:options="deliveries"
 			/>
 		</div>
 	</UISection>

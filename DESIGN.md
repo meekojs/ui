@@ -100,7 +100,7 @@ Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte 
 - Lo que se desplaza de lado se difumina por donde sigue, con `data-fade`: cortado justo entre dos columnas o dos pestañas, parecería entero.
 - En una tabla se quedan a la vista el nombre de la fila y sus acciones, mientras las demás columnas tengan sitio para leerse. No se convierte en tarjetas: se perdería comparar unas filas con otras.
 - Sólo recibe el foco si hay algo que desplazar.
-- Cuando hay que ver todas las opciones a la vez, `UISegmentedControl` no las desliza: con `wrap` pasan a más líneas.
+- Cuando hay que ver todas las opciones a la vez, `UISegmentedControl` no las desliza: con `wrap` pasan a más líneas, y con `orientation="auto"`, a una columna donde no caben en fila.
 
 ## Movimiento
 
