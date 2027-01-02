@@ -4,11 +4,11 @@
 	import type { UILinkItem, UINavSubmenu } from '../../types/ui'
 
 	import { useEarlyOpen } from '../../composables/useEarlyOpen'
-	import { keyOfLink } from '../../utils/links'
-	import * as UIBadge from '../UIBadge.meeko'
+	import { countOf, keyOfLink } from '../../utils/links'
 	import * as UIMenu from '../UIMenu.meeko'
 	import * as UIMenuItem from '../UIMenuItem.meeko'
 	import * as Icon from './Icon.meeko'
+	import * as UINavBadge from './UINavBadge.meeko'
 	import * as UINavRow from './UINavRow.meeko'
 	// Pages of UINavList under one name: a <details>, which works without JavaScript or, with only the icons, a button that
 	// opens them in a menu beside it.
@@ -100,12 +100,11 @@
 				on:click="() => emit('navigate')"
 			>
 				{link.label}
-				<UIBadge
-					if="link.badge"
+				<UINavBadge
 					class="ui-nav-badge"
-				>
-					{link.badge}
-				</UIBadge>
+					bind:badge="link.badge"
+					bind:count="link.count"
+				/>
 			</UIMenuItem>
 		</UIMenu>
 	</template>
@@ -133,6 +132,10 @@
 			>
 				{submenu.label}
 			</span>
+			<UINavBadge
+				class="ui-nav-badge"
+				bind:count="submenu.sumCounts === false ? 0 : countOf(submenu.children)"
+			/>
 			<Icon
 				class="ui-button-end"
 				name="lucide:chevron-down"

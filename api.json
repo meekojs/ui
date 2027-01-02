@@ -141,6 +141,45 @@
 			"snippets": [],
 			"events": []
 		},
+		"UIAutocomplete": {
+			"group": "form",
+			"summary": "A free text with suggestions, its own or from the server",
+			"since": "unreleased",
+			"notes": "A UIInput for a free text, with suggestions. The value is what is written; choosing one writes its label and says which one it was. The focus stays in the field, and the arrows mark a suggestion. Without any, the list closes: the text is just as good. Without JavaScript, it is a plain field.",
+			"attributes": true,
+			"props": [
+				{"name":"border","type":"UIDataBorder","description":"Which of its edges have a line."},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"clearLabel","type":"string","description":"The name of that button."},
+				{"name":"clearable","type":"boolean","description":"With something written, a button empties it."},
+				{"name":"counter","type":"number","description":"How many characters fit: it says how many there are. More can be written, so nothing that is pasted is cut: the schema of the form checks it."},
+				{"name":"description","type":"string","description":"The help under the control."},
+				{"name":"error","type":"string","description":"What is wrong; it takes the place of the help, so nothing moves."},
+				{"name":"field","type":"UIFormField<string>","description":"A field of `useForm`: it brings the value, the name and the error. Without it, use `model`."},
+				{"name":"hideDescription","type":"boolean","description":"Only a screen reader gets the help: for a toolbar, where there is no room for it. An error is always seen."},
+				{"name":"hideLabel","type":"boolean","description":"Only a screen reader gets the label: for a search, where the icon already says it."},
+				{"name":"id","type":"string","description":"The `id` of its element. Without it, it has one of its own."},
+				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true},
+				{"name":"minLength","type":"number | never","description":"With fewer letters it does not ask the server.","default":"0"},
+				{"name":"name","type":"string","description":"The name its value is sent with."},
+				{"name":"options","type":"readonly UIOption<T>[]","description":"What is suggested before writing."},
+				{"name":"search","type":"UIOptionSearch<T> | never","description":"The server suggests, as the `search` of UICombobox: it waits for the last letter and cancels the request that is of no use."},
+				{"name":"type","type":"'email' | 'tel' | 'text' | 'url'","description":"What is written: it chooses the keyboard of a phone."},
+				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
+			],
+			"models": [
+				{"name":"model","type":"string"}
+			],
+			"snippets": [
+				{"name":"icon","description":"Its icon, before the text.","params":[]},
+				{"name":"option","description":"A suggestion in the list, when it is more than its label.","params":["option"]}
+			],
+			"events": [
+				{"name":"keydown","description":"A key is pressed in it.","params":["event"]},
+				{"name":"leave","description":"The focus went out of it.","params":[]},
+				{"name":"select","description":"A suggestion was chosen. Its label is already the value.","params":["option"]}
+			]
+		},
 		"UIAvatar": {
 			"group": "content",
 			"summary": "The photo or the initials of a person",
@@ -661,6 +700,7 @@
 				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
 				{"name":"flush","type":"boolean","description":"For what goes from side to side and has its own space, such as a list or a UISplitView. With `scroll`, a UIMessageList inside is the only one that scrolls.","since":"5.2.0"},
 				{"name":"form","type":"UIDialogForm<T>","description":"Of `useForm`. The card is then a form: it closes when it is saved, and is empty the next time.","since":"5.0.0"},
+				{"name":"full","type":"boolean","description":"On a phone it takes the whole width, without page at its side: it is then closed with its button.","default":"false","since":"unreleased"},
 				{"name":"id","type":"string","description":"To open and close it from a button: `command=\"show-modal\"` and `commandfor`. Without it, it is not in the page until it opens the first time."},
 				{"name":"load","type":"(signal: AbortSignal) => PromiseLike<T>","description":"What it needs before it opens. The page is blocked meanwhile, and the content comes in with everything in it. It fills in the `form`, and the content gets it too. The signal says that it was closed before the end.","since":"5.0.0"},
 				{"name":"side","type":"'left' | 'right'","description":"The edge of the screen it is on, and it comes from.","default":"'right'"},
@@ -1262,6 +1302,7 @@
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title. One with `children` opens and closes them.","required":true},
+				{"name":"home","type":"StaticRouteId","description":"The home page of the site, which has all the others under it: its link is only marked in it.","since":"unreleased"},
 				{"name":"iconsOnly","type":"boolean","description":"Only the icons are seen, so UITooltip says the name of each one.","default":"false"},
 				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true}
 			],
@@ -1293,7 +1334,7 @@
 			"group": "navigation",
 			"summary": "The bar at the top: the name, the links and the actions",
 			"since": "5.0.0",
-			"notes": "The bar above a site: its name, its links and a few actions. Where the links do not fit, a button opens them in a drawer. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from one page to another.",
+			"notes": "The bar above a site: its name, its links and a few actions. Where the links do not fit, a button opens them in a drawer: navbar.css decides it. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from one page to another.",
 			"classes": {"root":"ui-navbar","actions":"ui-navbar-actions","drawer":"ui-nav-drawer","items":"ui-navbar-links","title":"ui-brand","toggle":"ui-navbar-toggle"},
 			"props": [
 				{"name":"border","type":"'bottom' | 'none'","description":"`none` when there is little under it to tell it from, such as in the screens to sign in.","default":"'bottom'"},
@@ -1301,7 +1342,9 @@
 				{"name":"collapsible","type":"boolean","description":"The UISidebar beside it is `collapsible`, with the same `home`: its button is here. Where there is no sidebar, that of the menu takes its place.","default":"false"},
 				{"name":"compact","type":"boolean","description":"The links are always in the drawer, however wide it is.","default":"false"},
 				{"name":"divide","type":"boolean","description":"The lines of the drawer.","default":"true"},
-				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'"},
+				{"name":"drawerFull","type":"boolean","description":"As `full` of UIDrawer: on a phone, the drawer takes the whole width.","default":"false","since":"unreleased"},
+				{"name":"drawerSide","type":"'left' | 'right'","description":"The side the drawer comes from, such as `right` for a button of the menu that the app puts there.","default":"'left'","since":"unreleased"},
+				{"name":"home","type":"StaticRouteId","description":"Where its name goes. Its link, if there is one, is only marked in it: all the others are under it.","default":"'/'"},
 				{"name":"items","type":"readonly (UILinkItem | UINavGroup<UILinkItem>)[]","description":"Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name.","default":"[]"},
 				{"name":"label","type":"string","description":"The name of its links for a screen reader, when there are others in the page. By default, that of the site."},
 				{"name":"sidebar","type":"boolean","description":"It is beside a UISidebar without its `bar`. Where that one is in sight, the name and the button of the menu are not repeated.","default":"false"},
@@ -1461,6 +1504,7 @@
 				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","since":"5.0.0"},
 				{"name":"id","type":"string","description":"The button that opens it says it in `popovertarget`, and is the one it stays next to.","required":true,"since":"5.0.0"},
 				{"name":"locked","type":"boolean","description":"Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves.","since":"5.0.0"},
+				{"name":"manual","type":"boolean","description":"Pressing outside, Escape and other popovers leave it open: only its button or the code close it. For the list of a field that is being written.","default":"false","since":"unreleased"},
 				{"name":"side","type":"UIPopoverSide","description":"The side of the button it is on, if it fits.","default":"'bottom'","since":"5.0.0"},
 				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
@@ -1613,10 +1657,10 @@
 			"group": "form",
 			"summary": "One option among a few short ones, in a single box",
 			"since": "1.10.0",
-			"notes": "A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls.",
+			"notes": "A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls, unless it says to take more rows, with `wrap`, or to be a column, with `orientation=\"auto\"`.",
 			"props": [
 				{"name":"block","type":"boolean","description":"As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut: with the `option` snippet, its text goes in a `<span>` for that.","default":"false","since":"5.6.0"},
-				{"name":"border","type":"'all' | 'bottom'","description":"`bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row.","default":"'all'","since":"5.6.0"},
+				{"name":"border","type":"'all' | 'bottom'","description":"`bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a single row: without `wrap` or another `orientation`.","default":"'all'","since":"5.6.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
@@ -1629,8 +1673,9 @@
 				{"name":"name","type":"string","description":"The name its value is sent with."},
 				{"name":"onlyIcons","type":"boolean","description":"What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip.","since":"5.0.0"},
 				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true},
-				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"`vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option.","default":"'horizontal'","since":"5.6.0"},
-				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."}
+				{"name":"orientation","type":"'auto' | 'horizontal' | 'vertical'","description":"`vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option. `auto`, in a row where they fit and one over another where they do not, such as on a phone. How much the row takes is worked out from the labels.","default":"'horizontal'","since":"5.6.0"},
+				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
+				{"name":"wrap","type":"boolean","description":"Those that do not fit in a row go to the next one, all of them in sight, in place of scrolling: such as the sizes of a garment. With `orientation=\"horizontal\"`.","default":"false","since":"unreleased"}
 			],
 			"models": [
 				{"name":"model","type":"T"}
@@ -1690,7 +1735,7 @@
 				{"name":"collapsible","type":"boolean","description":"With a button that leaves only the icons, and remembers it: at its foot or, without its `bar`, in the UINavbar beside it, which also has to be `collapsible`. Each link needs its `icon`, and the site its logo; the footer, something as narrow as a button. Only one in a page.","default":"false"},
 				{"name":"divide","type":"boolean","description":"Its lines say that the links go on under its header and its footer.","default":"true","since":"5.0.0"},
 				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title. One with `children` opens and closes them.","required":true},
-				{"name":"home","type":"StaticRouteId","description":"Where its name goes.","default":"'/'","since":"5.0.0"},
+				{"name":"home","type":"StaticRouteId","description":"Where its name goes. Its link in the list is only marked in it: all the others are under it.","default":"'/'","since":"5.0.0"},
 				{"name":"title","type":"string","description":"The name of the site: it goes to its home page.","required":true},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","default":"'page'","since":"5.0.0"}
 			],

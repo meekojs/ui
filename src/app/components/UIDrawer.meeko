@@ -4,10 +4,13 @@
 	import * as UIDialog from './internal/UIDialog.meeko'
 	const {
 		class: ownClass,
+		full = false,
 		side = 'right',
 		...rest
 	} = defineProps<
 		Omit<UIDialogProps<T>, 'border' | 'cardClass'> & {
+			/** On a phone it takes the whole width, without page at its side: it is then closed with its button. */
+			full?: boolean
 			/** The edge of the screen it is on, and it comes from. */
 			side?: 'left' | 'right'
 		}
@@ -25,7 +28,7 @@
 		model="open"
 		bind:border="side === 'left' ? 'right' : 'left'"
 		bind:cardClass="`ui-drawer-card ${ownClass ?? ''}`"
-		bind:class="side === 'left' ? 'ui-drawer ui-drawer-left' : 'ui-drawer ui-drawer-right'"
+		bind:class="`ui-drawer ${side === 'left' ? 'ui-drawer-left' : 'ui-drawer-right'}${full ? ' ui-drawer-full' : ''}`"
 		bind="rest"
 		on:closed="() => emit('closed')"
 	>

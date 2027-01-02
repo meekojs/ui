@@ -6,10 +6,19 @@
 	.ui-accordion-item {
 		/*
 		 * From its sides to its text. Alone it has no surface: it is wider than what is around, so its text lines up with it.
+		 * An app takes that room away with `--accordion-padding-inline: 0`.
 		 */
-		--_inline: 0.75rem;
+		--_inline: var(--accordion-padding-inline, 0.75rem);
 
 		margin-inline: calc(-1 * var(--_inline));
+
+		/* With little room at the sides, what is pressed at the edge of its content would lose the line of its focus: it is cut. */
+		&::details-content {
+			--_room: max(0px, 4px - var(--_inline));
+
+			margin-inline: calc(-1 * var(--_room));
+			padding-inline: var(--_room);
+		}
 	}
 
 	.ui-accordion-item > .ui-accordion-summary {
@@ -17,12 +26,22 @@
 		/* With the line under it, as tall as a row of UITable. */
 		min-height: calc(var(--size-control) + 0.75rem);
 
+		/* Without room at its sides, the line of its focus goes outside, or it would be over its text. */
+		&:focus-visible {
+			outline-offset: clamp(-2px, 2px - var(--_inline), 2px);
+		}
+
 		/* Without it, nothing stops the click on one that is disabled. */
 		@media (scripting: none) {
 			&[aria-disabled='true'] {
 				pointer-events: none;
 			}
 		}
+	}
+
+	/* Its icon goes out as much as it has inside, unless there is nothing at the side of the text. */
+	.ui-accordion-summary > .ui-button-end {
+		margin-inline-end: clamp(-0.25rem, -1 * var(--_inline), 0px);
 	}
 
 	.ui-accordion-title {
@@ -43,7 +62,7 @@
 	/* The class that adjusts the card, together with `card-rows`: the text of its items is in line with its title. */
 	.ui-accordion-card > .ui-card-body {
 		> .ui-accordion > .ui-accordion-item {
-			--_inline: var(--_padding);
+			--_inline: var(--accordion-padding-inline, var(--_padding));
 
 			margin-inline: 0;
 

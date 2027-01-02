@@ -73,6 +73,7 @@
 	 *
 	 * - `--color-selected` and `--color-on-selected`: the background and the text of the chosen one of several.
 	 * - `--color-nav-icon`: the icons of UINavList.
+	 * - `--color-overlay`: the background of what floats: a dialog, a popover, a menu, a notice.
 	 * - `--color-focus`: the line around what has the focus.
 	 */
 

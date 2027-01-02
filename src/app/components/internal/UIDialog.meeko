@@ -1,5 +1,5 @@
 <script lang="ts" generic="T = undefined">
-	import { computed, effect, onCleanup, onMounted, untrack, useId } from '@meekojs/meeko'
+	import { computed, effect, onCleanup, onMounted, untrack, useId, withViewTransition } from '@meekojs/meeko'
 	import { useLeaveGuard } from '@meekojs/meeko/framework'
 
 	import type { UIDialogForm } from '../../types/ui'
@@ -13,7 +13,6 @@
 	import { useUnloadGuard } from '../../composables/useUnloadGuard'
 	import { findDeep } from '../../utils/findDeep'
 	import { opensKeyboard } from '../../utils/opensKeyboard'
-	import { withViewTransition } from '../../utils/withViewTransition'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UICard from '../UICard.meeko'
 	import * as UIForm from '../UIForm.meeko'

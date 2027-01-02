@@ -39,6 +39,43 @@ test('a link with exact is the current one in its page, and not in those that ar
 	for (const [path, expected] of cases) assert.equal(closestLink(links, (link) => exactly(link, markOfAddress(link.href!, path)))?.href, expected, path)
 })
 
+test('a link is also the current one in its routes of match, which win over one that is only further from the page', () => {
+	const links = [
+		{ href: '/clients', label: 'Clients', match: ['/orders/[id]', '/reports'] },
+		{ href: '/orders', label: 'Orders' },
+		{ href: '/reports/archive', label: 'Archive' },
+		{ exact: true, href: '/help', label: 'Help', match: '/faq' },
+	]
+	const cases: [path: string, route: string, current: string | undefined][] = [
+		['/orders', '/orders', '/orders'],
+		['/orders/1042', '/orders/[id]', '/clients'],
+		['/orders/1042/lines', '/orders/[id]/lines', '/clients'],
+		['/clients/7', '/clients/[id]', '/clients'],
+		['/reports/2026', '/reports/[year]', '/clients'],
+		['/reports/archive/2026', '/reports/archive/[year]', '/reports/archive'],
+		['/faq', '/faq', '/help'],
+		['/faq/returns', '/faq/[question]', undefined],
+		['/other', '/other', undefined],
+	]
+
+	for (const [path, route, expected] of cases) assert.equal(closestLink(links, (link) => exactly(link, markOfAddress(link.href!, path)), route)?.href, expected, path)
+})
+
+test('the link to the home page is marked in it and in its routes of match, and not in the other pages', () => {
+	const links = [
+		{ href: '/panel', label: 'Home', match: '/search' },
+		{ href: '/panel/sales', label: 'Sales' },
+	]
+	const cases: [path: string, current: string | undefined][] = [
+		['/panel', '/panel'],
+		['/panel/account', undefined],
+		['/panel/sales/1042', '/panel/sales'],
+		['/search', '/panel'],
+	]
+
+	for (const [path, expected] of cases) assert.equal(closestLink(links, (link) => exactly(link, markOfAddress(link.href!, path), '/panel'), path)?.href, expected, path)
+})
+
 test('the links of a submenu count as those of its menu, in their order', () => {
 	const [home, orders, clients, account] = ['/', '/orders', '/clients', '/account'].map((href) => ({ href, label: href }))
 	assert.deepEqual(linksOf([home!, { children: [orders!, clients!], label: 'Sales' }, account!]), [home, orders, clients, account])
