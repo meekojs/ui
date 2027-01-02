@@ -129,7 +129,7 @@ Las clases de las piezas empiezan por `ui-`. Las del campo `classes` de `api.jso
 
 Sin sustituto: `UIAccountSwitcher`, `UIBlogArticle`, `UIBlogPosts`, `UIButtonGroup`, `UICarousel`, `UIColorInput`, `UIContextMenu`, `UIConversations`, `UIHint`, `UIHoverCard`, `UILocaleSuggestion`, `UIMarker`, `UIMenubar`, `UIPageFeedback`, `UIPageNavigation`, `UIPostMeta`, `UISettingsModal`, `UITour` y `UITrace`. Si tu app usa alguna, cópiala de la 4.0 a tus componentes o [cuéntalo](https://github.com/meekojs/meeko/issues).
 
-De `@meekojs/ui/runtime` desaparecen `copyText`, `useModalParam`, `useScrolled`, `useScrollLock` y `useUILocales`.
+De `@meekojs/ui/runtime` desaparecen `copyText`, `useModalParam`, `useScrolled`, `useScrollLock` y `useUILocales`. `withViewTransition` sale ahora de `@meekojs/meeko`.
 
 ## 7. Comprueba
 

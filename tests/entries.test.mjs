@@ -25,12 +25,6 @@ test(`${manifest.name}/catalog.json has a line per piece`, async () => {
 	assert.ok(catalog.pieces.some(({ id }) => id === 'UIButton'))
 })
 
-test('withViewTransition is the one of Meeko', async () => {
-	const [runtime, meeko] = await Promise.all([import(`${manifest.name}/runtime`), import('@meekojs/meeko')])
-
-	assert.equal(runtime.withViewTransition, meeko.withViewTransition)
-})
-
 test('each piece is imported by its name, and its parts are not', () => {
 	const pieces = globSync('src/app/components/*.meeko', { cwd: new URL('../', import.meta.url) }).map((file) => basename(file))
 	const piecesUrl = new URL('../dist/app/components/', import.meta.url).href
