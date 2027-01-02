@@ -718,6 +718,33 @@ test('a field that can be null is null again once it is emptied', async () => {
 	await context.close()
 })
 
+test('the search of a combobox keeps the focus while the arrows go around its options, and Enter chooses', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/combobox')
+	const box = page.locator('#estados').getByRole('combobox', { exact: true, name: 'País' })
+	await box.press('Enter')
+	const search = page.getByRole('combobox', { name: 'Buscar en País' })
+	await search.waitFor()
+	await page.keyboard.type('an')
+	const names = (await page.getByRole('option').allInnerTexts()).map((name) => name.trim())
+	const marked = () => search.evaluate((input) => document.getElementById(input.getAttribute('aria-activedescendant')).textContent.trim())
+
+	assert.ok(names.length > 2)
+	assert.equal(await marked(), names[0])
+	await page.keyboard.press('ArrowDown')
+	assert.equal(await marked(), names[1])
+	await page.keyboard.press('ArrowUp')
+	await page.keyboard.press('ArrowUp')
+	assert.equal(await marked(), names.at(-1))
+	assert.ok(await search.evaluate((input) => input === document.activeElement))
+	await page.keyboard.press('Enter')
+
+	await search.waitFor({ state: 'hidden' })
+	assert.equal((await box.innerText()).trim(), names.at(-1))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a control in a form tells what is chosen, once the form has it', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce' })
 	const { page, problems } = await open(context, '/select')
