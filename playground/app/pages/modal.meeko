@@ -7,9 +7,17 @@
 <script lang="ts">
 	import type { UIComposerMessage } from '@meekojs/ui/runtime'
 
+	import { ClientError } from '@meekojs/meeko/framework'
+
 	const loadSummary = async () => {
 		await new Promise((resolve) => setTimeout(resolve, 1500))
 		return { open: 12, total: 128 }
+	}
+
+	/** As `api` or `rpc` would throw what the server refuses with an `ApiError`. */
+	const loadGone = async (): Promise<string> => {
+		await new Promise((resolve) => setTimeout(resolve, 300))
+		throw new ClientError('CLIENT_NOT_FOUND', 404)
 	}
 
 	const loadMessage = async () => {
@@ -271,6 +279,12 @@
 			>
 				Ver el resumen
 			</UIButton>
+			<UIButton
+				command="show-modal"
+				commandfor="gone"
+			>
+				Ver un cliente borrado
+			</UIButton>
 		</div>
 		<UIModal
 			id="summary"
@@ -284,6 +298,11 @@
 				<p>{summary.total} diagnósticos, {summary.open} sin contactar.</p>
 			</snippet>
 		</UIModal>
+		<UIModal
+			id="gone"
+			title="Cliente"
+			bind:load="loadGone"
+		/>
 	</UISection>
 
 	<UISection

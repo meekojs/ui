@@ -13,6 +13,7 @@
 	import { useUnloadGuard } from '../../composables/useUnloadGuard'
 	import { openLists, openPopovers } from '../../utils/openLists'
 	import { opensKeyboard } from '../../utils/opensKeyboard'
+	import { isRefusal } from '../../utils/refusal'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UICard from '../UICard.meeko'
 	import * as UIForm from '../UIForm.meeko'
@@ -346,7 +347,7 @@
 			})
 		} catch (error) {
 			if (controller.signal.aborted) return
-			reportError(error)
+			if (!isRefusal(error)) reportError(error)
 			if (state.value === 'retrying') {
 				state.value = 'failed'
 				return
