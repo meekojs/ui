@@ -46,7 +46,7 @@
 	}
 
 	/* The page behind does not scroll, and its scrollbar does not keep a strip beside it. */
-	:root:has([data-fullscreen]) {
+	:root[data-covered] {
 		overflow: hidden !important;
 		scrollbar-gutter: auto !important;
 	}
