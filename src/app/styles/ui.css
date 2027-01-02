@@ -27,6 +27,8 @@
 @import './components/button.css';
 @import './components/copyButton.css';
 @import './components/calendar.css';
+/* After the calendar: its days are those, taller. */
+@import './components/weekCalendar.css';
 @import './components/card.css';
 @import './components/chart.css';
 @import './components/choice.css';
@@ -65,6 +67,7 @@
 /* After the input: it is one with a list. */
 @import './components/select.css';
 @import './components/searchList.css';
+@import './components/autocomplete.css';
 @import './components/commandPalette.css';
 /* After the select: its list opens beside the same box. */
 @import './components/phoneInput.css';

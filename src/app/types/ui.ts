@@ -1,6 +1,6 @@
 import type { IconName } from '@meekojs/icon'
 import type { ReadonlySignal } from '@meekojs/meeko'
-import type { Form, FormField, StaticRouteId } from '@meekojs/meeko/framework'
+import type { Form, FormField, RouteId, StaticRouteId } from '@meekojs/meeko/framework'
 
 /** A button, for who only knows what it says and what it does. */
 export interface UIAction {
@@ -160,6 +160,8 @@ export interface UINavSubmenu<T extends UILinkItem = UINavItem> {
 	/** As that of UINavItem. A UISidebar with `collapsible` needs it. */
 	icon?: IconName
 	label: string
+	/** With `false`, closed it does not say the sum of the `count` of its pages. */
+	sumCounts?: boolean
 }
 
 /** How UIPopover lines up with its button. */
@@ -188,12 +190,22 @@ export interface UINotification {
 export interface UINavItem {
 	/** Something short at its end, in a UISidebar and in the drawer: `Nuevo`, or how many there are. */
 	badge?: string
+	/**
+	 * How many of what it has are waiting for an answer, such as orders to confirm. While it is more than 0 it is seen in
+	 * place of `badge`, and a closed submenu says the sum of those of its pages.
+	 */
+	count?: number
 	/** It is marked only in its own page, and not in those that are under it: for the start of a dashboard, which has all the others under it. */
 	exact?: boolean
 	href?: never
 	/** For a UISidebar and its drawer. Its name goes also in `icon.include` of `meeko.config.ts`, because it is not written in a template. */
 	icon?: IconName
 	label: string
+	/**
+	 * Other routes that also mark it, with the pages under them: `/orders/[id]`, which is reached from the clients. With
+	 * `exact`, only those routes.
+	 */
+	match?: RouteId | readonly RouteId[]
 	to: StaticRouteId
 }
 

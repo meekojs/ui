@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { StaticRouteId } from '@meekojs/meeko/framework'
 
-	import { computed, signal, useId } from '@meekojs/meeko'
+	import { computed, effect, onMounted, signal, useId } from '@meekojs/meeko'
 
 	import type { UILinkItem, UINavGroup, UIVariant } from '../types/ui'
 
@@ -18,7 +18,8 @@
 	import * as UIMenuItem from './UIMenuItem.meeko'
 	import * as UINavList from './UINavList.meeko'
 	// The bar above a site: its name, its links and a few actions. Where the links do not fit, a button opens them in a
-	// drawer. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from one page to another.
+	// drawer: navbar.css decides it. It stays in sight while the page scrolls; it goes in the layout, so its mark slides from
+	// one page to another.
 	const { messages } = useUIMessages()
 
 	const {
@@ -27,6 +28,8 @@
 		collapsible = false,
 		compact = false,
 		divide = true,
+		drawerFull = false,
+		drawerSide = 'left',
 		home = '/',
 		items = [],
 		label,
@@ -44,7 +47,11 @@
 		compact?: boolean
 		/** The lines of the drawer. */
 		divide?: boolean
-		/** Where its name goes. */
+		/** As `full` of UIDrawer: on a phone, the drawer takes the whole width. */
+		drawerFull?: boolean
+		/** The side the drawer comes from, such as `right` for a button of the menu that the app puts there. */
+		drawerSide?: 'left' | 'right'
+		/** Where its name goes. Its link, if there is one, is only marked in it: all the others are under it. */
 		home?: StaticRouteId
 		/** Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name. */
 		items?: readonly (UILinkItem | UINavGroup<UILinkItem>)[]
@@ -70,7 +77,7 @@
 		icon?: []
 	}>()
 
-	const { markOf } = useLinks()
+	const links = useLinks()
 
 	const id = useId()
 
@@ -78,16 +85,37 @@
 
 	const isGroup = (item: UILinkItem | UINavGroup<UILinkItem>): item is UINavGroup<UILinkItem> => 'items' in item
 
-	/** A link is also that of the pages under it. The home page has all of them under it, so it is only its own. */
-	const hasPages = (item: UILinkItem) => item.to !== home
+	/** The marked one of all of them, by the same rule in the bar and in the drawer. */
+	const current = computed(() =>
+		links.closest(
+			items.flatMap((item) => (isGroup(item) ? linksOf(item.items) : [item])),
+			home,
+		),
+	)
 
-	/** One of them is this page, or the section it is in. */
-	const isHere = (group: UINavGroup<UILinkItem>) => linksOf(group.items).some((item) => (hasPages(item) ? markOf(item) : markOf(item) === 'page'))
+	const isHere = (group: UINavGroup<UILinkItem>) => linksOf(group.items).some((item) => item === current.value)
+
+	const menu = useElementRef('menu')
+
+	// The links that do not fit are out of sight, and have to be out of reach too, of the keyboard and of a screen reader.
+	// The room of the button of the menu changes just when they go and when they come back.
+	onMounted(() =>
+		effect(() => {
+			const element = menu.value
+			if (!element) return
+			const observer = new ResizeObserver(() => {
+				const links = element.parentElement?.querySelector<HTMLElement>(':scope > nav')
+				if (links) links.inert = element.firstElementChild!.checkVisibility()
+			})
+			observer.observe(element)
+			return () => observer.disconnect()
+		}),
+	)
 
 	/** In the drawer, the links that are alone go together, before the groups. */
 	const groups = computed(() => {
-		const links = items.filter((item): item is UILinkItem => !isGroup(item))
-		return [...(links.length > 0 ? [{ items: links }] : []), ...items.filter(isGroup)]
+		const alone = items.filter((item): item is UILinkItem => !isGroup(item))
+		return [...(alone.length > 0 ? [{ items: alone }] : []), ...items.filter(isGroup)]
 	})
 </script>
 
@@ -95,116 +123,123 @@
 	<header
 		bind:class="['ui-navbar', ownClass]"
 		bind:data-border="border"
-		bind:data-compact="compact || snippets.default ? '' : undefined"
+		bind:data-fit="!compact && !snippets.default && items.length > 0 ? '' : undefined"
 		bind:data-sidebar="sidebar ? '' : undefined"
 		bind:data-variant="variant"
 		bind:data-width="width"
 	>
-		<UIButton
-			if="items.length > 0"
-			border="none"
-			class="ui-navbar-toggle"
-			command="show-modal"
-			variant="ghost"
-			bind:label="messages.navbar.open"
-			bind:commandfor="id"
-		>
-			<Icon name="lucide:menu" />
-		</UIButton>
-		<UISidebarToggle
-			if="sidebar && collapsible"
-			class="ui-navbar-collapse"
-			bind:home="home"
-		/>
-		<UIBrand
-			bind:home="home"
-			bind:title="title"
-		>
-			<snippet
-				if="snippets.icon"
-				name="icon"
+		<div class="ui-navbar-main">
+			<div
+				ref:menu
+				if="items.length > 0"
+				class="ui-navbar-menu"
 			>
-				<render snippet="snippets.icon" />
-			</snippet>
-		</UIBrand>
-		<div
-			if="snippets.default"
-			class="ui-navbar-links"
-		>
-			<render snippet="snippets.default" />
-		</div>
-		<nav
-			else-if="!compact && items.length > 0"
-			class="ui-navbar-links"
-			data-marker
-			bind:aria-label="label ?? title"
-		>
-			<ul
-				class="ui-navbar-items"
-				role="list"
-			>
-				<li
-					each:of="items"
-					each:as="item"
-					each:index="index"
-					each:key="index"
+				<UIButton
+					border="none"
+					class="ui-navbar-toggle"
+					command="show-modal"
+					variant="ghost"
+					bind:label="messages.navbar.open"
+					bind:commandfor="id"
 				>
-					<template if="isGroup(item)">
-						<UIButton
-							aria-haspopup="menu"
-							border="none"
-							class="ui-nav-item"
-							variant="ghost"
-							bind:aria-current="isHere(item) ? 'true' : undefined"
-							bind:popovertarget="`${id}-${index}`"
-						>
-							<span class="ui-nav-label">{item.title}</span>
-							<Icon
-								class="ui-button-end"
-								name="lucide:chevron-down"
-								size="14px"
-							/>
-						</UIButton>
-						<UIMenu
-							bind:id="`${id}-${index}`"
-							bind:label="item.title ?? title"
-						>
-							<template
-								each:of="item.items"
-								each:as="entry"
-								each:key="isSubmenu(entry) ? entry.label : keyOfLink(entry)"
-							>
-								<p
-									if="isSubmenu(entry)"
-									class="ui-menu-title"
-								>
-									{entry.label}
-								</p>
-								<UIMenuItem
-									each:of="linksOf([entry])"
-									each:as="link"
-									each:key="keyOfLink(link)"
-									bind:href="link.href"
-									bind:to="link.to"
-								>
-									{link.label}
-								</UIMenuItem>
-							</template>
-						</UIMenu>
-					</template>
-					<UINavLink
-						else
-						class="ui-button ui-nav-item"
-						data-border="none"
-						data-variant="ghost"
-						bind:current="hasPages(item)"
-						bind:link="item"
+					<Icon name="lucide:menu" />
+				</UIButton>
+			</div>
+			<UISidebarToggle
+				if="sidebar && collapsible"
+				class="ui-navbar-collapse"
+				bind:home="home"
+			/>
+			<UIBrand
+				bind:home="home"
+				bind:title="title"
+			>
+				<snippet
+					if="snippets.icon"
+					name="icon"
+				>
+					<render snippet="snippets.icon" />
+				</snippet>
+			</UIBrand>
+			<div
+				if="snippets.default"
+				class="ui-navbar-links"
+			>
+				<render snippet="snippets.default" />
+			</div>
+			<nav
+				else-if="!compact && items.length > 0"
+				class="ui-navbar-links"
+				data-marker
+				bind:aria-label="label ?? title"
+			>
+				<ul
+					class="ui-navbar-items"
+					role="list"
+				>
+					<li
+						each:of="items"
+						each:as="item"
+						each:index="index"
+						each:key="index"
 					>
-						<span class="ui-nav-label">{item.label}</span>
-					</UINavLink>
-				</li>
-			</ul>
-		</nav>
+						<template if="isGroup(item)">
+							<UIButton
+								aria-haspopup="menu"
+								border="none"
+								class="ui-nav-item"
+								variant="ghost"
+								bind:aria-current="isHere(item) ? 'true' : undefined"
+								bind:popovertarget="`${id}-${index}`"
+							>
+								<span class="ui-nav-label">{item.title}</span>
+								<Icon
+									class="ui-button-end"
+									name="lucide:chevron-down"
+									size="14px"
+								/>
+							</UIButton>
+							<UIMenu
+								bind:id="`${id}-${index}`"
+								bind:label="item.title ?? title"
+							>
+								<template
+									each:of="item.items"
+									each:as="entry"
+									each:key="isSubmenu(entry) ? entry.label : keyOfLink(entry)"
+								>
+									<p
+										if="isSubmenu(entry)"
+										class="ui-menu-title"
+									>
+										{entry.label}
+									</p>
+									<UIMenuItem
+										each:of="linksOf([entry])"
+										each:as="link"
+										each:key="keyOfLink(link)"
+										bind:href="link.href"
+										bind:to="link.to"
+									>
+										{link.label}
+									</UIMenuItem>
+								</template>
+							</UIMenu>
+						</template>
+						<UINavLink
+							else
+							class="ui-button ui-nav-item"
+							data-border="none"
+							data-variant="ghost"
+							bind:current="item === current.value"
+							bind:link="item"
+						>
+							<span class="ui-nav-label">{item.label}</span>
+						</UINavLink>
+					</li>
+				</ul>
+			</nav>
+		</div>
 		<div
 			if="snippets.actions"
 			class="ui-navbar-actions"
@@ -217,16 +252,18 @@
 		if="items.length > 0"
 		class="ui-nav-drawer"
 		size="sm"
-		side="left"
 		model="open"
 		bind:id="id"
 		bind:divide="divide"
+		bind:full="drawerFull"
+		bind:side="drawerSide"
 		bind:title="title"
 		bind:variant="variant"
 	>
 		<snippet name="default">
 			<UINavList
 				bind:groups="groups.value"
+				bind:home="home"
 				bind:label="title"
 				on:navigate="() => (open.value = false)"
 			/>

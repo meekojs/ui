@@ -1,8 +1,9 @@
 import type { UIMessages } from '../types/messages'
 export const english: UIMessages = {
 	app: { skip: 'Skip to content' },
+	autocomplete: { failed: 'The suggestions could not be loaded.', found: { one: '{count} suggestion.', other: '{count} suggestions.' }, none: 'No suggestions.' },
 	breadcrumb: { label: 'Breadcrumb', levels: 'Levels in between', showLevels: 'Show the levels in between' },
-	calendar: { next: 'Next month', nextYear: 'Next year', previous: 'Previous month', previousYear: 'Previous year' },
+	calendar: { items: { one: '{count} item', other: '{count} items' }, next: 'Next month', nextWeek: 'Next week', nextYear: 'Next year', previous: 'Previous month', previousWeek: 'Previous week', previousYear: 'Previous year' },
 	characterCount: {
 		left: { one: '{count} character left.', other: '{count} characters left.' },
 		over: { one: '{count} character too many.', other: '{count} characters too many.' },
@@ -63,6 +64,7 @@ export const english: UIMessages = {
 	localeSwitcher: { label: 'Language' },
 	message: { edited: 'Edited', failed: 'The message could not be sent.', goTo: 'Go to the message:', own: 'You', reaction: 'Reaction of {names}:', status: { delivered: 'Delivered', failed: 'Not sent', read: 'Read', sending: 'Sending', sent: 'Sent' }, today: 'Today', writing: 'Writing…', yesterday: 'Yesterday' },
 	messageList: { empty: 'No messages yet.', end: 'Go to the end', label: 'Conversation', new: { one: '{count} new', other: '{count} new' }, older: 'Load earlier ones' },
+	nav: { waiting: { one: '{count} pending', other: '{count} pending' } },
 	navbar: { open: 'Open the menu' },
 	notifications: { empty: 'You have no notifications.', mark: 'Unread', readAll: 'Mark all as read', title: 'Notifications', unread: { one: '{title}, {count} unread', other: '{title}, {count} unread' } },
 	numberInput: { add: 'Add', max: 'The most is {value}.', min: 'The least is {value}.', subtract: 'Subtract', unreadable: 'This is not a number. Write it again.' },

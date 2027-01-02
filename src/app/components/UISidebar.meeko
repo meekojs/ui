@@ -26,7 +26,7 @@
 		divide?: boolean
 		/** The links, in groups with an optional title. One with `children` opens and closes them. */
 		groups: readonly UINavGroup<UILinkItem>[]
-		/** Where its name goes. */
+		/** Where its name goes. Its link in the list is only marked in it: all the others are under it. */
 		home?: StaticRouteId
 		/** The name of the site: it goes to its home page. */
 		title: string
@@ -85,6 +85,7 @@
 		<snippet name="default">
 			<UINavList
 				bind:groups="props.groups"
+				bind:home="props.home"
 				bind:iconsOnly="isNarrow.value"
 				bind:label="props.title"
 			/>

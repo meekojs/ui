@@ -190,6 +190,24 @@
 	</UISection>
 
 	<UISection
+		id="sin-aire-a-los-lados"
+		description="Con --accordion-padding-inline a 0, la cabecera y el contenido van de un borde al otro de donde están, y la línea del foco se ve entera."
+		title="Sin aire a los lados"
+	>
+		<UIAccordionItem
+			class="lab-flush"
+			title="Detalles del envío"
+		>
+			<p>Sale del almacén de Zaragoza y llega en dos días.</p>
+			<UIInput
+				label="Indicaciones para el repartidor"
+				hideLabel
+				placeholder="Indicaciones para el repartidor"
+			/>
+		</UIAccordionItem>
+	</UISection>
+
+	<UISection
 		id="sin-borde-ni-fondo"
 		description="Con las propiedades de la tarjeta, para lo que ya está sobre una superficie."
 		title="Sin borde ni fondo"
@@ -315,6 +333,10 @@
 </template>
 
 <style scoped>
+	:global(.lab-flush) {
+		--accordion-padding-inline: 0;
+	}
+
 	/* Opening one does not make its neighbors taller. */
 	.lab-grid {
 		align-items: start;

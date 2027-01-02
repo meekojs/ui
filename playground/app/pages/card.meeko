@@ -224,6 +224,23 @@
 	</UISection>
 
 	<UISection
+		id="de-borde-a-borde"
+		description="Dentro de una card, --card-inset es el relleno que hay alrededor: con un margen de ese tamaño, una franja llega a los dos bordes."
+		title="De borde a borde"
+	>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				title="Pedido 1042"
+				bind:headingLevel="3"
+			>
+				<p class="lab-band">Sale hoy del almacén</p>
+				<p>Dos artículos. La franja se sale lo mismo que el texto está metido.</p>
+			</UICard>
+		</div>
+	</UISection>
+
+	<UISection
 		id="borde-y-separador"
 		title="Borde y separador"
 	>
@@ -335,6 +352,12 @@
 </template>
 
 <style scoped>
+	.lab-band {
+		margin-inline: calc(-1 * var(--card-inset, 0px));
+		background-color: var(--color-fill);
+		padding: var(--space-inline) var(--card-inset, 0px);
+	}
+
 	:global(.lab-inner) {
 		--card-padding: 0.875rem;
 	}

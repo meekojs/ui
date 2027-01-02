@@ -8,14 +8,15 @@
 	import type { RemoteSearchStatus } from '../../utils/remoteSearch'
 
 	import { useKeydown } from '../../composables/useKeydown'
+	import { useMarkedOption } from '../../composables/useMarkedOption'
 	import { useUIMessages } from '../../composables/useUIMessages'
-	import { splitChosen, textOfValue } from '../../utils/choices'
+	import { groupOptions } from '../../utils/choices'
 	import { bestMatch, matchesText } from '../../utils/matchesText'
 	import * as UIButton from '../UIButton.meeko'
 	import * as UIInput from '../UIInput.meeko'
 	import * as UISkeleton from '../UISkeleton.meeko'
 	import * as Icon from './Icon.meeko'
-	import * as UISelectOption from './UISelectOption.meeko'
+	import * as UIOptionGroups from './UIOptionGroups.meeko'
 	// A search over a list of options, in UICombobox and in UICommandPalette. The focus stays in the search, and the arrows
 	// move the mark of the active option.
 	const { messages, plural } = useUIMessages()
@@ -58,27 +59,20 @@
 
 	const found = computed(() => (remote ? options : options.filter((option) => matchesText([option.label, option.keywords, option.description].join(' '), search.value))))
 
-	const groups = computed(() => {
-		// While it searches, what looks most like the text goes first.
-		const { chosen, others } = splitChosen(found.value, search.value ? [] : pinned)
-		const titles = [...new Set(others.map((option) => option.group))]
-		const titled = titles.map((title) => ({ isPinned: false, items: others.filter((option) => option.group === title), title }))
-		return chosen.length > 0 ? [{ isPinned: true, items: chosen, title: undefined }, ...titled] : titled
-	})
+	// While it searches, what looks most like the text goes first.
+	const groups = computed(() => groupOptions(found.value, search.value ? [] : pinned))
 
 	/** In the order they are seen. */
 	const enabled = computed(() => groups.value.flatMap(({ items }) => items.filter((option) => !option.disabled)))
 
-	/** The option that the arrows or the pointer went to. */
-	const pointed = signal<T | undefined>(undefined)
-
 	/** What it shows is of the text from before: Enter does not choose from it. */
 	const isStale = computed(() => remote?.status === 'loading')
 
+	const idOf = (option: UIOption<T>) => `${id}-${options.indexOf(option)}`
+
 	// Always one, so Enter chooses the best that it finds. The server already gives the best first.
-	const active = computed(() => {
-		const marked = enabled.value.find((option) => option.value === pointed.value)
-		if (marked || isStale.value) return marked
+	const { active, activeElement, activeId, move, point, pointed, showActive } = useMarkedOption(enabled, idOf, () => {
+		if (isStale.value) return undefined
 		const preferred = !search.value ? enabled.value.find((option) => values.includes(option.value)) : remote ? undefined : bestMatch(enabled.value, search.value)
 		return preferred ?? enabled.value[0]
 	})
@@ -103,22 +97,6 @@
 	/** The width of each line of the skeleton, as names of different lengths. */
 	const SKELETON = ['60%', '45%', '70%', '50%']
 
-	const idOf = (option: UIOption<T>) => `${id}-${options.indexOf(option)}`
-
-	const activeId = computed(() => active.value && idOf(active.value))
-
-	const activeElement = () => (activeId.value === undefined ? null : document.getElementById(activeId.value))
-
-	const showActive = () => activeElement()?.scrollIntoView({ block: 'nearest' })
-
-	const move = (step: -1 | 1) => {
-		const index = enabled.value.findIndex((option) => option === active.value)
-		// Without a marked one, as while the server searches, it starts from the end that the arrow comes from.
-		const next = index < 0 ? Math.min(step, 0) : (index + step) % enabled.value.length
-		pointed.value = enabled.value.at(next)?.value
-		showActive()
-	}
-
 	const box = useElementRef('box')
 
 	const retry = () => {
@@ -138,13 +116,6 @@
 		{ handler: (event) => (event.currentTarget as Element).querySelector<HTMLElement>('.ui-search-list-retry')?.focus(), keys: (event) => event.key === 'Tab' && !event.shiftKey && hasFailed.value && !isRetry(event) },
 		{ handler: () => box.value?.focus(), keys: (event) => event.key === 'Tab' && event.shiftKey && isRetry(event) },
 	])
-
-	const point = (event: PointerEvent) => {
-		if (event.pointerType !== 'mouse') return
-		const element = (event.target as Element).closest('[role="option"]')
-		const option = element && enabled.value.find((candidate) => idOf(candidate) === element.id)
-		if (option) pointed.value = option.value
-	}
 
 	const choose = (option: UIOption<T>) => {
 		// With several it stays open, and the mark where it is.
@@ -222,45 +193,26 @@
 			on:mousedown="(event) => event.preventDefault()"
 			on:pointermove="point"
 		>
-			<div
-				each:of="openings > 0 ? groups.value : []"
-				each:as="group"
-				each:key="group.isPinned ? 'pinned' : `:${group.title ?? ''}`"
-				class="ui-menu"
-				bind:data-pinned="group.isPinned ? '' : undefined"
-				bind:aria-labelledby="group.title && `${id}-${group.title}`"
-				bind:role="group.title ? 'group' : undefined"
+			<UIOptionGroups
+				bind:active="active.value"
+				bind:groups="openings > 0 ? groups.value : []"
+				bind:id="id"
+				bind:idOf="idOf"
+				bind:multiple="multiple"
+				bind:values="values"
+				on:choose="choose"
 			>
-				<p
-					if="group.title"
-					class="ui-menu-title"
-					bind:id="`${id}-${group.title}`"
+				<snippet
+					if="snippets.option"
+					name="option"
+					params="option"
 				>
-					{group.title}
-				</p>
-				<UISelectOption
-					each:of="group.items"
-					each:as="option"
-					each:key="textOfValue(option.value)"
-					tabindex="-1"
-					bind:id="idOf(option)"
-					bind:active="option === active.value"
-					bind:multiple="multiple"
-					bind:option="option"
-					bind:selected="values.includes(option.value)"
-					on:choose="() => choose(option)"
-				>
-					<snippet
-						if="snippets.option"
-						name="option"
-					>
-						<render
-							snippet="snippets.option"
-							args="option"
-						/>
-					</snippet>
-				</UISelectOption>
-			</div>
+					<render
+						snippet="snippets.option"
+						args="option"
+					/>
+				</snippet>
+			</UIOptionGroups>
 		</div>
 		<div
 			class="ui-search-list-note"

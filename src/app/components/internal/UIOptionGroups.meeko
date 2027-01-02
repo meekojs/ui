@@ -1,0 +1,77 @@
+<script
+	lang="ts"
+	generic="T extends UIOptionValue"
+>
+	import type { UIOption, UIOptionValue } from '../../types/ui'
+	import type { OptionGroup } from '../../utils/choices'
+
+	import { textOfValue } from '../../utils/choices'
+	import * as UISelectOption from './UISelectOption.meeko'
+	// The options of a list whose search keeps the focus, each one under the title of its group: UISearchList and
+	// UIAutocomplete put them in their listbox.
+	const {
+		active,
+		groups,
+		id,
+		idOf,
+		multiple = false,
+		values = [],
+	} = defineProps<{
+		/** The marked one. */
+		active: undefined | UIOption<T>
+		groups: readonly OptionGroup<UIOption<T>>[]
+		/** That of the list: the titles take theirs from it. */
+		id: string
+		/** That of the element of each option. */
+		idOf: (option: UIOption<T>) => string
+		multiple?: boolean
+		/** The chosen ones. */
+		values?: readonly T[]
+	}>()
+
+	const emit = defineEmits<{ choose: [option: UIOption<T>] }>()
+
+	const snippets = defineSnippets<{ option?: [option: UIOption<T>] }>()
+</script>
+
+<template>
+	<div
+		each:of="groups"
+		each:as="group"
+		each:key="group.isPinned ? 'pinned' : `:${group.title ?? ''}`"
+		class="ui-menu"
+		bind:data-pinned="group.isPinned ? '' : undefined"
+		bind:aria-labelledby="group.title && `${id}-${group.title}`"
+		bind:role="group.title ? 'group' : undefined"
+	>
+		<p
+			if="group.title"
+			class="ui-menu-title"
+			bind:id="`${id}-${group.title}`"
+		>
+			{group.title}
+		</p>
+		<UISelectOption
+			each:of="group.items"
+			each:as="option"
+			each:key="textOfValue(option.value)"
+			tabindex="-1"
+			bind:id="idOf(option)"
+			bind:active="option === active"
+			bind:multiple="multiple"
+			bind:option="option"
+			bind:selected="values.includes(option.value)"
+			on:choose="() => emit('choose', option)"
+		>
+			<snippet
+				if="snippets.option"
+				name="option"
+			>
+				<render
+					snippet="snippets.option"
+					args="option"
+				/>
+			</snippet>
+		</UISelectOption>
+	</div>
+</template>

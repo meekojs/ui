@@ -34,9 +34,16 @@
 	>
 		<div class="lab-row">
 			<UIButton popovertarget="help">¿Qué es un diagnóstico?</UIButton>
+			<UIButton popovertarget="manual">Con manual</UIButton>
 			<UIButton popovertarget="publish">Publicar</UIButton>
 			<UIButton popovertarget="list">Ver 24 diagnósticos</UIButton>
 		</div>
+		<UIPopover
+			id="manual"
+			manual
+		>
+			<snippet name="default">Ni Escape ni pulsar fuera lo cierran: solo su botón o el código.</snippet>
+		</UIPopover>
 		<UIPopover id="help">
 			<snippet name="default">Un aviso de algo que conviene revisar en tu proyecto.</snippet>
 		</UIPopover>
@@ -80,6 +87,39 @@
 				</p>
 			</snippet>
 			<snippet name="footer">24 en total</snippet>
+		</UIPopover>
+	</UISection>
+
+	<UISection
+		id="con-una-lista"
+		description="Una lista sin fondo ni línea llega de un borde al otro, y su texto sigue en línea con el título."
+		title="Con una lista"
+	>
+		<div class="lab-row"><UIButton popovertarget="places">Lugares</UIButton></div>
+		<UIPopover
+			id="places"
+			class="lab-close"
+			title="Lugares"
+		>
+			<snippet name="default">
+				<UIItemList
+					variant="ghost"
+					border="none"
+					label="Lugares"
+					rowKey="id"
+					bind:rows="[{ id: 'Almacén' }, { id: 'Mostrador' }]"
+				>
+					<snippet
+						name="row"
+						params="row"
+					>
+						<UIItem
+							pressable
+							bind:title="row.id"
+						/>
+					</snippet>
+				</UIItemList>
+			</snippet>
 		</UIPopover>
 	</UISection>
 
@@ -157,6 +197,10 @@
 </template>
 
 <style scoped>
+	:global(.lab-close) {
+		--card-padding: 0.75rem;
+	}
+
 	:global(.lab-small) {
 		width: 10rem;
 	}

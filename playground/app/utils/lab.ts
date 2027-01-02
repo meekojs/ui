@@ -45,11 +45,13 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Filas y columnas que se ordenan, también a mano, se eligen, van por páginas, cargan y avisan cuando no hay nada.', label: 'UITable', to: '/table' },
 			{ description: 'Las partes de una página, y por cuál vas.', label: 'UITableOfContents', to: '/table-of-contents' },
 			{ description: 'Cambia entre claro y oscuro.', label: 'UITheme', to: '/theme' },
+			{ description: 'Una semana, para elegir uno de sus días y ver lo que tiene: una agenda.', label: 'UIWeekCalendar', to: '/week-calendar' },
 		],
 		title: 'Base',
 	},
 	{
 		items: [
+			{ description: 'Un texto libre con sugerencias, propias o del servidor.', label: 'UIAutocomplete', to: '/autocomplete' },
 			{ description: 'El campo que le toca a cada dato de un formulario, sin elegirlo.', label: 'UIAutoField', to: '/auto-field' },
 			{ description: 'Un mes, para elegir un día o un rango.', label: 'UICalendar', to: '/calendar' },
 			{ description: 'Una casilla, o un interruptor para lo que se aplica al momento.', label: 'UICheckbox', to: '/checkbox' },

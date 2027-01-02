@@ -71,6 +71,17 @@ test('the color of a part of the page is light in light and dark in dark, and on
 	for (const surface of brands) assert.ok(contrast(background(surface, 'light'), background(surface, 'dark')) > 7, surface)
 })
 
+test('with a color for what floats, every text can be read on it and on what is inside of it', () => {
+	const sheet = readFileSync(new URL('../src/app/styles/utilities/variant.css', import.meta.url), 'utf8')
+	const [, inside = ''] = /--_sunken: ([^;]+);/.exec(sheet) ?? []
+
+	// The one that DESIGN.md says to write, and some grays and tints that an app could give.
+	for (const overlay of ['light-dark(#ffffff, #191a1d)', 'light-dark(#fbfaf8, #1a1b1f)', 'light-dark(#fafbff, #101b2e)']) {
+		const given = { '--color-overlay': overlay, '--color-bg-level-1': 'var(--color-overlay)', '--color-bg-level-0': inside }
+		assertReadable(texts, given, overlay)
+	}
+})
+
 test('white can be read on the button that cannot be undone', () => {
 	for (const scheme of schemes) assertContrast(contrast(resolveColor('#ffffff', scheme), resolveColor('var(--color-danger-fill)', scheme)), TEXT, `danger in ${scheme}`)
 })
