@@ -1,5 +1,5 @@
 {
-	"version": "5.7.0",
+	"version": "5.8.0",
 	"utilities": {"ui-visually-hidden":"A text only for a screen reader."},
 	"components": {
 		"UIAccordion": {
@@ -131,7 +131,7 @@
 				{"name":"search","type":"UIOptionSearch<T> | never","description":"It waits for the last letter and cancels the request that is of no use. One that fails can be retried.","since":"5.0.0"},
 				{"name":"shortcuts","type":"readonly UIDateShortcut[]","description":"What is chosen by its name, beside the calendar, such as those of `useDateShortcuts`. Of a range that is partly out of `min` and `max`, it takes what is left.","since":"5.0.0"},
 				{"name":"step","type":"AttributeValueOf<\"input\", \"step\"> | number","description":"How much each press adds. What is written does not have to follow it.","since":"5.0.0"},
-				{"name":"stepFrom","type":"number","description":"Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero.","since":"unreleased"},
+				{"name":"stepFrom","type":"number","description":"Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero.","since":"5.8.0"},
 				{"name":"steps","type":"boolean","description":"`false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it.","since":"5.7.0"},
 				{"name":"type","type":"UIInputProps['type']","description":"As in its HTML element.","since":"5.0.0"},
 				{"name":"unit","type":"string","description":"What it counts, such as `€` or `kg`.","since":"5.0.0"},
@@ -144,7 +144,7 @@
 		"UIAutocomplete": {
 			"group": "form",
 			"summary": "A free text with suggestions, its own or from the server",
-			"since": "unreleased",
+			"since": "5.8.0",
 			"notes": "A UIInput for a free text, with suggestions. The value is what is written; choosing one writes its label and says which one it was. The focus stays in the field, and the arrows mark a suggestion. Without any, the list closes: the text is just as good. Without JavaScript, it is a plain field.",
 			"attributes": true,
 			"props": [
@@ -700,7 +700,7 @@
 				{"name":"divide","type":"boolean","description":"With lines between its title, its content and its actions.","since":"5.0.0"},
 				{"name":"flush","type":"boolean","description":"For what goes from side to side and has its own space, such as a list or a UISplitView. With `scroll`, a UIMessageList inside is the only one that scrolls.","since":"5.2.0"},
 				{"name":"form","type":"UIDialogForm<T>","description":"Of `useForm`. The card is then a form: it closes when it is saved, and is empty the next time.","since":"5.0.0"},
-				{"name":"full","type":"boolean","description":"On a phone it takes the whole width, without page at its side: it is then closed with its button.","default":"false","since":"unreleased"},
+				{"name":"full","type":"boolean","description":"On a phone it takes the whole width, without page at its side: it is then closed with its button.","default":"false","since":"5.8.0"},
 				{"name":"id","type":"string","description":"To open and close it from a button: `command=\"show-modal\"` and `commandfor`. Without it, it is not in the page until it opens the first time."},
 				{"name":"load","type":"(signal: AbortSignal) => PromiseLike<T>","description":"What it needs before it opens. The page is blocked meanwhile, and the content comes in with everything in it. It fills in the `form`, and the content gets it too. The signal says that it was closed before the end.","since":"5.0.0"},
 				{"name":"side","type":"'left' | 'right'","description":"The edge of the screen it is on, and it comes from.","default":"'right'"},
@@ -846,7 +846,7 @@
 		"UIFlowCanvas": {
 			"group": "content",
 			"summary": "Cards on a canvas that is dragged and zoomed, with lines between them",
-			"since": "unreleased",
+			"since": "5.8.0",
 			"notes": "Cards on a canvas that is dragged and zoomed, with lines between them: a process, a map, a floor plan. It only keeps how it is seen: where each card is and what a line means belong to whoever uses it, which hears `move` and `connect`. Until somebody moves it, all of it is in sight, and the sheet is who frames it: the server paints it right without knowing the size, and so does a tab that opens later. It has no surface: it goes in a card, with `flush`, or in the page.",
 			"classes": {"root":"ui-flow","card":"ui-flow-card"},
 			"props": [
@@ -1335,7 +1335,7 @@
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"groups","type":"readonly UINavGroup<UILinkItem>[]","description":"The links, in groups with an optional title. One with `children` opens and closes them.","required":true},
-				{"name":"home","type":"StaticRouteId","description":"The home page of the site, which has all the others under it: its link is only marked in it.","since":"unreleased"},
+				{"name":"home","type":"StaticRouteId","description":"The home page of the site, which has all the others under it: its link is only marked in it.","since":"5.8.0"},
 				{"name":"iconsOnly","type":"boolean","description":"Only the icons are seen, so UITooltip says the name of each one.","default":"false"},
 				{"name":"label","type":"string","description":"Its name, for who sees it and for a screen reader.","required":true}
 			],
@@ -1375,8 +1375,8 @@
 				{"name":"collapsible","type":"boolean","description":"The UISidebar beside it is `collapsible`, with the same `home`: its button is here. Where there is no sidebar, that of the menu takes its place.","default":"false"},
 				{"name":"compact","type":"boolean","description":"The links are always in the drawer, however wide it is.","default":"false"},
 				{"name":"divide","type":"boolean","description":"The lines of the drawer.","default":"true"},
-				{"name":"drawerFull","type":"boolean","description":"As `full` of UIDrawer: on a phone, the drawer takes the whole width.","default":"false","since":"unreleased"},
-				{"name":"drawerSide","type":"'left' | 'right'","description":"The side the drawer comes from, such as `right` for a button of the menu that the app puts there.","default":"'left'","since":"unreleased"},
+				{"name":"drawerFull","type":"boolean","description":"As `full` of UIDrawer: on a phone, the drawer takes the whole width.","default":"false","since":"5.8.0"},
+				{"name":"drawerSide","type":"'left' | 'right'","description":"The side the drawer comes from, such as `right` for a button of the menu that the app puts there.","default":"'left'","since":"5.8.0"},
 				{"name":"home","type":"StaticRouteId","description":"Where its name goes. Its link, if there is one, is only marked in it: all the others are under it.","default":"'/'"},
 				{"name":"items","type":"readonly (UILinkItem | UINavGroup<UILinkItem>)[]","description":"Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name.","default":"[]"},
 				{"name":"label","type":"string","description":"The name of its links for a screen reader, when there are others in the page. By default, that of the site."},
@@ -1397,7 +1397,7 @@
 		"UINotifications": {
 			"group": "overlay",
 			"summary": "A bell with how many are unread, and the notices of the app",
-			"since": "unreleased",
+			"since": "5.8.0",
 			"notes": "A bell with how many are unread, and the panel with the notices. The app gets and keeps them: this shows them and says what was pressed. The bell is a UIButton, so it goes in the `actions` of a UINavbar.",
 			"classes": {"root":"ui-notifications","items":"ui-notifications-list","panel":"ui-notifications-card"},
 			"props": [
@@ -1452,7 +1452,7 @@
 				{"name":"min","type":"number","description":"With a negative one, a phone opens the whole keyboard: the numeric one does not have the sign."},
 				{"name":"name","type":"string","description":"The name its value is sent with.","since":"5.0.0"},
 				{"name":"step","type":"number","description":"How much each press adds. What is written does not have to follow it.","default":"1"},
-				{"name":"stepFrom","type":"number","description":"Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero.","since":"unreleased"},
+				{"name":"stepFrom","type":"number","description":"Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero.","since":"5.8.0"},
 				{"name":"steps","type":"boolean","description":"`false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it.","default":"true","since":"5.7.0"},
 				{"name":"unit","type":"string","description":"What it counts, such as `€` or `kg`.","since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color."}
@@ -1574,7 +1574,7 @@
 				{"name":"headingLevel","type":"UIHeadingLevel","description":"The level of its title among those of the page.","since":"5.0.0"},
 				{"name":"id","type":"string","description":"The button that opens it says it in `popovertarget`, and is the one it stays next to.","required":true,"since":"5.0.0"},
 				{"name":"locked","type":"boolean","description":"Its content is seen but cannot be used, whatever it is: UIForm sets it while it saves.","since":"5.0.0"},
-				{"name":"manual","type":"boolean","description":"Pressing outside, Escape and other popovers leave it open: only its button or the code close it. For the list of a field that is being written.","default":"false","since":"unreleased"},
+				{"name":"manual","type":"boolean","description":"Pressing outside, Escape and other popovers leave it open: only its button or the code close it. For the list of a field that is being written.","default":"false","since":"5.8.0"},
 				{"name":"side","type":"UIPopoverSide","description":"The side of the button it is on, if it fits.","default":"'bottom'","since":"5.0.0"},
 				{"name":"title","type":"string","description":"Its title.","since":"5.0.0"},
 				{"name":"variant","type":"UIVariant","description":"Its surface: the usual one, that of the page, none, or the opposite color.","since":"5.0.0"}
@@ -1583,7 +1583,7 @@
 				{"name":"model","type":"boolean"}
 			],
 			"snippets": [
-				{"name":"actions","description":"Beside its title, such as a button for all that it has.","params":[],"since":"unreleased"},
+				{"name":"actions","description":"Beside its title, such as a button for all that it has.","params":[],"since":"5.8.0"},
 				{"name":"default","description":"Its content.","params":[]},
 				{"name":"footer","description":"What closes it: its buttons or a note.","params":[],"since":"5.0.0"}
 			],
@@ -1746,7 +1746,7 @@
 				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true},
 				{"name":"orientation","type":"'auto' | 'horizontal' | 'vertical'","description":"`vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option. `auto`, in a row where they fit and one over another where they do not, such as on a phone. How much the row takes is worked out from the labels.","default":"'horizontal'","since":"5.6.0"},
 				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
-				{"name":"wrap","type":"boolean","description":"Those that do not fit in a row go to the next one, all of them in sight, in place of scrolling: such as the sizes of a garment. With `orientation=\"horizontal\"`.","default":"false","since":"unreleased"}
+				{"name":"wrap","type":"boolean","description":"Those that do not fit in a row go to the next one, all of them in sight, in place of scrolling: such as the sizes of a garment. With `orientation=\"horizontal\"`.","default":"false","since":"5.8.0"}
 			],
 			"models": [
 				{"name":"model","type":"T"}
@@ -1919,7 +1919,7 @@
 			"models": [
 				{"name":"model:size","type":"number","since":"5.0.0"},
 				{"name":"model:pane","type":"UIPane","since":"5.0.0"},
-				{"name":"model:stacked","type":"boolean","since":"unreleased"}
+				{"name":"model:stacked","type":"boolean","since":"5.8.0"}
 			],
 			"snippets": [
 				{"name":"end","description":"The second pane.","params":[],"since":"5.0.0"},
@@ -2187,7 +2187,7 @@
 		"UIWeekCalendar": {
 			"group": "content",
 			"summary": "A week, to choose one of its days and see what it has: an agenda",
-			"since": "unreleased",
+			"since": "5.8.0",
 			"notes": "A week, to choose one of its days and see what it has: an agenda. The week that is seen is that of the chosen day, so going to another week chooses the same day of it. Its days are a group of radios: the arrows choose.",
 			"classes": {"root":"ui-week-calendar","day":"ui-week-panel"},
 			"props": [
