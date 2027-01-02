@@ -39,12 +39,31 @@
 				min-height: 0;
 				overflow: auto;
 			}
+
+			/*
+			 * Right under the header, what comes first would lose the line of its focus: what scrolls cuts it. The room for it
+			 * is taken from the header, so nothing moves. It is a box and not a padding: what sticks to the top would stay
+			 * under a padding, with the rest seen over it.
+			 */
+			&:not([data-divide], .ui-card-rows) > * + .ui-card-body {
+				--_ring-room: 4px;
+
+				margin-block-start: calc(-1 * var(--_ring-room));
+
+				&::before {
+					margin-block-end: calc(var(--_ring-room) - var(--space-stack));
+					content: '';
+				}
+			}
 		}
 	}
 
 	.ui-card-header,
 	.ui-card-body,
 	.ui-card-footer {
+		/* For what is in them to go from side to side, with a margin of the same size: to read, and not to set. */
+		--card-inset: var(--_padding);
+
 		padding: var(--_padding);
 	}
 
@@ -118,15 +137,17 @@
 	 * or the background of a row would be over the border.
 	 */
 	.ui-card-rows {
-		/* Without a surface it is wider than what is around, so the texts of its rows line up with it. Its border is there, transparent. */
+		/* Without a surface it is wider than what is around, so the texts of its rows line up with it. Never wider than the card. */
 		&:where([data-variant='ghost'][data-border='none']) {
-			--card-padding: 0.75rem;
+			--card-padding: min(0.75rem, var(--card-inset, 100vw));
 
-			margin-inline: calc(-1 * var(--card-padding) - var(--_border-width));
+			margin-inline: calc(-1 * var(--card-padding));
 		}
 
 		> .ui-card-body {
 			--_corner: calc(var(--_radius) - var(--_border-width, 0px));
+			/* It has no padding: there is nothing to go out to. */
+			--card-inset: initial;
 
 			gap: 0;
 			padding: 0;
@@ -161,5 +182,15 @@
 			line-height: 1.2;
 			white-space: normal;
 		}
+	}
+}
+
+/*
+ * The border of rows without a surface is not seen: at their sides it would only take room, and go out of a card with
+ * little of it. Over the utility that gives it. A table keeps it, as it is not wider than what is around.
+ */
+@layer ui.utilities {
+	.ui-card-rows:where([data-variant='ghost'][data-border='none']:not(.ui-table-card)) {
+		border-inline-width: 0;
 	}
 }

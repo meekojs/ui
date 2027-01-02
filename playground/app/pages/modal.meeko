@@ -324,6 +324,39 @@
 	</UISection>
 
 	<UISection
+		id="con-un-buscador-arriba"
+		description="Lo primero del cuerpo queda junto a la cabecera, y la línea de su foco se ve entera."
+		title="Con un buscador arriba"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="find-client"
+			>
+				Buscar un cliente
+			</UIButton>
+		</div>
+		<UIModal
+			id="find-client"
+			title="Cliente"
+		>
+			<snippet name="default">
+				<UISearchInput
+					label="Buscar"
+					hideLabel
+				/>
+				<p
+					each:of="rows"
+					each:as="row"
+					each:key="row"
+				>
+					Cliente {row}
+				</p>
+			</snippet>
+		</UIModal>
+	</UISection>
+
+	<UISection
 		id="con-un-chat"
 		description="El campo para escribir va en el pie, siempre a la vista. Si arriba no hay nada que rellenar, el foco entra en él."
 		title="Con un chat"

@@ -50,6 +50,19 @@
 		}
 	}
 
+	/* A calendar or a list that the field opens goes beside its whole box: an input is not a button, which would anchor it. */
+	.ui-input-box:has(> .ui-popover :is(.ui-autocomplete-card, .ui-picker-card)) {
+		anchor-scope: --box;
+
+		> .ui-input {
+			anchor-name: --box;
+		}
+
+		> .ui-popover {
+			position-anchor: --box;
+		}
+	}
+
 	.ui-input-icon,
 	.ui-input-action {
 		display: grid;

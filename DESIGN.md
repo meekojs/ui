@@ -39,8 +39,9 @@ La elegida de varias lleva un fondo, que se desliza de una a otra (`data-marker`
 | `--color-selected`, `--color-on-selected`                              | El fondo y el texto de la elegida de varias. Opcionales              |
 | `--color-nav-icon`                                                     | Los iconos de un menú. Opcional                                      |
 | `--color-focus`                                                        | La línea del foco. Opcional                                          |
+| `--color-overlay`                                                      | El fondo de lo que flota: un diálogo, un menú, un aviso. Opcional    |
 
-De la marca salen `--color-on-primary` (blanco mientras se lea; si no, negro) y `--color-primary-text`, que la oscurece o la aclara sólo lo necesario para leerse. Cualquier color sirve. `data-brand` en un elemento da a esa parte de la página la suya.
+De la marca salen `--color-on-primary` (blanco mientras se lea; si no, negro) y `--color-primary-text`, que la oscurece o la aclara sólo lo necesario para leerse. Cualquier color sirve. `data-brand` en un elemento da a esa parte de la página la suya: así lleva otro color un botón relleno, `<UIButton data-brand class="offer" variant="inverted">` con `.offer { --color-primary: #0f766e }`, y su texto, el puntero encima y pulsado salen solos. Uno sin fondo y con su línea es `variant="ghost"`.
 
 Lo elegido es gris, también con marca: si todo fuera de su color, nada destacaría. Una app que quiera llevarla ahí lo dice en su hoja, y le vale para el menú, las pestañas, los segmentos y un botón pulsado a la vez:
 
@@ -55,6 +56,14 @@ Lo elegido es gris, también con marca: si todo fuera de su color, nada destacar
 ```
 
 Con los tres selectores, una parte con su propia marca o su propio fondo (`UISurface`) la lleva en su tono; sólo con `:root`, heredaría el de la página. El texto se queda en `--color-text`: sobre ese fondo, el de la marca no llega a 4,5 con cualquier color. Las opcionales no tienen valor hasta que se lo das. Una fila elegida de una lista o de una tabla sigue en gris, porque lleva varios textos y estados encima, y lo que ya tiene color propio lo conserva. Con una línea en vez de fondo, la línea ya es de la marca.
+
+`--color-overlay` separa lo que flota de una página muy oscura, o muy clara: lo llevan los diálogos, los popovers, los menús, los avisos y lo que hay en ellos, como un campo, y lo que está dentro de otra cosa toma un tono más cercano al de la página, más claro en claro y más oscuro en oscuro. La línea es un velo, así que ya sale de él. El texto es el mismo: dalo claro en claro y oscuro en oscuro, con `light-dark()`; en oscuro, más claro que `#1a1b1f`, el texto secundario deja de leerse con el puntero encima. Lo que lleva `variant="page"` o `inverted` sigue como estaba.
+
+```css
+:root {
+	--color-overlay: light-dark(#ffffff, #191a1d);
+}
+```
 
 `UISurface` da a una parte de la página un color de fondo, con `--color-surface`: un tono claro en claro y uno oscuro en oscuro, del mismo matiz. De él salen los dos fondos, el texto y el secundario, y los de estado y la marca se oscurecen o se aclaran hasta leerse. Con `accent`, un segundo color para un detalle, que ahí es `--color-accent` y también se lee en los dos temas. No fijes un fondo que sea igual en los dos temas: al cambiar de uno a otro, ahí no se vería nada.
 
@@ -82,6 +91,8 @@ Todos son múltiplos de `--spacing` (0.25rem), y crecen con la letra de quien mi
 | `--space-row`     | Cada fila de una lista de la siguiente, por encima y por debajo | 12 px                       |
 | `--space-inline`  | Lo que va uno al lado de otro, como dos botones                 | 8 px                        |
 
+Dentro de una card, `--card-inset` es el relleno que tiene alrededor: lo que va de borde a borde, como una foto o una franja, se sale justo eso, con `margin-inline: calc(-1 * var(--card-inset, 0px))`. Se lee y no se pone; para cambiarlo, `--card-padding`. Un `UIAccordionItem` sin aire a los lados es `--accordion-padding-inline: 0`.
+
 Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte de la página, las cambia todas a la vez, y lo que escribe ella con su nombre va al mismo ritmo. `--card-padding` cambia una sola card, y ya lo traen puesto el menú lateral, un `UIAlert` y lo que flota: un popover, un menú. Para lo demás está la escala, `--space-1` a `--space-8` y `--space-10`, donde el número dice cuántas veces `--spacing`. Dentro de una pieza pequeña, como un botón, su hoja pone sus propias medidas.
 
 ## Lo que no cabe
@@ -90,6 +101,7 @@ Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte 
 - En una tabla se quedan a la vista el nombre de la fila y sus acciones, mientras las demás columnas tengan sitio para leerse. No se convierte en tarjetas: se perdería comparar unas filas con otras.
 - Sólo recibe el foco si hay algo que desplazar.
 - Los enlaces de un `UINavbar` que no caben pasan todos al cajón: ni se cortan ni pisan las acciones.
+- Cuando hay que ver todas las opciones a la vez, `UISegmentedControl` no las desliza: con `wrap` pasan a más líneas, y con `orientation="auto"`, a una columna donde no caben en fila.
 
 ## Movimiento
 

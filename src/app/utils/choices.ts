@@ -23,6 +23,20 @@ export const splitChosen = <T extends UIOptionValue, Option extends UIOption<T>>
 	others: options.filter((option) => !pinned.includes(option.value)),
 })
 
+export interface OptionGroup<Option> {
+	isPinned: boolean
+	items: readonly Option[]
+	title: string | undefined
+}
+
+/** The options of a list under the title of their group, in their order. Those chosen when it was opened go first, without one. */
+export const groupOptions = <T extends UIOptionValue, Option extends UIOption<T>>(options: readonly (Option & UIOption<T>)[], pinned: readonly T[] = []): OptionGroup<Option>[] => {
+	const { chosen, others } = splitChosen<T, Option>(options, pinned)
+	const titles = [...new Set(others.map((option) => option.group))]
+	const titled = titles.map((title) => ({ isPinned: false, items: others.filter((option) => option.group === title), title }))
+	return chosen.length > 0 ? [{ isPinned: true, items: chosen, title: undefined }, ...titled] : titled
+}
+
 /** It takes away an item that was there, or adds one that was not. */
 export const toggleItem = <T>(items: readonly T[], item: T): readonly T[] => (items.includes(item) ? items.filter((other) => other !== item) : [...items, item])
 
