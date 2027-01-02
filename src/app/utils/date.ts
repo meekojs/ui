@@ -46,13 +46,19 @@ const SUNDAY_FIRST = new Set('AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN
 
 const startsOnSunday = (locale: string) => SUNDAY_FIRST.has(new Intl.Locale(locale).maximize().region ?? '')
 
+/** What is left between two limits, of a day or of a month: both are texts that sort as the calendar does. */
+export const keepBetween = (value: string, min?: string, max?: string) => (min !== undefined && value < min ? min : max !== undefined && value > max ? max : value)
+
 /** The first day of its week: Monday, or Sunday in the languages of where it is so. */
 export const startOfWeek = (day: string, locale: string = DEFAULT_LOCALE) => addDays(day, -((toDate(day).getUTCDay() + (startsOnSunday(locale) ? 0 : 6)) % 7))
+
+/** The seven days from one, such as that of `startOfWeek`. */
+export const listDays = (first: string) => Array.from({ length: 7 }, (_, place) => addDays(first, place))
 
 /** The six weeks that cover its month, always six, so the calendar never changes its height. */
 export const listWeeks = (day: string, locale?: string) => {
 	const first = startOfWeek(startOfMonth(day), locale)
-	return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, place) => addDays(first, week * 7 + place)))
+	return Array.from({ length: 6 }, (_, week) => listDays(addDays(first, week * 7)))
 }
 
 const formats = {

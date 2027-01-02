@@ -918,6 +918,34 @@ test('an option in a card is chosen wherever it is pressed, and has its name wit
 	await context.close()
 })
 
+test('a calendar is moved by the keyboard from day to day and month to month, and by its arrows', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/calendar')
+	const calendar = page.getByRole('group', { exact: true, name: 'Entrega' })
+	const focused = () => page.evaluate(() => document.activeElement.value)
+
+	await calendar.locator('button[tabindex="0"]').focus()
+	for (const [key, day] of [
+		['ArrowRight', '2026-12-25'],
+		['ArrowDown', '2027-01-01'],
+		['Home', '2026-12-28'],
+		['End', '2027-01-03'],
+		['ArrowLeft', '2027-01-02'],
+		['PageUp', '2026-12-02'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await focused(), day, key)
+	}
+
+	await calendar.getByRole('button', { name: 'Mes siguiente' }).click()
+	await calendar.getByRole('grid', { name: 'enero de 2027' }).waitFor()
+	await calendar.getByRole('button', { name: 'Mes anterior' }).click()
+	await calendar.getByRole('grid', { name: 'diciembre de 2026' }).waitFor()
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a month is written or chosen in a year, within its limits', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/date-input')
