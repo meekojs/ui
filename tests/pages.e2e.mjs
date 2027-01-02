@@ -1018,6 +1018,29 @@ test('a week has days as big as a finger, and keeps its height whatever they cou
 	await context.close()
 })
 
+test('the line of the focus goes around a day that is filled, where it is seen, and inside the others', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/calendar')
+	const offset = () => page.evaluate(() => getComputedStyle(document.activeElement).outlineOffset)
+
+	await page.getByRole('group', { exact: true, name: 'Vacaciones' }).locator('button[tabindex="0"]').focus()
+	for (const [key, expected] of [
+		['ArrowRight', '-2px'],
+		['ArrowLeft', '2px'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await offset(), expected, key)
+	}
+
+	const week = await open(context, '/week-calendar')
+	await week.page.getByRole('group', { exact: true, name: 'Citas de la semana' }).getByRole('radio', { checked: true }).focus()
+	await week.page.keyboard.press('ArrowRight')
+	assert.equal(await week.page.evaluate(() => getComputedStyle(document.activeElement).outlineOffset), '2px')
+
+	assert.deepEqual([...problems, ...week.problems], [])
+	await context.close()
+})
+
 test('a month is written or chosen in a year, within its limits', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/date-input')

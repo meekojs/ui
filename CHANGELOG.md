@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **El foco de teclado se ve sobre el día elegido** de `UICalendar` y del calendario de `UIDateInput`, también en los extremos de un rango y en los meses: la línea quedaba dentro del relleno, de su mismo color ([#111](https://github.com/meekojs/ui/issues/111)).
 - **`UIWeekCalendar`, una pieza nueva:** la semana a la vista para una agenda, con flechas a la semana anterior y a la siguiente, «Hoy», cuántas cosas tiene cada día (`counts`) y, debajo, lo del día elegido con el snippet `day`. Se elige con `model`, admite `min`, `max` y `today`, y `countText` dice qué se cuenta a un lector de pantalla ([#111](https://github.com/meekojs/ui/issues/111)).
 - **`UINumberInput` acepta `stepFrom`:** desde dónde empiezan «+», «−» y las flechas cuando está vacío, como el año actual en un año. Sin ella sigue empezando en `min` o a un paso de cero ([#224](https://github.com/meekojs/ui/issues/224)).
 - **`UISteps` dice a un lector de pantalla los pasos que faltan,** con «(pendiente)», como ya decía «(hecho)». Si lo añadías tú en el snippet `content`, quítalo ([#226](https://github.com/meekojs/ui/issues/226)).

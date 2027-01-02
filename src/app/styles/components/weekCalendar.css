@@ -39,12 +39,6 @@
 		aspect-ratio: auto;
 		line-height: 1.25rem;
 
-		/* The chosen one takes the focus, and on what fills it the line would not be seen: it goes around it, over its neighbors. */
-		&:focus-visible {
-			z-index: 1;
-			outline-offset: 2px;
-		}
-
 		/* Only its number is struck through. */
 		&[aria-disabled='true'] > span {
 			text-decoration: none;
@@ -77,7 +71,6 @@
 		> .ui-badge {
 			--_size: 1.25rem;
 			padding-inline: 0.25rem;
-
 			padding-block: 1px;
 			font-size: 0.75rem;
 		}
