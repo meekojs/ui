@@ -25,6 +25,12 @@ test(`${manifest.name}/catalog.json has a line per piece`, async () => {
 	assert.ok(catalog.pieces.some(({ id }) => id === 'UIButton'))
 })
 
+test('withViewTransition is the one of Meeko', async () => {
+	const [runtime, meeko] = await Promise.all([import(`${manifest.name}/runtime`), import('@meekojs/meeko')])
+
+	assert.equal(runtime.withViewTransition, meeko.withViewTransition)
+})
+
 // README.md tells an app to point an alias at this folder, to write its own piece around the one it replaces.
 test('each piece is published in dist/app/components, with its declaration', () => {
 	const root = new URL('../', import.meta.url)

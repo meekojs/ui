@@ -6,7 +6,7 @@ Lo que se gana: un solo sistema de superficies (`variant`, `border`), formulario
 
 ## 1. Antes de actualizar
 
-- `@meekojs/meeko` 2.14 o posterior.
+- `@meekojs/meeko` 2.18 o posterior.
 - `@meekojs/editor` 2.0 o posterior, si tu app lo usa: la 1 es para la 4.
 - `@meekojs/eslint-plugin` 2.0.4 o posterior: con una anterior, ESLint no arranca. Si activaste `meeko/ui-color-tokens` o `meeko/ui-spacing-var`, quítalas: son para la 4.
 
@@ -129,7 +129,7 @@ Las clases de las piezas empiezan por `ui-`. Las del campo `classes` de `api.jso
 
 Sin sustituto: `UIAccountSwitcher`, `UIBlogArticle`, `UIBlogPosts`, `UIButtonGroup`, `UICarousel`, `UIColorInput`, `UIContextMenu`, `UIConversations`, `UIHint`, `UIHoverCard`, `UILocaleSuggestion`, `UIMarker`, `UIMenubar`, `UIPageFeedback`, `UIPageNavigation`, `UIPostMeta`, `UISettingsModal`, `UITour` y `UITrace`. Si tu app usa alguna, cópiala de la 4.0 a tus componentes o [cuéntalo](https://github.com/meekojs/meeko/issues).
 
-De `@meekojs/ui/runtime` desaparecen `copyText`, `useModalParam`, `useScrolled`, `useScrollLock`, `useUILocales` y `withViewTransition`.
+De `@meekojs/ui/runtime` desaparecen `copyText`, `useModalParam`, `useScrolled`, `useScrollLock` y `useUILocales`.
 
 ## 7. Comprueba
 
