@@ -47,15 +47,15 @@
 				},
 				{
 					children: [
-						{ label: 'Texto', to: '/input' },
-						{ label: 'Una opción de una lista muy larga', to: '/select' },
+						{ count: 2, label: 'Texto', to: '/input' },
+						{ count: 5, label: 'Una opción de una lista muy larga', to: '/select' },
 					],
 					icon: 'lucide:package',
 					label: 'Formularios',
 				},
 			],
 		},
-		{ items: [{ children: [{ label: 'Acceso', to: '/access' }], label: 'Sin icono' }], title: 'Cuenta' },
+		{ items: [{ children: [{ count: 4, label: 'Acceso', to: '/access' }], label: 'Sin suma', sumCounts: false }], title: 'Cuenta' },
 	]
 
 	const groups: UINavGroup[] = [
@@ -97,7 +97,7 @@
 
 	<UISection
 		id="con-submenus"
-		description="Con children, un enlace pasa a ser un botón que abre y cierra sus páginas, también sin JavaScript. El de esta página llega abierto y, si lo cierras, queda marcado. En el cajón de un teléfono es igual."
+		description="Con children, un enlace pasa a ser un botón que abre y cierra sus páginas, también sin JavaScript. El de esta página llega abierto y, si lo cierras, queda marcado. Cerrado, dice la suma de los count de sus páginas, salvo con sumCounts a false. En el cajón de un teléfono es igual."
 		title="Con submenús"
 	>
 		<div class="lab-frame">

@@ -26,6 +26,24 @@
 		},
 	] satisfies (UINavGroup | UINavItem)[]
 
+	const matched: UINavItem[] = [
+		{ label: 'Inicio', to: '/' },
+		{ label: 'Piezas', match: ['/navbar', '/demo/dashboard/orders/[id]'], to: '/sidebar' },
+		{ label: 'Botones', to: '/button' },
+	]
+
+	const many: UINavItem[] = [
+		{ label: 'Resumen', to: '/accordion' },
+		{ label: 'Pedidos', to: '/alert' },
+		{ label: 'Clientes', to: '/avatar' },
+		{ label: 'Productos', to: '/badge' },
+		{ label: 'Compras', to: '/calendar' },
+		{ label: 'Envíos', to: '/card' },
+		{ label: 'Informes', to: '/chart' },
+		{ label: 'Equipo', to: '/checkbox' },
+		{ label: 'Ajustes', to: '/combobox' },
+	]
+
 	const here = [
 		{ label: 'Inicio', to: '/' },
 		{
@@ -91,6 +109,20 @@
 	</UISection>
 
 	<UISection
+		id="que-enlace-se-marca"
+		description="Con match, un enlace también es el de otras rutas: «Piezas» va a otra página y es el de esta. Se escriben como las de las páginas, con sus parámetros, como /pedidos/[id], y cuentan las que hay debajo. La barra y el cajón marcan el mismo."
+		title="Qué enlace se marca"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				label="Con match"
+				title="Meeko"
+				bind:items="matched"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
 		id="donde-no-cabe"
 		description="Mira su propio ancho, no el de la pantalla. Los enlaces pasan a un cajón, y los menús son ahí grupos con su título."
 		title="Donde no cabe"
@@ -121,6 +153,43 @@
 				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
 				<snippet name="actions"><UIButton variant="inverted">Entrar</UIButton></snippet>
 			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-muchos-enlaces"
+		description="Si no caben entre el nombre y las acciones, pasan al cajón, y nunca quedan debajo de ellas. Lo decide el sitio que tiene la barra, también con la letra ampliada y desde la primera pintura: cambia el ancho de la ventana."
+		title="Con muchos enlaces"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				label="Nueve enlaces"
+				title="Taller"
+				bind:items="many"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="actions">
+					<span>Taller Norte</span>
+					<UITheme />
+					<UIButton variant="inverted">Nuevo</UIButton>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-el-cajon-a-la-derecha"
+		description="drawerSide dice de qué lado sale el cajón, para cuando el botón que lo abre está a la derecha. Con drawerFull ocupa todo el ancho de un teléfono."
+		title="Con el cajón a la derecha"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				compact
+				drawerFull
+				drawerSide="right"
+				title="Meeko"
+				bind:items="links"
+			/>
 		</div>
 	</UISection>
 

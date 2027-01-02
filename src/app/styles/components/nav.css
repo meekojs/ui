@@ -101,6 +101,15 @@
 		margin-inline-start: auto;
 	}
 
+	/* A submenu says how many are waiting in its pages only while they are not seen. Before its arrow, which is then beside it. */
+	details[open] > summary > .ui-nav-badge {
+		display: none;
+	}
+
+	details:not([open]) > summary > .ui-nav-badge + .ui-button-end {
+		margin-inline-start: 0;
+	}
+
 	.ui-nav-label {
 		color: var(--color-text-muted);
 	}

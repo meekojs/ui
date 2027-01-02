@@ -169,6 +169,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 		rules: [
 			'Su padre tiene que ser un contenedor `flex`. Por debajo de 48rem (768 px) se cambia solo por la barra: no escribas otro menú para el teléfono.',
 			'Los enlaces van en `groups`. Con `children`, uno abre y cierra sus páginas; solo hay un nivel.',
+			'`count` es cuántos esperan respuesta, y un submenú cerrado suma los de sus páginas. `badge` es para un texto, como `Nuevo`.',
 			'`collapsible` lo deja en iconos y lo recuerda: cada enlace necesita su `icon`, y el sitio, su logo.',
 			'Los iconos que salen de los datos se declaran en `icon.include` de `meeko.config.ts`.',
 			'Su variante es `page`: es parte de la página, no algo que está encima.',
@@ -288,8 +289,10 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Una por sitio, en el layout y no en cada página: así la marca de la página actual se desliza al cambiar. Se queda a la vista al desplazarse.',
 			'`items` son enlaces y grupos con `title`, que se abren como un menú. Lo que va en `children` sale en ese menú bajo su nombre.',
 			'Donde los enlaces no caben pasan solos a un cajón: no escribas otro menú para el teléfono. Con `compact` están siempre en él.',
+			'Se marca un solo enlace, el más cercano, igual en la barra y en el cajón; el de `home`, solo en él. Con `match`, uno es también el de otras rutas: no toques `aria-current` a mano.',
 			'En `actions` caben dos o tres en un teléfono, y **una sola** `inverted`.',
 			'Junto a un UISidebar lleva `sidebar` y no repite el nombre ni los enlaces. Con un menú plegable, las dos llevan `collapsible` y el mismo `home`.',
+			'El cajón sale por la izquierda; `drawerSide="right"` si el botón que lo abre está a la derecha. Con `drawerFull` ocupa todo el ancho de un teléfono.',
 			'`width="page"` alinea el nombre y las acciones con el texto de la UIPage de debajo. `border="none"` donde hay poco de lo que separarla, como al entrar.',
 		],
 		example: `<UINavbar title="Meeko" bind:items="items">
@@ -543,7 +546,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Para el detalle de algo o unos filtros, sin perder de vista la página. Una pregunta o algo corto, UIModal.',
 			'Se abre con un botón `command="show-modal"` y `commandfor`, sin código, o con `model`.',
 			'A la derecha, que es lo normal, el detalle; a la izquierda (`side="left"`, `variant="page"`), un menú.',
-			'`size="sm"` para una lista de enlaces y `lg` para una tabla o dos columnas. En un teléfono siempre deja ver un poco de página.',
+			'`size="sm"` para una lista de enlaces y `lg` para una tabla o dos columnas. En un teléfono siempre deja ver un poco de página, salvo con `full`.',
 			'Con `form` tiene los botones del formulario, se cierra al guardar y avisa antes de perder lo escrito.',
 			'Si necesita datos, `load`: se abre cuando ya los tiene. `divide` separa el título y el pie de lo que se desplaza.',
 		],

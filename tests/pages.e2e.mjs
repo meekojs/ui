@@ -2855,3 +2855,117 @@ describe('a photo', () => {
 		await page.close()
 	})
 })
+
+describe('the link that is marked in a menu', () => {
+	const marked = (menu) => menu.locator('a[aria-current]:not(.ui-brand)').allInnerTexts()
+
+	for (const [what, route, menu, expected] of [
+		['one with match, in a page of its routes', '/navbar', '#que-enlace-se-marca .ui-navbar', ['Piezas']],
+		['not that of the home page, in one that is only under its address', '/demo/dashboard/help', '.dashboard > .ui-sidebar, .dashboard .ui-navbar', []],
+	]) {
+		test(`${what}, and the same in its drawer`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+			const { page, problems } = await open(context, route)
+			assert.deepEqual(await marked(page.locator(menu).first()), expected)
+
+			await page.setViewportSize({ height: 800, width: 390 })
+			await page.locator(menu).locator('.ui-navbar-toggle').click()
+
+			assert.deepEqual(await marked(page.locator('dialog[open]')), expected)
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+})
+
+describe('a bar with more links than fit', () => {
+	/** What is seen of its links, and of the button that opens them. */
+	const inSight = (bar) =>
+		bar.evaluate((header) => {
+			const box = (element) => element.getBoundingClientRect()
+			const links = [...header.querySelectorAll('.ui-navbar-links a')].filter((link) => link.checkVisibility() && box(link).bottom <= box(header).bottom)
+			const start = box(header.querySelector('.ui-navbar-actions')).left
+			return { button: header.querySelector('.ui-navbar-toggle').checkVisibility(), links: links.length, overTheActions: links.filter((link) => box(link).right > start).length }
+		})
+	const all = { button: false, links: 9, overTheActions: 0 }
+	const none = { button: true, links: 0, overTheActions: 0 }
+
+	for (const javaScriptEnabled of [true, false]) {
+		test(`shows all of them, or the button of its drawer and none, ${javaScriptEnabled ? 'as its width changes' : 'already without JavaScript'}`, async () => {
+			const context = await browser.newContext({ javaScriptEnabled, reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+			const page = await context.newPage()
+			await page.goto(`${origin}/navbar`)
+			const bar = page.locator('#con-muchos-enlaces .ui-navbar')
+
+			for (const [width, fontSize, expected] of [
+				[1200, '', all],
+				[900, '', none],
+				[1200, '', all],
+				[1200, '200%', none],
+				[360, '', none],
+			]) {
+				await bar.evaluate(
+					(header, [width, fontSize]) => {
+						document.documentElement.style.fontSize = fontSize
+						header.style.width = `${width}px`
+					},
+					[width, fontSize],
+				)
+				assert.deepEqual(await inSight(bar), expected, `at ${width} px ${fontSize}`)
+				// Out of sight, they are not reached with the keyboard either.
+				if (javaScriptEnabled) await page.waitForFunction(([isInert]) => document.querySelector('#con-muchos-enlaces nav.ui-navbar-links').inert === isInert, [expected === none])
+			}
+			await context.close()
+		})
+	}
+})
+
+test('the drawer of a bar comes out of the side it says, and takes a whole phone with drawerFull', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/navbar')
+	const opener = page.locator('#con-el-cajon-a-la-derecha .ui-navbar-toggle')
+	const drawer = page.locator('dialog[open]')
+	/** Where it starts, and how far it is from the right of what it can take of the screen, without the room of a scrollbar. */
+	const sides = async () => {
+		await opener.click()
+		const { width, x } = await drawer.boundingBox()
+		const screen = await page.evaluate(() => {
+			const probe = document.body.appendChild(document.createElement('i'))
+			probe.style.cssText = 'position: fixed; inset: 0'
+			const { width } = probe.getBoundingClientRect()
+			probe.remove()
+			return width
+		})
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+		return [Math.round(x), Math.round(screen - x - width)]
+	}
+
+	const [start, rest] = await sides()
+	assert.ok(start > 1000, `it starts at ${start}`)
+	assert.equal(rest, 0)
+
+	await page.setViewportSize({ height: 800, width: 375 })
+	assert.deepEqual(await sides(), [0, 0])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a closed submenu says how many are waiting in its pages, and open it leaves it to them', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/sidebar')
+	const menu = page.locator('#con-submenus .ui-sidebar')
+	const summary = menu.locator('summary', { hasText: 'Formularios' })
+	const sum = summary.locator('.ui-nav-badge')
+
+	assert.equal(await sum.isVisible(), true)
+	assert.match(await summary.ariaSnapshot(), /Formularios 7 pendientes/)
+	assert.equal(await menu.locator('summary', { hasText: 'Sin suma' }).locator('.ui-nav-badge').count(), 0)
+
+	await summary.click()
+	await sum.waitFor({ state: 'hidden' })
+
+	assert.match(await menu.getByRole('link', { name: 'Texto' }).ariaSnapshot(), /Texto 2 pendientes/)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
