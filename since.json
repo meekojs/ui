@@ -450,7 +450,8 @@
 			"5.0.0": ["fixed","height","label","max","min","orientation","storageKey"],
 			"5.7.0": ["minWidth"]
 		}, "members": {
-			"5.0.0": ["model:pane","model:size","snippet:end","snippet:start"]
+			"5.0.0": ["model:pane","model:size","snippet:end","snippet:start"],
+			"unreleased": ["model:stacked"]
 		} },
 		"UIStat": { "since": "1.8.0", "props": {
 			"1.8.0": ["label","value"],

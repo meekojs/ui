@@ -1787,7 +1787,7 @@
 			"group": "content",
 			"summary": "Two panels, whose sizes the visitor chooses",
 			"since": "1.16.0",
-			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `ui-split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
+			"notes": "Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class `ui-split-back` or in an element with it, belongs to whoever uses it, and `model:stacked` says when it is so. The size is a percentage: the server paints it right without knowing the width, and the limits hold however narrow it gets.",
 			"classes": {"root":"ui-split","back":"ui-split-back","end":"ui-split-end","start":"ui-split-start"},
 			"props": [
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
@@ -1802,7 +1802,8 @@
 			],
 			"models": [
 				{"name":"model:size","type":"number","since":"5.0.0"},
-				{"name":"model:pane","type":"UIPane","since":"5.0.0"}
+				{"name":"model:pane","type":"UIPane","since":"5.0.0"},
+				{"name":"model:stacked","type":"boolean","since":"unreleased"}
 			],
 			"snippets": [
 				{"name":"end","description":"The second pane.","params":[],"since":"5.0.0"},

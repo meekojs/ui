@@ -964,6 +964,26 @@ test('the first pane of a split is never narrower than its least width, however 
 	await context.close()
 })
 
+test('a split says whether only one of its panes is seen, by its own width', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/split-view')
+	const section = page.locator('#lista-y-detalle')
+	const marked = section.locator('[data-selected]')
+	const first = section.getByRole('heading', { name: 'Fecha de entrega' })
+
+	await first.waitFor()
+	assert.equal(await marked.count(), 1, 'side by side, the first one is open')
+
+	await page.setViewportSize({ height: 900, width: 500 })
+	// Alone, nothing is open.
+	await marked.waitFor({ state: 'detached' })
+
+	await page.setViewportSize({ height: 900, width: 1440 })
+	await first.waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a client who has not written for a day is only sent a template, until they answer', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/demo/dashboard/whatsapp?chat=4')
