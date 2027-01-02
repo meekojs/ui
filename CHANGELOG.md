@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Necesita `@meekojs/meeko` 2.18.** Exige `>=2.18 <3`: actualiza los dos paquetes a la vez ([#198](https://github.com/meekojs/ui/issues/198)).
+- **Las animaciones de página usan `withViewTransition` de `@meekojs/meeko`,** en lugar de una copia. Un cambio que deja la página demasiado grande ya no la congela. Si la importabas de `@meekojs/ui/runtime` en la 4, ahora sale de `@meekojs/meeko` ([#198](https://github.com/meekojs/ui/issues/198)).
+- **`catalog.json` se puede importar:** `import catalog from '@meekojs/ui/catalog.json'`, una línea por pieza con lo que resuelve. Leerlo de `node_modules` fallaba en producción con una salida autónoma, que no lleva esa carpeta ([#197](https://github.com/meekojs/ui/issues/197)).
+- **Una pieza se importa por su nombre, con sus tipos:** `import * as Original from '@meekojs/ui/components/UIButton.meeko'`, para escribir la tuya alrededor de la original. Ya no hace falta un alias a la carpeta interna del paquete, aunque el que tengas sigue funcionando. Las partes de `internal/` no se pueden importar ([#205](https://github.com/meekojs/ui/issues/205)).
 - **`UINumberInput` acepta `stepFrom`:** desde dónde empiezan «+», «−» y las flechas cuando está vacío, como el año actual en un año. Sin ella sigue empezando en `min` o a un paso de cero ([#224](https://github.com/meekojs/ui/issues/224)).
 - **`UISteps` dice a un lector de pantalla los pasos que faltan,** con «(pendiente)», como ya decía «(hecho)». Si lo añadías tú en el snippet `content`, quítalo ([#226](https://github.com/meekojs/ui/issues/226)).
 - **`useConfirm` ya no registra como error un rechazo del servidor:** cuando `run` falla con un `ClientError` 4xx de `api` o `rpc`, se dice en la pregunta y no va a `reportError`. Un 5xx, un fallo de red o cualquier otro se siguen registrando, con `errorText` o sin él ([#233](https://github.com/meekojs/ui/issues/233)).

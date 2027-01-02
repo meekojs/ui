@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -6,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 import { messagesConfig, tokenStyles, validateOptions } from '../dist/module/options.js'
 import * as runtime from '../dist/runtime.js'
-import { importMeeko } from '../scripts/meeko-package.mjs'
+import { importMeeko, meekoCli } from '../scripts/meeko-package.mjs'
 import { install, root, uiSheet } from './helpers.mjs'
 
 const { discoverAutoImports, discoverComponents } = await importMeeko('autoimports/registry.js')
@@ -36,6 +37,19 @@ test('an app gets the public components and composables, and none of their parts
 	assert.deepEqual(components.toSorted(), Object.keys(publicComponents).toSorted())
 	assert.equal(composables.length, 12)
 	for (const name of composables) assert.equal(typeof runtime[name], 'function', name)
+})
+
+test('a piece imported by its name has its types', async (context) => {
+	const app = await createApp(context)
+	const check = async (size) => {
+		const file = join(app, 'app', `${size}.meeko`)
+		await writeFile(file, `<script lang="ts">\n\timport * as Original from '@meekojs/ui/components/UIButton.meeko'\n</script>\n\n<template><Original size="${size}">Save</Original></template>\n`)
+		const { stdout } = spawnSync(process.execPath, [meekoCli, 'check', file, '--json'], { cwd: app, encoding: 'utf8', windowsHide: true })
+		return JSON.parse(stdout).map(({ code }) => code)
+	}
+
+	assert.deepEqual(await check('sm'), [])
+	assert.deepEqual(await check('huge'), ['TS2322'])
 })
 
 test('an option that cannot be used is an error that says what to do', () => {

@@ -29,8 +29,14 @@
 			"types": "./dist/runtime.d.ts",
 			"default": "./dist/runtime.js"
 		},
+		"./components/*.meeko": {
+			"types": "./dist/app/components/*.d.meeko.ts",
+			"default": "./dist/app/components/*.meeko"
+		},
+		"./components/internal/*": null,
 		"./styles/layers.css": "./src/app/styles/layers.css",
 		"./api.json": "./api.json",
+		"./catalog.json": "./catalog.json",
 		"./package.json": "./package.json"
 	},
 	"types": "./dist/index.d.ts",
@@ -94,7 +100,7 @@
 		"vite": "8.3.8"
 	},
 	"peerDependencies": {
-		"@meekojs/meeko": ">=2.14 <3"
+		"@meekojs/meeko": ">=2.18 <3"
 	},
 	"packageManager": "bun@1.5.0",
 	"engines": {
