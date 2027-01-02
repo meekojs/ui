@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **`UINumberInput` acepta `stepFrom`:** desde dónde empiezan «+», «−» y las flechas cuando está vacío, como el año actual en un año. Sin ella sigue empezando en `min` o a un paso de cero ([#224](https://github.com/meekojs/ui/issues/224)).
+- **`UISteps` dice a un lector de pantalla los pasos que faltan,** con «(pendiente)», como ya decía «(hecho)». Si lo añadías tú en el snippet `content`, quítalo ([#226](https://github.com/meekojs/ui/issues/226)).
 
 ## 5.7.0 — 2026-12-31
 

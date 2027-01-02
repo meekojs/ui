@@ -811,6 +811,24 @@ test('a number without its buttons leaves no room for them, and the arrows still
 	await context.close()
 })
 
+test('each step says to a screen reader whether it is done or pending', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/steps')
+	const steps = page.locator('#volver-a-uno-hecho').getByRole('list', { name: 'Alta' }).getByRole('listitem')
+	const said = async () => (await steps.locator('.ui-step-label').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim())
+	const next = page.locator('#volver-a-uno-hecho').getByRole('button', { name: 'Continuar' })
+
+	assert.deepEqual(await said(), ['Tienda', 'Envíos (pendiente)', 'Revisar (pendiente)'])
+
+	await next.click()
+	await page.locator('#volver-a-uno-hecho').getByRole('button', { name: 'Atrás' }).click()
+
+	// Back at the first one: the second was reached, not done.
+	assert.deepEqual(await said(), ['Tienda (hecho)', 'Envíos (pendiente)', 'Revisar (pendiente)'])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('an empty number starts where it is told to, with its buttons and with the arrows', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce' })
 	const { page, problems } = await open(context, '/number-input')
