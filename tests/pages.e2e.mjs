@@ -322,7 +322,7 @@ describe('what opens', () => {
 	})
 
 	test('a question that fails says why, and can be answered again', async () => {
-		const { page } = await open(context, '/use-confirm')
+		const { page, problems } = await open(context, '/use-confirm')
 
 		await page.getByRole('button', { name: 'Archivar un insumo' }).click()
 		const dialog = page.getByRole('dialog', { name: '¿Archivar «Harina de trigo»?' })
@@ -331,6 +331,22 @@ describe('what opens', () => {
 		await dialog.getByRole('alert').getByText('No se ha podido archivar: lo usan 3 recetas.').waitFor()
 
 		assert.equal(await accept.getAttribute('aria-busy'), null)
+		assert.deepEqual(problems, [], 'the server said no: there is nothing to report')
+		await page.close()
+	})
+
+	test('a question that fails without being expected to is also reported', async () => {
+		const { page, problems } = await open(context, '/use-confirm')
+
+		await page.getByRole('button', { name: 'Enviar el boletín' }).click()
+		const dialog = page.getByRole('dialog', { name: '¿Enviar el boletín?' })
+		await dialog.getByRole('button', { exact: true, name: 'Enviar' }).click()
+		await dialog.getByRole('alert').waitFor()
+
+		assert.ok(
+			problems.some((problem) => problem.includes('The first one fails')),
+			String(problems),
+		)
 		await page.close()
 	})
 

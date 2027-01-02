@@ -4,6 +4,7 @@
 
 - **`UINumberInput` acepta `stepFrom`:** desde dónde empiezan «+», «−» y las flechas cuando está vacío, como el año actual en un año. Sin ella sigue empezando en `min` o a un paso de cero ([#224](https://github.com/meekojs/ui/issues/224)).
 - **`UISteps` dice a un lector de pantalla los pasos que faltan,** con «(pendiente)», como ya decía «(hecho)». Si lo añadías tú en el snippet `content`, quítalo ([#226](https://github.com/meekojs/ui/issues/226)).
+- **`useConfirm` ya no registra como error un rechazo del servidor:** cuando `run` falla con un `ClientError` 4xx de `api` o `rpc`, se dice en la pregunta y no va a `reportError`. Un 5xx, un fallo de red o cualquier otro se siguen registrando, con `errorText` o sin él ([#233](https://github.com/meekojs/ui/issues/233)).
 
 ## 5.7.0 — 2026-12-31
 
