@@ -1238,6 +1238,42 @@ test('the line of the focus is seen around an inverted card that is pressed whol
 	await context.close()
 })
 
+test('with a color for what floats, a dialog, its fields and a popover take it, and without it they stay as they were', async () => {
+	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/modal')
+	await page.getByRole('button', { name: 'Buscar un cliente' }).click()
+	const dialog = page.getByRole('dialog', { name: 'Cliente' })
+	const colors = () => dialog.evaluate((element) => [element.querySelector('.ui-card'), element.querySelector('.ui-input')].map((part) => getComputedStyle(part).backgroundColor))
+
+	const before = await colors()
+	await page.addStyleTag({ content: ':root { --color-overlay: rgb(0, 0, 255) } * { transition: none !important }' })
+
+	assert.deepEqual(before, ['rgb(250, 250, 250)', 'rgb(250, 250, 250)'])
+	assert.deepEqual(await colors(), ['rgb(0, 0, 255)', 'rgb(0, 0, 255)'])
+	assert.deepEqual(problems, [])
+})
+
+test('what goes from side to side: an accordion without room at its sides, and a band in a card', async () => {
+	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/accordion')
+	const item = page.locator('.lab-flush')
+	await item.locator('summary').click()
+
+	const [title, field, section] = await Promise.all([item.locator('.ui-accordion-title'), item.locator('.ui-input'), page.locator('#sin-aire-a-los-lados')].map((part) => part.boundingBox()))
+	assert.deepEqual([title.x - section.x, field.x - section.x, field.width - section.width], [0, 0, 0])
+	const chevron = await item.locator('.ui-button-end').boundingBox()
+	assert.ok(chevron.x + chevron.width <= section.x + section.width, 'the icon goes out of it')
+
+	await page.goto(`${origin}/card`)
+	const band = await page.locator('.lab-band').evaluate((element) => {
+		const [own, card] = [element, element.closest('.ui-card')].map((part) => part.getBoundingClientRect())
+		// The line of the card is on both sides.
+		return [own.left - card.left, card.right - own.right]
+	})
+	assert.deepEqual(band, [1, 1])
+	assert.deepEqual(problems, [])
+})
+
 test('the spaces of an app reach every piece in that part of the page', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
 	const { page, problems } = await open(context, '/page')
@@ -1249,6 +1285,51 @@ test('the spaces of an app reach every piece in that part of the page', async ()
 	])
 	assert.deepEqual(problems, [])
 	await context.close()
+})
+
+/** In how many rows the segments of a group are, and whether all of them are in sight. */
+const rowsOf = (group) =>
+	group.evaluate((box) => {
+		const segments = [...box.querySelectorAll('.ui-segment')].map((segment) => segment.getBoundingClientRect())
+		const { left, right } = box.getBoundingClientRect()
+		return { inSight: segments.every((segment) => segment.left >= left && segment.right <= right), options: segments.length, rows: new Set(segments.map(({ top }) => Math.round(top))).size }
+	})
+
+for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
+	test(`without JavaScript, on a ${device}, the options of a segmented control wrap`, async () => {
+		await using context = await browser.newContext({ javaScriptEnabled: false, viewport })
+		const page = await context.newPage()
+		await page.goto(`${origin}/segmented-control`)
+
+		const sizes = await rowsOf(page.getByRole('radiogroup', { name: 'Talla' }))
+		assert.ok(sizes.inSight && sizes.rows > 1 && sizes.rows < sizes.options, `sizes: ${JSON.stringify(sizes)}`)
+	})
+}
+
+test('in a segmented control with several rows, the arrows choose and the marker goes with them', async () => {
+	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
+	const { page, problems } = await open(context, '/segmented-control')
+
+	for (const name of ['Talla']) {
+		const group = page.getByRole('radiogroup', { exact: true, name })
+		await group.locator('input:checked').focus()
+		for (const key of ['ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
+
+		const { chosen, marker } = await group.evaluate((box) => {
+			const segment = box.querySelector(':checked').parentElement
+			const { left, top, width } = getComputedStyle(box, '::before')
+			const around = box.getBoundingClientRect()
+			const { x, y } = segment.getBoundingClientRect()
+			const { borderLeftWidth, borderTopWidth } = getComputedStyle(box)
+			return {
+				chosen: [...box.querySelectorAll('input')].indexOf(box.querySelector(':checked')),
+				marker: [parseFloat(left) + parseFloat(borderLeftWidth) + around.x - x, parseFloat(top) + parseFloat(borderTopWidth) + around.y - y, parseFloat(width) - segment.getBoundingClientRect().width].map((difference) => Math.round(Math.abs(difference))),
+			}
+		})
+		assert.equal(chosen, 5, name)
+		assert.deepEqual(marker, [0, 0, 0], `${name}: the marker is not on the chosen one`)
+	}
+	assert.deepEqual(problems, [])
 })
 
 test('a segmented control fills its width in a column, with the counts at the end, and with block, in equal parts', async () => {

@@ -30,6 +30,8 @@
 		{ label: 'USD', value: 'USD' },
 	] as const
 
+	const sizes = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', 'Única'].map((label) => ({ label, value: label }))
+
 	const perPage = signal(25)
 
 	const manyStates = ['Todas', 'Sin empezar', 'En curso', 'En revisión', 'Terminadas', 'Canceladas', 'Archivadas'].map((label) => ({ label, value: label }))
@@ -275,6 +277,21 @@
 			modelValue="En curso"
 			bind:options="manyStates"
 		/>
+	</UISection>
+
+	<UISection
+		id="en-varias-lineas"
+		description="Con wrap, las que no caben pasan a la línea de abajo, y se ven todas a la vez: las tallas de una prenda."
+		title="En varias líneas"
+	>
+		<div class="lab-side">
+			<UISegmentedControl
+				label="Talla"
+				wrap
+				modelValue="M"
+				bind:options="sizes"
+			/>
+		</div>
 	</UISection>
 
 	<UISection

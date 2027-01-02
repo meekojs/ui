@@ -33,7 +33,26 @@
 			}
 		}
 
-		/* One over another: each one is as tall as a control, and a long text takes more lines. */
+		/* In more than one row, a long text takes more lines. */
+		&:is([data-orientation='vertical'], [data-wrap]) > .ui-button {
+			padding-block: 0.25rem;
+			height: auto;
+			min-height: var(--size-control);
+			line-height: 1.4;
+			text-align: center;
+			white-space: normal;
+		}
+
+		&[data-wrap] {
+			flex-wrap: wrap;
+
+			/* One that is longer than its row takes more lines: a button does not shrink by itself. */
+			> .ui-button {
+				flex-shrink: 1;
+			}
+		}
+
+		/* One over another: each one is as tall as a control. */
 		&[data-orientation='vertical'] {
 			flex-direction: column;
 			justify-self: stretch;
@@ -42,12 +61,7 @@
 				--size-control: var(--_height);
 
 				justify-content: start;
-				padding-block: 0.25rem;
-				height: auto;
-				min-height: var(--size-control);
-				line-height: 1.4;
 				text-align: start;
-				white-space: normal;
 
 				> .ui-badge[data-end] {
 					margin-inline-start: auto;

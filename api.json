@@ -1611,10 +1611,10 @@
 			"group": "form",
 			"summary": "One option among a few short ones, in a single box",
 			"since": "1.10.0",
-			"notes": "A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls.",
+			"notes": "A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls, unless it says to take more rows, with `wrap`.",
 			"props": [
 				{"name":"block","type":"boolean","description":"As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut: with the `option` snippet, its text goes in a `<span>` for that.","default":"false","since":"5.6.0"},
-				{"name":"border","type":"'all' | 'bottom'","description":"`bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row.","default":"'all'","since":"5.6.0"},
+				{"name":"border","type":"'all' | 'bottom'","description":"`bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a single row: without `wrap` or another `orientation`.","default":"'all'","since":"5.6.0"},
 				{"name":"class","type":"string","description":"Your own classes, on its root."},
 				{"name":"description","type":"string","description":"The help under the control.","since":"5.0.0"},
 				{"name":"disabled","type":"boolean","description":"It is seen, but it cannot be used.","since":"5.0.0"},
@@ -1628,7 +1628,8 @@
 				{"name":"onlyIcons","type":"boolean","description":"What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip.","since":"5.0.0"},
 				{"name":"options","type":"readonly UIOption<T>[]","description":"What there is to choose from.","required":true},
 				{"name":"orientation","type":"'horizontal' | 'vertical'","description":"`vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option.","default":"'horizontal'","since":"5.6.0"},
-				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."}
+				{"name":"required","type":"boolean","description":"It only says so: the one that checks it is the schema of the form."},
+				{"name":"wrap","type":"boolean","description":"Those that do not fit in a row go to the next one, all of them in sight, in place of scrolling: such as the sizes of a garment. With `orientation=\"horizontal\"`.","default":"false","since":"unreleased"}
 			],
 			"models": [
 				{"name":"model","type":"T"}

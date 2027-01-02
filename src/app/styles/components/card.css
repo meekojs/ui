@@ -61,6 +61,9 @@
 	.ui-card-header,
 	.ui-card-body,
 	.ui-card-footer {
+		/* For what is in them to go from side to side, with a margin of the same size: to read, and not to set. */
+		--card-inset: var(--_padding);
+
 		padding: var(--_padding);
 	}
 
@@ -123,9 +126,6 @@
 	}
 
 	.ui-card-body {
-		/* The space around what is in it, for what takes a padding of its own: that one takes the name. */
-		--_around: var(--_padding);
-
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
@@ -139,13 +139,15 @@
 	.ui-card-rows {
 		/* Without a surface it is wider than what is around, so the texts of its rows line up with it. Never wider than the card. */
 		&:where([data-variant='ghost'][data-border='none']) {
-			--card-padding: min(0.75rem, var(--_around, 100vw));
+			--card-padding: min(0.75rem, var(--card-inset, 100vw));
 
 			margin-inline: calc(-1 * var(--card-padding));
 		}
 
 		> .ui-card-body {
 			--_corner: calc(var(--_radius) - var(--_border-width, 0px));
+			/* It has no padding: there is nothing to go out to. */
+			--card-inset: initial;
 
 			gap: 0;
 			padding: 0;

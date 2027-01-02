@@ -4,6 +4,9 @@
 
 - **El foco de lo primero del cuerpo se ve entero en un diálogo o un popover con título:** al quedar pegado a la cabecera, lo que se desplaza le cortaba la línea de arriba. Nada cambia de sitio ([#222](https://github.com/meekojs/ui/issues/222)).
 - **Una lista sin fondo ni línea ya no saca una barra horizontal** en un popover o un diálogo con poco relleno: sobraba 1 px, o más. La fila sigue llegando al borde, y su texto, en línea con el título ([#229](https://github.com/meekojs/ui/issues/229)).
+- **`--color-overlay`: el color de lo que flota,** para que diálogos, popovers, menús y avisos se separen de una página muy oscura, con lo que hay en ellos. Sin ella nada cambia ([#206](https://github.com/meekojs/ui/issues/206)).
+- **`UISegmentedControl` acepta `wrap`:** las opciones que no caben pasan a otra línea en lugar de deslizarse, como las tallas de una prenda ([#206](https://github.com/meekojs/ui/issues/206)).
+- **Un `UIAccordionItem` sin aire a los lados,** con `--accordion-padding-inline: 0`, **y `--card-inset`,** el relleno de la card en la que estás, para lo que va de borde a borde. Un botón de otro color que la marca ya se podía con `data-brand`, y uno sin fondo, con `variant="ghost"`: ahora [DESIGN.md](DESIGN.md#color) lo dice ([#206](https://github.com/meekojs/ui/issues/206)).
 
 ## 5.7.0 — 2026-12-31
 

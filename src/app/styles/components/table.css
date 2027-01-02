@@ -19,9 +19,9 @@
 
 		/* From side to side, with its scrollbar at the edge and not over the numbers. */
 		&[data-variant='ghost'][data-border='none'] {
-			--card-padding: var(--_around);
+			--card-padding: var(--card-inset);
 
-			margin-inline: calc(-1 * var(--_around));
+			margin-inline: calc(-1 * var(--card-inset));
 		}
 	}
 
