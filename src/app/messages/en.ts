@@ -3,7 +3,7 @@ export const english: UIMessages = {
 	app: { skip: 'Skip to content' },
 	autocomplete: { failed: 'The suggestions could not be loaded.', found: { one: '{count} suggestion.', other: '{count} suggestions.' }, none: 'No suggestions.' },
 	breadcrumb: { label: 'Breadcrumb', levels: 'Levels in between', showLevels: 'Show the levels in between' },
-	calendar: { next: 'Next month', nextYear: 'Next year', previous: 'Previous month', previousYear: 'Previous year' },
+	calendar: { items: { one: '{count} item', other: '{count} items' }, next: 'Next month', nextWeek: 'Next week', nextYear: 'Next year', previous: 'Previous month', previousWeek: 'Previous week', previousYear: 'Previous year' },
 	characterCount: {
 		left: { one: '{count} character left.', other: '{count} characters left.' },
 		over: { one: '{count} character too many.', other: '{count} characters too many.' },

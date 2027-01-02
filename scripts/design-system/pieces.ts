@@ -657,4 +657,32 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	<template else>{project.description}</template>
 </p>`,
 	},
+	UIWeekCalendar: {
+		page: 'week-calendar',
+		sections: ['una-agenda', 'entre-dos-anos', 'con-limites', 'en-el-telefono'],
+		summary: 'Una semana, para elegir uno de sus días y ver lo que tiene: la agenda de un negocio.',
+		notes: 'El número bajo un día es cuánto tiene. El relleno es el elegido; el borde fino, hoy; y lo tachado queda fuera de los límites.',
+		rules: [
+			'Es para ver lo de cada día. Para elegir una fecha en un formulario, UIDateInput; para un mes a la vista, UICalendar.',
+			'Su valor es el día elegido, `2027-01-05`, con `model`, y la semana a la vista es la suya. Sin él es hoy.',
+			'Cuántas cosas tiene cada día va en `counts`, y qué son, en `countText`: «3 citas» para un lector de pantalla.',
+			'Lo del día va en el snippet `day`, que recibe la fecha, normalmente en un UIItemList. Sin nada, su vacío lo pones tú.',
+			'Los límites van en `min` y `max`. Si el negocio está en otra zona horaria, pasa `today`.',
+			'Dale al menos 19.25rem de ancho: así cada día mide 44 px.',
+		],
+		example: `<UIWeekCalendar
+	label="Citas de la semana"
+	model="day"
+	bind:counts="counts"
+	bind:countText="(count) => (count === 1 ? '1 cita' : count + ' citas')"
+>
+	<snippet name="day" params="date">
+		<UIItemList rowKey="id" label="Citas del día" emptyText="Sin citas este día" bind:rows="appointments[date] ?? []">
+			<snippet name="row" params="appointment">
+				<UIItem bind:title="appointment.client" bind:description="appointment.service" />
+			</snippet>
+		</UIItemList>
+	</snippet>
+</UIWeekCalendar>`,
+	},
 }

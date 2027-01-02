@@ -27,6 +27,8 @@
 @import './components/button.css';
 @import './components/copyButton.css';
 @import './components/calendar.css';
+/* After the calendar: its days are those, taller. */
+@import './components/weekCalendar.css';
 @import './components/card.css';
 @import './components/chart.css';
 @import './components/choice.css';

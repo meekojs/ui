@@ -45,6 +45,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Filas y columnas que se ordenan, también a mano, se eligen, van por páginas, cargan y avisan cuando no hay nada.', label: 'UITable', to: '/table' },
 			{ description: 'Las partes de una página, y por cuál vas.', label: 'UITableOfContents', to: '/table-of-contents' },
 			{ description: 'Cambia entre claro y oscuro.', label: 'UITheme', to: '/theme' },
+			{ description: 'Una semana, para elegir uno de sus días y ver lo que tiene: una agenda.', label: 'UIWeekCalendar', to: '/week-calendar' },
 		],
 		title: 'Base',
 	},

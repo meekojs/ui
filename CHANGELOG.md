@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **El foco de teclado se ve sobre el día elegido** de `UICalendar` y del calendario de `UIDateInput`, también en los extremos de un rango y en los meses: la línea quedaba dentro del relleno, de su mismo color ([#111](https://github.com/meekojs/ui/issues/111)).
+- **`UIWeekCalendar`, una pieza nueva:** la semana a la vista para una agenda, con flechas a la semana anterior y a la siguiente, «Hoy», cuántas cosas tiene cada día (`counts`) y, debajo, lo del día elegido con el snippet `day`. Se elige con `model`, admite `min`, `max` y `today`, y `countText` dice qué se cuenta a un lector de pantalla ([#111](https://github.com/meekojs/ui/issues/111)).
 - **Un submenú cerrado de `UISidebar` o `UINavList` dice cuántos esperan en sus páginas:** la suma de su `count`, un número nuevo de cada enlace que se ve en lugar de `badge` y se lee como «3 pendientes». Un `badge` de texto no se suma, y con `sumCounts: false` el submenú no dice nada ([#232](https://github.com/meekojs/ui/issues/232)).
 - **`UIDrawer` con `full` ocupa todo el ancho de un teléfono,** y en `UINavbar`, `drawerFull` hace lo mismo con su cajón. `drawerSide="right"` lo saca por la derecha, para cuando el botón del menú está ahí ([#206](https://github.com/meekojs/ui/issues/206)).
 - **Los enlaces de `UINavbar` que no caben pasan al cajón** en lugar de pintarse encima de `actions`, también junto a una sidebar y con la letra ampliada. Lo decide el CSS, así que la primera pintura ya es la buena. El nombre y el botón del menú van ahora dentro de una caja de la barra: si los buscabas como hijos directos (`.ui-navbar > .ui-brand`), quita el `>` ([#235](https://github.com/meekojs/ui/issues/235)).

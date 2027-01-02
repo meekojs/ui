@@ -1,0 +1,182 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIWeekCalendar' }
+</script>
+
+<script lang="ts">
+	import type { UIVariant } from '@meekojs/ui/runtime'
+
+	import { formatDate } from '@meekojs/ui/runtime'
+	const surfaces: UIVariant[] = ['default', 'page', 'inverted', 'ghost']
+
+	/** The appointments of an invented hairdresser, by day. */
+	const appointments: Readonly<Record<string, readonly { client: string; service: string; time: string }[]>> = {
+		'2027-01-04': [
+			{ client: 'Lucía Ferrer', service: 'Corte y peinado', time: '09:30' },
+			{ client: 'Bruno Salas', service: 'Arreglo de barba', time: '12:00' },
+		],
+		'2027-01-05': [
+			{ client: 'Nora Vidal', service: 'Color', time: '10:00' },
+			{ client: 'Iván Pardo', service: 'Corte', time: '11:30' },
+			{ client: 'Carmen Oliva', service: 'Mechas y tratamiento de hidratación con un nombre muy largo', time: '16:15' },
+		],
+		'2027-01-07': [{ client: 'Teo Marín', service: 'Corte', time: '18:00' }],
+		'2027-01-12': [{ client: 'Sara Quiroga', service: 'Peinado de fiesta', time: '17:00' }],
+	}
+
+	const counts = Object.fromEntries(Object.entries(appointments).map(([day, list]) => [day, list.length]))
+
+	const describeCount = (count: number) => (count === 1 ? '1 cita' : `${count} citas`)
+
+	/** Figures of one, two and three digits. */
+	const busy = { '2026-12-28': 4, '2026-12-30': 12, '2026-12-31': 128, '2027-01-02': 1 }
+
+	const day = signal('2027-01-05')
+</script>
+
+<template>
+	<UISection
+		id="una-agenda"
+		description="La semana a la vista es la del día elegido. Cada día dice cuántas citas tiene y, debajo, la app pinta las del elegido; sin citas, su vacío."
+		title="Una agenda"
+	>
+		<UICard
+			border="all"
+			title="Citas"
+		>
+			<UIWeekCalendar
+				label="Citas de la semana"
+				today="2027-01-05"
+				model="day"
+				bind:counts="counts"
+				bind:countText="describeCount"
+			>
+				<snippet
+					name="day"
+					params="date"
+				>
+					<UIItemList
+						border="none"
+						emptyText="Sin citas este día"
+						label="Citas del día"
+						rowKey="time"
+						variant="ghost"
+						bind:rows="appointments[date] ?? []"
+					>
+						<snippet
+							name="row"
+							params="appointment"
+						>
+							<UIItem
+								bind:description="appointment.service"
+								bind:title="appointment.client"
+							>
+								<snippet name="meta">{appointment.time}</snippet>
+							</UIItem>
+						</snippet>
+					</UIItemList>
+				</snippet>
+			</UIWeekCalendar>
+			<p role="status">Elegido: {formatDate(day.value)}</p>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="entre-dos-anos"
+		description="El título dice los dos meses. Los días sin conteo miden lo mismo que los demás, y una cifra de tres dígitos sigue cabiendo."
+		title="Entre dos años"
+	>
+		<UICard border="all">
+			<UIWeekCalendar
+				label="Semana de fin de año"
+				modelValue="2026-12-31"
+				today="2026-12-31"
+				bind:counts="busy"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="con-limites"
+		description="Del 6 al 20 de enero. Lo que queda fuera sale tachado, y las flechas paran donde ya no hay nada."
+		title="Con límites"
+	>
+		<UICard border="all">
+			<UIWeekCalendar
+				label="Reservas abiertas"
+				max="2027-01-20"
+				min="2027-01-06"
+				modelValue="2027-01-07"
+				today="2027-01-05"
+				bind:counts="counts"
+				bind:countText="describeCount"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="sin-datos"
+		description="Sin conteos ni snippet. Hoy es el del reloj de quien mira."
+		title="Sin datos"
+	>
+		<UICard border="all">
+			<UIWeekCalendar label="Esta semana" />
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-el-telefono"
+		description="Con 20rem, cada día pasa de 44 px. Donde hay menos sitio, los siete se estrechan y el título toma dos líneas."
+		title="En el teléfono"
+	>
+		<div class="lab-week">
+			<UIWeekCalendar
+				label="Semana en un teléfono"
+				modelValue="2026-12-31"
+				today="2026-12-31"
+				bind:counts="busy"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
+		id="teclado"
+		description="Flechas: el día anterior o el siguiente, y pasan a la semana de al lado. Inicio y Fin: los extremos de la semana. RePág y AvPág: la semana anterior o la siguiente."
+		title="Teclado"
+	/>
+
+	<UISection
+		id="sobre-cada-superficie"
+		title="Sobre cada superficie"
+	>
+		<div class="lab-grid lab-weeks">
+			<UICard
+				each:of="surfaces"
+				each:as="surface"
+				each:key="surface"
+				border="all"
+				bind:description="`Sobre ${surface}`"
+				bind:variant="surface"
+			>
+				<UIWeekCalendar
+					modelValue="2027-01-07"
+					today="2027-01-05"
+					bind:counts="counts"
+					bind:label="surface"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>
+
+<style scoped>
+	.lab-week {
+		max-width: 20rem;
+	}
+
+	/* Room for the seven days at their size. */
+	.lab-weeks {
+		--lab-column: 20rem;
+	}
+</style>

@@ -3,9 +3,9 @@
 
 	import { useKeydown } from '../../composables/useKeydown'
 	import { useUIMessages } from '../../composables/useUIMessages'
-	import { addMonths, describeDay, getToday, isMonth, startOfMonth } from '../../utils/date'
+	import { addMonths, describeDay, getToday, isMonth, keepBetween, startOfMonth } from '../../utils/date'
 	import * as UIButton from '../UIButton.meeko'
-	import * as Icon from './Icon.meeko'
+	import * as UICalendarTurn from './UICalendarTurn.meeko'
 	// A year, to choose one of its months: `2026-12`.
 	const { locale, messages } = useUIMessages()
 
@@ -28,7 +28,7 @@
 
 	const add = (month: string, count: number) => monthOf(addMonths(startOfMonth(month), count))
 
-	const keepInside = (month: string) => (min !== undefined && month < min ? min : max !== undefined && month > max ? max : month)
+	const keepInside = (month: string) => keepBetween(month, min, max)
 
 	const isOut = (month: string) => !isMonth(month) || keepInside(month) !== month
 
@@ -90,26 +90,13 @@
 		role="group"
 		bind:aria-label="label"
 	>
-		<div class="ui-calendar-turn">
-			<UIButton
-				border="none"
-				variant="ghost"
-				bind:label="messages.calendar.previousYear"
-				bind:unavailable="isOut(add(`${year.value}-01`, -1))"
-				on:click="() => goTo(add(active.value, -12))"
-			>
-				<Icon name="lucide:chevron-left" />
-			</UIButton>
-			<UIButton
-				border="none"
-				variant="ghost"
-				bind:label="messages.calendar.nextYear"
-				bind:unavailable="isOut(add(`${year.value}-12`, 1))"
-				on:click="() => goTo(add(active.value, 12))"
-			>
-				<Icon name="lucide:chevron-right" />
-			</UIButton>
-		</div>
+		<UICalendarTurn
+			bind:next="messages.calendar.nextYear"
+			bind:noNext="isOut(add(`${year.value}-12`, 1))"
+			bind:noPrevious="isOut(add(`${year.value}-01`, -1))"
+			bind:previous="messages.calendar.previousYear"
+			on:turn="(step) => goTo(add(active.value, step * 12))"
+		/>
 		<div
 			ref:grid
 			class="ui-calendar-month"

@@ -6,7 +6,7 @@ export const spanish = {
 	app: { skip: 'Saltar al contenido' },
 	autocomplete: { failed: 'No se han podido cargar las sugerencias.', found: { one: '{count} sugerencia.', other: '{count} sugerencias.' }, none: 'Sin sugerencias.' },
 	breadcrumb: { label: 'Ruta', levels: 'Niveles intermedios', showLevels: 'Ver los niveles intermedios' },
-	calendar: { next: 'Mes siguiente', nextYear: 'Año siguiente', previous: 'Mes anterior', previousYear: 'Año anterior' },
+	calendar: { items: { one: '{count} elemento', other: '{count} elementos' }, next: 'Mes siguiente', nextWeek: 'Semana siguiente', nextYear: 'Año siguiente', previous: 'Mes anterior', previousWeek: 'Semana anterior', previousYear: 'Año anterior' },
 	characterCount: {
 		left: { one: 'Queda {count} carácter.', other: 'Quedan {count} caracteres.' },
 		over: { one: 'Sobra {count} carácter.', other: 'Sobran {count} caracteres.' },

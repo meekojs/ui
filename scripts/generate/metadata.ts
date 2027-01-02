@@ -55,6 +55,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UITable: 'Rows and columns that are sorted, chosen, paged and loaded',
 		UITableOfContents: 'The parts of a page, and the one being read',
 		UITheme: 'Changes between light and dark',
+		UIWeekCalendar: 'A week, to choose one of its days and see what it has: an agenda',
 	}),
 	...inGroup('form', {
 		UIAutocomplete: 'A free text with suggestions, its own or from the server',

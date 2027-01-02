@@ -127,9 +127,15 @@
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 
-		/* The next day is right beside it. */
+		/* The next day is right beside it, so the line goes inside. */
 		&:focus-visible {
 			outline-offset: -2px;
+
+			/* On what fills it the line would not be seen: it goes around it, over its neighbors. */
+			&[data-variant='inverted'] {
+				z-index: 1;
+				outline-offset: 2px;
+			}
 		}
 
 		/* Today. Its line is thinner than that of the focus, and lighter than its number. */
