@@ -291,6 +291,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Se marca un solo enlace, el más cercano, igual en la barra y en el cajón; el de `home`, solo en él. Con `match`, uno es también el de otras rutas: no toques `aria-current` a mano.',
 			'En `actions` caben dos o tres en un teléfono, y **una sola** `inverted`.',
 			'Junto a un UISidebar lleva `sidebar` y no repite el nombre ni los enlaces. Con un menú plegable, las dos llevan `collapsible` y el mismo `home`.',
+			'El cajón sale por la izquierda; `drawerSide="right"` si el botón que lo abre está a la derecha. Con `drawerFull` ocupa todo el ancho de un teléfono.',
 			'`width="page"` alinea el nombre y las acciones con el texto de la UIPage de debajo. `border="none"` donde hay poco de lo que separarla, como al entrar.',
 		],
 		example: `<UINavbar title="Meeko" bind:items="items">
@@ -518,7 +519,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Para el detalle de algo o unos filtros, sin perder de vista la página. Una pregunta o algo corto, UIModal.',
 			'Se abre con un botón `command="show-modal"` y `commandfor`, sin código, o con `model`.',
 			'A la derecha, que es lo normal, el detalle; a la izquierda (`side="left"`, `variant="page"`), un menú.',
-			'`size="sm"` para una lista de enlaces y `lg` para una tabla o dos columnas. En un teléfono siempre deja ver un poco de página.',
+			'`size="sm"` para una lista de enlaces y `lg` para una tabla o dos columnas. En un teléfono siempre deja ver un poco de página, salvo con `full`.',
 			'Con `form` tiene los botones del formulario, se cierra al guardar y avisa antes de perder lo escrito.',
 			'Si necesita datos, `load`: se abre cuando ya los tiene. `divide` separa el título y el pie de lo que se desplaza.',
 		],

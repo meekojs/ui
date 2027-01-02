@@ -169,7 +169,8 @@
 			"1.8.0": ["id","side","title"],
 			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"],
 			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"],
-			"5.6.0": ["closable"]
+			"5.6.0": ["closable"],
+			"unreleased": ["full"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -318,7 +319,8 @@
 			"5.0.0": ["snippet:tab"]
 		} },
 		"UINavbar": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","collapsible","compact","divide","home","items","label","sidebar","title","variant","width"]
+			"5.0.0": ["border","collapsible","compact","divide","home","items","label","sidebar","title","variant","width"],
+			"unreleased": ["drawerFull","drawerSide"]
 		}, "members": {
 			"5.0.0": ["snippet:actions","snippet:default","snippet:footer","snippet:icon"]
 		} },

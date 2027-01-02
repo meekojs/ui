@@ -2548,3 +2548,34 @@ describe('a bar with more links than fit', () => {
 		})
 	}
 })
+
+test('the drawer of a bar comes out of the side it says, and takes a whole phone with drawerFull', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/navbar')
+	const opener = page.locator('#con-el-cajon-a-la-derecha .ui-navbar-toggle')
+	const drawer = page.locator('dialog[open]')
+	/** Where it starts, and how far it is from the right of what it can take of the screen, without the room of a scrollbar. */
+	const sides = async () => {
+		await opener.click()
+		const { width, x } = await drawer.boundingBox()
+		const screen = await page.evaluate(() => {
+			const probe = document.body.appendChild(document.createElement('i'))
+			probe.style.cssText = 'position: fixed; inset: 0'
+			const { width } = probe.getBoundingClientRect()
+			probe.remove()
+			return width
+		})
+		await page.keyboard.press('Escape')
+		await noDialogs(page)
+		return [Math.round(x), Math.round(screen - x - width)]
+	}
+
+	const [start, rest] = await sides()
+	assert.ok(start > 1000, `it starts at ${start}`)
+	assert.equal(rest, 0)
+
+	await page.setViewportSize({ height: 800, width: 375 })
+	assert.deepEqual(await sides(), [0, 0])
+	assert.deepEqual(problems, [])
+	await context.close()
+})

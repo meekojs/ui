@@ -178,6 +178,22 @@
 	</UISection>
 
 	<UISection
+		id="con-el-cajon-a-la-derecha"
+		description="drawerSide dice de qué lado sale el cajón, para cuando el botón que lo abre está a la derecha. Con drawerFull ocupa todo el ancho de un teléfono."
+		title="Con el cajón a la derecha"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				compact
+				drawerFull
+				drawerSide="right"
+				title="Meeko"
+				bind:items="links"
+			/>
+		</div>
+	</UISection>
+
+	<UISection
 		id="dentro-de-una-aplicacion"
 		description="Con un buscador y el menú de la persona. Si la página está dentro de un menú, se marca el menú. Lo que tiene children va en él bajo su nombre."
 		title="Dentro de una aplicación"

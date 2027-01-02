@@ -28,6 +28,8 @@
 		collapsible = false,
 		compact = false,
 		divide = true,
+		drawerFull = false,
+		drawerSide = 'left',
 		home = '/',
 		items = [],
 		label,
@@ -45,6 +47,10 @@
 		compact?: boolean
 		/** The lines of the drawer. */
 		divide?: boolean
+		/** As `full` of UIDrawer: on a phone, the drawer takes the whole width. */
+		drawerFull?: boolean
+		/** The side the drawer comes from, such as `right` for a button of the menu that the app puts there. */
+		drawerSide?: 'left' | 'right'
 		/** Where its name goes. Its link, if there is one, is only marked in it: all the others are under it. */
 		home?: StaticRouteId
 		/** Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name. */
@@ -246,10 +252,11 @@
 		if="items.length > 0"
 		class="ui-nav-drawer"
 		size="sm"
-		side="left"
 		model="open"
 		bind:id="id"
 		bind:divide="divide"
+		bind:full="drawerFull"
+		bind:side="drawerSide"
 		bind:title="title"
 		bind:variant="variant"
 	>
