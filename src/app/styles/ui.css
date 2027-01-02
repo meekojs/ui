@@ -64,6 +64,7 @@
 /* After the input: it is one with a list. */
 @import './components/select.css';
 @import './components/searchList.css';
+@import './components/autocomplete.css';
 @import './components/commandPalette.css';
 /* After the select: its list opens beside the same box. */
 @import './components/phoneInput.css';
