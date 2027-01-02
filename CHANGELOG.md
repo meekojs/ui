@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **El foco de lo primero del cuerpo se ve entero en un diálogo o un popover con título:** al quedar pegado a la cabecera, lo que se desplaza le cortaba la línea de arriba. Nada cambia de sitio ([#222](https://github.com/meekojs/ui/issues/222)).
+- **Una lista sin fondo ni línea ya no saca una barra horizontal** en un popover o un diálogo con poco relleno: sobraba 1 px, o más. La fila sigue llegando al borde, y su texto, en línea con el título ([#229](https://github.com/meekojs/ui/issues/229)).
 
 ## 5.7.0 — 2026-12-31
 

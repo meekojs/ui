@@ -13,11 +13,6 @@
 		}
 	}
 
-	/* The space of the card it is in: its own takes the name. */
-	.ui-card-body:has(> .ui-table-card) {
-		--_around: var(--_padding);
-	}
-
 	/* Alone in something that scrolls, such as a modal, its rows do it instead, and the headers stay. */
 	.ui-card[data-scroll] > .ui-card-body > .ui-table-card:only-child {
 		min-height: 0;

@@ -123,6 +123,9 @@
 	}
 
 	.ui-card-body {
+		/* The space around what is in it, for what takes a padding of its own: that one takes the name. */
+		--_around: var(--_padding);
+
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
@@ -134,11 +137,11 @@
 	 * or the background of a row would be over the border.
 	 */
 	.ui-card-rows {
-		/* Without a surface it is wider than what is around, so the texts of its rows line up with it. Its border is there, transparent. */
+		/* Without a surface it is wider than what is around, so the texts of its rows line up with it. Never wider than the card. */
 		&:where([data-variant='ghost'][data-border='none']) {
-			--card-padding: 0.75rem;
+			--card-padding: min(0.75rem, var(--_around, 100vw));
 
-			margin-inline: calc(-1 * var(--card-padding) - var(--_border-width));
+			margin-inline: calc(-1 * var(--card-padding));
 		}
 
 		> .ui-card-body {
@@ -177,5 +180,15 @@
 			line-height: 1.2;
 			white-space: normal;
 		}
+	}
+}
+
+/*
+ * The border of rows without a surface is not seen: at their sides it would only take room, and go out of a card with
+ * little of it. Over the utility that gives it. A table keeps it, as it is not wider than what is around.
+ */
+@layer ui.utilities {
+	.ui-card-rows:where([data-variant='ghost'][data-border='none']:not(.ui-table-card)) {
+		border-inline-width: 0;
 	}
 }

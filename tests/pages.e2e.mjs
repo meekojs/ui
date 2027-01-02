@@ -199,6 +199,27 @@ describe('what opens', () => {
 		await page.close()
 	})
 
+	test('a list without surface goes from side to side of a card with little padding, without making it scroll sideways', async () => {
+		const { page, problems } = await open(context, '/popover')
+		await page.getByRole('button', { name: 'Lugares' }).click()
+		const row = page.locator('#places .ui-item').first()
+		await row.waitFor()
+
+		const { extra, left, right, text } = await row.evaluate((item) => {
+			const body = item.closest('#places > .ui-card > .ui-card-body')
+			const [box, around] = [item, body].map((element) => element.getBoundingClientRect())
+			const title = body.previousElementSibling.querySelector('.ui-card-title')
+			const text = item.querySelector('.ui-item-title').getBoundingClientRect().left - title.getBoundingClientRect().left
+			return { extra: body.scrollWidth - body.clientWidth, left: box.left - around.left, right: around.right - box.right, text }
+		})
+
+		assert.equal(extra, 0, 'it scrolls sideways')
+		assert.deepEqual([left, right], [0, 0], 'the row does not reach the sides')
+		assert.equal(text, 0, 'its text is not in line with the title')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
 	test('a file that was chosen is still there after opening its dialog again', async () => {
 		const { page, problems } = await open(context, '/modal')
 		await page.locator('#payment .ui-card-body').evaluate((body) => (body.innerHTML = '<input type="file" id="file">'))
