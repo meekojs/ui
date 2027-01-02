@@ -52,9 +52,12 @@ export const parseNumber = (text: string, decimals = MOST_DECIMALS, locale: stri
 /** Always with the same decimals, or only with those it has when `least` is 0. */
 export const formatNumber = (value: null | number, decimals = 0, least = decimals, locale: string = DEFAULT_LOCALE) => (value === null ? '' : numberFormat(locale, { maximumFractionDigits: decimals, minimumFractionDigits: least }).format(value))
 
-/** To the next step, or several, as the arrows of the browser do: from 7, with a step of 5, it is 10. Without a value it starts at the first one. */
-export const stepNumber = (value: null | number, steps: number, { max, min, step = 1 }: NumberRules) => {
-	if (value === null) return min ?? clampNumber(steps * step, { max })
+/**
+ * To the next step, or several, as the arrows of the browser do: from 7, with a step of 5, it is 10. Without a value it
+ * starts at `stepFrom`, whichever way it goes, or else at the first one.
+ */
+export const stepNumber = (value: null | number, steps: number, { max, min, step = 1, stepFrom }: NumberRules & { stepFrom?: number | undefined }) => {
+	if (value === null) return stepFrom === undefined ? (min ?? clampNumber(steps * step, { max })) : clampNumber(stepFrom, { max, min })
 	const start = min ?? 0
 	// Rounded, or 0.3 / 0.1 would not be 3.
 	const place = round((value - start) / step, 6)

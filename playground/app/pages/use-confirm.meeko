@@ -5,6 +5,8 @@
 </script>
 
 <script lang="ts">
+	import { ClientError, isClientError } from '@meekojs/meeko/framework'
+
 	const { add } = useToast()
 
 	const confirm = useConfirm()
@@ -55,10 +57,11 @@
 	const archive = async () => {
 		const isArchived = await confirm({
 			confirmLabel: 'Archivar',
-			errorText: (failure) => `No se ha podido archivar: ${failure instanceof Error ? failure.message : 'inténtalo otra vez'}.`,
+			errorText: (failure) => `No se ha podido archivar: ${isClientError(failure, 'SUPPLY_IN_USE') ? 'lo usan 3 recetas' : 'inténtalo otra vez'}.`,
+			// As `api` or `rpc` would throw what the server refuses with an `ApiError`.
 			run: async () => {
 				await wait(800)
-				throw new Error('lo usan 3 recetas')
+				throw new ClientError('SUPPLY_IN_USE', 409)
 			},
 			title: '¿Archivar «Harina de trigo»?',
 		})
@@ -143,7 +146,7 @@ const remove = async (client: Client) => {
 
 	<UISection
 		id="si-falla"
-		description="Lo dice ahí mismo, y se puede volver a intentar. El boletín falla la primera vez. Si el servidor explica el motivo, errorText puede ser una función que lo lee."
+		description="Lo dice ahí mismo, y se puede volver a intentar. El boletín falla la primera vez. Si el servidor explica el motivo, errorText puede ser una función que lo lee. Un rechazo suyo, con un estado 4xx, no se registra como error; lo demás, sí."
 		title="Si falla"
 	>
 		<div class="lab-row"><UIButton on:click="send">Enviar el boletín</UIButton><UIButton on:click="archive">Archivar un insumo</UIButton></div>

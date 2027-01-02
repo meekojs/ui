@@ -28,6 +28,7 @@
 		min,
 		name,
 		step = 1,
+		stepFrom,
 		steps = true,
 		unit,
 		...rest
@@ -42,6 +43,8 @@
 			min?: number
 			/** How much each press adds. What is written does not have to follow it. */
 			step?: number
+			/** Where adding and subtracting start while it is empty, such as this year: the first press writes it. By default, `min`, or one step from zero. */
+			stepFrom?: number
 			/** `false` takes away the buttons to add and subtract, and their room: for an amount, that nobody counts one by one. The arrows of the keyboard still do it. */
 			steps?: boolean
 			/** What it counts, such as `€` or `kg`. */
@@ -79,7 +82,7 @@
 	const add = (times: number) => {
 		if (isLocked.value) return
 		finish()
-		value.value = stepNumber(value.value, times, { max, min, step })
+		value.value = stepNumber(value.value, times, { max, min, step, stepFrom })
 	}
 
 	const keydown = useKeydown([
