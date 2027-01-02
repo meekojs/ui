@@ -29,6 +29,7 @@ export type { __MeekoPropsOnly as UIFieldProps } from '../components/UIField.mee
 export type { __MeekoPropsOnly as UIFileInputProps } from '../components/UIFileInput.meeko'
 export type { __MeekoPropsOnly as UIFileListProps } from '../components/UIFileList.meeko'
 export type { __MeekoPropsOnly as UIFlagProps } from '../components/UIFlag.meeko'
+export type { __MeekoPropsOnly as UIFlowCanvasProps } from '../components/UIFlowCanvas.meeko'
 export type { __MeekoPropsOnly as UIFooterProps } from '../components/UIFooter.meeko'
 export type { __MeekoPropsOnly as UIFormProps } from '../components/UIForm.meeko'
 export type { __MeekoPropsOnly as UIFormErrorsProps } from '../components/UIFormErrors.meeko'

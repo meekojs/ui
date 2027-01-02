@@ -1,0 +1,110 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UIFlowCanvas' }
+</script>
+
+<script lang="ts">
+	import type { UIFlowCard, UIFlowLink } from '@meekojs/ui/runtime'
+	const topics: readonly UIFlowCard[] = [
+		{ id: 'wood', height: 48, label: 'Maderas', width: 140, x: 160, y: 0 },
+		{ id: 'oak', height: 48, label: 'Roble', width: 120, x: 0, y: 120 },
+		{ id: 'pine', height: 48, label: 'Pino', width: 120, x: 170, y: 120 },
+		{ id: 'walnut', height: 48, label: 'Nogal', width: 120, x: 340, y: 120 },
+	]
+
+	const branches: readonly UIFlowLink[] = ['oak', 'pine', 'walnut'].map((to) => ({ id: to, from: 'wood', to }))
+</script>
+
+<template>
+	<UISection
+		id="un-proceso"
+		description="Arrastra una tarjeta para moverla, o el fondo para desplazarte; con la rueda también, y con Ctrl o dos dedos te acercas. Une dos desde el punto de su lado. Con el teclado: Tab llega a cada tarjeta, las flechas la mueven y C la une con otra. Sin arrastrar, los botones de la esquina hacen lo mismo con la elegida. Sin Editar solo se mira."
+		title="Un proceso"
+	>
+		<LabProcess />
+	</UISection>
+
+	<UISection
+		id="un-plano"
+		description="Solo se mira y se pulsa, para no mover una mesa sin querer. Las paredes van en background, y area las encuadra. Con minScale en 0.7, en un teléfono no encoge más: se corta y se desliza."
+		title="Un plano"
+	>
+		<LabPlan />
+	</UISection>
+
+	<UISection
+		id="en-una-tarjeta-y-sin-snippets"
+		description="No tiene superficie: con flush llena la de su tarjeta. Sin el snippet card, cada una dice su label."
+		title="En una tarjeta, y sin snippets"
+	>
+		<UICard
+			border="all"
+			flush
+			title="Maderas"
+			bind:headingLevel="3"
+		>
+			<UIFlowCanvas
+				height="18rem"
+				label="Maderas"
+				bind:cards="topics"
+				bind:links="branches"
+			/>
+		</UICard>
+	</UISection>
+
+	<UISection
+		id="en-algo-que-empieza-cerrado"
+		description="Con height en 100% llena su sitio. Aquí la tarjeta está cerrada al cargar la página: al abrirla ya está encuadrado."
+		title="En algo que empieza cerrado"
+	>
+		<UIAccordionItem title="Las maderas que trabajamos">
+			<div class="lab-canvas">
+				<UIFlowCanvas
+					height="100%"
+					label="Maderas que trabajamos"
+					bind:cards="topics"
+					bind:links="branches"
+				/>
+			</div>
+		</UIAccordionItem>
+	</UISection>
+
+	<UISection
+		id="vacio"
+		description="Con el snippet empty dice qué hacer. Sin él, solo que no hay nada."
+		title="Vacío"
+	>
+		<div class="lab-grid">
+			<UICard
+				border="all"
+				flush
+			>
+				<UIFlowCanvas
+					height="16rem"
+					label="Un proceso sin pasos"
+					bind:cards="[]"
+				>
+					<snippet name="empty">
+						<UIEmpty
+							description="Añade el primero y únelo con los que vengan después."
+							title="Este proceso no tiene pasos"
+						>
+							<UIButton variant="inverted">Añadir un paso</UIButton>
+						</UIEmpty>
+					</snippet>
+				</UIFlowCanvas>
+			</UICard>
+			<UICard
+				border="all"
+				flush
+			>
+				<UIFlowCanvas
+					height="16rem"
+					label="Otro sin pasos"
+					bind:cards="[]"
+				/>
+			</UICard>
+		</div>
+	</UISection>
+</template>

@@ -1,0 +1,112 @@
+<script lang="ts">
+	import type { UIFlowCard, UIFlowLink } from '@meekojs/ui/runtime'
+	// A process that is written on a canvas: its steps and its lines are here, and the canvas only says what was done.
+	interface Step extends UIFlowCard {
+		detail: string
+	}
+
+	const steps = signal<Step[]>([
+		{ id: 'order', detail: 'Web o tienda', height: 64, label: 'Pedido', width: 168, x: 0, y: 96 },
+		{ id: 'payment', detail: 'Mitad por adelantado', height: 64, label: 'Cobro', width: 168, x: 264, y: 96 },
+		{ id: 'workshop', detail: 'De 10 a 20 días', height: 64, label: 'Taller', width: 168, x: 528, y: 0 },
+		{ id: 'reminder', detail: 'A los tres días', height: 64, label: 'Recordatorio', width: 168, x: 528, y: 192 },
+		{ id: 'delivery', detail: 'Con el resto del pago', height: 64, label: 'Entrega', width: 168, x: 792, y: 0 },
+	])
+
+	const links = signal<UIFlowLink[]>([
+		{ id: 'order-payment', from: 'order', to: 'payment' },
+		{ id: 'payment-workshop', from: 'payment', label: 'Si paga', to: 'workshop' },
+		{ id: 'payment-reminder', from: 'payment', label: 'Si no', to: 'reminder' },
+		{ id: 'workshop-delivery', from: 'workshop', to: 'delivery' },
+	])
+
+	const step = signal('payment')
+
+	const isEditing = signal(true)
+
+	const process = useElementRef('process')
+
+	const connect = (from: string, to: string) => {
+		const id = `${from}-${to}`
+		if (!links.value.some((link) => link.id === id)) links.value = [...links.value, { id, from, to }]
+	}
+
+	const nameOf = (id: string) => steps.value.find((card) => card.id === id)?.label ?? ''
+
+	const own = computed(() => links.value.filter(({ from, to }) => from === step.value || to === step.value))
+
+	const count = signal(1)
+
+	const add = () => {
+		const id = `new-${count.value}`
+		const bottom = Math.max(...steps.value.map(({ height, y }) => y + height), 0)
+		steps.value = [...steps.value, { id, detail: 'Sin detalles', height: 64, label: `Paso nuevo ${count.value++}`, width: 168, x: 0, y: bottom + 32 }]
+		step.value = id
+		process.value?.reveal(id)
+	}
+
+	const remove = (id: string) => {
+		steps.value = steps.value.filter((card) => card.id !== id)
+		links.value = links.value.filter(({ from, to }) => from !== id && to !== id)
+		step.value = ''
+	}
+</script>
+
+<template>
+	<div class="lab-list">
+		<div class="lab-row">
+			<UICheckbox
+				label="Editar"
+				type="switch"
+				model="isEditing"
+			/>
+			<UIButton on:click="add">
+				<UIIcon name="lucide:plus" />
+				Añadir paso
+			</UIButton>
+			<UIButton
+				danger
+				bind:disabled="!step.value"
+				on:click="() => remove(step.value)"
+			>
+				{step.value ? `Quitar «${nameOf(step.value)}»` : 'Quitar el elegido'}
+			</UIButton>
+		</div>
+		<div class="lab-bar">
+			<UIFlowCanvas
+				ref:process
+				height="26rem"
+				label="Del pedido a la entrega"
+				model:selected="step"
+				bind:cards="steps.value"
+				bind:connectable="isEditing.value"
+				bind:links="links.value"
+				bind:minScale="0.7"
+				bind:movable="isEditing.value"
+				bind:snap="24"
+				on:connect="connect"
+				on:move="(positions) => (steps.value = placeCards(steps.value, positions))"
+			>
+				<snippet
+					name="card"
+					params="card"
+				>
+					<p class="lab-strong">{card.label}</p>
+					<p class="lab-muted">{card.detail}</p>
+				</snippet>
+			</UIFlowCanvas>
+		</div>
+		<div class="lab-row">
+			<UIButton
+				each:of="own.value"
+				each:as="link"
+				each:key="link.id"
+				bind:aria-label="`Quitar la línea de ${nameOf(link.from)} a ${nameOf(link.to)}`"
+				on:click="() => (links.value = links.value.filter(({ id }) => id !== link.id))"
+			>
+				{nameOf(link.from)} → {nameOf(link.to)}
+				<UIIcon name="lucide:x" />
+			</UIButton>
+		</div>
+	</div>
+</template>

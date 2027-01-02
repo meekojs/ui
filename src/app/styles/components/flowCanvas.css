@@ -1,0 +1,276 @@
+/* A canvas with cards. Its owner gives it its surface, such as a card, and its height. */
+@layer ui.components {
+	.ui-flow {
+		position: relative;
+		border-radius: inherit;
+		/* Its bar goes over its cards, and not over a header of the page. */
+		isolation: isolate;
+		min-width: 0;
+		height: 24rem;
+	}
+
+	.ui-flow-view {
+		position: absolute;
+		cursor: grab;
+		container-type: size;
+		inset: 0;
+		border-radius: inherit;
+		overflow: hidden;
+		-webkit-user-select: none;
+		/* Two fingers are always its own. With one, the script says when there is nothing more to see that way, and the page scrolls. */
+		touch-action: none;
+		user-select: none;
+
+		&[data-touch='pan-y'] {
+			touch-action: pan-y;
+		}
+
+		/* Only Chrome knows them. In the others the script takes the page along. */
+		&[data-touch='pan-up'] {
+			touch-action: pan-up;
+		}
+
+		&[data-touch='pan-down'] {
+			touch-action: pan-down;
+		}
+
+		&[data-gesture='drag'] {
+			cursor: grabbing;
+		}
+
+		&[data-joining] {
+			cursor: crosshair;
+		}
+	}
+
+	/*
+	 * All that there is moves and grows as one thing. Until somebody moves it, it is framed here as `flowFit` does in the
+	 * script, so the first paint is already right and it follows its size: the air around, and under it that of its bar.
+	 */
+	.ui-flow-world {
+		/* One length over another is a number only in the newest browsers: the tangent of its angle is the same one. */
+		--_scale: clamp(var(--_furthest), min(1, tan(atan2(100cqw - 48px, var(--_width) * 1px)), tan(atan2(100cqh - 96px, var(--_height) * 1px))), var(--_nearest));
+
+		position: absolute;
+		transform: translate(calc(24px + max(0px, 100cqw - 48px - var(--_width) * var(--_scale) * 1px) / 2 - var(--_x) * var(--_scale) * 1px), calc(24px + max(0px, 100cqh - 96px - var(--_height) * var(--_scale) * 1px) / 2 - var(--_y) * var(--_scale) * 1px)) scale(var(--_scale));
+		transform-origin: 0 0;
+		inset: 0 auto auto 0;
+		width: 0;
+		height: 0;
+
+		/* Only for as long as it moves: still, its texts are drawn again at their size. */
+		[data-gesture] > & {
+			will-change: transform;
+		}
+
+		[data-gliding] > & {
+			@media (prefers-reduced-motion: no-preference) {
+				transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+			}
+		}
+	}
+
+	/* A point where the lines of its grid cross. They go further than what can be seen, and the browser only paints that. */
+	.ui-flow-dots {
+		position: absolute;
+		background-image: radial-gradient(circle, var(--color-border-strong) 1px, transparent 1.5px);
+		background-position: calc(var(--_dots) / -2) calc(var(--_dots) / -2);
+		background-size: var(--_dots) var(--_dots);
+	}
+
+	.ui-flow-background {
+		position: absolute;
+		width: max-content;
+		pointer-events: none;
+	}
+
+	.ui-flow-lines {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: visible;
+		pointer-events: none;
+
+		path {
+			fill: none;
+			stroke: var(--color-text-muted);
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-width: 1.25;
+		}
+
+		/* Over a line, with the color of what is behind it around. */
+		text {
+			paint-order: stroke;
+			fill: var(--color-text-muted);
+			stroke: var(--_surface, var(--color-bg-level-0));
+			stroke-linejoin: round;
+			stroke-width: 6;
+			font-size: 0.75rem;
+			dominant-baseline: central;
+			text-anchor: middle;
+		}
+
+		/* Those of the one that is chosen. */
+		[data-active] {
+			path {
+				stroke: var(--color-text);
+				stroke-width: 1.75;
+			}
+
+			text {
+				fill: var(--color-text);
+			}
+		}
+
+		.ui-flow-drawn {
+			stroke-dasharray: 4 4;
+		}
+	}
+
+	/* All of them in the same place, and from there each one goes to its own. */
+	.ui-flow-cards {
+		display: grid;
+		position: absolute;
+		grid-template: 0 / 0;
+	}
+
+	.ui-flow-card {
+		display: grid;
+		grid-area: 1 / 1;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		border-radius: var(--radius-lg);
+		font-size: var(--text-md);
+		line-height: 1.4;
+
+		[data-movable] & {
+			touch-action: none;
+		}
+
+		&[data-moving] {
+			z-index: 1;
+			box-shadow: var(--shadow-floating);
+
+			&[data-bare] {
+				box-shadow: none;
+			}
+		}
+
+		/* The one that a line goes to, or comes from. */
+		&[data-target] {
+			outline: 1px dashed var(--color-text);
+			outline-offset: 3px;
+		}
+
+		/* What is pressed by itself, over what covers the card. */
+		:is(a, button, input, label, select, textarea):not([data-stretched]) {
+			position: relative;
+			z-index: 1;
+		}
+	}
+
+	.ui-flow-view .ui-flow-button {
+		cursor: inherit;
+	}
+
+	.ui-flow-view:not([data-movable], [data-gesture='drag'], [data-joining]) .ui-flow-button {
+		cursor: pointer;
+	}
+
+	.ui-flow-button,
+	.ui-flow-content {
+		grid-area: 1 / 1;
+		min-width: 0;
+	}
+
+	.ui-flow-content {
+		display: grid;
+		align-content: center;
+		padding: var(--space-2) var(--space-3);
+		overflow: hidden;
+		overflow-wrap: anywhere;
+
+		[data-bare] > & {
+			align-content: stretch;
+			padding: 0;
+			overflow: visible;
+		}
+	}
+
+	.ui-flow-label {
+		font-weight: 500;
+	}
+
+	/* What a line is drawn from. Only in the card that is under the pointer, or that is chosen: a finger has no other way. */
+	.ui-flow-port {
+		position: absolute;
+		visibility: hidden;
+		z-index: 1;
+		cursor: crosshair;
+		inset: calc(50% - 6px) -7px auto auto;
+		border: 1.5px solid var(--color-text);
+		border-radius: 50%;
+		background-color: var(--_surface, var(--color-bg-level-1));
+		width: 12px;
+		height: 12px;
+		touch-action: none;
+
+		&::after {
+			position: absolute;
+			inset: -8px;
+			content: '';
+
+			@media (pointer: coarse) {
+				inset: -16px;
+			}
+		}
+
+		.ui-flow-card:is(:hover, [data-selected], :has(:focus-visible)) > & {
+			visibility: visible;
+		}
+
+		:is([data-joining], [data-gesture='drag']) & {
+			visibility: hidden;
+		}
+	}
+
+	.ui-flow-tools {
+		display: flex;
+		position: absolute;
+		gap: var(--space-1);
+		z-index: 1;
+		inset: auto var(--space-3) var(--space-3) auto;
+
+		@media (scripting: none) {
+			display: none;
+		}
+	}
+
+	.ui-flow-arrows > .ui-card-body {
+		flex-direction: row;
+		gap: var(--space-1);
+	}
+
+	/* What is said of it while it is useful: the keys, or what is missing to join two cards. Away from its buttons, which do not move. */
+	.ui-flow-note {
+		position: absolute;
+		z-index: 1;
+		inset: var(--space-3) auto auto var(--space-3);
+		box-shadow:
+			0 0 0 1px var(--color-border),
+			var(--shadow-floating);
+		border-radius: var(--radius-md);
+		background-color: var(--_surface, var(--color-bg-level-0));
+		padding: 0.375rem 0.625rem;
+		max-width: min(32rem, 100% - 2 * var(--space-3));
+		font-size: 0.8125rem;
+		line-height: 1.4;
+	}
+
+	.ui-flow-empty {
+		display: grid;
+		position: relative;
+		place-content: center;
+		height: 100%;
+	}
+}

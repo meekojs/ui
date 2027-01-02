@@ -1,0 +1,80 @@
+<script lang="ts">
+	import type { UIFlowCard } from '@meekojs/ui/runtime'
+	// The plan of a room: its tables are pressed, and only moved when somebody asks for it.
+	interface Table extends UIFlowCard {
+		isRound?: boolean
+		seats: number
+		zone: 'room' | 'terrace'
+	}
+
+	const tables = signal<Table[]>([
+		{ id: 't1', height: 80, isRound: true, label: 'Mesa 1', seats: 2, width: 80, x: 40, y: 60, zone: 'room' },
+		{ id: 't2', height: 80, isRound: true, label: 'Mesa 2', seats: 2, width: 80, x: 180, y: 60, zone: 'room' },
+		{ id: 't3', height: 80, label: 'Mesa 3', seats: 6, width: 160, x: 320, y: 60, zone: 'room' },
+		{ id: 't4', height: 80, label: 'Mesa 4', seats: 8, width: 220, x: 40, y: 220, zone: 'room' },
+		{ id: 't5', height: 80, isRound: true, label: 'Mesa 5', seats: 2, width: 80, x: 600, y: 60, zone: 'terrace' },
+		{ id: 't6', height: 80, isRound: true, label: 'Mesa 6', seats: 2, width: 80, x: 600, y: 220, zone: 'terrace' },
+	])
+
+	const PLAN = { height: 400, width: 760, x: 0, y: 0 }
+
+	const table = signal('')
+
+	const isArranging = signal(false)
+
+	const plan = useElementRef('plan')
+
+	const frame = (zone: Table['zone']) => plan.value?.fit(tables.value.filter((card) => card.zone === zone).map(({ id }) => id))
+
+	const chosenTable = computed(() => tables.value.find(({ id }) => id === table.value))
+</script>
+
+<template>
+	<div class="lab-list">
+		<div class="lab-row">
+			<UICheckbox
+				label="Mover las mesas"
+				type="switch"
+				model="isArranging"
+			/>
+			<UIButton on:click="() => frame('room')">Ver el salón</UIButton>
+			<UIButton on:click="() => frame('terrace')">Ver la terraza</UIButton>
+			<UIButton on:click="() => plan.value?.center()">Centrar</UIButton>
+		</div>
+		<div class="lab-bar">
+			<UIFlowCanvas
+				ref:plan
+				bare
+				height="28rem"
+				label="Plano del local"
+				model:selected="table"
+				bind:area="PLAN"
+				bind:cards="tables.value"
+				bind:minScale="0.7"
+				bind:movable="isArranging.value"
+				bind:snap="20"
+				on:move="(positions) => (tables.value = placeCards(tables.value, positions))"
+			>
+				<snippet name="background">
+					<div class="lab-floor">
+						<div style="inset: 0 240px 0 0">Salón</div>
+						<div style="inset: 0 0 0 540px">Terraza</div>
+						<div style="inset: 340px 260px 20px 320px">Barra</div>
+					</div>
+				</snippet>
+				<snippet
+					name="card"
+					params="card"
+				>
+					<div
+						class="lab-table"
+						bind:data-round="card.isRound ? '' : undefined"
+					>
+						{card.label.replace('Mesa ', '')}
+					</div>
+				</snippet>
+			</UIFlowCanvas>
+		</div>
+		<p role="status">{chosenTable.value ? `${chosenTable.value.label}, para ${chosenTable.value.seats}.` : 'Ninguna mesa elegida.'}</p>
+	</div>
+</template>

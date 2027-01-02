@@ -843,6 +843,39 @@
 			"snippets": [],
 			"events": []
 		},
+		"UIFlowCanvas": {
+			"group": "content",
+			"summary": "Cards on a canvas that is dragged and zoomed, with lines between them",
+			"since": "unreleased",
+			"notes": "Cards on a canvas that is dragged and zoomed, with lines between them: a process, a map, a floor plan. It only keeps how it is seen: where each card is and what a line means belong to whoever uses it, which hears `move` and `connect`. Until somebody moves it, all of it is in sight, and the sheet is who frames it: the server paints it right without knowing the size, and so does a tab that opens later. It has no surface: it goes in a card, with `flush`, or in the page.",
+			"classes": {"root":"ui-flow","card":"ui-flow-card"},
+			"props": [
+				{"name":"area","type":"UIFlowBox","description":"What is framed besides the cards, such as the room of a floor plan, which `background` paints."},
+				{"name":"bare","type":"boolean","description":"The cards have no surface, line or padding: the snippet draws them whole, such as a round table.","default":"false"},
+				{"name":"cards","type":"readonly T[]","description":"In the order in which Tab goes through them. Each one is over those before it.","required":true},
+				{"name":"class","type":"string","description":"Your own classes, on its root."},
+				{"name":"connectable","type":"boolean","description":"A card can be joined to another one: by dragging from its side, with its button or with the C key.","default":"false"},
+				{"name":"height","type":"string","description":"Any length of CSS; `100%` fills its owner. By default, 24rem."},
+				{"name":"label","type":"string","description":"What a screen reader calls it.","required":true},
+				{"name":"links","type":"readonly UIFlowLink[]","description":"The lines between the cards. One whose card is missing is not painted.","default":"[]"},
+				{"name":"maxScale","type":"number","description":"The nearest that it is seen. At 1, a card measures what it says.","default":"2"},
+				{"name":"minScale","type":"number","description":"The furthest, also to frame it. What does not fit even so is cut, and is seen by dragging: a text that shrinks cannot be read on a phone. For a big map, less.","default":"0.5"},
+				{"name":"movable","type":"boolean","description":"The cards can be moved: by dragging, with the arrows or with its button. Without it they are only looked at and pressed.","default":"false"},
+				{"name":"snap","type":"number","description":"They go from line to line of a grid of this size."}
+			],
+			"models": [
+				{"name":"model:selected","type":"string"}
+			],
+			"snippets": [
+				{"name":"background","description":"Behind the cards, and not pressed: the zones of a plan. Its corner is the point 0, 0, and it can go out of it.","params":[]},
+				{"name":"card","description":"What is in a card. By default, its `label`.","params":["card"]},
+				{"name":"empty","description":"Without cards: a UIEmpty that says what to do.","params":[]}
+			],
+			"events": [
+				{"name":"connect","description":"Somebody joined two cards: add the link, if it makes sense.","params":["from","to"]},
+				{"name":"move","description":"Somebody moved something, and has let go of it: these are the new places. Until `cards` has them, it goes back.","params":["positions"]}
+			]
+		},
 		"UIFooter": {
 			"group": "navigation",
 			"summary": "What closes a site: where to go and what the law asks for",

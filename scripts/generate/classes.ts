@@ -27,6 +27,7 @@ export const stableClasses: Readonly<Record<string, Readonly<Record<string, stri
 	UIField: { root: 'ui-field', aside: 'ui-field-aside', description: 'ui-field-message', error: 'ui-field-error', label: 'ui-field-label' },
 	UIFileInput: { root: 'ui-file-input' },
 	UIFlag: { root: 'ui-flag' },
+	UIFlowCanvas: { root: 'ui-flow', card: 'ui-flow-card' },
 	UIFooter: { root: 'ui-footer', title: 'ui-brand', actions: 'ui-footer-actions', description: 'ui-footer-description' },
 	UIImage: { root: 'ui-image', fallback: 'ui-image-empty' },
 	UIInput: { action: 'ui-input-action', icon: 'ui-input-icon' },

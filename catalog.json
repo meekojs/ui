@@ -35,6 +35,7 @@
 		{ "id": "UIFileInput", "kind": "component", "audience": "app", "since": "2.2.0", "summary": "Files that are chosen or dropped, with their progress and their order", "guide": "ui-components#UIFileInput" },
 		{ "id": "UIFileList", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The files that are already there, to see them, take them away or put them in order", "guide": "ui-components#UIFileList" },
 		{ "id": "UIFlag", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The flag of a country", "guide": "ui-components#UIFlag" },
+		{ "id": "UIFlowCanvas", "kind": "component", "audience": "app", "since": "unreleased", "summary": "Cards on a canvas that is dragged and zoomed, with lines between them", "guide": "ui-components#UIFlowCanvas" },
 		{ "id": "UIFooter", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "What closes a site: where to go and what the law asks for", "guide": "ui-components#UIFooter" },
 		{ "id": "UIForm", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A card that validates, also in a modal that waits for its data", "guide": "ui-components#UIForm" },
 		{ "id": "UIFormErrors", "kind": "component", "audience": "app", "since": "2.1.0", "summary": "Everything to correct in a long form, and how to go to it", "guide": "ui-components#UIFormErrors" },

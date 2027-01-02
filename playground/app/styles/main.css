@@ -208,6 +208,72 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* A table of a floor plan, with its chairs around. */
+	.lab-table {
+		--_wood: color-mix(in srgb, var(--color-text) 10%, var(--color-bg-level-1));
+
+		display: grid;
+		position: relative;
+		place-content: center;
+		margin: 12px;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-lg);
+		background-color: var(--_wood);
+		height: calc(100% - 24px);
+		font-weight: 600;
+		font-size: var(--text-md);
+
+		&[data-round] {
+			border-radius: 50%;
+		}
+
+		&::before,
+		&::after {
+			position: absolute;
+			justify-self: center;
+			z-index: -1;
+			border-radius: 4px;
+			background-color: var(--color-border-strong);
+			width: 24px;
+			height: 6px;
+			content: '';
+		}
+
+		&::before {
+			top: -10px;
+		}
+
+		&::after {
+			bottom: -10px;
+		}
+	}
+
+	/* The walls and what is not pressed, in the units of its canvas. */
+	.lab-floor {
+		position: relative;
+		width: 760px;
+		height: 400px;
+		color: var(--color-text-muted);
+		font-size: var(--text-md);
+
+		> div {
+			position: absolute;
+			border: 1px solid var(--color-border-strong);
+			border-radius: var(--radius-lg);
+			background-color: var(--color-bg-level-1);
+			padding: 8px 12px;
+		}
+	}
+
+	/* As tall as what it is in says. */
+	.lab-canvas {
+		height: 18rem;
+	}
+
+	.lab-muted {
+		color: var(--color-text-muted);
+	}
+
 	.lab-nav {
 		display: grid;
 		gap: 0.75rem;
