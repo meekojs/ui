@@ -39,6 +39,22 @@
 				min-height: 0;
 				overflow: auto;
 			}
+
+			/*
+			 * Right under the header, what comes first would lose the line of its focus: what scrolls cuts it. The room for it
+			 * is taken from the header, so nothing moves. It is a box and not a padding: what sticks to the top would stay
+			 * under a padding, with the rest seen over it.
+			 */
+			&:not([data-divide], .ui-card-rows) > * + .ui-card-body {
+				--_ring-room: 4px;
+
+				margin-block-start: calc(-1 * var(--_ring-room));
+
+				&::before {
+					margin-block-end: calc(var(--_ring-room) - var(--space-stack));
+					content: '';
+				}
+			}
 		}
 	}
 

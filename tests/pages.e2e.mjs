@@ -180,6 +180,25 @@ describe('what opens', () => {
 		await page.close()
 	})
 
+	test('the line of the focus of what comes first under the header of a card that scrolls is not cut', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await page.getByRole('button', { name: 'Buscar un cliente' }).click()
+		const search = page.getByRole('searchbox', { name: 'Buscar' })
+		await search.waitFor()
+
+		const { gap, room } = await search.evaluate((input) => {
+			const body = input.closest('.ui-card-body')
+			const { top } = body.firstElementChild.getBoundingClientRect()
+			return { gap: top - body.previousElementSibling.getBoundingClientRect().bottom, room: top - body.getBoundingClientRect().top }
+		})
+
+		// The base line of the focus, the one that sticks out the most: 2px at 2px from what has it.
+		assert.ok(room >= 4, `only ${room}px over it before it is cut`)
+		assert.equal(gap, 0, 'it moved away from the header')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
 	test('a file that was chosen is still there after opening its dialog again', async () => {
 		const { page, problems } = await open(context, '/modal')
 		await page.locator('#payment .ui-card-body').evaluate((body) => (body.innerHTML = '<input type="file" id="file">'))

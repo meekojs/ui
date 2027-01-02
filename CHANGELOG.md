@@ -1,5 +1,9 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **El foco de lo primero del cuerpo se ve entero en un diálogo o un popover con título:** al quedar pegado a la cabecera, lo que se desplaza le cortaba la línea de arriba. Nada cambia de sitio ([#222](https://github.com/meekojs/ui/issues/222)).
+
 ## 5.7.0 — 2026-12-31
 
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).
