@@ -27,6 +27,8 @@
 @import './components/button.css';
 @import './components/copyButton.css';
 @import './components/calendar.css';
+/* After the calendar: its days are those, taller. */
+@import './components/weekCalendar.css';
 @import './components/card.css';
 @import './components/chart.css';
 @import './components/choice.css';
@@ -61,10 +63,12 @@
 @import './components/progress.css';
 /* After the popover: they adjust the same card. */
 @import './components/menu.css';
+@import './components/notifications.css';
 @import './components/tooltip.css';
 /* After the input: it is one with a list. */
 @import './components/select.css';
 @import './components/searchList.css';
+@import './components/autocomplete.css';
 @import './components/commandPalette.css';
 /* After the select: its list opens beside the same box. */
 @import './components/phoneInput.css';
@@ -98,6 +102,7 @@
 @import './utilities/fade.css';
 @import './utilities/fold.css';
 @import './utilities/forced.css';
+@import './utilities/fullscreen.css';
 @import './utilities/invalid.css';
 @import './utilities/loading.css';
 @import './utilities/marker.css';

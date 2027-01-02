@@ -62,4 +62,17 @@
 			width: 36rem;
 		}
 	}
+
+	/* The whole width of a phone: with no page left at its side, what covers each side is its own. */
+	@media (width < 48rem) {
+		.ui-drawer.ui-drawer-full {
+			width: 100%;
+			max-width: 100%;
+
+			> .ui-drawer-card {
+				padding-inline: var(--inset-left) var(--inset-right);
+				width: 100%;
+			}
+		}
+	}
 }

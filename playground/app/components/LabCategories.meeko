@@ -1,0 +1,31 @@
+<script lang="ts">
+	// A row of the app with useDragScroll. Its page cannot have it: a `ref:` does not go inside another component.
+	const categories = ['Sillas', 'Mesas de comedor', 'Estanterías', 'Escritorios', 'Aparadores', 'Camas', 'Bancos', 'Mesas de noche', 'Percheros', 'Zapateros', 'Bibliotecas', 'Taburetes']
+
+	const chosen = signal('Sillas')
+
+	const row = useElementRef('row')
+
+	useDragScroll(() => row.value)
+</script>
+
+<template>
+	<div
+		ref:row
+		aria-label="Categorías"
+		class="lab-strip"
+		data-fade
+		role="group"
+	>
+		<UIButton
+			each:of="categories"
+			each:as="name"
+			each:key="name"
+			bind:aria-pressed="name === chosen.value ? 'true' : 'false'"
+			on:click="() => (chosen.value = name)"
+		>
+			{name}
+		</UIButton>
+	</div>
+	<p role="status">Elegiste: {chosen.value}</p>
+</template>

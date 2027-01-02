@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { StaticRouteId } from '@meekojs/meeko/framework'
+
 	import { computed, onMounted, useId } from '@meekojs/meeko'
 
 	import type { UILinkItem, UINavGroup } from '../types/ui'
@@ -13,6 +15,8 @@
 		class?: string
 		/** The links, in groups with an optional title. One with `children` opens and closes them. */
 		groups: readonly UINavGroup<UILinkItem>[]
+		/** The home page of the site, which has all the others under it: its link is only marked in it. */
+		home?: StaticRouteId
 		/** Only the icons are seen, so UITooltip says the name of each one. */
 		iconsOnly?: boolean
 		label: string
@@ -24,7 +28,12 @@
 
 	const links = useLinks()
 
-	const current = computed(() => links.closest(props.groups.flatMap(({ items }) => linksOf(items))))
+	const current = computed(() =>
+		links.closest(
+			props.groups.flatMap(({ items }) => linksOf(items)),
+			props.home,
+		),
+	)
 
 	const nav = useElementRef('nav')
 

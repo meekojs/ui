@@ -33,7 +33,26 @@
 			}
 		}
 
-		/* One over another: each one is as tall as a control, and a long text takes more lines. */
+		/* In more than one row, a long text takes more lines. */
+		&:is([data-orientation='vertical'], [data-orientation='auto'], [data-wrap]) > .ui-button {
+			padding-block: 0.25rem;
+			height: auto;
+			min-height: var(--size-control);
+			line-height: 1.4;
+			text-align: center;
+			white-space: normal;
+		}
+
+		&:is([data-orientation='auto'], [data-wrap]) {
+			flex-wrap: wrap;
+
+			/* One that is longer than its row takes more lines: a button does not shrink by itself. */
+			> .ui-button {
+				flex-shrink: 1;
+			}
+		}
+
+		/* One over another: each one is as tall as a control. */
 		&[data-orientation='vertical'] {
 			flex-direction: column;
 			justify-self: stretch;
@@ -42,16 +61,24 @@
 				--size-control: var(--_height);
 
 				justify-content: start;
-				padding-block: 0.25rem;
-				height: auto;
-				min-height: var(--size-control);
-				line-height: 1.4;
 				text-align: start;
-				white-space: normal;
 
 				> .ui-badge[data-end] {
 					margin-inline-start: auto;
 				}
+			}
+		}
+
+		/*
+		 * In a row while it fits, and one over another where it does not. `--_fit` is what the row takes: with less than
+		 * that, each one asks for all the width, and there is a row for each. Its width is not the one of what it has, which
+		 * in a column would be that of the longest.
+		 */
+		&[data-orientation='auto'] {
+			width: calc(var(--_fit) + 2 * var(--_around));
+
+			> .ui-button {
+				min-width: clamp(0px, (var(--_fit) - 100%) * 999, 100%);
 			}
 		}
 	}
@@ -102,6 +129,15 @@
 			> :is(svg, .ui-badge) {
 				flex-shrink: 0;
 			}
+		}
+	}
+
+	/* As wide as what it is in, also in a row. And after `block`, whose segments can be as narrow as it takes: here they cannot. */
+	.ui-segmented[data-orientation='auto'][data-block] {
+		width: auto;
+
+		> .ui-segment {
+			min-width: clamp(0px, (var(--_fit) - 100%) * 999, 100%);
 		}
 	}
 }

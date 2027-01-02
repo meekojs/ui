@@ -169,6 +169,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 		rules: [
 			'Su padre tiene que ser un contenedor `flex`. Por debajo de 48rem (768 px) se cambia solo por la barra: no escribas otro menú para el teléfono.',
 			'Los enlaces van en `groups`. Con `children`, uno abre y cierra sus páginas; solo hay un nivel.',
+			'`count` es cuántos esperan respuesta, y un submenú cerrado suma los de sus páginas. `badge` es para un texto, como `Nuevo`.',
 			'`collapsible` lo deja en iconos y lo recuerda: cada enlace necesita su `icon`, y el sitio, su logo.',
 			'Los iconos que salen de los datos se declaran en `icon.include` de `meeko.config.ts`.',
 			'Su variante es `page`: es parte de la página, no algo que está encima.',
@@ -279,6 +280,35 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	<UIButton>Importar</UIButton>
 </UIEmpty>`,
 	},
+	UINotifications: {
+		page: 'notifications',
+		sections: [
+			{ id: 'en-la-barra', press: '.ui-notifications' },
+			{ id: 'sin-avisos', press: '.ui-notifications' },
+			{ id: 'con-error', press: '.ui-notifications' },
+		],
+		summary: 'La campana con cuántos avisos quedan sin leer, y el panel que los lista.',
+		notes: 'Cada apartado se enseña con su panel abierto.',
+		rules: [
+			'Va en el snippet `actions` de UINavbar. Una por sitio.',
+			'Los datos y el guardado son de la aplicación: pídelos en `open` y márcalos en `select` y `readAll`.',
+			'Con `href`, un aviso es un enlace; sin él, un botón. Pulsarlo cierra el panel.',
+			'`unread` dice cuántos quedan en total cuando `items` es solo la primera página.',
+			'`status` da color al icono de un aviso; su texto también tiene que decir cómo está.',
+			'El nombre de `icon` va también en `icon.include` de `meeko.config.ts`.',
+			'Un aviso con botones propios se pinta con el snippet `row`: un UIItem que llama a `select`.',
+		],
+		example: `<UINotifications
+	bind:items="items.value"
+	bind:unread="unread.value"
+	bind:loading="loading.value"
+	bind:error="error.value"
+	on:open="load"
+	on:retry="load"
+	on:select="markRead"
+	on:readAll="markAllRead"
+/>`,
+	},
 	UINavbar: {
 		page: 'navbar',
 		sections: ['enlaces-un-menu-y-acciones', 'donde-no-cabe', 'dentro-de-una-aplicacion', 'con-otra-cosa-en-lugar-de-los-enlaces', 'siempre-recogida-y-sin-enlaces', 'variantes'],
@@ -288,8 +318,10 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Una por sitio, en el layout y no en cada página: así la marca de la página actual se desliza al cambiar. Se queda a la vista al desplazarse.',
 			'`items` son enlaces y grupos con `title`, que se abren como un menú. Lo que va en `children` sale en ese menú bajo su nombre.',
 			'Donde los enlaces no caben pasan solos a un cajón: no escribas otro menú para el teléfono. Con `compact` están siempre en él.',
+			'Se marca un solo enlace, el más cercano, igual en la barra y en el cajón; el de `home`, solo en él. Con `match`, uno es también el de otras rutas: no toques `aria-current` a mano.',
 			'En `actions` caben dos o tres en un teléfono, y **una sola** `inverted`.',
 			'Junto a un UISidebar lleva `sidebar` y no repite el nombre ni los enlaces. Con un menú plegable, las dos llevan `collapsible` y el mismo `home`.',
+			'El cajón sale por la izquierda; `drawerSide="right"` si el botón que lo abre está a la derecha. Con `drawerFull` ocupa todo el ancho de un teléfono.',
 			'`width="page"` alinea el nombre y las acciones con el texto de la UIPage de debajo. `border="none"` donde hay poco de lo que separarla, como al entrar.',
 		],
 		example: `<UINavbar title="Meeko" bind:items="items">
@@ -455,6 +487,32 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	bind:loading="isSearching.value"
 />`,
 	},
+	UIAutocomplete: {
+		page: 'autocomplete',
+		sections: ['estados', { id: 'con-algo-mas', press: '[role=combobox]' }, 'desde-el-servidor'],
+		hasLists: true,
+		notes: 'La lista de «Producto» se enseña abierta. Las demás se abren al escribir o al pulsar su campo.',
+		summary: 'Un texto libre con sugerencias debajo: vale lo que se escribe, esté o no en la lista.',
+		rules: [
+			'Si solo vale una opción de la lista, UICombobox. Aquí las sugerencias ahorran escribir, y nada obliga a usarlas.',
+			'El valor es el texto. Al elegir se escribe su nombre, y `select` trae la opción entera, para guardar su id aparte.',
+			'Con las opciones en el servidor, `search`, la misma función que en UICombobox. `minLength` pide un mínimo de letras, y `options` es lo que se ve antes de escribir.',
+			'Sin coincidencias la lista se cierra, y no es un error. Si `search` falla, se sigue escribiendo.',
+			'Intro elige solo la sugerencia marcada con las flechas; sin ninguna, envía el formulario. Escape cierra la lista sin borrar nada.',
+		],
+		example: `<UIAutocomplete
+	label="Oficio"
+	bind:field="form.field('job')"
+	bind:options="jobs"
+/>
+
+<UIAutocomplete
+	label="Cliente"
+	model="client"
+	bind:search="findClients"
+	on:select="(option) => (clientId = option.value)"
+/>`,
+	},
 	UIDateInput: {
 		page: 'date-input',
 		sections: ['estados', 'que-se-puede-quitar', { id: 'un-dia-un-rango-o-un-dia-con-su-hora', press: '.ui-field:nth-child(3) [popovertarget]' }, { id: 'con-dos-meses', press: '[popovertarget]' }, { id: 'con-atajos', press: '[popovertarget]' }],
@@ -517,7 +575,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Para el detalle de algo o unos filtros, sin perder de vista la página. Una pregunta o algo corto, UIModal.',
 			'Se abre con un botón `command="show-modal"` y `commandfor`, sin código, o con `model`.',
 			'A la derecha, que es lo normal, el detalle; a la izquierda (`side="left"`, `variant="page"`), un menú.',
-			'`size="sm"` para una lista de enlaces y `lg` para una tabla o dos columnas. En un teléfono siempre deja ver un poco de página.',
+			'`size="sm"` para una lista de enlaces y `lg` para una tabla o dos columnas. En un teléfono siempre deja ver un poco de página, salvo con `full`.',
 			'Con `form` tiene los botones del formulario, se cierra al guardar y avisa antes de perder lo escrito.',
 			'Si necesita datos, `load`: se abre cuando ya los tiene. `divide` separa el título y el pie de lo que se desplaza.',
 		],
@@ -658,5 +716,33 @@ export const pieces: Readonly<Record<string, Piece>> = {
 	<UISkeleton if="loading.value" bind:lines="2" />
 	<template else>{project.description}</template>
 </p>`,
+	},
+	UIWeekCalendar: {
+		page: 'week-calendar',
+		sections: ['una-agenda', 'entre-dos-anos', 'con-limites', 'en-el-telefono'],
+		summary: 'Una semana, para elegir uno de sus días y ver lo que tiene: la agenda de un negocio.',
+		notes: 'El número bajo un día es cuánto tiene. El relleno es el elegido; el borde fino, hoy; y lo tachado queda fuera de los límites.',
+		rules: [
+			'Es para ver lo de cada día. Para elegir una fecha en un formulario, UIDateInput; para un mes a la vista, UICalendar.',
+			'Su valor es el día elegido, `2027-01-05`, con `model`, y la semana a la vista es la suya. Sin él es hoy.',
+			'Cuántas cosas tiene cada día va en `counts`, y qué son, en `countText`: «3 citas» para un lector de pantalla.',
+			'Lo del día va en el snippet `day`, que recibe la fecha, normalmente en un UIItemList. Sin nada, su vacío lo pones tú.',
+			'Los límites van en `min` y `max`. Si el negocio está en otra zona horaria, pasa `today`.',
+			'Dale al menos 19.25rem de ancho: así cada día mide 44 px.',
+		],
+		example: `<UIWeekCalendar
+	label="Citas de la semana"
+	model="day"
+	bind:counts="counts"
+	bind:countText="(count) => (count === 1 ? '1 cita' : count + ' citas')"
+>
+	<snippet name="day" params="date">
+		<UIItemList rowKey="id" label="Citas del día" emptyText="Sin citas este día" bind:rows="appointments[date] ?? []">
+			<snippet name="row" params="appointment">
+				<UIItem bind:title="appointment.client" bind:description="appointment.service" />
+			</snippet>
+		</UIItemList>
+	</snippet>
+</UIWeekCalendar>`,
 	},
 }

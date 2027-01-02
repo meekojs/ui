@@ -13,7 +13,7 @@
 		...rest
 	} = defineProps<
 		Omit<ElementAttributes<'a'>, 'href'> & {
-			/** It is also that of the pages under it. */
+			/** It is the one of this page, or the closest one to it, although it is not its address. */
 			current?: boolean
 			link: UILinkItem
 		}
@@ -26,15 +26,15 @@
 	const { markOf } = useLinks()
 
 	const mark = computed(() => {
-		const own = markOf(link)
-		return own === 'page' || current ? own : undefined
+		if (markOf(link) === 'page') return 'page'
+		return current ? 'true' : undefined
 	})
 </script>
 
 <template>
 	<MeekoLink
 		if="link.to !== undefined"
-		bind:match="current ? 'prefix' : 'exact'"
+		bind:aria-current="mark.value"
 		bind:to="link.to"
 		bind="rest"
 		on:click="(event) => emit('click', event)"

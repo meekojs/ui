@@ -46,11 +46,13 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Filas y columnas que se ordenan, también a mano, se eligen, van por páginas, cargan y avisan cuando no hay nada.', label: 'UITable', to: '/table' },
 			{ description: 'Las partes de una página, y por cuál vas.', label: 'UITableOfContents', to: '/table-of-contents' },
 			{ description: 'Cambia entre claro y oscuro.', label: 'UITheme', to: '/theme' },
+			{ description: 'Una semana, para elegir uno de sus días y ver lo que tiene: una agenda.', label: 'UIWeekCalendar', to: '/week-calendar' },
 		],
 		title: 'Base',
 	},
 	{
 		items: [
+			{ description: 'Un texto libre con sugerencias, propias o del servidor.', label: 'UIAutocomplete', to: '/autocomplete' },
 			{ description: 'El campo que le toca a cada dato de un formulario, sin elegirlo.', label: 'UIAutoField', to: '/auto-field' },
 			{ description: 'Un mes, para elegir un día o un rango.', label: 'UICalendar', to: '/calendar' },
 			{ description: 'Una casilla, o un interruptor para lo que se aplica al momento.', label: 'UICheckbox', to: '/checkbox' },
@@ -83,6 +85,7 @@ export const labGroups: readonly LabGroup[] = [
 			{ description: 'Pregunta antes de salir de una página con algo sin guardar.', label: 'UILeaveGuard', to: '/leave-guard' },
 			{ description: 'Las acciones de un botón, con el teclado de un menú.', label: 'UIMenu', to: '/menu' },
 			{ description: 'Una tarjeta sobre un diálogo nativo.', label: 'UIModal', to: '/modal' },
+			{ description: 'La campana con cuántas quedan sin leer, y los avisos de la aplicación.', label: 'UINotifications', to: '/notifications' },
 			{ description: 'Una tarjeta junto al botón que la abre.', label: 'UIPopover', to: '/popover' },
 			{ description: 'El nombre de un botón de icono, al pasar o llegar con Tab.', label: 'UITooltip', to: '/tooltip' },
 		],
@@ -112,7 +115,9 @@ export const labGroups: readonly LabGroup[] = [
 	{
 		items: [
 			{ description: 'Pregunta antes de algo que no se puede deshacer.', label: 'useConfirm', to: '/use-confirm' },
+			{ description: 'Una fila que se desborda, arrastrada con el ratón y movida con la rueda.', label: 'useDragScroll', to: '/use-drag-scroll' },
 			{ description: 'Para que un control tuyo valga igual en un formulario y suelto.', label: 'useFieldValue', to: '/use-field-value' },
+			{ description: 'Una parte de la página a pantalla completa, sin moverla de su sitio.', label: 'useFullscreen', to: '/use-fullscreen' },
 			{ description: 'Qué hace cada tecla en un elemento, en una lista.', label: 'useKeydown', to: '/use-keydown' },
 			{ description: 'La zona horaria de quien mira la página.', label: 'useLocalZone', to: '/use-local-zone' },
 			{ description: 'Abre un modal desde el código y espera su respuesta.', label: 'useModal', to: '/use-modal' },

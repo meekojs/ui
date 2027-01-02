@@ -2,7 +2,7 @@
 @layer ui.utilities {
 	/* On top of the page: a card, a modal, a button. */
 	:where([data-variant]) {
-		--_background: var(--color-bg-level-1);
+		--_background: var(--_raised, var(--color-bg-level-1));
 		/* Without the pointer over it. */
 		--_rest: var(--_background);
 
@@ -15,11 +15,11 @@
 	 * them apart. The one inside that stands out again. What floats starts over: it is not really in the card.
 	 */
 	:where(:is(.ui-card, .ui-flow-card)[data-variant='default']) {
-		--_background: var(--_inner-card, var(--color-bg-level-1));
+		--_background: var(--_inner-card, var(--_raised, var(--color-bg-level-1)));
 	}
 
 	:where(.ui-card:is([data-variant='default'], [data-variant='inverted'])) > * {
-		--_inner-card: var(--color-bg-level-0);
+		--_inner-card: var(--_sunken, var(--color-bg-level-0));
 	}
 
 	:where(.ui-surface, .ui-card[data-variant='page'], .ui-card .ui-card[data-variant='default']) > *,
@@ -28,8 +28,25 @@
 		--_inner-card: initial;
 	}
 
+	/*
+	 * What floats has the color that the app gives it in `--color-overlay`, if it does: its card and what is on it. What is
+	 * inside of that is closer to the page, lighter in light and darker in dark. Without it these have no value, and each
+	 * one reads its own.
+	 */
+	.ui-overlay,
+	.ui-toasts {
+		--_raised: var(--color-overlay);
+		--_sunken: light-dark(oklab(from var(--color-overlay) calc(l + 0.02) a b), oklab(from var(--color-overlay) calc(l - 0.04) a b));
+	}
+
+	/* A part of the page with a color of its own keeps it, also in a dialog. */
+	.ui-surface {
+		--_raised: initial;
+		--_sunken: initial;
+	}
+
 	:where(.ui-overlay > .ui-card:is([data-variant='default'], [data-variant='inverted'])) > * {
-		--_inner-card: var(--color-bg-level-0);
+		--_inner-card: var(--_sunken, var(--color-bg-level-0));
 	}
 
 	/* Part of the page: a sidebar, a header. Opaque, so it can still cover what scrolls. */
@@ -52,6 +69,10 @@
 	 * marked is also inverted.
 	 */
 	:where([data-variant='inverted'], [data-variant]:is(:checked, :indeterminate)) {
+		/* It has its own, the opposite of the one around, and so does what is in it. */
+		--_raised: initial;
+		--_sunken: initial;
+
 		/*
 		 * The line of the focus is outside, on what is not inverted, and here its color is that of the opposite scheme. It is
 		 * taken back: dark where this one is dark, because around it is light, and light where it is light.

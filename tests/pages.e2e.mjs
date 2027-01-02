@@ -1,6 +1,6 @@
 // The app of `playground/` in a real browser: `bun run test:e2e`, which builds it first. `MEEKO_BROWSER=webkit` or
 // `firefox` changes the engine.
-/* global CSS, document, getComputedStyle, localStorage, location, MutationObserver, window, XPathResult */
+/* global CSS, document, getComputedStyle, localStorage, location, MutationObserver, requestAnimationFrame, window, XPathResult */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
@@ -192,6 +192,46 @@ describe('what opens', () => {
 		const text = page.getByRole('dialog', { name: 'Marta Ruiz' }).getByRole('textbox')
 		await page.waitForFunction((element) => element === document.activeElement, await text.elementHandle())
 
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('the line of the focus of what comes first under the header of a card that scrolls is not cut', async () => {
+		const { page, problems } = await open(context, '/modal')
+		await page.getByRole('button', { name: 'Buscar un cliente' }).click()
+		const search = page.getByRole('searchbox', { name: 'Buscar' })
+		await search.waitFor()
+
+		const { gap, room } = await search.evaluate((input) => {
+			const body = input.closest('.ui-card-body')
+			const { top } = body.firstElementChild.getBoundingClientRect()
+			return { gap: top - body.previousElementSibling.getBoundingClientRect().bottom, room: top - body.getBoundingClientRect().top }
+		})
+
+		// The base line of the focus, the one that sticks out the most: 2px at 2px from what has it.
+		assert.ok(room >= 4, `only ${room}px over it before it is cut`)
+		assert.equal(gap, 0, 'it moved away from the header')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('a list without surface goes from side to side of a card with little padding, without making it scroll sideways', async () => {
+		const { page, problems } = await open(context, '/popover')
+		await page.getByRole('button', { name: 'Lugares' }).click()
+		const row = page.locator('#places .ui-item').first()
+		await row.waitFor()
+
+		const { extra, left, right, text } = await row.evaluate((item) => {
+			const body = item.closest('#places > .ui-card > .ui-card-body')
+			const [box, around] = [item, body].map((element) => element.getBoundingClientRect())
+			const title = body.previousElementSibling.querySelector('.ui-card-title')
+			const text = item.querySelector('.ui-item-title').getBoundingClientRect().left - title.getBoundingClientRect().left
+			return { extra: body.scrollWidth - body.clientWidth, left: box.left - around.left, right: around.right - box.right, text }
+		})
+
+		assert.equal(extra, 0, 'it scrolls sideways')
+		assert.deepEqual([left, right], [0, 0], 'the row does not reach the sides')
+		assert.equal(text, 0, 'its text is not in line with the title')
 		assert.deepEqual(problems, [])
 		await page.close()
 	})
@@ -750,6 +790,161 @@ test('a field that can be null is null again once it is emptied', async () => {
 	await context.close()
 })
 
+test('the search of a combobox keeps the focus while the arrows go around its options, and Enter chooses', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/combobox')
+	const box = page.locator('#estados').getByRole('combobox', { exact: true, name: 'País' })
+	await box.press('Enter')
+	const search = page.getByRole('combobox', { name: 'Buscar en País' })
+	await search.waitFor()
+	await page.keyboard.type('an')
+	const names = (await page.getByRole('option').allInnerTexts()).map((name) => name.trim())
+	const marked = () => search.evaluate((input) => document.getElementById(input.getAttribute('aria-activedescendant')).textContent.trim())
+
+	assert.ok(names.length > 2)
+	assert.equal(await marked(), names[0])
+	await page.keyboard.press('ArrowDown')
+	assert.equal(await marked(), names[1])
+	await page.keyboard.press('ArrowUp')
+	await page.keyboard.press('ArrowUp')
+	assert.equal(await marked(), names.at(-1))
+	assert.ok(await search.evaluate((input) => input === document.activeElement))
+	await page.keyboard.press('Enter')
+
+	await search.waitFor({ state: 'hidden' })
+	assert.equal((await box.innerText()).trim(), names.at(-1))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+describe('a field with suggestions', () => {
+	let context
+
+	before(async () => {
+		context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	})
+
+	after(() => context.close())
+
+	const markedBy = (field) => field.evaluate((input) => document.getElementById(input.getAttribute('aria-activedescendant'))?.textContent.trim() ?? null)
+
+	test('keeps the focus while the arrows mark, and Enter chooses the marked one or else sends the form with what is written', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		const section = page.locator('#en-un-formulario')
+		const name = section.getByRole('textbox', { name: 'Nombre' })
+		const job = section.getByRole('combobox', { name: 'Oficio' })
+		const list = page.getByRole('listbox', { name: 'Oficio' })
+		const sent = section.getByRole('status').filter({ hasText: 'Enviado' })
+		await name.fill('Ana')
+
+		await job.pressSequentially('er')
+		await list.waitFor()
+		assert.equal(await markedBy(job), null)
+		await page.keyboard.press('ArrowDown')
+		const first = await markedBy(job)
+		assert.equal(first, (await list.getByRole('option').first().innerText()).trim())
+		assert.ok(await job.evaluate((input) => input === document.activeElement))
+		await page.keyboard.press('Enter')
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.inputValue(), first)
+		assert.equal(await sent.count(), 0, 'choosing does not send the form')
+
+		await job.fill('xyz')
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.getAttribute('aria-expanded'), 'false')
+		await page.keyboard.press('Enter')
+
+		await sent.filter({ hasText: 'Enviado: Ana, xyz.' }).waitFor()
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('opens with pasted text, waits for an IME to end, and closes when the app changes the value', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		const job = page.locator('#estados').getByRole('combobox', { exact: true, name: 'Oficio' })
+		const list = page.getByRole('listbox', { exact: true, name: 'Oficio' })
+		await job.focus()
+
+		// As a paste: all the text at once, without keys.
+		await page.keyboard.insertText('in')
+		await list.waitFor()
+		await page.keyboard.press('ArrowDown')
+		await job.dispatchEvent('keydown', { isComposing: true, key: 'Enter' })
+		assert.equal(await job.inputValue(), 'in', 'the Enter that ends a composition does not choose')
+		// Without a press, which would close it by being outside.
+		await page.getByRole('button', { name: 'Vaciar el oficio desde fuera' }).evaluate((button) => button.click())
+
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.inputValue(), '')
+		assert.equal(await job.getAttribute('aria-expanded'), 'false')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('in a dialog, Escape closes the list without erasing the text, and only the next one closes the dialog', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		await page.getByRole('button', { name: 'Nuevo contacto' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Nuevo contacto' })
+		const job = dialog.getByRole('combobox', { name: 'Oficio' })
+		const list = page.getByRole('listbox', { name: 'Oficio' })
+		await job.pressSequentially('pin')
+		await list.waitFor()
+
+		await page.keyboard.press('Escape')
+
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.inputValue(), 'pin')
+		assert.equal(await page.locator('dialog[open]').count(), 1)
+		assert.equal(await dialog.getByRole('button', { name: 'Seguir editando' }).count(), 0)
+		await job.press('ArrowDown')
+		await list.getByRole('option', { name: 'Pintor' }).click()
+		assert.equal(await job.inputValue(), 'Pintor')
+		assert.ok(await job.evaluate((input) => input === document.activeElement))
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('asks the server, says which one was chosen, and lets go on writing when it fails', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		const section = page.locator('#desde-el-servidor')
+		const client = section.getByRole('combobox', { name: 'Cliente' })
+		await client.pressSequentially('car')
+		await page.getByRole('option', { name: 'Carla Méndez' }).click()
+		assert.equal(await client.inputValue(), 'Carla Méndez')
+		await section.getByText('El último elegido: client-5.').waitFor()
+
+		const failing = section.getByRole('combobox', { name: 'Falla una vez de cada dos' })
+		await failing.pressSequentially('ana')
+		await section.getByRole('status').filter({ hasText: 'No se han podido cargar las sugerencias.' }).waitFor()
+		assert.equal(await failing.getAttribute('aria-expanded'), 'false')
+		await failing.press('ArrowDown')
+
+		await page.getByRole('option', { name: 'Ana Rojas' }).waitFor()
+		assert.equal(await failing.inputValue(), 'ana')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('on a short phone, puts the list where it is seen whole, with options as tall as a finger', async () => {
+		const phone = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 480, width: 375 } })
+		const { page, problems } = await open(phone, '/autocomplete')
+		const job = page.locator('#en-un-formulario').getByRole('combobox', { name: 'Oficio' })
+		// At the bottom of what is seen, as over a keyboard.
+		await job.evaluate((input) => window.scrollBy(0, input.getBoundingClientRect().bottom - window.innerHeight + 8))
+		await job.click()
+		const list = page.getByRole('listbox', { name: 'Oficio' })
+		await list.waitFor()
+
+		const [field, options, option] = await Promise.all([job, list, list.getByRole('option').first()].map((element) => element.boundingBox()))
+
+		assert.ok(options.y >= 0 && options.y + options.height <= field.y, `the list goes from ${options.y} to ${options.y + options.height}, and the field starts at ${field.y}`)
+		assert.ok(option.height >= 44, `${option.height}px`)
+		assert.equal(await job.evaluate((input) => getComputedStyle(input).fontSize), '16px')
+		assert.deepEqual(problems, [])
+		await phone.close()
+	})
+})
+
 test('a control in a form tells what is chosen, once the form has it', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce' })
 	const { page, problems } = await open(context, '/select')
@@ -915,6 +1110,129 @@ test('an option in a card is chosen wherever it is pressed, and has its name wit
 	await page.keyboard.press('ArrowRight')
 	assert.ok(await group.getByRole('radio', { name: 'En la tienda' }).isChecked(), 'with the arrows')
 	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a calendar is moved by the keyboard from day to day and month to month, and by its arrows', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/calendar')
+	const calendar = page.getByRole('group', { exact: true, name: 'Entrega' })
+	const focused = () => page.evaluate(() => document.activeElement.value)
+
+	await calendar.locator('button[tabindex="0"]').focus()
+	for (const [key, day] of [
+		['ArrowRight', '2026-12-25'],
+		['ArrowDown', '2027-01-01'],
+		['Home', '2026-12-28'],
+		['End', '2027-01-03'],
+		['ArrowLeft', '2027-01-02'],
+		['PageUp', '2026-12-02'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await focused(), day, key)
+	}
+
+	await calendar.getByRole('button', { name: 'Mes siguiente' }).click()
+	await calendar.getByRole('grid', { name: 'enero de 2027' }).waitFor()
+	await calendar.getByRole('button', { name: 'Mes anterior' }).click()
+	await calendar.getByRole('grid', { name: 'diciembre de 2026' }).waitFor()
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a week is moved by the keyboard into the ones beside it, and what is under it is that of the chosen day', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/week-calendar')
+	const week = page.getByRole('group', { exact: true, name: 'Citas de la semana' })
+	const focused = () => page.evaluate(() => document.activeElement.value)
+	const panel = week.locator('.ui-week-panel')
+
+	await week.getByRole('radio', { checked: true, name: 'martes, 5 de enero de 2027, 3 citas' }).focus()
+	await page.getByRole('group', { name: 'martes, 5 de enero de 2027, 3 citas' }).getByText('Nora Vidal').waitFor()
+	for (const [key, day] of [
+		['ArrowRight', '2027-01-06'],
+		['End', '2027-01-10'],
+		['ArrowRight', '2027-01-11'],
+		['ArrowDown', '2027-01-12'],
+		['PageDown', '2027-01-19'],
+		['PageUp', '2027-01-12'],
+		['Home', '2027-01-11'],
+		['ArrowUp', '2027-01-10'],
+		['ArrowRight', '2027-01-11'],
+		['ArrowRight', '2027-01-12'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await focused(), day, key)
+		assert.equal(await week.getByRole('radio', { checked: true }).getAttribute('value'), day, key)
+	}
+	await panel.getByText('Sara Quiroga').waitFor()
+
+	await week.getByRole('button', { name: 'Semana siguiente' }).click()
+	await week.getByRole('radio', { checked: true, name: 'martes, 19 de enero de 2027' }).waitFor()
+	await panel.getByText('Sin citas este día').waitFor()
+	await week.getByRole('button', { name: 'Hoy' }).click()
+	await panel.getByText('Nora Vidal').waitFor()
+
+	const limited = page.getByRole('group', { exact: true, name: 'Reservas abiertas' })
+	for (const name of ['Semana anterior', 'Hoy']) assert.equal(await limited.getByRole('button', { name }).getAttribute('aria-disabled'), 'true', name)
+	await limited.getByRole('radio', { checked: true }).focus()
+	for (const [key, day] of [
+		['PageUp', '2027-01-06'],
+		['ArrowLeft', '2027-01-06'],
+		['PageDown', '2027-01-13'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await focused(), day, key)
+	}
+
+	await page.getByRole('radiogroup', { name: 'dic 2026 – ene 2027' }).first().waitFor()
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a week has days as big as a finger, and keeps its height whatever they count', async () => {
+	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 360 } })
+	// Another day than that of the server: it is what the page marks once it starts.
+	await context.clock.setFixedTime(new Date(2027, 2, 10, 12))
+	const { page, problems } = await open(context, '/week-calendar')
+
+	await page.getByRole('group', { exact: true, name: 'Esta semana' }).locator('[aria-current="date"][value="2027-03-10"]').waitFor()
+
+	const week = page.getByRole('group', { exact: true, name: 'Semana en un teléfono' })
+	const strip = week.getByRole('radiogroup')
+	const heightOf = () => week.evaluate((element) => element.offsetHeight)
+	const days = () => strip.getByRole('radio').evaluateAll((all) => all.map((day) => [day.offsetWidth, day.offsetHeight]))
+	const withCounts = await heightOf()
+	for (const [width, height] of await days()) assert.ok(width >= 44 && height >= 44, `${width} x ${height}`)
+	await week.getByRole('button', { name: 'Semana siguiente' }).click()
+	await week.getByRole('radiogroup', { name: 'enero de 2027' }).waitFor()
+	assert.equal(await heightOf(), withCounts)
+
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('the line of the focus goes around a day that is filled, where it is seen, and inside the others', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/calendar')
+	const offset = () => page.evaluate(() => getComputedStyle(document.activeElement).outlineOffset)
+
+	await page.getByRole('group', { exact: true, name: 'Vacaciones' }).locator('button[tabindex="0"]').focus()
+	for (const [key, expected] of [
+		['ArrowRight', '-2px'],
+		['ArrowLeft', '2px'],
+	]) {
+		await page.keyboard.press(key)
+		assert.equal(await offset(), expected, key)
+	}
+
+	const week = await open(context, '/week-calendar')
+	await week.page.getByRole('group', { exact: true, name: 'Citas de la semana' }).getByRole('radio', { checked: true }).focus()
+	await week.page.keyboard.press('ArrowRight')
+	assert.equal(await week.page.evaluate(() => getComputedStyle(document.activeElement).outlineOffset), '2px')
+
+	assert.deepEqual([...problems, ...week.problems], [])
 	await context.close()
 })
 
@@ -1287,6 +1605,42 @@ test('the line of the focus is seen around an inverted card that is pressed whol
 	await context.close()
 })
 
+test('with a color for what floats, a dialog, its fields and a popover take it, and without it they stay as they were', async () => {
+	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/modal')
+	await page.getByRole('button', { name: 'Buscar un cliente' }).click()
+	const dialog = page.getByRole('dialog', { name: 'Cliente' })
+	const colors = () => dialog.evaluate((element) => [element.querySelector('.ui-card'), element.querySelector('.ui-input')].map((part) => getComputedStyle(part).backgroundColor))
+
+	const before = await colors()
+	await page.addStyleTag({ content: ':root { --color-overlay: rgb(0, 0, 255) } * { transition: none !important }' })
+
+	assert.deepEqual(before, ['rgb(250, 250, 250)', 'rgb(250, 250, 250)'])
+	assert.deepEqual(await colors(), ['rgb(0, 0, 255)', 'rgb(0, 0, 255)'])
+	assert.deepEqual(problems, [])
+})
+
+test('what goes from side to side: an accordion without room at its sides, and a band in a card', async () => {
+	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/accordion')
+	const item = page.locator('.lab-flush')
+	await item.locator('summary').click()
+
+	const [title, field, section] = await Promise.all([item.locator('.ui-accordion-title'), item.locator('.ui-input'), page.locator('#sin-aire-a-los-lados')].map((part) => part.boundingBox()))
+	assert.deepEqual([title.x - section.x, field.x - section.x, field.width - section.width], [0, 0, 0])
+	const chevron = await item.locator('.ui-button-end').boundingBox()
+	assert.ok(chevron.x + chevron.width <= section.x + section.width, 'the icon goes out of it')
+
+	const cards = await open(context, '/card')
+	const band = await cards.page.locator('.lab-band').evaluate((element) => {
+		const [own, card] = [element, element.closest('.ui-card')].map((part) => part.getBoundingClientRect())
+		// The line of the card is on both sides.
+		return [own.left - card.left, card.right - own.right]
+	})
+	assert.deepEqual(band, [1, 1])
+	assert.deepEqual([...problems, ...cards.problems], [])
+})
+
 test('the spaces of an app reach every piece in that part of the page', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1280 } })
 	const { page, problems } = await open(context, '/page')
@@ -1298,6 +1652,57 @@ test('the spaces of an app reach every piece in that part of the page', async ()
 	])
 	assert.deepEqual(problems, [])
 	await context.close()
+})
+
+/** In how many rows the segments of a group are, and whether all of them are in sight. */
+const rowsOf = (group) =>
+	group.evaluate((box) => {
+		const segments = [...box.querySelectorAll('.ui-segment')].map((segment) => segment.getBoundingClientRect())
+		const { left, right } = box.getBoundingClientRect()
+		return { inSight: segments.every((segment) => segment.left >= left && segment.right <= right), options: segments.length, rows: new Set(segments.map(({ top }) => Math.round(top))).size }
+	})
+
+for (const [device, viewport] of Object.entries({ desktop: { height: 900, width: 1440 }, phone: { height: 800, width: 390 } })) {
+	test(`without JavaScript, on a ${device}, the options of a segmented control wrap, or turn into a column where they do not fit`, async () => {
+		await using context = await browser.newContext({ javaScriptEnabled: false, viewport })
+		const page = await context.newPage()
+		await page.goto(`${origin}/segmented-control`)
+
+		const sizes = await rowsOf(page.getByRole('radiogroup', { name: 'Talla' }))
+		assert.ok(sizes.inSight && sizes.rows > 1 && sizes.rows < sizes.options, `sizes: ${JSON.stringify(sizes)}`)
+
+		const wide = await rowsOf(page.getByRole('radiogroup', { exact: true, name: 'Forma de entrega' }))
+		assert.deepEqual(wide, { inSight: true, options: 5, rows: device === 'desktop' ? 1 : 5 })
+
+		const narrow = await rowsOf(page.getByRole('radiogroup', { name: 'Forma de entrega, donde no caben' }))
+		assert.deepEqual(narrow, { inSight: true, options: 5, rows: 5 })
+	})
+}
+
+test('in a segmented control that is a column or has several rows, the arrows choose and the marker goes with them', async () => {
+	await using context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
+	const { page, problems } = await open(context, '/segmented-control')
+
+	for (const name of ['Talla', 'Forma de entrega']) {
+		const group = page.getByRole('radiogroup', { exact: true, name })
+		await group.locator('input:checked').focus()
+		for (const key of ['ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
+
+		const { chosen, marker } = await group.evaluate((box) => {
+			const segment = box.querySelector(':checked').parentElement
+			const { left, top, width } = getComputedStyle(box, '::before')
+			const around = box.getBoundingClientRect()
+			const { x, y } = segment.getBoundingClientRect()
+			const { borderLeftWidth, borderTopWidth } = getComputedStyle(box)
+			return {
+				chosen: [...box.querySelectorAll('input')].indexOf(box.querySelector(':checked')),
+				marker: [parseFloat(left) + parseFloat(borderLeftWidth) + around.x - x, parseFloat(top) + parseFloat(borderTopWidth) + around.y - y, parseFloat(width) - segment.getBoundingClientRect().width].map((difference) => Math.round(Math.abs(difference))),
+			}
+		})
+		assert.equal(chosen, name === 'Talla' ? 5 : 2, name)
+		assert.deepEqual(marker, [0, 0, 0], `${name}: the marker is not on the chosen one`)
+	}
+	assert.deepEqual(problems, [])
 })
 
 test('a segmented control fills its width in a column, with the counts at the end, and with block, in equal parts', async () => {
@@ -2570,6 +2975,594 @@ describe('a photo', () => {
 		assert.equal(await page.locator('#con-su-proporcion img.ui-image').count(), 4)
 		assert.equal(await page.locator('#sobre-cada-superficie img.ui-image').count(), 8)
 		release()
+		await page.close()
+	})
+})
+
+describe('the notifications', () => {
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })))
+	after(() => context.close())
+
+	const bellOf = (page, section) => page.locator(`#${section} .ui-notifications`)
+	const panelOf = (page, section) => page.locator(`#${section} .ui-notifications-card`)
+	const hasFocusOnTitle = (page) => page.waitForFunction(() => document.activeElement.matches('.ui-notifications-card .ui-card-title'))
+
+	test('a bell says how many are unread, and shows no more than 99', async () => {
+		const { page, problems } = await open(context, '/notifications')
+
+		assert.equal(await bellOf(page, 'mas-de-99').getAttribute('aria-label'), 'Avisos, 128 sin leer')
+		assert.equal(await bellOf(page, 'mas-de-99').innerText(), '99+')
+		assert.equal(await bellOf(page, 'sin-avisos').getAttribute('aria-label'), 'Notificaciones')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('opening asks for them, and the panel is as big while they come as with them', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const panel = panelOf(page, 'cargando')
+
+		await bellOf(page, 'cargando').click()
+		await panel.locator('.ui-skeleton').first().waitFor()
+		const waiting = await panel.boundingBox()
+		await panel.getByRole('link', { name: 'Sin leer: Pedido nuevo' }).waitFor()
+
+		assert.deepEqual(await panel.boundingBox(), waiting)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('pressing a notice closes the panel, marking them all keeps the focus in it and a new one is said', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const [bell, panel] = [bellOf(page, 'en-la-barra'), panelOf(page, 'en-la-barra')]
+
+		await bell.click()
+		await panel.getByRole('button', { name: 'Sin leer: Producto agotado' }).click()
+		await panel.waitFor({ state: 'hidden' })
+		assert.equal(await bell.getAttribute('aria-label'), 'Notificaciones, 2 sin leer')
+
+		await bell.click()
+		await panel.getByRole('button', { name: 'Marcar todas como leídas' }).press('Enter')
+		await hasFocusOnTitle(page)
+		assert.equal(await bell.getAttribute('aria-label'), 'Notificaciones')
+		assert.equal(await panel.getByRole('button', { name: 'Marcar todas como leídas' }).count(), 0)
+
+		await pressEscape(page)
+		await page.getByRole('button', { name: 'Llega un aviso' }).click()
+		await page.locator('#en-la-barra').getByRole('status').getByText('Notificaciones, 1 sin leer').waitFor()
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('after trying again the notices come, and the focus stays in the panel', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const panel = panelOf(page, 'con-error')
+
+		await bellOf(page, 'con-error').click()
+		await panel.getByRole('button', { name: 'Reintentar' }).press('Enter')
+		await hasFocusOnTitle(page)
+		await panel.getByRole('link', { name: 'Sin leer: Pedido nuevo' }).waitFor()
+
+		assert.equal(await panel.getByRole('alert').count(), 0)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('a row of the app closes the panel too', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		const panel = panelOf(page, 'con-su-fila')
+
+		await bellOf(page, 'con-su-fila').click()
+		await panel.getByRole('button', { name: 'Marta Vidal' }).click()
+
+		await panel.waitFor({ state: 'hidden' })
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('on a phone the panel is as wide as the screen, without going out of it', async () => {
+		const { page, problems } = await open(context, '/notifications')
+		await page.setViewportSize({ height: 800, width: 375 })
+
+		await bellOf(page, 'en-la-barra').click()
+		const { width, x } = await panelOf(page, 'en-la-barra').boundingBox()
+
+		assert.ok(width >= 355 && x >= 0 && x + width <= 375, `${x} + ${width}`)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+})
+
+describe('the link that is marked in a menu', () => {
+	const marked = (menu) => menu.locator('a[aria-current]:not(.ui-brand)').allInnerTexts()
+
+	for (const [what, route, menu, expected] of [
+		['one with match, in a page of its routes', '/navbar', '#que-enlace-se-marca .ui-navbar', ['Piezas']],
+		['not that of the home page, in one that is only under its address', '/demo/dashboard/help', '.dashboard > .ui-sidebar, .dashboard .ui-navbar', []],
+	]) {
+		test(`${what}, and the same in its drawer`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+			const { page, problems } = await open(context, route)
+			assert.deepEqual(await marked(page.locator(menu).first()), expected)
+
+			await page.setViewportSize({ height: 800, width: 390 })
+			await page.locator(menu).locator('.ui-navbar-toggle').click()
+
+			assert.deepEqual(await marked(page.locator('dialog[open]')), expected)
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+})
+
+describe('a bar with more links than fit', () => {
+	/** What is seen of its links, and of the button that opens them. */
+	const inSight = (bar) =>
+		bar.evaluate((header) => {
+			const box = (element) => element.getBoundingClientRect()
+			const links = [...header.querySelectorAll('.ui-navbar-links a')].filter((link) => link.checkVisibility() && box(link).bottom <= box(header).bottom)
+			const start = box(header.querySelector('.ui-navbar-actions')).left
+			return { button: header.querySelector('.ui-navbar-toggle').checkVisibility(), links: links.length, overTheActions: links.filter((link) => box(link).right > start).length }
+		})
+	const all = { button: false, links: 9, overTheActions: 0 }
+	const none = { button: true, links: 0, overTheActions: 0 }
+
+	for (const javaScriptEnabled of [true, false]) {
+		test(`shows all of them, or the button of its drawer and none, ${javaScriptEnabled ? 'as its width changes' : 'already without JavaScript'}`, async () => {
+			const context = await browser.newContext({ javaScriptEnabled, reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+			const page = await context.newPage()
+			await page.goto(`${origin}/navbar`)
+			const bar = page.locator('#con-muchos-enlaces .ui-navbar')
+
+			for (const [width, fontSize, expected] of [
+				[1200, '', all],
+				[900, '', none],
+				[1200, '', all],
+				[1200, '200%', none],
+				[360, '', none],
+			]) {
+				await bar.evaluate(
+					(header, [width, fontSize]) => {
+						document.documentElement.style.fontSize = fontSize
+						header.style.width = `${width}px`
+					},
+					[width, fontSize],
+				)
+				assert.deepEqual(await inSight(bar), expected, `at ${width} px ${fontSize}`)
+				// Out of sight, they are not reached with the keyboard either.
+				if (javaScriptEnabled) await page.waitForFunction(([isInert]) => document.querySelector('#con-muchos-enlaces nav.ui-navbar-links').inert === isInert, [expected === none])
+			}
+			await context.close()
+		})
+	}
+})
+
+test('the drawer of a bar comes out of the side it says, and takes a whole phone with drawerFull', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/navbar')
+	const opener = page.locator('#con-el-cajon-a-la-derecha .ui-navbar-toggle')
+	const drawer = page.locator('dialog[open]')
+	/** Where it starts, and how far it is from the right of what it can take of the screen, without the room of a scrollbar. */
+	const sides = async () => {
+		await opener.click()
+		const { width, x } = await drawer.boundingBox()
+		const screen = await page.evaluate(() => {
+			const probe = document.body.appendChild(document.createElement('i'))
+			probe.style.cssText = 'position: fixed; inset: 0'
+			const { width } = probe.getBoundingClientRect()
+			probe.remove()
+			return width
+		})
+		await pressEscape(page)
+		await noDialogs(page)
+		return [Math.round(x), Math.round(screen - x - width)]
+	}
+
+	const [start, rest] = await sides()
+	assert.ok(start > 1000, `it starts at ${start}`)
+	assert.equal(rest, 0)
+
+	await page.setViewportSize({ height: 800, width: 375 })
+	assert.deepEqual(await sides(), [0, 0])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a closed submenu says how many are waiting in its pages, and open it leaves it to them', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/sidebar')
+	const menu = page.locator('#con-submenus .ui-sidebar')
+	const summary = menu.locator('summary', { hasText: 'Formularios' })
+	const sum = summary.locator('.ui-nav-badge')
+
+	assert.equal(await sum.isVisible(), true)
+	assert.match(await summary.ariaSnapshot(), /Formularios 7 pendientes/)
+	assert.equal(await menu.locator('summary', { hasText: 'Sin suma' }).locator('.ui-nav-badge').count(), 0)
+
+	await summary.click()
+	await sum.waitFor({ state: 'hidden' })
+
+	assert.match(await menu.getByRole('link', { name: 'Texto' }).ariaSnapshot(), /Texto 2 pendientes/)
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+describe('a row that is dragged', () => {
+	const viewport = { height: 500, width: 1440 }
+
+	/** Until it is at rest: the same place in two frames in a row. */
+	const rest = (row) =>
+		row.evaluate(
+			(element) =>
+				new Promise((done) => {
+					let last
+					const look = () => (element.scrollLeft === last ? done() : requestAnimationFrame(look), (last = element.scrollLeft))
+					requestAnimationFrame(look)
+				}),
+		)
+
+	const scrollOf = (row) => row.evaluate((element) => element.scrollLeft)
+
+	/** Holds the mouse on what is at the start of the row and takes it `distance` to the left. */
+	const drag = async (page, row, distance) => {
+		const { height, width, x, y } = await row.boundingBox()
+		const from = x + Math.min(width, 200) - 10
+		await page.mouse.move(from, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(from - distance, y + height / 2, { steps: 5 })
+		await page.mouse.up()
+	}
+
+	const pieces = [
+		['a row of the app', '[aria-label="Categorías"]', '[aria-pressed="true"]'],
+		['UITabs', '.lab-narrow [role="tablist"]', '[aria-selected="true"]'],
+		['UISegmentedControl', '.lab-narrow [role="radiogroup"]', 'label:has(> :checked)'],
+	]
+
+	for (const [what, selector, chosen] of pieces) {
+		test(`${what} scrolls with the mouse, without pressing what is under it`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+			const { page, problems } = await open(context, '/use-drag-scroll')
+			const row = page.locator(selector)
+			const before = await row.locator(chosen).textContent()
+			await row.scrollIntoViewIfNeeded()
+
+			await drag(page, row, 120)
+
+			assert.equal(await scrollOf(row), 120)
+			assert.equal(await row.locator(chosen).textContent(), before)
+			assert.equal(await row.getAttribute('data-drag-scrolling'), null)
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+
+	test('UINavTabs scrolls with the mouse, without going to the page of the link under it', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page, problems } = await open(context, '/nav-tabs')
+		const row = page.locator('nav.ui-tabs-list[data-slide]').first()
+		await row.evaluate((element) => (element.style.maxWidth = '10rem'))
+		await row.scrollIntoViewIfNeeded()
+		const address = page.url()
+		const start = await scrollOf(row)
+
+		await drag(page, row, 60)
+
+		assert.equal(await scrollOf(row), start + 60)
+		assert.equal(page.url(), address)
+		assert.deepEqual(problems, [])
+		await context.close()
+	})
+
+	test('a press with an unsteady hand is still a click', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/use-drag-scroll')
+		const row = page.locator('[aria-label="Categorías"]')
+		const second = row.getByRole('button').nth(1)
+		const { height, width, x, y } = await second.boundingBox()
+
+		await page.mouse.move(x + width / 2, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(x + width / 2 - 3, y + height / 2)
+		await page.mouse.up()
+
+		assert.equal(await second.getAttribute('aria-pressed'), 'true')
+		assert.equal(await scrollOf(row), 0)
+		await context.close()
+	})
+
+	test('in a field the mouse selects its text, and the row stays', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/use-drag-scroll')
+		const field = page.getByRole('textbox', { name: 'Nota del pedido' })
+		await field.scrollIntoViewIfNeeded()
+		const { height, width, x, y } = await field.boundingBox()
+
+		await page.mouse.move(x + width - 10, y + height / 2)
+		await page.mouse.down()
+		await page.mouse.move(x + 10, y + height / 2, { steps: 5 })
+		await page.mouse.up()
+
+		assert.ok(await field.evaluate((input) => input.selectionEnd > input.selectionStart))
+		assert.equal(await scrollOf(field.locator('xpath=ancestor::*[contains(@class, "lab-strip")]')), 0)
+		await context.close()
+	})
+
+	const releases = [
+		['goes on after letting go', 'no-preference', (after) => after > 100],
+		['stays where it is left with less motion', 'reduce', (after) => after === 100],
+	]
+
+	for (const [what, reducedMotion, expected] of releases) {
+		test(`a row that is thrown ${what}`, async () => {
+			const context = await browser.newContext({ reducedMotion, viewport })
+			const { page } = await open(context, '/use-drag-scroll')
+			const row = page.locator('[aria-label="Categorías"]')
+
+			await drag(page, row, 100)
+			await rest(row)
+
+			const after = await scrollOf(row)
+			assert.ok(expected(after), String(after))
+			await context.close()
+		})
+	}
+
+	test('the wheel moves a row sideways, and at its end goes on with the page', async () => {
+		const context = await browser.newContext({ reducedMotion: 'reduce', viewport })
+		const { page } = await open(context, '/use-drag-scroll')
+		const row = page.locator('[aria-label="Categorías"]')
+		await row.hover()
+
+		await page.mouse.wheel(0, 100)
+		await page.waitForFunction((element) => element.scrollLeft === 100, await row.elementHandle())
+		assert.equal(await page.evaluate(() => window.scrollY), 0)
+
+		await row.evaluate((element) => element.scrollTo({ behavior: 'instant', left: element.scrollWidth }))
+		await page.mouse.wheel(0, 100)
+		await page.waitForFunction(() => window.scrollY > 0)
+		await context.close()
+	})
+})
+
+describe('a part in full screen', () => {
+	const viewport = { height: 600, width: 1280 }
+
+	/** The editor of /use-fullscreen with that name, in full screen. */
+	const enter = async (context, name = 'Ficha de la mesa') => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name })
+		const button = editor.getByRole('button', { name: 'Pantalla completa' })
+		await button.click()
+		await page.locator('[data-fullscreen]').waitFor()
+		return { button, editor, page, problems }
+	}
+
+	const isWhole = async (locator) => assert.deepEqual(await locator.boundingBox(), { ...viewport, x: 0, y: 0 })
+
+	/** What a click in the middle of `locator` would reach is in it. */
+	const isOnTop = (locator) =>
+		locator.evaluate((element) => {
+			const { height, width, x, y } = element.getBoundingClientRect()
+			return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+		})
+
+	const leftFull = (page) => page.waitForFunction(() => !document.querySelector('[data-fullscreen], [inert]'))
+
+	let context
+	before(async () => (context = await browser.newContext({ reducedMotion: 'reduce', viewport })))
+	after(() => context.close())
+
+	test('covers the screen from inside a split view, where it is in the page, and keeps what it has', async () => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name: 'Ficha de la silla' })
+		await editor.getByRole('textbox').fill('Silla de comedor')
+		const list = editor.getByRole('list', { name: 'Cambios' })
+		await list.evaluate((element) => (element.scrollTop = 60))
+		await editor.evaluate((element) => (element.dataset.same = ''))
+		const parent = await editor.evaluate((element) => element.parentElement.className)
+
+		await editor.getByRole('button', { name: 'Pantalla completa' }).click()
+		await isWhole(editor)
+
+		assert.equal(await editor.evaluate((element) => element.parentElement.className), parent)
+		assert.equal(await editor.getAttribute('data-same'), '')
+		assert.equal(await editor.getByRole('textbox').inputValue(), 'Silla de comedor')
+		assert.equal(await list.evaluate((element) => element.scrollTop), 60)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('stays in sight when the panel it is in goes out of it, as on turning a phone', async () => {
+		const { editor, page } = await enter(context, 'Ficha de la silla')
+
+		await page.setViewportSize({ height: 600, width: 500 })
+
+		await page.waitForFunction(() => getComputedStyle(document.querySelector('.ui-split-panes')).getPropertyValue('--_stacked').trim() === '1')
+		assert.ok(await editor.isVisible())
+		await page.setViewportSize(viewport)
+		await page.close()
+	})
+
+	test('is left with Escape, and what opened it gets the focus back, with the page where it was', async () => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		const button = page.getByRole('button', { name: 'Ver el plano en grande' })
+		await button.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+		const scrolled = await page.evaluate(() => window.scrollY)
+		await button.press('Enter')
+		const plan = page.getByRole('group', { name: 'Plano del local' })
+		await isWhole(plan)
+		assert.ok(await plan.evaluate((element) => element.contains(document.activeElement)))
+
+		await page.keyboard.press('Escape')
+
+		await leftFull(page)
+		assert.ok(await button.evaluate((element) => element === document.activeElement))
+		assert.equal(await page.evaluate(() => window.scrollY), scrolled)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('leaves the page behind without scroll or focus', async () => {
+		const { editor, page } = await enter(context)
+		const scrolled = await page.evaluate(() => window.scrollY)
+
+		await page.mouse.move(viewport.width / 2, viewport.height - 20)
+		await page.mouse.wheel(0, 2000)
+		await page.keyboard.press('PageDown')
+		for (let step = 0; step < 8; step++) {
+			await page.keyboard.press('Tab')
+			// Or out of the page, to the browser.
+			assert.ok(await editor.evaluate((element) => element.contains(document.activeElement) || document.activeElement === document.body))
+		}
+
+		assert.equal(await page.evaluate(() => window.scrollY), scrolled)
+		// Nor does any control behind take it from the code, but those of what opens over the page.
+		const reached = await editor.evaluate((element) =>
+			[...document.querySelectorAll('a[href], button, input, textarea, [tabindex="0"]')]
+				.filter((other) => !element.contains(other) && !other.closest('dialog, [popover], .ui-toast-log'))
+				.filter((other) => (other.focus(), document.activeElement === other))
+				.map((other) => other.outerHTML.slice(0, 80)),
+		)
+		assert.deepEqual(reached, [])
+		await page.close()
+	})
+
+	test('has the notices over it, those from before and those from after', async () => {
+		const { page } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name: 'Ficha de la mesa' })
+		await editor.getByRole('button', { name: 'Guardar' }).click()
+		const notices = page.locator('.ui-toast-card')
+		await notices.waitFor()
+
+		await editor.getByRole('button', { name: 'Pantalla completa' }).click()
+
+		assert.ok(await isOnTop(notices.first()))
+		await editor.getByRole('button', { name: 'Guardar' }).click()
+		await notices.nth(1).waitFor()
+		assert.ok(await isOnTop(notices.nth(1)))
+		// And they can be pressed.
+		await notices.first().getByRole('button', { name: 'Deshacer' }).click()
+		await page.getByText('Deshecho').waitFor()
+		await page.close()
+	})
+
+	test('has the tooltips over it', async () => {
+		const { button, page } = await enter(context)
+
+		await page.mouse.move(0, viewport.height - 1)
+		await button.hover()
+
+		const tooltip = page.getByRole('tooltip')
+		await tooltip.waitFor()
+		assert.ok(await isOnTop(tooltip))
+		await page.close()
+	})
+
+	// What opens over it, and how: Escape closes it first, and only the next one leaves the full screen.
+	const layers = [
+		['its dialog', async (editor) => editor.getByRole('button', { name: 'Ayuda' }).click(), 'dialog', 'Ayuda del editor'],
+		['its menu', async (editor) => editor.getByRole('button', { name: 'Más acciones' }).click(), 'menu', 'Más acciones'],
+		[
+			'a question of the app',
+			async (editor, page) => {
+				await editor.getByRole('button', { name: 'Más acciones' }).click()
+				await page.getByRole('menuitem', { name: 'Vaciar' }).click()
+			},
+			'dialog',
+			'¿Vaciar la descripción?',
+		],
+	]
+
+	for (const [what, show, role, name] of layers) {
+		test(`has ${what} over it, which Escape closes before leaving`, async () => {
+			const { editor, page, problems } = await enter(context)
+
+			await show(editor, page)
+			const layer = page.getByRole(role, { name })
+			await layer.waitFor()
+			assert.ok(await isOnTop(layer))
+			await pressEscape(page)
+			await layer.waitFor({ state: 'hidden' })
+			await noDialogs(page)
+			assert.equal(await page.locator('[data-fullscreen]').count(), 1)
+
+			await pressEscape(page)
+			await leftFull(page)
+			assert.deepEqual(problems, [])
+			await page.close()
+		})
+	}
+
+	test('in a dialog is left with an Escape, and the dialog stays', async () => {
+		const { page, problems } = await open(context, '/use-fullscreen')
+		await page.getByRole('button', { name: 'Abrir la ficha' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Ficha del banco' })
+		const editor = dialog.getByRole('group', { name: 'Ficha del banco' })
+		const button = editor.getByRole('button', { name: 'Pantalla completa' })
+		await button.click()
+		await isWhole(editor)
+
+		await pressEscape(page)
+
+		await leftFull(page)
+		assert.ok(await dialog.isVisible())
+		assert.ok(await button.evaluate((element) => element === document.activeElement))
+		await pressEscape(page)
+		await noDialogs(page)
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	// Without asking it to leave: the rest of the page cannot stay blocked.
+	const ends = [
+		['the dialog it is in closes on its own, as on saving a form', (editor) => editor.evaluate((element) => element.closest('dialog').close())],
+		['it is taken out of the page', (editor) => editor.evaluate((element) => element.remove())],
+	]
+
+	for (const [what, end] of ends) {
+		test(`gives the page back when ${what}`, async () => {
+			const { page } = await open(context, '/use-fullscreen')
+			await page.getByRole('button', { name: 'Abrir la ficha' }).click()
+			const editor = page.getByRole('dialog', { name: 'Ficha del banco' }).getByRole('group', { name: 'Ficha del banco' })
+			await editor.getByRole('button', { name: 'Pantalla completa' }).click()
+			await isWhole(editor)
+
+			await end(editor)
+
+			await leftFull(page)
+			await page.close()
+		})
+	}
+
+	test('is also entered and left from a menu', async () => {
+		const { page } = await open(context, '/use-fullscreen')
+		const editor = page.getByRole('group', { name: 'Ficha de la mesa' })
+		const resize = async () => {
+			await editor.getByRole('button', { name: 'Más acciones' }).click()
+			await page.getByRole('menuitem', { name: 'Cambiar el tamaño' }).click()
+		}
+
+		await resize()
+		await isWhole(editor)
+		await resize()
+
+		await leftFull(page)
+		await page.close()
+	})
+
+	test('leaves nothing behind on going back to the page before', async () => {
+		const { page, problems } = await open(context, '/')
+		await page.locator('a[href="/use-fullscreen"]').last().click()
+		await page.getByRole('button', { name: 'Ver el plano en grande' }).click()
+		await page.locator('[data-fullscreen]').waitFor()
+
+		await page.goBack()
+
+		await page.waitForURL(`${origin}/`)
+		await leftFull(page)
+		assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden'), false)
+		assert.deepEqual(problems, [])
 		await page.close()
 	})
 })

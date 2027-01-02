@@ -1,0 +1,43 @@
+<script lang="ts">
+	import * as UIButton from '../UIButton.meeko'
+	import * as Icon from './Icon.meeko'
+	// The two arrows of a calendar, to the month, the year or the week before and after. What goes before them is its own.
+	const { next, noNext, noPrevious, previous } = defineProps<{
+		/** Their names: what each one goes to. */
+		next: string
+		noNext: boolean
+		noPrevious: boolean
+		previous: string
+	}>()
+
+	const emit = defineEmits<{ turn: [step: -1 | 1] }>()
+
+	const snippets = defineSnippets<{ default?: [] }>()
+</script>
+
+<template>
+	<div class="ui-calendar-turn">
+		<render
+			if="snippets.default"
+			snippet="snippets.default"
+		/>
+		<UIButton
+			border="none"
+			variant="ghost"
+			bind:label="previous"
+			bind:unavailable="noPrevious"
+			on:click="() => emit('turn', -1)"
+		>
+			<Icon name="lucide:chevron-left" />
+		</UIButton>
+		<UIButton
+			border="none"
+			variant="ghost"
+			bind:label="next"
+			bind:unavailable="noNext"
+			on:click="() => emit('turn', 1)"
+		>
+			<Icon name="lucide:chevron-right" />
+		</UIButton>
+	</div>
+</template>

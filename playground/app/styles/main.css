@@ -15,6 +15,13 @@
 		max-width: 26rem;
 	}
 
+	/* What an option says at its end. */
+	.lab-end {
+		margin-inline-start: auto;
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
 	/* A page inside this one: what its navbar is over does not count outside. */
 	.lab-bar {
 		border: 1px solid var(--color-border);
@@ -162,6 +169,22 @@
 		> :last-child {
 			margin-inline-start: auto;
 			color: var(--color-text-muted);
+		}
+	}
+
+	/* A row of useDragScroll: narrow, so it also overflows on a wide screen. */
+	.lab-strip {
+		display: flex;
+		gap: 0.5rem;
+		/* Room for the outline of the focus, which the scroll would cut. */
+		padding: 0.25rem;
+		max-width: 32rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+
+		> * {
+			flex-shrink: 0;
 		}
 	}
 

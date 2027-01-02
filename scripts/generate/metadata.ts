@@ -56,8 +56,10 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UITable: 'Rows and columns that are sorted, chosen, paged and loaded',
 		UITableOfContents: 'The parts of a page, and the one being read',
 		UITheme: 'Changes between light and dark',
+		UIWeekCalendar: 'A week, to choose one of its days and see what it has: an agenda',
 	}),
 	...inGroup('form', {
+		UIAutocomplete: 'A free text with suggestions, its own or from the server',
 		UIAutoField: 'The control that suits each value of a form, without choosing it',
 		UICalendar: 'A month, to choose a day or a range',
 		UICheckbox: 'A checkbox, or a switch for what applies at once',
@@ -89,6 +91,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 		UIMenu: 'The actions of a button, with the keyboard of a menu',
 		UIMenuItem: 'An action of a `UIMenu`: a button, a link, or one that is on or off',
 		UIModal: 'A card on a native dialog',
+		UINotifications: 'A bell with how many are unread, and the notices of the app',
 		UIPopover: 'A card beside the button that opens it',
 		UISubmenu: 'A `UIMenu` inside another one',
 	}),
@@ -113,7 +116,7 @@ export const components: Readonly<Record<string, ComponentMetadata>> = {
 /** The entries of `exports`, in reading order. */
 export const modules: Readonly<Record<string, ModuleMetadata>> = {
 	'.': { summary: 'The Meeko module of the UI kit: registers the `UI*` components and their styles, and types its options and tokens.', guide: 'tooling#@meekojs/ui' },
-	'./runtime': { summary: 'Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `sortRows` and the `UI<Name>Props` of each component.' },
+	'./runtime': { summary: 'Composables, utilities and types: `useToast`, `useModal`, `useConfirm`, `useFieldValue`, `useDragScroll`, `useFullscreen`, `sortRows` and the `UI<Name>Props` of each component.' },
 	'./components/*.meeko': { summary: "Each component with its types, for who writes their own version of one around it: `import * as Button from '@meekojs/ui/components/UIButton.meeko'`." },
 	'./styles/layers.css': { summary: 'The order of the CSS layers of UI, for the sheet of a package whose components go on top of it.' },
 }

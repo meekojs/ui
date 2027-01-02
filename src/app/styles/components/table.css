@@ -13,20 +13,15 @@
 		}
 	}
 
-	/* The space of the card it is in: its own takes the name. */
-	.ui-card-body:has(> .ui-table-card) {
-		--_around: var(--_padding);
-	}
-
 	/* Alone in something that scrolls, such as a modal, its rows do it instead, and the headers stay. */
 	.ui-card[data-scroll] > .ui-card-body > .ui-table-card:only-child {
 		min-height: 0;
 
 		/* From side to side, with its scrollbar at the edge and not over the numbers. */
 		&[data-variant='ghost'][data-border='none'] {
-			--card-padding: var(--_around);
+			--card-padding: var(--card-inset);
 
-			margin-inline: calc(-1 * var(--_around));
+			margin-inline: calc(-1 * var(--card-inset));
 		}
 	}
 

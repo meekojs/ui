@@ -1,0 +1,250 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender' })
+
+	export const head = { title: 'UINotifications' }
+</script>
+
+<script lang="ts">
+	import type { UINotification } from '@meekojs/ui/runtime'
+
+	const LOADING_TIME = 1500
+
+	const PAGE = 4
+
+	const all: readonly UINotification[] = [
+		{ id: 9, description: 'Ana Rojas ha pedido 3 sillas de roble.', href: '/item', icon: 'lucide:shopping-cart', read: false, time: '2026-12-31T16:40:00Z', title: 'Pedido nuevo' },
+		{ id: 8, description: 'No quedan lámparas de pie en el almacén.', read: false, status: 'warning', time: '2026-12-31T09:05:00Z', title: 'Producto agotado' },
+		{ id: 7, description: 'La tarjeta del cliente ha caducado. Pídele otra forma de pago antes de enviar el pedido 1040.', href: '/table', read: false, status: 'danger', time: '2026-12-30T18:22:00Z', title: 'El cobro del pedido 1040 no se ha podido hacer' },
+		{ id: 6, description: 'Luis Medina: «¿Llega antes del viernes?»', href: '/message', icon: 'lucide:message-circle', read: true, time: '2026-12-29T11:10:00Z', title: 'Mensaje nuevo' },
+		{ id: 5, read: true, status: 'success', time: '2026-12-28T08:00:00Z', title: 'Copia de seguridad terminada' },
+		{ id: 4, description: 'El pedido 1036 ya está en camino.', href: '/steps', icon: 'lucide:truck', read: true, time: '2026-12-27T15:30:00Z', title: 'Pedido enviado' },
+		{ id: 3, description: 'Marta Vidal puede entrar en la tienda.', icon: 'lucide:user', read: true, time: '2026-12-20T10:00:00Z', title: 'Persona añadida' },
+		{ id: 2, description: 'Las ventas de la semana pasada.', read: true, status: 'info', time: '2026-12-14T07:00:00Z', title: 'Resumen semanal' },
+	]
+
+	const items = signal(all.slice(0, PAGE))
+
+	const loadingMore = signal(false)
+
+	const last = signal('')
+
+	const markRead = (chosen: UINotification) => {
+		items.value = items.value.map((item) => (item.id === chosen.id ? { ...item, read: true } : item))
+		last.value = chosen.title
+	}
+
+	const markAll = () => {
+		items.value = items.value.map((item) => ({ ...item, read: true }))
+	}
+
+	const more = async () => {
+		loadingMore.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		items.value = [...items.value, ...all.filter((item) => Number(item.id) < Number(items.value.at(-1)?.id))].slice(0, items.value.length + PAGE)
+		loadingMore.value = false
+	}
+
+	let arrivals = 0
+
+	const arrive = () => {
+		arrivals += 1
+		items.value = [{ id: 100 + arrivals, icon: 'lucide:package', read: false, time: new Date().toISOString(), title: `Paquete recibido ${arrivals}` }, ...items.value]
+	}
+
+	const late = signal<readonly UINotification[]>([])
+
+	const isLoading = signal(false)
+
+	const load = async () => {
+		isLoading.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		late.value = all.slice(0, PAGE)
+		isLoading.value = false
+	}
+
+	const failed = signal<readonly UINotification[]>([])
+
+	const failure = signal<string | undefined>('No se pudieron cargar las notificaciones.')
+
+	const isRetrying = signal(false)
+
+	const retry = async () => {
+		failure.value = undefined
+		isRetrying.value = true
+		await new Promise((resolve) => setTimeout(resolve, LOADING_TIME))
+		failed.value = all.slice(0, PAGE)
+		isRetrying.value = false
+	}
+
+	const moreFailure = signal<string | undefined>(undefined)
+
+	const failMore = () => {
+		moreFailure.value = 'No se pudieron cargar más.'
+	}
+
+	const forget = () => {
+		moreFailure.value = undefined
+	}
+
+	const invitations = signal<readonly UINotification[]>([
+		{ id: 'luis', description: 'Quiere entrar en «Tienda».', read: false, title: 'Luis Medina' },
+		{ id: 'marta', description: 'Quiere entrar en «Almacén».', read: true, title: 'Marta Vidal' },
+	])
+
+	const answer = (chosen: UINotification) => {
+		invitations.value = invitations.value.filter((item) => item.id !== chosen.id)
+	}
+</script>
+
+<template>
+	<UISection
+		id="en-la-barra"
+		description="La campana dice cuántas quedan sin leer. Al pulsar un aviso se cierra el panel; la aplicación lo guarda como leído."
+		title="En la barra"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UINotifications
+						bind:hasMore="items.value.filter((item) => Number(item.id) < 100).length < all.length"
+						bind:items="items.value"
+						bind:loadingMore="loadingMore.value"
+						on:more="more"
+						on:readAll="markAll"
+						on:select="markRead"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+		<div class="lab-row">
+			<UIButton on:click="arrive">Llega un aviso</UIButton>
+			<p role="status">{last.value ? `Último pulsado: ${last.value}` : ''}</p>
+		</div>
+	</UISection>
+
+	<UISection
+		id="cargando"
+		description="Los pide al abrirse, con el evento open. Mientras llegan hay un esqueleto de su forma, y el panel mide lo mismo."
+		title="Cargando al abrir"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UINotifications
+						bind:items="late.value"
+						bind:loading="isLoading.value"
+						on:open="load"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="sin-avisos"
+		title="Sin avisos"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions"><UINotifications bind:items="[]" /></snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-error"
+		description="Con error dice por qué, y con quien escuche retry hay un botón para reintentar."
+		title="Con error"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UINotifications
+						bind:error="failure.value"
+						bind:items="failed.value"
+						bind:loading="isRetrying.value"
+						on:retry="retry"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="mas-de-99"
+		description="Con unread dice cuántas quedan en total, también las que no se le han dado. A la vista no pasa de 99+, y su nombre dice la cifra entera. Aquí cargar más falla: el error queda a la vista sobre los que ya hay."
+		title="Más de 99"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UINotifications
+						hasMore
+						title="Avisos"
+						bind:error="moreFailure.value"
+						bind:items="all.slice(0, 3)"
+						bind:total="240"
+						bind:unread="128"
+						on:more="failMore"
+						on:retry="forget"
+					/>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-su-fila"
+		description="El snippet row pinta la fila entera: aquí, con una foto y sus botones. Con el select que recibe, pulsarla hace lo mismo que las demás."
+		title="Con su propia fila"
+	>
+		<div class="lab-bar">
+			<UINavbar title="Taller">
+				<snippet name="actions">
+					<UINotifications
+						emptyText="No queda ninguna invitación."
+						title="Invitaciones"
+						bind:items="invitations.value"
+					>
+						<snippet
+							name="row"
+							params="item, select"
+						>
+							<UIItem
+								pressable
+								bind:description="item.description"
+								bind:title="item.title"
+								on:click="select"
+							>
+								<snippet name="media">
+									<UIAvatar
+										aria-hidden="true"
+										size="lg"
+										bind:name="item.title"
+									/>
+								</snippet>
+								<snippet name="default">
+									<div class="lab-row">
+										<UIButton
+											size="sm"
+											variant="inverted"
+											on:click="() => answer(item)"
+										>
+											Aceptar
+										</UIButton>
+										<UIButton
+											size="sm"
+											on:click="() => answer(item)"
+										>
+											Rechazar
+										</UIButton>
+									</div>
+								</snippet>
+							</UIItem>
+						</snippet>
+					</UINotifications>
+				</snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+</template>

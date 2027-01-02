@@ -138,6 +138,30 @@
 	</UISection>
 
 	<UISection
+		id="todo-el-ancho-del-telefono"
+		description="Con full ocupa todo el ancho de un teléfono, sin dejar página a un lado: se cierra con su botón. En una pantalla más ancha mide lo que dice size."
+		title="Todo el ancho del teléfono"
+	>
+		<div class="lab-row">
+			<UIButton
+				command="show-modal"
+				commandfor="full"
+			>
+				Ver el pedido
+			</UIButton>
+		</div>
+		<UIDrawer
+			id="full"
+			full
+			title="Pedido 1042"
+		>
+			<snippet name="default">
+				<p>Dos sillas y una mesa, para el viernes.</p>
+			</snippet>
+		</UIDrawer>
+	</UISection>
+
+	<UISection
 		id="con-datos-que-tardan"
 		description="El círculo sale en el centro, y se abre en el panel cuando ya los tiene."
 		title="Con datos que tardan"

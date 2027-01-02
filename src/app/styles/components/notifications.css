@@ -1,0 +1,123 @@
+/* A bell with its count, and a popover with a list: only what they need on top of the button, the card and its rows. */
+@layer ui.components {
+	.ui-notifications {
+		position: relative;
+	}
+
+	/* Over the corner of the bell. It grows away from it, to be seen, and no further than the end of a bar. */
+	.ui-notifications-count {
+		--_size: 1rem;
+
+		position: absolute;
+		translate: min(0px, 1.5rem - 100%);
+		inset-block-end: 50%;
+		inset-inline-start: 50%;
+		padding: 0 0.25rem;
+		pointer-events: none;
+		font-size: 0.6875rem;
+	}
+
+	/* The class that adjusts the card. It is as tall with notices as without them, and as tall as fits above or below. */
+	.ui-notifications-card {
+		width: 24rem;
+		height: var(--size-floating);
+
+		/* Beside the title, whose words are not cut: what is narrower is the button, in two lines. */
+		> .ui-card-header {
+			flex-wrap: nowrap;
+
+			> .ui-card-heading {
+				grid-template-columns: minmax(min-content, 1fr);
+				min-width: min-content;
+				overflow-wrap: break-word;
+			}
+
+			> .ui-card-actions {
+				flex-shrink: 1;
+				min-width: 0;
+			}
+		}
+	}
+
+	/* In a narrow screen it takes two lines, and the header is not taller for it. */
+	.ui-notifications-read-all.ui-button {
+		flex-shrink: 1;
+		height: auto;
+		min-height: var(--size-control-small);
+		line-height: 1.2;
+		text-align: end;
+		white-space: normal;
+	}
+
+	.ui-notifications-body {
+		display: flex;
+		flex: 1 0 auto;
+		flex-direction: column;
+	}
+
+	.ui-notifications-error {
+		--card-padding: 1rem;
+		--card-radius: 0px;
+
+		flex-shrink: 0;
+
+		&:only-child {
+			margin-block: auto;
+		}
+
+		/* Over the ones there are, in sight wherever the list is: asking for more of them can fail at its end. */
+		&:not(:only-child) {
+			position: sticky;
+			z-index: 2;
+			inset-block-start: 0;
+		}
+	}
+
+	/* Its rows go from side to side of the panel, which is the card that has the surface and the line. */
+	.ui-notifications-list {
+		--card-padding: 1rem;
+		--border-width: 0;
+
+		flex: 1 0 auto;
+		margin-inline: 0;
+
+		.ui-item-list > li {
+			position: relative;
+		}
+
+		.ui-item-title {
+			font-weight: 400;
+		}
+
+		li:has(> .ui-notifications-unread) .ui-item-title {
+			font-weight: 600;
+		}
+
+		.ui-item[data-status] .ui-item-picture > svg {
+			color: var(--_status);
+		}
+
+		/* In the middle of the panel, and not of the rows that were expected. */
+		> .ui-card-body > [role='status']:has(> .ui-item-empty) {
+			display: grid;
+			flex: 1;
+			align-content: center;
+		}
+
+		.ui-item-empty {
+			min-height: 0;
+		}
+	}
+
+	/* A dot in the padding of the row, beside its first line. Drawn with its border, which forced colors keep. */
+	.ui-notifications-unread {
+		position: absolute;
+		z-index: 1;
+		inset-block-start: calc(var(--space-row) + 0.5lh - 0.25rem);
+		inset-inline-end: 0.25rem;
+		border: 0.25rem solid var(--color-primary-text, var(--color-text));
+		border-radius: 50%;
+		pointer-events: none;
+		font-size: var(--text-md);
+	}
+}

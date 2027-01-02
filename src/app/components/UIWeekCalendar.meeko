@@ -1,0 +1,185 @@
+<script lang="ts">
+	import { computed, onMounted, signal, useId } from '@meekojs/meeko'
+
+	import { useKeydown } from '../composables/useKeydown'
+	import { useUIMessages } from '../composables/useUIMessages'
+	import { addDays, describeDay, describeWeek, getToday, isDay, keepBetween, listDays, startOfWeek, weekdayLetters } from '../utils/date'
+	import { dayKeys } from '../utils/dayKeys'
+	import * as UICalendarTurn from './internal/UICalendarTurn.meeko'
+	import * as UIBadge from './UIBadge.meeko'
+	import * as UIButton from './UIButton.meeko'
+	// A week, to choose one of its days and see what it has: an agenda. The week that is seen is that of the chosen day,
+	// so going to another week chooses the same day of it. Its days are a group of radios: the arrows choose.
+	const { locale, messages, number, plural } = useUIMessages()
+
+	const {
+		class: ownClass,
+		countText,
+		counts = {},
+		label,
+		max,
+		min,
+		today,
+	} = defineProps<{
+		class?: string
+		/** How many things each day has, by its day: `{ '2027-01-05': 3 }`. One without any says nothing. */
+		counts?: Readonly<Record<string, number>>
+		/** How a screen reader says the count of a day, such as «3 citas». Without it, «3 elementos». */
+		countText?: ((count: number) => string) | undefined
+		/** Its name for a screen reader. */
+		label: string
+		max?: string | undefined
+		min?: string | undefined
+		/** The day of today where the app knows it better, such as in the time zone of a business. Without it, that of the clock of who looks. */
+		today?: string | undefined
+	}>()
+
+	/** The chosen day. Without one, today. */
+	const model = defineModel<string>({ default: '' })
+
+	const snippets = defineSnippets<{
+		/** What the chosen day has, under the week. When it has nothing, it says so itself. */
+		day?: [date: string]
+	}>()
+
+	const id = useId()
+
+	const clock = signal(getToday())
+
+	const current = computed(() => today ?? clock.value)
+
+	const keepInside = (day: string) => keepBetween(day, min, max)
+
+	// Before the year 1 and after 9999 there is nothing that can be written.
+	const isOut = (day: string) => !isDay(day) || keepInside(day) !== day
+
+	const chosen = computed(() => keepInside(isDay(model.value) ? model.value : current.value))
+
+	const days = computed(() => listDays(startOfWeek(chosen.value, locale)))
+
+	const countOf = (day: string) => counts[day] ?? 0
+
+	const describeCount = (count: number) => countText?.(count) ?? plural(messages.calendar.items, count)
+
+	const nameOf = (day: string) => [describeDay(day, 'day', locale), countOf(day) > 0 && describeCount(countOf(day))].filter(Boolean).join(', ')
+
+	const choose = (day: string) => {
+		if (isDay(day)) model.value = keepInside(day)
+	}
+
+	const strip = useElementRef('strip')
+
+	const moveTo = (day: string) => {
+		choose(day)
+		strip.value?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ focusVisible: true })
+	}
+
+	const keydown = useKeydown([
+		...dayKeys(() => chosen.value, moveTo, locale),
+		// As in any group of radios, up and down are the same as left and right.
+		{ handler: () => moveTo(addDays(chosen.value, -1)), keys: ['ArrowUp'] },
+		{ handler: () => moveTo(addDays(chosen.value, 1)), keys: ['ArrowDown'] },
+		{ handler: () => moveTo(addDays(chosen.value, -7)), keys: ['PageUp'] },
+		{ handler: () => moveTo(addDays(chosen.value, 7)), keys: ['PageDown'] },
+	])
+
+	// The page may have been made another day, or in another time zone.
+	onMounted(() => {
+		clock.value = getToday()
+	})
+</script>
+
+<template>
+	<div
+		role="group"
+		bind:class="['ui-week-calendar', ownClass]"
+		bind:aria-label="label"
+	>
+		<div class="ui-week-head">
+			<p
+				aria-live="polite"
+				class="ui-calendar-title"
+				bind:id="`${id}-title`"
+			>
+				{describeWeek(days.value[0]!, days.value[6]!, locale)}
+			</p>
+			<UICalendarTurn
+				bind:next="messages.calendar.nextWeek"
+				bind:noNext="isOut(addDays(days.value[6]!, 1))"
+				bind:noPrevious="isOut(addDays(days.value[0]!, -1))"
+				bind:previous="messages.calendar.previousWeek"
+				on:turn="(step) => choose(addDays(chosen.value, step * 7))"
+			>
+				<snippet name="default">
+					<UIButton
+						border="none"
+						variant="ghost"
+						bind:unavailable="isOut(current.value)"
+						on:click="() => choose(current.value)"
+					>
+						{messages.dateShortcuts.today}
+					</UIButton>
+				</snippet>
+			</UICalendarTurn>
+		</div>
+		<div
+			ref:strip
+			class="ui-week-days"
+			role="radiogroup"
+			bind:aria-controls="snippets.day ? `${id}-panel` : undefined"
+			bind:aria-labelledby="`${id}-title`"
+			on:keydown="keydown"
+		>
+			<!-- By its place and not by its day: another week changes what the buttons say, and the focus stays in one of them. -->
+			<UIButton
+				each:of="days.value"
+				each:as="day"
+				each:index="place"
+				each:key="place"
+				border="none"
+				class="ui-calendar-day ui-week-day"
+				role="radio"
+				bind:aria-checked="day === chosen.value ? 'true' : 'false'"
+				bind:aria-current="day === current.value ? 'date' : undefined"
+				bind:tabindex="day === chosen.value ? '0' : '-1'"
+				bind:unavailable="isOut(day)"
+				bind:value="day"
+				bind:variant="day === chosen.value ? 'inverted' : 'ghost'"
+				on:click="() => choose(day)"
+			>
+				<span
+					aria-hidden="true"
+					class="ui-week-weekday"
+				>
+					{weekdayLetters(day, locale)}
+				</span>
+				<span
+					aria-hidden="true"
+					class="ui-week-date"
+				>
+					{Number(day.slice(-2))}
+				</span>
+				<!-- Also without a count, so every day is as tall. -->
+				<span
+					aria-hidden="true"
+					class="ui-week-count"
+				>
+					<UIBadge if="countOf(day) > 0">{number(countOf(day))}</UIBadge>
+				</span>
+				<span class="ui-visually-hidden">{nameOf(day)}</span>
+			</UIButton>
+		</div>
+		<div
+			if="snippets.day"
+			class="ui-week-panel"
+			role="group"
+			bind:aria-label="nameOf(chosen.value)"
+			bind:id="`${id}-panel`"
+		>
+			<render
+				snippet="snippets.day"
+				args="chosen.value"
+			/>
+		</div>
+	</div>
+</template>

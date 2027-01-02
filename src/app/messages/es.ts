@@ -4,8 +4,9 @@
  */
 export const spanish = {
 	app: { skip: 'Saltar al contenido' },
+	autocomplete: { failed: 'No se han podido cargar las sugerencias.', found: { one: '{count} sugerencia.', other: '{count} sugerencias.' }, none: 'Sin sugerencias.' },
 	breadcrumb: { label: 'Ruta', levels: 'Niveles intermedios', showLevels: 'Ver los niveles intermedios' },
-	calendar: { next: 'Mes siguiente', nextYear: 'Año siguiente', previous: 'Mes anterior', previousYear: 'Año anterior' },
+	calendar: { items: { one: '{count} elemento', other: '{count} elementos' }, next: 'Mes siguiente', nextWeek: 'Semana siguiente', nextYear: 'Año siguiente', previous: 'Mes anterior', previousWeek: 'Semana anterior', previousYear: 'Año anterior' },
 	characterCount: {
 		left: { one: 'Queda {count} carácter.', other: 'Quedan {count} caracteres.' },
 		over: { one: 'Sobra {count} carácter.', other: 'Sobran {count} caracteres.' },
@@ -90,7 +91,9 @@ export const spanish = {
 	localeSwitcher: { label: 'Idioma' },
 	message: { edited: 'Editado', failed: 'No se ha podido enviar el mensaje.', goTo: 'Ir al mensaje:', own: 'Tú', reaction: 'Reacción de {names}:', status: { delivered: 'Entregado', failed: 'No enviado', read: 'Leído', sending: 'Enviando', sent: 'Enviado' }, today: 'Hoy', writing: 'Escribiendo…', yesterday: 'Ayer' },
 	messageList: { empty: 'Todavía no hay mensajes.', end: 'Ir al final', label: 'Conversación', new: { one: '{count} nuevo', other: '{count} nuevos' }, older: 'Cargar anteriores' },
+	nav: { waiting: { one: '{count} pendiente', other: '{count} pendientes' } },
 	navbar: { open: 'Abrir el menú' },
+	notifications: { empty: 'No tienes notificaciones.', mark: 'Sin leer', readAll: 'Marcar todas como leídas', title: 'Notificaciones', unread: { one: '{title}, {count} sin leer', other: '{title}, {count} sin leer' } },
 	numberInput: { add: 'Sumar', max: 'El máximo es {value}.', min: 'El mínimo es {value}.', subtract: 'Restar', unreadable: 'No se entiende el número. Escríbelo otra vez.' },
 	pagination: { label: 'Páginas', next: 'Página siguiente', page: 'Página', previous: 'Página anterior', range: '{range} de {total}' },
 	phoneInput: { country: 'País', countryOf: 'País de {label}', noCountry: 'Elige el país del número.', wrong: 'Revisa el número: le faltan o le sobran cifras.' },

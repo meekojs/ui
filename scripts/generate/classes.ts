@@ -39,6 +39,7 @@ export const stableClasses: Readonly<Record<string, Readonly<Record<string, stri
 	UINavbar: { root: 'ui-navbar', actions: 'ui-navbar-actions', drawer: 'ui-nav-drawer', items: 'ui-navbar-links', title: 'ui-brand', toggle: 'ui-navbar-toggle' },
 	UINavList: { root: 'ui-nav-list', badge: 'ui-nav-badge', icon: 'ui-nav-icon', item: 'ui-nav-item', name: 'ui-nav-label' },
 	UINavTabs: { root: 'ui-tabs-list' },
+	UINotifications: { root: 'ui-notifications', items: 'ui-notifications-list', panel: 'ui-notifications-card' },
 	UIPage: { root: 'ui-page' },
 	UIPageHeader: { root: 'ui-page-header', actions: 'ui-page-header-actions', description: 'ui-page-header-description', title: 'ui-page-header-title' },
 	UIPagination: { root: 'ui-pagination' },
@@ -56,10 +57,11 @@ export const stableClasses: Readonly<Record<string, Readonly<Record<string, stri
 	UITable: { root: 'ui-table-card' },
 	UITableOfContents: { root: 'ui-toc', label: 'ui-toc-title' },
 	UITabs: { panel: 'ui-tabs-panel' },
+	UIWeekCalendar: { root: 'ui-week-calendar', day: 'ui-week-panel' },
 }
 
 /** The parts that are not a prop nor a snippet of their piece: what it paints by itself, and `back`, which an app writes. */
-export const ownParts: readonly string[] = ['back', 'badge', 'drawer', 'icon', 'item', 'name', 'toggle']
+export const ownParts: readonly string[] = ['back', 'badge', 'drawer', 'icon', 'item', 'name', 'panel', 'toggle']
 
 /** Those that are not of a piece: an app writes them in its own elements. As stable as the others. */
 export const stableUtilities: Readonly<Record<string, string>> = {

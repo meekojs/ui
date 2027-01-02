@@ -15,10 +15,64 @@
 		container: navbar / inline-size;
 		padding: var(--inset-top) max(var(--_side), var(--inset-right)) 0 max(var(--_side), var(--inset-left));
 		height: calc(var(--size-bar) + var(--inset-top));
+	}
 
-		/* Without the button of the menu before it. */
-		> .ui-brand:first-child {
-			margin-inline-start: 0.75rem;
+	/* Only with links beside the name are they boxes of their own: without them, what they hold is like the rest of the bar. */
+	:is(.ui-navbar-main, .ui-navbar-menu) {
+		display: contents;
+	}
+
+	/* Without the button of the menu before it. */
+	.ui-navbar-main > .ui-brand:first-child {
+		margin-inline-start: 0.75rem;
+	}
+
+	/*
+	 * Those that do not fit go to a second line, which is not seen, and the button of the menu takes the room that is left
+	 * before the name. It is all layout: it is so from the first paint, and nothing can go back and forth.
+	 */
+	.ui-navbar[data-fit] {
+		> .ui-navbar-main {
+			display: flex;
+			column-gap: 0.25rem;
+			flex: 1;
+			flex-wrap: wrap;
+			align-content: flex-start;
+			align-items: center;
+			/* Room for the line of the focus, which would be cut. */
+			margin-inline: -0.25rem;
+			padding-inline: 0.25rem;
+			min-width: 0;
+			height: 100%;
+			overflow: clip;
+
+			> .ui-brand {
+				/* Never so wide that the button of the menu does not fit before it. */
+				max-width: calc(100% - var(--size-control) - 0.25rem);
+			}
+
+			> .ui-navbar-links {
+				/* It grows instead of the room of the button, and it does not get narrower: it goes to the next line. */
+				flex: 999 0 auto;
+			}
+		}
+
+		/* What is left before the name: the space at its side or, without the links, that of the button. */
+		.ui-navbar-menu {
+			display: flex;
+			flex: 1 0 8px;
+			align-items: center;
+			container: navbar-menu / inline-size;
+			max-width: var(--size-control);
+			height: 100%;
+		}
+
+		.ui-navbar-toggle {
+			display: none;
+
+			@container navbar-menu (width >= 24px) {
+				display: inline-flex;
+			}
 		}
 	}
 
@@ -55,14 +109,6 @@
 	@container navbar (width >= 44rem) {
 		.ui-navbar-links {
 			display: block;
-		}
-
-		.ui-navbar:not([data-compact]) > .ui-navbar-toggle {
-			display: none;
-
-			+ .ui-brand {
-				margin-inline-start: 0.75rem;
-			}
 		}
 
 		.ui-navbar-actions {
