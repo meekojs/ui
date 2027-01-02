@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **El foco de lo primero del cuerpo se ve entero en un diálogo o un popover con título:** al quedar pegado a la cabecera, lo que se desplaza le cortaba la línea de arriba. Nada cambia de sitio ([#222](https://github.com/meekojs/ui/issues/222)).
+- **Una lista sin fondo ni línea ya no saca una barra horizontal** en un popover o un diálogo con poco relleno: sobraba 1 px, o más. La fila sigue llegando al borde, y su texto, en línea con el título ([#229](https://github.com/meekojs/ui/issues/229)).
+- **`--color-overlay`: el color de lo que flota,** para que diálogos, popovers, menús y avisos se separen de una página muy oscura, con lo que hay en ellos. Sin ella nada cambia ([#206](https://github.com/meekojs/ui/issues/206)).
+- **`UISegmentedControl` acepta `wrap`:** las opciones que no caben pasan a otra línea en lugar de deslizarse, como las tallas de una prenda ([#206](https://github.com/meekojs/ui/issues/206)).
+- **Un `UIAccordionItem` sin aire a los lados,** con `--accordion-padding-inline: 0`, **y `--card-inset`,** el relleno de la card en la que estás, para lo que va de borde a borde. Un botón de otro color que la marca ya se podía con `data-brand`, y uno sin fondo, con `variant="ghost"`: ahora [DESIGN.md](DESIGN.md#color) lo dice ([#206](https://github.com/meekojs/ui/issues/206)).
+- **`UISegmentedControl` con `orientation="auto"`:** en fila donde caben y en columna donde no, como en un teléfono, sin JavaScript y sin saltos al cargar ([#227](https://github.com/meekojs/ui/issues/227)).
 - **`UIAutocomplete`, una pieza nueva:** un campo de texto libre con sugerencias, propias (`options`) o del servidor (`search`, la misma función que en `UICombobox`). El valor es lo que se escribe; elegir una sugerencia lo rellena y emite `select` con la opción entera. Sin coincidencias la lista se cierra, Intro sin ninguna marcada envía el formulario y Escape cierra solo la lista, también en un diálogo. En un teléfono, la lista se queda en lo que el teclado deja ver ([#228](https://github.com/meekojs/ui/issues/228)).
 - **`UIPopover` acepta `manual`:** pulsar fuera, Escape y otros popovers lo dejan abierto, y solo su botón o el código lo cierran ([#228](https://github.com/meekojs/ui/issues/228)).
 - **Necesita `@meekojs/meeko` 2.18.** Exige `>=2.18 <3`: actualiza los dos paquetes a la vez ([#198](https://github.com/meekojs/ui/issues/198)).

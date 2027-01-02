@@ -82,6 +82,39 @@
 	</UISection>
 
 	<UISection
+		id="con-una-lista"
+		description="Una lista sin fondo ni línea llega de un borde al otro, y su texto sigue en línea con el título."
+		title="Con una lista"
+	>
+		<div class="lab-row"><UIButton popovertarget="places">Lugares</UIButton></div>
+		<UIPopover
+			id="places"
+			class="lab-close"
+			title="Lugares"
+		>
+			<snippet name="default">
+				<UIItemList
+					variant="ghost"
+					border="none"
+					label="Lugares"
+					rowKey="id"
+					bind:rows="[{ id: 'Almacén' }, { id: 'Mostrador' }]"
+				>
+					<snippet
+						name="row"
+						params="row"
+					>
+						<UIItem
+							pressable
+							bind:title="row.id"
+						/>
+					</snippet>
+				</UIItemList>
+			</snippet>
+		</UIPopover>
+	</UISection>
+
+	<UISection
 		id="lado-y-alineacion"
 		description="Son una preferencia: donde no cabe, cambia de lado. Nunca llega al borde de la pantalla: deja 8 px."
 		title="Lado y alineación"
@@ -155,6 +188,10 @@
 </template>
 
 <style scoped>
+	:global(.lab-close) {
+		--card-padding: 0.75rem;
+	}
+
 	:global(.lab-small) {
 		width: 10rem;
 	}

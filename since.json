@@ -414,7 +414,8 @@
 			"1.15.0": ["field"],
 			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"],
 			"5.6.0": ["block","border","orientation"],
-			"5.7.0": ["hideDescription"]
+			"5.7.0": ["hideDescription"],
+			"unreleased": ["wrap"]
 		}, "members": {
 			"1.10.0": ["model"],
 			"5.0.0": ["snippet:option"]

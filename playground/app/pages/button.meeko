@@ -41,6 +41,30 @@
 	</UISection>
 
 	<UISection
+		id="de-otro-color"
+		description="Con data-brand y su --color-primary, un botón relleno lleva otro color que el de la web, con su texto, el puntero encima y pulsado. Sin fondo y con su línea, variant ghost."
+		title="De otro color, o sin fondo"
+	>
+		<div class="lab-row">
+			<UIButton
+				data-brand
+				class="lab-offer"
+				variant="inverted"
+			>
+				Comprar en oferta
+			</UIButton>
+			<UIButton
+				data-brand
+				class="lab-pay"
+				variant="inverted"
+			>
+				Pagar
+			</UIButton>
+			<UIButton variant="ghost">Guardar para después</UIButton>
+		</div>
+	</UISection>
+
+	<UISection
 		id="que-no-se-puede-deshacer"
 		description="Con danger. Relleno, para el botón que ya lo hace; sin rellenar, para el que antes pregunta. El texto también tiene que decirlo: no todo el mundo ve el rojo."
 		title="Que no se puede deshacer"
@@ -339,3 +363,13 @@
 		</div>
 	</UISection>
 </template>
+
+<style scoped>
+	:global(.lab-offer) {
+		--color-primary: #0f766e;
+	}
+
+	:global(.lab-pay) {
+		--color-primary: #facc15;
+	}
+</style>
