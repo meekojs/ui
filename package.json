@@ -52,7 +52,7 @@
 		"playground"
 	],
 	"scripts": {
-		"build": "bun scripts/declare-components.mjs && bun scripts/build-package.mjs && bun scripts/copy-components.mjs",
+		"build": "bun scripts/declare-components.mjs && meeko build-module --exclude \"app/flags/**\" --exclude \"app/styles/**\" --exclude app/types/virtual.d.ts",
 		"check": "bun scripts/declare-components.mjs && bun check --no-script -p tsconfig.json && bun check --no-script -p scripts/tsconfig.json",
 		"design-system": "bun run playground:build && bun scripts/design-system/index.ts",
 		"dev": "bun run build && bun run --cwd playground dev",
@@ -84,7 +84,6 @@
 		"@meekojs/prettier-plugin": "^1.19.0",
 		"@types/node": "^24.19.2",
 		"@typescript/typescript6": "6.0.2",
-		"esbuild": "0.28.2",
 		"eslint": "10.15.0",
 		"jiti": "2.7.0",
 		"playwright-core": "1.65.1",
@@ -104,8 +103,5 @@
 	"publishConfig": {
 		"access": "public",
 		"provenance": true
-	},
-	"trustedDependencies": [
-		"esbuild"
-	]
+	}
 }
