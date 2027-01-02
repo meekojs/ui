@@ -3579,6 +3579,12 @@ describe('a canvas with cards', () => {
 		return { x: x + width / 2, y: y + height / 2 }
 	}
 
+	/** Engines round what they paint in their own way. */
+	const isAt = async (locator, { x, y }) => {
+		const now = await centerOf(locator)
+		assert.ok(Math.hypot(now.x - x, now.y - y) < 0.1, JSON.stringify({ expected: { x, y }, now }))
+	}
+
 	/** Where it is, in the units of its canvas: what its owner says. */
 	const placeOf = (card) => card.evaluate((element) => [Number.parseFloat(element.style.left), Number.parseFloat(element.style.top)])
 
@@ -3644,11 +3650,12 @@ describe('a canvas with cards', () => {
 		const { card, page, section } = await openProcess()
 		const scroll = () => page.evaluate(() => window.scrollY)
 		const place = await centerOf(card)
+		const { width: fitted } = await card.boundingBox()
 		await page.mouse.move(place.x, place.y)
 
 		await page.keyboard.down('Control')
 		await page.mouse.wheel(0, -60)
-		await page.waitForFunction((width) => document.querySelector('#un-proceso [data-card]').getBoundingClientRect().width > width, (await card.boundingBox()).width)
+		await page.waitForFunction((width) => document.querySelector('#un-proceso [data-card]').getBoundingClientRect().width > width, fitted)
 		await page.keyboard.up('Control')
 		const after = await centerOf(card)
 		assert.ok(Math.hypot(after.x - place.x, after.y - place.y) < 1, JSON.stringify({ after, place }))
@@ -3779,7 +3786,8 @@ describe('a canvas with cards', () => {
 
 		const before = await state()
 		await page.mouse.wheel(2, 40)
-		await page.waitForFunction((top) => window.scrollY > top, before.page, { timeout: 3000 })
+		// All the way: some get there little by little.
+		await page.waitForFunction((top) => window.scrollY >= top + 40, before.page, { timeout: 3000 })
 		assert.equal((await state()).canvas, before.canvas)
 
 		const { page: top } = await state()
@@ -3836,7 +3844,7 @@ describe('a canvas with cards', () => {
 		await drag(page, middle, { x: 60, y: 0 }, async () => {
 			await card.evaluate((element, { x, y }) => element.dispatchEvent(new globalThis.PointerEvent('pointermove', { bubbles: true, buttons: 0, clientX: x + 90, clientY: y, pointerId: globalThis.pointer })), middle)
 			await page.mouse.move(middle.x + 120, middle.y)
-			assert.deepEqual(await centerOf(card), middle)
+			await isAt(card, middle)
 		})
 		assert.deepEqual(await placeOf(card), before)
 		await page.close()
@@ -3883,7 +3891,7 @@ describe('a canvas with cards', () => {
 		const [before, middle] = [await placeOf(card), await centerOf(card)]
 		await drag(page, middle, { x: 60, y: 0 }, async () => {
 			await stopEditing(section)
-			assert.deepEqual(await centerOf(card), middle)
+			await isAt(card, middle)
 		})
 		assert.deepEqual(await placeOf(card), before)
 
@@ -3953,7 +3961,8 @@ describe('a canvas with cards', () => {
 test('a row that is dragged goes to its place, and with Escape stays where it was without opening its menu', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
 	const { page, problems } = await open(context, '/use-reorder')
-	const list = page.getByRole('list', { name: 'Canciones' })
+	// By its attribute: looking twice for a list by its name closes the Firefox of Playwright.
+	const list = page.locator('[aria-label="Canciones"]')
 	const grip = list.locator('[data-grip]').first()
 	const names = () => list.locator('p').allInnerTexts()
 	// Its menu takes a moment to open: what opens it is the click.
