@@ -3,17 +3,13 @@ import type { ReadonlySignal } from '@meekojs/meeko'
 import { effect } from '@meekojs/meeko'
 
 import { opensKeyboard } from '../utils/opensKeyboard'
+import { hasRoom, ROUNDING } from '../utils/scroll'
 
 /** How much a finger asks to scroll on each axis: positive goes to the end. */
 interface Scroll {
 	x: number
 	y: number
 }
-
-/** What a rounded size can hide at the end. */
-const ROUNDING = 1
-
-const hasRoom = (delta: number, position: number, shown: number, total: number) => (delta > 0 ? position + shown < total - ROUNDING : delta < 0 && position > 0)
 
 /**
  * Whether it has something to scroll, even if it is at its end: there, `overscroll-behavior` stops it. The first movement

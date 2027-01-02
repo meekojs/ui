@@ -1,5 +1,6 @@
 import { onCleanup, signal } from '@meekojs/meeko'
 
+import { ignoreClick } from '../utils/ignoreClick'
 import { moveItem, placeAt } from '../utils/reorder'
 import { useKeydown } from './useKeydown'
 import { useUIMessages } from './useUIMessages'
@@ -155,13 +156,7 @@ export const useReorder = <T>(list: () => Element | null | undefined, { before =
 			cancelAnimationFrame(frame)
 			cancel = undefined
 			if (!isLifted) return
-			// The button that is dragged is not being pressed.
-			const ignore = (click: Event) => {
-				click.preventDefault()
-				click.stopPropagation()
-			}
-			window.addEventListener('click', ignore, { capture: true })
-			setTimeout(() => window.removeEventListener('click', ignore, { capture: true }))
+			ignoreClick()
 			element.removeAttribute('data-reordering')
 			// Some can come or go meanwhile, and the places are no longer those.
 			const isSame = rowsOf().every((row, place) => row === rows[place]) && element.children.length === rows.length
