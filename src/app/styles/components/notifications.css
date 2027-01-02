@@ -4,13 +4,14 @@
 		position: relative;
 	}
 
-	/* Over the corner of the bell, and it grows away from it: also with three figures the bell is seen. */
+	/* Over the corner of the bell. It grows away from it, and then over it: at the end of a bar, nothing of it is cut. */
 	.ui-notifications-count {
 		--_size: 1rem;
 
 		position: absolute;
 		inset-block-end: 50%;
 		inset-inline-start: 50%;
+		translate: min(0px, 1.25rem - 100%);
 		padding: 0 0.25rem;
 		pointer-events: none;
 		font-size: 0.6875rem;
