@@ -2506,3 +2506,45 @@ describe('the link that is marked in a menu', () => {
 		})
 	}
 })
+
+describe('a bar with more links than fit', () => {
+	/** What is seen of its links, and of the button that opens them. */
+	const inSight = (bar) =>
+		bar.evaluate((header) => {
+			const box = (element) => element.getBoundingClientRect()
+			const links = [...header.querySelectorAll('.ui-navbar-links a')].filter((link) => link.checkVisibility() && box(link).bottom <= box(header).bottom)
+			const start = box(header.querySelector('.ui-navbar-actions')).left
+			return { button: header.querySelector('.ui-navbar-toggle').checkVisibility(), links: links.length, overTheActions: links.filter((link) => box(link).right > start).length }
+		})
+	const all = { button: false, links: 9, overTheActions: 0 }
+	const none = { button: true, links: 0, overTheActions: 0 }
+
+	for (const javaScriptEnabled of [true, false]) {
+		test(`shows all of them, or the button of its drawer and none, ${javaScriptEnabled ? 'as its width changes' : 'already without JavaScript'}`, async () => {
+			const context = await browser.newContext({ javaScriptEnabled, reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+			const page = await context.newPage()
+			await page.goto(`${origin}/navbar`)
+			const bar = page.locator('#con-muchos-enlaces .ui-navbar')
+
+			for (const [width, fontSize, expected] of [
+				[1200, '', all],
+				[900, '', none],
+				[1200, '', all],
+				[1200, '200%', none],
+				[360, '', none],
+			]) {
+				await bar.evaluate(
+					(header, [width, fontSize]) => {
+						document.documentElement.style.fontSize = fontSize
+						header.style.width = `${width}px`
+					},
+					[width, fontSize],
+				)
+				assert.deepEqual(await inSight(bar), expected, `at ${width} px ${fontSize}`)
+				// Out of sight, they are not reached with the keyboard either.
+				if (javaScriptEnabled) await page.waitForFunction(([isInert]) => document.querySelector('#con-muchos-enlaces nav.ui-navbar-links').inert === isInert, [expected === none])
+			}
+			await context.close()
+		})
+	}
+})

@@ -89,6 +89,7 @@ Las piezas leen estas mismas: una app que cambia una, en `:root` o en una parte 
 - Lo que se desplaza de lado se difumina por donde sigue, con `data-fade`: cortado justo entre dos columnas o dos pestañas, parecería entero.
 - En una tabla se quedan a la vista el nombre de la fila y sus acciones, mientras las demás columnas tengan sitio para leerse. No se convierte en tarjetas: se perdería comparar unas filas con otras.
 - Sólo recibe el foco si hay algo que desplazar.
+- Los enlaces de un `UINavbar` que no caben pasan todos al cajón: ni se cortan ni pisan las acciones.
 
 ## Movimiento
 

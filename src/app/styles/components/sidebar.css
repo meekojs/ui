@@ -109,11 +109,21 @@
 		@media (width >= 48rem) {
 			--inset-left: 0px;
 
-			> :is(.ui-navbar-toggle, .ui-brand) {
+			/* With links beside the name, its button still comes out when they do not fit. */
+			&:not([data-fit]) .ui-navbar-toggle {
 				display: none;
 			}
 
-			> .ui-navbar-links {
+			> .ui-navbar-main > .ui-brand {
+				display: none;
+			}
+
+			&[data-fit] .ui-navbar-menu {
+				flex-basis: 0;
+				margin-inline-end: -0.25rem;
+			}
+
+			> .ui-navbar-main > .ui-navbar-links {
 				display: block;
 			}
 		}

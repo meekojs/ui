@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Los enlaces de `UINavbar` que no caben pasan al cajón** en lugar de pintarse encima de `actions`, también junto a una sidebar y con la letra ampliada. Lo decide el CSS, así que la primera pintura ya es la buena. El nombre y el botón del menú van ahora dentro de una caja de la barra: si los buscabas como hijos directos (`.ui-navbar > .ui-brand`), quita el `>` ([#235](https://github.com/meekojs/ui/issues/235)).
 - **Un enlace de un menú puede ser también el de otras rutas,** con `match`: `{ label: 'Clientes', to: '/clientes', match: '/pedidos/[id]' }` queda marcado en la ficha de un pedido, con las páginas que haya debajo. Vale en `UINavbar`, `UINavList`, `UISidebar` y `UINavTabs`. Como consecuencia, `UINavbar` marca un solo enlace, el más cercano, en la barra y en su cajón ([#225](https://github.com/meekojs/ui/issues/225)).
 - **El enlace al inicio (`home`) solo se marca en él también en el cajón de `UINavbar` y en `UISidebar`.** Lo marcaban en cualquier página de debajo, y la barra no. Si usas `UINavList` por tu cuenta, dale `home` ([#225](https://github.com/meekojs/ui/issues/225)).
 - **Un enlace con `exact` ya cuenta como el actual en su página:** un submenú que lo tiene llega abierto, y en `UINavbar` se marca su menú.

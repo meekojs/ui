@@ -32,6 +32,18 @@
 		{ label: 'Botones', to: '/button' },
 	]
 
+	const many: UINavItem[] = [
+		{ label: 'Resumen', to: '/accordion' },
+		{ label: 'Pedidos', to: '/alert' },
+		{ label: 'Clientes', to: '/avatar' },
+		{ label: 'Productos', to: '/badge' },
+		{ label: 'Compras', to: '/calendar' },
+		{ label: 'Envíos', to: '/card' },
+		{ label: 'Informes', to: '/chart' },
+		{ label: 'Equipo', to: '/checkbox' },
+		{ label: 'Ajustes', to: '/combobox' },
+	]
+
 	const here = [
 		{ label: 'Inicio', to: '/' },
 		{
@@ -140,6 +152,27 @@
 			>
 				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
 				<snippet name="actions"><UIButton variant="inverted">Entrar</UIButton></snippet>
+			</UINavbar>
+		</div>
+	</UISection>
+
+	<UISection
+		id="con-muchos-enlaces"
+		description="Si no caben entre el nombre y las acciones, pasan al cajón, y nunca quedan debajo de ellas. Lo decide el sitio que tiene la barra, también con la letra ampliada y desde la primera pintura: cambia el ancho de la ventana."
+		title="Con muchos enlaces"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				label="Nueve enlaces"
+				title="Taller"
+				bind:items="many"
+			>
+				<snippet name="icon"><UIIcon name="lucide:hexagon" /></snippet>
+				<snippet name="actions">
+					<span>Taller Norte</span>
+					<UITheme />
+					<UIButton variant="inverted">Nuevo</UIButton>
+				</snippet>
 			</UINavbar>
 		</div>
 	</UISection>
