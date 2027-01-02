@@ -26,6 +26,12 @@
 		},
 	] satisfies (UINavGroup | UINavItem)[]
 
+	const matched: UINavItem[] = [
+		{ label: 'Inicio', to: '/' },
+		{ label: 'Piezas', match: ['/navbar', '/demo/dashboard/orders/[id]'], to: '/sidebar' },
+		{ label: 'Botones', to: '/button' },
+	]
+
 	const here = [
 		{ label: 'Inicio', to: '/' },
 		{
@@ -87,6 +93,20 @@
 					Contenido de la página, línea {line}.
 				</p>
 			</div>
+		</div>
+	</UISection>
+
+	<UISection
+		id="que-enlace-se-marca"
+		description="Con match, un enlace también es el de otras rutas: «Piezas» va a otra página y es el de esta. Se escriben como las de las páginas, con sus parámetros, como /pedidos/[id], y cuentan las que hay debajo. La barra y el cajón marcan el mismo."
+		title="Qué enlace se marca"
+	>
+		<div class="lab-bar">
+			<UINavbar
+				label="Con match"
+				title="Meeko"
+				bind:items="matched"
+			/>
 		</div>
 	</UISection>
 

@@ -44,7 +44,7 @@
 		compact?: boolean
 		/** The lines of the drawer. */
 		divide?: boolean
-		/** Where its name goes. */
+		/** Where its name goes. Its link, if there is one, is only marked in it: all the others are under it. */
 		home?: StaticRouteId
 		/** Links, and groups of them with a title, which open as a menu. The `children` of a link of a group go in it under their name. */
 		items?: readonly (UILinkItem | UINavGroup<UILinkItem>)[]
@@ -70,7 +70,7 @@
 		icon?: []
 	}>()
 
-	const { markOf } = useLinks()
+	const links = useLinks()
 
 	const id = useId()
 
@@ -78,16 +78,20 @@
 
 	const isGroup = (item: UILinkItem | UINavGroup<UILinkItem>): item is UINavGroup<UILinkItem> => 'items' in item
 
-	/** A link is also that of the pages under it. The home page has all of them under it, so it is only its own. */
-	const hasPages = (item: UILinkItem) => item.to !== home
+	/** The marked one of all of them, by the same rule in the bar and in the drawer. */
+	const current = computed(() =>
+		links.closest(
+			items.flatMap((item) => (isGroup(item) ? linksOf(item.items) : [item])),
+			home,
+		),
+	)
 
-	/** One of them is this page, or the section it is in. */
-	const isHere = (group: UINavGroup<UILinkItem>) => linksOf(group.items).some((item) => (hasPages(item) ? markOf(item) : markOf(item) === 'page'))
+	const isHere = (group: UINavGroup<UILinkItem>) => linksOf(group.items).some((item) => item === current.value)
 
 	/** In the drawer, the links that are alone go together, before the groups. */
 	const groups = computed(() => {
-		const links = items.filter((item): item is UILinkItem => !isGroup(item))
-		return [...(links.length > 0 ? [{ items: links }] : []), ...items.filter(isGroup)]
+		const alone = items.filter((item): item is UILinkItem => !isGroup(item))
+		return [...(alone.length > 0 ? [{ items: alone }] : []), ...items.filter(isGroup)]
 	})
 </script>
 
@@ -197,7 +201,7 @@
 						class="ui-button ui-nav-item"
 						data-border="none"
 						data-variant="ghost"
-						bind:current="hasPages(item)"
+						bind:current="item === current.value"
 						bind:link="item"
 					>
 						<span class="ui-nav-label">{item.label}</span>
@@ -227,6 +231,7 @@
 		<snippet name="default">
 			<UINavList
 				bind:groups="groups.value"
+				bind:home="home"
 				bind:label="title"
 				on:navigate="() => (open.value = false)"
 			/>

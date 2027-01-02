@@ -306,7 +306,8 @@
 			"5.0.0": ["on:closed"]
 		} },
 		"UINavList": { "since": "5.0.0", "props": {
-			"5.0.0": ["groups","iconsOnly","label"]
+			"5.0.0": ["groups","iconsOnly","label"],
+			"unreleased": ["home"]
 		}, "members": {
 			"5.0.0": ["on:navigate"]
 		} },

@@ -288,6 +288,7 @@ export const pieces: Readonly<Record<string, Piece>> = {
 			'Una por sitio, en el layout y no en cada página: así la marca de la página actual se desliza al cambiar. Se queda a la vista al desplazarse.',
 			'`items` son enlaces y grupos con `title`, que se abren como un menú. Lo que va en `children` sale en ese menú bajo su nombre.',
 			'Donde los enlaces no caben pasan solos a un cajón: no escribas otro menú para el teléfono. Con `compact` están siempre en él.',
+			'Se marca un solo enlace, el más cercano, igual en la barra y en el cajón; el de `home`, solo en él. Con `match`, uno es también el de otras rutas: no toques `aria-current` a mano.',
 			'En `actions` caben dos o tres en un teléfono, y **una sola** `inverted`.',
 			'Junto a un UISidebar lleva `sidebar` y no repite el nombre ni los enlaces. Con un menú plegable, las dos llevan `collapsible` y el mismo `home`.',
 			'`width="page"` alinea el nombre y las acciones con el texto de la UIPage de debajo. `border="none"` donde hay poco de lo que separarla, como al entrar.',

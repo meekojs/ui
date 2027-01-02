@@ -1,6 +1,6 @@
 import type { IconName } from '@meekojs/icon'
 import type { ReadonlySignal } from '@meekojs/meeko'
-import type { Form, FormField, StaticRouteId } from '@meekojs/meeko/framework'
+import type { Form, FormField, RouteId, StaticRouteId } from '@meekojs/meeko/framework'
 
 /** A button, for who only knows what it says and what it does. */
 export interface UIAction {
@@ -175,6 +175,11 @@ export interface UINavItem {
 	/** For a UISidebar and its drawer. Its name goes also in `icon.include` of `meeko.config.ts`, because it is not written in a template. */
 	icon?: IconName
 	label: string
+	/**
+	 * Other routes that also mark it, with the pages under them: `/orders/[id]`, which is reached from the clients. With
+	 * `exact`, only those routes.
+	 */
+	match?: RouteId | readonly RouteId[]
 	to: StaticRouteId
 }
 

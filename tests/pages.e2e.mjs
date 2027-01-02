@@ -2484,3 +2484,25 @@ describe('a photo', () => {
 		await page.close()
 	})
 })
+
+describe('the link that is marked in a menu', () => {
+	const marked = (menu) => menu.locator('a[aria-current]:not(.ui-brand)').allInnerTexts()
+
+	for (const [what, route, menu, expected] of [
+		['one with match, in a page of its routes', '/navbar', '#que-enlace-se-marca .ui-navbar', ['Piezas']],
+		['not that of the home page, in one that is only under its address', '/demo/dashboard/help', '.dashboard > .ui-sidebar, .dashboard .ui-navbar', []],
+	]) {
+		test(`${what}, and the same in its drawer`, async () => {
+			const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+			const { page, problems } = await open(context, route)
+			assert.deepEqual(await marked(page.locator(menu).first()), expected)
+
+			await page.setViewportSize({ height: 800, width: 390 })
+			await page.locator(menu).locator('.ui-navbar-toggle').click()
+
+			assert.deepEqual(await marked(page.locator('dialog[open]')), expected)
+			assert.deepEqual(problems, [])
+			await context.close()
+		})
+	}
+})

@@ -1,5 +1,11 @@
 # Cambios de Meeko UI
 
+## Sin publicar
+
+- **Un enlace de un menú puede ser también el de otras rutas,** con `match`: `{ label: 'Clientes', to: '/clientes', match: '/pedidos/[id]' }` queda marcado en la ficha de un pedido, con las páginas que haya debajo. Vale en `UINavbar`, `UINavList`, `UISidebar` y `UINavTabs`. Como consecuencia, `UINavbar` marca un solo enlace, el más cercano, en la barra y en su cajón ([#225](https://github.com/meekojs/ui/issues/225)).
+- **El enlace al inicio (`home`) solo se marca en él también en el cajón de `UINavbar` y en `UISidebar`.** Lo marcaban en cualquier página de debajo, y la barra no. Si usas `UINavList` por tu cuenta, dale `home` ([#225](https://github.com/meekojs/ui/issues/225)).
+- **Un enlace con `exact` ya cuenta como el actual en su página:** un submenú que lo tiene llega abierto, y en `UINavbar` se marca su menú.
+
 ## 5.7.0 — 2026-12-31
 
 - **`UIMessage` con `status="delivered"`:** las dos marcas de un mensaje que ya llegó al teléfono y nadie ha leído todavía, en el color de la hora. Se anuncia como «Entregado» ([#132](https://github.com/meekojs/ui/issues/132)).
