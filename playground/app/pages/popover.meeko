@@ -34,9 +34,16 @@
 	>
 		<div class="lab-row">
 			<UIButton popovertarget="help">¿Qué es un diagnóstico?</UIButton>
+			<UIButton popovertarget="manual">Con manual</UIButton>
 			<UIButton popovertarget="publish">Publicar</UIButton>
 			<UIButton popovertarget="list">Ver 24 diagnósticos</UIButton>
 		</div>
+		<UIPopover
+			id="manual"
+			manual
+		>
+			<snippet name="default">Ni Escape ni pulsar fuera lo cierran: solo su botón o el código.</snippet>
+		</UIPopover>
 		<UIPopover id="help">
 			<snippet name="default">Un aviso de algo que conviene revisar en tu proyecto.</snippet>
 		</UIPopover>

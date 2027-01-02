@@ -790,6 +790,161 @@ test('a field that can be null is null again once it is emptied', async () => {
 	await context.close()
 })
 
+test('the search of a combobox keeps the focus while the arrows go around its options, and Enter chooses', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/combobox')
+	const box = page.locator('#estados').getByRole('combobox', { exact: true, name: 'País' })
+	await box.press('Enter')
+	const search = page.getByRole('combobox', { name: 'Buscar en País' })
+	await search.waitFor()
+	await page.keyboard.type('an')
+	const names = (await page.getByRole('option').allInnerTexts()).map((name) => name.trim())
+	const marked = () => search.evaluate((input) => document.getElementById(input.getAttribute('aria-activedescendant')).textContent.trim())
+
+	assert.ok(names.length > 2)
+	assert.equal(await marked(), names[0])
+	await page.keyboard.press('ArrowDown')
+	assert.equal(await marked(), names[1])
+	await page.keyboard.press('ArrowUp')
+	await page.keyboard.press('ArrowUp')
+	assert.equal(await marked(), names.at(-1))
+	assert.ok(await search.evaluate((input) => input === document.activeElement))
+	await page.keyboard.press('Enter')
+
+	await search.waitFor({ state: 'hidden' })
+	assert.equal((await box.innerText()).trim(), names.at(-1))
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+describe('a field with suggestions', () => {
+	let context
+
+	before(async () => {
+		context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	})
+
+	after(() => context.close())
+
+	const markedBy = (field) => field.evaluate((input) => document.getElementById(input.getAttribute('aria-activedescendant'))?.textContent.trim() ?? null)
+
+	test('keeps the focus while the arrows mark, and Enter chooses the marked one or else sends the form with what is written', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		const section = page.locator('#en-un-formulario')
+		const name = section.getByRole('textbox', { name: 'Nombre' })
+		const job = section.getByRole('combobox', { name: 'Oficio' })
+		const list = page.getByRole('listbox', { name: 'Oficio' })
+		const sent = section.getByRole('status').filter({ hasText: 'Enviado' })
+		await name.fill('Ana')
+
+		await job.pressSequentially('er')
+		await list.waitFor()
+		assert.equal(await markedBy(job), null)
+		await page.keyboard.press('ArrowDown')
+		const first = await markedBy(job)
+		assert.equal(first, (await list.getByRole('option').first().innerText()).trim())
+		assert.ok(await job.evaluate((input) => input === document.activeElement))
+		await page.keyboard.press('Enter')
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.inputValue(), first)
+		assert.equal(await sent.count(), 0, 'choosing does not send the form')
+
+		await job.fill('xyz')
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.getAttribute('aria-expanded'), 'false')
+		await page.keyboard.press('Enter')
+
+		await sent.filter({ hasText: 'Enviado: Ana, xyz.' }).waitFor()
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('opens with pasted text, waits for an IME to end, and closes when the app changes the value', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		const job = page.locator('#estados').getByRole('combobox', { exact: true, name: 'Oficio' })
+		const list = page.getByRole('listbox', { exact: true, name: 'Oficio' })
+		await job.focus()
+
+		// As a paste: all the text at once, without keys.
+		await page.keyboard.insertText('in')
+		await list.waitFor()
+		await page.keyboard.press('ArrowDown')
+		await job.dispatchEvent('keydown', { isComposing: true, key: 'Enter' })
+		assert.equal(await job.inputValue(), 'in', 'the Enter that ends a composition does not choose')
+		// Without a press, which would close it by being outside.
+		await page.getByRole('button', { name: 'Vaciar el oficio desde fuera' }).evaluate((button) => button.click())
+
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.inputValue(), '')
+		assert.equal(await job.getAttribute('aria-expanded'), 'false')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('in a dialog, Escape closes the list without erasing the text, and only the next one closes the dialog', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		await page.getByRole('button', { name: 'Nuevo contacto' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Nuevo contacto' })
+		const job = dialog.getByRole('combobox', { name: 'Oficio' })
+		const list = page.getByRole('listbox', { name: 'Oficio' })
+		await job.pressSequentially('pin')
+		await list.waitFor()
+
+		await page.keyboard.press('Escape')
+
+		await list.waitFor({ state: 'hidden' })
+		assert.equal(await job.inputValue(), 'pin')
+		assert.equal(await page.locator('dialog[open]').count(), 1)
+		assert.equal(await dialog.getByRole('button', { name: 'Seguir editando' }).count(), 0)
+		await job.press('ArrowDown')
+		await list.getByRole('option', { name: 'Pintor' }).click()
+		assert.equal(await job.inputValue(), 'Pintor')
+		assert.ok(await job.evaluate((input) => input === document.activeElement))
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('asks the server, says which one was chosen, and lets go on writing when it fails', async () => {
+		const { page, problems } = await open(context, '/autocomplete')
+		const section = page.locator('#desde-el-servidor')
+		const client = section.getByRole('combobox', { name: 'Cliente' })
+		await client.pressSequentially('car')
+		await page.getByRole('option', { name: 'Carla Méndez' }).click()
+		assert.equal(await client.inputValue(), 'Carla Méndez')
+		await section.getByText('El último elegido: client-5.').waitFor()
+
+		const failing = section.getByRole('combobox', { name: 'Falla una vez de cada dos' })
+		await failing.pressSequentially('ana')
+		await section.getByRole('status').filter({ hasText: 'No se han podido cargar las sugerencias.' }).waitFor()
+		assert.equal(await failing.getAttribute('aria-expanded'), 'false')
+		await failing.press('ArrowDown')
+
+		await page.getByRole('option', { name: 'Ana Rojas' }).waitFor()
+		assert.equal(await failing.inputValue(), 'ana')
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
+	test('on a short phone, puts the list where it is seen whole, with options as tall as a finger', async () => {
+		const phone = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 480, width: 375 } })
+		const { page, problems } = await open(phone, '/autocomplete')
+		const job = page.locator('#en-un-formulario').getByRole('combobox', { name: 'Oficio' })
+		// At the bottom of what is seen, as over a keyboard.
+		await job.evaluate((input) => window.scrollBy(0, input.getBoundingClientRect().bottom - window.innerHeight + 8))
+		await job.click()
+		const list = page.getByRole('listbox', { name: 'Oficio' })
+		await list.waitFor()
+
+		const [field, options, option] = await Promise.all([job, list, list.getByRole('option').first()].map((element) => element.boundingBox()))
+
+		assert.ok(options.y >= 0 && options.y + options.height <= field.y, `the list goes from ${options.y} to ${options.y + options.height}, and the field starts at ${field.y}`)
+		assert.ok(option.height >= 44, `${option.height}px`)
+		assert.equal(await job.evaluate((input) => getComputedStyle(input).fontSize), '16px')
+		assert.deepEqual(problems, [])
+		await phone.close()
+	})
+})
+
 test('a control in a form tells what is chosen, once the form has it', async () => {
 	const context = await browser.newContext({ reducedMotion: 'reduce' })
 	const { page, problems } = await open(context, '/select')

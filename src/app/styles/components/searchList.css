@@ -71,16 +71,6 @@
 		contain: inline-size;
 		min-width: min(18rem, 100vw - 2rem);
 		height: 18rem;
-
-		/* Dimmed once it takes a while, so a quick answer does not blink. */
-		> .ui-menu[data-stale] {
-			opacity: var(--opacity-disabled);
-			transition: opacity 100ms 150ms;
-
-			> * {
-				--opacity-disabled: 1;
-			}
-		}
 	}
 
 	.ui-search-list-more {
