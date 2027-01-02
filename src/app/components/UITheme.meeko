@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { withViewTransition } from '@meekojs/meeko'
 	import { useTheme } from '@meekojs/meeko/framework'
 
 	import type { __MeekoPropsOnly as UIButtonProps } from './UIButton.meeko'
 
 	import { useUIMessages } from '../composables/useUIMessages'
-	import { withViewTransition } from '../utils/withViewTransition'
 	import * as Icon from './internal/Icon.meeko'
 	import * as UIButton from './UIButton.meeko'
 	// Without a text it is only the icon of the theme you go to, with its name in the tooltip.
@@ -37,7 +37,7 @@
 			document.documentElement.style.setProperty('--theme-x', `${left + width / 2}px`)
 			document.documentElement.style.setProperty('--theme-y', `${top + height / 2}px`)
 		}
-		withViewTransition(() => set(resolved.value === 'dark' ? 'light' : 'dark'), 'theme')
+		withViewTransition(() => set(resolved.value === 'dark' ? 'light' : 'dark'), { types: ['theme'] })
 	}
 </script>
 

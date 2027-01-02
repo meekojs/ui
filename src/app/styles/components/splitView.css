@@ -33,6 +33,8 @@
 	}
 
 	.ui-split-panes {
+		/* Whether only one of the two is seen. The sheet decides it, and the script reads it. */
+		--_stacked: 0;
 		/* Here and not in the script, so the limits also hold before it runs. */
 		--_first: clamp(max(var(--_min), var(--_least)), var(--_size), var(--_max));
 
@@ -149,6 +151,8 @@
 	/* Side by side and without room for both: one over the other, and only one is seen. Hidden, each one keeps its scroll. */
 	@container split (width < 40rem) {
 		.ui-split[data-orientation='horizontal'] > .ui-split-panes {
+			--_stacked: 1;
+
 			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 
 			> .ui-split-pane {

@@ -101,6 +101,22 @@ async function open(context, route) {
 	return { page, problems }
 }
 
+/**
+ * Firefox sometimes loses an Escape in the CI, and a dialog that never got it looks like one that does not close. It is
+ * pressed again only if the page did not receive it: with a key that did arrive, a dialog that stays is a failure.
+ */
+async function pressEscape(page) {
+	await page.evaluate(() => {
+		window.escapeArrived = false
+		window.addEventListener('keydown', (event) => event.key === 'Escape' && (window.escapeArrived = true), { capture: true, once: true })
+	})
+	await page.keyboard.press('Escape')
+	const arrived = await page.waitForFunction(() => window.escapeArrived, null, { timeout: 2000 }).catch(() => null)
+	if (arrived) return
+	console.warn(`${engine} lost an Escape; the page had the focus: ${await page.evaluate(() => document.hasFocus())}`)
+	await page.keyboard.press('Escape')
+}
+
 /** Also when two go out at once: the one that waited for the code, and the one that came after it. */
 const noDialogs = (page) => page.waitForFunction(() => !document.querySelector('dialog[open]'))
 
@@ -251,7 +267,7 @@ describe('what opens', () => {
 		await opener.click()
 		// Until its code arrives there is another one, with a spinner.
 		await page.getByRole('dialog', { name: 'Nuevo contacto' }).waitFor()
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		await noDialogs(page)
 
 		// The browser says that it closed a little later than it closes it, and only then does the focus go back to its button.
@@ -287,7 +303,7 @@ describe('what opens', () => {
 		const dialog = page.getByRole('dialog', { name: 'Compartir' })
 		await dialog.getByRole('button', { name: 'Copiar el enlace' }).click()
 		await dialog.getByRole('log').getByText('Enlace copiado').waitFor()
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		await noDialogs(page)
 
 		assert.ok(await page.locator('[role="log"]:not(dialog *)').getByText('Enlace copiado').isVisible())
@@ -353,7 +369,7 @@ describe('what opens', () => {
 		await page.getByRole('dialog', { name: 'Publicar los cambios' }).waitFor()
 		assert.equal(await dialogs.locator('button:focus').innerText(), 'Publicar', 'the focus is in what it has inside')
 		await dialogs.evaluate((dialog) => (dialog.dataset.kept = ''))
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		await noDialogs(page)
 		await opener.click()
 
@@ -362,7 +378,7 @@ describe('what opens', () => {
 	})
 
 	test('a question that fails says why, and can be answered again', async () => {
-		const { page } = await open(context, '/use-confirm')
+		const { page, problems } = await open(context, '/use-confirm')
 
 		await page.getByRole('button', { name: 'Archivar un insumo' }).click()
 		const dialog = page.getByRole('dialog', { name: '¿Archivar «Harina de trigo»?' })
@@ -371,6 +387,22 @@ describe('what opens', () => {
 		await dialog.getByRole('alert').getByText('No se ha podido archivar: lo usan 3 recetas.').waitFor()
 
 		assert.equal(await accept.getAttribute('aria-busy'), null)
+		assert.deepEqual(problems, [], 'the server said no: there is nothing to report')
+		await page.close()
+	})
+
+	test('a question that fails without being expected to is also reported', async () => {
+		const { page, problems } = await open(context, '/use-confirm')
+
+		await page.getByRole('button', { name: 'Enviar el boletín' }).click()
+		const dialog = page.getByRole('dialog', { name: '¿Enviar el boletín?' })
+		await dialog.getByRole('button', { exact: true, name: 'Enviar' }).click()
+		await dialog.getByRole('alert').waitFor()
+
+		assert.ok(
+			problems.some((problem) => problem.includes('The first one fails')),
+			String(problems),
+		)
 		await page.close()
 	})
 
@@ -426,7 +458,7 @@ describe('what opens', () => {
 			await page.locator('html[data-meeko-hydrated]').waitFor({ state: 'attached' })
 
 			assert.equal(await page.locator('dialog[open]').count(), 1)
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 			await noDialogs(page)
 			assert.deepEqual(problems, [])
 		})
@@ -579,7 +611,7 @@ test('a number that is not understood is not sent, and is not there the next tim
 	const opener = page.getByRole('button', { name: 'En un modal' })
 	await opener.click()
 	await field('Gasto mensual').fill('1,2,3')
-	await page.keyboard.press('Escape')
+	await pressEscape(page)
 	await noDialogs(page)
 	await opener.click()
 	await page.waitForFunction((input) => input.value === '', await field('Gasto mensual').elementHandle())
@@ -851,6 +883,43 @@ test('a number without its buttons leaves no room for them, and the arrows still
 	await context.close()
 })
 
+test('each step says to a screen reader whether it is done or pending', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/steps')
+	const steps = page.locator('#volver-a-uno-hecho').getByRole('list', { name: 'Alta' }).getByRole('listitem')
+	const said = async () => (await steps.locator('.ui-step-label').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim())
+	const next = page.locator('#volver-a-uno-hecho').getByRole('button', { name: 'Continuar' })
+
+	assert.deepEqual(await said(), ['Tienda', 'Envíos (pendiente)', 'Revisar (pendiente)'])
+
+	await next.click()
+	await page.locator('#volver-a-uno-hecho').getByRole('button', { name: 'Atrás' }).click()
+
+	// Back at the first one: the second was reached, not done.
+	assert.deepEqual(await said(), ['Tienda (hecho)', 'Envíos (pendiente)', 'Revisar (pendiente)'])
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('an empty number starts where it is told to, with its buttons and with the arrows', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce' })
+	const { page, problems } = await open(context, '/number-input')
+	const section = page.locator('#desde-donde-empieza')
+	const year = section.getByRole('spinbutton', { name: 'Año de fabricación' })
+	const written = async () => (await year.inputValue()).replace('.', '')
+
+	await section.getByRole('button', { name: 'Restar' }).first().click()
+	assert.equal(await written(), '2026', 'with a button')
+	await year.press('ArrowUp')
+	assert.equal(await written(), '2027')
+
+	await year.fill('')
+	await year.press('PageUp')
+	assert.equal(await written(), '2026', 'with the keyboard')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
 test('a second tap on a number leaves the cursor where it is, to correct a digit', async () => {
 	const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce', viewport: { height: 800, width: 390 } })
 	const { page, problems } = await open(context, '/number-input')
@@ -947,6 +1016,26 @@ test('the first pane of a split is never narrower than its least width, however 
 	await page.mouse.move(x - 200, y + height / 2)
 	await page.mouse.up()
 	assert.deepEqual(await state(), least, 'dragging it')
+	assert.deepEqual(problems, [])
+	await context.close()
+})
+
+test('a split says whether only one of its panes is seen, by its own width', async () => {
+	const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 900, width: 1440 } })
+	const { page, problems } = await open(context, '/split-view')
+	const section = page.locator('#lista-y-detalle')
+	const marked = section.locator('[data-selected]')
+	const first = section.getByRole('heading', { name: 'Fecha de entrega' })
+
+	await first.waitFor()
+	assert.equal(await marked.count(), 1, 'side by side, the first one is open')
+
+	await page.setViewportSize({ height: 900, width: 500 })
+	// Alone, nothing is open.
+	await marked.waitFor({ state: 'detached' })
+
+	await page.setViewportSize({ height: 900, width: 1440 })
+	await first.waitFor()
 	assert.deepEqual(problems, [])
 	await context.close()
 })
@@ -1619,7 +1708,7 @@ test('a dialog starts in what it has inside, and not in what closes it', async (
 		await page.getByRole('button', { exact: true, name: opener }).first().click()
 		await page.waitForFunction(() => document.activeElement.closest('dialog[open]') && !document.activeElement.closest('.ui-card-close'))
 		assert.equal((await focused()).trim(), expected, opener)
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		await noDialogs(page)
 	}
 	assert.deepEqual(problems, [])
@@ -1637,7 +1726,7 @@ test('a dialog with closeOnBackdrop off is not closed by pressing outside, and i
 	await page.waitForTimeout(300)
 	assert.ok(await dialog.isVisible())
 
-	await page.keyboard.press('Escape')
+	await pressEscape(page)
 	await noDialogs(page)
 	await context.close()
 })
@@ -1653,8 +1742,8 @@ test('a dialog with closable off is only closed by its buttons', async () => {
 	assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Sí, ha salido')
 
 	// Twice: the browser lets the first one be stopped, and not always the second.
-	await page.keyboard.press('Escape')
-	await page.keyboard.press('Escape')
+	await pressEscape(page)
+	await pressEscape(page)
 	await page.mouse.click(5, 5)
 	await page.waitForTimeout(300)
 	assert.ok(await dialog.isVisible())
@@ -1676,7 +1765,7 @@ test('a dialog with closeOnSubmit off stays with what was saved, and closes with
 	await dialog.getByRole('button', { name: 'Crear' }).click()
 	await dialog.getByText('Clave creada').waitFor()
 
-	await page.keyboard.press('Escape')
+	await pressEscape(page)
 	await noDialogs(page)
 	await page.getByRole('button', { exact: true, name: 'Nueva clave' }).click()
 	assert.equal(await name.inputValue(), '', 'it is empty the next time')
@@ -1748,7 +1837,7 @@ describe('Escape with a dialog over another', () => {
 				observer.observe(document.body, { attributeFilter: ['data-leaving'], subtree: true })
 			})
 
-			for (let times = 0; times < ids.length; times++) await page.keyboard.press('Escape')
+			for (let times = 0; times < ids.length; times++) await pressEscape(page)
 			await noDialogs(page)
 
 			assert.deepEqual(
@@ -1783,10 +1872,10 @@ describe('Escape with a dialog over another', () => {
 			await goOutSlowly(page)
 			await page.locator('#second').evaluate((dialog) => dialog.style.setProperty('--_duration', '1ms'))
 
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 			// Not asking the page if it has closed: that would count as an action of the user, and the browser would let the next one be stopped.
 			await page.waitForTimeout(600)
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 
 			assert.equal(await page.locator('#second').evaluate((dialog) => dialog.open), false)
 			assert.ok(await page.locator('#first').evaluate((dialog) => dialog.matches('[open][data-leaving]')), 'it is still in sight, on its way out')
@@ -1833,11 +1922,11 @@ describe('Escape with a dialog over another', () => {
 			else await list.evaluate((element) => element.showPopover())
 			assert.ok(await list.evaluate((element, selector) => element.matches(selector), isOpen))
 
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 
 			assert.equal(await list.evaluate((element, selector) => element.matches(selector), isOpen), false)
 			assert.deepEqual(await staying(page), ['Nueva clave'], 'it does not ask yet')
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 			await page.getByRole('dialog', { name: 'Descartar' }).waitFor()
 			assert.deepEqual(problems, [])
 			await context.close()
@@ -1860,7 +1949,7 @@ describe('Escape with a dialog over another', () => {
 				if (isChanged) await page.locator('#key input').first().fill('Servidor')
 				await page.locator('#key').evaluate(apply)
 
-				for (let times = 0; times < 3; times++) await page.keyboard.press('Escape')
+				for (let times = 0; times < 3; times++) await pressEscape(page)
 
 				assert.deepEqual(await staying(page), ['Nueva clave'])
 				assert.deepEqual(problems, [])
@@ -1885,7 +1974,7 @@ describe('Escape with a dialog over another', () => {
 
 		// It asks, goes back to it and asks again. Without looking at the page in between, that would count as an action of the user.
 		for (let times = 0; times < 3; times++) {
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 			await page.waitForTimeout(300)
 		}
 
@@ -1907,7 +1996,7 @@ describe('Escape with a dialog over another', () => {
 			}, id)
 		}
 
-		for (let times = 0; times < 2; times++) await page.keyboard.press('Escape')
+		for (let times = 0; times < 2; times++) await pressEscape(page)
 		await page.waitForTimeout(300)
 
 		assert.deepEqual(await page.evaluate(() => ['lower', 'upper'].filter((id) => document.getElementById(id).open)), [])
@@ -1934,7 +2023,7 @@ describe('Escape with a dialog over another', () => {
 		await show(page, 'archive', 'second')
 
 		for (let times = 0; times < 2; times++) {
-			await page.keyboard.press('Escape')
+			await pressEscape(page)
 			await page.waitForTimeout(300)
 		}
 
@@ -1953,7 +2042,7 @@ describe('Escape with a dialog over another', () => {
 		await page.locator('#key input').first().fill('Servidor')
 		assert.ok(await page.locator('#list').evaluate((list) => list.matches(':popover-open')))
 
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 
 		assert.equal(await page.locator('#list').evaluate((list) => list.matches(':popover-open')), false)
 		assert.deepEqual(await staying(page), ['Nueva clave'])
@@ -1991,8 +2080,8 @@ describe('Escape with a dialog over another', () => {
 		await show(page, 'archive', 'publish')
 		await goOutSlowly(page)
 
-		await page.keyboard.press('Escape')
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
+		await pressEscape(page)
 
 		assert.deepEqual(await staying(page), ['Publicar los cambios'])
 		assert.deepEqual(problems, [])
@@ -2005,7 +2094,7 @@ describe('Escape with a dialog over another', () => {
 		await show(page, 'first')
 		await show(page, 'second', 'first')
 		await goOutSlowly(page)
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		const popover = await page.locator('#first > .ui-card').evaluateHandle((card) => {
 			const inside = card.appendChild(document.createElement('div'))
 			inside.popover = 'auto'
@@ -2013,7 +2102,7 @@ describe('Escape with a dialog over another', () => {
 			return inside
 		})
 
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 
 		assert.equal(await popover.evaluate((inside) => inside.matches(':popover-open')), false)
 		assert.deepEqual(await staying(page), ['El primero'])
@@ -2188,7 +2277,7 @@ describe('a submenu of the sidebar', () => {
 		await menu.waitFor()
 		const [anchor, box] = [await button.boundingBox(), await menu.boundingBox()]
 		assert.ok(box.x >= anchor.x + anchor.width, 'it does not cover the icons')
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		await menu.waitFor({ state: 'hidden' })
 		assert.ok(await button.evaluate((element) => element === document.activeElement))
 
@@ -2250,7 +2339,7 @@ describe('on a phone that is touched', () => {
 
 		await openDialog(page, 'payment')
 		assert.equal(await focused(page), 'Cerrar')
-		await page.keyboard.press('Escape')
+		await pressEscape(page)
 		await noDialogs(page)
 
 		await openDialog(page, 'key')

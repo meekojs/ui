@@ -6,7 +6,7 @@ Componentes visuales y estilos para [Meeko]: formularios, navegación, tablas, m
 
 ## Instalación
 
-Necesitas Node.js 24 o superior y `@meekojs/meeko` `>=2.14 <3`.
+Necesitas Node.js 24 o superior y `@meekojs/meeko` `>=2.18 <3`.
 
 ```sh
 bun add @meekojs/ui
@@ -72,18 +72,14 @@ ui: { tokens: { primary: '#3d63dd' } }
 
 **Otros valores por defecto:** haz un componente tuyo que envuelva la pieza.
 
-**Sustituir una pieza:** un componente de tu app con su nombre, como `app/components/UIButton.meeko`, ocupa su sitio en tus plantillas. Las piezas del paquete siguen usando el suyo. Para escribirlo sobre el original, declara un alias:
-
-```ts
-alias: { '#ui/': 'node_modules/@meekojs/ui/dist/app/components/' }
-```
+**Sustituir una pieza:** un componente de tu app con su nombre, como `app/components/UIButton.meeko`, ocupa su sitio en tus plantillas. Las piezas del paquete siguen usando el suyo. Para escribirlo sobre el original, impórtalo por el nombre del paquete, con sus tipos:
 
 ```html
 <!-- app/components/UIButton.meeko -->
 <script lang="ts">
 	import type { UIButtonProps } from '@meekojs/ui/runtime'
 
-	import * as Original from '#ui/UIButton.meeko'
+	import * as Original from '@meekojs/ui/components/UIButton.meeko'
 
 	const { rounded = true, ...rest } = defineProps<UIButtonProps>()
 

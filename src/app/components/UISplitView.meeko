@@ -10,7 +10,7 @@
 	import { draggedSize, splitVariable, storedSizeScript } from '../utils/splitView'
 	// Two panes and a bar between them, which is dragged or moved with the keyboard. Each pane scrolls on its own. Side by
 	// side and without room for both, only one is seen: `pane` says which, and the way back to the other one, with the class
-	// `ui-split-back` or in an element with it, belongs to whoever uses it. The size is a percentage: the server paints it right without knowing the
+	// `ui-split-back` or in an element with it, belongs to whoever uses it, and `model:stacked` says when it is so. The size is a percentage: the server paints it right without knowing the
 	// width, and the limits hold however narrow it gets.
 	const { messages } = useUIMessages()
 
@@ -49,6 +49,9 @@
 	/** The one that is seen when there is only room for one. */
 	const pane = defineModel<UIPane>('pane', { default: 'start' })
 
+	/** Only one pane is seen, for lack of width. It is only to be read, and `false` until it is on the page. */
+	const stacked = defineModel<boolean>('stacked', { default: false })
+
 	const snippets = defineSnippets<{ end: []; start: [] }>()
 
 	/** How much each arrow moves it, and with Shift. */
@@ -72,6 +75,10 @@
 	useHead(() => ({ script: script && key ? [{ children: script, key }] : [] }))
 
 	const root = useElementRef('root')
+
+	const panes = useElementRef('panes')
+
+	const bar = useElementRef('bar')
 
 	/** What `minWidth` is of all the width, in percent. The CSS already holds to it: this is for the bar. */
 	const least = signal(0)
@@ -185,12 +192,17 @@
 
 	onMounted(() => {
 		const element = root.value
-		if (!element) return
+		const box = panes.value
+		if (!element || !box || !bar.value) return
 		const observer = new ResizeObserver(() => {
 			const { clientWidth } = element
 			least.value = clientWidth > 0 ? Math.min((parseFloat(getComputedStyle(element).getPropertyValue('--_least')) / clientWidth) * 100, 100) : 0
+			// Out of sight, as in a closed dialog, it keeps what it was.
+			if (clientWidth > 0) stacked.value = getComputedStyle(box).getPropertyValue('--_stacked').trim() === '1'
 		})
 		observer.observe(element)
+		// The bar also changes its size when the orientation does.
+		observer.observe(bar.value)
 		return () => observer.disconnect()
 	})
 </script>
@@ -204,7 +216,10 @@
 		bind:data-resizing="isResizing.value ? '' : undefined"
 		bind:style="style.value"
 	>
-		<div class="ui-split-panes">
+		<div
+			ref:panes
+			class="ui-split-panes"
+		>
 			<div
 				class="ui-split-pane ui-split-start"
 				bind:id="`${id}-start`"
@@ -212,6 +227,7 @@
 				<render snippet="snippets.start" />
 			</div>
 			<div
+				ref:bar
 				class="ui-split-bar"
 				bind:aria-controls="fixed ? undefined : `${id}-start`"
 				bind:aria-hidden="fixed ? 'true' : undefined"

@@ -30,7 +30,12 @@
 
 	const chosen = signal('')
 
-	const note = computed(() => notes.find(({ id }) => id === chosen.value))
+	const isStacked = signal(false)
+
+	/** Beside the list, the first message is read until another is chosen. Alone, the list has nothing open. */
+	const shown = computed(() => chosen.value || (isStacked.value ? '' : notes[0]!.id))
+
+	const note = computed(() => notes.find(({ id }) => id === shown.value))
 
 	const pane = signal<UIPane>('start')
 
@@ -75,7 +80,7 @@
 <template>
 	<UISection
 		id="lista-y-detalle"
-		description="Arrastra la línea, o llega con Tab y usa las flechas (con Mayús van más rápido), Inicio y Fin. Con doble clic vuelve a como estaba. Sin sitio para los dos se ve uno, con un botón para volver."
+		description="Arrastra la línea, o llega con Tab y usa las flechas (con Mayús van más rápido), Inicio y Fin. Con doble clic vuelve a como estaba. Sin sitio para los dos se ve uno, con un botón para volver, y model:stacked lo dice: con los dos a la vista, sale abierto y marcado el primero."
 		title="Lista y detalle"
 	>
 		<UICard
@@ -88,6 +93,7 @@
 				label="Ancho de la lista de mensajes"
 				model:pane="pane"
 				model:size="size"
+				model:stacked="isStacked"
 				bind:max="60"
 				bind:min="25"
 			>
@@ -106,7 +112,7 @@
 							<UIItem
 								pressable
 								bind:description="row.subject"
-								bind:selected="row.id === chosen.value"
+								bind:selected="row.id === shown.value"
 								bind:title="row.from"
 								on:click="() => open(row.id)"
 							/>
