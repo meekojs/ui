@@ -141,7 +141,6 @@
 				role="radio"
 				bind:aria-checked="day === chosen.value ? 'true' : 'false'"
 				bind:aria-current="day === current.value ? 'date' : undefined"
-				bind:id="`${id}-${place}`"
 				bind:tabindex="day === chosen.value ? '0' : '-1'"
 				bind:unavailable="isOut(day)"
 				bind:value="day"
@@ -174,7 +173,7 @@
 			if="snippets.day"
 			class="ui-week-panel"
 			role="group"
-			bind:aria-labelledby="`${id}-${days.value.indexOf(chosen.value)}`"
+			bind:aria-label="nameOf(chosen.value)"
 			bind:id="`${id}-panel`"
 		>
 			<render
