@@ -68,6 +68,9 @@
 		"test:e2e": "bun run playground:build && bun test --timeout 180000 ./tests/pages.e2e.mjs",
 		"test:unit": "bun test --parallel --timeout 120000"
 	},
+	"overrides": {
+		"ws": "^8.23.4"
+	},
 	"dependencies": {
 		"@meekojs/icon": "^2.9.0"
 	},
