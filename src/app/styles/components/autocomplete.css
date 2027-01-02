@@ -1,0 +1,47 @@
+/* The field is an input and its list a menu in a popover: here is only what ties them. */
+@layer ui.components {
+	/* As wide as the field or, if that is too narrow to read, wider. */
+	.ui-autocomplete-card {
+		/* The padding is of what is inside, which keeps the focus in the field wherever it is pressed. */
+		--card-padding: 0;
+
+		max-width: none;
+	}
+
+	/* No taller than what is seen of the page where it is, which the component says. */
+	.ui-autocomplete {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr);
+		padding: 0.25rem;
+		max-height: calc(min(var(--size-floating), var(--_room, var(--size-floating))) - 2px);
+
+		> .ui-menu {
+			overflow: auto;
+		}
+	}
+
+	.ui-autocomplete-more {
+		padding: 0.5rem 0.75rem 0.25rem;
+	}
+
+	/* The ring has its place also while it is not there, so what is written never moves. */
+	.ui-input-box:has(.ui-autocomplete-busy) > .ui-input {
+		--_unit: 1.5rem;
+	}
+
+	.ui-autocomplete-busy {
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+
+		/* Once it takes a while, so a quick answer does not blink. */
+		> .ui-spinner {
+			transition: opacity 100ms 150ms;
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+	}
+}

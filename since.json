@@ -13,7 +13,7 @@
 		"5.2.0": ["UIMessageQuoteProps"],
 		"5.4.0": ["UISurfaceProps"],
 		"5.6.0": ["UIImageProps"],
-		"unreleased": ["Fullscreen","useDragScroll","useFullscreen"]
+		"unreleased": ["Fullscreen","UIAutocompleteProps","UINotificationsProps","UIWeekCalendarProps","useDragScroll","useFullscreen"]
 	},
 	"components": {
 		"UIAccordion": { "since": "1.15.0", "props": {
@@ -45,6 +45,11 @@
 			"5.0.0": ["border","clearLabel","clearable","control","counter","country","decimals","description","disabled","error","field","formField","hideLabel","id","indeterminate","invalid","isUnavailable","label","max","maxRows","min","minLength","mode","months","name","only","options","placeholder","required","rows","search","shortcuts","step","type","unit","variant"],
 			"5.7.0": ["hideDescription","nullable","steps"],
 			"unreleased": ["stepFrom"]
+		} },
+		"UIAutocomplete": { "since": "unreleased", "props": {
+			"unreleased": ["border","clearLabel","clearable","counter","description","error","field","hideDescription","hideLabel","id","label","minLength","name","options","search","type","variant"]
+		}, "members": {
+			"unreleased": ["model","on:keydown","on:leave","on:select","snippet:icon","snippet:option"]
 		} },
 		"UIAvatar": { "since": "1.10.0", "props": {
 			"1.10.0": ["name","size","src"]
@@ -171,7 +176,8 @@
 			"1.8.0": ["id","side","title"],
 			"5.0.0": ["busy","danger","description","divide","form","load","size","submitLabel","variant"],
 			"5.2.0": ["closeOnBackdrop","closeOnSubmit","flush"],
-			"5.6.0": ["closable"]
+			"5.6.0": ["closable"],
+			"unreleased": ["full"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default","snippet:footer"],
 			"5.0.0": ["on:closed"]
@@ -308,7 +314,8 @@
 			"5.0.0": ["on:closed"]
 		} },
 		"UINavList": { "since": "5.0.0", "props": {
-			"5.0.0": ["groups","iconsOnly","label"]
+			"5.0.0": ["groups","iconsOnly","label"],
+			"unreleased": ["home"]
 		}, "members": {
 			"5.0.0": ["on:navigate"]
 		} },
@@ -319,9 +326,15 @@
 			"5.0.0": ["snippet:tab"]
 		} },
 		"UINavbar": { "since": "5.0.0", "props": {
-			"5.0.0": ["border","collapsible","compact","divide","home","items","label","sidebar","title","variant","width"]
+			"5.0.0": ["border","collapsible","compact","divide","home","items","label","sidebar","title","variant","width"],
+			"unreleased": ["drawerFull","drawerSide"]
 		}, "members": {
 			"5.0.0": ["snippet:actions","snippet:default","snippet:footer","snippet:icon"]
+		} },
+		"UINotifications": { "since": "unreleased", "props": {
+			"unreleased": ["align","autoMore","emptyText","error","hasMore","items","loading","loadingMore","loadingRows","side","timeZone","title","total","unread"]
+		}, "members": {
+			"unreleased": ["model","on:more","on:open","on:readAll","on:retry","on:select","snippet:row"]
 		} },
 		"UINumberInput": { "since": "1.16.0", "props": {
 			"1.16.0": ["field","max","min","step","variant"],
@@ -361,10 +374,12 @@
 		} },
 		"UIPopover": { "since": "1.8.0", "props": {
 			"5.0.0": ["align","as","blocking","border","description","divide","headingLevel","id","locked","side","title","variant"],
-			"5.2.0": ["flush"]
+			"5.2.0": ["flush"],
+			"unreleased": ["manual"]
 		}, "members": {
 			"1.8.0": ["model","snippet:default"],
-			"5.0.0": ["on:opening","snippet:footer"]
+			"5.0.0": ["on:opening","snippet:footer"],
+			"unreleased": ["snippet:actions"]
 		} },
 		"UIProgress": { "since": "1.16.0", "props": {
 			"1.16.0": ["label","max","value"],
@@ -408,7 +423,8 @@
 			"1.15.0": ["field"],
 			"5.0.0": ["description","disabled","error","hideLabel","id","onlyIcons"],
 			"5.6.0": ["block","border","orientation"],
-			"5.7.0": ["hideDescription"]
+			"5.7.0": ["hideDescription"],
+			"unreleased": ["wrap"]
 		}, "members": {
 			"1.10.0": ["model"],
 			"5.0.0": ["snippet:option"]
@@ -516,6 +532,11 @@
 			"5.7.0": ["hideDescription","nullable"]
 		}, "members": {
 			"5.0.0": ["model"]
+		} },
+		"UIWeekCalendar": { "since": "unreleased", "props": {
+			"unreleased": ["countText","counts","label","max","min","today"]
+		}, "members": {
+			"unreleased": ["model","snippet:day"]
 		} }
 	}
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { addMonths, clipRange, type DateMode, endOfMonth, formatDate, isYearGuessed, listWeeks, maskDate, parseDate, startOfWeek } from '../src/app/utils/date.ts'
+import { addMonths, clipRange, type DateMode, describeWeek, endOfMonth, formatDate, isYearGuessed, keepBetween, listWeeks, maskDate, parseDate, startOfWeek } from '../src/app/utils/date.ts'
 import { maskAdded } from '../src/app/utils/maskAdded.ts'
 import { listTimes, maskTime, parseTime } from '../src/app/utils/time.ts'
 
@@ -214,4 +214,27 @@ test('the week starts on Monday, or on Sunday where it is so', () => {
 	]
 
 	for (const [locale, first] of cases) assert.equal(startOfWeek('2026-12-26', locale), first, locale)
+})
+
+test('a week is named by its month, or by the two that it goes through', () => {
+	const cases: [first: string, last: string, locale: string, name: string][] = [
+		['2027-01-04', '2027-01-10', 'es', 'enero de 2027'],
+		['2027-02-01', '2027-02-07', 'en', 'February 2027'],
+		['2027-01-25', '2027-02-01', 'es', 'ene 2027 – feb 2027'],
+		['2026-12-28', '2027-01-03', 'es', 'dic 2026 – ene 2027'],
+		['2026-12-27', '2027-01-02', 'en', 'Dec 2026 – Jan 2027'],
+	]
+
+	for (const [first, last, locale, name] of cases) assert.equal(describeWeek(first, last, locale), name)
+})
+
+test('what is out of the limits is left at the nearest one', () => {
+	const cases: [value: string, min: string | undefined, max: string | undefined, kept: string][] = [
+		['2027-01-05', '2027-01-06', '2027-01-20', '2027-01-06'],
+		['2027-01-25', '2027-01-06', '2027-01-20', '2027-01-20'],
+		['2027-01-10', '2027-01-06', undefined, '2027-01-10'],
+		['2026-11', '2026-12', '2027-02', '2026-12'],
+	]
+
+	for (const [value, min, max, kept] of cases) assert.equal(keepBetween(value, min, max), kept)
 })

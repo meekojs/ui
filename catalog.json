@@ -10,6 +10,7 @@
 		{ "id": "UIAlert", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A notice that stays in the page", "guide": "ui-components#UIAlert" },
 		{ "id": "UIApp", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "What goes around the app: toasts, modals, tooltips and the link to the content", "guide": "ui-components#UIApp" },
 		{ "id": "UIAutoField", "kind": "component", "audience": "app", "since": "2.0.0", "summary": "The control that suits each value of a form, without choosing it", "guide": "ui-components#UIAutoField" },
+		{ "id": "UIAutocomplete", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A free text with suggestions, its own or from the server", "guide": "ui-components#UIAutocomplete" },
 		{ "id": "UIAvatar", "kind": "component", "audience": "app", "since": "1.10.0", "summary": "The photo or the initials of a person", "guide": "ui-components#UIAvatar" },
 		{ "id": "UIBadge", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "How something is, or how many there are", "guide": "ui-components#UIBadge" },
 		{ "id": "UIBreadcrumb", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "Where this page is, and how to go up", "guide": "ui-components#UIBreadcrumb" },
@@ -53,6 +54,7 @@
 		{ "id": "UINavList", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The links of a sidebar, in groups", "guide": "ui-components#UINavList" },
 		{ "id": "UINavTabs", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "Tabs that are pages, each one with its address", "guide": "ui-components#UINavTabs" },
 		{ "id": "UINavbar", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "The bar at the top: the name, the links and the actions", "guide": "ui-components#UINavbar" },
+		{ "id": "UINotifications", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A bell with how many are unread, and the notices of the app", "guide": "ui-components#UINotifications" },
 		{ "id": "UINumberInput", "kind": "component", "audience": "app", "since": "1.16.0", "summary": "A number with its unit, its limits and its buttons", "guide": "ui-components#UINumberInput" },
 		{ "id": "UIPage", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "The content of a page: its width, its margins and the space between its parts", "guide": "ui-components#UIPage" },
 		{ "id": "UIPageHeader", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "The title of a page or of a section, with what can be done in it", "guide": "ui-components#UIPageHeader" },
@@ -82,6 +84,7 @@
 		{ "id": "UITabs", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "Parts of the same thing, of which one is seen", "guide": "ui-components#UITabs" },
 		{ "id": "UITextarea", "kind": "component", "audience": "app", "since": "1.8.0", "summary": "A text of several lines, that grows as it is written", "guide": "ui-components#UITextarea" },
 		{ "id": "UITheme", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "Changes between light and dark", "guide": "ui-components#UITheme" },
-		{ "id": "UITimeInput", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A time, written or from a list", "guide": "ui-components#UITimeInput" }
+		{ "id": "UITimeInput", "kind": "component", "audience": "app", "since": "5.0.0", "summary": "A time, written or from a list", "guide": "ui-components#UITimeInput" },
+		{ "id": "UIWeekCalendar", "kind": "component", "audience": "app", "since": "unreleased", "summary": "A week, to choose one of its days and see what it has: an agenda", "guide": "ui-components#UIWeekCalendar" }
 	]
 }

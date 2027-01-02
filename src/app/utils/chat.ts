@@ -12,6 +12,8 @@ const formats = {
 	day: { day: '2-digit', month: '2-digit', year: 'numeric' },
 	long: { day: 'numeric', month: 'long', weekday: 'long' },
 	longWithYear: { day: 'numeric', month: 'long', weekday: 'long', year: 'numeric' },
+	short: { day: 'numeric', month: 'short' },
+	shortWithYear: { day: 'numeric', month: 'short', year: 'numeric' },
 	time: { hour: '2-digit', hourCycle: 'h23', minute: '2-digit' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>
 
@@ -27,14 +29,15 @@ export const chatTime = (time: number | string, timeZone: string, locale: string
 /** Which day it is there, as `2026-12-28`. */
 export const chatDayKey = (time: number | string, timeZone: string) => format('day', time, timeZone, 'en-CA')
 
-/** Today, yesterday or the date, with its year when it is not this one. */
-export const chatDayName = (time: number | string, now: number, timeZone: string, { locale, messages: { message } }: UITexts) => {
+/** Today, yesterday or the date, with its year when it is not this one. A short one is for a list, where it is not a title. */
+export const chatDayName = (time: number | string, now: number, timeZone: string, { locale, messages: { message } }: UITexts, isShort = false) => {
 	const day = chatDayKey(time, timeZone)
 	const today = chatDayKey(now, timeZone)
 	if (day === today) return message.today
 	// From the date and not from the hour: a day with a change of time is not 24 hours long.
 	if (day === new Date(Date.parse(today) - DAY).toISOString().slice(0, 10)) return message.yesterday
-	const name = format(day.slice(0, 4) === today.slice(0, 4) ? 'long' : 'longWithYear', time, timeZone, locale)
+	const isThisYear = day.slice(0, 4) === today.slice(0, 4)
+	const name = format(isShort ? (isThisYear ? 'short' : 'shortWithYear') : isThisYear ? 'long' : 'longWithYear', time, timeZone, locale)
 	return name.charAt(0).toUpperCase() + name.slice(1)
 }
 

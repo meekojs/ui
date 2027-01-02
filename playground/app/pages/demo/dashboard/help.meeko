@@ -1,0 +1,26 @@
+<script server lang="ts">
+	// A page of the panel that is not in its menu: it is reached from the account. The summary is not marked in it,
+	// although every page of the panel is under its address.
+	export const route = definePage({ headers: { frameAncestors: 'self' } })
+
+	export const head = { title: 'Ayuda' }
+
+	export const layoutProps = { title: 'Ayuda' }
+</script>
+
+<script lang="ts">
+	const contact = [
+		{ copyable: true, key: 'mail', label: 'Correo', value: 'ayuda@example.com' },
+		{ key: 'hours', label: 'Horario', value: 'De lunes a viernes, de 9 a 18' },
+	]
+</script>
+
+<template>
+	<UIPage width="narrow">
+		<UIPageHeader
+			description="Escríbenos y contestamos en el día."
+			title="Ayuda"
+		/>
+		<UIDescriptionList bind:items="contact" />
+	</UIPage>
+</template>

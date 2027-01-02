@@ -13,7 +13,8 @@
 	import { textOfValue } from '../utils/choices'
 	import * as UIField from './UIField.meeko'
 	// A UIRadioGroup in a single box, for a few short options: a period, a view, a currency. They are the radios of the
-	// browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls.
+	// browser, with its keyboard: Tab goes in and out, and the arrows choose. In a row, what does not fit scrolls, unless
+	// it says to take more rows, with `wrap`, or to be a column, with `orientation="auto"`.
 	const {
 		id,
 		block = false,
@@ -31,11 +32,12 @@
 		options,
 		orientation = 'horizontal',
 		required,
+		wrap = false,
 	} = defineProps<
 		Omit<UIFieldProps, 'field' | 'group'> & {
 			/** As wide as what it is in, and all of its options the same: such as the parts of a screen on a phone. What does not fit is cut: with the `option` snippet, its text goes in a `<span>` for that. */
 			block?: boolean
-			/** `bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a row. */
+			/** `bottom` marks the chosen one with a line under it, in place of the box: such as the categories over a list. Only in a single row: without `wrap` or another `orientation`. */
 			border?: 'all' | 'bottom'
 			disabled?: boolean
 			/** A field of `useForm`: it brings the value, the name and the error. Without it, use `model`. */
@@ -43,10 +45,15 @@
 			/** What the snippet shows is an icon alone: its label is for a screen reader and for UITooltip. */
 			onlyIcons?: boolean
 			options: readonly UIOption<T>[]
-			/** `vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option. */
-			orientation?: 'horizontal' | 'vertical'
+			/**
+			 * `vertical`, one over another and as wide as what it is in: a filter at the side of the screen. A UIBadge with `end` goes to the other side of its option.
+			 * `auto`, in a row where they fit and one over another where they do not, such as on a phone. How much the row takes is worked out from the labels.
+			 */
+			orientation?: 'auto' | 'horizontal' | 'vertical'
 			/** It only says so: the one that checks it is the schema of the form. */
 			required?: boolean
+			/** Those that do not fit in a row go to the next one, all of them in sight, in place of scrolling: such as the sizes of a garment. With `orientation="horizontal"`. */
+			wrap?: boolean
 		}
 	>()
 
@@ -61,10 +68,25 @@
 
 	const isColumn = computed(() => orientation === 'vertical')
 
-	/** A column already is. */
-	const isBlock = computed(() => block && !isColumn.value)
+	const isAuto = computed(() => orientation === 'auto')
 
-	const isLine = computed(() => border === 'bottom' && !isColumn.value)
+	const isWrapped = computed(() => wrap && orientation === 'horizontal')
+
+	const isRow = computed(() => orientation === 'horizontal' && !wrap)
+
+	/** A column already is, and several rows would not be as wide as each other. */
+	const isBlock = computed(() => block && !isColumn.value && !isWrapped.value)
+
+	const isLine = computed(() => border === 'bottom' && isRow.value)
+
+	/** What the row takes, more or less, to know without measuring it when they do not fit: the server paints it the same. */
+	const rowWidth = computed(() => {
+		if (onlyIcons) return `calc(${options.length} * var(--size-control))`
+		// A snippet shows something beside its label, such as an icon or a count.
+		const extra = snippets.option ? 3 : 0
+		const letters = options.reduce((sum, { label }) => sum + label.length + extra, 0)
+		return `calc(${letters} * 0.55 * var(--text-md) + ${options.length} * (1.5rem + 2px))`
+	})
 
 	const { focus, keepValue, text } = useRadioGroup(root, {
 		field: () => field,
@@ -114,7 +136,9 @@
 				bind:data-border="isLine.value ? undefined : 'all'"
 				bind:data-marker="isLine.value ? 'line' : ''"
 				bind:data-orientation="orientation"
-				bind:data-slide="isColumn.value || isBlock.value ? undefined : ''"
+				bind:data-slide="isRow.value && !isBlock.value ? '' : undefined"
+				bind:data-wrap="isWrapped.value ? '' : undefined"
+				bind:style="isAuto.value ? { '--_fit': rowWidth.value } : undefined"
 				on:change="keepValue"
 			>
 				<label

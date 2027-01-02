@@ -15,6 +15,7 @@
 		border = 'all',
 		class: ownClass,
 		description,
+		manual = false,
 		side = 'bottom',
 		title,
 		...rest
@@ -26,6 +27,8 @@
 			align?: UIPopoverAlign
 			/** The page behind neither scrolls nor takes clicks until it closes: for a menu, where you choose or leave. */
 			blocking?: boolean
+			/** Pressing outside, Escape and other popovers leave it open: only its button or the code close it. For the list of a field that is being written. */
+			manual?: boolean
 			/** The side of the button it is on, if it fits. */
 			side?: UIPopoverSide
 		}
@@ -37,7 +40,12 @@
 	/** To close it from code. To open it, the button is enough. */
 	const open = defineModel<boolean>({ default: false })
 
-	const snippets = defineSnippets<{ default?: []; footer?: [] }>()
+	const snippets = defineSnippets<{
+		/** Beside its title, such as a button for all that it has. */
+		actions?: []
+		default?: []
+		footer?: []
+	}>()
 
 	const popover = useElementRef('popover')
 
@@ -110,7 +118,7 @@
 <template>
 	<div
 		ref:popover
-		popover="auto"
+		bind:popover="manual ? 'manual' : 'auto'"
 		bind:id="id"
 		bind:class="['ui-overlay ui-popover', sideClasses[side], alignClasses[align]]"
 		bind:role="title ? 'dialog' : undefined"
@@ -141,6 +149,12 @@
 			bind:titleId="`${id}-title`"
 			bind="rest"
 		>
+			<snippet
+				if="snippets.actions"
+				name="actions"
+			>
+				<render snippet="snippets.actions" />
+			</snippet>
 			<snippet
 				if="snippets.default"
 				name="default"

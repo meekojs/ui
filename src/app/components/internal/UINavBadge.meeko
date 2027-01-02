@@ -1,0 +1,32 @@
+<script lang="ts">
+	import { useUIMessages } from '../../composables/useUIMessages'
+	import * as UIBadge from '../UIBadge.meeko'
+	// What a link of UINavList says at its end: how many are waiting or, without any, its badge.
+	const {
+		badge,
+		class: ownClass,
+		count = 0,
+	} = defineProps<{
+		badge?: string | undefined
+		class?: string
+		count?: number | undefined
+	}>()
+
+	const { messages, number, plural } = useUIMessages()
+</script>
+
+<template>
+	<UIBadge
+		if="count > 0"
+		bind:class="ownClass"
+	>
+		<span aria-hidden="true">{number(count)}</span>
+		<span class="ui-visually-hidden">{plural(messages.nav.waiting, count)}</span>
+	</UIBadge>
+	<UIBadge
+		else-if="badge"
+		bind:class="ownClass"
+	>
+		{badge}
+	</UIBadge>
+</template>

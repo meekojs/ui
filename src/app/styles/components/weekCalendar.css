@@ -1,0 +1,78 @@
+/* Seven days in a row, each one a day of the calendar with its weekday and its count. Under them, what the chosen one has. */
+@layer ui.components {
+	.ui-week-calendar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-inline);
+	}
+
+	.ui-week-head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-inline);
+		min-height: var(--size-control);
+
+		/* Where there is little room it takes two lines, which are no taller than the buttons: nothing under it moves. */
+		> .ui-calendar-title {
+			flex: 1;
+			/* As what is under the week, it starts at the side. */
+			padding: 0;
+			min-width: 0;
+			line-height: 1rem;
+		}
+	}
+
+	/* As wide as what it is in, with nothing between the days, as in a month: with 19.25rem, each one is 44px. */
+	.ui-week-days {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+
+	.ui-week-panel {
+		margin-block-start: var(--space-inline);
+	}
+
+	.ui-week-day {
+		flex-direction: column;
+		gap: 0.125rem;
+		padding-block: 0.375rem;
+		aspect-ratio: auto;
+		line-height: 1.25rem;
+
+		/* Only its number is struck through. */
+		&[aria-disabled='true'] > span {
+			text-decoration: none;
+		}
+
+		&[aria-disabled='true'] > .ui-week-date {
+			text-decoration: line-through;
+		}
+
+		&[data-variant='ghost'] > .ui-week-weekday {
+			color: var(--color-text-muted);
+		}
+	}
+
+	.ui-week-weekday {
+		font-size: 0.75rem;
+		line-height: 1rem;
+
+		&::first-letter {
+			text-transform: uppercase;
+		}
+	}
+
+	.ui-week-count {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+		min-height: 1.25rem;
+
+		> .ui-badge {
+			--_size: 1.25rem;
+			padding-inline: 0.25rem;
+			padding-block: 1px;
+			font-size: 0.75rem;
+		}
+	}
+}
