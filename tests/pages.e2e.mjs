@@ -391,6 +391,16 @@ describe('what opens', () => {
 		await page.close()
 	})
 
+	test('a dialog that the server refuses to load says so, and there is nothing to report', async () => {
+		const { page, problems } = await open(context, '/modal')
+
+		await page.getByRole('button', { name: 'Ver un cliente borrado' }).click()
+		await page.locator('#gone').getByRole('button', { name: 'Reintentar' }).waitFor()
+
+		assert.deepEqual(problems, [])
+		await page.close()
+	})
+
 	test('a question that fails without being expected to is also reported', async () => {
 		const { page, problems } = await open(context, '/use-confirm')
 
