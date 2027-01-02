@@ -1508,14 +1508,14 @@ test('what goes from side to side: an accordion without room at its sides, and a
 	const chevron = await item.locator('.ui-button-end').boundingBox()
 	assert.ok(chevron.x + chevron.width <= section.x + section.width, 'the icon goes out of it')
 
-	await page.goto(`${origin}/card`)
-	const band = await page.locator('.lab-band').evaluate((element) => {
+	const cards = await open(context, '/card')
+	const band = await cards.page.locator('.lab-band').evaluate((element) => {
 		const [own, card] = [element, element.closest('.ui-card')].map((part) => part.getBoundingClientRect())
 		// The line of the card is on both sides.
 		return [own.left - card.left, card.right - own.right]
 	})
 	assert.deepEqual(band, [1, 1])
-	assert.deepEqual(problems, [])
+	assert.deepEqual([...problems, ...cards.problems], [])
 })
 
 test('the spaces of an app reach every piece in that part of the page', async () => {
